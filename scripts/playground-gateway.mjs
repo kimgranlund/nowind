@@ -61,7 +61,7 @@ function renderTool(catalog) {
       properties: {
         surfaceId: { type: "string", pattern: "^[a-z0-9-]+$" },
         components: { type: "array", minItems: 1, items: { type: "object", properties: { id: { type: "string" }, component: { type: "string", enum: Object.keys(catalog.components) } }, required: ["id", "component"] } },
-        data: { type: "object", description: "The starting data model; a prop's {\"path\": \"/a/b\"} reads and writes data.a.b." },
+        data: { type: "object", description: "The starting data model; a prop's {\"path\": \"/a/b\"} reads and writes data.a.b. Give every bound path a starting value (\"\" or false when empty)." },
       },
       required: ["surfaceId", "components"],
     },
@@ -85,6 +85,12 @@ function checkSurface(input, catalog) {
   if (!ids.has("root")) problems.push("no component has id root");
   for (const c of input.components) for (const child of c.children || []) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
   if (input.data !== undefined && (typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
+  // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.
+  const paths = [];
+  const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) paths.push(v.path); else Object.values(v).forEach(walk); } };
+  input.components.forEach(walk);
+  const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), input.data || {});
+  for (const path of new Set(paths)) if (at(path) === undefined) problems.push(`${path} is bound but data has no starting value for it (use "" or false for an empty field)`);
   return problems;
 }
 

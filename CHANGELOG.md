@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The agent's surfaces open with their values:** the gateway now hands a surface back to the model when a prop binds a path that has no starting value in its data, so a slider or choice opens where the agent says it does. Found in a live test with the full catalog, where the agent otherwise picked the right parts: Link over Button for navigation, a danger-tone Button in a Modal to confirm a delete, Tabs with a Slider and a Choice group for settings.
+
 ## 0.21.0 (2026-11-28)
 
 - **Review fixes:** `release.mjs` dates contracts' `since` along with the docs entries, and the contracts check fails when the two disagree; the A2UI catalog offers an action only where the runtime sends one (a Button's press, a Link), and a link with an action sends it instead of navigating; the agent chat replaces a surface drawn again under the same id, so a dialog's or tab's ids stay unique; the gateway says when an answer ran out of rounds or took too long, and sends no completion after an error; a type role with figures fills each numeral slot separately, so `text-data oldstyle-nums` no longer clashes; the contracts check renders every combination (Button's 540, not the first 400) and fails past 5,000. Carousel slides take 3/4 of the row, so the peek holds a key at every width; a standalone link's arrow is the base icon size; don't frames match the example frames' inset; the clipping audit skips visually hidden inputs.
