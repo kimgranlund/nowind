@@ -4,7 +4,7 @@
   "id": "popover",
   "docs": "none",
   "name": "Popover",
-  "since": "unreleased",
+  "since": "0.23.0",
   "a2ui": {
     "name": "Popover"
   },
