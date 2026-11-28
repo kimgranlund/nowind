@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`leading-*` beside a size wins in any order,** as in Tailwind v4: it sets `--_leading` (registered not to inherit) and `text-{size}` reads it before its own line height, so `text-base leading-tight` is allowed. Testimonial names and roles use it (1.25).
+- **One-corner radius classes:** `rounded-ss-*`, `rounded-se-*`, `rounded-es-*` and `rounded-ee-*` (Tailwind v4 names, logical), each winning over `rounded-*`. The agent sessions' own message bubble sharpens its sender corner (`rounded-md rounded-ee-xs`).
+
 - **Manifests and registries close:** `check.mjs` now fails when a theme token is in no manifest (named, or matched by a manifest pattern such as `--{palette}-N`), and the examples lint fails when a pattern or block names a component or pattern that doesn't exist. Each registry entry in `components.manifest.json` records `since` (the release it shipped in), `scripted` and the `convenience` classes that match its stacks. A new `classes.manifest.json` gives every class a record: category, semantic or regular, what it declares, its page. Three self-test breaks prove the new checks fire, and each self-test break now has to be caught by its own error. The new check found the status palettes' role variants (`--bg-danger-strong`, `--fg-info-subtle` and the rest) undocumented; the colour manifest's role table now names them as `--{group}-{status}` patterns.
 - Testimonial names are `text-base font-semibold`, a new "byline" kind in the size contract (a name in a `figcaption`).
 

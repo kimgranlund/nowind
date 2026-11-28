@@ -145,16 +145,16 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 | Class | Declarations |
 |---|---|
-| `.text-xs` | `font-size: var(--text-xs); line-height: var(--text-xs--line-height)` |
-| `.text-sm` | `font-size: var(--text-sm); line-height: var(--text-sm--line-height)` |
-| `.text-base` | `font-size: var(--text-base); line-height: var(--text-base--line-height)` |
-| `.text-lg` | `font-size: var(--text-lg); line-height: var(--text-lg--line-height)` |
-| `.text-xl` | `font-size: var(--text-xl); line-height: var(--text-xl--line-height)` |
-| `.text-2xl` | `font-size: var(--text-2xl); line-height: var(--text-2xl--line-height)` |
-| `.text-3xl` | `font-size: var(--text-3xl); line-height: var(--text-3xl--line-height)` |
-| `.text-4xl` | `font-size: var(--text-4xl); line-height: var(--text-4xl--line-height)` |
-| `.text-5xl` | `font-size: var(--text-5xl); line-height: var(--text-5xl--line-height)` |
-| `.text-6xl` | `font-size: var(--text-6xl); line-height: var(--text-6xl--line-height)` |
+| `.text-xs` | `font-size: var(--text-xs); line-height: var(--_leading, var(--text-xs--line-height))` |
+| `.text-sm` | `font-size: var(--text-sm); line-height: var(--_leading, var(--text-sm--line-height))` |
+| `.text-base` | `font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height))` |
+| `.text-lg` | `font-size: var(--text-lg); line-height: var(--_leading, var(--text-lg--line-height))` |
+| `.text-xl` | `font-size: var(--text-xl); line-height: var(--_leading, var(--text-xl--line-height))` |
+| `.text-2xl` | `font-size: var(--text-2xl); line-height: var(--_leading, var(--text-2xl--line-height))` |
+| `.text-3xl` | `font-size: var(--text-3xl); line-height: var(--_leading, var(--text-3xl--line-height))` |
+| `.text-4xl` | `font-size: var(--text-4xl); line-height: var(--_leading, var(--text-4xl--line-height))` |
+| `.text-5xl` | `font-size: var(--text-5xl); line-height: var(--_leading, var(--text-5xl--line-height))` |
+| `.text-6xl` | `font-size: var(--text-6xl); line-height: var(--_leading, var(--text-6xl--line-height))` |
 | `.text-kicker-sm` | `font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)` |
 | `.text-kicker-md` | `font-size: var(--kicker-md); line-height: calc(var(--kicker-md) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)` |
 | `.text-display-sm` | `font-size: var(--display-sm); line-height: var(--display-sm--line-height); font-weight: var(--display-sm--font-weight); font-family: var(--display-sm--font-family); letter-spacing: var(--display-sm--letter-spacing)` |
@@ -718,7 +718,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Borders, radius, shadow
 
-81 classes.
+109 classes.
 
 | Class | Declarations |
 |---|---|
@@ -784,6 +784,34 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.rounded-e-xl` | `border-start-end-radius: var(--radius-xl); border-end-end-radius: var(--radius-xl)` |
 | `.rounded-s-full` | `border-start-start-radius: 9999px; border-end-start-radius: 9999px` |
 | `.rounded-e-full` | `border-start-end-radius: 9999px; border-end-end-radius: 9999px` |
+| `.rounded-ss-none` | `border-start-start-radius: 0px` |
+| `.rounded-se-none` | `border-start-end-radius: 0px` |
+| `.rounded-es-none` | `border-end-start-radius: 0px` |
+| `.rounded-ee-none` | `border-end-end-radius: 0px` |
+| `.rounded-ss-xs` | `border-start-start-radius: var(--radius-xs)` |
+| `.rounded-se-xs` | `border-start-end-radius: var(--radius-xs)` |
+| `.rounded-es-xs` | `border-end-start-radius: var(--radius-xs)` |
+| `.rounded-ee-xs` | `border-end-end-radius: var(--radius-xs)` |
+| `.rounded-ss-sm` | `border-start-start-radius: var(--radius-sm)` |
+| `.rounded-se-sm` | `border-start-end-radius: var(--radius-sm)` |
+| `.rounded-es-sm` | `border-end-start-radius: var(--radius-sm)` |
+| `.rounded-ee-sm` | `border-end-end-radius: var(--radius-sm)` |
+| `.rounded-ss-md` | `border-start-start-radius: var(--radius-md)` |
+| `.rounded-se-md` | `border-start-end-radius: var(--radius-md)` |
+| `.rounded-es-md` | `border-end-start-radius: var(--radius-md)` |
+| `.rounded-ee-md` | `border-end-end-radius: var(--radius-md)` |
+| `.rounded-ss-lg` | `border-start-start-radius: var(--radius-lg)` |
+| `.rounded-se-lg` | `border-start-end-radius: var(--radius-lg)` |
+| `.rounded-es-lg` | `border-end-start-radius: var(--radius-lg)` |
+| `.rounded-ee-lg` | `border-end-end-radius: var(--radius-lg)` |
+| `.rounded-ss-xl` | `border-start-start-radius: var(--radius-xl)` |
+| `.rounded-se-xl` | `border-start-end-radius: var(--radius-xl)` |
+| `.rounded-es-xl` | `border-end-start-radius: var(--radius-xl)` |
+| `.rounded-ee-xl` | `border-end-end-radius: var(--radius-xl)` |
+| `.rounded-ss-full` | `border-start-start-radius: 9999px` |
+| `.rounded-se-full` | `border-start-end-radius: 9999px` |
+| `.rounded-es-full` | `border-end-start-radius: 9999px` |
+| `.rounded-ee-full` | `border-end-end-radius: 9999px` |
 | `.outline` | `outline-width: var(--border-width); outline-style: solid` |
 | `.outline-2` | `outline-width: 2px; outline-style: solid` |
 | `.outline-0` | `outline-width: 0` |
@@ -1176,11 +1204,11 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.font-mono` | `font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings)` |
 | `.font-control` | `font-family: var(--font-control)` |
 | `.font-sans` | `font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings)` |
-| `.leading-none` | `line-height: var(--leading-none)` |
-| `.leading-tight` | `line-height: var(--leading-tight)` |
-| `.leading-snug` | `line-height: var(--leading-snug)` |
-| `.leading-normal` | `line-height: var(--leading-normal)` |
-| `.leading-relaxed` | `line-height: var(--leading-relaxed)` |
+| `.leading-none` | `--_leading: var(--leading-none); line-height: var(--leading-none)` |
+| `.leading-tight` | `--_leading: var(--leading-tight); line-height: var(--leading-tight)` |
+| `.leading-snug` | `--_leading: var(--leading-snug); line-height: var(--leading-snug)` |
+| `.leading-normal` | `--_leading: var(--leading-normal); line-height: var(--leading-normal)` |
+| `.leading-relaxed` | `--_leading: var(--leading-relaxed); line-height: var(--leading-relaxed)` |
 | `.tracking-tight` | `letter-spacing: var(--tracking-tight)` |
 | `.tracking-normal` | `letter-spacing: var(--tracking-normal)` |
 | `.tracking-wide` | `letter-spacing: var(--tracking-wide)` |

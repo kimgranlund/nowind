@@ -693,70 +693,70 @@
       "class": "text-xs",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-xs); line-height: var(--text-xs--line-height)",
+      "declares": "font-size: var(--text-xs); line-height: var(--_leading, var(--text-xs--line-height))",
       "page": "site/docs/classes.html#class-text-xs"
     },
     {
       "class": "text-sm",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-sm); line-height: var(--text-sm--line-height)",
+      "declares": "font-size: var(--text-sm); line-height: var(--_leading, var(--text-sm--line-height))",
       "page": "site/docs/classes.html#class-text-sm"
     },
     {
       "class": "text-base",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-base); line-height: var(--text-base--line-height)",
+      "declares": "font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height))",
       "page": "site/docs/classes.html#class-text-base"
     },
     {
       "class": "text-lg",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-lg); line-height: var(--text-lg--line-height)",
+      "declares": "font-size: var(--text-lg); line-height: var(--_leading, var(--text-lg--line-height))",
       "page": "site/docs/classes.html#class-text-lg"
     },
     {
       "class": "text-xl",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-xl); line-height: var(--text-xl--line-height)",
+      "declares": "font-size: var(--text-xl); line-height: var(--_leading, var(--text-xl--line-height))",
       "page": "site/docs/classes.html#class-text-xl"
     },
     {
       "class": "text-2xl",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-2xl); line-height: var(--text-2xl--line-height)",
+      "declares": "font-size: var(--text-2xl); line-height: var(--_leading, var(--text-2xl--line-height))",
       "page": "site/docs/classes.html#class-text-2xl"
     },
     {
       "class": "text-3xl",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-3xl); line-height: var(--text-3xl--line-height)",
+      "declares": "font-size: var(--text-3xl); line-height: var(--_leading, var(--text-3xl--line-height))",
       "page": "site/docs/classes.html#class-text-3xl"
     },
     {
       "class": "text-4xl",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-4xl); line-height: var(--text-4xl--line-height)",
+      "declares": "font-size: var(--text-4xl); line-height: var(--_leading, var(--text-4xl--line-height))",
       "page": "site/docs/classes.html#class-text-4xl"
     },
     {
       "class": "text-5xl",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-5xl); line-height: var(--text-5xl--line-height)",
+      "declares": "font-size: var(--text-5xl); line-height: var(--_leading, var(--text-5xl--line-height))",
       "page": "site/docs/classes.html#class-text-5xl"
     },
     {
       "class": "text-6xl",
       "category": "Type",
       "semantic": false,
-      "declares": "font-size: var(--text-6xl); line-height: var(--text-6xl--line-height)",
+      "declares": "font-size: var(--text-6xl); line-height: var(--_leading, var(--text-6xl--line-height))",
       "page": "site/docs/classes.html#class-text-6xl"
     },
     {
@@ -4967,6 +4967,202 @@
       "page": "site/docs/classes.html#class-rounded-e-full"
     },
     {
+      "class": "rounded-ss-none",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: 0px",
+      "page": "site/docs/classes.html#class-rounded-ss-none"
+    },
+    {
+      "class": "rounded-se-none",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: 0px",
+      "page": "site/docs/classes.html#class-rounded-se-none"
+    },
+    {
+      "class": "rounded-es-none",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: 0px",
+      "page": "site/docs/classes.html#class-rounded-es-none"
+    },
+    {
+      "class": "rounded-ee-none",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: 0px",
+      "page": "site/docs/classes.html#class-rounded-ee-none"
+    },
+    {
+      "class": "rounded-ss-xs",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: var(--radius-xs)",
+      "page": "site/docs/classes.html#class-rounded-ss-xs"
+    },
+    {
+      "class": "rounded-se-xs",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: var(--radius-xs)",
+      "page": "site/docs/classes.html#class-rounded-se-xs"
+    },
+    {
+      "class": "rounded-es-xs",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: var(--radius-xs)",
+      "page": "site/docs/classes.html#class-rounded-es-xs"
+    },
+    {
+      "class": "rounded-ee-xs",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: var(--radius-xs)",
+      "page": "site/docs/classes.html#class-rounded-ee-xs"
+    },
+    {
+      "class": "rounded-ss-sm",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: var(--radius-sm)",
+      "page": "site/docs/classes.html#class-rounded-ss-sm"
+    },
+    {
+      "class": "rounded-se-sm",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: var(--radius-sm)",
+      "page": "site/docs/classes.html#class-rounded-se-sm"
+    },
+    {
+      "class": "rounded-es-sm",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: var(--radius-sm)",
+      "page": "site/docs/classes.html#class-rounded-es-sm"
+    },
+    {
+      "class": "rounded-ee-sm",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: var(--radius-sm)",
+      "page": "site/docs/classes.html#class-rounded-ee-sm"
+    },
+    {
+      "class": "rounded-ss-md",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: var(--radius-md)",
+      "page": "site/docs/classes.html#class-rounded-ss-md"
+    },
+    {
+      "class": "rounded-se-md",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: var(--radius-md)",
+      "page": "site/docs/classes.html#class-rounded-se-md"
+    },
+    {
+      "class": "rounded-es-md",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: var(--radius-md)",
+      "page": "site/docs/classes.html#class-rounded-es-md"
+    },
+    {
+      "class": "rounded-ee-md",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: var(--radius-md)",
+      "page": "site/docs/classes.html#class-rounded-ee-md"
+    },
+    {
+      "class": "rounded-ss-lg",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: var(--radius-lg)",
+      "page": "site/docs/classes.html#class-rounded-ss-lg"
+    },
+    {
+      "class": "rounded-se-lg",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: var(--radius-lg)",
+      "page": "site/docs/classes.html#class-rounded-se-lg"
+    },
+    {
+      "class": "rounded-es-lg",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: var(--radius-lg)",
+      "page": "site/docs/classes.html#class-rounded-es-lg"
+    },
+    {
+      "class": "rounded-ee-lg",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: var(--radius-lg)",
+      "page": "site/docs/classes.html#class-rounded-ee-lg"
+    },
+    {
+      "class": "rounded-ss-xl",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: var(--radius-xl)",
+      "page": "site/docs/classes.html#class-rounded-ss-xl"
+    },
+    {
+      "class": "rounded-se-xl",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: var(--radius-xl)",
+      "page": "site/docs/classes.html#class-rounded-se-xl"
+    },
+    {
+      "class": "rounded-es-xl",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: var(--radius-xl)",
+      "page": "site/docs/classes.html#class-rounded-es-xl"
+    },
+    {
+      "class": "rounded-ee-xl",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: var(--radius-xl)",
+      "page": "site/docs/classes.html#class-rounded-ee-xl"
+    },
+    {
+      "class": "rounded-ss-full",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-start-radius: 9999px",
+      "page": "site/docs/classes.html#class-rounded-ss-full"
+    },
+    {
+      "class": "rounded-se-full",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-start-end-radius: 9999px",
+      "page": "site/docs/classes.html#class-rounded-se-full"
+    },
+    {
+      "class": "rounded-es-full",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-start-radius: 9999px",
+      "page": "site/docs/classes.html#class-rounded-es-full"
+    },
+    {
+      "class": "rounded-ee-full",
+      "category": "Borders, radius, shadow",
+      "semantic": false,
+      "declares": "border-end-end-radius: 9999px",
+      "page": "site/docs/classes.html#class-rounded-ee-full"
+    },
+    {
       "class": "outline",
       "category": "Borders, radius, shadow",
       "semantic": false,
@@ -7616,35 +7812,35 @@
       "class": "leading-none",
       "category": "Typography",
       "semantic": false,
-      "declares": "line-height: var(--leading-none)",
+      "declares": "--_leading: var(--leading-none); line-height: var(--leading-none)",
       "page": "site/docs/classes.html#class-leading-none"
     },
     {
       "class": "leading-tight",
       "category": "Typography",
       "semantic": false,
-      "declares": "line-height: var(--leading-tight)",
+      "declares": "--_leading: var(--leading-tight); line-height: var(--leading-tight)",
       "page": "site/docs/classes.html#class-leading-tight"
     },
     {
       "class": "leading-snug",
       "category": "Typography",
       "semantic": false,
-      "declares": "line-height: var(--leading-snug)",
+      "declares": "--_leading: var(--leading-snug); line-height: var(--leading-snug)",
       "page": "site/docs/classes.html#class-leading-snug"
     },
     {
       "class": "leading-normal",
       "category": "Typography",
       "semantic": false,
-      "declares": "line-height: var(--leading-normal)",
+      "declares": "--_leading: var(--leading-normal); line-height: var(--leading-normal)",
       "page": "site/docs/classes.html#class-leading-normal"
     },
     {
       "class": "leading-relaxed",
       "category": "Typography",
       "semantic": false,
-      "declares": "line-height: var(--leading-relaxed)",
+      "declares": "--_leading: var(--leading-relaxed); line-height: var(--leading-relaxed)",
       "page": "site/docs/classes.html#class-leading-relaxed"
     },
     {

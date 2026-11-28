@@ -1,5 +1,7 @@
 @layer reset, defaults, styles, components, nowind;
 
+@property --_leading { syntax: "*"; inherits: false; }
+
 @layer reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }

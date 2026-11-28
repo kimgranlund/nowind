@@ -90,7 +90,8 @@ for (const [p, prop] of [["start", "inset-inline-start"], ["end", "inset-inline-
 for (let z = 0; z <= 100; z += 10) add(`z-${z}`, `z-index: ${z}`);
 
 // Typography
-for (const t of SIZES) add(`text-${t}`, `font-size: var(--text-${t}); line-height: var(--text-${t}--line-height)`);
+// A size sets its own line height unless a leading-* class on the same element names one (as Tailwind v4 does): --_leading does not inherit.
+for (const t of SIZES) add(`text-${t}`, `font-size: var(--text-${t}); line-height: var(--_leading, var(--text-${t}--line-height))`);
 for (const k of KICKERS) add(`text-${k}`, `font-size: var(--${k}); line-height: calc(var(--${k}) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)`);
 for (const r of ROLES) {
   if (KICKERS.includes(r)) continue;
@@ -110,7 +111,7 @@ for (const w of ["normal", "medium", "semibold", "bold", "extrabold"]) add(`font
 for (const f of ["body", "heading", "display", "mono"]) add(`font-${f}`, `font-family: var(--font-${f}); font-feature-settings: var(--font-${f}--font-feature-settings); font-variation-settings: var(--font-${f}--font-variation-settings)`);
 add("font-control", "font-family: var(--font-control)");
 add("font-sans", "font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings)");
-for (const l of ["none", "tight", "snug", "normal", "relaxed"]) add(`leading-${l}`, `line-height: var(--leading-${l})`);
+for (const l of ["none", "tight", "snug", "normal", "relaxed"]) add(`leading-${l}`, `--_leading: var(--leading-${l}); line-height: var(--leading-${l})`);
 for (const t of ["tight", "normal", "wide", "widest"]) add(`tracking-${t}`, `letter-spacing: var(--tracking-${t})`);
 add("uppercase", "text-transform: uppercase");
 add("lowercase", "text-transform: lowercase");
@@ -188,6 +189,9 @@ for (const [n, r] of [["none", "0px"], ["xs", "var(--radius-xs)"], ["sm", "var(-
   add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
   add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}`);
 }
+// One logical corner each (Tailwind v4's names), after the sides so a corner beside rounded-* or rounded-s/e-* wins.
+for (const [n, r] of [["none", "0px"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
+  for (const [c, prop] of [["ss", "start-start"], ["se", "start-end"], ["es", "end-start"], ["ee", "end-end"]]) add(`rounded-${c}-${n}`, `border-${prop}-radius: ${r}`);
 add("outline", "outline-width: var(--border-width); outline-style: solid");
 add("outline-2", "outline-width: 2px; outline-style: solid");
 add("outline-0", "outline-width: 0");
@@ -759,6 +763,7 @@ const reset = `@layer reset {
 
 const out = [];
 out.push("@layer reset, defaults, styles, components, nowind;\n");
+out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
 out.push(reset);
 out.push(`\n@layer defaults {\n${DEFAULTS_CSS}\n}\n`);
 out.push("@layer nowind {");
@@ -977,9 +982,9 @@ const manifest = {
     faces: "font-body (alias font-sans), font-heading, font-display (Inter Tight, for figures; a face, so a regular class), font-mono (each also sets the face's feature and variation settings tokens, as Tailwind v4 does), font-control; weights font-normal to font-extrabold (800, Inter Tight only)",
     numerals: "Tailwind v4's font-variant-numeric classes: normal-nums, ordinal, slashed-zero, lining-nums, oldstyle-nums, proportional-nums, tabular-nums, diagonal-fractions, stacked-fractions. Each fills one slot (ordinal, zero, figure, spacing, fraction) and writes all five, so they combine on one element (tabular-nums slashed-zero). With Google-served faces only tabular, proportional and the fractions take effect.",
     smoothing: "antialiased (the body default), subpixel-antialiased",
-    leading: "leading-none, tight, snug, normal, relaxed",
+    leading: "leading-none, tight, snug, normal, relaxed. Beside a text-{size} class on the same element a leading-* class wins whatever the order, as in Tailwind v4: it sets --_leading (registered not to inherit), which the size reads before its own line height.",
     tracking: "tracking-tight, normal, wide, widest",
-    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full. One name per value. rounded-s-* and rounded-e-* round one inline side (logical). After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border.",
+    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full. One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border.",
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",

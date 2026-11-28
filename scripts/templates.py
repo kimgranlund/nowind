@@ -1616,6 +1616,8 @@ def lint_examples():
                 if ":" in t or t in MODIFIERS:
                     continue
                 for pr in props.get(t, ()):
+                    if pr == "line-height" and pr in seen and (t.startswith("leading-") or seen[pr].startswith("leading-")):
+                        continue  # a leading-* class composes with a size (--_leading), so the pair is safe in any order
                     if pr in seen and seen[pr] != t:
                         out.append(f"{where}: {seen[pr]} and {t} both set {pr}; which wins depends on stylesheet order. Fix: keep one.")
                     seen[pr] = t

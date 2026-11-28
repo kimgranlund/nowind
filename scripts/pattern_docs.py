@@ -598,7 +598,7 @@ PATTERNS = [
     </div>
   </div>
   <div class="flex flex-col gap-md" role="log" aria-label="Release review messages">
-    <div class="self-end max-w-text px-sm py-xs rounded-md bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">What changed in this release?</p></div>
+    <div class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">What changed in this release?</p></div>
     <div class="flex flex-col gap-sm" role="article" aria-label="Agent">
       <ol class="flex flex-col list-none p-0" role="list" aria-label="Agent trace">
 {trace_step("done", "Read the changelog", "0.4 s", first=True, last=True)}
@@ -629,7 +629,7 @@ PATTERNS = [
         <button class="{GHOST_ICON}" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus"></i></button>
       </div>
       <div class="flex flex-col gap-sm px-control" role="log" aria-label="Chat messages">
-        <div class="self-end max-w-text px-sm py-xs rounded-md bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
+        <div class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
         <p class="text-base" role="article" aria-label="Agent">The component index, the site map and nine new pattern pages.</p>
       </div>
       {composer(chips=False, ident="pat-float-composer")}
