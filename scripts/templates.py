@@ -1232,7 +1232,7 @@ def component_page(c, prefix="c"):
         *([section("donts", "Don't",
             p("Each is drawn as it would render, with why it's wrong and what to use instead."),
             "\n".join(f'''<div data-dont class="flex flex-col gap-xs">
-            <div class="p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong">{d["html"]}</div>
+            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong">{d["html"]}</div>
             <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">{E(d["label"])}</span><span class="text-body-sm fg-weak">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
           </div>''' for d in cx["donts"]))] if cx["donts"] else []),
         *([section("built-from", "Built from",

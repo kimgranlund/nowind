@@ -1073,20 +1073,20 @@ COMPONENTS = [
     },
     {
         "slug": "carousel", "since": "unreleased", "name": "Carousel", "icon": "ph-slideshow", "group": "Data display",
-        "summary": "Slides in a row that snap into place as you swipe or scroll, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS: <code>snap-x snap-mandatory</code> on the scroller, <code>snap-center basis-4/5</code> on each slide, <code>scroll-buttons</code> and <code>scroll-markers</code> for the keys and dots.",
+        "summary": "Slides in a row that snap into place as you swipe or scroll, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS: <code>snap-x snap-mandatory</code> on the scroller, <code>snap-center basis-3/4</code> on each slide, <code>scroll-buttons</code> and <code>scroll-markers</code> for the keys and dots.",
         "html": f"""<div class="relative">
   <ul class="scroll-buttons scroll-markers flex gap-sm overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none list-none p-0" aria-label="What's in Nowind">
-    <li class="snap-center shrink-0 basis-4/5 flex flex-col justify-end gap-2xs min-h-0 p-xl rounded-md bg-accent-1-3">
+    <li class="snap-center shrink-0 basis-3/4 flex flex-col justify-end gap-2xs min-h-0 p-xl rounded-md bg-accent-1-3">
       <i class="icon icon-lg ph ph-palette fg-accent-1-11"></i>
       <span class="text-lg font-semibold">Colour in light-dark()</span>
       <p class="text-base fg-neutral-11">Every role switches with the mode, with no dark: variant to keep in step.</p>
     </li>
-    <li class="snap-center shrink-0 basis-4/5 flex flex-col justify-end gap-2xs min-h-0 p-xl rounded-md bg-accent-2-3">
+    <li class="snap-center shrink-0 basis-3/4 flex flex-col justify-end gap-2xs min-h-0 p-xl rounded-md bg-accent-2-3">
       <i class="icon icon-lg ph ph-ruler fg-accent-2-11"></i>
       <span class="text-lg font-semibold">Geometry from one size</span>
       <p class="text-base fg-neutral-11">Controls, radii and gaps grow with the type, from a phone to a wide screen.</p>
     </li>
-    <li class="snap-center shrink-0 basis-4/5 flex flex-col justify-end gap-2xs min-h-0 p-xl rounded-md bg-accent-3-3">
+    <li class="snap-center shrink-0 basis-3/4 flex flex-col justify-end gap-2xs min-h-0 p-xl rounded-md bg-accent-3-3">
       <i class="icon icon-lg ph ph-squares-four fg-accent-3-11"></i>
       <span class="text-lg font-semibold">Components as contracts</span>
       <p class="text-base fg-neutral-11">Each component is data an agent can draw, checked against its recipe.</p>
@@ -1420,8 +1420,8 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "summary": "Goes somewhere: another page, a place on this one, a file. Inline in running text it is underlined; standing alone it is a medium-weight line in the accent with an arrow, and one that leaves the site says so.",
         "html": """<div class="flex flex-col gap-sm max-w-text">
   <p class="text-base">Read the <a href="#" class="underline fg-accent-1-11 hover:fg-accent-1-12">migration guide</a> before you upgrade.</p>
-  <a href="#" class="inline-flex items-center gap-gutter-half w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-accent-1-12"><span>All components</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a>
-  <a href="https://github.com/kimgranlund/nowind" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-half w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-accent-1-12"><span>Nowind on GitHub</span><i class="icon icon-sm ph-bold ph-arrow-up-right"></i></a>
+  <a href="#" class="inline-flex items-center gap-gutter-half w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-accent-1-12"><span>All components</span><i class="icon ph-bold ph-arrow-right"></i></a>
+  <a href="https://github.com/kimgranlund/nowind" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-half w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-accent-1-12"><span>Nowind on GitHub</span><i class="icon ph-bold ph-arrow-up-right"></i></a>
 </div>""",
         "use": ["Name where it goes (the migration guide), never what to do with it (click here).", "Underline a link inside text, so it doesn't rely on colour alone.", "Mark a link that leaves the site with the up-right arrow, and open it in a new tab only when the user would lose work otherwise."],
         "avoid": ["A link that does something on this page instead of going somewhere; use a button."],

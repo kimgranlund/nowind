@@ -384,7 +384,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       // Shape: squares and circles.
       if (e.matches(".aspect-square, .size-nested, .size-control") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
-      if (c.overflow === "hidden" || c.overflowY === "hidden") {
+      if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
         if (e.scrollHeight > e.clientHeight + 1 || (e.scrollWidth > e.clientWidth + 1 && c.textOverflow !== "ellipsis")) out.push({ rule: "clipping", where: where(e), detail: `content ${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight}` });
       }
       // Heights: full-size controls side by side.

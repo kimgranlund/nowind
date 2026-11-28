@@ -55,7 +55,7 @@
         "slot": "children",
         "wrap": {
           "element": "li",
-          "class": "snap-center shrink-0 basis-4/5 flex flex-col"
+          "class": "snap-center shrink-0 basis-3/4 flex flex-col"
         }
       }
     ]

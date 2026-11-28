@@ -836,7 +836,7 @@ out.push("  .icon.animate-spin { animation: none; }");
 // The carousel's keys and dots. A key is a round control on the scroller's inline end, anchored to it; a dot is a
 // nested-size mark, the accent when its slide is the current one. A parent scopes the anchor, so carousels don't share it.
 // A CSS carousel's keys and dots. Placement is here: the keys float over the scroller's inline ends, anchored to its
-// middle, where the neighbouring slides peek in (slides take 4/5 of the row), so they sit over a slide's edge, not its content. Their
+// middle, where the neighbouring slides peek in (slides take 3/4 of the row), so they sit over a slide's edge, not its content. Their
 // look is the carousel contract's (contracts/components/carousel.json, pseudo): each is built from another contract's
 // recipe (the keys from Button at size icon), with a class set per state and a glyph, so they follow the button recipe.
 out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");

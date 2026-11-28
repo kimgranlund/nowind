@@ -160,7 +160,7 @@
 ["Navbar", "docs/c-navbar.html", "Component", "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start."],
 ["Steps", "docs/c-steps.html", "Component", "A numbered row of the steps in a task: done steps show a check, the current one carries aria-current=\"step\", and a rule joins each to the next."],
 ["Drawer", "docs/c-drawer.html", "Component", "A modal <dialog> that sits against the end edge, opened with command. For filters and settings that work on the page behind it."],
-["Carousel", "docs/c-carousel.html", "Component", "Slides in a row that snap into place as you swipe or scroll, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS: snap-x snap-mandatory on the scroller, snap-center basis-4/5 on each slide, scroll-buttons and scroll-markers for the keys and dots."],
+["Carousel", "docs/c-carousel.html", "Component", "Slides in a row that snap into place as you swipe or scroll, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS: snap-x snap-mandatory on the scroller, snap-center basis-3/4 on each slide, scroll-buttons and scroll-markers for the keys and dots."],
 ["List", "docs/c-list.html", "Component", "A column (or row) of items, each in its own <li>, with an optional rule between them."],
 ["Divider", "docs/c-divider.html", "Component", "A one-border rule between groups: across, or upright between items in a row."],
 ["Image", "docs/c-image.html", "Component", "A picture with alt text, fitted to its box (object-cover fills and crops, object-contain fits whole), at a feature size or as an avatar."],

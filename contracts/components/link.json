@@ -65,7 +65,7 @@
         "part": "icon",
         "element": "i",
         "when": "kind=standalone&icon",
-        "class": "icon icon-sm ph-bold ph-{icon}"
+        "class": "icon ph-bold ph-{icon}"
       }
     ]
   },
