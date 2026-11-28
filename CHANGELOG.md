@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A2UI demo menu:** a Load menu lists the sample form and every component in the catalog; a component loads as a surface built from its contract's first example, with bound props in the data model, a few children where it takes them and an action where it has one. The runtime now reports a surface with no root instead of drawing nothing.
+- **Agent chat fills the page:** the conversation takes the full height under the bar, with a one-line title and the Live or Replay badge above it.
+
 - The ⌘K palette's search and filter rows keep their height when the results are long (they no longer shrink and clip the filter).
 
 - **Carousel keys and dots come from the contract:** the carousel contract describes them as pseudo parts (`pseudo`, a new contract field): the keys take the Button recipe at size icon (round, a border, the neutral fill, a small shadow) with a hover and a hidden-at-the-edge state and Phosphor's bold caret, the dots a class set with a current state. `scripts/utilities.mjs` writes their CSS from it, so the keys follow the button recipe. The contract check confirms a pseudo part is drawn by a class the contract renders and takes its recipe from a real contract; the layout audit checks the keys fit the peek. The contract has an example with Card slides.

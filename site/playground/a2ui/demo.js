@@ -1,4 +1,5 @@
-// The A2UI surface demo: applies the messages in the editor to a Surface (site/shared/a2ui.js), shows the data model as it
+// The A2UI surface demo: applies the messages in the editor to a Surface (site/shared/a2ui.js), with a menu that loads the
+// sample form or any catalog component, shows the data model as it
 // changes and logs the actions the surface sends. Clear resets the data model, as a host would on that action.
 import { loadCatalog, Surface } from "../../shared/a2ui.js";
 
@@ -28,6 +29,45 @@ function apply() {
   errorsBox.hidden = !problems.length;
   errorsBox.innerHTML = problems.map((p) => `<p class="text-sm fg-danger">${esc(p)}</p>`).join("");
 }
+
+// The menu: the sample form, then every component in the catalog. A component loads as a surface built from its
+// contract's first example: bound props read and write /sample, a component that takes children gets a few, and one
+// with an action sends press.
+const SLIDES = ["Colour", "Geometry", "Contracts"];
+function surfaceFor(name) {
+  const contract = lib.contracts[name], schema = lib.catalog.components[name];
+  const ex = structuredClone(contract.examples[0]?.props || {});
+  const nodes = [], data = {};
+  const root = { id: "root", component: name };
+  for (const [k, p] of Object.entries(contract.props)) {
+    if (k === "id" || !(k in schema.properties) || p.type === "children") continue;
+    if (contract.a2ui.bind?.[k]) { root[k] = { path: `/sample/${k}` }; data[k] = ex[k] ?? (p.type === "boolean" ? false : ""); }
+    else if (ex[k] !== undefined) root[k] = ex[k];
+  }
+  if (schema.properties.children) {
+    const kids = name === "Carousel"
+      ? SLIDES.map((t, i) => ({ id: `slide-${i + 1}`, component: "Card", title: t, body: `Slide ${i + 1} of ${SLIDES.length}.`, elevation: "flat" }))
+      : name === "Card" ? [{ id: "act", component: "Button", label: "Open", tone: "primary", action: { name: "press" } }]
+      : ["One", "Two", "Three"].map((t, i) => ({ id: `item-${i + 1}`, component: "Button", label: t, action: { name: "press", context: { item: t } } }));
+    root.children = kids.map((k) => k.id);
+    nodes.push(...kids);
+  }
+  if (schema.properties.action) root.action = { name: "press" };
+  for (const k of schema.required) if (root[k] === undefined && contract.props[k]?.type === "string") root[k] = name;
+  return [
+    { createSurface: { surfaceId: "sample", catalogId: "nowind" } },
+    ...(Object.keys(data).length ? [{ updateDataModel: { surfaceId: "sample", path: "/sample", value: data } }] : []),
+    { updateComponents: { surfaceId: "sample", components: [root, ...nodes] } },
+  ];
+}
+const load = $("[data-load]");
+load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().map((n) => `<option value="${n}">${n}</option>`).join("")}</optgroup>`;
+load.addEventListener("change", () => {
+  if (!load.value) return;
+  editor.value = load.value === "sample" ? sample : JSON.stringify(surfaceFor(load.value), null, 2);
+  apply();
+  load.value = "";
+});
 
 editor.value = sample;
 $("[data-apply]").addEventListener("click", apply);

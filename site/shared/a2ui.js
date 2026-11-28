@@ -84,6 +84,7 @@ export class Surface {
   }
 
   draw() {
+    if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
     this.el.innerHTML = this.#html("root");
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
