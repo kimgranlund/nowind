@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "details-panel",
+  "name": "Details panel",
+  "since": "0.20.0",
+  "description": "One record's facts in a card: its name and status, then terms and values.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Invoice 1042",
+      "children": [
+        "status",
+        "facts"
+      ]
+    },
+    {
+      "id": "status",
+      "component": "badge",
+      "label": "Paid",
+      "tone": "success"
+    },
+    {
+      "id": "facts",
+      "component": "description-list",
+      "items": [
+        {
+          "term": "Client",
+          "value": "Northwind Traders"
+        },
+        {
+          "term": "Issued",
+          "value": "2 March 2027"
+        },
+        {
+          "term": "Amount",
+          "value": "€1,200.00",
+          "figures": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "joined-workspace",
+  "name": "Joined workspace",
+  "since": "0.20.0",
+  "description": "Where an invitation ends: who is already there as a group of avatars, the workspace and your role, and one button to go in.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "You’ve joined Grid Systems Co.",
+      "body": "Grace and 11 others are here. You’re an Editor.",
+      "children": [
+        "people",
+        "open",
+        "later"
+      ]
+    },
+    {
+      "id": "people",
+      "component": "row",
+      "gap": "none",
+      "children": [
+        "gh",
+        "kj",
+        "mh",
+        "more"
+      ]
+    },
+    {
+      "id": "gh",
+      "component": "avatar",
+      "initials": "GH",
+      "name": "Grace Hopper",
+      "tone": "accent-1"
+    },
+    {
+      "id": "kj",
+      "component": "avatar",
+      "initials": "KJ",
+      "name": "Katherine Johnson",
+      "tone": "accent-2",
+      "overlap": true
+    },
+    {
+      "id": "mh",
+      "component": "avatar",
+      "initials": "MH",
+      "name": "Margaret Hamilton",
+      "tone": "accent-3",
+      "overlap": true
+    },
+    {
+      "id": "more",
+      "component": "avatar",
+      "initials": "+9",
+      "tone": "neutral",
+      "overlap": true
+    },
+    {
+      "id": "open",
+      "component": "button",
+      "label": "Open Grid Systems Co.",
+      "tone": "primary",
+      "action": {
+        "name": "open"
+      }
+    },
+    {
+      "id": "later",
+      "component": "text",
+      "text": "Not now? Your other workspaces stay as they were.",
+      "variant": "supporting"
+    }
+  ]
+}

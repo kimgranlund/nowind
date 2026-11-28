@@ -4,8 +4,8 @@
   "catalogId": "nowind",
   "protocolVersion": "0.9",
   "title": "Nowind A2UI catalog",
-  "generated": "scripts/a2ui.mjs from contracts/components/*.json",
-  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
+  "generated": "scripts/a2ui.mjs from contracts/components/*.json and contracts/patterns/*.json",
+  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks: when the task matches one, start from it and change what differs.",
   "components": {
     "Accordion": {
       "type": "object",
@@ -2842,6 +2842,3036 @@
         "url"
       ],
       "additionalProperties": false
+    }
+  },
+  "patterns": {
+    "account-details": {
+      "name": "Account details",
+      "description": "The second step of signing up: a name and a new password with its strength under it, and a way to skip the password.",
+      "data": {
+        "name": "",
+        "password": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Set up your account",
+          "children": [
+            "intro",
+            "name",
+            "password",
+            "strength",
+            "create",
+            "skip"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "intro",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "intro-text",
+            "intro-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "intro-text",
+          "text": "For ada@example.com.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "intro-link",
+          "label": "Not you?",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "name",
+          "label": "Full name",
+          "icon": "user",
+          "placeholder": "Your full name",
+          "value": {
+            "path": "/name"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "password",
+          "label": "Password",
+          "type": "password",
+          "icon": "lock-simple",
+          "placeholder": "Choose a password",
+          "value": {
+            "path": "/password"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "strength",
+          "label": "Password strength",
+          "value": 2,
+          "max": 4,
+          "text": "Fair. Add a number or a symbol.",
+          "component": "Progress"
+        },
+        {
+          "id": "create",
+          "label": "Create account",
+          "tone": "primary",
+          "type": "submit",
+          "action": {
+            "name": "create",
+            "context": {
+              "name": {
+                "path": "/name"
+              },
+              "password": {
+                "path": "/password"
+              }
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "skip",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "skip-text",
+            "skip-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "skip-text",
+          "text": "Rather not choose a password now?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "skip-link",
+          "label": "Email me a sign-in link",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "agent-session": {
+      "name": "Agent session",
+      "description": "A conversation with an agent in one card: the thread choice, the agent's trace, answer and actions, then the composer.",
+      "data": {
+        "thread": "Changes",
+        "rating": "up",
+        "message": "",
+        "model": "Balanced model"
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Release review",
+          "children": [
+            "header",
+            "trace",
+            "answer",
+            "points",
+            "actions",
+            "composer"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "header",
+          "children": [
+            "threads"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "threads",
+          "label": "Threads",
+          "options": [
+            "Changes",
+            "Risks"
+          ],
+          "value": {
+            "path": "/thread"
+          },
+          "component": "Segmented"
+        },
+        {
+          "id": "trace",
+          "items": [
+            {
+              "label": "Read the changelog",
+              "state": "done",
+              "status": "0.4 s"
+            }
+          ],
+          "component": "Trace"
+        },
+        {
+          "id": "answer",
+          "text": "The release updates component guidance and examples:",
+          "component": "Text"
+        },
+        {
+          "id": "points",
+          "children": [
+            "point-1",
+            "point-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "point-1",
+          "text": "Five new components, from Trace to Composer.",
+          "component": "Text"
+        },
+        {
+          "id": "point-2",
+          "text": "Patterns as a section of their own.",
+          "component": "Text"
+        },
+        {
+          "id": "actions",
+          "rating": {
+            "path": "/rating"
+          },
+          "meta": "Just now · 340 tokens",
+          "component": "ResponseActions"
+        },
+        {
+          "id": "composer",
+          "value": {
+            "path": "/message"
+          },
+          "models": [
+            "Balanced model",
+            "Fast model"
+          ],
+          "model": {
+            "path": "/model"
+          },
+          "action": {
+            "name": "send",
+            "context": {
+              "text": {
+                "path": "/message"
+              }
+            }
+          },
+          "component": "Composer"
+        }
+      ]
+    },
+    "comment-thread": {
+      "name": "Comment thread",
+      "description": "Comments oldest first, each an avatar, a name with when it was written, and the text; the reply box last.",
+      "data": {
+        "reply": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "md",
+          "children": [
+            "title",
+            "c1",
+            "c2",
+            "reply",
+            "reply-actions"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "title",
+          "text": "Comments",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "c1",
+          "gap": "sm",
+          "align": "start",
+          "children": [
+            "c1-avatar",
+            "c1-body"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "c1-avatar",
+          "initials": "GH",
+          "tone": "accent-2",
+          "name": "Grace Hopper",
+          "component": "Avatar"
+        },
+        {
+          "id": "c1-body",
+          "gap": "3xs",
+          "children": [
+            "c1-head",
+            "c1-text"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "c1-head",
+          "gap": "xs",
+          "align": "baseline",
+          "children": [
+            "c1-name",
+            "c1-when"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "c1-name",
+          "text": "Grace Hopper",
+          "component": "Text"
+        },
+        {
+          "id": "c1-when",
+          "text": "Monday, 09:12",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "c1-text",
+          "text": "The forecast for March looks high. Is it before or after returns?",
+          "component": "Text"
+        },
+        {
+          "id": "c2",
+          "gap": "sm",
+          "align": "start",
+          "children": [
+            "c2-avatar",
+            "c2-body"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "c2-avatar",
+          "initials": "AL",
+          "tone": "accent-1",
+          "name": "Ada Lovelace",
+          "component": "Avatar"
+        },
+        {
+          "id": "c2-body",
+          "gap": "3xs",
+          "children": [
+            "c2-head",
+            "c2-text"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "c2-head",
+          "gap": "xs",
+          "align": "baseline",
+          "children": [
+            "c2-name",
+            "c2-when"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "c2-name",
+          "text": "Ada Lovelace",
+          "component": "Text"
+        },
+        {
+          "id": "c2-when",
+          "text": "Monday, 10:40",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "c2-text",
+          "text": "After returns. I've added a note under the chart.",
+          "component": "Text"
+        },
+        {
+          "id": "reply",
+          "label": "Reply",
+          "placeholder": "Write a reply",
+          "rows": 3,
+          "value": {
+            "path": "/reply"
+          },
+          "component": "TextArea"
+        },
+        {
+          "id": "reply-actions",
+          "justify": "end",
+          "children": [
+            "send"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "send",
+          "label": "Reply",
+          "tone": "primary",
+          "action": {
+            "name": "reply",
+            "context": {
+              "text": {
+                "path": "/reply"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "confirm-delete": {
+      "name": "Confirm delete",
+      "description": "A dialog for an action that can't be undone: what will go, a field that asks for the name, and the danger button last.",
+      "data": {
+        "confirm": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "label": "Delete report…",
+          "title": "Delete Q3 report?",
+          "children": [
+            "what",
+            "confirm",
+            "actions"
+          ],
+          "component": "Modal"
+        },
+        {
+          "id": "what",
+          "text": "This deletes the report and its 14 comments for everyone. You can't undo this.",
+          "component": "Text"
+        },
+        {
+          "id": "confirm",
+          "label": "Type the report's name to confirm",
+          "icon": "pencil-simple",
+          "placeholder": "Q3 report",
+          "value": {
+            "path": "/confirm"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "actions",
+          "justify": "end",
+          "gap": "xs",
+          "children": [
+            "delete"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "delete",
+          "label": "Delete report",
+          "icon": "trash",
+          "tone": "danger",
+          "action": {
+            "name": "delete",
+            "context": {
+              "typed": {
+                "path": "/confirm"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "connections": {
+      "name": "Connections",
+      "description": "The services an account is linked to, one per row: its mark, its name and state, and one button to use or connect it.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "title": "Your connectors",
+          "children": [
+            "tools",
+            "unsplash",
+            "getty",
+            "dropbox"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "tools",
+          "justify": "end",
+          "children": [
+            "browse"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "browse",
+          "label": "Browse connectors",
+          "icon": "squares-four",
+          "tone": "ghost",
+          "component": "IconButton"
+        },
+        {
+          "id": "unsplash",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "unsplash-who",
+            "unsplash-go"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "unsplash-who",
+          "gap": "sm",
+          "children": [
+            "unsplash-mark",
+            "unsplash-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "unsplash-mark",
+          "name": "camera",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "unsplash-text",
+          "gap": "3xs",
+          "children": [
+            "unsplash-name",
+            "unsplash-state"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "unsplash-name",
+          "text": "Unsplash",
+          "component": "Text"
+        },
+        {
+          "id": "unsplash-state",
+          "text": "Connected",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "unsplash-go",
+          "label": "Use",
+          "tone": "secondary",
+          "action": {
+            "name": "use",
+            "context": {
+              "service": "Unsplash"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "getty",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "getty-who",
+            "getty-go"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "getty-who",
+          "gap": "sm",
+          "children": [
+            "getty-mark",
+            "getty-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "getty-mark",
+          "name": "image",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "getty-text",
+          "gap": "3xs",
+          "children": [
+            "getty-name",
+            "getty-state"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "getty-name",
+          "text": "Getty Images",
+          "component": "Text"
+        },
+        {
+          "id": "getty-state",
+          "text": "Connected",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "getty-go",
+          "label": "Use",
+          "tone": "secondary",
+          "action": {
+            "name": "use",
+            "context": {
+              "service": "Getty Images"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "dropbox",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "dropbox-who",
+            "dropbox-go"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "dropbox-who",
+          "gap": "sm",
+          "children": [
+            "dropbox-mark",
+            "dropbox-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "dropbox-mark",
+          "name": "dropbox-logo",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "dropbox-text",
+          "gap": "3xs",
+          "children": [
+            "dropbox-name",
+            "dropbox-state"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "dropbox-name",
+          "text": "Dropbox",
+          "component": "Text"
+        },
+        {
+          "id": "dropbox-state",
+          "text": "Not connected",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "dropbox-go",
+          "label": "Connect",
+          "tone": "primary",
+          "action": {
+            "name": "connect",
+            "context": {
+              "service": "Dropbox"
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "details-panel": {
+      "name": "Details panel",
+      "description": "One record's facts in a card: its name and status, then terms and values.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "title": "Invoice 1042",
+          "children": [
+            "status",
+            "facts"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "status",
+          "label": "Paid",
+          "tone": "success",
+          "component": "Badge"
+        },
+        {
+          "id": "facts",
+          "items": [
+            {
+              "term": "Client",
+              "value": "Northwind Traders"
+            },
+            {
+              "term": "Issued",
+              "value": "2 March 2027"
+            },
+            {
+              "term": "Amount",
+              "value": "€1,200.00",
+              "figures": true
+            }
+          ],
+          "component": "DescriptionList"
+        }
+      ]
+    },
+    "faq": {
+      "name": "FAQ",
+      "description": "Questions as an accordion under a title, the first answer open, and a way to ask something the list doesn't cover.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "md",
+          "children": [
+            "title",
+            "questions",
+            "ask"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "title",
+          "text": "Questions",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "questions",
+          "gap": "none",
+          "children": [
+            "q1",
+            "q2",
+            "q3"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "q1",
+          "title": "Do I need a build step?",
+          "open": true,
+          "children": [
+            "q1-a"
+          ],
+          "component": "Accordion"
+        },
+        {
+          "id": "q1-a",
+          "text": "No. Link one stylesheet and every class already exists.",
+          "component": "Text"
+        },
+        {
+          "id": "q2",
+          "title": "Does it work in a CMS?",
+          "open": false,
+          "children": [
+            "q2-a"
+          ],
+          "component": "Accordion"
+        },
+        {
+          "id": "q2-a",
+          "text": "Yes. Any class works in any HTML, including what an editor writes.",
+          "component": "Text"
+        },
+        {
+          "id": "q3",
+          "title": "Can I change the colours?",
+          "open": false,
+          "children": [
+            "q3-a"
+          ],
+          "component": "Accordion"
+        },
+        {
+          "id": "q3-a",
+          "text": "Set the palette tokens in your own stylesheet; every class follows.",
+          "component": "Text"
+        },
+        {
+          "id": "ask",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "ask-text",
+            "ask-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "ask-text",
+          "text": "Something else?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "ask-link",
+          "label": "Ask us",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "feature-grid": {
+      "name": "Feature grid",
+      "description": "What a product does, three to a row: an icon, a title and one sentence each.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "md",
+          "align": "start",
+          "children": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "f1",
+          "title": "No build step",
+          "body": "Link one stylesheet; every class is already there.",
+          "elevation": "flat",
+          "children": [
+            "f1-icon"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "f1-icon",
+          "name": "lightning",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "f2",
+          "title": "Light and dark",
+          "body": "Every colour is a pair, so both modes come for free.",
+          "elevation": "flat",
+          "children": [
+            "f2-icon"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "f2-icon",
+          "name": "circle-half",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "f3",
+          "title": "Fluid type",
+          "body": "Sizes grow with the screen, without a media query.",
+          "elevation": "flat",
+          "children": [
+            "f3-icon"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "f3-icon",
+          "name": "text-aa",
+          "size": "lg",
+          "component": "Icon"
+        }
+      ]
+    },
+    "filter-bar": {
+      "name": "Filter bar",
+      "description": "A search field, a segmented control for the view and the count of what is shown, above the table it filters.",
+      "data": {
+        "query": "",
+        "status": "All"
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "controls",
+            "count",
+            "invoices"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "controls",
+          "gap": "sm",
+          "align": "end",
+          "children": [
+            "search",
+            "status"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "search",
+          "label": "Filter invoices",
+          "type": "search",
+          "icon": "magnifying-glass",
+          "placeholder": "Filter invoices",
+          "value": {
+            "path": "/query"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "status",
+          "label": "Status",
+          "options": [
+            "All",
+            "Open",
+            "Paid"
+          ],
+          "value": {
+            "path": "/status"
+          },
+          "component": "Segmented"
+        },
+        {
+          "id": "count",
+          "text": "Showing 3 of 3 invoices",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "invoices",
+          "label": "Invoices",
+          "columns": [
+            {
+              "label": "Invoice",
+              "align": "start"
+            },
+            {
+              "label": "Client"
+            },
+            {
+              "label": "Amount",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            [
+              "1042",
+              "Northwind",
+              "€1,200"
+            ],
+            [
+              "1041",
+              "Contoso",
+              "€860"
+            ],
+            [
+              "1040",
+              "Fabrikam",
+              "€2,450"
+            ]
+          ],
+          "component": "Table"
+        }
+      ]
+    },
+    "invite-form": {
+      "name": "Invite form",
+      "description": "An email field and a role on one row, the button at the end, and a line on what the role can do.",
+      "data": {
+        "email": "",
+        "role": "Editor"
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "xs",
+          "children": [
+            "fields",
+            "hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "fields",
+          "gap": "xs",
+          "align": "end",
+          "children": [
+            "email",
+            "role",
+            "send"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "email",
+          "label": "Invite by email",
+          "type": "email",
+          "icon": "envelope-simple",
+          "placeholder": "name@example.com",
+          "value": {
+            "path": "/email"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "role",
+          "label": "Role",
+          "options": [
+            "Editor",
+            "Viewer",
+            "Owner"
+          ],
+          "value": {
+            "path": "/role"
+          },
+          "component": "Select"
+        },
+        {
+          "id": "send",
+          "label": "Send invite",
+          "tone": "primary",
+          "action": {
+            "name": "invite",
+            "context": {
+              "email": {
+                "path": "/email"
+              },
+              "role": {
+                "path": "/role"
+              }
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "hint",
+          "text": "Editors can change every project, but not billing.",
+          "variant": "supporting",
+          "component": "Text"
+        }
+      ]
+    },
+    "joined-workspace": {
+      "name": "Joined workspace",
+      "description": "Where an invitation ends: who is already there as a group of avatars, the workspace and your role, and one button to go in.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "title": "You’ve joined Grid Systems Co.",
+          "body": "Grace and 11 others are here. You’re an Editor.",
+          "children": [
+            "people",
+            "open",
+            "later"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "people",
+          "gap": "none",
+          "children": [
+            "gh",
+            "kj",
+            "mh",
+            "more"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "gh",
+          "initials": "GH",
+          "name": "Grace Hopper",
+          "tone": "accent-1",
+          "component": "Avatar"
+        },
+        {
+          "id": "kj",
+          "initials": "KJ",
+          "name": "Katherine Johnson",
+          "tone": "accent-2",
+          "overlap": true,
+          "component": "Avatar"
+        },
+        {
+          "id": "mh",
+          "initials": "MH",
+          "name": "Margaret Hamilton",
+          "tone": "accent-3",
+          "overlap": true,
+          "component": "Avatar"
+        },
+        {
+          "id": "more",
+          "initials": "+9",
+          "tone": "neutral",
+          "overlap": true,
+          "component": "Avatar"
+        },
+        {
+          "id": "open",
+          "label": "Open Grid Systems Co.",
+          "tone": "primary",
+          "action": {
+            "name": "open"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "later",
+          "text": "Not now? Your other workspaces stay as they were.",
+          "variant": "supporting",
+          "component": "Text"
+        }
+      ]
+    },
+    "member-list": {
+      "name": "Member list",
+      "description": "People one to a row: avatar, name and a supporting line, a role badge, and the row's actions behind one icon button at the end.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "header",
+            "ada",
+            "grace",
+            "katherine"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header",
+          "justify": "between",
+          "children": [
+            "title",
+            "invite"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "title",
+          "text": "Members",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "invite",
+          "label": "Invite",
+          "icon": "user-plus",
+          "action": {
+            "name": "invite"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "ada",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "ada-person",
+            "ada-end"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "ada-person",
+          "gap": "sm",
+          "children": [
+            "ada-avatar",
+            "ada-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "ada-end",
+          "gap": "xs",
+          "children": [
+            "ada-role",
+            "ada-actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "ada-avatar",
+          "initials": "AL",
+          "tone": "accent-1",
+          "name": "Ada Lovelace",
+          "component": "Avatar"
+        },
+        {
+          "id": "ada-who",
+          "gap": "3xs",
+          "children": [
+            "ada-name",
+            "ada-line"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "ada-name",
+          "text": "Ada Lovelace",
+          "component": "Text"
+        },
+        {
+          "id": "ada-line",
+          "text": "ada@example.com",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "ada-role",
+          "label": "Owner",
+          "tone": "accent",
+          "component": "Badge"
+        },
+        {
+          "id": "ada-actions",
+          "label": "Actions for Ada Lovelace",
+          "options": [
+            {
+              "label": "Change role",
+              "icon": "user-gear"
+            },
+            {
+              "label": "Remove",
+              "icon": "user-minus",
+              "tone": "danger",
+              "group": true
+            }
+          ],
+          "action": {
+            "name": "member",
+            "context": {
+              "member": "Ada Lovelace"
+            }
+          },
+          "component": "ActionMenu"
+        },
+        {
+          "id": "grace",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "grace-person",
+            "grace-end"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "grace-person",
+          "gap": "sm",
+          "children": [
+            "grace-avatar",
+            "grace-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "grace-end",
+          "gap": "xs",
+          "children": [
+            "grace-role",
+            "grace-actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "grace-avatar",
+          "initials": "GH",
+          "tone": "accent-2",
+          "name": "Grace Hopper",
+          "component": "Avatar"
+        },
+        {
+          "id": "grace-who",
+          "gap": "3xs",
+          "children": [
+            "grace-name",
+            "grace-line"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "grace-name",
+          "text": "Grace Hopper",
+          "component": "Text"
+        },
+        {
+          "id": "grace-line",
+          "text": "grace@example.com",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "grace-role",
+          "label": "Editor",
+          "tone": "neutral",
+          "component": "Badge"
+        },
+        {
+          "id": "grace-actions",
+          "label": "Actions for Grace Hopper",
+          "options": [
+            {
+              "label": "Change role",
+              "icon": "user-gear"
+            },
+            {
+              "label": "Remove",
+              "icon": "user-minus",
+              "tone": "danger",
+              "group": true
+            }
+          ],
+          "action": {
+            "name": "member",
+            "context": {
+              "member": "Grace Hopper"
+            }
+          },
+          "component": "ActionMenu"
+        },
+        {
+          "id": "katherine",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "katherine-person",
+            "katherine-end"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "katherine-person",
+          "gap": "sm",
+          "children": [
+            "katherine-avatar",
+            "katherine-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "katherine-end",
+          "gap": "xs",
+          "children": [
+            "katherine-role",
+            "katherine-actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "katherine-avatar",
+          "initials": "KJ",
+          "tone": "accent-3",
+          "name": "Katherine Johnson",
+          "component": "Avatar"
+        },
+        {
+          "id": "katherine-who",
+          "gap": "3xs",
+          "children": [
+            "katherine-name",
+            "katherine-line"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "katherine-name",
+          "text": "Katherine Johnson",
+          "component": "Text"
+        },
+        {
+          "id": "katherine-line",
+          "text": "Invited 2 days ago",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "katherine-role",
+          "label": "Pending",
+          "tone": "warning",
+          "component": "Badge"
+        },
+        {
+          "id": "katherine-actions",
+          "label": "Actions for Katherine Johnson",
+          "options": [
+            {
+              "label": "Change role",
+              "icon": "user-gear"
+            },
+            {
+              "label": "Remove",
+              "icon": "user-minus",
+              "tone": "danger",
+              "group": true
+            }
+          ],
+          "action": {
+            "name": "member",
+            "context": {
+              "member": "Katherine Johnson"
+            }
+          },
+          "component": "ActionMenu"
+        }
+      ]
+    },
+    "newsletter": {
+      "name": "Newsletter sign-up",
+      "description": "A title, what people get and how often, and an email field beside its Subscribe button.",
+      "data": {
+        "email": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "title",
+            "hint",
+            "form"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "title",
+          "text": "Release notes by email",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "hint",
+          "text": "One email when a version ships, about once a month.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "form",
+          "gap": "xs",
+          "align": "end",
+          "children": [
+            "email",
+            "subscribe"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "email",
+          "label": "Email",
+          "type": "email",
+          "icon": "envelope-simple",
+          "placeholder": "ada@example.com",
+          "value": {
+            "path": "/email"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "subscribe",
+          "label": "Subscribe",
+          "tone": "primary",
+          "action": {
+            "name": "subscribe",
+            "context": {
+              "email": {
+                "path": "/email"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "no-results": {
+      "name": "No results",
+      "description": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
+      "data": {
+        "query": "quarterly forcast"
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "md",
+          "align": "center",
+          "children": [
+            "search",
+            "empty",
+            "all"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "search",
+          "gap": "xs",
+          "children": [
+            "query",
+            "clear"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "query",
+          "label": "Search projects",
+          "type": "search",
+          "icon": "magnifying-glass",
+          "value": {
+            "path": "/query"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "clear",
+          "label": "Clear search",
+          "icon": "x",
+          "size": "icon",
+          "tone": "ghost",
+          "action": {
+            "name": "clear"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "empty",
+          "title": "No projects match “quarterly forcast”",
+          "body": "Check the spelling, or search all workspaces.",
+          "icon": "magnifying-glass",
+          "component": "EmptyState"
+        },
+        {
+          "id": "all",
+          "label": "Search all workspaces",
+          "tone": "primary",
+          "action": {
+            "name": "search-all",
+            "context": {
+              "query": {
+                "path": "/query"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "notification-list": {
+      "name": "Notification list",
+      "description": "A panel of notifications, newest first: an unread one carries a dot at the end, and one action marks them all read.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "title": "Notifications",
+          "children": [
+            "header",
+            "n1",
+            "n2",
+            "n3"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "header",
+          "justify": "end",
+          "children": [
+            "read-all"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "read-all",
+          "label": "Mark all read",
+          "tone": "ghost",
+          "action": {
+            "name": "read-all"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "n1",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "n1-text",
+            "n1-dot"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "n1-text",
+          "gap": "3xs",
+          "children": [
+            "n1-what",
+            "n1-when"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "n1-what",
+          "text": "Grace replied to your comment on Q3 report",
+          "component": "Text"
+        },
+        {
+          "id": "n1-when",
+          "text": "5 minutes ago",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "n1-dot",
+          "name": "circle",
+          "size": "sm",
+          "label": "Unread",
+          "component": "Icon"
+        },
+        {
+          "id": "n2",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "n2-text",
+            "n2-dot"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "n2-text",
+          "gap": "3xs",
+          "children": [
+            "n2-what",
+            "n2-when"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "n2-what",
+          "text": "Katherine accepted your invite",
+          "component": "Text"
+        },
+        {
+          "id": "n2-when",
+          "text": "1 hour ago",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "n2-dot",
+          "name": "circle",
+          "size": "sm",
+          "label": "Unread",
+          "component": "Icon"
+        },
+        {
+          "id": "n3",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "n3-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "n3-text",
+          "gap": "3xs",
+          "children": [
+            "n3-what",
+            "n3-when"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "n3-what",
+          "text": "Export finished: invoices.csv",
+          "component": "Text"
+        },
+        {
+          "id": "n3-when",
+          "text": "Yesterday",
+          "variant": "supporting",
+          "component": "Text"
+        }
+      ]
+    },
+    "onboarding-checklist": {
+      "name": "Onboarding checklist",
+      "description": "The first things to do, with how far along you are: done steps checked, the next ones with their buttons.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "title": "Get started",
+          "children": [
+            "progress",
+            "t1",
+            "t2",
+            "t3"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "progress",
+          "label": "1 of 3 done",
+          "value": 1,
+          "max": 3,
+          "component": "Progress"
+        },
+        {
+          "id": "t1",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "t1-what"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "t1-what",
+          "gap": "sm",
+          "children": [
+            "t1-mark",
+            "t1-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "t1-mark",
+          "name": "check-circle",
+          "label": "Done",
+          "component": "Icon"
+        },
+        {
+          "id": "t1-text",
+          "gap": "3xs",
+          "children": [
+            "t1-title",
+            "t1-hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "t1-title",
+          "text": "Create your workspace",
+          "component": "Text"
+        },
+        {
+          "id": "t1-hint",
+          "text": "Done on Monday.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "t2",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "t2-what",
+            "t2-go"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "t2-what",
+          "gap": "sm",
+          "children": [
+            "t2-mark",
+            "t2-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "t2-mark",
+          "name": "circle",
+          "label": "To do",
+          "component": "Icon"
+        },
+        {
+          "id": "t2-text",
+          "gap": "3xs",
+          "children": [
+            "t2-title",
+            "t2-hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "t2-title",
+          "text": "Invite your team",
+          "component": "Text"
+        },
+        {
+          "id": "t2-hint",
+          "text": "People you invite can see every project.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "t2-go",
+          "label": "Invite",
+          "action": {
+            "name": "invite"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "t3",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "t3-what",
+            "t3-go"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "t3-what",
+          "gap": "sm",
+          "children": [
+            "t3-mark",
+            "t3-text"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "t3-mark",
+          "name": "circle",
+          "label": "To do",
+          "component": "Icon"
+        },
+        {
+          "id": "t3-text",
+          "gap": "3xs",
+          "children": [
+            "t3-title",
+            "t3-hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "t3-title",
+          "text": "Import your files",
+          "component": "Text"
+        },
+        {
+          "id": "t3-hint",
+          "text": "From a folder or another tool.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "t3-go",
+          "label": "Import",
+          "action": {
+            "name": "import"
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "page-header": {
+      "name": "Page header",
+      "description": "Where the page sits, its title and one supporting line, with the page's actions at the end of the title row.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "xs",
+          "children": [
+            "crumbs",
+            "bar"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "crumbs",
+          "items": [
+            {
+              "label": "Projects",
+              "href": "#"
+            }
+          ],
+          "current": "Q3 report",
+          "component": "Breadcrumbs"
+        },
+        {
+          "id": "bar",
+          "justify": "between",
+          "gap": "md",
+          "children": [
+            "heading",
+            "actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "heading",
+          "gap": "3xs",
+          "children": [
+            "title",
+            "edited"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "title",
+          "text": "Q3 report",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "edited",
+          "text": "Edited 2 hours ago by Ada Lovelace",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "actions",
+          "gap": "xs",
+          "children": [
+            "share",
+            "publish",
+            "more"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "share",
+          "label": "Share",
+          "icon": "share-network",
+          "action": {
+            "name": "share"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "publish",
+          "label": "Publish",
+          "tone": "primary",
+          "action": {
+            "name": "publish"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "more",
+          "label": "More actions for Q3 report",
+          "options": [
+            {
+              "label": "Duplicate",
+              "icon": "copy"
+            },
+            {
+              "label": "Delete",
+              "icon": "trash",
+              "tone": "danger",
+              "group": true
+            }
+          ],
+          "action": {
+            "name": "more"
+          },
+          "component": "ActionMenu"
+        }
+      ]
+    },
+    "pricing": {
+      "name": "Pricing",
+      "description": "Plans side by side, each a card with a price, what it includes and its own button; the recommended plan is raised and takes the primary button.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "md",
+          "align": "start",
+          "children": [
+            "starter",
+            "team",
+            "business"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "starter",
+          "title": "Starter",
+          "body": "For one person trying it out.",
+          "elevation": "flat",
+          "children": [
+            "starter-price",
+            "starter-unit",
+            "starter-items",
+            "starter-choose"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "starter-price",
+          "text": "€0",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "starter-unit",
+          "text": "per seat a month",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "starter-items",
+          "children": [
+            "starter-item-0",
+            "starter-item-1"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "starter-item-0",
+          "text": "3 projects",
+          "component": "Text"
+        },
+        {
+          "id": "starter-item-1",
+          "text": "Community support",
+          "component": "Text"
+        },
+        {
+          "id": "starter-choose",
+          "label": "Choose Starter",
+          "tone": "secondary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": "Starter"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "team",
+          "title": "Team",
+          "body": "For teams shipping every week.",
+          "elevation": "raised",
+          "children": [
+            "team-price",
+            "team-unit",
+            "team-items",
+            "team-choose"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "team-price",
+          "text": "€12",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "team-unit",
+          "text": "per seat a month",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "team-items",
+          "children": [
+            "team-item-0",
+            "team-item-1",
+            "team-item-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "team-item-0",
+          "text": "Unlimited projects",
+          "component": "Text"
+        },
+        {
+          "id": "team-item-1",
+          "text": "Shared libraries",
+          "component": "Text"
+        },
+        {
+          "id": "team-item-2",
+          "text": "Email support",
+          "component": "Text"
+        },
+        {
+          "id": "team-choose",
+          "label": "Choose Team",
+          "tone": "primary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": "Team"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "business",
+          "title": "Business",
+          "body": "For companies with many teams.",
+          "elevation": "flat",
+          "children": [
+            "business-price",
+            "business-unit",
+            "business-items",
+            "business-choose"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "business-price",
+          "text": "€24",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "business-unit",
+          "text": "per seat a month",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "business-items",
+          "children": [
+            "business-item-0",
+            "business-item-1",
+            "business-item-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "business-item-0",
+          "text": "Everything in Team",
+          "component": "Text"
+        },
+        {
+          "id": "business-item-1",
+          "text": "Single sign-on",
+          "component": "Text"
+        },
+        {
+          "id": "business-item-2",
+          "text": "Audit log",
+          "component": "Text"
+        },
+        {
+          "id": "business-choose",
+          "label": "Choose Business",
+          "tone": "secondary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": "Business"
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "settings-section": {
+      "name": "Settings section",
+      "description": "A titled group of settings, one per row: the control named by the setting, a line on what it does, a rule between rows.",
+      "data": {
+        "mentions": true,
+        "summary": false,
+        "language": "English (UK)"
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "title",
+            "hint",
+            "mentions",
+            "rule-1",
+            "summary",
+            "rule-2",
+            "language",
+            "actions"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "title",
+          "text": "Notifications",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "hint",
+          "text": "Choose what reaches your inbox.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "mentions",
+          "gap": "3xs",
+          "children": [
+            "mentions-switch",
+            "mentions-hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "mentions-switch",
+          "label": "Mentions",
+          "kind": "switch",
+          "checked": {
+            "path": "/mentions"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "mentions-hint",
+          "text": "When someone mentions you in a comment.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "rule-1",
+          "component": "Divider"
+        },
+        {
+          "id": "summary",
+          "gap": "3xs",
+          "children": [
+            "summary-switch",
+            "summary-hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "summary-switch",
+          "label": "Weekly summary",
+          "kind": "switch",
+          "checked": {
+            "path": "/summary"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "summary-hint",
+          "text": "A digest of the week's changes, on Monday mornings.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "rule-2",
+          "component": "Divider"
+        },
+        {
+          "id": "language",
+          "gap": "3xs",
+          "children": [
+            "language-select",
+            "language-hint"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "language-select",
+          "label": "Language",
+          "options": [
+            "English (UK)",
+            "Deutsch",
+            "Suomi"
+          ],
+          "value": {
+            "path": "/language"
+          },
+          "component": "Select"
+        },
+        {
+          "id": "language-hint",
+          "text": "Used for emails and dates.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "actions",
+          "justify": "end",
+          "gap": "xs",
+          "children": [
+            "cancel",
+            "save"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "cancel",
+          "label": "Cancel",
+          "action": {
+            "name": "cancel"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "save",
+          "label": "Save",
+          "tone": "primary",
+          "action": {
+            "name": "save",
+            "context": {
+              "mentions": {
+                "path": "/mentions"
+              },
+              "summary": {
+                "path": "/summary"
+              },
+              "language": {
+                "path": "/language"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "sign-in-code": {
+      "name": "Sign-in code",
+      "description": "A code sent by email: six cells, the address it went to, and a way to send another.",
+      "data": {
+        "code": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Check your email",
+          "children": [
+            "intro",
+            "code",
+            "submit",
+            "again"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "intro",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "intro-text",
+            "intro-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "intro-text",
+          "text": "We sent a six-digit code to ada@example.com.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "intro-link",
+          "label": "Not you?",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "code",
+          "label": "Sign-in code",
+          "value": {
+            "path": "/code"
+          },
+          "component": "OneTimeCode"
+        },
+        {
+          "id": "submit",
+          "label": "Sign in",
+          "tone": "primary",
+          "type": "submit",
+          "action": {
+            "name": "verify",
+            "context": {
+              "code": {
+                "path": "/code"
+              }
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "again",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "again-text",
+            "again-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "again-text",
+          "text": "Didn’t get it?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "again-link",
+          "label": "Send another code",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "sign-in-password": {
+      "name": "Sign in with a password",
+      "description": "The second step of signing in: who is signing in with a way back, the password, then the other ways in.",
+      "data": {
+        "password": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Enter your password",
+          "children": [
+            "intro",
+            "password",
+            "submit",
+            "other"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "intro",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "intro-text",
+            "intro-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "intro-text",
+          "text": "Signing in as ada@example.com.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "intro-link",
+          "label": "Not you?",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "password",
+          "label": "Password",
+          "type": "password",
+          "icon": "lock-simple",
+          "placeholder": "Your password",
+          "value": {
+            "path": "/password"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "submit",
+          "label": "Sign in",
+          "tone": "primary",
+          "type": "submit",
+          "action": {
+            "name": "sign-in",
+            "context": {
+              "password": {
+                "path": "/password"
+              }
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "other",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "other-text",
+            "other-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "other-text",
+          "text": "No password?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "other-link",
+          "label": "Email me a code",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "sign-in": {
+      "name": "Sign in",
+      "description": "The first step of signing in: providers, a passkey, then an email and Continue, with links to sign up and to single sign-on.",
+      "data": {
+        "email": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Sign in",
+          "body": "Welcome back.",
+          "children": [
+            "lead",
+            "providers-rule",
+            "providers",
+            "passkey",
+            "or",
+            "email",
+            "continue",
+            "sso"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "lead",
+          "gap": "3xs",
+          "children": [
+            "lead-text",
+            "lead-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "lead-text",
+          "text": "Don’t have an account?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "lead-link",
+          "label": "Create one",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "providers-rule",
+          "text": "Continue with",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "providers",
+          "gap": "xs",
+          "children": [
+            "providers-1",
+            "providers-2"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "providers-1",
+          "gap": "xs",
+          "children": [
+            "google",
+            "apple"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "providers-2",
+          "gap": "xs",
+          "children": [
+            "github",
+            "microsoft"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "google",
+          "label": "Google",
+          "icon": "google-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "google"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "apple",
+          "label": "Apple",
+          "icon": "apple-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "apple"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "github",
+          "label": "GitHub",
+          "icon": "github-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "github"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "microsoft",
+          "label": "Microsoft",
+          "icon": "windows-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "microsoft"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "passkey",
+          "label": "Sign in with a passkey",
+          "icon": "fingerprint",
+          "action": {
+            "name": "passkey"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "or",
+          "component": "Divider"
+        },
+        {
+          "id": "email",
+          "label": "Email",
+          "type": "email",
+          "icon": "envelope-simple",
+          "placeholder": "ada@example.com",
+          "value": {
+            "path": "/email"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "continue",
+          "label": "Continue",
+          "tone": "primary",
+          "type": "submit",
+          "action": {
+            "name": "continue",
+            "context": {
+              "email": {
+                "path": "/email"
+              }
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "sso",
+          "gap": "3xs",
+          "children": [
+            "sso-text",
+            "sso-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "sso-text",
+          "text": "Signing in through work?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "sso-link",
+          "label": "Use single sign-on",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "sign-up": {
+      "name": "Create account",
+      "description": "The first step of signing up, built like sign-in: what the plan costs, the providers, then the work email and Continue.",
+      "data": {
+        "email": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Create your account",
+          "children": [
+            "intro",
+            "providers-rule",
+            "providers",
+            "or",
+            "email",
+            "continue"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "intro",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "intro-text",
+            "intro-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "intro-text",
+          "text": "Free for teams of up to three. No card needed.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "intro-link",
+          "label": "Have an account?",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "providers-rule",
+          "text": "Continue with",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "providers",
+          "gap": "xs",
+          "children": [
+            "providers-1",
+            "providers-2"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "providers-1",
+          "gap": "xs",
+          "children": [
+            "google",
+            "apple"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "providers-2",
+          "gap": "xs",
+          "children": [
+            "github",
+            "microsoft"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "google",
+          "label": "Google",
+          "icon": "google-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "google"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "apple",
+          "label": "Apple",
+          "icon": "apple-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "apple"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "github",
+          "label": "GitHub",
+          "icon": "github-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "github"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "microsoft",
+          "label": "Microsoft",
+          "icon": "windows-logo",
+          "action": {
+            "name": "provider",
+            "context": {
+              "provider": "microsoft"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "or",
+          "component": "Divider"
+        },
+        {
+          "id": "email",
+          "label": "Work email",
+          "type": "email",
+          "icon": "envelope-simple",
+          "placeholder": "Your work email",
+          "value": {
+            "path": "/email"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "continue",
+          "label": "Continue",
+          "tone": "primary",
+          "type": "submit",
+          "action": {
+            "name": "continue",
+            "context": {
+              "email": {
+                "path": "/email"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "upload-list": {
+      "name": "Upload list",
+      "description": "Files below the drop zone, one to a row: a bar while uploading with a way to cancel, the size once done, and the reason and a retry when it failed.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "drop",
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "drop",
+          "title": "Drop files here",
+          "hint": "PNG, JPG or TIFF, up to 10 MB.",
+          "multiple": true,
+          "component": "FileUpload"
+        },
+        {
+          "id": "f1",
+          "justify": "between",
+          "children": [
+            "f1-text",
+            "f1-done"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "f1-text",
+          "gap": "3xs",
+          "children": [
+            "f1-name",
+            "f1-size"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "f1-name",
+          "text": "cover.png",
+          "component": "Text"
+        },
+        {
+          "id": "f1-size",
+          "text": "2.4 MB",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "f1-done",
+          "name": "check-circle",
+          "label": "Uploaded",
+          "component": "Icon"
+        },
+        {
+          "id": "f2",
+          "gap": "sm",
+          "children": [
+            "f2-bar",
+            "f2-cancel"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "f2-bar",
+          "label": "team-photo.jpg",
+          "value": 45,
+          "text": "45% uploaded",
+          "component": "Progress"
+        },
+        {
+          "id": "f2-cancel",
+          "label": "Cancel team-photo.jpg",
+          "icon": "x",
+          "tone": "ghost",
+          "component": "IconButton"
+        },
+        {
+          "id": "f3",
+          "justify": "between",
+          "children": [
+            "f3-text",
+            "f3-retry"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "f3-text",
+          "gap": "3xs",
+          "children": [
+            "f3-name",
+            "f3-why"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "f3-name",
+          "text": "poster.tiff",
+          "component": "Text"
+        },
+        {
+          "id": "f3-why",
+          "text": "Upload failed. The file is over 10 MB.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "f3-retry",
+          "label": "Retry poster.tiff",
+          "icon": "arrow-clockwise",
+          "tone": "ghost",
+          "component": "IconButton"
+        }
+      ]
+    },
+    "verify-email": {
+      "name": "Verify email",
+      "description": "The last step of signing up: the code sent to the new address, how long it lasts, and a way to change the address.",
+      "data": {
+        "code": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "title": "Check your email",
+          "children": [
+            "intro",
+            "code",
+            "submit",
+            "again"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "intro",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "intro-text",
+            "intro-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "intro-text",
+          "text": "We sent a six-digit code to ada@example.com. It expires in 10 minutes.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "intro-link",
+          "label": "Change it",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "code",
+          "label": "Verification code",
+          "value": {
+            "path": "/code"
+          },
+          "component": "OneTimeCode"
+        },
+        {
+          "id": "submit",
+          "label": "Verify email",
+          "tone": "primary",
+          "type": "submit",
+          "action": {
+            "name": "verify",
+            "context": {
+              "code": {
+                "path": "/code"
+              }
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "again",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "again-text",
+            "again-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "again-text",
+          "text": "Didn’t get it?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "again-link",
+          "label": "Send another code",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
     }
   },
   "contracts": {

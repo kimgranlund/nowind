@@ -293,7 +293,7 @@ PATTERNS = [
     },
     {
         "slug": "member-list", "since": "0.20.0", "name": "Member list", "icon": "ph-users", "group": "Data",
-        "components": ["avatar", "badge", "action-menu"],
+        "components": ["avatar", "badge", "action-menu", "button"],
         "summary": "People one to a row: avatar, name and a supporting line, a role badge, and the row's actions behind one icon button at the end.",
         "html": f"""<section class="flex flex-col gap-sm max-w-form" aria-labelledby="pat-members">
   <div class="flex items-center justify-between gap-sm"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="{BTN_PRIMARY}"><i class="icon ph ph-user-plus"></i><span>Invite</span></button></div>

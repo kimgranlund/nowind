@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "connections",
+  "name": "Connections",
+  "since": "0.20.0",
+  "description": "The services an account is linked to, one per row: its mark, its name and state, and one button to use or connect it.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Your connectors",
+      "children": [
+        "tools",
+        "unsplash",
+        "getty",
+        "dropbox"
+      ]
+    },
+    {
+      "id": "tools",
+      "component": "row",
+      "justify": "end",
+      "children": [
+        "browse"
+      ]
+    },
+    {
+      "id": "browse",
+      "component": "icon-button",
+      "label": "Browse connectors",
+      "icon": "squares-four",
+      "tone": "ghost"
+    },
+    {
+      "id": "unsplash",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "unsplash-who",
+        "unsplash-go"
+      ]
+    },
+    {
+      "id": "unsplash-who",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "unsplash-mark",
+        "unsplash-text"
+      ]
+    },
+    {
+      "id": "unsplash-mark",
+      "component": "icon",
+      "name": "camera",
+      "size": "lg"
+    },
+    {
+      "id": "unsplash-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "unsplash-name",
+        "unsplash-state"
+      ]
+    },
+    {
+      "id": "unsplash-name",
+      "component": "text",
+      "text": "Unsplash"
+    },
+    {
+      "id": "unsplash-state",
+      "component": "text",
+      "text": "Connected",
+      "variant": "supporting"
+    },
+    {
+      "id": "unsplash-go",
+      "component": "button",
+      "label": "Use",
+      "tone": "secondary",
+      "action": {
+        "name": "use",
+        "context": {
+          "service": "Unsplash"
+        }
+      }
+    },
+    {
+      "id": "getty",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "getty-who",
+        "getty-go"
+      ]
+    },
+    {
+      "id": "getty-who",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "getty-mark",
+        "getty-text"
+      ]
+    },
+    {
+      "id": "getty-mark",
+      "component": "icon",
+      "name": "image",
+      "size": "lg"
+    },
+    {
+      "id": "getty-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "getty-name",
+        "getty-state"
+      ]
+    },
+    {
+      "id": "getty-name",
+      "component": "text",
+      "text": "Getty Images"
+    },
+    {
+      "id": "getty-state",
+      "component": "text",
+      "text": "Connected",
+      "variant": "supporting"
+    },
+    {
+      "id": "getty-go",
+      "component": "button",
+      "label": "Use",
+      "tone": "secondary",
+      "action": {
+        "name": "use",
+        "context": {
+          "service": "Getty Images"
+        }
+      }
+    },
+    {
+      "id": "dropbox",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "dropbox-who",
+        "dropbox-go"
+      ]
+    },
+    {
+      "id": "dropbox-who",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "dropbox-mark",
+        "dropbox-text"
+      ]
+    },
+    {
+      "id": "dropbox-mark",
+      "component": "icon",
+      "name": "dropbox-logo",
+      "size": "lg"
+    },
+    {
+      "id": "dropbox-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "dropbox-name",
+        "dropbox-state"
+      ]
+    },
+    {
+      "id": "dropbox-name",
+      "component": "text",
+      "text": "Dropbox"
+    },
+    {
+      "id": "dropbox-state",
+      "component": "text",
+      "text": "Not connected",
+      "variant": "supporting"
+    },
+    {
+      "id": "dropbox-go",
+      "component": "button",
+      "label": "Connect",
+      "tone": "primary",
+      "action": {
+        "name": "connect",
+        "context": {
+          "service": "Dropbox"
+        }
+      }
+    }
+  ]
+}

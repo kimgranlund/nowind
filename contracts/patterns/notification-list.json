@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "notification-list",
+  "name": "Notification list",
+  "since": "0.20.0",
+  "description": "A panel of notifications, newest first: an unread one carries a dot at the end, and one action marks them all read.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Notifications",
+      "children": [
+        "header",
+        "n1",
+        "n2",
+        "n3"
+      ]
+    },
+    {
+      "id": "header",
+      "component": "row",
+      "justify": "end",
+      "children": [
+        "read-all"
+      ]
+    },
+    {
+      "id": "read-all",
+      "component": "button",
+      "label": "Mark all read",
+      "tone": "ghost",
+      "action": {
+        "name": "read-all"
+      }
+    },
+    {
+      "id": "n1",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "n1-text",
+        "n1-dot"
+      ]
+    },
+    {
+      "id": "n1-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "n1-what",
+        "n1-when"
+      ]
+    },
+    {
+      "id": "n1-what",
+      "component": "text",
+      "text": "Grace replied to your comment on Q3 report"
+    },
+    {
+      "id": "n1-when",
+      "component": "text",
+      "text": "5 minutes ago",
+      "variant": "supporting"
+    },
+    {
+      "id": "n1-dot",
+      "component": "icon",
+      "name": "circle",
+      "size": "sm",
+      "label": "Unread"
+    },
+    {
+      "id": "n2",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "n2-text",
+        "n2-dot"
+      ]
+    },
+    {
+      "id": "n2-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "n2-what",
+        "n2-when"
+      ]
+    },
+    {
+      "id": "n2-what",
+      "component": "text",
+      "text": "Katherine accepted your invite"
+    },
+    {
+      "id": "n2-when",
+      "component": "text",
+      "text": "1 hour ago",
+      "variant": "supporting"
+    },
+    {
+      "id": "n2-dot",
+      "component": "icon",
+      "name": "circle",
+      "size": "sm",
+      "label": "Unread"
+    },
+    {
+      "id": "n3",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "n3-text"
+      ]
+    },
+    {
+      "id": "n3-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "n3-what",
+        "n3-when"
+      ]
+    },
+    {
+      "id": "n3-what",
+      "component": "text",
+      "text": "Export finished: invoices.csv"
+    },
+    {
+      "id": "n3-when",
+      "component": "text",
+      "text": "Yesterday",
+      "variant": "supporting"
+    }
+  ]
+}

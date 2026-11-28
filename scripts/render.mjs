@@ -114,17 +114,24 @@ export function parts(part, out = []) {
 }
 
 // Renders a component tree: nodes in the flat form A2UI uses ({id, component, …props, children: [ids]}), where component
-// is a contract id. The first node is the root; children are rendered first and handed to the slot that takes them.
-export function renderTree(nodes, contracts) {
+// is a contract id. The node with id root is drawn (else the first); children are rendered first and handed to the slot
+// that takes them. As the A2UI runtime does, an id prop the node leaves out is derived (prefix + the node's id), and a
+// prop bound to the data model ({path: "/a/b"}) reads its value from data.
+export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);
   const draw = (id, trail = new Set()) => {
     const node = byId.get(id);
     if (!node || trail.has(id)) return "";
     const contract = contracts[node.component];
     if (!contract) throw new Error(`no contract ${node.component}`);
-    const { id: _id, component: _c, ...props } = node;
-    for (const [k, p] of Object.entries(contract.props)) if (p.type === "children" && props[k]) props[k] = props[k].map((c) => draw(c, new Set(trail).add(id)));
+    const { id: _id, component: _c, action: _a, ...props } = node;
+    for (const [k, v] of Object.entries(props)) if (v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string") props[k] = at(v.path);
+    for (const [k, p] of Object.entries(contract.props)) {
+      if (p.type === "id" && props[k] === undefined) props[k] = `${prefix}${node.id}`;
+      if (p.type === "children" && props[k]) props[k] = props[k].map((c) => draw(c, new Set(trail).add(id)));
+    }
     return render(contract, props);
   };
-  return draw(nodes[0].id);
+  return draw(byId.has("root") ? "root" : nodes[0].id);
 }

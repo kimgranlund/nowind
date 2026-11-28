@@ -1,0 +1,297 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "member-list",
+  "name": "Member list",
+  "since": "0.20.0",
+  "description": "People one to a row: avatar, name and a supporting line, a role badge, and the row's actions behind one icon button at the end.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "header",
+        "ada",
+        "grace",
+        "katherine"
+      ]
+    },
+    {
+      "id": "header",
+      "component": "row",
+      "justify": "between",
+      "children": [
+        "title",
+        "invite"
+      ]
+    },
+    {
+      "id": "title",
+      "component": "text",
+      "text": "Members",
+      "variant": "title"
+    },
+    {
+      "id": "invite",
+      "component": "button",
+      "label": "Invite",
+      "icon": "user-plus",
+      "action": {
+        "name": "invite"
+      }
+    },
+    {
+      "id": "ada",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "ada-person",
+        "ada-end"
+      ]
+    },
+    {
+      "id": "ada-person",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "ada-avatar",
+        "ada-who"
+      ]
+    },
+    {
+      "id": "ada-end",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "ada-role",
+        "ada-actions"
+      ]
+    },
+    {
+      "id": "ada-avatar",
+      "component": "avatar",
+      "initials": "AL",
+      "tone": "accent-1",
+      "name": "Ada Lovelace"
+    },
+    {
+      "id": "ada-who",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "ada-name",
+        "ada-line"
+      ]
+    },
+    {
+      "id": "ada-name",
+      "component": "text",
+      "text": "Ada Lovelace"
+    },
+    {
+      "id": "ada-line",
+      "component": "text",
+      "text": "ada@example.com",
+      "variant": "supporting"
+    },
+    {
+      "id": "ada-role",
+      "component": "badge",
+      "label": "Owner",
+      "tone": "accent"
+    },
+    {
+      "id": "ada-actions",
+      "component": "action-menu",
+      "label": "Actions for Ada Lovelace",
+      "options": [
+        {
+          "label": "Change role",
+          "icon": "user-gear"
+        },
+        {
+          "label": "Remove",
+          "icon": "user-minus",
+          "tone": "danger",
+          "group": true
+        }
+      ],
+      "action": {
+        "name": "member",
+        "context": {
+          "member": "Ada Lovelace"
+        }
+      }
+    },
+    {
+      "id": "grace",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "grace-person",
+        "grace-end"
+      ]
+    },
+    {
+      "id": "grace-person",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "grace-avatar",
+        "grace-who"
+      ]
+    },
+    {
+      "id": "grace-end",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "grace-role",
+        "grace-actions"
+      ]
+    },
+    {
+      "id": "grace-avatar",
+      "component": "avatar",
+      "initials": "GH",
+      "tone": "accent-2",
+      "name": "Grace Hopper"
+    },
+    {
+      "id": "grace-who",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "grace-name",
+        "grace-line"
+      ]
+    },
+    {
+      "id": "grace-name",
+      "component": "text",
+      "text": "Grace Hopper"
+    },
+    {
+      "id": "grace-line",
+      "component": "text",
+      "text": "grace@example.com",
+      "variant": "supporting"
+    },
+    {
+      "id": "grace-role",
+      "component": "badge",
+      "label": "Editor",
+      "tone": "neutral"
+    },
+    {
+      "id": "grace-actions",
+      "component": "action-menu",
+      "label": "Actions for Grace Hopper",
+      "options": [
+        {
+          "label": "Change role",
+          "icon": "user-gear"
+        },
+        {
+          "label": "Remove",
+          "icon": "user-minus",
+          "tone": "danger",
+          "group": true
+        }
+      ],
+      "action": {
+        "name": "member",
+        "context": {
+          "member": "Grace Hopper"
+        }
+      }
+    },
+    {
+      "id": "katherine",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "katherine-person",
+        "katherine-end"
+      ]
+    },
+    {
+      "id": "katherine-person",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "katherine-avatar",
+        "katherine-who"
+      ]
+    },
+    {
+      "id": "katherine-end",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "katherine-role",
+        "katherine-actions"
+      ]
+    },
+    {
+      "id": "katherine-avatar",
+      "component": "avatar",
+      "initials": "KJ",
+      "tone": "accent-3",
+      "name": "Katherine Johnson"
+    },
+    {
+      "id": "katherine-who",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "katherine-name",
+        "katherine-line"
+      ]
+    },
+    {
+      "id": "katherine-name",
+      "component": "text",
+      "text": "Katherine Johnson"
+    },
+    {
+      "id": "katherine-line",
+      "component": "text",
+      "text": "Invited 2 days ago",
+      "variant": "supporting"
+    },
+    {
+      "id": "katherine-role",
+      "component": "badge",
+      "label": "Pending",
+      "tone": "warning"
+    },
+    {
+      "id": "katherine-actions",
+      "component": "action-menu",
+      "label": "Actions for Katherine Johnson",
+      "options": [
+        {
+          "label": "Change role",
+          "icon": "user-gear"
+        },
+        {
+          "label": "Remove",
+          "icon": "user-minus",
+          "tone": "danger",
+          "group": true
+        }
+      ],
+      "action": {
+        "name": "member",
+        "context": {
+          "member": "Katherine Johnson"
+        }
+      }
+    }
+  ]
+}

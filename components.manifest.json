@@ -4180,7 +4180,8 @@
       "components": [
         "avatar",
         "badge",
-        "action-menu"
+        "action-menu",
+        "button"
       ],
       "use": [
         "Truncate the name and the supporting line, so the badge and actions stay on the row."

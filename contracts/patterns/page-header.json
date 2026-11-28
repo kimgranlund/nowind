@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "page-header",
+  "name": "Page header",
+  "since": "0.20.0",
+  "description": "Where the page sits, its title and one supporting line, with the page's actions at the end of the title row.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "crumbs",
+        "bar"
+      ]
+    },
+    {
+      "id": "crumbs",
+      "component": "breadcrumbs",
+      "items": [
+        {
+          "label": "Projects",
+          "href": "#"
+        }
+      ],
+      "current": "Q3 report"
+    },
+    {
+      "id": "bar",
+      "component": "row",
+      "justify": "between",
+      "gap": "md",
+      "children": [
+        "heading",
+        "actions"
+      ]
+    },
+    {
+      "id": "heading",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "title",
+        "edited"
+      ]
+    },
+    {
+      "id": "title",
+      "component": "text",
+      "text": "Q3 report",
+      "variant": "title"
+    },
+    {
+      "id": "edited",
+      "component": "text",
+      "text": "Edited 2 hours ago by Ada Lovelace",
+      "variant": "supporting"
+    },
+    {
+      "id": "actions",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "share",
+        "publish",
+        "more"
+      ]
+    },
+    {
+      "id": "share",
+      "component": "button",
+      "label": "Share",
+      "icon": "share-network",
+      "action": {
+        "name": "share"
+      }
+    },
+    {
+      "id": "publish",
+      "component": "button",
+      "label": "Publish",
+      "tone": "primary",
+      "action": {
+        "name": "publish"
+      }
+    },
+    {
+      "id": "more",
+      "component": "action-menu",
+      "label": "More actions for Q3 report",
+      "options": [
+        {
+          "label": "Duplicate",
+          "icon": "copy"
+        },
+        {
+          "label": "Delete",
+          "icon": "trash",
+          "tone": "danger",
+          "group": true
+        }
+      ],
+      "action": {
+        "name": "more"
+      }
+    }
+  ]
+}

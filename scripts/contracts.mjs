@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validate } from "./schema.mjs";
 import { render, renderTree, parts, holds } from "./render.mjs";
+import { checkSurface } from "./playground-gateway.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -58,7 +59,8 @@ function sample(contract) {
     if (d.type === "id") p[k] = `cx-${contract.id}`;
     if (d.type === "options") p[k] = ["One", "Two"];
     if (d.type === "rows") p[k] = [["One a", "One b", "One c"], ["Two a", "Two b", "Two c"]];
-    if (d.type === "items") p[k] = ["One", "Two", "Three"].map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
+    // As many items as the longest enum field has values, so every value renders (a trace's fourth state).
+    if (d.type === "items") p[k] = Array.from({ length: Math.max(3, ...Object.values(d.fields).map((f) => f.values?.length || 0)) }, (_, i) => ["One", "Two", "Three", "Four", "Five", "Six"][i]).map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
       [f, fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
     if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
@@ -68,13 +70,71 @@ function sample(contract) {
   return p;
 }
 
+// A docs entry whose component has no contract of its own maps to the contracts that draw it.
+const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sortable-table": ["table"], "rich-text": ["text", "code-block"] };
+// Layout and text primitives any pattern may use without naming them.
+const PRIMITIVES = new Set(["column", "row", "text", "divider", "list", "link", "icon", "image"]);
+
+// The patterns (contracts/patterns/{slug}.json): each a component tree that renders, passes the A2UI surface check the
+// agent's surfaces pass (catalog schemas, ids, a root, bound paths with starting data), reaches every node, and uses
+// the components its docs entry names (through DRAWN_BY), and no others beyond the primitives.
+export function checkPatterns(root, byId, patternDocs, registry, fixtures) {
+  const errors = [];
+  const dir = join(root, "contracts", "patterns");
+  let files = [];
+  try { files = readdirSync(dir).filter((n) => n.endsWith(".json")).sort(); } catch { return errors; }
+  const schema = JSON.parse(readFileSync(join(root, "contracts", "schema", "pattern.schema.json"), "utf8"));
+  let catalog = null;
+  try { catalog = JSON.parse(readFileSync(join(root, "contracts", "a2ui.catalog.json"), "utf8")); } catch { errors.push("contracts/a2ui.catalog.json: missing. Fix: node scripts/a2ui.mjs"); }
+  for (const name of files) {
+    const file = `contracts/patterns/${name}`;
+    let pattern;
+    try { pattern = JSON.parse(readFileSync(join(dir, name), "utf8")); } catch (e) { errors.push(`${file}: not JSON (${e.message}).`); continue; }
+    const before = errors.length;
+    validate(pattern, schema, file, errors, "", schema, registry);
+    if (errors.length > before) continue;
+    if (name !== `${pattern.id}.json`) errors.push(`${file}: its id is ${pattern.id}. Fix: name the file ${pattern.id}.json.`);
+    const docs = patternDocs[pattern.id];
+    if (!docs) { errors.push(`${file}: no pattern ${pattern.id} in scripts/pattern_docs.py.`); continue; }
+    if (docs.since !== pattern.since) errors.push(`${file}: since is ${pattern.since}, but its docs entry says ${docs.since}. Fix: make them match.`);
+    const nodes = new Map(pattern.tree.map((n) => [n.id, n]));
+    if (!nodes.has("root")) { errors.push(`${file}: no node has id root.`); continue; }
+    const unknown = pattern.tree.filter((n) => !byId[n.component]);
+    for (const n of unknown) errors.push(`${file}: node ${n.id} is a ${n.component}, which has no contract.`);
+    if (unknown.length) continue;
+    // Reachable from root, with no cycle.
+    const seen = new Set();
+    const walk = (id, trail) => {
+      if (trail.includes(id)) { errors.push(`${file}: node ${id} holds itself (${[...trail, id].join(" → ")}).`); return; }
+      if (seen.has(id) || !nodes.has(id)) return;
+      seen.add(id);
+      for (const c of nodes.get(id).children || []) walk(c, [...trail, id]);
+    };
+    walk("root", []);
+    for (const id of nodes.keys()) if (!seen.has(id)) errors.push(`${file}: node ${id} isn't reached from root. Fix: make it a child, or drop it.`);
+    // The A2UI surface check, on the tree as the agent would send it.
+    if (catalog) {
+      const components = pattern.tree.map(({ component, ...rest }) => ({ ...rest, component: byId[component].a2ui?.name || component }));
+      for (const problem of checkSurface({ surfaceId: pattern.id, components, data: pattern.data || {} }, catalog)) errors.push(`${file}: ${problem.replace(/\.$/, "")}.`);
+    }
+    // The components it uses match the ones its docs entry names.
+    const used = new Set(pattern.tree.map((n) => n.component));
+    for (const slug of docs.components) if (!(DRAWN_BY[slug] || [slug]).some((c) => used.has(c))) errors.push(`${file}: its docs entry names ${slug}, which the tree doesn't use.`);
+    const named = new Set(docs.components.flatMap((slug) => DRAWN_BY[slug] || [slug]));
+    for (const c of used) if (!named.has(c) && !PRIMITIVES.has(c)) errors.push(`${file}: the tree uses ${c}, which its docs entry doesn't name. Fix: add it to components in scripts/pattern_docs.py, or drop it.`);
+    try { fixtures.push(`<div data-pattern="${pattern.id}">${renderTree(pattern.tree, byId, { prefix: `pt-${pattern.id}-`, data: pattern.data || {} })}</div>`); }
+    catch (e) { errors.push(`${file}: doesn't render (${e.message}).`); }
+  }
+  return errors;
+}
+
 export function checkContracts(root = defaultRoot) {
   const errors = [];
   const schemaDir = join(root, "contracts", "schema");
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
   const registry = Object.fromEntries(readdirSync(schemaDir).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(schemaDir, n), "utf8"))]));
   const dumped = JSON.parse(execFileSync("python3", ["-c",
-    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;print(json.dumps({'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS]}))"],
+    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;print(json.dumps({'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS],'patternDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in PATTERNS}}))"],
     { cwd: root, encoding: "utf8" }));
   const docs = dumped.docs, slugs = new Set([...Object.keys(docs), ...dumped.patterns]);
   const byId = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
@@ -191,6 +251,7 @@ export function checkContracts(root = defaultRoot) {
       }
     }
   }
+  errors.push(...checkPatterns(root, byId, dumped.patternDocs, registry, fixtures));
   if (dontPages.some((x) => x.d.rule)) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-donts-"));
     try {

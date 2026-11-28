@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "pricing",
+  "name": "Pricing",
+  "since": "0.20.0",
+  "description": "Plans side by side, each a card with a price, what it includes and its own button; the recommended plan is raised and takes the primary button.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "row",
+      "gap": "md",
+      "align": "start",
+      "children": [
+        "starter",
+        "team",
+        "business"
+      ]
+    },
+    {
+      "id": "starter",
+      "component": "card",
+      "title": "Starter",
+      "body": "For one person trying it out.",
+      "elevation": "flat",
+      "children": [
+        "starter-price",
+        "starter-unit",
+        "starter-items",
+        "starter-choose"
+      ]
+    },
+    {
+      "id": "starter-price",
+      "component": "text",
+      "text": "€0",
+      "variant": "title"
+    },
+    {
+      "id": "starter-unit",
+      "component": "text",
+      "text": "per seat a month",
+      "variant": "supporting"
+    },
+    {
+      "id": "starter-items",
+      "component": "list",
+      "children": [
+        "starter-item-0",
+        "starter-item-1"
+      ]
+    },
+    {
+      "id": "starter-item-0",
+      "component": "text",
+      "text": "3 projects"
+    },
+    {
+      "id": "starter-item-1",
+      "component": "text",
+      "text": "Community support"
+    },
+    {
+      "id": "starter-choose",
+      "component": "button",
+      "label": "Choose Starter",
+      "tone": "secondary",
+      "action": {
+        "name": "choose",
+        "context": {
+          "plan": "Starter"
+        }
+      }
+    },
+    {
+      "id": "team",
+      "component": "card",
+      "title": "Team",
+      "body": "For teams shipping every week.",
+      "elevation": "raised",
+      "children": [
+        "team-price",
+        "team-unit",
+        "team-items",
+        "team-choose"
+      ]
+    },
+    {
+      "id": "team-price",
+      "component": "text",
+      "text": "€12",
+      "variant": "title"
+    },
+    {
+      "id": "team-unit",
+      "component": "text",
+      "text": "per seat a month",
+      "variant": "supporting"
+    },
+    {
+      "id": "team-items",
+      "component": "list",
+      "children": [
+        "team-item-0",
+        "team-item-1",
+        "team-item-2"
+      ]
+    },
+    {
+      "id": "team-item-0",
+      "component": "text",
+      "text": "Unlimited projects"
+    },
+    {
+      "id": "team-item-1",
+      "component": "text",
+      "text": "Shared libraries"
+    },
+    {
+      "id": "team-item-2",
+      "component": "text",
+      "text": "Email support"
+    },
+    {
+      "id": "team-choose",
+      "component": "button",
+      "label": "Choose Team",
+      "tone": "primary",
+      "action": {
+        "name": "choose",
+        "context": {
+          "plan": "Team"
+        }
+      }
+    },
+    {
+      "id": "business",
+      "component": "card",
+      "title": "Business",
+      "body": "For companies with many teams.",
+      "elevation": "flat",
+      "children": [
+        "business-price",
+        "business-unit",
+        "business-items",
+        "business-choose"
+      ]
+    },
+    {
+      "id": "business-price",
+      "component": "text",
+      "text": "€24",
+      "variant": "title"
+    },
+    {
+      "id": "business-unit",
+      "component": "text",
+      "text": "per seat a month",
+      "variant": "supporting"
+    },
+    {
+      "id": "business-items",
+      "component": "list",
+      "children": [
+        "business-item-0",
+        "business-item-1",
+        "business-item-2"
+      ]
+    },
+    {
+      "id": "business-item-0",
+      "component": "text",
+      "text": "Everything in Team"
+    },
+    {
+      "id": "business-item-1",
+      "component": "text",
+      "text": "Single sign-on"
+    },
+    {
+      "id": "business-item-2",
+      "component": "text",
+      "text": "Audit log"
+    },
+    {
+      "id": "business-choose",
+      "component": "button",
+      "label": "Choose Business",
+      "tone": "secondary",
+      "action": {
+        "name": "choose",
+        "context": {
+          "plan": "Business"
+        }
+      }
+    }
+  ]
+}

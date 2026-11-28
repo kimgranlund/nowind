@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "account-details",
+  "name": "Account details",
+  "since": "0.20.0",
+  "description": "The second step of signing up: a name and a new password with its strength under it, and a way to skip the password.",
+  "data": {
+    "name": "",
+    "password": ""
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Set up your account",
+      "children": [
+        "intro",
+        "name",
+        "password",
+        "strength",
+        "create",
+        "skip"
+      ]
+    },
+    {
+      "id": "intro",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "intro-text",
+        "intro-link"
+      ]
+    },
+    {
+      "id": "intro-text",
+      "component": "text",
+      "text": "For ada@example.com.",
+      "variant": "supporting"
+    },
+    {
+      "id": "intro-link",
+      "component": "link",
+      "label": "Not you?",
+      "href": "#"
+    },
+    {
+      "id": "name",
+      "component": "text-field",
+      "label": "Full name",
+      "icon": "user",
+      "placeholder": "Your full name",
+      "value": {
+        "path": "/name"
+      }
+    },
+    {
+      "id": "password",
+      "component": "text-field",
+      "label": "Password",
+      "type": "password",
+      "icon": "lock-simple",
+      "placeholder": "Choose a password",
+      "value": {
+        "path": "/password"
+      }
+    },
+    {
+      "id": "strength",
+      "component": "progress",
+      "label": "Password strength",
+      "value": 2,
+      "max": 4,
+      "text": "Fair. Add a number or a symbol."
+    },
+    {
+      "id": "create",
+      "component": "button",
+      "label": "Create account",
+      "tone": "primary",
+      "type": "submit",
+      "action": {
+        "name": "create",
+        "context": {
+          "name": {
+            "path": "/name"
+          },
+          "password": {
+            "path": "/password"
+          }
+        }
+      }
+    },
+    {
+      "id": "skip",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "skip-text",
+        "skip-link"
+      ]
+    },
+    {
+      "id": "skip-text",
+      "component": "text",
+      "text": "Rather not choose a password now?",
+      "variant": "supporting"
+    },
+    {
+      "id": "skip-link",
+      "component": "link",
+      "label": "Email me a sign-in link",
+      "href": "#"
+    }
+  ]
+}

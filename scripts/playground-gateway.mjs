@@ -70,7 +70,7 @@ function renderTool(catalog) {
 
 // A surface passes when every component is in the catalog and matches its schema, ids are unique, root exists, and
 // every child id names a component.
-function checkSurface(input, catalog) {
+export function checkSurface(input, catalog) {
   const problems = [];
   if (!input || !Array.isArray(input.components)) return ["components must be an array"];
   if (typeof input.surfaceId !== "string" || !/^[a-z0-9-]+$/.test(input.surfaceId)) problems.push("surfaceId must be lowercase letters, digits and hyphens");

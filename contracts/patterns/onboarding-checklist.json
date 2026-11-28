@@ -1,0 +1,178 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "onboarding-checklist",
+  "name": "Onboarding checklist",
+  "since": "0.20.0",
+  "description": "The first things to do, with how far along you are: done steps checked, the next ones with their buttons.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Get started",
+      "children": [
+        "progress",
+        "t1",
+        "t2",
+        "t3"
+      ]
+    },
+    {
+      "id": "progress",
+      "component": "progress",
+      "label": "1 of 3 done",
+      "value": 1,
+      "max": 3
+    },
+    {
+      "id": "t1",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "t1-what"
+      ]
+    },
+    {
+      "id": "t1-what",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "t1-mark",
+        "t1-text"
+      ]
+    },
+    {
+      "id": "t1-mark",
+      "component": "icon",
+      "name": "check-circle",
+      "label": "Done"
+    },
+    {
+      "id": "t1-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "t1-title",
+        "t1-hint"
+      ]
+    },
+    {
+      "id": "t1-title",
+      "component": "text",
+      "text": "Create your workspace"
+    },
+    {
+      "id": "t1-hint",
+      "component": "text",
+      "text": "Done on Monday.",
+      "variant": "supporting"
+    },
+    {
+      "id": "t2",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "t2-what",
+        "t2-go"
+      ]
+    },
+    {
+      "id": "t2-what",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "t2-mark",
+        "t2-text"
+      ]
+    },
+    {
+      "id": "t2-mark",
+      "component": "icon",
+      "name": "circle",
+      "label": "To do"
+    },
+    {
+      "id": "t2-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "t2-title",
+        "t2-hint"
+      ]
+    },
+    {
+      "id": "t2-title",
+      "component": "text",
+      "text": "Invite your team"
+    },
+    {
+      "id": "t2-hint",
+      "component": "text",
+      "text": "People you invite can see every project.",
+      "variant": "supporting"
+    },
+    {
+      "id": "t2-go",
+      "component": "button",
+      "label": "Invite",
+      "action": {
+        "name": "invite"
+      }
+    },
+    {
+      "id": "t3",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "t3-what",
+        "t3-go"
+      ]
+    },
+    {
+      "id": "t3-what",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "t3-mark",
+        "t3-text"
+      ]
+    },
+    {
+      "id": "t3-mark",
+      "component": "icon",
+      "name": "circle",
+      "label": "To do"
+    },
+    {
+      "id": "t3-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "t3-title",
+        "t3-hint"
+      ]
+    },
+    {
+      "id": "t3-title",
+      "component": "text",
+      "text": "Import your files"
+    },
+    {
+      "id": "t3-hint",
+      "component": "text",
+      "text": "From a folder or another tool.",
+      "variant": "supporting"
+    },
+    {
+      "id": "t3-go",
+      "component": "button",
+      "label": "Import",
+      "action": {
+        "name": "import"
+      }
+    }
+  ]
+}

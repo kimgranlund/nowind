@@ -1,0 +1,191 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "sign-in",
+  "name": "Sign in",
+  "since": "0.20.0",
+  "description": "The first step of signing in: providers, a passkey, then an email and Continue, with links to sign up and to single sign-on.",
+  "data": {
+    "email": ""
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Sign in",
+      "body": "Welcome back.",
+      "children": [
+        "lead",
+        "providers-rule",
+        "providers",
+        "passkey",
+        "or",
+        "email",
+        "continue",
+        "sso"
+      ]
+    },
+    {
+      "id": "lead",
+      "component": "row",
+      "gap": "3xs",
+      "children": [
+        "lead-text",
+        "lead-link"
+      ]
+    },
+    {
+      "id": "lead-text",
+      "component": "text",
+      "text": "Don’t have an account?",
+      "variant": "supporting"
+    },
+    {
+      "id": "lead-link",
+      "component": "link",
+      "label": "Create one",
+      "href": "#"
+    },
+    {
+      "id": "providers-rule",
+      "component": "text",
+      "text": "Continue with",
+      "variant": "supporting"
+    },
+    {
+      "id": "providers",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "providers-1",
+        "providers-2"
+      ]
+    },
+    {
+      "id": "providers-1",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "google",
+        "apple"
+      ]
+    },
+    {
+      "id": "providers-2",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "github",
+        "microsoft"
+      ]
+    },
+    {
+      "id": "google",
+      "component": "button",
+      "label": "Google",
+      "icon": "google-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "google"
+        }
+      }
+    },
+    {
+      "id": "apple",
+      "component": "button",
+      "label": "Apple",
+      "icon": "apple-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "apple"
+        }
+      }
+    },
+    {
+      "id": "github",
+      "component": "button",
+      "label": "GitHub",
+      "icon": "github-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "github"
+        }
+      }
+    },
+    {
+      "id": "microsoft",
+      "component": "button",
+      "label": "Microsoft",
+      "icon": "windows-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "microsoft"
+        }
+      }
+    },
+    {
+      "id": "passkey",
+      "component": "button",
+      "label": "Sign in with a passkey",
+      "icon": "fingerprint",
+      "action": {
+        "name": "passkey"
+      }
+    },
+    {
+      "id": "or",
+      "component": "divider"
+    },
+    {
+      "id": "email",
+      "component": "text-field",
+      "label": "Email",
+      "type": "email",
+      "icon": "envelope-simple",
+      "placeholder": "ada@example.com",
+      "value": {
+        "path": "/email"
+      }
+    },
+    {
+      "id": "continue",
+      "component": "button",
+      "label": "Continue",
+      "tone": "primary",
+      "type": "submit",
+      "action": {
+        "name": "continue",
+        "context": {
+          "email": {
+            "path": "/email"
+          }
+        }
+      }
+    },
+    {
+      "id": "sso",
+      "component": "row",
+      "gap": "3xs",
+      "children": [
+        "sso-text",
+        "sso-link"
+      ]
+    },
+    {
+      "id": "sso-text",
+      "component": "text",
+      "text": "Signing in through work?",
+      "variant": "supporting"
+    },
+    {
+      "id": "sso-link",
+      "component": "link",
+      "label": "Use single sign-on",
+      "href": "#"
+    }
+  ]
+}

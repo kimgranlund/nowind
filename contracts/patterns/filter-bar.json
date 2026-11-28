@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "filter-bar",
+  "name": "Filter bar",
+  "since": "0.20.0",
+  "description": "A search field, a segmented control for the view and the count of what is shown, above the table it filters.",
+  "data": {
+    "query": "",
+    "status": "All"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "controls",
+        "count",
+        "invoices"
+      ]
+    },
+    {
+      "id": "controls",
+      "component": "row",
+      "gap": "sm",
+      "align": "end",
+      "children": [
+        "search",
+        "status"
+      ]
+    },
+    {
+      "id": "search",
+      "component": "text-field",
+      "label": "Filter invoices",
+      "type": "search",
+      "icon": "magnifying-glass",
+      "placeholder": "Filter invoices",
+      "value": {
+        "path": "/query"
+      }
+    },
+    {
+      "id": "status",
+      "component": "segmented",
+      "label": "Status",
+      "options": [
+        "All",
+        "Open",
+        "Paid"
+      ],
+      "value": {
+        "path": "/status"
+      }
+    },
+    {
+      "id": "count",
+      "component": "text",
+      "text": "Showing 3 of 3 invoices",
+      "variant": "supporting"
+    },
+    {
+      "id": "invoices",
+      "component": "table",
+      "label": "Invoices",
+      "columns": [
+        {
+          "label": "Invoice",
+          "align": "start"
+        },
+        {
+          "label": "Client"
+        },
+        {
+          "label": "Amount",
+          "align": "end"
+        }
+      ],
+      "rows": [
+        [
+          "1042",
+          "Northwind",
+          "€1,200"
+        ],
+        [
+          "1041",
+          "Contoso",
+          "€860"
+        ],
+        [
+          "1040",
+          "Fabrikam",
+          "€2,450"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "faq",
+  "name": "FAQ",
+  "since": "0.20.0",
+  "description": "Questions as an accordion under a title, the first answer open, and a way to ask something the list doesn't cover.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "md",
+      "children": [
+        "title",
+        "questions",
+        "ask"
+      ]
+    },
+    {
+      "id": "title",
+      "component": "text",
+      "text": "Questions",
+      "variant": "title"
+    },
+    {
+      "id": "questions",
+      "component": "column",
+      "gap": "none",
+      "children": [
+        "q1",
+        "q2",
+        "q3"
+      ]
+    },
+    {
+      "id": "q1",
+      "component": "accordion",
+      "title": "Do I need a build step?",
+      "open": true,
+      "children": [
+        "q1-a"
+      ]
+    },
+    {
+      "id": "q1-a",
+      "component": "text",
+      "text": "No. Link one stylesheet and every class already exists."
+    },
+    {
+      "id": "q2",
+      "component": "accordion",
+      "title": "Does it work in a CMS?",
+      "open": false,
+      "children": [
+        "q2-a"
+      ]
+    },
+    {
+      "id": "q2-a",
+      "component": "text",
+      "text": "Yes. Any class works in any HTML, including what an editor writes."
+    },
+    {
+      "id": "q3",
+      "component": "accordion",
+      "title": "Can I change the colours?",
+      "open": false,
+      "children": [
+        "q3-a"
+      ]
+    },
+    {
+      "id": "q3-a",
+      "component": "text",
+      "text": "Set the palette tokens in your own stylesheet; every class follows."
+    },
+    {
+      "id": "ask",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "ask-text",
+        "ask-link"
+      ]
+    },
+    {
+      "id": "ask-text",
+      "component": "text",
+      "text": "Something else?",
+      "variant": "supporting"
+    },
+    {
+      "id": "ask-link",
+      "component": "link",
+      "label": "Ask us",
+      "href": "#"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "feature-grid",
+  "name": "Feature grid",
+  "since": "0.20.0",
+  "description": "What a product does, three to a row: an icon, a title and one sentence each.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "row",
+      "gap": "md",
+      "align": "start",
+      "children": [
+        "f1",
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "id": "f1",
+      "component": "card",
+      "title": "No build step",
+      "body": "Link one stylesheet; every class is already there.",
+      "elevation": "flat",
+      "children": [
+        "f1-icon"
+      ]
+    },
+    {
+      "id": "f1-icon",
+      "component": "icon",
+      "name": "lightning",
+      "size": "lg"
+    },
+    {
+      "id": "f2",
+      "component": "card",
+      "title": "Light and dark",
+      "body": "Every colour is a pair, so both modes come for free.",
+      "elevation": "flat",
+      "children": [
+        "f2-icon"
+      ]
+    },
+    {
+      "id": "f2-icon",
+      "component": "icon",
+      "name": "circle-half",
+      "size": "lg"
+    },
+    {
+      "id": "f3",
+      "component": "card",
+      "title": "Fluid type",
+      "body": "Sizes grow with the screen, without a media query.",
+      "elevation": "flat",
+      "children": [
+        "f3-icon"
+      ]
+    },
+    {
+      "id": "f3-icon",
+      "component": "icon",
+      "name": "text-aa",
+      "size": "lg"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "sign-in-code",
+  "name": "Sign-in code",
+  "since": "0.20.0",
+  "description": "A code sent by email: six cells, the address it went to, and a way to send another.",
+  "data": {
+    "code": ""
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Check your email",
+      "children": [
+        "intro",
+        "code",
+        "submit",
+        "again"
+      ]
+    },
+    {
+      "id": "intro",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "intro-text",
+        "intro-link"
+      ]
+    },
+    {
+      "id": "intro-text",
+      "component": "text",
+      "text": "We sent a six-digit code to ada@example.com.",
+      "variant": "supporting"
+    },
+    {
+      "id": "intro-link",
+      "component": "link",
+      "label": "Not you?",
+      "href": "#"
+    },
+    {
+      "id": "code",
+      "component": "otp",
+      "label": "Sign-in code",
+      "value": {
+        "path": "/code"
+      }
+    },
+    {
+      "id": "submit",
+      "component": "button",
+      "label": "Sign in",
+      "tone": "primary",
+      "type": "submit",
+      "action": {
+        "name": "verify",
+        "context": {
+          "code": {
+            "path": "/code"
+          }
+        }
+      }
+    },
+    {
+      "id": "again",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "again-text",
+        "again-link"
+      ]
+    },
+    {
+      "id": "again-text",
+      "component": "text",
+      "text": "Didn’t get it?",
+      "variant": "supporting"
+    },
+    {
+      "id": "again-link",
+      "component": "link",
+      "label": "Send another code",
+      "href": "#"
+    }
+  ]
+}

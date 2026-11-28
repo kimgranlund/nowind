@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "confirm-delete",
+  "name": "Confirm delete",
+  "since": "0.20.0",
+  "description": "A dialog for an action that can't be undone: what will go, a field that asks for the name, and the danger button last.",
+  "data": {
+    "confirm": ""
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "dialog",
+      "label": "Delete report…",
+      "title": "Delete Q3 report?",
+      "children": [
+        "what",
+        "confirm",
+        "actions"
+      ]
+    },
+    {
+      "id": "what",
+      "component": "text",
+      "text": "This deletes the report and its 14 comments for everyone. You can't undo this."
+    },
+    {
+      "id": "confirm",
+      "component": "text-field",
+      "label": "Type the report's name to confirm",
+      "icon": "pencil-simple",
+      "placeholder": "Q3 report",
+      "value": {
+        "path": "/confirm"
+      }
+    },
+    {
+      "id": "actions",
+      "component": "row",
+      "justify": "end",
+      "gap": "xs",
+      "children": [
+        "delete"
+      ]
+    },
+    {
+      "id": "delete",
+      "component": "button",
+      "label": "Delete report",
+      "icon": "trash",
+      "tone": "danger",
+      "action": {
+        "name": "delete",
+        "context": {
+          "typed": {
+            "path": "/confirm"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "invite-form",
+  "name": "Invite form",
+  "since": "0.20.0",
+  "description": "An email field and a role on one row, the button at the end, and a line on what the role can do.",
+  "data": {
+    "email": "",
+    "role": "Editor"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "fields",
+        "hint"
+      ]
+    },
+    {
+      "id": "fields",
+      "component": "row",
+      "gap": "xs",
+      "align": "end",
+      "children": [
+        "email",
+        "role",
+        "send"
+      ]
+    },
+    {
+      "id": "email",
+      "component": "text-field",
+      "label": "Invite by email",
+      "type": "email",
+      "icon": "envelope-simple",
+      "placeholder": "name@example.com",
+      "value": {
+        "path": "/email"
+      }
+    },
+    {
+      "id": "role",
+      "component": "select",
+      "label": "Role",
+      "options": [
+        "Editor",
+        "Viewer",
+        "Owner"
+      ],
+      "value": {
+        "path": "/role"
+      }
+    },
+    {
+      "id": "send",
+      "component": "button",
+      "label": "Send invite",
+      "tone": "primary",
+      "action": {
+        "name": "invite",
+        "context": {
+          "email": {
+            "path": "/email"
+          },
+          "role": {
+            "path": "/role"
+          }
+        }
+      }
+    },
+    {
+      "id": "hint",
+      "component": "text",
+      "text": "Editors can change every project, but not billing.",
+      "variant": "supporting"
+    }
+  ]
+}

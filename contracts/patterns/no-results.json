@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "no-results",
+  "name": "No results",
+  "since": "0.20.0",
+  "description": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
+  "data": {
+    "query": "quarterly forcast"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "md",
+      "align": "center",
+      "children": [
+        "search",
+        "empty",
+        "all"
+      ]
+    },
+    {
+      "id": "search",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "query",
+        "clear"
+      ]
+    },
+    {
+      "id": "query",
+      "component": "text-field",
+      "label": "Search projects",
+      "type": "search",
+      "icon": "magnifying-glass",
+      "value": {
+        "path": "/query"
+      }
+    },
+    {
+      "id": "clear",
+      "component": "button",
+      "label": "Clear search",
+      "icon": "x",
+      "size": "icon",
+      "tone": "ghost",
+      "action": {
+        "name": "clear"
+      }
+    },
+    {
+      "id": "empty",
+      "component": "empty-state",
+      "title": "No projects match “quarterly forcast”",
+      "body": "Check the spelling, or search all workspaces.",
+      "icon": "magnifying-glass"
+    },
+    {
+      "id": "all",
+      "component": "button",
+      "label": "Search all workspaces",
+      "tone": "primary",
+      "action": {
+        "name": "search-all",
+        "context": {
+          "query": {
+            "path": "/query"
+          }
+        }
+      }
+    }
+  ]
+}

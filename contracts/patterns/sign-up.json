@@ -1,0 +1,159 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "sign-up",
+  "name": "Create account",
+  "since": "0.20.0",
+  "description": "The first step of signing up, built like sign-in: what the plan costs, the providers, then the work email and Continue.",
+  "data": {
+    "email": ""
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Create your account",
+      "children": [
+        "intro",
+        "providers-rule",
+        "providers",
+        "or",
+        "email",
+        "continue"
+      ]
+    },
+    {
+      "id": "intro",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "intro-text",
+        "intro-link"
+      ]
+    },
+    {
+      "id": "intro-text",
+      "component": "text",
+      "text": "Free for teams of up to three. No card needed.",
+      "variant": "supporting"
+    },
+    {
+      "id": "intro-link",
+      "component": "link",
+      "label": "Have an account?",
+      "href": "#"
+    },
+    {
+      "id": "providers-rule",
+      "component": "text",
+      "text": "Continue with",
+      "variant": "supporting"
+    },
+    {
+      "id": "providers",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "providers-1",
+        "providers-2"
+      ]
+    },
+    {
+      "id": "providers-1",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "google",
+        "apple"
+      ]
+    },
+    {
+      "id": "providers-2",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "github",
+        "microsoft"
+      ]
+    },
+    {
+      "id": "google",
+      "component": "button",
+      "label": "Google",
+      "icon": "google-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "google"
+        }
+      }
+    },
+    {
+      "id": "apple",
+      "component": "button",
+      "label": "Apple",
+      "icon": "apple-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "apple"
+        }
+      }
+    },
+    {
+      "id": "github",
+      "component": "button",
+      "label": "GitHub",
+      "icon": "github-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "github"
+        }
+      }
+    },
+    {
+      "id": "microsoft",
+      "component": "button",
+      "label": "Microsoft",
+      "icon": "windows-logo",
+      "action": {
+        "name": "provider",
+        "context": {
+          "provider": "microsoft"
+        }
+      }
+    },
+    {
+      "id": "or",
+      "component": "divider"
+    },
+    {
+      "id": "email",
+      "component": "text-field",
+      "label": "Work email",
+      "type": "email",
+      "icon": "envelope-simple",
+      "placeholder": "Your work email",
+      "value": {
+        "path": "/email"
+      }
+    },
+    {
+      "id": "continue",
+      "component": "button",
+      "label": "Continue",
+      "tone": "primary",
+      "type": "submit",
+      "action": {
+        "name": "continue",
+        "context": {
+          "email": {
+            "path": "/email"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "agent-session",
+  "name": "Agent session",
+  "since": "0.20.0",
+  "description": "A conversation with an agent in one card: the thread choice, the agent's trace, answer and actions, then the composer.",
+  "data": {
+    "thread": "Changes",
+    "rating": "up",
+    "message": "",
+    "model": "Balanced model"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "card",
+      "title": "Release review",
+      "children": [
+        "header",
+        "trace",
+        "answer",
+        "points",
+        "actions",
+        "composer"
+      ]
+    },
+    {
+      "id": "header",
+      "component": "row",
+      "children": [
+        "threads"
+      ]
+    },
+    {
+      "id": "threads",
+      "component": "segmented",
+      "label": "Threads",
+      "options": [
+        "Changes",
+        "Risks"
+      ],
+      "value": {
+        "path": "/thread"
+      }
+    },
+    {
+      "id": "trace",
+      "component": "trace",
+      "items": [
+        {
+          "label": "Read the changelog",
+          "state": "done",
+          "status": "0.4 s"
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "component": "text",
+      "text": "The release updates component guidance and examples:"
+    },
+    {
+      "id": "points",
+      "component": "list",
+      "children": [
+        "point-1",
+        "point-2"
+      ]
+    },
+    {
+      "id": "point-1",
+      "component": "text",
+      "text": "Five new components, from Trace to Composer."
+    },
+    {
+      "id": "point-2",
+      "component": "text",
+      "text": "Patterns as a section of their own."
+    },
+    {
+      "id": "actions",
+      "component": "response-actions",
+      "rating": {
+        "path": "/rating"
+      },
+      "meta": "Just now · 340 tokens"
+    },
+    {
+      "id": "composer",
+      "component": "composer",
+      "value": {
+        "path": "/message"
+      },
+      "models": [
+        "Balanced model",
+        "Fast model"
+      ],
+      "model": {
+        "path": "/model"
+      },
+      "action": {
+        "name": "send",
+        "context": {
+          "text": {
+            "path": "/message"
+          }
+        }
+      }
+    }
+  ]
+}

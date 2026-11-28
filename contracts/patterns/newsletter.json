@@ -1,0 +1,70 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "newsletter",
+  "name": "Newsletter sign-up",
+  "since": "0.20.0",
+  "description": "A title, what people get and how often, and an email field beside its Subscribe button.",
+  "data": {
+    "email": ""
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "title",
+        "hint",
+        "form"
+      ]
+    },
+    {
+      "id": "title",
+      "component": "text",
+      "text": "Release notes by email",
+      "variant": "title"
+    },
+    {
+      "id": "hint",
+      "component": "text",
+      "text": "One email when a version ships, about once a month.",
+      "variant": "supporting"
+    },
+    {
+      "id": "form",
+      "component": "row",
+      "gap": "xs",
+      "align": "end",
+      "children": [
+        "email",
+        "subscribe"
+      ]
+    },
+    {
+      "id": "email",
+      "component": "text-field",
+      "label": "Email",
+      "type": "email",
+      "icon": "envelope-simple",
+      "placeholder": "ada@example.com",
+      "value": {
+        "path": "/email"
+      }
+    },
+    {
+      "id": "subscribe",
+      "component": "button",
+      "label": "Subscribe",
+      "tone": "primary",
+      "action": {
+        "name": "subscribe",
+        "context": {
+          "email": {
+            "path": "/email"
+          }
+        }
+      }
+    }
+  ]
+}

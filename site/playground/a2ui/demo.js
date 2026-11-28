@@ -30,7 +30,7 @@ function apply() {
   errorsBox.innerHTML = problems.map((p) => `<p class="text-sm fg-danger">${esc(p)}</p>`).join("");
 }
 
-// The menu: the sample form, then every component in the catalog. A component loads as a surface built from its
+// The menu: the sample form, the patterns, then every component in the catalog. A component loads as a surface built from its
 // contract's first example: bound props read and write /sample, a component that takes children gets a few, and one
 // with an action sends press.
 const SLIDES = ["Colour", "Geometry", "Contracts"];
@@ -66,11 +66,20 @@ function surfaceFor(name) {
     { updateComponents: { surfaceId: "sample", components: [root, ...nodes] } },
   ];
 }
+// A pattern loads as the surface the catalog holds for it: its components and its starting data.
+function patternSurface(id) {
+  const p = lib.catalog.patterns[id];
+  return [
+    { createSurface: { surfaceId: "sample", catalogId: "nowind" } },
+    ...Object.entries(p.data).map(([k, value]) => ({ updateDataModel: { surfaceId: "sample", path: `/${k}`, value } })),
+    { updateComponents: { surfaceId: "sample", components: p.components } },
+  ];
+}
 const load = $("[data-load]");
-load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().map((n) => `<option value="${n}">${n}</option>`).join("")}</optgroup>`;
+load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Patterns">${Object.entries(lib.catalog.patterns || {}).map(([id, p]) => `<option value="pattern:${id}">${p.name}</option>`).join("")}</optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().map((n) => `<option value="${n}">${n}</option>`).join("")}</optgroup>`;
 load.addEventListener("change", () => {
   if (!load.value) return;
-  editor.value = load.value === "sample" ? sample : JSON.stringify(surfaceFor(load.value), null, 2);
+  editor.value = load.value === "sample" ? sample : JSON.stringify(load.value.startsWith("pattern:") ? patternSurface(load.value.slice(8)) : surfaceFor(load.value), null, 2);
   apply();
   load.value = "";
 });

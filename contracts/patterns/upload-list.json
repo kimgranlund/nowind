@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "upload-list",
+  "name": "Upload list",
+  "since": "0.20.0",
+  "description": "Files below the drop zone, one to a row: a bar while uploading with a way to cancel, the size once done, and the reason and a retry when it failed.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "drop",
+        "f1",
+        "f2",
+        "f3"
+      ]
+    },
+    {
+      "id": "drop",
+      "component": "file-upload",
+      "title": "Drop files here",
+      "hint": "PNG, JPG or TIFF, up to 10 MB.",
+      "multiple": true
+    },
+    {
+      "id": "f1",
+      "component": "row",
+      "justify": "between",
+      "children": [
+        "f1-text",
+        "f1-done"
+      ]
+    },
+    {
+      "id": "f1-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "f1-name",
+        "f1-size"
+      ]
+    },
+    {
+      "id": "f1-name",
+      "component": "text",
+      "text": "cover.png"
+    },
+    {
+      "id": "f1-size",
+      "component": "text",
+      "text": "2.4 MB",
+      "variant": "supporting"
+    },
+    {
+      "id": "f1-done",
+      "component": "icon",
+      "name": "check-circle",
+      "label": "Uploaded"
+    },
+    {
+      "id": "f2",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "f2-bar",
+        "f2-cancel"
+      ]
+    },
+    {
+      "id": "f2-bar",
+      "component": "progress",
+      "label": "team-photo.jpg",
+      "value": 45,
+      "text": "45% uploaded"
+    },
+    {
+      "id": "f2-cancel",
+      "component": "icon-button",
+      "label": "Cancel team-photo.jpg",
+      "icon": "x",
+      "tone": "ghost"
+    },
+    {
+      "id": "f3",
+      "component": "row",
+      "justify": "between",
+      "children": [
+        "f3-text",
+        "f3-retry"
+      ]
+    },
+    {
+      "id": "f3-text",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "f3-name",
+        "f3-why"
+      ]
+    },
+    {
+      "id": "f3-name",
+      "component": "text",
+      "text": "poster.tiff"
+    },
+    {
+      "id": "f3-why",
+      "component": "text",
+      "text": "Upload failed. The file is over 10 MB.",
+      "variant": "supporting"
+    },
+    {
+      "id": "f3-retry",
+      "component": "icon-button",
+      "label": "Retry poster.tiff",
+      "icon": "arrow-clockwise",
+      "tone": "ghost"
+    }
+  ]
+}

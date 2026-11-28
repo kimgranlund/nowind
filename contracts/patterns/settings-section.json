@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "settings-section",
+  "name": "Settings section",
+  "since": "0.20.0",
+  "description": "A titled group of settings, one per row: the control named by the setting, a line on what it does, a rule between rows.",
+  "data": {
+    "mentions": true,
+    "summary": false,
+    "language": "English (UK)"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "title",
+        "hint",
+        "mentions",
+        "rule-1",
+        "summary",
+        "rule-2",
+        "language",
+        "actions"
+      ]
+    },
+    {
+      "id": "title",
+      "component": "text",
+      "text": "Notifications",
+      "variant": "title"
+    },
+    {
+      "id": "hint",
+      "component": "text",
+      "text": "Choose what reaches your inbox.",
+      "variant": "supporting"
+    },
+    {
+      "id": "mentions",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "mentions-switch",
+        "mentions-hint"
+      ]
+    },
+    {
+      "id": "mentions-switch",
+      "component": "checkbox",
+      "label": "Mentions",
+      "kind": "switch",
+      "checked": {
+        "path": "/mentions"
+      }
+    },
+    {
+      "id": "mentions-hint",
+      "component": "text",
+      "text": "When someone mentions you in a comment.",
+      "variant": "supporting"
+    },
+    {
+      "id": "rule-1",
+      "component": "divider"
+    },
+    {
+      "id": "summary",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "summary-switch",
+        "summary-hint"
+      ]
+    },
+    {
+      "id": "summary-switch",
+      "component": "checkbox",
+      "label": "Weekly summary",
+      "kind": "switch",
+      "checked": {
+        "path": "/summary"
+      }
+    },
+    {
+      "id": "summary-hint",
+      "component": "text",
+      "text": "A digest of the week's changes, on Monday mornings.",
+      "variant": "supporting"
+    },
+    {
+      "id": "rule-2",
+      "component": "divider"
+    },
+    {
+      "id": "language",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "language-select",
+        "language-hint"
+      ]
+    },
+    {
+      "id": "language-select",
+      "component": "select",
+      "label": "Language",
+      "options": [
+        "English (UK)",
+        "Deutsch",
+        "Suomi"
+      ],
+      "value": {
+        "path": "/language"
+      }
+    },
+    {
+      "id": "language-hint",
+      "component": "text",
+      "text": "Used for emails and dates.",
+      "variant": "supporting"
+    },
+    {
+      "id": "actions",
+      "component": "row",
+      "justify": "end",
+      "gap": "xs",
+      "children": [
+        "cancel",
+        "save"
+      ]
+    },
+    {
+      "id": "cancel",
+      "component": "button",
+      "label": "Cancel",
+      "action": {
+        "name": "cancel"
+      }
+    },
+    {
+      "id": "save",
+      "component": "button",
+      "label": "Save",
+      "tone": "primary",
+      "action": {
+        "name": "save",
+        "context": {
+          "mentions": {
+            "path": "/mentions"
+          },
+          "summary": {
+            "path": "/summary"
+          },
+          "language": {
+            "path": "/language"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 // a component with an event takes an action ({name, context}). $defs also holds the message shapes the runtime accepts.
 // After maison-ui's A2UI catalogs and the A2UI protocol's flat component form.
 // Usage: node scripts/a2ui.mjs   (after editing a contract; check.mjs confirms the output matches)
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "./contracts.mjs";
@@ -57,15 +57,24 @@ for (const { file, contract } of loadContracts(root)) {
   components[name] = { type: "object", description: contract.description + instead, properties, required, additionalProperties: false };
 }
 
+// Patterns (contracts/patterns/*.json): worked surfaces in the catalog's own names, for an agent to start from.
+const patternDir = join(root, "contracts", "patterns");
+const patterns = {};
+for (const name of existsSync(patternDir) ? readdirSync(patternDir).filter((n) => n.endsWith(".json")).sort() : []) {
+  const p = JSON.parse(readFileSync(join(patternDir, name), "utf8"));
+  patterns[p.id] = { name: p.name, description: p.description, data: p.data || {}, components: p.tree.map(({ component, ...rest }) => ({ ...rest, component: byIdName(component) })) };
+}
+
 const catalog = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "urn:nowind:a2ui:catalog:v1",
   catalogId: "nowind",
   protocolVersion: "0.9",
   title: "Nowind A2UI catalog",
-  generated: "scripts/a2ui.mjs from contracts/components/*.json",
-  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
+  generated: "scripts/a2ui.mjs from contracts/components/*.json and contracts/patterns/*.json",
+  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks: when the task matches one, start from it and change what differs.",
   components,
+  patterns,
   contracts: files,
   $defs: {
     ComponentId: { type: "string", pattern: "^[A-Za-z0-9_-]+$" },
@@ -86,4 +95,4 @@ const catalog = {
   },
 };
 writeFileSync(join(root, "contracts", "a2ui.catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components: ${Object.keys(components).join(", ")}`);
+console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components, ${Object.keys(patterns).length} patterns`);
