@@ -123,6 +123,13 @@
       "page": "site/docs/classes.html#class-icon-lg"
     },
     {
+      "class": "icon-xl",
+      "category": "Controls and icons",
+      "semantic": true,
+      "declares": "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))",
+      "page": "site/docs/semantic.html#class-icon-xl"
+    },
+    {
       "class": "mark-sm",
       "category": "Controls and icons",
       "semantic": true,
@@ -520,6 +527,13 @@
       "semantic": false,
       "declares": "position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)",
       "page": "site/docs/classes.html#class-anchor-center"
+    },
+    {
+      "class": "anchor-below",
+      "category": "Motion, anchors and select",
+      "semantic": false,
+      "declares": "position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none",
+      "page": "site/docs/classes.html#class-anchor-below"
     },
     {
       "class": "select-base",
@@ -9984,6 +9998,13 @@
       "semantic": false,
       "declares": "max-width: var(--container-max)",
       "page": "site/docs/classes.html#class-max-w-container"
+    },
+    {
+      "class": "size-feature",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0",
+      "page": "site/docs/classes.html#class-size-feature"
     },
     {
       "class": "scroll-pt-header",

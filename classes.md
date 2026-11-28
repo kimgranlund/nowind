@@ -8,7 +8,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Controls and icons
 
-20 classes.
+21 classes.
 
 | Class | Declarations |
 |---|---|
@@ -29,6 +29,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.icon-sm` | `font-size: var(--icon-sm)` |
 | `.icon-md` | `font-size: var(--icon-md)` |
 | `.icon-lg` | `font-size: var(--icon-lg)` |
+| `.icon-xl` | `width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))` |
 | `.mark-sm` | `--_mark: var(--mark-sm)` |
 | `.mark-md` | `--_mark: var(--mark-md)` |
 | `.mark-lg` | `--_mark: var(--mark-lg)` |
@@ -81,7 +82,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Motion, anchors and select
 
-33 classes.
+34 classes.
 
 | Class | Declarations |
 |---|---|
@@ -107,6 +108,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.anchor-start` | `position-area: inline-start span-block-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-inline: var(--space-3xs); min-block-size: anchor-size(height)` |
 | `.anchor-bottom-end` | `position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
 | `.anchor-center` | `position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
+| `.anchor-below` | `position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none` |
 | `.select-base` | `appearance: base-select; align-items: center` |
 | `.duration-fade` | `--_duration: var(--duration-fade); transition-duration: var(--duration-fade)` |
 | `.duration-snappy` | `--_duration: var(--duration-snappy); transition-duration: var(--duration-snappy)` |
@@ -1254,7 +1256,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-284 classes.
+285 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1522,6 +1524,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.max-w-prose` | `max-width: var(--max-w-text)` |
 | `.max-w-form` | `max-width: var(--max-w-form)` |
 | `.max-w-container` | `max-width: var(--container-max)` |
+| `.size-feature` | `min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0` |
 | `.scroll-pt-header` | `scroll-padding-block-start: var(--shell-header-height)` |
 | `.select-none` | `user-select: none` |
 | `.select-text` | `user-select: text` |

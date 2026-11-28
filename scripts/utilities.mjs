@@ -260,6 +260,7 @@ add("anchor-end", `position-area: inline-end span-block-end; ${INLINE}`);
 add("anchor-start", `position-area: inline-start span-block-end; ${INLINE}`);
 add("anchor-bottom-end", `position-area: block-end span-inline-start; ${BLOCK}`);
 add("anchor-center", `position-area: block-end center; ${BLOCK}`);
+add("anchor-below", "position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none");
 
 // The customizable select (appearance: base-select): the picker takes the theme's overlay look.
 add("select-base", "appearance: base-select; align-items: center");
@@ -322,6 +323,7 @@ add("h-control", "min-height: var(--control-height)");
 add("h-nested", "min-height: var(--nested-height)");
 add("size-control", "min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0");
 add("size-nested", "min-width: var(--nested-height); min-height: var(--nested-height); aspect-ratio: 1; padding: 0");
+add("size-feature", "min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0");
 add("min-w-control", "min-width: var(--control-height)");
 add("min-w-nested", "min-width: var(--nested-height)");
 add("px-control", "padding-inline: var(--control-padding)");
@@ -383,6 +385,7 @@ add("caret", "font-size: var(--icon-sm)");
 add("icon-sm", "font-size: var(--icon-sm)");
 add("icon-md", "font-size: var(--icon-md)");
 add("icon-lg", "font-size: var(--icon-lg)");
+add("icon-xl", "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))");
 add("mark-sm", "--_mark: var(--mark-sm)");
 add("mark-md", "--_mark: var(--mark-md)");
 add("mark-lg", "--_mark: var(--mark-lg)");
@@ -1057,19 +1060,19 @@ const manifest = {
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
-    controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, min-w-control, min-w-nested, px-control and px-nested (padding steps in by one margin on a side whose first or last child is .icon; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), min-w-control, min-w-nested, px-control and px-nested (padding steps in by one margin on a side whose first or last child is .icon; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",
     chrome: "text-chrome: a fixed 14px (--text-chrome) for a site's own settings panels; with scope, --F and every length inside are fixed too, whatever the root size or tier.",
     tiers: "tier-product (1×), tier-content (font +2px, spacing 1.5×), tier-brand (font +4px, spacing 2×). Each is a scope: it sets its font size to the base plus its own step (var(--text-base)), never to what it inherits, so a tier inside another tier replaces it rather than adding to it; --F and everything derived recompute inside it.",
     animation: "animate-spin, animate-pulse, animate-none (cut by the reset under reduced motion).",
-    anchor: "anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away. They place a popover against its invoker with CSS anchor positioning, flipping at the screen edge.",
+    anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away. They place a popover against its invoker with CSS anchor positioning, flipping at the screen edge.",
     select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is rounded-md padded by the inset, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (control height, rounded-sm, a Phosphor check on the selected one) nest concentrically, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in.",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
     state: "state: a state layer. An ::after wash of currentColor under the content, at --state-hover (0.12), --state-focus (0.14), --state-selected (0.16, also pressed, expanded, current and a checked child) and --state-active (0.2); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
-    icons: "icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg: lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
+    icons: "icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, and icon-xl (the box and glyph at three times, for a feature mark in size-feature): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
     sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, h-control",
   },
   changesFromPrewind: [

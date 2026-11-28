@@ -6,7 +6,6 @@
   if (!root) return;
   const feed = root.querySelector("[data-feed]");
   const slot = root.querySelector("[data-composer-slot]");
-  const modeBadge = document.querySelector("[data-mode]");
   const note = document.querySelector("[data-note]");
   const here = new URL(".", document.currentScript?.src || location.href);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -101,6 +100,7 @@
       <div data-chips class="flex flex-wrap items-center gap-2xs px-xs" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">
+        <span data-mode role="status"></span>
         <span class="grow"></span>
         ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
         <select data-thinking class="${QUIET}" aria-label="Thinking"></select>` : ""}
@@ -110,6 +110,7 @@
       </div>
     </form>`;
     const form = slot.querySelector("[data-form]"), input = form.querySelector("[data-input]");
+    paintMode();
     const thinkingFor = () => {
       const sel = form.querySelector("[data-thinking]");
       if (!sel) return;
@@ -253,18 +254,24 @@
     }
   }
 
-  const setMode = (m, message) => {
-    mode = m;
-    const live = m === "live";
+  // Live or Replay, as a badge at the start of the composer's toolbar (drawn again whenever the composer is).
+  const paintMode = () => {
+    const modeBadge = slot.querySelector("[data-mode]");
+    if (!modeBadge || !mode) return;
+    const live = mode === "live";
     modeBadge.className = `inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
     modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
+  };
+  const setMode = (m, message) => {
+    mode = m;
+    paintMode();
     note.hidden = !message;
     note.textContent = message || "";
   };
 
   const empty = () => {
     feed.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-sm text-center max-w-text">
-      <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon ph ph-chat-circle-dots"></i></span>
+      <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
       <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
       ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2xs">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-nested px-nested rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer"><span>${esc(s)}</span></button>`).join("")}</div>` : ""}
     </div>`;

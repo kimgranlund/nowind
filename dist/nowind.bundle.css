@@ -3356,6 +3356,7 @@
   .anchor-start { position-area: inline-start span-block-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-inline: var(--space-3xs); min-block-size: anchor-size(height); }
   .anchor-bottom-end { position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
   .anchor-center { position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
+  .anchor-below { position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none; }
   .select-base { appearance: base-select; align-items: center; }
   .duration-fade { --_duration: var(--duration-fade); transition-duration: var(--duration-fade); }
   .duration-snappy { --_duration: var(--duration-snappy); transition-duration: var(--duration-snappy); }
@@ -3472,6 +3473,7 @@
   .h-nested { min-height: var(--nested-height); }
   .size-control { min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0; }
   .size-nested { min-width: var(--nested-height); min-height: var(--nested-height); aspect-ratio: 1; padding: 0; }
+  .size-feature { min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0; }
   .min-w-control { min-width: var(--control-height); }
   .min-w-nested { min-width: var(--nested-height); }
   .px-control { padding-inline: var(--control-padding); }
@@ -3528,6 +3530,7 @@
   .icon-sm { font-size: var(--icon-sm); }
   .icon-md { font-size: var(--icon-md); }
   .icon-lg { font-size: var(--icon-lg); }
+  .icon-xl { width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md)); }
   .mark-sm { --_mark: var(--mark-sm); }
   .mark-md { --_mark: var(--mark-md); }
   .mark-lg { --_mark: var(--mark-lg); }

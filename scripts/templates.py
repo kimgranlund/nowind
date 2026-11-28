@@ -123,15 +123,22 @@ def site_map(path):
             cut = i
             break
         run += n
-    stacks = [GROUP_ORDER[:cut], GROUP_ORDER[cut:]]
-    groups = "".join(f'<div class="flex flex-col gap-sm min-w-0">{"".join(group(g) for g in st)}</div>' for st in stacks)
-    components = (f'<div class="md:col-span-2 flex flex-col gap-2xs min-w-0"><span class="px-nested text-kicker fg-weak">Components</span>'
-                  f'{links(lead, two=True)}<div class="grid grid-cols-2 gap-x-md gap-y-sm pt-2xs">{groups}</div></div>')
-    return f"""<div id="site-map" popover class="anchor-bottom w-full max-w-measure max-h-below-header overflow-y-auto p-surface rounded-md bg fg border shadow-lg">
-  <nav aria-label="Site map" class="grid grid-cols-1 md:grid-cols-4 gap-group">
-    {col("Docs", sec["Docs"])}
+    # Three stacks of groups, balanced by size, beside each other from md up.
+    total, stacks, cur, run = sum(sizes), [[], [], []], 0, 0
+    for g, n in zip(GROUP_ORDER, sizes):
+        if run + n / 2 > total * (cur + 1) / 3 and cur < 2:
+            cur += 1
+        stacks[cur].append(g)
+        run += n
+    groups = "".join(f'<div class="flex flex-col gap-sm min-w-0">{"".join(group(g) for g in st)}</div>' for st in stacks if st)
+    components = (f'<div class="sm:col-span-2 lg:col-span-3 flex flex-col gap-2xs min-w-0"><span class="px-nested text-kicker fg-weak">Components</span>'
+                  f'{links(lead, two=True)}<div class="grid grid-cols-1 md:grid-cols-3 gap-x-md gap-y-sm pt-2xs">{groups}</div></div>')
+    return f"""<div id="site-map" popover class="anchor-below w-full h-full overflow-y-auto bg fg border-t shadow-lg">
+  <nav aria-label="Site map" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-group max-w-container mx-auto px-grid py-region">
+    <div class="flex flex-col gap-group">{col("Docs", sec["Docs"])}{col("Specimen", sec["Specimen"])}{col("Classes", sec["Classes"])}{col("Playground", sec["Playground"])}</div>
     {components}
-    <div class="flex flex-col gap-group">{col("Patterns", sec["Patterns"])}{col("Blocks", sec["Blocks"])}{col("Specimen", sec["Specimen"])}{col("Classes", sec["Classes"])}{col("Playground", sec["Playground"])}</div>
+    {col("Patterns", sec["Patterns"])}
+    {col("Blocks", sec["Blocks"])}
   </nav>
 </div>
 """
