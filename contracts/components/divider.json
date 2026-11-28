@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "divider",
+  "name": "Divider",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Divider"
+  },
+  "description": "A one-border rule: across, between groups, or upright, between items in a row.",
+  "props": {
+    "axis": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "horizontal across the width; vertical the height of the row it sits in."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "variants": {
+      "axis": {
+        "horizontal": "border-t border-neutral-6",
+        "vertical": "self-stretch border-s border-neutral-6"
+      }
+    },
+    "attrs": {
+      "role": "separator",
+      "aria-orientation": "{axis}"
+    }
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "separator",
+    "name": "None."
+  },
+  "examples": [
+    {
+      "id": "across",
+      "props": {}
+    }
+  ]
+}

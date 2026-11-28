@@ -7,6 +7,32 @@
   "generated": "scripts/a2ui.mjs from contracts/components/*.json",
   "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
   "components": {
+    "AudioPlayer": {
+      "type": "object",
+      "description": "Audio with the browser's controls, as wide as its column.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "AudioPlayer"
+        },
+        "url": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The audio: https or a relative path."
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it is, for assistive technology."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "url"
+      ],
+      "additionalProperties": false
+    },
     "Button": {
       "type": "object",
       "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use action-menu. Not for when it picks one of a few options that stay in view: use segmented.",
@@ -215,6 +241,71 @@
       ],
       "additionalProperties": false
     },
+    "ChoicePicker": {
+      "type": "object",
+      "description": "A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row. Not for when there are more than about five options: use Select. Not for when the choice switches a view and stays in a toolbar: use segmented.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ChoicePicker"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the options are for, as the legend."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The choices, in order."
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/$defs/Path"
+            }
+          ],
+          "description": "The chosen option (or, with multiple, the chosen options), bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "multiple": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Several can be chosen (checkboxes).",
+          "default": false
+        },
+        "display": {
+          "enum": [
+            "list",
+            "chips"
+          ],
+          "description": "list stacks radios or checkboxes; chips sets them in a row as pills.",
+          "default": "list"
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is changeed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
     "Column": {
       "type": "object",
       "description": "A layout primitive: children stacked top to bottom, a space step apart.",
@@ -254,6 +345,278 @@
           ],
           "description": "How children sit across the column.",
           "default": "stretch"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "DateTimeInput": {
+      "type": "object",
+      "description": "A labelled date, time or date-and-time input with the browser's own picker.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "DateTimeInput"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the date is for."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The value, ISO 8601 (2027-03-01, 09:30, 2027-03-01T09:30). Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "kind": {
+          "enum": [
+            "date",
+            "time",
+            "datetime-local"
+          ],
+          "description": "What it takes.",
+          "default": "date"
+        },
+        "min": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The earliest value."
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The latest value."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is changeed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Modal": {
+      "type": "object",
+      "description": "A modal <dialog> opened by its own button (invoker commands, no script): a title, its content and a Close button. Not for when it holds filters or settings that work on the page behind it: use drawer. Not for when it shows a little more about something without blocking the page: use popover-card.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Modal"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The button that opens it."
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The dialog's title, which names it."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What it holds: text, a form, a Row of actions."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "title",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "Divider": {
+      "type": "object",
+      "description": "A one-border rule: across, between groups, or upright, between items in a row.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Divider"
+        },
+        "axis": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "horizontal across the width; vertical the height of the row it sits in.",
+          "default": "horizontal"
+        }
+      },
+      "required": [
+        "id",
+        "component"
+      ],
+      "additionalProperties": false
+    },
+    "Icon": {
+      "type": "object",
+      "description": "A Phosphor glyph in Nowind's icon box, taking the colour of its text; hidden from screen readers unless it has a label.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Icon"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon name, without ph-."
+        },
+        "size": {
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "sm beside text-sm, md beside text-base, lg beside a title.",
+          "default": "md"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Its meaning, when no word beside it says the same."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Image": {
+      "type": "object",
+      "description": "A picture with alt text, fitted to its box, at a feature size, as a header, an avatar or an icon.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Image"
+        },
+        "url": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The picture: https, data or a relative path."
+        },
+        "alt": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it shows; leave it empty when it only decorates."
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain",
+            "fill",
+            "none",
+            "scale-down"
+          ],
+          "description": "How it fills its box (object-fit).",
+          "default": "cover"
+        },
+        "variant": {
+          "enum": [
+            "feature",
+            "header",
+            "avatar",
+            "icon"
+          ],
+          "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square.",
+          "default": "feature"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "Link": {
+      "type": "object",
+      "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so. Not for when it does something on this page instead of going somewhere: use Button. Not for when it shows where the page sits in the site: use breadcrumbs.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Link"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Where it goes, in words."
+        },
+        "href": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The address."
+        },
+        "kind": {
+          "enum": [
+            "inline",
+            "standalone"
+          ],
+          "description": "inline inside running text (underlined); standalone on its own line (medium weight, an arrow).",
+          "default": "inline"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A standalone link's trailing arrow: arrow-right, or arrow-up-right for one that leaves the site."
+        },
+        "external": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Leaves the site: opens in a new tab, with rel=noopener.",
+          "default": false
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is navigateed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "href"
+      ],
+      "additionalProperties": false
+    },
+    "List": {
+      "type": "object",
+      "description": "Items of one kind in order, each in its own <li>: a column, or a wrapping row. Not for when people compare items across several values: use table.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "List"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The items."
+        },
+        "direction": {
+          "enum": [
+            "vertical",
+            "horizontal"
+          ],
+          "description": "vertical stacks the items; horizontal sets them in a wrapping row.",
+          "default": "vertical"
         }
       },
       "required": [
@@ -365,6 +728,85 @@
       ],
       "additionalProperties": false
     },
+    "Slider": {
+      "type": "object",
+      "description": "A labelled range with its value printed beside the label. Not for when people need an exact number: use number-field.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Slider"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it sets."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The current value. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "min": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The lowest value.",
+          "default": 0
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The highest value."
+        },
+        "step": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The step between values."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is changeed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "value",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "Tabs": {
+      "type": "object",
+      "description": "Panels that share one place, one shown at a time, chosen from a row of tabs. Not for when it switches a view of the same content rather than different panels: use segmented. Not for when people may want several sections open at once: use accordion.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Tabs"
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The tab titles, in order."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "One panel per tab, in the same order."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "tabs",
+        "children"
+      ],
+      "additionalProperties": false
+    },
     "TextField": {
       "type": "object",
       "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
@@ -460,18 +902,60 @@
         "text"
       ],
       "additionalProperties": false
+    },
+    "Video": {
+      "type": "object",
+      "description": "A video with the browser's controls, a poster frame and a 16:9 box.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Video"
+        },
+        "url": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The video: https or a relative path."
+        },
+        "poster": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The frame shown before it plays."
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it is, for assistive technology."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "url"
+      ],
+      "additionalProperties": false
     }
   },
   "contracts": {
+    "AudioPlayer": "components/audio-player.json",
     "Button": "components/button.json",
     "Card": "components/card.json",
     "Carousel": "components/carousel.json",
     "CheckBox": "components/checkbox.json",
+    "ChoicePicker": "components/choice-group.json",
     "Column": "components/column.json",
+    "DateTimeInput": "components/date-time-field.json",
+    "Modal": "components/dialog.json",
+    "Divider": "components/divider.json",
+    "Icon": "components/icon.json",
+    "Image": "components/image.json",
+    "Link": "components/link.json",
+    "List": "components/list.json",
     "Row": "components/row.json",
     "Select": "components/select.json",
+    "Slider": "components/slider.json",
+    "Tabs": "components/tabs.json",
     "TextField": "components/text-field.json",
-    "Text": "components/text.json"
+    "Text": "components/text.json",
+    "Video": "components/video.json"
   },
   "$defs": {
     "ComponentId": {
@@ -505,6 +989,16 @@
       "anyOf": [
         {
           "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        }
+      ]
+    },
+    "DynamicNumber": {
+      "anyOf": [
+        {
+          "type": "number"
         },
         {
           "$ref": "#/$defs/Path"

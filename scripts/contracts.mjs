@@ -59,6 +59,8 @@ function sample(contract) {
     if (d.type === "options") p[k] = ["One", "Two"];
     if (d.type === "icon" && d.required) p[k] = "circle";
     if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
+    if (d.type === "number" && d.required) p[k] = 10;
+    if (d.type === "url" && d.required) p[k] = "#";
   }
   return p;
 }
@@ -99,9 +101,9 @@ export function checkContracts(root = defaultRoot) {
         for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);
       }
       if (part.slot && props[part.slot]?.type !== "children") errors.push(`${file}: part ${part.part} has slot ${part.slot}, which isn't a children prop.`);
-      const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {})].filter(Boolean).join(" ");
-      for (const m of texts.matchAll(PROP_REF)) if (m[1] !== "item" && !props[m[1]]) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
-      for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
+      const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {}), ...Object.values(part.wrap?.attrs || {})].filter((x) => typeof x === "string").join(" ").replace(/\{\?([^:}]+):/g, "{$1:");
+      for (const m of texts.matchAll(PROP_REF)) if (!["item", "index"].includes(m[1]) && !props[m[1]]) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
+      for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && n !== "index" && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
     }
     for (const c of contract.convenience || []) {
       const part = parts(contract.root).find((p) => p.part === c.part);
@@ -138,6 +140,7 @@ export function checkContracts(root = defaultRoot) {
     // The docs examples: every element a recipe part would render is a combination the recipe can make.
     for (const part of parts(contract.root)) {
       const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
+      const templated = (part.class || "").split(/\s+/).filter((c) => c.includes("{")).map((c) => new RegExp("^" + c.replace(/\{[^}]+\}/g, "[a-z0-9-]+") + "$"));
       if (!base.length || !part.variants) continue;
       for (const html of (slug === "none" ? [] : docs[slug]) || []) {
         for (const m of html.matchAll(new RegExp(`<${part.element}\\b[^>]*class="([^"]*)"`, "g"))) {
@@ -152,7 +155,7 @@ export function checkContracts(root = defaultRoot) {
             for (const c of options[0][1]) rest.delete(c);
           }
           if (!rest) continue;
-          const extra = [...rest].filter((c) => !LAYOUT.test(c));
+          const extra = [...rest].filter((c) => !LAYOUT.test(c) && !templated.some((r) => r.test(c)));
           if (extra.length) errors.push(`${file}: a ${part.part} in the ${slug} docs examples adds ${extra.join(" ")}, which the recipe doesn't make: class="${m[1]}". Fix: a variant in the contract, or drop it from the example.`);
         }
       }

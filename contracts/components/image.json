@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "image",
+  "name": "Image",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Image"
+  },
+  "description": "A picture with alt text, fitted to its box, at a feature size, as a header, an avatar or an icon.",
+  "props": {
+    "url": {
+      "type": "url",
+      "required": true,
+      "description": "The picture: https, data or a relative path."
+    },
+    "alt": {
+      "type": "string",
+      "description": "What it shows; leave it empty when it only decorates."
+    },
+    "fit": {
+      "type": "enum",
+      "values": [
+        "cover",
+        "contain",
+        "fill",
+        "none",
+        "scale-down"
+      ],
+      "default": "cover",
+      "description": "How it fills its box (object-fit)."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "feature",
+        "header",
+        "avatar",
+        "icon"
+      ],
+      "default": "feature",
+      "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "img",
+    "class": "block",
+    "variants": {
+      "fit": {
+        "cover": "object-cover",
+        "contain": "object-contain",
+        "fill": "object-fill",
+        "none": "object-none",
+        "scale-down": "object-scale-down"
+      },
+      "variant": {
+        "feature": "w-full aspect-video rounded-md",
+        "header": "w-full aspect-video",
+        "avatar": "size-control shrink-0 rounded-full",
+        "icon": "size-nested shrink-0"
+      }
+    },
+    "attrs": {
+      "src": "{url}",
+      "alt": "{alt}"
+    }
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "img",
+    "name": "Its alt text."
+  },
+  "examples": [
+    {
+      "id": "feature",
+      "props": {
+        "url": "#",
+        "alt": "A landscape"
+      }
+    }
+  ]
+}

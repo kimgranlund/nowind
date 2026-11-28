@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "list",
+  "name": "List",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "List"
+  },
+  "description": "Items of one kind in order, each in its own <li>: a column, or a wrapping row.",
+  "props": {
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "The items."
+    },
+    "direction": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical",
+      "description": "vertical stacks the items; horizontal sets them in a wrapping row."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "ul",
+    "class": "list-none p-0",
+    "variants": {
+      "direction": {
+        "vertical": "flex flex-col",
+        "horizontal": "flex flex-wrap gap-sm"
+      }
+    },
+    "attrs": {
+      "role": "list"
+    },
+    "slot": "children",
+    "wrap": {
+      "element": "li",
+      "class": "py-xs"
+    }
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "list",
+    "name": "None, or aria-label when the list stands alone."
+  },
+  "alternatives": [
+    {
+      "use": "table",
+      "when": "people compare items across several values"
+    }
+  ],
+  "examples": [
+    {
+      "id": "three",
+      "props": {
+        "children": [
+          "<span class=\"text-base\">Contoso</span>",
+          "<span class=\"text-base\">Fabrikam</span>"
+        ]
+      }
+    }
+  ]
+}

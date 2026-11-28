@@ -4,6 +4,9 @@
   "id": "link",
   "name": "Link",
   "since": "unreleased",
+  "a2ui": {
+    "name": "Link"
+  },
   "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so.",
   "props": {
     "label": {

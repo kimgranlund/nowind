@@ -20,7 +20,9 @@
             "id",
             "options",
             "enum",
-            "children"
+            "children",
+            "number",
+            "url"
           ]
         },
         "values": {
@@ -81,9 +83,16 @@
         "attrs": {
           "type": "object",
           "additionalProperties": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "const": true
+              }
+            ]
           },
-          "description": "Attributes; {prop} inserts a prop; an attribute whose value is a boolean prop is present only when it is true."
+          "description": "Attributes; {prop} inserts a prop; an attribute whose value is a boolean prop is present only when it is true. true writes a bare attribute (controls)."
         },
         "text": {
           "type": "string",
@@ -115,6 +124,20 @@
             },
             "class": {
               "type": "string"
+            },
+            "attrs": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": true
+                  }
+                ]
+              },
+              "description": "Attributes on each wrap, with {index} for the child's position."
             }
           },
           "description": "With slot: each child is wrapped in this element (a carousel's slides in <li>)."

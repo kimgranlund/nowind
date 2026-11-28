@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "date-time-field",
+  "name": "Date and time field",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "DateTimeInput",
+    "bind": {
+      "value": "value"
+    }
+  },
+  "description": "A labelled date, time or date-and-time input with the browser's own picker.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the date is for."
+    },
+    "value": {
+      "type": "string",
+      "description": "The value, ISO 8601 (2027-03-01, 09:30, 2027-03-01T09:30)."
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        "date",
+        "time",
+        "datetime-local"
+      ],
+      "default": "date",
+      "description": "What it takes."
+    },
+    "min": {
+      "type": "string",
+      "description": "The earliest value."
+    },
+    "max": {
+      "type": "string",
+      "description": "The latest value."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "label",
+        "element": "label",
+        "class": "text-sm font-semibold",
+        "attrs": {
+          "for": "{id}"
+        },
+        "text": "{label}"
+      },
+      {
+        "part": "input",
+        "element": "input",
+        "class": "h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+        "attrs": {
+          "id": "{id}",
+          "type": "{kind}",
+          "value": "{value}",
+          "min": "{min}",
+          "max": "{max}"
+        }
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-visible"
+    },
+    "invalid": {
+      "trigger": ":invalid (out of min or max)"
+    }
+  },
+  "events": {
+    "change": "change"
+  },
+  "a11y": {
+    "role": "textbox with a picker",
+    "name": "The label, by for and id.",
+    "keyboard": "Typing edits each part; the picker opens from its button."
+  },
+  "examples": [
+    {
+      "id": "date",
+      "props": {
+        "id": "cx-date",
+        "label": "Date",
+        "value": "2027-03-01"
+      }
+    }
+  ]
+}

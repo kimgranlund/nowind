@@ -1355,6 +1355,7 @@ def type_audit():
         if n.tag == "kbd": return "keycap"
         if any(a.tag == "th" for a in n.ancestors()) and is_control(n): return "header"  # a sort button is the header's text
         if n.tag == "th" and not n.text.strip() and n.has(is_control): return None  # its button carries the kind
+        if "sr-only" in n.toks: return None  # visually hidden: no size to check
         if n.tag == "input" and "aspect-square" in n.toks: return "code cell"  # one digit of a one-time code, read at a glance
         if "font-display" in n.toks and n.tag in ("h1", "h2") and n.attrs.get("id") and any(a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "display headline"  # a hero's headline
         if "font-display" in n.toks: return "figure"
@@ -1365,6 +1366,7 @@ def type_audit():
         if n.has(is_control) and any(t.startswith("bg-") for t in n.toks) and not n.text.strip() and "rounded-full" not in n.toks: return "control"  # a menu or popover of controls (a chip holding a remove button is a badge)
         if n.tag == "th": return "header"
         if n.tag == "td": return "cell"
+        if n.tag == "label" and "rounded-full" in n.toks and n.has(lambda k: k.tag == "input"): return "badge"  # a chip: a pill holding a hidden check
         if n.tag == "label" and n.has(lambda k: k.tag == "input" and k.attrs.get("type") in ("checkbox", "radio")): return "option label"
         if n.tag in ("label", "legend", "dt") and not n.text.strip(): return None  # a wrapper: its text children carry the kinds
         if n.tag in ("label", "legend", "dt") or (n.tag == "dl" and n.own): return "label"

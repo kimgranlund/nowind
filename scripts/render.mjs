@@ -4,6 +4,8 @@
 //   {prop}             the prop's value (escaped)
 //   {prop|cond}        the prop's value only when cond holds (see when)
 //   {prop?text}        text when the prop is set, where text may hold {other}
+//   {?cond:yes:no}     yes when cond holds, else no (aria-selected="{?index=0:true:false}")
+//   {item}, {index}    the option and its position, in a part that repeats (each) or a slot's wrap
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value.
 // An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
 // attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
@@ -34,8 +36,9 @@ export function holds(cond, props) {
 }
 
 function fill(template, props, item) {
+  template = template.replace(/\{\?([^:}]+):([^:}]*):([^}]*)\}/g, (_, cond, yes, no) => (holds(cond, props) ? yes : no));
   return template.replace(/\{([\w-]+)(?:\|([^}]*)|\?((?:[^{}]|\{[\w-]+\})*))?\}/g, (_, name, cond, text) => {
-    const v = name === "item" ? item : props[name];
+    const v = name === "item" ? item : name === "index" ? props.index : props[name];
     if (text !== undefined) return set(v) ? fill(text, props, item) : "";
     if (cond !== undefined && !holds(cond, props)) return "";
     return set(v) ? String(v === true ? "" : v) : "";
@@ -56,11 +59,12 @@ export function partClasses(part, props) {
 
 function renderPart(contract, part, props, item) {
   if (!holds(part.when, props)) return "";
-  if (part.each) return (props[part.each] || []).map((it) => renderPart(contract, { ...part, each: undefined }, props, it)).join("");
+  if (part.each) return (props[part.each] || []).map((it, i) => renderPart(contract, { ...part, each: undefined }, { ...props, index: i }, it)).join("");
   const cls = partClasses(part, props).join(" ");
   const attrs = [];
   if (cls) attrs.push(`class="${esc(cls)}"`);
   for (const [k, t] of Object.entries(part.attrs || {})) {
+    if (t === true) { attrs.push(k); continue; }  // a bare attribute: controls, open
     const whole = t.match(/^\{([\w-]+)\}$/);
     if (whole && contract.props[whole[1]]?.type === "boolean") { if (props[whole[1]] === true) attrs.push(k); continue; }
     if (whole && props[whole[1]] === "none") continue;
@@ -70,7 +74,12 @@ function renderPart(contract, part, props, item) {
   const open = `<${part.element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
   if (["input", "img", "br", "hr"].includes(part.element)) return open;
   const text = part.text ? esc(fill(part.text, props, item)) : "";
-  const wrap = (html) => part.wrap ? `<${part.wrap.element}${part.wrap.class ? ` class="${esc(part.wrap.class)}"` : ""}>${html}</${part.wrap.element}>` : html;
+  const wrap = (html, i) => {
+    if (!part.wrap) return html;
+    const at = { ...props, index: i };
+    const extra = Object.entries(part.wrap.attrs || {}).map(([k, t]) => [k, t === true ? true : fill(t, at, item)]).filter(([, v]) => v !== "");
+    return `<${part.wrap.element}${part.wrap.class ? ` class="${esc(part.wrap.class)}"` : ""}${extra.map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("")}>${html}</${part.wrap.element}>`;
+  };
   const kids = part.slot ? (props[part.slot] || []).map(wrap).join("") : (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
   return `${open}${text}${kids}</${part.element}>`;
 }

@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "icon",
+  "name": "Icon",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Icon"
+  },
+  "description": "A Phosphor glyph in Nowind's icon box, taking the colour of its text; hidden from screen readers unless it has a label.",
+  "props": {
+    "name": {
+      "type": "icon",
+      "required": true,
+      "description": "A Phosphor icon name, without ph-."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "sm beside text-sm, md beside text-base, lg beside a title."
+    },
+    "label": {
+      "type": "string",
+      "description": "Its meaning, when no word beside it says the same."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "i",
+    "class": "icon ph ph-{name}",
+    "variants": {
+      "size": {
+        "sm": "icon-sm",
+        "md": "",
+        "lg": "icon-lg"
+      }
+    },
+    "attrs": {
+      "aria-hidden": "{?label:false:true}",
+      "role": "{label?img}",
+      "aria-label": "{label}"
+    }
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none, or img with a label",
+    "name": "Its label, when it has one."
+  },
+  "examples": [
+    {
+      "id": "house",
+      "props": {
+        "name": "house"
+      }
+    }
+  ]
+}

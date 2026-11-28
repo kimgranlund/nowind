@@ -1097,6 +1097,98 @@ COMPONENTS = [
         "avoid": ["Anything people must not miss: most never see past the first slide.", "Turning slides on a timer."],
     },
     {
+        "slug": "list", "since": "unreleased", "name": "List", "icon": "ph-list-bullets", "group": "Data display",
+        "summary": 'A column (or row) of items, each in its own <code>&lt;li&gt;</code>, with an optional rule between them.',
+        "html": """<ul role="list" class="flex flex-col list-none p-0 max-w-form">
+  <li class="py-xs border-b border-neutral-6"><span class="text-base">Contoso</span></li>
+  <li class="py-xs border-b border-neutral-6"><span class="text-base">Fabrikam</span></li>
+  <li class="py-xs"><span class="text-base">Northwind</span></li>
+</ul>""",
+        "use": ['Items of one kind, read in order: people, files, results.'],
+        "avoid": ['A list for data people compare across columns; use a table.'],
+    },
+    {
+        "slug": "divider", "since": "unreleased", "name": "Divider", "icon": "ph-minus", "group": "Data display",
+        "summary": 'A one-border rule between groups: across, or upright between items in a row.',
+        "html": """<div class="flex flex-col gap-sm max-w-form">
+  <p class="text-base">Account</p>
+  <hr class="border-0 border-t border-neutral-6">
+  <div class="flex items-center gap-sm"><span class="text-base">Edit</span><span class="self-stretch border-s border-neutral-6" role="separator" aria-orientation="vertical"></span><span class="text-base">Share</span></div>
+</div>""",
+        "use": ["Between groups whose spacing alone doesn't separate them."],
+        "avoid": ['A divider under every row of a list that already has room between items.'],
+    },
+    {
+        "slug": "image", "since": "unreleased", "name": "Image", "icon": "ph-image", "group": "Media",
+        "summary": 'A picture with alt text, fitted to its box (<code>object-cover</code> fills and crops, <code>object-contain</code> fits whole), at a feature size or as an avatar.',
+        "html": """<div class="flex flex-wrap items-end gap-md">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3Ccircle cx='120' cy='22' r='9' fill='%23fde68a'/%3E%3C/svg%3E" alt="A blue landscape with hills and a sun" class="block w-full max-w-form aspect-video object-cover rounded-md">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3Ccircle cx='120' cy='22' r='9' fill='%23fde68a'/%3E%3C/svg%3E" alt="Ada Lovelace" class="block size-control shrink-0 object-cover rounded-full">
+</div>""",
+        "use": ['Write alt text that says what the picture shows, or alt="" when it only decorates.'],
+        "avoid": ["Text set in an image; it can't be read, searched or translated."],
+    },
+    {
+        "slug": "icon", "since": "unreleased", "name": "Icon", "icon": "ph-shapes", "group": "Data display",
+        "summary": "A Phosphor glyph in Nowind's icon box, at the small, base or large size, taking the colour of its text.",
+        "html": """<div class="flex items-center gap-md fg-neutral-12">
+  <i class="icon icon-sm ph ph-house" aria-hidden="true"></i>
+  <i class="icon ph ph-house" aria-hidden="true"></i>
+  <i class="icon icon-lg ph ph-house" aria-hidden="true"></i>
+  <span class="inline-flex items-center gap-gutter text-base"><i class="icon ph ph-envelope-simple" aria-hidden="true"></i><span>Inbox</span></span>
+</div>""",
+        "use": ['Size it to the text beside it: icon-sm with text-sm, icon with text-base, icon-lg with a title.', 'Hide it from screen readers (aria-hidden) when a word says the same.'],
+        "avoid": ['An icon alone for an action nobody would guess; add a label.'],
+    },
+    {
+        "slug": "video", "since": "unreleased", "name": "Video", "icon": "ph-film-strip", "group": "Media",
+        "summary": "A video with the browser's controls, a poster frame and a 16:9 box, so the layout doesn't jump when it loads.",
+        "html": """<video controls preload="none" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3Ccircle cx='120' cy='22' r='9' fill='%23fde68a'/%3E%3C/svg%3E" class="block w-full max-w-form aspect-video rounded-md bg-neutral-12" aria-label="Product tour"></video>""",
+        "use": ['Give it captions (a track) and a poster.', 'Let people start it: no autoplay with sound.'],
+        "avoid": ['A video for something a few lines of text say faster.'],
+    },
+    {
+        "slug": "audio-player", "since": "unreleased", "name": "Audio player", "icon": "ph-speaker-high", "group": "Media",
+        "summary": "Audio with the browser's controls, as wide as its column, with a name for assistive technology.",
+        "html": """<figure class="flex flex-col gap-2xs max-w-form">
+  <figcaption><span class="text-sm fg-neutral-11">Episode 12 · Fluid type</span></figcaption>
+  <audio controls preload="none" class="block w-full" aria-label="Episode 12, Fluid type"></audio>
+</figure>""",
+        "use": ['Name what it is in a caption, and link a transcript.'],
+        "avoid": ['Playing sound on load.'],
+    },
+    {
+        "slug": "choice-group", "since": "unreleased", "name": "Choice group", "icon": "ph-list-checks", "group": "Forms",
+        "summary": 'A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row. One <code>&lt;fieldset&gt;</code> and its <code>&lt;legend&gt;</code> name them all.',
+        "html": """<div class="flex flex-col gap-md max-w-form">
+  <fieldset class="flex flex-col gap-2xs border-0 p-0">
+    <legend class="text-sm font-semibold pb-2xs">Plan</legend>
+    <label class="inline-flex items-center gap-xs text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Team" checked><span>Team</span></label>
+    <label class="inline-flex items-center gap-xs text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Business"><span>Business</span></label>
+  </fieldset>
+  <fieldset class="flex flex-col gap-2xs border-0 p-0">
+    <legend class="text-sm font-semibold pb-2xs">Topics</legend>
+    <div class="flex flex-wrap gap-2xs">
+      <label class="inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-3 fg-neutral-12 has-checked:fg-accent-1-11 text-sm font-medium cursor-pointer transition"><input type="checkbox" class="sr-only" value="Design" checked><span>Design</span></label>
+      <label class="inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-3 fg-neutral-12 has-checked:fg-accent-1-11 text-sm font-medium cursor-pointer transition"><input type="checkbox" class="sr-only" value="Tokens"><span>Tokens</span></label>
+      <label class="inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-3 fg-neutral-12 has-checked:fg-accent-1-11 text-sm font-medium cursor-pointer transition"><input type="checkbox" class="sr-only" value="Motion"><span>Motion</span></label>
+    </div>
+  </fieldset>
+</div>""",
+        "use": ['Radios for up to about five choices of one; a select for more.'],
+        "avoid": ['Chips for choices people need to read in full.'],
+    },
+    {
+        "slug": "date-time-field", "since": "unreleased", "name": "Date and time field", "icon": "ph-calendar-blank", "group": "Forms",
+        "summary": "A labelled date, time or date-and-time input at the control height, using the browser's own picker.",
+        "html": """<div class="grid grid-cols-1 sm:grid-cols-2 gap-sm max-w-form">
+  <div class="flex flex-col gap-2xs"><label for="doc-when" class="text-sm font-semibold">Date</label><input id="doc-when" type="date" value="2027-03-01" class="h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"></div>
+  <div class="flex flex-col gap-2xs"><label for="doc-at" class="text-sm font-semibold">Time</label><input id="doc-at" type="time" value="09:30" class="h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"></div>
+</div>""",
+        "use": ['Set min and max when only some dates make sense.'],
+        "avoid": ['Three selects for day, month and year.'],
+    },
+    {
         "slug": "description-list", "since": "0.20.0", "name": "Description list", "icon": "ph-list-dashes", "group": "Data display",
         "summary": "Terms and their values in a <code>&lt;dl&gt;</code>: one column on a phone, the term beside its value from <code>sm</code> up.",
         "html": f"""<dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-md gap-y-xs max-w-form">

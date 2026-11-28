@@ -20,6 +20,8 @@ const TYPES = {
   options: () => ({ type: "array", items: { type: "string" }, minItems: 1 }),
   children: () => ({ type: "array", items: ref("ComponentId") }),
   id: () => ({ type: "string" }),
+  number: () => ref("DynamicNumber"),
+  url: () => ({ ...ref("DynamicString"), description: "https, http, data or a relative path; anything else draws nothing." }),
 };
 
 const components = {};
@@ -35,7 +37,8 @@ for (const { file, contract } of loadContracts(root)) {
   for (const [k, p] of Object.entries(contract.props)) {
     if (p.a2ui === "omit") continue;
     const binds = contract.a2ui.bind?.[k];
-    properties[k] = { ...TYPES[p.type](p), description: p.description + (binds ? " Bind it to a {path} and the surface writes what is entered back to the data model." : "") };
+    const shape = binds === "group" ? { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" } }, ref("Path")] } : TYPES[p.type](p);
+    properties[k] = { ...shape, description: (p.description + (binds ? " Bind it to a {path} and the surface writes what is entered back to the data model." : "")).trim() };
     if (p.default !== undefined) properties[k].default = p.default;
     if (p.required) required.push(k);
   }
@@ -60,6 +63,7 @@ const catalog = {
     Path: { type: "object", required: ["path"], properties: { path: { type: "string", pattern: "^/" } }, additionalProperties: false },
     DynamicString: { anyOf: [{ type: "string" }, ref("Path")] },
     DynamicBoolean: { anyOf: [{ type: "boolean" }, ref("Path")] },
+    DynamicNumber: { anyOf: [{ type: "number" }, ref("Path")] },
     DynamicValue: { anyOf: [{ type: "string" }, { type: "number" }, { type: "boolean" }, ref("Path")] },
     Action: { type: "object", required: ["name"], properties: { name: { type: "string" }, context: { type: "object", additionalProperties: ref("DynamicValue") } }, additionalProperties: false },
     Message: {

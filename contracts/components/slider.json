@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "slider",
+  "name": "Slider",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Slider",
+    "bind": {
+      "value": "value"
+    }
+  },
+  "description": "A labelled range with its value printed beside the label.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What it sets."
+    },
+    "value": {
+      "type": "number",
+      "required": true,
+      "description": "The current value."
+    },
+    "min": {
+      "type": "number",
+      "default": 0,
+      "description": "The lowest value."
+    },
+    "max": {
+      "type": "number",
+      "required": true,
+      "description": "The highest value."
+    },
+    "step": {
+      "type": "number",
+      "description": "The step between values."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "head",
+        "element": "div",
+        "class": "flex justify-between text-sm font-medium",
+        "children": [
+          {
+            "part": "label",
+            "element": "label",
+            "attrs": {
+              "for": "{id}"
+            },
+            "text": "{label}"
+          },
+          {
+            "part": "value",
+            "element": "span",
+            "class": "fg-neutral-11 tabular-nums",
+            "attrs": {
+              "data-value": true
+            },
+            "text": "{value}"
+          }
+        ]
+      },
+      {
+        "part": "input",
+        "element": "input",
+        "class": "w-full",
+        "attrs": {
+          "id": "{id}",
+          "type": "range",
+          "min": "{min}",
+          "max": "{max}",
+          "step": "{step}",
+          "value": "{value}"
+        }
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-visible"
+    },
+    "disabled": {
+      "trigger": ":disabled"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "slider",
+    "name": "The label, by for and id.",
+    "keyboard": "Arrow keys step; Home and End go to the ends."
+  },
+  "alternatives": [
+    {
+      "use": "number-field",
+      "when": "people need an exact number"
+    }
+  ],
+  "examples": [
+    {
+      "id": "volume",
+      "props": {
+        "id": "cx-volume",
+        "label": "Volume",
+        "value": 60,
+        "max": 100
+      }
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Every A2UI basic-catalog component, in Nowind's shape:** contracts and catalog entries for Tabs, Modal (the Dialog), Slider, ChoicePicker (a new Choice group: radios, checkboxes or chips), DateTimeInput (a new Date and time field), List, Divider, Image, Icon, Video and AudioPlayer, beside the existing Text, Row, Column, Card, Button, TextField, CheckBox, Carousel and Select, and Link. New docs pages for List, Divider, Image, Icon, Video, Audio player, Choice group and Date and time field. The A2UI runtime binds numbers and sets of checks, prints a slider's value as it moves, gives Tabs their arrow keys and panels, and draws media only from safe addresses. The playground's Load menu has all 21; the size contract counts a chip as a badge and skips visually hidden inputs.
+
 - **Link:** a new component page and contract: inline in running text (underlined), standalone (medium weight, a trailing arrow) or leaving the site (up-right arrow, a new tab, rel=noopener). Links are a "link" kind in the size contract: body or small standing alone, the surrounding size inline.
 - **Use instead and Don't:** contracts list `alternatives` (when to use another component, and why) and `donts` (negative examples with why and what to use instead). Component pages show both; the A2UI catalog adds the alternatives to each component's description, so an agent picks a Link over a Button for navigation. Button and Link have them. Two new examples-lint rules: a button or link with no text and no name (named-control), and two primary buttons side by side (one-primary); a don't that names a rule must be flagged by it, so each rule is proven.
 

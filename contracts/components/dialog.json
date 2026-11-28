@@ -1,0 +1,149 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "dialog",
+  "name": "Dialog",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Modal"
+  },
+  "description": "A modal <dialog> opened by its own button (invoker commands, no script): a title, its content and a Close button.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The button that opens it."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "The dialog's title, which names it."
+    },
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "What it holds: text, a form, a Row of actions."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "contents",
+    "children": [
+      {
+        "part": "trigger",
+        "element": "button",
+        "class": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "commandfor": "{id}",
+          "command": "show-modal"
+        },
+        "children": [
+          {
+            "part": "label",
+            "element": "span",
+            "text": "{label}"
+          }
+        ]
+      },
+      {
+        "part": "dialog",
+        "element": "dialog",
+        "class": "m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full",
+        "attrs": {
+          "id": "{id}",
+          "aria-labelledby": "{id}-title"
+        },
+        "children": [
+          {
+            "part": "body",
+            "element": "div",
+            "class": "flex flex-col gap-md",
+            "children": [
+              {
+                "part": "title",
+                "element": "h3",
+                "class": "text-lg font-semibold",
+                "attrs": {
+                  "id": "{id}-title"
+                },
+                "text": "{title}"
+              },
+              {
+                "part": "content",
+                "element": "div",
+                "class": "flex flex-col gap-sm",
+                "slot": "children"
+              },
+              {
+                "part": "actions",
+                "element": "div",
+                "class": "flex justify-end gap-xs",
+                "children": [
+                  {
+                    "part": "close",
+                    "element": "button",
+                    "class": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+                    "attrs": {
+                      "type": "button",
+                      "commandfor": "{id}",
+                      "command": "close"
+                    },
+                    "children": [
+                      {
+                        "part": "close-label",
+                        "element": "span",
+                        "text": "Close"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": "[open] on the dialog"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "dialog",
+    "name": "Its title (aria-labelledby).",
+    "keyboard": "Escape closes it; focus moves in when it opens and back when it closes."
+  },
+  "alternatives": [
+    {
+      "use": "drawer",
+      "when": "it holds filters or settings that work on the page behind it"
+    },
+    {
+      "use": "popover-card",
+      "when": "it shows a little more about something without blocking the page"
+    }
+  ],
+  "examples": [
+    {
+      "id": "confirm",
+      "props": {
+        "id": "cx-dialog",
+        "label": "Delete project…",
+        "title": "Delete project?",
+        "children": [
+          "<p class=\"text-base fg-neutral-11\">This removes the project for everyone.</p>"
+        ]
+      }
+    }
+  ]
+}

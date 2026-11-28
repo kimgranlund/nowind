@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "tabs",
+  "name": "Tabs",
+  "since": "0.6.0",
+  "behaviour": "tabs",
+  "a2ui": {
+    "name": "Tabs"
+  },
+  "description": "Panels that share one place, one shown at a time, chosen from a row of tabs.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "tabs": {
+      "type": "options",
+      "required": true,
+      "description": "The tab titles, in order."
+    },
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "One panel per tab, in the same order."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-md",
+    "children": [
+      {
+        "part": "tablist",
+        "element": "div",
+        "class": "flex gap-md border-b border-neutral-6 overflow-x-auto",
+        "attrs": {
+          "role": "tablist"
+        },
+        "children": [
+          {
+            "part": "tab",
+            "element": "button",
+            "each": "tabs",
+            "class": "inline-flex items-center gap-gutter h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none",
+            "attrs": {
+              "type": "button",
+              "role": "tab",
+              "id": "{id}-tab-{index}",
+              "aria-controls": "{id}-panel-{index}",
+              "aria-selected": "{?index=0:true:false}",
+              "tabindex": "{?index=0:0:-1}"
+            },
+            "children": [
+              {
+                "part": "title",
+                "element": "span",
+                "text": "{item}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "panels",
+        "element": "div",
+        "slot": "children",
+        "wrap": {
+          "element": "div",
+          "attrs": {
+            "role": "tabpanel",
+            "id": "{id}-panel-{index}",
+            "aria-labelledby": "{id}-tab-{index}",
+            "hidden": "{?index=0::hidden}"
+          }
+        }
+      }
+    ]
+  },
+  "states": {
+    "selected": {
+      "trigger": "aria-selected on a tab"
+    },
+    "hover": {
+      "trigger": ":hover on a tab"
+    },
+    "focus": {
+      "trigger": ":focus-visible on a tab"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "tablist, tab and tabpanel",
+    "name": "Each tab by its title; each panel by its tab.",
+    "keyboard": "Arrow keys move between tabs and show their panel; Tab moves into the panel."
+  },
+  "alternatives": [
+    {
+      "use": "segmented",
+      "when": "it switches a view of the same content rather than different panels"
+    },
+    {
+      "use": "accordion",
+      "when": "people may want several sections open at once"
+    }
+  ],
+  "examples": [
+    {
+      "id": "three",
+      "props": {
+        "id": "cx-tabs",
+        "tabs": [
+          "Profile",
+          "Billing",
+          "Members"
+        ],
+        "children": [
+          "<p class=\"text-base\">Profile settings.</p>",
+          "<p class=\"text-base\">Billing settings.</p>",
+          "<p class=\"text-base\">Members.</p>"
+        ]
+      }
+    }
+  ]
+}

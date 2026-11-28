@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "audio-player",
+  "name": "Audio player",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "AudioPlayer"
+  },
+  "description": "Audio with the browser's controls, as wide as its column.",
+  "props": {
+    "url": {
+      "type": "url",
+      "required": true,
+      "description": "The audio: https or a relative path."
+    },
+    "label": {
+      "type": "string",
+      "description": "What it is, for assistive technology."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "audio",
+    "class": "block w-full",
+    "attrs": {
+      "src": "{url}",
+      "controls": true,
+      "preload": "none",
+      "aria-label": "{label}"
+    }
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none (the browser's player)",
+    "name": "Its label."
+  },
+  "examples": [
+    {
+      "id": "episode",
+      "props": {
+        "url": "#",
+        "label": "Episode 12"
+      }
+    }
+  ]
+}

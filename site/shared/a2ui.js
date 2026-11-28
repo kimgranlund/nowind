@@ -21,6 +21,7 @@ export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.js
   return { catalog, contracts };
 }
 
+const SAFE_URL = /^(https?:|data:|\/|\.{1,2}\/|#|[^:]*$)/i;
 const isPath = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string";
 const keys = (path) => path.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
 export const getAt = (data, path) => keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data);
@@ -38,7 +39,8 @@ export class Surface {
     this.id = null;
     this.nodes = new Map();
     this.data = {};
-    el.addEventListener("click", (e) => this.#press(e));
+    el.addEventListener("click", (e) => { this.#tab(e); this.#press(e); });
+    el.addEventListener("keydown", (e) => this.#tabKey(e));
     el.addEventListener("input", (e) => this.#edit(e));
     el.addEventListener("change", (e) => this.#edit(e));
   }
@@ -79,6 +81,7 @@ export class Surface {
       if (p.type === "id") props[k] = `${this.id}-${node.id}`;
       else if (p.type === "children") props[k] = (node[k] || []).map((c) => this.#html(c, trail));
       else if (node[k] !== undefined) props[k] = this.resolve(node[k]);
+      if (p.type === "url" && props[k] !== undefined && !SAFE_URL.test(String(props[k]))) props[k] = undefined;  // only https, http, data and relative addresses
     }
     return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;
   }
@@ -89,6 +92,11 @@ export class Surface {
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       for (const [prop, dom] of Object.entries(bind)) {
+        if (dom === "group") {  // a choice group: check the inputs whose value is chosen
+          const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
+          for (const input of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`)) input.checked = chosen.includes(input.value);
+          continue;
+        }
         const field = this.#field(id);
         const value = node[prop] === undefined ? undefined : this.resolve(node[prop]);
         if (field && value !== undefined) field[dom] = value;
@@ -105,10 +113,39 @@ export class Surface {
     if (!node) return;
     const bind = this.contracts[node.component]?.a2ui?.bind || {};
     let changed = false;
+    const contract = this.contracts[node.component];
     for (const [prop, dom] of Object.entries(bind)) {
-      if (isPath(node[prop])) { setAt(this.data, node[prop].path, e.target[dom]); changed = true; }
+      if (!isPath(node[prop])) continue;
+      let value;
+      if (dom === "group") {
+        const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
+        value = contract.props.multiple && this.resolve(node.multiple) ? checked : checked[0] ?? "";
+      } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : e.target[dom];
+      setAt(this.data, node[prop].path, value);
+      changed = true;
+      const shown = wrap.querySelector("[data-value]");
+      if (shown && dom !== "group") shown.textContent = value;
     }
     if (changed) this.onData(this.data);
+  }
+
+  // Tabs (a contract with behaviour: tabs): a click or an arrow key chooses a tab and shows its panel.
+  #choose(tab) {
+    const list = tab.closest("[role=tablist]"), tabs = [...list.querySelectorAll("[role=tab]")];
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+      const panel = this.el.querySelector(`#${CSS.escape(t.getAttribute("aria-controls"))}`);
+      if (panel) panel.hidden = !on;
+    }
+  }
+  #tab(e) { const tab = e.target.closest("[role=tab]"); if (tab && this.el.contains(tab)) this.#choose(tab); }
+  #tabKey(e) {
+    const tab = e.target.closest?.("[role=tab]");
+    if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const tabs = [...tab.closest("[role=tablist]").querySelectorAll("[role=tab]")], i = tabs.indexOf(tab);
+    const next = { ArrowLeft: tabs[(i + tabs.length - 1) % tabs.length], ArrowRight: tabs[(i + 1) % tabs.length], Home: tabs[0], End: tabs.at(-1) }[e.key];
+    e.preventDefault(); this.#choose(next); next.focus();
   }
 
   #press(e) {

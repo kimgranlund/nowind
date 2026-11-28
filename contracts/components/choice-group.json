@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "choice-group",
+  "name": "Choice group",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "ChoicePicker",
+    "bind": {
+      "value": "group"
+    }
+  },
+  "description": "A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the options are for, as the legend."
+    },
+    "options": {
+      "type": "options",
+      "required": true,
+      "description": "The choices, in order."
+    },
+    "value": {
+      "type": "string",
+      "description": "The chosen option (or, with multiple, the chosen options), bound."
+    },
+    "multiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Several can be chosen (checkboxes)."
+    },
+    "display": {
+      "type": "enum",
+      "values": [
+        "list",
+        "chips"
+      ],
+      "default": "list",
+      "description": "list stacks radios or checkboxes; chips sets them in a row as pills."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "fieldset",
+    "class": "flex flex-col gap-2xs border-0 p-0",
+    "children": [
+      {
+        "part": "legend",
+        "element": "legend",
+        "class": "text-sm font-semibold pb-2xs",
+        "text": "{label}"
+      },
+      {
+        "part": "options",
+        "element": "div",
+        "variants": {
+          "display": {
+            "list": "flex flex-col gap-2xs",
+            "chips": "flex flex-wrap gap-2xs"
+          }
+        },
+        "children": [
+          {
+            "part": "option",
+            "element": "label",
+            "each": "options",
+            "variants": {
+              "display": {
+                "list": "inline-flex items-center gap-xs text-base cursor-pointer",
+                "chips": "inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-3 fg-neutral-12 has-checked:fg-accent-1-11 text-sm font-medium cursor-pointer transition"
+              }
+            },
+            "children": [
+              {
+                "part": "input",
+                "element": "input",
+                "variants": {
+                  "display": {
+                    "list": "",
+                    "chips": "sr-only"
+                  }
+                },
+                "attrs": {
+                  "type": "{?multiple:checkbox:radio}",
+                  "name": "{id}",
+                  "value": "{item}"
+                }
+              },
+              {
+                "part": "text",
+                "element": "span",
+                "text": "{item}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "checked": {
+      "trigger": ":checked (has-checked: on a chip)"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "change": "change"
+  },
+  "a11y": {
+    "role": "group (radiogroup without multiple)",
+    "name": "The legend.",
+    "keyboard": "Arrow keys move between radios; Space toggles a checkbox."
+  },
+  "alternatives": [
+    {
+      "use": "select",
+      "when": "there are more than about five options"
+    },
+    {
+      "use": "segmented",
+      "when": "the choice switches a view and stays in a toolbar"
+    }
+  ],
+  "examples": [
+    {
+      "id": "plan",
+      "props": {
+        "id": "cx-plan",
+        "label": "Plan",
+        "options": [
+          "Team",
+          "Business"
+        ]
+      }
+    },
+    {
+      "id": "chips",
+      "props": {
+        "id": "cx-topics",
+        "label": "Topics",
+        "options": [
+          "Design",
+          "Tokens",
+          "Motion"
+        ],
+        "multiple": true,
+        "display": "chips"
+      }
+    }
+  ]
+}
