@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.22.0 (2026-11-28)
+
 - **Review fixes:** in the A2UI runtime a navigation link with a real address and nothing listening (no bound value, no action) now goes there instead of only marking itself current; a composer sends its action only from Send, not from Attach or Dictate; a component marks only its own options, not a nested child's. Without anchor positioning, `anchor-below` sits under the header instead of covering the bar. The agent chat's badge says Connecting until it knows Live from Replay. The examples lint lifts a button's default height only where the CSS does: an `h-full` item in a control box that isn't square.
 
 - **The site map is a full-width menu:** it opens under the bar across the whole viewport and down to its bottom, in six columns on a wide screen (Docs with Specimen, Classes and Playground; Components in three; Patterns; Blocks), two on a tablet and one on a phone, so long names no longer wrap. A new utility places it: `anchor-below`, the whole area under the invoker.
