@@ -1254,7 +1254,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-266 classes.
+284 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1411,6 +1411,24 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.bg-local` | `background-attachment: local` |
 | `.bg-scroll` | `background-attachment: scroll` |
 | `.bg-clip-text` | `-webkit-background-clip: text; background-clip: text` |
+| `.snap-x` | `scroll-snap-type: x var(--_snap, proximity)` |
+| `.snap-y` | `scroll-snap-type: y var(--_snap, proximity)` |
+| `.snap-both` | `scroll-snap-type: both var(--_snap, proximity)` |
+| `.snap-none` | `scroll-snap-type: none` |
+| `.snap-mandatory` | `--_snap: mandatory` |
+| `.snap-proximity` | `--_snap: proximity` |
+| `.snap-start` | `scroll-snap-align: start` |
+| `.snap-center` | `scroll-snap-align: center` |
+| `.snap-end` | `scroll-snap-align: end` |
+| `.snap-align-none` | `scroll-snap-align: none` |
+| `.snap-normal` | `scroll-snap-stop: normal` |
+| `.snap-always` | `scroll-snap-stop: always` |
+| `.scroll-smooth` | `scroll-behavior: smooth` |
+| `.scroll-auto` | `scroll-behavior: auto` |
+| `.scrollbar-none` | `scrollbar-width: none` |
+| `.scrollbar-thin` | `scrollbar-width: thin` |
+| `.scroll-buttons` | `anchor-name: --nw-carousel` |
+| `.scroll-markers` | `scroll-marker-group: after` |
 | `.cursor-auto` | `cursor: auto` |
 | `.cursor-default` | `cursor: default` |
 | `.cursor-pointer` | `cursor: pointer` |

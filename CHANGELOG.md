@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Carousel, in CSS:** a new component, slides in a row that snap into place, with previous and next keys and a dot per slide. New utilities, after Tailwind v4: `snap-x`, `snap-y`, `snap-both`, `snap-none`, `snap-mandatory`, `snap-proximity`, `snap-start`, `snap-center`, `snap-end`, `snap-align-none`, `snap-normal`, `snap-always`, `scroll-smooth`, `scroll-auto`, and `scrollbar-none`, `scrollbar-thin`. `scroll-buttons` on a scroller adds round previous and next keys (`::scroll-button`, anchored to its inline ends, hidden at the first and last slide) and `scroll-markers` a dot per child (`::scroll-marker`, the accent on the current slide); both are Chromium-only for now, and elsewhere the slides still swipe and snap. The Carousel has a contract and is in the A2UI catalog, so the agent can draw one.
+
 - **Spinners no longer wobble:** `animate-spin` on an `.icon` turns the glyph's own square (`::before`) instead of the icon box, whose centre the glyph sits a hair off.
 
 - **The agent draws surfaces:** in Agent chat, attaching the A2UI catalog (a new context source) gives the agent a `render_ui` tool. The gateway checks each call against the catalog and hands problems back to the model to fix (up to `a2ui.maxRounds`); a surface that passes is drawn in the answer with the A2UI runtime, and pressing one of its buttons sends the action back as your next message. The replay has a third turn with a request-access form, and `check.mjs` checks replayed surfaces against the catalog. Reading context no longer shows as steps unless a source had to be cut. Steps say what is happening while they run (Writing an answer, Thinking, Fixing the surface) and what happened when done (Answered, Drew a surface), with the model and time in the detail.

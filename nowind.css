@@ -1197,6 +1197,24 @@
   .-rotate-90 { rotate: -90deg; }
   .-rotate-180 { rotate: -180deg; }
   .animate-spin { animation: nw-spin 1s linear infinite; }
+  .snap-x { scroll-snap-type: x var(--_snap, proximity); }
+  .snap-y { scroll-snap-type: y var(--_snap, proximity); }
+  .snap-both { scroll-snap-type: both var(--_snap, proximity); }
+  .snap-none { scroll-snap-type: none; }
+  .snap-mandatory { --_snap: mandatory; }
+  .snap-proximity { --_snap: proximity; }
+  .snap-start { scroll-snap-align: start; }
+  .snap-center { scroll-snap-align: center; }
+  .snap-end { scroll-snap-align: end; }
+  .snap-align-none { scroll-snap-align: none; }
+  .snap-normal { scroll-snap-stop: normal; }
+  .snap-always { scroll-snap-stop: always; }
+  .scroll-smooth { scroll-behavior: smooth; }
+  .scroll-auto { scroll-behavior: auto; }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-thin { scrollbar-width: thin; }
+  .scroll-buttons { anchor-name: --nw-carousel; }
+  .scroll-markers { scroll-marker-group: after; }
   .animate-pulse { animation: nw-pulse 2s var(--ease-standard) infinite; }
   .animate-none { animation: none; }
   .anchor-bottom { position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
@@ -1445,6 +1463,19 @@
   .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }
   :where(.size-control, .size-nested) { align-self: center; }
   .icon.animate-spin { animation: none; }
+  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }
+  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--icon-md); line-height: 1; inline-size: var(--control-height); block-size: var(--control-height); border: var(--border-width) solid var(--border-weak); border-radius: 9999px; background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm); cursor: pointer; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }
+  .scroll-buttons:dir(rtl)::scroll-button(inline-start) { content: "›" / "Previous"; }
+  .scroll-buttons:dir(rtl)::scroll-button(inline-end) { content: "‹" / "Next"; }
+  .scroll-buttons::scroll-button(*):hover { background: var(--component-weak); }
+  .scroll-buttons::scroll-button(*):focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }
+  .scroll-buttons::scroll-button(*):disabled { opacity: 0; cursor: default; }
+  .scroll-buttons::scroll-button(inline-start) { content: "‹" / "Previous"; inset-inline-start: calc(anchor(start) + var(--space-xs)); }
+  .scroll-buttons::scroll-button(inline-end) { content: "›" / "Next"; inset-inline-end: calc(anchor(end) + var(--space-xs)); }
+  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }
+  .scroll-markers > *::scroll-marker { content: ""; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); border-radius: 9999px; background: var(--border); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }
+  .scroll-markers > *::scroll-marker:target-current { background: var(--solid-accent-1); }
+  .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }
   .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }
   .h-control > .h-full { height: auto; align-self: stretch; }
   .h-nested > .h-full { height: auto; align-self: stretch; }

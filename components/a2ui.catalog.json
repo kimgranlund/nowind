@@ -131,6 +131,46 @@
       ],
       "additionalProperties": false
     },
+    "Carousel": {
+      "type": "object",
+      "description": "Slides in a row that snap into place, with previous and next keys and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Carousel"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the slides are, for the list's accessible name."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The slides, in order: a Card, or a Column of Text and the like."
+        },
+        "keys": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Show previous and next keys.",
+          "default": true
+        },
+        "dots": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Show a dot per slide.",
+          "default": true
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "children"
+      ],
+      "additionalProperties": false
+    },
     "CheckBox": {
       "type": "object",
       "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
@@ -425,6 +465,7 @@
   "contracts": {
     "Button": "button.manifest.json",
     "Card": "card.manifest.json",
+    "Carousel": "carousel.manifest.json",
     "CheckBox": "checkbox.manifest.json",
     "Column": "column.manifest.json",
     "Row": "row.manifest.json",

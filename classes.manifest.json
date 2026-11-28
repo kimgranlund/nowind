@@ -9209,6 +9209,132 @@
       "page": "site/docs/classes.html#class-bg-clip-text"
     },
     {
+      "class": "snap-x",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-type: x var(--_snap, proximity)",
+      "page": "site/docs/classes.html#class-snap-x"
+    },
+    {
+      "class": "snap-y",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-type: y var(--_snap, proximity)",
+      "page": "site/docs/classes.html#class-snap-y"
+    },
+    {
+      "class": "snap-both",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-type: both var(--_snap, proximity)",
+      "page": "site/docs/classes.html#class-snap-both"
+    },
+    {
+      "class": "snap-none",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-type: none",
+      "page": "site/docs/classes.html#class-snap-none"
+    },
+    {
+      "class": "snap-mandatory",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_snap: mandatory",
+      "page": "site/docs/classes.html#class-snap-mandatory"
+    },
+    {
+      "class": "snap-proximity",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_snap: proximity",
+      "page": "site/docs/classes.html#class-snap-proximity"
+    },
+    {
+      "class": "snap-start",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-align: start",
+      "page": "site/docs/classes.html#class-snap-start"
+    },
+    {
+      "class": "snap-center",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-align: center",
+      "page": "site/docs/classes.html#class-snap-center"
+    },
+    {
+      "class": "snap-end",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-align: end",
+      "page": "site/docs/classes.html#class-snap-end"
+    },
+    {
+      "class": "snap-align-none",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-align: none",
+      "page": "site/docs/classes.html#class-snap-align-none"
+    },
+    {
+      "class": "snap-normal",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-stop: normal",
+      "page": "site/docs/classes.html#class-snap-normal"
+    },
+    {
+      "class": "snap-always",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-snap-stop: always",
+      "page": "site/docs/classes.html#class-snap-always"
+    },
+    {
+      "class": "scroll-smooth",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-behavior: smooth",
+      "page": "site/docs/classes.html#class-scroll-smooth"
+    },
+    {
+      "class": "scroll-auto",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-behavior: auto",
+      "page": "site/docs/classes.html#class-scroll-auto"
+    },
+    {
+      "class": "scrollbar-none",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scrollbar-width: none",
+      "page": "site/docs/classes.html#class-scrollbar-none"
+    },
+    {
+      "class": "scrollbar-thin",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scrollbar-width: thin",
+      "page": "site/docs/classes.html#class-scrollbar-thin"
+    },
+    {
+      "class": "scroll-buttons",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "anchor-name: --nw-carousel",
+      "page": "site/docs/classes.html#class-scroll-buttons"
+    },
+    {
+      "class": "scroll-markers",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "scroll-marker-group: after",
+      "page": "site/docs/classes.html#class-scroll-markers"
+    },
+    {
       "class": "cursor-auto",
       "category": "Layout and misc",
       "semantic": false,

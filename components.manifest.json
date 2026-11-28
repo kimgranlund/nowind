@@ -2474,6 +2474,63 @@
       "convenience": []
     },
     {
+      "slug": "carousel",
+      "name": "Carousel",
+      "group": "Data display",
+      "page": "site/docs/c-carousel.html",
+      "summary": "Slides in a row that snap into place as you swipe or scroll, with previous and next keys and a dot per slide, all in CSS: snap-x snap-mandatory on the scroller, snap-center on each slide, scroll-buttons and scroll-markers for the keys and dots.",
+      "use": [
+        "A few things of the same kind that take turns in one place: highlights, a product's photos, onboarding steps.",
+        "Give the list an aria-label; the keys are named Previous and Next, and each dot takes you to its slide.",
+        "The keys and dots are CSS pseudo-elements (::scroll-button, ::scroll-marker), in Chromium for now; elsewhere the slides still swipe and snap."
+      ],
+      "avoid": [
+        "Anything people must not miss: most never see past the first slide.",
+        "Turning slides on a timer."
+      ],
+      "examples": [
+        "example"
+      ],
+      "classes": [
+        "basis-full",
+        "bg-accent-1-3",
+        "bg-accent-2-3",
+        "bg-accent-3-3",
+        "fg-accent-1-11",
+        "fg-accent-2-11",
+        "fg-accent-3-11",
+        "fg-neutral-11",
+        "flex",
+        "flex-col",
+        "font-semibold",
+        "gap-2xs",
+        "gap-sm",
+        "icon",
+        "icon-lg",
+        "justify-end",
+        "list-none",
+        "min-h-0",
+        "overflow-x-auto",
+        "p-0",
+        "p-xl",
+        "relative",
+        "rounded-md",
+        "scroll-buttons",
+        "scroll-markers",
+        "scroll-smooth",
+        "scrollbar-none",
+        "shrink-0",
+        "snap-center",
+        "snap-mandatory",
+        "snap-x",
+        "text-base",
+        "text-lg"
+      ],
+      "since": "unreleased",
+      "scripted": false,
+      "convenience": []
+    },
+    {
       "slug": "description-list",
       "name": "Description list",
       "group": "Data display",

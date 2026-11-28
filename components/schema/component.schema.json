@@ -270,6 +270,22 @@
         "slot": {
           "type": "string",
           "description": "A children prop: the part's content is the rendered child components."
+        },
+        "wrap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "element"
+          ],
+          "properties": {
+            "element": {
+              "type": "string"
+            },
+            "class": {
+              "type": "string"
+            }
+          },
+          "description": "With slot: each child is wrapped in this element (a carousel's slides in <li>)."
         }
       }
     }

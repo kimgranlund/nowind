@@ -1,0 +1,89 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "carousel",
+  "name": "Carousel",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Carousel"
+  },
+  "description": "Slides in a row that snap into place, with previous and next keys and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the slides are, for the list's accessible name."
+    },
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "The slides, in order: a Card, or a Column of Text and the like."
+    },
+    "keys": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show previous and next keys."
+    },
+    "dots": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show a dot per slide."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "relative",
+    "children": [
+      {
+        "part": "slides",
+        "element": "ul",
+        "class": "flex gap-sm overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none list-none p-0",
+        "variants": {
+          "keys": {
+            "true": "scroll-buttons",
+            "false": ""
+          },
+          "dots": {
+            "true": "scroll-markers",
+            "false": ""
+          }
+        },
+        "attrs": {
+          "aria-label": "{label}"
+        },
+        "slot": "children",
+        "wrap": {
+          "element": "li",
+          "class": "snap-center shrink-0 basis-full flex flex-col"
+        }
+      }
+    ]
+  },
+  "states": {
+    "current": {
+      "trigger": ":target-current on a slide's ::scroll-marker"
+    },
+    "edge": {
+      "trigger": ":disabled on a ::scroll-button at the first or last slide"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "list",
+    "name": "The label, as aria-label.",
+    "keyboard": "Tab reaches the keys and the dots; arrow keys scroll the list when it has focus."
+  },
+  "examples": [
+    {
+      "id": "two",
+      "props": {
+        "label": "Highlights",
+        "children": [
+          "<div class=\"p-xl rounded-md bg-accent-1-3\"><span class=\"text-lg font-semibold\">One</span></div>",
+          "<div class=\"p-xl rounded-md bg-accent-2-3\"><span class=\"text-lg font-semibold\">Two</span></div>"
+        ]
+      }
+    }
+  ]
+}
