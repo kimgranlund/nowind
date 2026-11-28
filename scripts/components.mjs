@@ -73,6 +73,21 @@ function rename(selector, token, name) {
   }
   return out;
 }
+// A rule's :where(…) condition may name another class of the same stack (.px-control:where(.h-control …): a cell rule
+// for controls only); the convenience class carries the whole stack, so those names become it too.
+function inWhere(sel, tokens, name) {
+  let out = "", i = 0;
+  while (i < sel.length) {
+    const at = sel.indexOf(":where(", i);
+    if (at < 0) { out += sel.slice(i); break; }
+    let d = 0, j = at + 6;
+    for (; j < sel.length; j++) { if (sel[j] === "(") d++; else if (sel[j] === ")" && --d === 0) break; }
+    const body = tokens.reduce((acc, t) => rename(acc, t, name), sel.slice(at + 7, j));
+    out += sel.slice(i, at) + ":where(" + body + ")";
+    i = j + 1;
+  }
+  return out;
+}
 const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { if (sel[i] === "(") d++; else if (sel[i] === ")") d--; else if (sel[i] === "," && !d) { parts.push(sel.slice(s, i).trim()); s = i + 1; } } parts.push(sel.slice(s).trim()); return parts; };
 
 const tree = ["reset.css", "defaults.css", "nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
@@ -95,7 +110,7 @@ function emit(nodes, tokens, name, keep = () => true) {
   for (const n of nodes) {
     if (n.type === "at") { const kids = emit(n.kids, tokens, name, keep); if (kids.length) out.push(`${n.head} {\n${kids.map((k) => "  " + k.replace(/\n/g, "\n  ")).join("\n")}\n}`); continue; }
     if (n.type !== "rule") continue;
-    const parts = splitList(n.head).flatMap((p) => tokens.filter((t) => p !== rename(p, t, "\u0000")).map((t) => rename(p, t, name))).filter((p) => keep(p));
+    const parts = splitList(n.head).flatMap((p) => tokens.filter((t) => p !== rename(p, t, "\u0000")).map((t) => inWhere(rename(p, t, name), tokens, name))).filter((p) => keep(p));
     if (parts.length) out.push(`${[...new Set(parts)].join(", ")} { ${n.body} }`);
   }
   // Merge neighbouring rules with the same selector, so .btn reads as one block.
