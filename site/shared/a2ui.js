@@ -9,10 +9,10 @@
 // component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
 // values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
-import { render } from "../scripts/render.mjs";
-import { validate } from "../scripts/schema.mjs";
+import { render } from "../../scripts/render.mjs";
+import { validate } from "../../scripts/schema.mjs";
 
-export async function loadCatalog(url = new URL("../components/a2ui.catalog.json", import.meta.url)) {
+export async function loadCatalog(url = new URL("../../components/a2ui.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
   const contracts = {};
   await Promise.all(Object.entries(catalog.contracts).map(async ([name, file]) => {

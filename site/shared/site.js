@@ -2,7 +2,8 @@
 // The index, search.json beside this script, is written by scripts/templates.py and loaded on first open. Results come
 // in groups (pages, components, sections, classes), one line each; Tab cycles the filter, ↑↓ move, Enter opens.
 (() => {
-  const base = new URL(".", document.currentScript.src);
+  const here = new URL(".", document.currentScript.src);
+  const base = new URL("..", here);  // result urls are relative to site/
   const KINDS = { Page: "ph-file-text", Section: "ph-hash", Component: "ph-squares-four", Pattern: "ph-stack", Block: "ph-layout", Class: "ph-brackets-curly" };
   const GROUPS = [["Page", "Pages"], ["Component", "Components"], ["Pattern", "Patterns"], ["Block", "Blocks"], ["Section", "Sections"], ["Class", "Classes"]];
   const FILTERS = [["", "All"], ...GROUPS.map(([k, n]) => [k, n])];
@@ -103,7 +104,7 @@
     input.select();
     if (!rows) {
       render();
-      try { rows = await (await fetch(new URL("search.json", base))).json(); }
+      try { rows = await (await fetch(new URL("search.json", here))).json(); }
       catch { status.textContent = "The index didn't load. Open the site through a web server, not from a file."; return; }
     }
     render();

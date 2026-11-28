@@ -1,6 +1,6 @@
-// The A2UI surface demo: applies the messages in the editor to a Surface (site/a2ui.js), shows the data model as it
+// The A2UI surface demo: applies the messages in the editor to a Surface (site/shared/a2ui.js), shows the data model as it
 // changes and logs the actions the surface sends. Clear resets the data model, as a host would on that action.
-import { loadCatalog, Surface } from "../../a2ui.js";
+import { loadCatalog, Surface } from "../../shared/a2ui.js";
 
 const $ = (s) => document.querySelector(s);
 const editor = $("[data-messages]"), errorsBox = $("[data-errors]"), dataBox = $("[data-data]"), log = $("[data-log]");

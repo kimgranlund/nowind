@@ -190,7 +190,7 @@ def bottom(path):
     <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-weak hover:fg transition-colors">GitHub</a>
   </span>
 </footer>
-{LENS_SVG}<script src="{rel("site.js", path)}" defer></script>
+{LENS_SVG}<script src="{rel("shared/site.js", path)}" defer></script>
 """
 
 def prev_next(path):
@@ -1763,7 +1763,7 @@ def main():
     for cat, crows in read_classes():
         for k, decl in crows:
             rows.append(["." + k, f"docs/{CLASS_PAGES[is_semantic(cat, k)][0]}#{class_id(k)}", "Class", decl])
-    with open(os.path.join(site, "search.json"), "w") as f:
+    with open(os.path.join(site, "shared", "search.json"), "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n")
     print("wrote search.json", len(rows), "entries")
     # The component manifest: each component's contract as data, from the same source as its pages.

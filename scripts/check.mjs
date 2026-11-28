@@ -57,7 +57,7 @@ const GENERATED = [
   "nowind.components.manifest.json",
   "nowind.defaults.manifest.json",
   ...readdirSync(join(repo, "site", "docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
-  "site/search.json",
+  "site/shared/search.json",
   "components.manifest.json",
   "classes.manifest.json",
   "site/index.html",

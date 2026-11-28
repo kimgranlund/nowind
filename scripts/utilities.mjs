@@ -826,15 +826,17 @@ out.push("  :where(.size-control, .size-nested) { align-self: center; }");
 out.push("  .icon.animate-spin { animation: none; }");
 // The carousel's keys and dots. A key is a round control on the scroller's inline end, anchored to it; a dot is a
 // nested-size mark, the accent when its slide is the current one. A parent scopes the anchor, so carousels don't share it.
-out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");
-out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--icon-md); line-height: 1; inline-size: var(--control-height); block-size: var(--control-height); border: var(--border-width) solid var(--border-weak); border-radius: 9999px; background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm); cursor: pointer; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
-out.push("  .scroll-buttons:dir(rtl)::scroll-button(inline-start) { content: \"›\" / \"Previous\"; }");
-out.push("  .scroll-buttons:dir(rtl)::scroll-button(inline-end) { content: \"‹\" / \"Next\"; }");
+// The keys sit outside the slides, in a gutter the carousel's parent keeps on each inline side (a key and a margin), so
+// they never cover a slide's content. Their glyph is Phosphor's bold caret, at the small icon size, as every caret is.
+out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; padding-inline: calc(var(--control-height) + 2 * var(--space-xs)); }");
+out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-family: \"Phosphor-Bold\"; font-size: var(--icon-sm); line-height: 1; inline-size: var(--control-height); block-size: var(--control-height); border: var(--border-width) solid var(--border-weak); border-radius: 9999px; background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm); cursor: pointer; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
+out.push("  .scroll-buttons::scroll-button(inline-start) { content: \"\\e138\" / \"Previous\"; inset-inline-end: calc(anchor(start) + var(--space-xs)); }");
+out.push("  .scroll-buttons::scroll-button(inline-end) { content: \"\\e13a\" / \"Next\"; inset-inline-start: calc(anchor(end) + var(--space-xs)); }");
+out.push("  .scroll-buttons:dir(rtl)::scroll-button(inline-start) { content: \"\\e13a\" / \"Previous\"; }");
+out.push("  .scroll-buttons:dir(rtl)::scroll-button(inline-end) { content: \"\\e138\" / \"Next\"; }");
 out.push("  .scroll-buttons::scroll-button(*):hover { background: var(--component-weak); }");
 out.push("  .scroll-buttons::scroll-button(*):focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }");
 out.push("  .scroll-buttons::scroll-button(*):disabled { opacity: 0; cursor: default; }");
-out.push("  .scroll-buttons::scroll-button(inline-start) { content: \"‹\" / \"Previous\"; inset-inline-start: calc(anchor(start) + var(--space-xs)); }");
-out.push("  .scroll-buttons::scroll-button(inline-end) { content: \"›\" / \"Next\"; inset-inline-end: calc(anchor(end) + var(--space-xs)); }");
 out.push("  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }");
 out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); border-radius: 9999px; background: var(--border); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }");
 out.push("  .scroll-markers > *::scroll-marker:target-current { background: var(--solid-accent-1); }");

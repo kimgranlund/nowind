@@ -170,7 +170,7 @@
   let a2uiLib = null;
   const a2ui = async () => {
     if (!a2uiLib) {
-      const mod = await import(new URL("../../a2ui.js", here));
+      const mod = await import(new URL("../../shared/a2ui.js", here));
       a2uiLib = { lib: await mod.loadCatalog(), Surface: mod.Surface };
     }
     return a2uiLib;

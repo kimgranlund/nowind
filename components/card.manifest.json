@@ -39,7 +39,7 @@
   "root": {
     "part": "root",
     "element": "article",
-    "class": "flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6 max-w-form",
+    "class": "flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6",
     "variants": {
       "elevation": {
         "flat": "",
