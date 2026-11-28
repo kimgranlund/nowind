@@ -1,13 +1,13 @@
 {
-  "$schema": "./schema/component.schema.json",
+  "$schema": "../schema/component.schema.json",
   "schemaVersion": 1,
-  "id": "row",
+  "id": "column",
   "docs": "none",
-  "name": "Row",
+  "name": "Column",
   "since": "unreleased",
-  "description": "A layout primitive: children side by side, wrapping when they don't fit, a space step apart.",
+  "description": "A layout primitive: children stacked top to bottom, a space step apart.",
   "a2ui": {
-    "name": "Row"
+    "name": "Column"
   },
   "props": {
     "children": {
@@ -27,35 +27,24 @@
         "lg"
       ],
       "default": "sm",
-      "description": "The space between children."
-    },
-    "justify": {
-      "type": "enum",
-      "values": [
-        "start",
-        "center",
-        "end",
-        "between"
-      ],
-      "default": "start",
-      "description": "Where children sit along the row."
+      "description": "The space between children, a step on the space scale."
     },
     "align": {
       "type": "enum",
       "values": [
-        "center",
+        "stretch",
         "start",
-        "end",
-        "baseline"
+        "center",
+        "end"
       ],
-      "default": "center",
-      "description": "How children line up across the row."
+      "default": "stretch",
+      "description": "How children sit across the column."
     }
   },
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-wrap",
+    "class": "flex flex-col",
     "variants": {
       "gap": {
         "none": "gap-0",
@@ -66,17 +55,11 @@
         "md": "gap-md",
         "lg": "gap-lg"
       },
-      "justify": {
-        "start": "",
-        "center": "justify-center",
-        "end": "justify-end",
-        "between": "justify-between"
-      },
       "align": {
-        "center": "items-center",
+        "stretch": "",
         "start": "items-start",
-        "end": "items-end",
-        "baseline": "items-baseline"
+        "center": "items-center",
+        "end": "items-end"
       }
     },
     "slot": "children"

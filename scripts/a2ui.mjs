@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes components/a2ui.catalog.json: an A2UI catalog generated from the component contracts that name themselves for
-// A2UI (components/*.manifest.json, a2ui.name). Each component is a JSON Schema: id, component (its name), and its props,
+// Writes contracts/a2ui.catalog.json: an A2UI catalog generated from the component contracts that name themselves for
+// A2UI (contracts/components/*.json, a2ui.name). Each component is a JSON Schema: id, component (its name), and its props,
 // where a string or boolean may be a literal or a {path} into the surface's data model, children are component ids, and
 // a component with an event takes an action ({name, context}). $defs also holds the message shapes the runtime accepts.
 // After maison-ui's A2UI catalogs and the A2UI protocol's flat component form.
@@ -27,7 +27,7 @@ const files = {};
 for (const { file, contract } of loadContracts(root)) {
   if (!contract.a2ui) continue;
   const name = contract.a2ui.name;
-  files[name] = file.replace(/^components\//, "");
+  files[name] = file.replace(/^contracts\//, "");
   const properties = { id: ref("ComponentId"), component: { const: name } };
   const required = ["id", "component"];
   for (const [k, p] of Object.entries(contract.props)) {
@@ -47,7 +47,7 @@ const catalog = {
   catalogId: "nowind",
   protocolVersion: "0.9",
   title: "Nowind A2UI catalog",
-  generated: "scripts/a2ui.mjs from components/*.manifest.json",
+  generated: "scripts/a2ui.mjs from contracts/components/*.json",
   instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
   components,
   contracts: files,
@@ -68,5 +68,5 @@ const catalog = {
     },
   },
 };
-writeFileSync(join(root, "components", "a2ui.catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-console.log(`components/a2ui.catalog.json  ${Object.keys(components).length} components: ${Object.keys(components).join(", ")}`);
+writeFileSync(join(root, "contracts", "a2ui.catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
+console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components: ${Object.keys(components).join(", ")}`);

@@ -1,5 +1,5 @@
 // The A2UI runtime: draws a surface from A2UI messages with Nowind's component contracts. Each component a message
-// names is rendered by scripts/render.mjs from its contract (listed in components/a2ui.catalog.json), so a surface is
+// names is rendered by scripts/render.mjs from its contract (listed in contracts/a2ui.catalog.json), so a surface is
 // made only of recipes the contracts check. Messages (A2UI's flat form):
 //   {createSurface: {surfaceId, catalogId: "nowind"}}
 //   {updateComponents: {surfaceId, components: [{id, component: "Button", label: "Send", action: {...}}, …]}}
@@ -12,7 +12,7 @@
 import { render } from "../../scripts/render.mjs";
 import { validate } from "../../scripts/schema.mjs";
 
-export async function loadCatalog(url = new URL("../../components/a2ui.catalog.json", import.meta.url)) {
+export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
   const contracts = {};
   await Promise.all(Object.entries(catalog.contracts).map(async ([name, file]) => {

@@ -42,7 +42,7 @@
   },
   "a2ui": {
     "source": "a2ui",
-    "catalog": "../../../components/a2ui.catalog.json",
+    "catalog": "../../../contracts/a2ui.catalog.json",
     "maxRounds": 3
   }
 }

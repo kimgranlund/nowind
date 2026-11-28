@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:contracts:component:v1",
+  "title": "Nowind component contract",
+  "description": "One component as data: what it accepts (props), what it renders (parts, each with base classes and a class set per variant value), the states and events it has, and how it is named for assistive technology. scripts/render.mjs turns props into markup; scripts/contracts.mjs checks every contract renders lint-clean in every combination, that the docs examples match its recipe, and builds the convenience classes it lists. The shape an A2UI catalog is exported from.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "since",
+    "description",
+    "props",
+    "root",
+    "states",
+    "events",
+    "a11y",
+    "examples"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/Id"
+    },
+    "docs": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The docs entry (scripts/component_docs.py slug) when it differs from id, or none for a component with no docs page of its own (a layout primitive)."
+    },
+    "name": {
+      "type": "string"
+    },
+    "since": {
+      "$ref": "common.schema.json#/$defs/Since"
+    },
+    "description": {
+      "type": "string"
+    },
+    "a2ui": {
+      "$ref": "common.schema.json#/$defs/A2ui"
+    },
+    "props": {
+      "type": "object",
+      "description": "What a caller sets. type: string, boolean, icon (a Phosphor name without ph-), id, options (an array of strings) enum (with values) or children (other components, rendered into a slot). A prop with values selects a class set on any part whose variants name it.",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/Prop"
+      }
+    },
+    "root": {
+      "$ref": "common.schema.json#/$defs/Part"
+    },
+    "pseudo": {
+      "type": "array",
+      "description": "Pseudo-elements a utility class draws for this component (a carousel's ::scroll-button keys and ::scroll-marker dots). scripts/utilities.mjs writes their CSS from here: the classes a recipe of another contract renders (from), minus drop, plus add and class, then a class set per state, and a glyph. Placement stays in the generator.",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Pseudo"
+      }
+    },
+    "convenience": {
+      "type": "array",
+      "description": "Convenience classes built from this recipe: each names a part and the keys it takes (base, or prop.value).",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Convenience"
+      }
+    },
+    "states": {
+      "type": "object",
+      "description": "Each state the component has: the attribute or pseudo-class that fires it, and the prop that sets it when there is one.",
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/State"
+      }
+    },
+    "events": {
+      "type": "object",
+      "description": "What the component emits, by name, and the DOM event behind it.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "a11y": {
+      "$ref": "common.schema.json#/$defs/A11y"
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/Example"
+      }
+    }
+  }
+}

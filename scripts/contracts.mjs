@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Component contracts (components/*.manifest.json): checks each against its schema and itself, renders every
+// Component contracts (contracts/components/*.json, schemas in contracts/schema): checks each against its schema and itself, renders every
 // combination of its variant props and its examples through scripts/render.mjs and lints the result with the examples
 // lint, and checks that every element in the component's docs examples that its recipe would render (same element,
 // all the part's base classes) is a combination the recipe can make. Also builds the convenience classes a contract
@@ -16,9 +16,9 @@ import { render, parts, holds } from "./render.mjs";
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export function loadContracts(root = defaultRoot) {
-  const dir = join(root, "components");
-  return readdirSync(dir).filter((n) => n.endsWith(".manifest.json")).sort()
-    .map((n) => ({ file: `components/${n}`, contract: JSON.parse(readFileSync(join(dir, n), "utf8")) }));
+  const dir = join(root, "contracts", "components");
+  return readdirSync(dir).filter((n) => n.endsWith(".json")).sort()
+    .map((n) => ({ file: `contracts/components/${n}`, contract: JSON.parse(readFileSync(join(dir, n), "utf8")) }));
 }
 
 // A convenience class's recipe: each from entry is base, prop.value, or literal classes that must be in the part's base.
@@ -65,14 +65,16 @@ function sample(contract) {
 
 export function checkContracts(root = defaultRoot) {
   const errors = [];
-  const schema = JSON.parse(readFileSync(join(root, "components", "schema", "component.schema.json"), "utf8"));
+  const schemaDir = join(root, "contracts", "schema");
+  const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
+  const registry = Object.fromEntries(readdirSync(schemaDir).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(schemaDir, n), "utf8"))]));
   const docs = JSON.parse(execFileSync("python3", ["-c",
     "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;print(json.dumps({c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS}))"],
     { cwd: root, encoding: "utf8" }));
   const fixtures = [];
   const seen = new Set();
   for (const { file, contract } of loadContracts(root)) {
-    validate(contract, schema, file, errors);
+    validate(contract, schema, file, errors, "", schema, registry);
     if (errors.length && errors.some((e) => e.startsWith(file))) continue;
     if (seen.has(contract.id)) errors.push(`${file}: id ${contract.id} is used twice.`);
     seen.add(contract.id);

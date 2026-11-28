@@ -1,4 +1,4 @@
-// Renders a component contract (components/*.manifest.json) with props into Nowind markup: an HTML string, no DOM, so
+// Renders a component contract (contracts/components/*.json) with props into Nowind markup: an HTML string, no DOM, so
 // it runs the same in node (scripts/contracts.mjs) and in a browser (the playground). The contract's parts say what to
 // render; its variants pick classes by prop value. Small template forms, used in class, attrs and text:
 //   {prop}             the prop's value (escaped)

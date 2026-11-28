@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:contracts:common:v1",
+  "title": "Nowind contracts: shared definitions",
+  "description": "The pieces every contract kind uses: a prop, a part of the anatomy, a pseudo-element part, a state, accessibility, a glyph, an example, a convenience class and the A2UI entry. component.schema.json (and, later, pattern and block) refer to these, so a definition lives in one place.",
+  "$defs": {
+    "Prop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "description"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "string",
+            "boolean",
+            "icon",
+            "id",
+            "options",
+            "enum",
+            "children"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "default": {},
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "a2ui": {
+          "enum": [
+            "omit"
+          ],
+          "description": "omit keeps the prop out of the A2UI catalog (an id the runtime derives)."
+        }
+      }
+    },
+    "Part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "element"
+      ],
+      "properties": {
+        "part": {
+          "type": "string",
+          "description": "The part's name in the anatomy."
+        },
+        "element": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string",
+          "description": "A prop that must be set (or, with !, unset) for the part to render."
+        },
+        "class": {
+          "type": "string",
+          "description": "Base classes; {prop} inserts a prop's value."
+        },
+        "variants": {
+          "type": "object",
+          "description": "prop → value → classes. Every value of an enum prop, or true and false of a boolean, has a class set (empty when it adds none). A key may add a condition, prop|cond (inheritSize|size!=icon): the set applies only when it holds.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Attributes; {prop} inserts a prop; an attribute whose value is a boolean prop is present only when it is true."
+        },
+        "text": {
+          "type": "string",
+          "description": "Text content; {prop} inserts a prop (escaped)."
+        },
+        "each": {
+          "type": "string",
+          "description": "An options prop: the part repeats once per option, with {item} for the option."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Part"
+          }
+        },
+        "slot": {
+          "type": "string",
+          "description": "A children prop: the part's content is the rendered child components."
+        },
+        "wrap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "element"
+          ],
+          "properties": {
+            "element": {
+              "type": "string"
+            },
+            "class": {
+              "type": "string"
+            }
+          },
+          "description": "With slot: each child is wrapped in this element (a carousel's slides in <li>)."
+        }
+      }
+    },
+    "Pseudo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "utility",
+        "selector"
+      ],
+      "properties": {
+        "part": {
+          "type": "string"
+        },
+        "utility": {
+          "type": "string",
+          "description": "The class on the host element that draws the pseudo-element."
+        },
+        "selector": {
+          "type": "string",
+          "description": "Appended to the utility class: ::scroll-button(inline-start), > *::scroll-marker."
+        },
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "props"
+          ],
+          "properties": {
+            "contract": {
+              "type": "string"
+            },
+            "props": {
+              "type": "object"
+            },
+            "drop": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "add": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "class": {
+          "type": "string"
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hover": {
+              "type": "string"
+            },
+            "disabled": {
+              "type": "string"
+            },
+            "current": {
+              "type": "string"
+            }
+          }
+        },
+        "glyph": {
+          "$ref": "#/$defs/Glyph"
+        },
+        "label": {
+          "type": "string",
+          "description": "The pseudo-element's accessible name (content alt text)."
+        }
+      }
+    },
+    "State": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trigger"
+      ],
+      "properties": {
+        "trigger": {
+          "type": "string"
+        },
+        "prop": {
+          "type": "string"
+        }
+      }
+    },
+    "A11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "name"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "keyboard": {
+          "type": "string"
+        }
+      }
+    },
+    "Glyph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font",
+        "codepoint",
+        "size"
+      ],
+      "properties": {
+        "font": {
+          "type": "string"
+        },
+        "codepoint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{4,5}$"
+        },
+        "rtl": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{4,5}$"
+        },
+        "size": {
+          "type": "string"
+        }
+      }
+    },
+    "Example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        }
+      }
+    },
+    "Convenience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "part",
+        "from",
+        "use"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "part": {
+          "type": "string"
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "use": {
+          "type": "string"
+        }
+      }
+    },
+    "A2ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]+$",
+          "description": "The component's name in the A2UI catalog."
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Two-way bindings: prop → the DOM property the runtime reads back into the data model when it changes (value, checked)."
+        }
+      }
+    },
+    "Since": {
+      "type": "string",
+      "pattern": "^(\\d+\\.\\d+\\.\\d+|unreleased)$"
+    },
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The slug: the same as the component's docs entry."
+    }
+  }
+}

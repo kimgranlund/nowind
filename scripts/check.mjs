@@ -67,7 +67,7 @@ const GENERATED = [
   "site/playground/index.html",
   "site/playground/agent-chat/index.html",
   "site/playground/a2ui/index.html",
-  "components/a2ui.catalog.json",
+  "contracts/a2ui.catalog.json",
 ];
 
 function check(root) {
@@ -233,9 +233,9 @@ function check(root) {
     }
   }
 
-  // 9. Component contracts (components/*.manifest.json) pass their schema and themselves, render lint-clean in every
+  // 9. Component contracts (contracts/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (scripts/contracts.mjs).
-  if (existsSync(join(root, "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`scripts/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  if (existsSync(join(root, "contracts", "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`scripts/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
 
   // 7. AGENTS.md names every file in the repo (by path, glob or directory), and every path it names exists.
   {
@@ -293,9 +293,10 @@ if (process.argv.includes("--self-test")) {
     ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
     ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
-    ["contract variant without a class set", "components/button.manifest.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
-    ["hand-edited A2UI catalog", "components/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
-    ["pseudo part drawn by a class the contract doesn't render", "components/carousel.manifest.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
+    ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
+    ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
+    ["pseudo part drawn by a class the contract doesn't render", "contracts/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
+    ["contract off the shared schema", "contracts/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
     ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
     ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
     ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],

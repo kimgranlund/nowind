@@ -1,5 +1,5 @@
 {
-  "$schema": "./schema/component.schema.json",
+  "$schema": "../schema/component.schema.json",
   "schemaVersion": 1,
   "id": "select",
   "name": "Select",

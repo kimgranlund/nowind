@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Contracts have their own folder:** `contracts/components/{id}.json` (was `components/{id}.manifest.json`), with the schemas in `contracts/schema/`: a new `common.schema.json` holds the definitions every contract kind shares (prop, part, pseudo part, state, accessibility, glyph, example, convenience class, A2UI entry), and `component.schema.json` is built from it. The A2UI catalog is `contracts/a2ui.catalog.json`. The JSON Schema check follows a `$ref` into another schema file.
+
 - **A2UI demo menu:** a Load menu lists the sample form and every component in the catalog; a component loads as a surface built from its contract's first example, with bound props in the data model, a few children where it takes them and an action where it has one. The runtime now reports a surface with no root instead of drawing nothing.
 - **Agent chat fills the page:** the conversation takes the full height under the bar, with a one-line title and the Live or Replay badge above it.
 

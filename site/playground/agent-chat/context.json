@@ -49,7 +49,7 @@
       "label": "A2UI catalog",
       "type": "code",
       "files": [
-        "components/a2ui.catalog.json"
+        "contracts/a2ui.catalog.json"
       ],
       "projection": "json",
       "maxChars": 30000,

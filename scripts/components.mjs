@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const BADGE_TONES = { neutral: "neutral", accent: "accent-1", success: "success", warning: "warning", danger: "danger", info: "info" };
 
-// Button, field and card come from their contracts (components/*.manifest.json), so a convenience class is the same
+// Button, field and card come from their contracts (contracts/components/*.json), so a convenience class is the same
 // class set the contract's recipe renders; the rest are recipes of their own until their components have contracts.
 const fromContracts = Object.fromEntries(convenienceRecipes(root).map((r) => [r.name, r]));
 const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Error(`no contract lists the convenience class ${name}`); return r; };

@@ -4,7 +4,7 @@
   "catalogId": "nowind",
   "protocolVersion": "0.9",
   "title": "Nowind A2UI catalog",
-  "generated": "scripts/a2ui.mjs from components/*.manifest.json",
+  "generated": "scripts/a2ui.mjs from contracts/components/*.json",
   "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
   "components": {
     "Button": {
@@ -463,15 +463,15 @@
     }
   },
   "contracts": {
-    "Button": "button.manifest.json",
-    "Card": "card.manifest.json",
-    "Carousel": "carousel.manifest.json",
-    "CheckBox": "checkbox.manifest.json",
-    "Column": "column.manifest.json",
-    "Row": "row.manifest.json",
-    "Select": "select.manifest.json",
-    "TextField": "text-field.manifest.json",
-    "Text": "text.manifest.json"
+    "Button": "components/button.json",
+    "Card": "components/card.json",
+    "Carousel": "components/carousel.json",
+    "CheckBox": "components/checkbox.json",
+    "Column": "components/column.json",
+    "Row": "components/row.json",
+    "Select": "components/select.json",
+    "TextField": "components/text-field.json",
+    "Text": "components/text.json"
   },
   "$defs": {
     "ComponentId": {
