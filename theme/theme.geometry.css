@@ -69,12 +69,12 @@
   --gutter: calc(var(--gutter-factor) * var(--margin));
   --row-gap: max(calc(var(--row-gap-factor) * var(--margin)), var(--row-gap-floor));
   --control-height: calc(var(--slot) + 2 * var(--margin));
-  --text-edge: calc(2 * var(--margin));
+  --text-edge: calc(var(--control-height) / 2);
   --nested-height: var(--slot);
   --control-padding: calc(var(--text-edge) - var(--border-width));
-  --control-icon-padding: calc(var(--control-padding) - var(--margin));
-  --nested-padding: var(--margin);
-  --nested-icon-padding: max(0px, calc(var(--nested-padding) - var(--margin)));
+  --control-icon-padding: calc(var(--margin) - var(--border-width));
+  --nested-padding: calc(var(--nested-height) / 2 - var(--border-width));
+  --nested-icon-padding: max(0px, calc((var(--nested-height) - var(--icon-box)) / 2 - var(--border-width)));
   --truncate-bleed: 0.3em;
   --icon-box: var(--slot);
   --icon-sm: calc(var(--F) * 0.875);

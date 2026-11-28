@@ -157,15 +157,15 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.text-4xl` | `font-size: var(--text-4xl); line-height: var(--_leading, var(--text-4xl--line-height))` |
 | `.text-5xl` | `font-size: var(--text-5xl); line-height: var(--_leading, var(--text-5xl--line-height))` |
 | `.text-6xl` | `font-size: var(--text-6xl); line-height: var(--_leading, var(--text-6xl--line-height))` |
-| `.text-kicker-sm` | `font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)` |
-| `.text-kicker-md` | `font-size: var(--kicker-md); line-height: calc(var(--kicker-md) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)` |
-| `.text-display-sm` | `font-size: var(--display-sm); line-height: var(--display-sm--line-height); font-weight: var(--display-sm--font-weight); font-family: var(--display-sm--font-family); letter-spacing: var(--display-sm--letter-spacing)` |
-| `.text-display` | `font-size: var(--display); line-height: var(--display--line-height); font-weight: var(--display--font-weight); font-family: var(--display--font-family); letter-spacing: var(--display--letter-spacing)` |
-| `.text-heading-xl` | `font-size: var(--heading-xl); line-height: var(--heading-xl--line-height); font-weight: var(--heading-xl--font-weight); font-family: var(--heading-xl--font-family); letter-spacing: var(--heading-xl--letter-spacing)` |
-| `.text-heading-lg` | `font-size: var(--heading-lg); line-height: var(--heading-lg--line-height); font-weight: var(--heading-lg--font-weight); font-family: var(--heading-lg--font-family); letter-spacing: var(--heading-lg--letter-spacing)` |
-| `.text-heading-md` | `font-size: var(--heading-md); line-height: var(--heading-md--line-height); font-weight: var(--heading-md--font-weight); font-family: var(--heading-md--font-family); letter-spacing: var(--heading-md--letter-spacing)` |
+| `.text-kicker-sm` | `font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform)` |
+| `.text-kicker-md` | `font-size: var(--kicker-md); line-height: calc(var(--kicker-md) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform)` |
+| `.text-display-sm` | `font-size: var(--display-sm); line-height: var(--display-sm--line-height); font-weight: var(--display-sm--font-weight); font-family: var(--display-sm--font-family); letter-spacing: var(--display-sm--letter-spacing); --_tracking: var(--display-sm--letter-spacing)` |
+| `.text-display` | `font-size: var(--display); line-height: var(--display--line-height); font-weight: var(--display--font-weight); font-family: var(--display--font-family); letter-spacing: var(--display--letter-spacing); --_tracking: var(--display--letter-spacing)` |
+| `.text-heading-xl` | `font-size: var(--heading-xl); line-height: var(--heading-xl--line-height); font-weight: var(--heading-xl--font-weight); font-family: var(--heading-xl--font-family); letter-spacing: var(--heading-xl--letter-spacing); --_tracking: var(--heading-xl--letter-spacing)` |
+| `.text-heading-lg` | `font-size: var(--heading-lg); line-height: var(--heading-lg--line-height); font-weight: var(--heading-lg--font-weight); font-family: var(--heading-lg--font-family); letter-spacing: var(--heading-lg--letter-spacing); --_tracking: var(--heading-lg--letter-spacing)` |
+| `.text-heading-md` | `font-size: var(--heading-md); line-height: var(--heading-md--line-height); font-weight: var(--heading-md--font-weight); font-family: var(--heading-md--font-family); letter-spacing: var(--heading-md--letter-spacing); --_tracking: var(--heading-md--letter-spacing)` |
 | `.text-heading-sm` | `font-size: var(--heading-sm); line-height: var(--heading-sm--line-height); font-weight: var(--heading-sm--font-weight); font-family: var(--heading-sm--font-family)` |
-| `.text-figure` | `font-size: var(--figure); line-height: var(--figure--line-height); font-weight: var(--figure--font-weight); font-family: var(--figure--font-family); letter-spacing: var(--figure--letter-spacing); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )` |
+| `.text-figure` | `font-size: var(--figure); line-height: var(--figure--line-height); font-weight: var(--figure--font-weight); font-family: var(--figure--font-family); letter-spacing: var(--figure--letter-spacing); --_tracking: var(--figure--letter-spacing); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )` |
 | `.text-lead` | `font-size: var(--lead); line-height: var(--lead--line-height); font-weight: var(--lead--font-weight); font-family: var(--lead--font-family)` |
 | `.text-title` | `font-size: var(--title); line-height: var(--title--line-height); font-weight: var(--title--font-weight); font-family: var(--title--font-family)` |
 | `.text-subtitle` | `font-size: var(--subtitle); line-height: var(--subtitle--line-height); font-weight: var(--subtitle--font-weight); font-family: var(--subtitle--font-family)` |
@@ -176,7 +176,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.text-control-md` | `font-size: var(--control-md); line-height: var(--control-md--line-height); font-weight: var(--control-md--font-weight); font-family: var(--control-md--font-family)` |
 | `.text-data` | `font-size: var(--data); line-height: var(--data--line-height); font-weight: var(--data--font-weight); font-family: var(--data--font-family); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )` |
 | `.text-label` | `font-size: var(--label); line-height: var(--label--line-height); font-weight: var(--label--font-weight); font-family: var(--label--font-family)` |
-| `.text-kicker` | `font-size: var(--kicker); line-height: var(--kicker--line-height); font-weight: var(--kicker--font-weight); font-family: var(--kicker--font-family); letter-spacing: var(--kicker--letter-spacing); text-transform: var(--kicker--text-transform)` |
+| `.text-kicker` | `font-size: var(--kicker); line-height: var(--kicker--line-height); font-weight: var(--kicker--font-weight); font-family: var(--kicker--font-family); letter-spacing: var(--kicker--letter-spacing); text-transform: var(--kicker--text-transform); --_tracking: var(--kicker--letter-spacing)` |
 | `.text-numeral` | `font-size: var(--numeral); line-height: var(--numeral--line-height); font-weight: var(--numeral--font-weight); font-family: var(--numeral--font-family); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )` |
 | `.text-mono-sm` | `font-size: var(--mono-sm); line-height: var(--mono-sm--line-height); font-weight: var(--mono-sm--font-weight); font-family: var(--mono-sm--font-family); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )` |
 | `.text-code` | `font-size: var(--code); line-height: var(--code--line-height); font-weight: var(--code--font-weight); font-family: var(--code--font-family); font-variant-ligatures: var(--code--font-variant-ligatures); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )` |
@@ -1211,10 +1211,10 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.leading-snug` | `--_leading: var(--leading-snug); line-height: var(--leading-snug)` |
 | `.leading-normal` | `--_leading: var(--leading-normal); line-height: var(--leading-normal)` |
 | `.leading-relaxed` | `--_leading: var(--leading-relaxed); line-height: var(--leading-relaxed)` |
-| `.tracking-tight` | `letter-spacing: var(--tracking-tight)` |
-| `.tracking-normal` | `letter-spacing: var(--tracking-normal)` |
-| `.tracking-wide` | `letter-spacing: var(--tracking-wide)` |
-| `.tracking-widest` | `letter-spacing: var(--tracking-widest)` |
+| `.tracking-tight` | `letter-spacing: var(--tracking-tight); --_tracking: var(--tracking-tight)` |
+| `.tracking-normal` | `letter-spacing: var(--tracking-normal); --_tracking: var(--tracking-normal)` |
+| `.tracking-wide` | `letter-spacing: var(--tracking-wide); --_tracking: var(--tracking-wide)` |
+| `.tracking-widest` | `letter-spacing: var(--tracking-widest); --_tracking: var(--tracking-widest)` |
 | `.uppercase` | `text-transform: uppercase` |
 | `.lowercase` | `text-transform: lowercase` |
 | `.capitalize` | `text-transform: capitalize` |

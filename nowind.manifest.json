@@ -21,7 +21,7 @@
     "group": 108,
     "responsive": 945,
     "container": 336,
-    "bytes": 273408
+    "bytes": 275287
   },
   "naming": "property-value, as Prewind and Tailwind: p-md, gap-lg, bg-solid-accent-1. Colour classes take the token name without --; text-color roles are the token name alone (fg-weak, fg-accent-1).",
   "variants": {
@@ -55,7 +55,7 @@
     "shadows": "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     "borders": "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     "layout": "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
-    "controls": "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), min-w-control, min-w-nested, px-control and px-nested (padding steps in by one margin on a side whose first or last child is .icon; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    "controls": "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     "levels": "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; mt-section, mb-section. After Affine's container levels.",
     "materials": "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     "grid": "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",

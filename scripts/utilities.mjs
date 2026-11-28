@@ -95,11 +95,12 @@ for (let z = 0; z <= 100; z += 10) add(`z-${z}`, `z-index: ${z}`);
 // Typography
 // A size sets its own line height unless a leading-* class on the same element names one (as Tailwind v4 does): --_leading does not inherit.
 for (const t of SIZES) add(`text-${t}`, `font-size: var(--text-${t}); line-height: var(--_leading, var(--text-${t}--line-height))`);
-for (const k of KICKERS) add(`text-${k}`, `font-size: var(--${k}); line-height: calc(var(--${k}) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)`);
+for (const k of KICKERS) add(`text-${k}`, `font-size: var(--${k}); line-height: calc(var(--${k}) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform)`);
 for (const r of ROLES) {
   if (KICKERS.includes(r)) continue;
   const decl = [`font-size: var(--${r})`, `line-height: var(--${r}--line-height)`, `font-weight: var(--${r}--font-weight)`, `font-family: var(--${r}--font-family)`];
   for (const p of ["letter-spacing", "text-transform", "font-style", "font-variant-ligatures"]) if (roleHas(r, p)) decl.push(`${p}: var(--${r}--${p})`);
+  if (roleHas(r, "letter-spacing")) decl.push(`--_tracking: var(--${r}--letter-spacing)`);  // a control's label trims its trailing letter-space
   // A role's figures fill the spacing slot, so a numeral class beside it (text-data slashed-zero) adds to them rather than replacing them.
   // A role's figures fill their own slots (tabular-nums the spacing slot, lining-nums the figure slot), read from its
   // token, so a numeral class beside the role (text-data oldstyle-nums) replaces one slot instead of clashing.
@@ -121,7 +122,8 @@ for (const f of ["body", "heading", "display", "mono"]) add(`font-${f}`, `font-f
 add("font-control", "font-family: var(--font-control)");
 add("font-sans", "font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings)");
 for (const l of ["none", "tight", "snug", "normal", "relaxed"]) add(`leading-${l}`, `--_leading: var(--leading-${l}); line-height: var(--leading-${l})`);
-for (const t of ["tight", "normal", "wide", "widest"]) add(`tracking-${t}`, `letter-spacing: var(--tracking-${t})`);
+// Each tracking also records its value, so a control's label can take back the letter-space after its last letter.
+for (const t of ["tight", "normal", "wide", "widest"]) add(`tracking-${t}`, `letter-spacing: var(--tracking-${t}); --_tracking: var(--tracking-${t})`);
 add("uppercase", "text-transform: uppercase");
 add("lowercase", "text-transform: lowercase");
 add("capitalize", "text-transform: capitalize");
@@ -318,8 +320,9 @@ add("max-w-form", "max-width: var(--max-w-form)");
 add("max-w-container", "max-width: var(--container-max)");
 add("h-control", "min-height: var(--control-height)");
 
-// Controls and icons (after Affine UI's button and icon): heights, square sizes, padding that steps in by one margin on a
-// side that holds an icon (the :has() rules below), the gutter gap, and an S-square icon box with its glyph size.
+// Controls and icons (after Affine UI's button and icon): heights, square sizes, a half-height cap of padding on a text
+// side that steps in to a square icon cell on a side that holds an icon (the :has() rules below), the gutter gap, and
+// an S-square icon box with its glyph size.
 add("h-nested", "min-height: var(--nested-height)");
 add("size-control", "min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0");
 add("size-nested", "min-width: var(--nested-height); min-height: var(--nested-height); aspect-ratio: 1; padding: 0");
@@ -885,9 +888,20 @@ for (const c of ["size-control", "size-nested"]) out.push(`  .${c}:not(:has(> *)
 for (const c of ["h-nested", "size-nested"]) out.push(`  .${c} > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }`);
 out.push("  input.appearance-none::-webkit-inner-spin-button, input.appearance-none::-webkit-outer-spin-button { appearance: none; margin: 0; }");
 out.push("  input.appearance-none[type=\"number\"] { -moz-appearance: textfield; }");
-for (const [cls, pad] of [["px-control", "--control-icon-padding"], ["px-nested", "--nested-icon-padding"]]) {
-  out.push(`  .${cls}:where(:not(td, th):has(> :is(.icon, .h-nested, .size-nested):first-child)) { padding-inline-start: var(${pad}); }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> :is(.icon, .h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(${pad}); }`);
+// The cell model: a control's ends are cells. A side with text ends in a cap of padding half as wide as the control is
+// tall (--control-padding); an icon at either end is itself the cell, a square as tall as the inside of the control
+// with its glyph centred, so that side has no padding and the icon meets the label with no gap. A control holding
+// more than an icon and one label (a field's input, a chip's remove key) keeps its gap between those inner items.
+for (const [cls, pad, height] of [["px-control", "--control-icon-padding", "--control-height"], ["px-nested", "--nested-icon-padding", "--nested-height"]]) {
+  out.push(`  .${cls}:where(:not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(${height}) - 2 * var(--border-width)); height: calc(var(${height}) - 2 * var(--border-width)); }`);
+  out.push(`  .${cls}:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }`);
+  out.push(`  .${cls}:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }`);
+  out.push(`  .${cls}:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon)))) { column-gap: 0; }`);
+  // Letter-spacing adds space after the last letter too, so a tracked label would sit off-centre between its cells:
+  // the label takes that space back at its end (0 where the text isn't tracked).
+  out.push(`  :where(.${cls}:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }`);  // no specificity: a margin class on the label wins
+  out.push(`  .${cls}:where(:not(td, th):has(> :is(.h-nested, .size-nested):first-child)) { padding-inline-start: var(${pad}); }`);
+  out.push(`  .${cls}:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(${pad}); }`);
   // An item that fills the box's height at its end (h-full, in a border-2 control box) meets the edge; the 2px border is its inset.
   out.push(`  .${cls}:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }`);
   // A date or time input ends in the browser's picker key, an icon-sized box: the edge takes the icon padding, as at a trailing icon.
@@ -1063,7 +1077,7 @@ const manifest = {
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
-    controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), min-w-control, min-w-nested, px-control and px-nested (padding steps in by one margin on a side whose first or last child is .icon; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",

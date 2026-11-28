@@ -250,10 +250,9 @@
     },
     {
       "token": "--text-edge",
-      "formula": "2 × margin",
-      "at14": "10px",
-      "at16": "14px",
-      "use": "Outer edge to text where no icon sits."
+      "formula": "control height ÷ 2 (a cap: half a square)",
+      "at16": "19px",
+      "use": "Outer edge to text where no icon sits: the end of a control is a cap half as wide as the control is tall, so a label clears a pill's curve and an icon end, a full square cell, is twice as wide."
     },
     {
       "token": "--nested-height",
@@ -263,27 +262,27 @@
     },
     {
       "token": "--control-padding",
-      "formula": "text edge − border (2M − B)",
-      "at16": "13px",
-      "use": "Inline padding of a control on a side with text; class px-control."
+      "formula": "text edge − border (H/2 − B)",
+      "at16": "18px",
+      "use": "Inline padding of a control on a side with text: the half-height cap; class px-control."
     },
     {
       "token": "--control-icon-padding",
-      "formula": "control padding − margin (M − B)",
+      "formula": "margin − border (M − B)",
       "at16": "6px",
-      "use": "Inline padding on a side that holds an icon, so the icon's box sits one margin from the outer edge."
+      "use": "Inline padding on a side that holds an icon: with the icon's box and the gap to the label it makes a square cell as tall as the control, so the icon sits one margin from the outer edge and from the label."
     },
     {
       "token": "--nested-padding",
-      "formula": "margin",
-      "at16": "7px",
-      "use": "Inline padding of a small control; class px-nested."
+      "formula": "nested height ÷ 2 − border",
+      "at16": "11px",
+      "use": "Inline padding of a small control on a side with text: its half-height cap; class px-nested."
     },
     {
       "token": "--nested-icon-padding",
-      "formula": "nested padding − margin, at least 0",
+      "formula": "(nested height − icon box) ÷ 2 − border, at least 0",
       "at16": "0px",
-      "use": "Inline padding of a small control on an icon side."
+      "use": "Inline padding of a small control on an icon side: the icon's box fills the small control's height, a square cell."
     }
   ],
   "levels": [
@@ -585,7 +584,7 @@
         "kind": "control",
         "identify": "button, select, field box, tab, menu item, option",
         "height": "h-control (icon only: size-control)",
-        "padding": "px-control (steps in at an icon edge)",
+        "padding": "px-control (a half-height cap on a text side; an edge icon is a square cell with no padding beside it)",
         "gap": "gap-gutter",
         "corner": "rounded-sm (tabs: none)",
         "status": "decided",

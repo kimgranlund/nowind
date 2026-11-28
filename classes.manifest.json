@@ -777,49 +777,49 @@
       "class": "text-kicker-sm",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)",
+      "declares": "font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform)",
       "page": "site/docs/semantic.html#class-text-kicker-sm"
     },
     {
       "class": "text-kicker-md",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--kicker-md); line-height: calc(var(--kicker-md) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)",
+      "declares": "font-size: var(--kicker-md); line-height: calc(var(--kicker-md) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform)",
       "page": "site/docs/semantic.html#class-text-kicker-md"
     },
     {
       "class": "text-display-sm",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--display-sm); line-height: var(--display-sm--line-height); font-weight: var(--display-sm--font-weight); font-family: var(--display-sm--font-family); letter-spacing: var(--display-sm--letter-spacing)",
+      "declares": "font-size: var(--display-sm); line-height: var(--display-sm--line-height); font-weight: var(--display-sm--font-weight); font-family: var(--display-sm--font-family); letter-spacing: var(--display-sm--letter-spacing); --_tracking: var(--display-sm--letter-spacing)",
       "page": "site/docs/semantic.html#class-text-display-sm"
     },
     {
       "class": "text-display",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--display); line-height: var(--display--line-height); font-weight: var(--display--font-weight); font-family: var(--display--font-family); letter-spacing: var(--display--letter-spacing)",
+      "declares": "font-size: var(--display); line-height: var(--display--line-height); font-weight: var(--display--font-weight); font-family: var(--display--font-family); letter-spacing: var(--display--letter-spacing); --_tracking: var(--display--letter-spacing)",
       "page": "site/docs/semantic.html#class-text-display"
     },
     {
       "class": "text-heading-xl",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--heading-xl); line-height: var(--heading-xl--line-height); font-weight: var(--heading-xl--font-weight); font-family: var(--heading-xl--font-family); letter-spacing: var(--heading-xl--letter-spacing)",
+      "declares": "font-size: var(--heading-xl); line-height: var(--heading-xl--line-height); font-weight: var(--heading-xl--font-weight); font-family: var(--heading-xl--font-family); letter-spacing: var(--heading-xl--letter-spacing); --_tracking: var(--heading-xl--letter-spacing)",
       "page": "site/docs/semantic.html#class-text-heading-xl"
     },
     {
       "class": "text-heading-lg",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--heading-lg); line-height: var(--heading-lg--line-height); font-weight: var(--heading-lg--font-weight); font-family: var(--heading-lg--font-family); letter-spacing: var(--heading-lg--letter-spacing)",
+      "declares": "font-size: var(--heading-lg); line-height: var(--heading-lg--line-height); font-weight: var(--heading-lg--font-weight); font-family: var(--heading-lg--font-family); letter-spacing: var(--heading-lg--letter-spacing); --_tracking: var(--heading-lg--letter-spacing)",
       "page": "site/docs/semantic.html#class-text-heading-lg"
     },
     {
       "class": "text-heading-md",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--heading-md); line-height: var(--heading-md--line-height); font-weight: var(--heading-md--font-weight); font-family: var(--heading-md--font-family); letter-spacing: var(--heading-md--letter-spacing)",
+      "declares": "font-size: var(--heading-md); line-height: var(--heading-md--line-height); font-weight: var(--heading-md--font-weight); font-family: var(--heading-md--font-family); letter-spacing: var(--heading-md--letter-spacing); --_tracking: var(--heading-md--letter-spacing)",
       "page": "site/docs/semantic.html#class-text-heading-md"
     },
     {
@@ -833,7 +833,7 @@
       "class": "text-figure",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--figure); line-height: var(--figure--line-height); font-weight: var(--figure--font-weight); font-family: var(--figure--font-family); letter-spacing: var(--figure--letter-spacing); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--figure); line-height: var(--figure--line-height); font-weight: var(--figure--font-weight); font-family: var(--figure--font-family); letter-spacing: var(--figure--letter-spacing); --_tracking: var(--figure--letter-spacing); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-figure"
     },
     {
@@ -910,7 +910,7 @@
       "class": "text-kicker",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--kicker); line-height: var(--kicker--line-height); font-weight: var(--kicker--font-weight); font-family: var(--kicker--font-family); letter-spacing: var(--kicker--letter-spacing); text-transform: var(--kicker--text-transform)",
+      "declares": "font-size: var(--kicker); line-height: var(--kicker--line-height); font-weight: var(--kicker--font-weight); font-family: var(--kicker--font-family); letter-spacing: var(--kicker--letter-spacing); text-transform: var(--kicker--text-transform); --_tracking: var(--kicker--letter-spacing)",
       "page": "site/docs/semantic.html#class-text-kicker"
     },
     {
@@ -7861,28 +7861,28 @@
       "class": "tracking-tight",
       "category": "Typography",
       "semantic": false,
-      "declares": "letter-spacing: var(--tracking-tight)",
+      "declares": "letter-spacing: var(--tracking-tight); --_tracking: var(--tracking-tight)",
       "page": "site/docs/classes.html#class-tracking-tight"
     },
     {
       "class": "tracking-normal",
       "category": "Typography",
       "semantic": false,
-      "declares": "letter-spacing: var(--tracking-normal)",
+      "declares": "letter-spacing: var(--tracking-normal); --_tracking: var(--tracking-normal)",
       "page": "site/docs/classes.html#class-tracking-normal"
     },
     {
       "class": "tracking-wide",
       "category": "Typography",
       "semantic": false,
-      "declares": "letter-spacing: var(--tracking-wide)",
+      "declares": "letter-spacing: var(--tracking-wide); --_tracking: var(--tracking-wide)",
       "page": "site/docs/classes.html#class-tracking-wide"
     },
     {
       "class": "tracking-widest",
       "category": "Typography",
       "semantic": false,
-      "declares": "letter-spacing: var(--tracking-widest)",
+      "declares": "letter-spacing: var(--tracking-widest); --_tracking: var(--tracking-widest)",
       "page": "site/docs/classes.html#class-tracking-widest"
     },
     {

@@ -8,7 +8,7 @@
       "name": "Button",
       "group": "Actions",
       "page": "site/docs/c-button.html",
-      "summary": "Starts an action. One control height tall, padded by the text edge, with an icon side that steps in by one margin.",
+      "summary": "Starts an action. One control height tall. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
       "use": [
         "One primary button per view, for the action most people take.",
         "Wrap the label in a <span>, and put the icon in its own <i> beside it."

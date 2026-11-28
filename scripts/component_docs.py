@@ -191,7 +191,7 @@ def otp(fid, label, value="", invalid=False, script=True):
 COMPONENTS = [
     {
         "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
-        "summary": "Starts an action. One control height tall, padded by the text edge, with an icon side that steps in by one margin.",
+        "summary": "Starts an action. One control height tall. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
         "html": f"""<div class="flex flex-wrap items-center gap-sm">
   <button class="{BTN_PRIMARY}"><span>Save changes</span></button>
   <button class="{BTN_SECONDARY}"><i class="icon ph ph-download-simple"></i><span>Export</span></button>
