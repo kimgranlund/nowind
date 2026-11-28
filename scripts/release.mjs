@@ -50,6 +50,10 @@ try {
   const [lmaj, lmin] = last.split("."), [vmaj, vmin] = version.split(".");
   const readme = join(root, "README.md");
   writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
+  for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py"]) {
+    const file = join(root, f);
+    writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
+  }
   const landing = join(root, "site/index.html");
   writeFileSync(landing, readFileSync(landing, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
 

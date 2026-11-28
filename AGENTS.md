@@ -34,7 +34,8 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `index.html`, `site/index.html` | The root redirects to `site/`; `site/index.html` is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
 | `site/site.js` | The one script every page loads: the ⌘K command palette over `site/search.json` (filter chips, grouped one-line results), the display settings panel (theme light, dark or system; base size 12 to 18px on the root; tier product, content or brand on the main region and example frames, each region keeping its own until one is chosen; a fixed 14px `scope text-chrome` panel; all three saved in `localStorage` and applied before paint by a head script) and lens detection (`data-lens` on the root) | yes |
 | `scripts/review.mjs` | The theme review: loads every site page in headless Chromium over the DevTools protocol (no dependencies) across widths 375, 768, 1280 and roots 12, 16, 18, runs a domain's rendered audits and writes its findings, grouped by rule, to the `review` folder (not committed). Domains: `vocabulary` (each convenience class renders exactly as its utility stack, at rest and with hover, press and focus forced), `form` (type, geometry, layout), `paint` (colour by step, in light and dark) and `behaviour` (forces hover, press and focus-visible on every interactive element over the DevTools protocol, checks on-states, disabled, targets and motion tokens, and reduced motion); `paint` and `behaviour` run at one width and root; `all` runs every domain with `--strict` (fail on any finding) and then the self-test, as the release gate; `--self-test` breaks the showcase twenty-one ways and confirms the layout, paint, behaviour and vocabulary checks catch each. A page whose own stylesheet carries `data-page-css` (the specimen) is checked for page overflow only | yes |
-| `components.manifest.json` | Every component, pattern and block as data: page, group, summary, use, avoid, example ids and the classes its examples use; each pattern and block also lists what it is built from | no, `python3 scripts/templates.py` |
+| `components.manifest.json` | Every component, pattern and block as data: page, group, summary, use, avoid, example ids and the classes its examples use; `since` (the release it shipped in), `scripted` (its examples carry a script) and `convenience` (convenience classes whose recipe one of its elements uses); each pattern and block also lists what it is built from | no, `python3 scripts/templates.py` |
+| `classes.manifest.json` | Every base class as a record: category, `semantic` or regular, what it declares, its docs page | no, `python3 scripts/templates.py` |
 | `site/search.json` | Search index: every page, block heading, component and class | no, `python3 scripts/templates.py` |
 | `site/specimen.html` | Every token, the reset and every class, read live from the stylesheets | yes, except between the `<!--nowind:` markers, which `scripts/templates.py` stamps |
 | `site/utilities.html` | Demo page built only from classes | yes, except between the `<!--nowind:` markers, which `scripts/templates.py` stamps |
@@ -79,7 +80,7 @@ Every change updates, in the same commit, what describes it:
 - **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and `CHANGELOG.md` under `## Unreleased`.
 - **Checks.** A new rule gets a check in `scripts/check.mjs` or the examples lint, and a self-test break that proves the check fires.
 
-`node scripts/check.mjs` fails when this file stops naming a repo file, or names a path that doesn't exist.
+`node scripts/check.mjs` fails when this file stops naming a repo file, or names a path that doesn't exist. It also fails when a theme token is in no manifest: name it, or give its family a pattern (`{a,b}` for a set, `{name}` for any part, `-N` for a number) as the colour and type manifests do.
 
 Then check the result in `site/specimen.html` through the dev server (`node scripts/serve.mjs`, port 8765); browsers block reading stylesheets from `file://`, and the server turns caching off so an edited stylesheet and its imports reload fresh. The `specimen` entry in `.claude/launch.json` starts it.
 
@@ -123,9 +124,9 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 
 ## Adding a component page
 
-Add an entry to `COMPONENTS` in `scripts/component_docs.py`: a `slug`, `name`, Phosphor `icon`, `group`, `summary`, one `html` snippet using utility classes only, and `use` and `avoid` lists. Then run `python3 scripts/templates.py` and `node scripts/check.mjs`. The page, its sidebar entry, its index card and its class list are generated.
+Add an entry to `COMPONENTS` in `scripts/component_docs.py`: a `slug`, `"since": "unreleased"` (`release.mjs` replaces it with the version), `name`, Phosphor `icon`, `group`, `summary`, one `html` snippet using utility classes only, and `use` and `avoid` lists. Then run `python3 scripts/templates.py` and `node scripts/check.mjs`. The page, its sidebar entry, its index card and its class list are generated.
 
-A pattern is the same: an entry in `PATTERNS` in `scripts/pattern_docs.py`, with `components` naming the component slugs it is built from. Its page is `p-<slug>.html`, under Patterns in the site map, and the examples lint and audits check it like a component. A block is an entry in `BLOCKS` in `scripts/block_docs.py`, with `components` and `patterns`; its page is `b-<slug>.html`, under Blocks.
+A pattern is the same: an entry in `PATTERNS` in `scripts/pattern_docs.py`, with `components` naming the component slugs it is built from (the lint fails on a slug no entry has). Its page is `p-<slug>.html`, under Patterns in the site map, and the examples lint and audits check it like a component. A block is an entry in `BLOCKS` in `scripts/block_docs.py`, with `components` and `patterns`; its page is `b-<slug>.html`, under Blocks.
 
 ## Adding a type role
 

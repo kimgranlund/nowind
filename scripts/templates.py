@@ -1222,6 +1222,16 @@ def component_page(c, prefix="c"):
     return doc_page(name, c["name"], art, toc_items)
 
 
+def entry_extras(x):
+    """What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,
+    and the convenience classes whose whole recipe one of its elements already uses."""
+    all_html = x["html"] + "".join(e["html"] for e in x.get("examples", []))
+    stacks = [set(c.split()) for c in re.findall(r'class="([^"]*)"', all_html)]
+    recipes = {c["class"]: set(c["recipe"].split()) for c in _m("nowind.components.manifest.json")["classes"]}
+    return {"since": x.get("since"), "scripted": "<script" in all_html,
+            "convenience": sorted(k for k, r in recipes.items() if any(r <= st for st in stacks))}
+
+
 def kind_index(items, prefix, name, intro):
     groups = []
     for g in dict.fromkeys(x["group"] for x in items):
@@ -1663,6 +1673,15 @@ def lint_examples():
         for c, _, src in ITEMS:
             for x in [{"id": "example", "html": c["html"]}] + c.get("examples", []):
                 errors += bad(x["html"], f"{src} {c['slug']} {x['id']}")
+        # The registry closes: every built-from reference names an entry, and every entry says which release it shipped in.
+        slugs = {"components": {c["slug"] for c in COMPONENTS}, "patterns": {x["slug"] for x in PATTERNS}}
+        for c, _, src in ITEMS:
+            if not re.fullmatch(r"\d+\.\d+\.\d+|unreleased", str(c.get("since", ""))):
+                errors.append(f"{src} {c['slug']}: since is {c.get('since')!r}. Fix: \"since\": \"unreleased\" (release.mjs dates it).")
+            for key in ("components", "patterns"):
+                for r in c.get(key, []):
+                    if r not in slugs[key]:
+                        errors.append(f"{src} {c['slug']}: {key} names {r!r}, which no entry has. Fix: use a slug from {'COMPONENTS' if key == 'components' else 'PATTERNS'}.")
         page = open(os.path.join(OUT, "..", "components.html")).read()
         body = 'md:col-span-9 min-w-0 flex flex-col gap-group">'
         for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
@@ -1745,26 +1764,32 @@ def main():
     print("wrote search.json", len(rows), "entries")
     # The component manifest: each component's contract as data, from the same source as its pages.
     comp = {"file": "site/docs/c-*.html", "generated": "scripts/templates.py from scripts/component_docs.py",
-            "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. Examples use regular classes only.",
+            "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and convenience lists the convenience classes (nowind.components.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
             "components": [{"slug": c["slug"], "name": c["name"], "group": c["group"], "page": f"site/docs/c-{c['slug']}.html",
                             "summary": html.unescape(re.sub(r"<[^>]+>", "", c["summary"])),
                             "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in c["use"]],
                             "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in c["avoid"]],
                             "examples": ["example"] + [x["id"] for x in c.get("examples", [])],
-                            "classes": classes_of(c["html"] + "".join(x["html"] for x in c.get("examples", [])))}
+                            "classes": classes_of(c["html"] + "".join(x["html"] for x in c.get("examples", []))), **entry_extras(c)}
                            for c in BY_GROUP],
             "patterns": [{"slug": x["slug"], "name": x["name"], "group": x["group"], "page": f"site/docs/p-{x['slug']}.html",
                           "summary": html.unescape(re.sub(r"<[^>]+>", "", x["summary"])),
                           "components": x["components"],
                           "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["use"]],
                           "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
-                          "classes": classes_of(x["html"])} for x in PATTERNS],
+                          "classes": classes_of(x["html"]), **entry_extras(x)} for x in PATTERNS],
             "blocks": [{"slug": x["slug"], "name": x["name"], "group": x["group"], "page": f"site/docs/b-{x['slug']}.html",
                         "summary": html.unescape(re.sub(r"<[^>]+>", "", x["summary"])),
                         "components": x["components"], "patterns": x.get("patterns", []),
                         "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["use"]],
                         "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
-                        "classes": classes_of(x["html"])} for x in BLOCKS]}
+                        "classes": classes_of(x["html"]), **entry_extras(x)} for x in BLOCKS]}
+    classes = {"file": "nowind.css", "generated": "scripts/templates.py from classes.md",
+               "description": "Every base class in the nowind layer, one record each: its category (the classes.md heading), whether it is semantic (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
+               "classes": [{"class": k, "category": cat, "semantic": is_semantic(cat, k), "declares": decl,
+                            "page": f"site/docs/{CLASS_PAGES[is_semantic(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
+    with open(os.path.join(site, "..", "classes.manifest.json"), "w") as f:
+        f.write(json.dumps(classes, indent=2, ensure_ascii=False) + "\n")
     with open(os.path.join(site, "..", "components.manifest.json"), "w") as f:
         f.write(json.dumps(comp, indent=2, ensure_ascii=False) + "\n")
     print("wrote components.manifest.json", len(comp["components"]), "components")

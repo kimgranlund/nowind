@@ -1,7 +1,7 @@
 {
   "file": "site/docs/c-*.html",
   "generated": "scripts/templates.py from scripts/component_docs.py",
-  "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. Examples use regular classes only.",
+  "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and convenience lists the convenience classes (nowind.components.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
   "components": [
     {
       "slug": "button",
@@ -53,6 +53,15 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-danger",
+        "btn-ghost",
+        "btn-primary",
+        "btn-secondary"
       ]
     },
     {
@@ -117,6 +126,13 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn-primary",
+        "btn-secondary",
+        "icon-btn"
       ]
     },
     {
@@ -171,6 +187,11 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "segmented"
       ]
     },
     {
@@ -226,6 +247,11 @@
         "text-sm",
         "text-start",
         "w-fit"
+      ],
+      "since": "unreleased",
+      "scripted": true,
+      "convenience": [
+        "btn-ghost"
       ]
     },
     {
@@ -271,6 +297,11 @@
         "state",
         "tabular-nums",
         "text-base"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn-secondary"
       ]
     },
     {
@@ -327,6 +358,12 @@
         "text-base",
         "text-start",
         "w-fit"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn-ghost",
+        "btn-primary"
       ]
     },
     {
@@ -370,6 +407,14 @@
         "px-nested",
         "rounded-full",
         "text-sm"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "badge",
+        "badge-neutral",
+        "badge-success",
+        "badge-warning"
       ]
     },
     {
@@ -440,7 +485,10 @@
         "text-base",
         "text-lg",
         "text-sm"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "toast",
@@ -502,7 +550,10 @@
         "text-lg",
         "text-sm",
         "w-fit"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "tag",
@@ -553,6 +604,11 @@
         "size-nested",
         "state",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "badge"
       ]
     },
     {
@@ -643,6 +699,12 @@
         "w-fit",
         "w-full",
         "whitespace-nowrap"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn-ghost",
+        "field"
       ]
     },
     {
@@ -686,7 +748,10 @@
         "text-start",
         "truncate",
         "w-full"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "form-controls",
@@ -715,7 +780,10 @@
         "justify-between",
         "max-w-form",
         "text-base"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "combobox",
@@ -749,7 +817,10 @@
         "text-base",
         "text-sm",
         "w-full"
-      ]
+      ],
+      "since": "0.8.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "date-range",
@@ -791,7 +862,10 @@
         "text-base",
         "text-sm",
         "w-full"
-      ]
+      ],
+      "since": "0.8.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "textarea",
@@ -826,7 +900,10 @@
         "text-base",
         "text-sm",
         "w-full"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "slider",
@@ -860,7 +937,10 @@
         "tabular-nums",
         "text-sm",
         "w-full"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "number-field",
@@ -919,6 +999,11 @@
         "text-sm",
         "transition",
         "w-fit"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "field"
       ]
     },
     {
@@ -966,7 +1051,10 @@
         "text-lg",
         "text-sm",
         "transition"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "tag-input",
@@ -1025,6 +1113,11 @@
         "text-base",
         "text-sm",
         "transition"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "field"
       ]
     },
     {
@@ -1081,6 +1174,13 @@
         "text-lg",
         "text-sm",
         "w-fit"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn-ghost",
+        "card",
+        "icon-btn"
       ]
     },
     {
@@ -1148,6 +1248,14 @@
         "text-base",
         "text-sm",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -1199,7 +1307,10 @@
         "text-xl",
         "transition",
         "w-full"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": true,
+      "convenience": []
     },
     {
       "slug": "card",
@@ -1251,6 +1362,13 @@
         "text-xs",
         "tracking-widest",
         "uppercase"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -1306,7 +1424,10 @@
         "text-xs",
         "tracking-widest",
         "uppercase"
-      ]
+      ],
+      "since": "0.8.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "tabs",
@@ -1348,7 +1469,10 @@
         "selected:border-accent-1-8",
         "selected:fg-neutral-12",
         "text-base"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "breadcrumbs",
@@ -1379,7 +1503,10 @@
         "items-center",
         "no-underline",
         "text-base"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "pagination",
@@ -1416,7 +1543,10 @@
         "state",
         "tabular-nums",
         "text-base"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "sidebar-nav",
@@ -1491,7 +1621,10 @@
         "transition",
         "uppercase",
         "w-fit"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "navbar",
@@ -1559,6 +1692,12 @@
         "text-lg",
         "text-sm",
         "w-fit"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn-ghost",
+        "icon-btn"
       ]
     },
     {
@@ -1610,7 +1749,10 @@
         "tabular-nums",
         "text-base",
         "text-xs"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "tree",
@@ -1658,7 +1800,10 @@
         "text-base",
         "transition",
         "w-fit"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "menu",
@@ -1711,6 +1856,12 @@
         "text-base",
         "transition",
         "w-fit"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-secondary"
       ]
     },
     {
@@ -1764,6 +1915,13 @@
         "text-base",
         "text-lg",
         "w-full"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-danger",
+        "btn-secondary"
       ]
     },
     {
@@ -1828,6 +1986,12 @@
         "transition-opacity",
         "whitespace-nowrap",
         "z-20"
+      ],
+      "since": "0.8.0",
+      "scripted": false,
+      "convenience": [
+        "btn-secondary",
+        "icon-btn"
       ]
     },
     {
@@ -1900,6 +2064,14 @@
         "text-base",
         "text-lg",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "icon-btn"
       ]
     },
     {
@@ -1951,6 +2123,13 @@
         "text-base",
         "text-start",
         "w-fit"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn-ghost",
+        "btn-secondary",
+        "icon-btn"
       ]
     },
     {
@@ -2007,7 +2186,10 @@
         "text-sm",
         "underline",
         "w-fit"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "command-palette",
@@ -2068,7 +2250,10 @@
         "tracking-widest",
         "transition",
         "uppercase"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "accordion",
@@ -2106,7 +2291,10 @@
         "py-sm",
         "text-base",
         "transition"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "avatar",
@@ -2144,7 +2332,10 @@
         "shrink-0",
         "size-control",
         "text-sm"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "progress",
@@ -2179,7 +2370,10 @@
         "tabular-nums",
         "text-sm",
         "w-2/3"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "table",
@@ -2220,7 +2414,10 @@
         "text-start",
         "transition",
         "w-full"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "sortable-table",
@@ -2274,7 +2471,10 @@
         "text-start",
         "transition",
         "w-full"
-      ]
+      ],
+      "since": "0.8.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "description-list",
@@ -2303,7 +2503,10 @@
         "sm:grid-cols-3",
         "tabular-nums",
         "text-sm"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "stat",
@@ -2345,6 +2548,11 @@
         "text-3xl",
         "text-sm",
         "tracking-tight"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "card"
       ]
     },
     {
@@ -2389,7 +2597,10 @@
         "size-nested",
         "text-base",
         "text-sm"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "code-block",
@@ -2438,6 +2649,11 @@
         "size-control",
         "state",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "icon-btn"
       ]
     },
     {
@@ -2471,7 +2687,10 @@
         "rounded-xs",
         "text-base",
         "text-sm"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "rich-text",
@@ -2517,7 +2736,10 @@
         "text-base",
         "text-lg",
         "text-sm"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "empty-state",
@@ -2568,6 +2790,12 @@
         "text-base",
         "text-center",
         "text-lg"
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary"
       ]
     },
     {
@@ -2607,7 +2835,10 @@
         "text-sm",
         "w-1/2",
         "w-3/4"
-      ]
+      ],
+      "since": "0.6.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "banner",
@@ -2640,7 +2871,10 @@
         "py-xs",
         "rounded-md",
         "text-base"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "callout",
@@ -2674,7 +2908,10 @@
         "rounded-md",
         "text-base",
         "text-lg"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "response-actions",
@@ -2717,6 +2954,11 @@
         "tabular-nums",
         "text-sm",
         "whitespace-nowrap"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "icon-btn"
       ]
     },
     {
@@ -2781,7 +3023,10 @@
         "text-sm",
         "transition",
         "whitespace-nowrap"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "composer",
@@ -2853,6 +3098,11 @@
         "transition",
         "w-fit",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": true,
+      "convenience": [
+        "btn-primary"
       ]
     }
   ],
@@ -2928,6 +3178,15 @@
         "text-sm",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "card",
+        "field"
       ]
     },
     {
@@ -2999,6 +3258,14 @@
         "text-sm",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "card",
+        "field"
       ]
     },
     {
@@ -3072,6 +3339,13 @@
         "text-xl",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": true,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -3144,6 +3418,15 @@
         "text-sm",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "card",
+        "field"
       ]
     },
     {
@@ -3212,6 +3495,14 @@
         "text-sm",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "card",
+        "field"
       ]
     },
     {
@@ -3284,6 +3575,13 @@
         "text-xl",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": true,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -3345,6 +3643,13 @@
         "text-lg",
         "text-sm",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -3408,6 +3713,13 @@
         "text-lg",
         "text-sm",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary"
       ]
     },
     {
@@ -3480,6 +3792,12 @@
         "text-start",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "field",
+        "segmented"
       ]
     },
     {
@@ -3553,6 +3871,17 @@
         "text-lg",
         "text-sm",
         "truncate"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "badge",
+        "badge-accent",
+        "badge-neutral",
+        "badge-warning",
+        "btn",
+        "btn-primary",
+        "icon-btn"
       ]
     },
     {
@@ -3624,6 +3953,13 @@
         "text-center",
         "text-lg",
         "transition"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-secondary",
+        "field"
       ]
     },
     {
@@ -3685,6 +4021,12 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-ghost"
       ]
     },
     {
@@ -3752,6 +4094,14 @@
         "text-lg",
         "text-sm",
         "transition"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-danger",
+        "btn-secondary",
+        "field"
       ]
     },
     {
@@ -3816,6 +4166,14 @@
         "text-sm",
         "tracking-tight",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -3882,6 +4240,12 @@
         "text-lg",
         "text-sm",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary"
       ]
     },
     {
@@ -3942,6 +4306,14 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "icon-btn"
       ]
     },
     {
@@ -4005,6 +4377,13 @@
         "text-start",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-danger",
+        "btn-secondary"
       ]
     },
     {
@@ -4102,6 +4481,16 @@
         "text-start",
         "transition",
         "w-full"
+      ],
+      "since": "unreleased",
+      "scripted": false,
+      "convenience": [
+        "badge",
+        "badge-danger",
+        "badge-info",
+        "badge-success",
+        "btn",
+        "btn-ghost"
       ]
     },
     {
@@ -4156,6 +4545,13 @@
         "tabular-nums",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "badge",
+        "badge-success",
+        "card"
       ]
     },
     {
@@ -4224,6 +4620,13 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -4276,6 +4679,11 @@
         "text-base",
         "text-sm",
         "truncate"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "icon-btn"
       ]
     },
     {
@@ -4337,6 +4745,13 @@
         "text-sm",
         "transition",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "field"
       ]
     },
     {
@@ -4380,7 +4795,10 @@
         "text-base",
         "text-lg",
         "transition"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "feature-grid",
@@ -4420,7 +4838,10 @@
         "sm:grid-cols-2",
         "text-base",
         "text-lg"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "newsletter",
@@ -4481,6 +4902,12 @@
         "text-lg",
         "text-sm",
         "transition"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -4586,6 +5013,14 @@
         "w-fit",
         "w-full",
         "whitespace-nowrap"
+      ],
+      "since": "0.20.0",
+      "scripted": true,
+      "convenience": [
+        "btn-primary",
+        "card",
+        "icon-btn",
+        "segmented"
       ]
     },
     {
@@ -4665,6 +5100,12 @@
         "transition",
         "w-fit",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": true,
+      "convenience": [
+        "btn-primary",
+        "icon-btn"
       ]
     },
     {
@@ -4748,6 +5189,14 @@
         "text-base",
         "text-lg",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "icon-btn"
       ]
     }
   ],
@@ -4811,6 +5260,15 @@
         "text-center",
         "text-sm",
         "tracking-tight"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "badge",
+        "badge-accent",
+        "btn",
+        "btn-primary",
+        "btn-secondary"
       ]
     },
     {
@@ -4865,7 +5323,10 @@
         "tracking-tight",
         "tracking-widest",
         "uppercase"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "stats-band",
@@ -4912,6 +5373,11 @@
         "text-3xl",
         "text-sm",
         "tracking-tight"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "card"
       ]
     },
     {
@@ -4943,6 +5409,7 @@
         "flex",
         "flex-col",
         "font-medium",
+        "font-semibold",
         "gap-3xs",
         "gap-md",
         "gap-sm",
@@ -4958,7 +5425,13 @@
         "shrink-0",
         "size-control",
         "text-base",
+        "text-lg",
         "text-sm"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "card"
       ]
     },
     {
@@ -5010,6 +5483,11 @@
         "text-3xl",
         "text-base",
         "tracking-tight"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn"
       ]
     },
     {
@@ -5090,6 +5568,14 @@
         "tracking-widest",
         "uppercase",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -5147,7 +5633,10 @@
         "text-xs",
         "tracking-widest",
         "uppercase"
-      ]
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": []
     },
     {
       "slug": "app-shell",
@@ -5240,6 +5729,13 @@
         "tracking-widest",
         "uppercase",
         "w-fit"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "btn",
+        "btn-primary",
+        "icon-btn"
       ]
     },
     {
@@ -5331,6 +5827,16 @@
         "text-start",
         "tracking-tight",
         "w-full"
+      ],
+      "since": "0.20.0",
+      "scripted": false,
+      "convenience": [
+        "badge",
+        "badge-success",
+        "badge-warning",
+        "btn",
+        "btn-secondary",
+        "card"
       ]
     }
   ]

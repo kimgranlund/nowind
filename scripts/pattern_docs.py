@@ -164,7 +164,7 @@ def connection(icon, tone, name, connected):
 
 PATTERNS = [
     {
-        "slug": "sign-in", "name": "Sign in", "icon": "ph-sign-in", "group": "Account",
+        "slug": "sign-in", "since": "0.20.0", "name": "Sign in", "icon": "ph-sign-in", "group": "Account",
         "components": ["card", "button", "text-field"],
         "summary": "The first step of signing in: a \"Continue with\" rule over the providers in a 2×2 grid, then an email field and Continue. A link to create an account sits in the lead, single sign-on at the foot.",
         "html": auth("pat-in", "Sign in", f'Welcome back. Don’t <a href="#" class="{LINK}">have an account</a>?', providers(True) + f"""
@@ -175,7 +175,7 @@ PATTERNS = [
         "avoid": ["Asking for the password on the same screen as the providers."],
     },
     {
-        "slug": "sign-in-password", "name": "Sign in with a password", "icon": "ph-password", "group": "Account",
+        "slug": "sign-in-password", "since": "0.20.0", "name": "Sign in with a password", "icon": "ph-password", "group": "Account",
         "components": ["card", "text-field", "button"],
         "summary": "The second step: who is signing in, with a way back, the password field with a key to show it, and the other ways in below.",
         "html": auth("pat-pw", "Enter your password", f'Signing in as ada@example.com. <a href="#" class="{LINK}">Not you?</a>', f"""  <div class="flex flex-col gap-2xs">
@@ -187,7 +187,7 @@ PATTERNS = [
         "avoid": ["Saying whether the email or the password was wrong; say they don't match."],
     },
     {
-        "slug": "sign-in-code", "name": "Sign-in code", "icon": "ph-envelope-open", "group": "Account",
+        "slug": "sign-in-code", "since": "0.20.0", "name": "Sign-in code", "icon": "ph-envelope-open", "group": "Account",
         "components": ["card", "otp", "button"],
         "summary": "A code sent by email: six cells that the platform can fill from the message, the address it went to, and a way to send another.",
         "html": auth("pat-code", "Check your email", f'We sent a six-digit code to ada@example.com. <a href="#" class="{LINK}">Not you?</a>', code_field("pat-code-input", "Sign-in code") + f"""
@@ -197,7 +197,7 @@ PATTERNS = [
         "avoid": ["Six cells without the script that spreads a paste across them."],
     },
     {
-        "slug": "sign-up", "name": "Create account", "icon": "ph-user-circle-plus", "group": "Account",
+        "slug": "sign-up", "since": "0.20.0", "name": "Create account", "icon": "ph-user-circle-plus", "group": "Account",
         "components": ["card", "button", "text-field"],
         "summary": "The first step of signing up, built like sign-in: what the plan costs in the lead, the providers, then the work email and Continue.",
         "html": auth("pat-up", "Create your account", f'Free for teams of up to three. No card needed. Already <a href="#" class="{LINK}">have an account</a>?', providers() + f"""
@@ -207,7 +207,7 @@ PATTERNS = [
         "avoid": ["Asking for name and password before the email is checked."],
     },
     {
-        "slug": "account-details", "name": "Account details", "icon": "ph-identification-badge", "group": "Account",
+        "slug": "account-details", "since": "0.20.0", "name": "Account details", "icon": "ph-identification-badge", "group": "Account",
         "components": ["card", "text-field", "progress", "button"],
         "summary": "The second step of signing up: name and a new password, with a strength meter as the password's help line, and a way to skip the password.",
         "html": auth("pat-det", "Set up your account", f'For ada@example.com. <a href="#" class="{LINK}">Not you?</a>', f"""{field("pat-det-name", "Full name", "ph-user", 'name="name" autocomplete="name" placeholder="Your full name"', visible=False)}
@@ -222,7 +222,7 @@ PATTERNS = [
         "avoid": ["A second field to repeat the password; the show key does the job."],
     },
     {
-        "slug": "verify-email", "name": "Verify email", "icon": "ph-envelope-simple-open", "group": "Account",
+        "slug": "verify-email", "since": "0.20.0", "name": "Verify email", "icon": "ph-envelope-simple-open", "group": "Account",
         "components": ["card", "otp", "button"],
         "summary": "The last step of signing up: the code sent to the new address, how long it lasts, and a way to change the address.",
         "html": auth("pat-ver", "Check your email", f'We sent a six-digit code to ada@example.com. It expires in 10 minutes. Wrong address? <a href="#" class="{LINK}">Change it</a>', code_field("pat-ver-input", "Verification code") + f"""
@@ -232,7 +232,7 @@ PATTERNS = [
         "avoid": ["Locking the account after one wrong code."],
     },
     {
-        "slug": "joined-workspace", "name": "Joined workspace", "icon": "ph-users-three", "group": "Account",
+        "slug": "joined-workspace", "since": "0.20.0", "name": "Joined workspace", "icon": "ph-users-three", "group": "Account",
         "components": ["card", "avatar", "button"],
         "summary": "Where an invitation ends: who is already there as a group of avatars, the workspace and your role, and one button to go in.",
         "html": auth("pat-join", "You’ve joined Grid Systems Co.", "Grace and 11 others are here. You’re an Editor.", f"""  <div class="flex items-center">
@@ -247,7 +247,7 @@ PATTERNS = [
         "avoid": ["A tour before people reach the workspace."],
     },
     {
-        "slug": "settings-section", "name": "Settings section", "icon": "ph-sliders", "group": "Account",
+        "slug": "settings-section", "since": "0.20.0", "name": "Settings section", "icon": "ph-sliders", "group": "Account",
         "components": ["form-controls", "select", "button"],
         "summary": "A titled group of settings, one per row: what it does on the left, its control on the right, a rule between rows. On a phone each row stacks.",
         "html": f"""<section class="flex flex-col max-w-form" aria-labelledby="pat-notify">
@@ -264,7 +264,7 @@ PATTERNS = [
         "avoid": ["A switch and a Save button for the same setting."],
     },
     {
-        "slug": "filter-bar", "name": "Filter bar", "icon": "ph-funnel", "group": "Data",
+        "slug": "filter-bar", "since": "0.20.0", "name": "Filter bar", "icon": "ph-funnel", "group": "Data",
         "components": ["text-field", "segmented", "table"],
         "summary": "A search field that takes the free width, a segmented control for the view, and the count of what is shown, above the list it filters.",
         "html": f"""<div class="flex flex-col gap-sm">
@@ -292,7 +292,7 @@ PATTERNS = [
         "avoid": ["More than three filters in the bar; move the rest behind a Filters button."],
     },
     {
-        "slug": "member-list", "name": "Member list", "icon": "ph-users", "group": "Data",
+        "slug": "member-list", "since": "0.20.0", "name": "Member list", "icon": "ph-users", "group": "Data",
         "components": ["avatar", "badge", "action-menu"],
         "summary": "People one to a row: avatar, name and a supporting line, a role badge, and the row's actions behind one icon button at the end.",
         "html": f"""<section class="flex flex-col gap-sm max-w-form" aria-labelledby="pat-members">
@@ -307,7 +307,7 @@ PATTERNS = [
         "avoid": ["A row of action buttons on every person; one menu keeps the list scannable."],
     },
     {
-        "slug": "no-results", "name": "No results", "icon": "ph-magnifying-glass-minus", "group": "Feedback",
+        "slug": "no-results", "since": "0.20.0", "name": "No results", "icon": "ph-magnifying-glass-minus", "group": "Feedback",
         "components": ["text-field", "empty-state", "button"],
         "summary": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
         "html": f"""<div class="flex flex-col gap-md max-w-form">
@@ -323,7 +323,7 @@ PATTERNS = [
         "avoid": ["Clearing the field when nothing is found."],
     },
     {
-        "slug": "notification-list", "name": "Notification list", "icon": "ph-bell", "group": "Feedback",
+        "slug": "notification-list", "since": "0.20.0", "name": "Notification list", "icon": "ph-bell", "group": "Feedback",
         "components": ["card", "button"],
         "summary": "A panel of notifications, newest first: an unread one carries a dot at the end, labelled for screen readers, and one action marks them all read.",
         "html": f"""<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-neutral-6" aria-labelledby="pat-notes">
@@ -338,7 +338,7 @@ PATTERNS = [
         "avoid": ["Notifications people must act on; send those to the page they concern."],
     },
     {
-        "slug": "confirm-delete", "name": "Confirm delete", "icon": "ph-warning", "group": "Feedback",
+        "slug": "confirm-delete", "since": "0.20.0", "name": "Confirm delete", "icon": "ph-warning", "group": "Feedback",
         "components": ["dialog", "text-field", "button"],
         "summary": "The body of a dialog for an action that can't be undone: what will go, a field that asks for the name, and the danger button last. Shown here in place of the dialog.",
         "html": f"""<div class="flex flex-col gap-md max-w-form p-lg rounded-lg bg-neutral-1 border border-neutral-6 shadow-xl" role="alertdialog" aria-labelledby="pat-del-title" aria-describedby="pat-del-text">
@@ -354,7 +354,7 @@ PATTERNS = [
         "avoid": ["A confirm dialog for an action that can be undone; offer Undo in a toast instead."],
     },
     {
-        "slug": "pricing", "name": "Pricing", "icon": "ph-currency-eur", "group": "Marketing",
+        "slug": "pricing", "since": "0.20.0", "name": "Pricing", "icon": "ph-currency-eur", "group": "Marketing",
         "components": ["card", "button"],
         "summary": "Plans side by side from <code>lg</code> up, each a card with a price in tabular figures, what it includes and its own button. The recommended plan takes the accent border.",
         "html": f"""<div class="grid grid-cols-1 lg:grid-cols-3 gap-md">
@@ -366,7 +366,7 @@ PATTERNS = [
         "avoid": ["A feature list that differs only in numbers; put those in a comparison table."],
     },
     {
-        "slug": "comment-thread", "name": "Comment thread", "icon": "ph-chats", "group": "Content",
+        "slug": "comment-thread", "since": "0.20.0", "name": "Comment thread", "icon": "ph-chats", "group": "Content",
         "components": ["avatar", "textarea", "button"],
         "summary": "Comments oldest first, each an avatar, a name with when it was written, and the text; the reply box last, where the thread ends.",
         "html": f"""<section class="flex flex-col gap-md max-w-form" aria-labelledby="pat-thread">
@@ -385,7 +385,7 @@ PATTERNS = [
         "avoid": ["Nesting replies more than one level; long threads read better flat."],
     },
     {
-        "slug": "page-header", "name": "Page header", "icon": "ph-text-h", "group": "Navigation",
+        "slug": "page-header", "since": "0.20.0", "name": "Page header", "icon": "ph-text-h", "group": "Navigation",
         "components": ["breadcrumbs", "button", "action-menu"],
         "summary": "Where the page sits, its title and one supporting line, with the page's actions at the end of the title row; on a phone the actions wrap under the title.",
         "html": f"""<header class="flex flex-col gap-sm pb-md border-b border-neutral-6">
@@ -409,7 +409,7 @@ PATTERNS = [
         "avoid": ["Breadcrumbs on a page one level down; the back link is enough."],
     },
     {
-        "slug": "bulk-actions", "name": "Bulk actions", "icon": "ph-check-square", "group": "Data",
+        "slug": "bulk-actions", "since": "0.20.0", "name": "Bulk actions", "icon": "ph-check-square", "group": "Data",
         "components": ["table", "form-controls", "button"],
         "summary": "A table with a checkbox on each row. While rows are selected a bar across the top of the table says how many, and holds what can be done to all of them.",
         "html": f"""<div class="overflow-x-auto rounded-md border border-neutral-6">
@@ -431,7 +431,7 @@ PATTERNS = [
         "avoid": ["Showing the bar before anything is selected."],
     },
     {
-        "slug": "data-table", "name": "Data table", "icon": "ph-table", "group": "Data",
+        "slug": "data-table", "since": "unreleased", "name": "Data table", "icon": "ph-table", "group": "Data",
         "components": ["text-field", "button", "sortable-table", "form-controls", "badge", "pagination"],
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
         "html": f"""<div class="flex flex-col rounded-md border border-neutral-6 bg-neutral-1">
@@ -484,7 +484,7 @@ PATTERNS = [
         "avoid": ["Paging a list short enough to show whole.", "Sorting by a column whose header doesn't say which way it is sorted (<code>aria-sort</code>)."],
     },
     {
-        "slug": "details-panel", "name": "Details panel", "icon": "ph-info", "group": "Data",
+        "slug": "details-panel", "since": "0.20.0", "name": "Details panel", "icon": "ph-info", "group": "Data",
         "components": ["card", "description-list", "badge"],
         "summary": "One record's facts in a card: its name and status, then terms and values that stack on a phone and sit side by side from <code>sm</code> up.",
         "html": f"""<section class="flex flex-col gap-md max-w-form {CARD}" aria-labelledby="pat-inv">
@@ -499,7 +499,7 @@ PATTERNS = [
         "avoid": ["Editing in place in a details panel; open a form."],
     },
     {
-        "slug": "onboarding-checklist", "name": "Onboarding checklist", "icon": "ph-list-checks", "group": "Account",
+        "slug": "onboarding-checklist", "since": "0.20.0", "name": "Onboarding checklist", "icon": "ph-list-checks", "group": "Account",
         "components": ["card", "progress", "button"],
         "summary": "The first things to do, with how far along you are: done steps checked and struck through, the next one with its button.",
         "html": f"""<section class="flex flex-col gap-sm max-w-form {CARD}" aria-labelledby="pat-start">
@@ -517,7 +517,7 @@ PATTERNS = [
         "avoid": ["Hiding the product until the list is done."],
     },
     {
-        "slug": "upload-list", "name": "Upload list", "icon": "ph-upload", "group": "Feedback",
+        "slug": "upload-list", "since": "0.20.0", "name": "Upload list", "icon": "ph-upload", "group": "Feedback",
         "components": ["file-upload", "progress", "icon-button"],
         "summary": "Files below the drop zone, one to a row: a bar while uploading with a way to cancel, the size once done, and the reason and a retry when it fails.",
         "html": f"""<section class="flex flex-col max-w-form" aria-label="Uploads">
@@ -531,7 +531,7 @@ PATTERNS = [
         "avoid": ["One bar for the whole batch; people need to see which file is stuck."],
     },
     {
-        "slug": "invite-form", "name": "Invite form", "icon": "ph-user-plus", "group": "Account",
+        "slug": "invite-form", "since": "0.20.0", "name": "Invite form", "icon": "ph-user-plus", "group": "Account",
         "components": ["text-field", "select", "button"],
         "summary": "An email field and a role on one row from <code>sm</code> up, the button at the end, and a line on what the role can do.",
         "html": f"""<form class="flex flex-col gap-2xs max-w-form">
@@ -547,7 +547,7 @@ PATTERNS = [
         "avoid": ["Asking for a name; the person adds it when they join."],
     },
     {
-        "slug": "faq", "name": "FAQ", "icon": "ph-question", "group": "Marketing",
+        "slug": "faq", "since": "0.20.0", "name": "FAQ", "icon": "ph-question", "group": "Marketing",
         "components": ["accordion"],
         "summary": "Questions as an accordion under a title, the first answer open, and a way to ask something the list doesn't cover.",
         "html": f"""<section class="flex flex-col gap-md max-w-form" aria-labelledby="pat-faq">
@@ -563,7 +563,7 @@ PATTERNS = [
         "avoid": ["An FAQ for things the product should explain where they happen."],
     },
     {
-        "slug": "feature-grid", "name": "Feature grid", "icon": "ph-grid-nine", "group": "Marketing",
+        "slug": "feature-grid", "since": "0.20.0", "name": "Feature grid", "icon": "ph-grid-nine", "group": "Marketing",
         "components": ["card"],
         "summary": "What a product does, three to a row from <code>lg</code> up: an icon in a tinted square, a title and one sentence each.",
         "html": f"""<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-lg">
@@ -575,7 +575,7 @@ PATTERNS = [
         "avoid": ["More than six features; the rest belong on their own page."],
     },
     {
-        "slug": "newsletter", "name": "Newsletter sign-up", "icon": "ph-envelope", "group": "Marketing",
+        "slug": "newsletter", "since": "0.20.0", "name": "Newsletter sign-up", "icon": "ph-envelope", "group": "Marketing",
         "components": ["text-field", "button"],
         "summary": "A title, what people get and how often, and an email field that holds its own Subscribe button, at the small size in the field's trailing slot.",
         "html": f"""<form class="flex flex-col gap-sm max-w-form {CARD}">
@@ -586,7 +586,7 @@ PATTERNS = [
         "avoid": ["Asking for more than an email."],
     },
     {
-        "slug": "agent-session", "name": "Agent session", "icon": "ph-chats-circle", "group": "Agent",
+        "slug": "agent-session", "since": "0.20.0", "name": "Agent session", "icon": "ph-chats-circle", "group": "Agent",
         "components": ["card", "segmented", "rich-text", "trace", "response-actions", "composer"],
         "summary": "A conversation with an agent in one card: a header with the thread choice, the messages (yours at the end edge on the accent, the agent's as rich text with its trace and actions), and the composer last.",
         "html": f"""<section class="flex flex-col gap-md max-w-form {CARD}" aria-labelledby="pat-agent-title">
@@ -616,7 +616,7 @@ PATTERNS = [
         "avoid": ["Bubbles for the agent's long answers; they read better as plain text the width of the column."],
     },
     {
-        "slug": "floating-agent-session", "name": "Floating agent session", "icon": "ph-chat-circle-dots", "group": "Agent",
+        "slug": "floating-agent-session", "since": "0.20.0", "name": "Floating agent session", "icon": "ph-chat-circle-dots", "group": "Agent",
         "components": ["button", "card", "composer"],
         "summary": "A round launcher that opens the chat as a popover over the page: a title bar with minimise and expand, the conversation, and the composer. The same draft stays when it closes.",
         "html": f"""<div class="flex justify-end">
@@ -640,7 +640,7 @@ PATTERNS = [
         "avoid": ["Covering the page's own primary action with the launcher."],
     },
     {
-        "slug": "connections", "name": "Connections", "icon": "ph-plugs-connected", "group": "Account",
+        "slug": "connections", "since": "0.20.0", "name": "Connections", "icon": "ph-plugs-connected", "group": "Account",
         "components": ["card", "button", "icon-button"],
         "summary": "The services an account is linked to, one per row: the service's mark with a check on its corner once connected, its name and state, and one action, Use or Connect.",
         "html": f"""<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-neutral-6" aria-labelledby="pat-conn">

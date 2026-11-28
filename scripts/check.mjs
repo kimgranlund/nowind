@@ -57,6 +57,7 @@ const GENERATED = [
   ...readdirSync(join(repo, "site", "docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
   "site/search.json",
   "components.manifest.json",
+  "classes.manifest.json",
   "site/index.html",
   "site/components.html",
   "site/specimen.html",
@@ -100,6 +101,39 @@ function check(root) {
     for (const m of text.matchAll(/(?<![\w}-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
       if (COMPANIONS.has(m[0].slice(2))) continue;
       if (!defined.has(m[0])) errors.push(`${rel(file)}: names ${m[0]}, which no CSS file defines. Fix: update the manifest in the same change as the CSS.`);
+    }
+  }
+
+  // 4. Every token the theme declares is in a manifest: named outright, or matched by a manifest pattern
+  // ({a,b} for a set, {name} for any part, -N for a number), so a new token can't ship undocumented.
+  const docText = [...manifests, join(root, "nowind.defaults.manifest.json")].map((f) => readFileSync(f, "utf8")).join("\n");
+  const named = new Set(docText.match(/--[a-zA-Z](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?/g));
+  // A pattern names a family: {a,b} is a set, {1..12} a number, {palette}, {status} and {role} the colour and type-role manifests' names, and any
+  // other {name} one part. A pattern counts only with a fixed or bounded part: --{role} alone would match every token.
+  const colors = JSON.parse(readFileSync(join(root, "theme", "theme.colors.manifest.json"), "utf8"));
+  const roles = JSON.parse(readFileSync(join(root, "theme", "theme.type-roles.manifest.json"), "utf8")).roles.map((r) => r.role.slice(2));
+  const VOCAB = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: roles };
+  const shapes = [];
+  for (const p of new Set(docText.match(/--[a-zA-Z0-9{},.|-]*(\{[^}]*\}|-N\b|-N-)[a-zA-Z0-9{},.|-]*/g) || [])) {
+    let bounded = false;
+    const src = p.replace(/[.,|]+$/, "").replace(/\{([^}]*)\}|-N(?=-|$)/g, (all, x) => {
+      if (x === undefined) { bounded = true; return "-\\d+"; }
+      if (/^\d+\.\.\d+$/.test(x)) { bounded = true; return "\\d+"; }
+      if (x.includes(",")) { bounded = true; return `(${x.split(",").join("|")})`; }
+      if (VOCAB[x]) { bounded = true; return `(${VOCAB[x].join("|")})`; }
+      return "[a-z0-9-]+";
+    });
+    if (bounded || /[a-zA-Z0-9]/.test(p.replace(/\{[^}]*\}/g, "").replace(/-N(?=-|$)/g, ""))) shapes.push(new RegExp("^" + src + "$"));
+  }
+  const themeCss = [...readdirSync(join(root, "theme")).filter((n) => n.endsWith(".css")).map((n) => join(root, "theme", n)),
+    ...readdirSync(join(root, "theme", "colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "theme", "colors-semantic", n))];
+  const seen = new Set();
+  for (const file of themeCss) {
+    for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) {
+      const t = m[1];
+      if (seen.has(t) || t.startsWith("--_")) continue;
+      seen.add(t);
+      if (!named.has(t) && !shapes.some((r) => r.test(t))) errors.push(`${rel(file)}: declares ${t}, which no manifest names or matches. Fix: add it (or its pattern) to the manifest in the same change.`);
     }
   }
 
@@ -194,6 +228,9 @@ if (process.argv.includes("--self-test")) {
     ["control without a border", "site/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-control\b[^"]*?)\bborder\b/, "$1border-0")],
     ["comment in theme CSS", "theme/theme.colors.css", (s) => s.replace(":root {", ":root {\n  /* note */")],
     ["color-mix()", "theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);")],
+    ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
+    ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
+    ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
     ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
     ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
     ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],
@@ -216,7 +253,7 @@ if (process.argv.includes("--self-test")) {
     ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4")],
   ];
   let ok = true;
-  for (const [name, file, mutate] of breaks) {
+  for (const [name, file, mutate, expect] of breaks) {
     const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
     try {
       cpSync(repo, tmp, { recursive: true, filter: (p) => !p.includes(`${join(repo, ".git")}`) });
@@ -226,7 +263,8 @@ if (process.argv.includes("--self-test")) {
       if (after === before) { console.log(`FAIL  self-test "${name}": the mutation did not apply`); ok = false; continue; }
       writeFileSync(target, after);
       const errors = check(tmp);
-      if (errors.length) console.log(`PASS  self-test "${name}" is caught: ${errors[0]}`);
+      const hit = expect ? errors.find((e) => e.includes(expect)) : errors[0];
+      if (hit) console.log(`PASS  self-test "${name}" is caught: ${hit}`);
       else { console.log(`FAIL  self-test "${name}" was not caught`); ok = false; }
     } finally {
       rmSync(tmp, { recursive: true, force: true });

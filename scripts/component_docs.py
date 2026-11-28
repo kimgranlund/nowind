@@ -190,7 +190,7 @@ def otp(fid, label, value="", invalid=False, script=True):
 
 COMPONENTS = [
     {
-        "slug": "button", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
+        "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
         "summary": "Starts an action. One control height tall, padded by the text edge, with an icon side that steps in by one margin.",
         "html": f"""<div class="flex flex-wrap items-center gap-sm">
   <button class="{BTN_PRIMARY}"><span>Save changes</span></button>
@@ -202,7 +202,7 @@ COMPONENTS = [
         "avoid": ["A button for navigation; use a link styled the same way.", "Two primary buttons side by side; make the second secondary."],
     },
     {
-        "slug": "icon-button", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
+        "slug": "icon-button", "since": "0.6.0", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
         "summary": "A button with only an icon. <code>size-control</code> makes it square and the same height as a text button; <code>size-nested</code> is the small size for inside a toolbar or field.",
         "html": f"""<div class="flex items-center gap-sm">
   <button class="inline-flex items-center justify-center size-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
@@ -222,7 +222,7 @@ COMPONENTS = [
         "avoid": ["An icon whose meaning isn't obvious; add a text label instead."],
     },
     {
-        "slug": "segmented", "name": "Segmented control", "icon": "ph-squares-four", "group": "Actions",
+        "slug": "segmented", "since": "0.6.0", "name": "Segmented control", "icon": "ph-squares-four", "group": "Actions",
         "summary": "A set of mutually exclusive options. The pressed segment is styled by <code>aria-pressed</code>, not by a class.",
         "html": """<div class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Range">
   <button aria-pressed="true" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>Day</span></button>
@@ -242,7 +242,7 @@ COMPONENTS = [
         "avoid": ["Options that navigate to another page; use tabs."],
     },
     {
-        "slug": "badge", "name": "Badge", "icon": "ph-tag", "group": "Status",
+        "slug": "badge", "since": "0.6.0", "name": "Badge", "icon": "ph-tag", "group": "Status",
         "summary": "A short label for a status or category, at the nested control size.",
         "html": """<div class="flex flex-wrap items-center gap-2xs">
   <span class="inline-flex items-center h-nested px-nested rounded-full border bg-neutral-3 border-neutral-6 fg-neutral-11 text-sm font-medium"><span>Draft</span></span>
@@ -254,7 +254,7 @@ COMPONENTS = [
         "avoid": ["A badge as a button; badges aren't interactive."],
     },
     {
-        "slug": "alert", "name": "Alert", "icon": "ph-warning-circle", "group": "Status",
+        "slug": "alert", "since": "0.6.0", "name": "Alert", "icon": "ph-warning-circle", "group": "Status",
         "summary": "A message about the page or a task, tinted by its status. One line sits in the geometry of a field; a titled alert puts a large icon beside its title and the detail below.",
         "html": """<div class="flex flex-col gap-xs max-w-form">
   <div class="flex items-center gap-gutter py-xs ps-xs pe-sm rounded-md border border-info-6 bg-info-3" role="status">
@@ -294,7 +294,7 @@ COMPONENTS = [
         "avoid": ["Stacking several alerts; merge them into one.", "A large icon on a one-line alert, or the base icon beside a title."],
     },
     {
-        "slug": "toast", "name": "Toast", "icon": "ph-bell-ringing", "group": "Status",
+        "slug": "toast", "since": "0.6.0", "name": "Toast", "icon": "ph-bell-ringing", "group": "Status",
         "summary": "A brief confirmation on the inverse colours. One line keeps its action inline; a toast with detail stacks title, detail and actions in one text column, with the icon and dismiss on the first line.",
         "html": """<div class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
   <i class="icon ph ph-check-circle fg-success-9"></i>
@@ -347,7 +347,7 @@ COMPONENTS = [
         "avoid": ["Errors the person must fix; use an alert near the problem."],
     },
     {
-        "slug": "text-field", "name": "Text field", "icon": "ph-textbox", "group": "Forms",
+        "slug": "text-field", "since": "0.6.0", "name": "Text field", "icon": "ph-textbox", "group": "Forms",
         "summary": "A labelled field built from slots: a leading icon that says what kind of value it takes, a prefix, the input, a suffix and a trailing action. The box is the control; the input inside is bare.",
         "html": f"""<div class="flex flex-col gap-md max-w-form">
   <div class="flex flex-col gap-2xs">
@@ -536,7 +536,7 @@ COMPONENTS = [
         "avoid": ["A placeholder instead of a label.", "A unit inside the value (\"72.5 kg\"): it breaks number keyboards and parsing.", "More than one trailing action in a box."],
     },
     {
-        "slug": "select", "name": "Select", "icon": "ph-list-dashes", "group": "Forms",
+        "slug": "select", "since": "0.6.0", "name": "Select", "icon": "ph-list-dashes", "group": "Forms",
         "summary": "A native select. <code>select-base</code> turns on the customizable select, so the picker takes the theme; a <code>&lt;button&gt;</code> holding <code>&lt;selectedcontent&gt;</code> lets a long value end in an ellipsis instead of wrapping.",
         "html": f"""<div class="flex flex-col gap-2xs max-w-form">
   <label for="doc-tz" class="text-sm font-semibold">Time zone</label>
@@ -551,7 +551,7 @@ COMPONENTS = [
         "avoid": ["Options people need to compare side by side."],
     },
     {
-        "slug": "form-controls", "name": "Checkbox, radio and switch", "icon": "ph-toggle-right", "group": "Forms",
+        "slug": "form-controls", "since": "0.6.0", "name": "Checkbox, radio and switch", "icon": "ph-toggle-right", "group": "Forms",
         "summary": "Native inputs drawn by the reset at Affine's mark size. A switch is a checkbox with <code>role=\"switch\"</code>.",
         "html": """<div class="flex flex-col gap-xs">
   <label class="inline-flex items-center gap-xs text-base cursor-pointer"><input type="checkbox" checked> Product updates</label>
@@ -564,7 +564,7 @@ COMPONENTS = [
         "avoid": ["Wrapping inputs in custom elements; the reset styles the native ones."],
     },
     {
-        "slug": "card", "name": "Card", "icon": "ph-cards", "group": "Layout",
+        "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
         "summary": "A surface that groups related content, padded at the surface level.",
         "html": f"""<article class="flex flex-col gap-2xs {CARD} shadow-sm max-w-form">
   <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Guide</span>
@@ -576,7 +576,7 @@ COMPONENTS = [
         "avoid": ["Cards inside cards; use a divider or a subtle background instead."],
     },
     {
-        "slug": "tabs", "name": "Tabs", "icon": "ph-tabs", "group": "Navigation",
+        "slug": "tabs", "since": "0.6.0", "name": "Tabs", "icon": "ph-tabs", "group": "Navigation",
         "summary": "Switches between views of the same thing. The selected tab is styled by <code>aria-selected</code>.",
         "html": """<div class="flex gap-md border-b border-neutral-6 overflow-x-auto" role="tablist">
   <button role="tab" aria-selected="true" class="inline-flex items-center gap-gutter h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-user"></i><span>Profile</span></button>
@@ -587,7 +587,7 @@ COMPONENTS = [
         "avoid": ["More than six tabs; use a sidebar."],
     },
     {
-        "slug": "breadcrumbs", "name": "Breadcrumbs", "icon": "ph-caret-right", "group": "Navigation",
+        "slug": "breadcrumbs", "since": "0.6.0", "name": "Breadcrumbs", "icon": "ph-caret-right", "group": "Navigation",
         "summary": "Shows where a page sits in the hierarchy.",
         "html": """<nav aria-label="Breadcrumb">
   <ol role="list" class="flex flex-wrap items-center gap-3xs text-base fg-neutral-11">
@@ -602,7 +602,7 @@ COMPONENTS = [
         "avoid": ["Repeating the page title right below it."],
     },
     {
-        "slug": "pagination", "name": "Pagination", "icon": "ph-dots-three", "group": "Navigation",
+        "slug": "pagination", "since": "0.6.0", "name": "Pagination", "icon": "ph-dots-three", "group": "Navigation",
         "summary": "Moves through pages of results. The current page is styled by <code>aria-current</code>.",
         "html": """<nav aria-label="Pagination" class="inline-flex items-center gap-3xs">
   <a href="#" class="inline-flex items-center justify-center size-control state border border-transparent rounded-sm fg-neutral-11 no-underline" aria-label="Previous"><i class="icon icon-sm ph ph-caret-left"></i></a>
@@ -615,7 +615,7 @@ COMPONENTS = [
         "avoid": ["Feeds people scroll through; load more instead."],
     },
     {
-        "slug": "menu", "name": "Popover menu", "icon": "ph-list", "group": "Overlays",
+        "slug": "menu", "since": "0.6.0", "name": "Popover menu", "icon": "ph-list", "group": "Overlays",
         "summary": "A menu that opens with <code>popovertarget</code> and sits against its button with <code>anchor-bottom</code>. No script.",
         "html": f"""<div class="group inline-block">
 <button class="{BTN_SECONDARY}" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending"></i><span>Sort</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
@@ -630,7 +630,7 @@ COMPONENTS = [
         "avoid": ["A menu for the page's main navigation."],
     },
     {
-        "slug": "dialog", "name": "Dialog", "icon": "ph-app-window", "group": "Overlays",
+        "slug": "dialog", "since": "0.6.0", "name": "Dialog", "icon": "ph-app-window", "group": "Overlays",
         "summary": "A modal <code>&lt;dialog&gt;</code> opened with the <code>command</code> attribute; the reset dims the page behind it.",
         "html": f"""<button class="{BTN_SECONDARY}" commandfor="doc-dialog" command="show-modal"><i class="icon ph ph-trash"></i><span>Delete project…</span></button>
 <dialog id="doc-dialog" class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-dialog-title">
@@ -647,7 +647,7 @@ COMPONENTS = [
         "avoid": ["Dialogs that open on page load."],
     },
     {
-        "slug": "accordion", "name": "Accordion", "icon": "ph-rows", "group": "Disclosure",
+        "slug": "accordion", "since": "0.6.0", "name": "Accordion", "icon": "ph-rows", "group": "Disclosure",
         "summary": "Sections that open and close, built from <code>&lt;details&gt;</code>.",
         "html": """<div class="max-w-form">
   <details class="group border-b border-neutral-6" open>
@@ -663,7 +663,7 @@ COMPONENTS = [
         "avoid": ["Hiding content most people need; show it."],
     },
     {
-        "slug": "avatar", "name": "Avatar and group", "icon": "ph-user-circle", "group": "Data display",
+        "slug": "avatar", "since": "0.6.0", "name": "Avatar and group", "icon": "ph-user-circle", "group": "Data display",
         "summary": "Initials on an accent solid, one control height square; a group overlaps them.",
         "html": """<div class="flex items-center">
   <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast text-sm font-medium">AL</span>
@@ -675,7 +675,7 @@ COMPONENTS = [
         "avoid": ["More than five in a row; end with a count."],
     },
     {
-        "slug": "progress", "name": "Progress bar", "icon": "ph-chart-bar-horizontal", "group": "Data display",
+        "slug": "progress", "since": "0.6.0", "name": "Progress bar", "icon": "ph-chart-bar-horizontal", "group": "Data display",
         "summary": "Native <code>progress</code> and <code>meter</code>, themed by the reset, or a track and a fill sized with a fraction class.",
         "html": """<div class="flex flex-col gap-md max-w-form">
   <div class="flex flex-col gap-2xs">
@@ -697,7 +697,7 @@ COMPONENTS = [
         "avoid": ["A bar for something that isn't a share of a whole."],
     },
     {
-        "slug": "table", "name": "Table", "icon": "ph-table", "group": "Data display",
+        "slug": "table", "since": "0.6.0", "name": "Table", "icon": "ph-table", "group": "Data display",
         "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
         "html": """<div class="rounded-md bg-neutral-1 border border-neutral-6 overflow-x-auto">
   <table class="w-full">
@@ -714,7 +714,7 @@ COMPONENTS = [
         "avoid": ["A table for layout."],
     },
     {
-        "slug": "empty-state", "name": "Empty state", "icon": "ph-folder-open", "group": "Feedback",
+        "slug": "empty-state", "since": "0.6.0", "name": "Empty state", "icon": "ph-folder-open", "group": "Feedback",
         "summary": "What a view shows before it has content, with the action that fills it.",
         "html": f"""<div class="flex flex-col items-center justify-center text-center gap-xs p-2xl rounded-md border-2 border-dashed">
   <span class="inline-flex items-center justify-center p-sm shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon icon-lg ph ph-folder-open"></i></span>
@@ -726,7 +726,7 @@ COMPONENTS = [
         "avoid": ["Jokes or illustrations that hide the action."],
     },
     {
-        "slug": "loading", "name": "Spinner and skeleton", "icon": "ph-circle-notch", "group": "Feedback",
+        "slug": "loading", "since": "0.6.0", "name": "Spinner and skeleton", "icon": "ph-circle-notch", "group": "Feedback",
         "summary": "<code>animate-spin</code> for a short wait, <code>animate-pulse</code> placeholders for content that's on its way.",
         "html": """<div class="flex flex-col gap-md max-w-form">
   <div class="flex items-center gap-sm"><i class="icon icon-sm ph-bold ph-circle-notch animate-spin fg-accent-1-11" aria-hidden="true"></i><span class="text-sm fg-neutral-11">Saving changes…</span></div>
@@ -739,7 +739,7 @@ COMPONENTS = [
         "avoid": ["A spinner for a wait longer than a few seconds; show progress."],
     },
     {
-        "slug": "tooltip", "name": "Tooltip", "icon": "ph-chat-centered-text", "group": "Overlays",
+        "slug": "tooltip", "since": "0.8.0", "name": "Tooltip", "icon": "ph-chat-centered-text", "group": "Overlays",
         "summary": "A hint that shows when its trigger is hovered or focused. The wrapper is a <code>group</code>; the hint uses <code>group-hover:</code> and <code>group-focus-within:</code>. No script.",
         "html": """<span class="group relative inline-block">
   <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Copy link" aria-describedby="doc-tip"><i class="icon ph ph-link"></i></button>
@@ -771,7 +771,7 @@ COMPONENTS = [
         "avoid": ["Anything people need to read to finish a task; put it on the page."],
     },
     {
-        "slug": "combobox", "name": "Combobox", "icon": "ph-magnifying-glass", "group": "Forms",
+        "slug": "combobox", "since": "0.8.0", "name": "Combobox", "icon": "ph-magnifying-glass", "group": "Forms",
         "summary": "A text field with suggestions, using the native <code>list</code> attribute and a <code>&lt;datalist&gt;</code>.",
         "html": f"""<div class="flex flex-col gap-2xs max-w-form">
   <label for="doc-country" class="text-sm font-semibold">Country</label>
@@ -784,7 +784,7 @@ COMPONENTS = [
         "avoid": ["A fixed set of five or fewer; use radios or a segmented control."],
     },
     {
-        "slug": "sortable-table", "name": "Sortable table", "icon": "ph-sort-ascending", "group": "Data display",
+        "slug": "sortable-table", "since": "0.8.0", "name": "Sortable table", "icon": "ph-sort-ascending", "group": "Data display",
         "summary": "Column headers hold buttons; <code>aria-sort</code> on the header says which column sorts the rows and in which order.",
         "html": """<div class="rounded-md bg-neutral-1 border border-neutral-6 overflow-x-auto">
   <table class="w-full">
@@ -805,7 +805,7 @@ COMPONENTS = [
         "avoid": ["Sorting columns nobody compares."],
     },
     {
-        "slug": "date-range", "name": "Date range", "icon": "ph-calendar-blank", "group": "Forms",
+        "slug": "date-range", "since": "0.8.0", "name": "Date range", "icon": "ph-calendar-blank", "group": "Forms",
         "summary": "Two native date fields grouped as one, with their own labels.",
         "html": f"""<fieldset class="flex flex-col gap-2xs border-0 p-0 max-w-form">
   <legend class="text-sm font-medium mb-2xs">Stay</legend>
@@ -818,7 +818,7 @@ COMPONENTS = [
         "avoid": ["A single text field for both dates."],
     },
     {
-        "slug": "media-card", "name": "Media card", "icon": "ph-image", "group": "Layout",
+        "slug": "media-card", "since": "0.8.0", "name": "Media card", "icon": "ph-image", "group": "Layout",
         "summary": "A card led by a 16:9 media area, then a title, a line of detail and its author.",
         "html": f"""<div class="@container">
 <article class="flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-6 overflow-hidden">
@@ -837,7 +837,7 @@ COMPONENTS = [
         "avoid": ["Text over the image without a scrim."],
     },
     {
-        "slug": "textarea", "name": "Textarea", "icon": "ph-text-align-left", "group": "Forms",
+        "slug": "textarea", "since": "0.20.0", "name": "Textarea", "icon": "ph-text-align-left", "group": "Forms",
         "summary": "A field for more than one line. It pads like a text field and grows with <code>rows</code>; the help line under it counts down.",
         "html": f"""<div class="flex flex-col gap-2xs max-w-form">
   <label for="doc-bio" class="text-sm font-semibold">Bio</label>
@@ -848,7 +848,7 @@ COMPONENTS = [
         "avoid": ["A textarea for one line of text; use a text field."],
     },
     {
-        "slug": "slider", "name": "Slider", "icon": "ph-sliders-horizontal", "group": "Forms",
+        "slug": "slider", "since": "0.20.0", "name": "Slider", "icon": "ph-sliders-horizontal", "group": "Forms",
         "summary": "A native range input, themed by the reset: track, fill and thumb in the accent. Its value prints beside the label in tabular figures.",
         "html": f"""<div class="flex flex-col gap-md max-w-form">
   <div class="flex flex-col gap-2xs">
@@ -868,7 +868,7 @@ COMPONENTS = [
         "avoid": ["A slider for an exact number; pair it with a number field or use one."],
     },
     {
-        "slug": "number-field", "name": "Number field", "icon": "ph-plus-minus", "group": "Forms",
+        "slug": "number-field", "since": "0.20.0", "name": "Number field", "icon": "ph-plus-minus", "group": "Forms",
         "summary": "A field box with a step button at each end and a bare number input between, so people can type or step.",
         "html": f"""<div class="flex flex-col gap-2xs">
   <label for="doc-seats" class="text-sm font-semibold">Seats</label>
@@ -882,7 +882,7 @@ COMPONENTS = [
         "avoid": ["Step buttons for a value people mostly type, such as a year."],
     },
     {
-        "slug": "file-upload", "name": "File upload", "icon": "ph-upload-simple", "group": "Forms",
+        "slug": "file-upload", "since": "0.20.0", "name": "File upload", "icon": "ph-upload-simple", "group": "Forms",
         "summary": "A drop zone that is a label for a hidden file input, so a click opens the picker and the whole area is the target.",
         "html": f"""<label class="flex flex-col items-center justify-center text-center gap-xs p-lg rounded-md border-2 border-dashed border-neutral-6 hover:border-accent-1-8 bg-neutral-1 cursor-pointer max-w-form transition">
   <span class="inline-flex items-center justify-center p-sm shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon icon-lg ph ph-upload-simple"></i></span>
@@ -894,7 +894,7 @@ COMPONENTS = [
         "avoid": ["A drop zone with no click fallback."],
     },
     {
-        "slug": "tag-input", "name": "Tag input", "icon": "ph-tag-simple", "group": "Forms",
+        "slug": "tag-input", "since": "0.20.0", "name": "Tag input", "icon": "ph-tag-simple", "group": "Forms",
         "summary": "Chips inside a field box, each with its own remove button, then a bare input for the next one.",
         "html": f"""<div class="flex flex-col gap-2xs max-w-form">
   <label for="doc-topic" class="text-sm font-semibold">Topics</label>
@@ -908,7 +908,7 @@ COMPONENTS = [
         "avoid": ["Chips for a single value; use a select."],
     },
     {
-        "slug": "sidebar-nav", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
+        "slug": "sidebar-nav", "since": "0.20.0", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
         "summary": "A column of links at the control height, each an icon and a label. <code>aria-current=\"page\"</code> marks where you are, and <code>current:</code> paints it.",
         "html": f"""<nav aria-label="Workspace" class="flex flex-col gap-3xs w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6">
   <span class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
@@ -966,7 +966,7 @@ COMPONENTS = [
         ],
     },
     {
-        "slug": "navbar", "name": "Navbar", "icon": "ph-browser", "group": "Navigation",
+        "slug": "navbar", "since": "0.20.0", "name": "Navbar", "icon": "ph-browser", "group": "Navigation",
         "summary": "The app's top bar: a wordmark, the main links, then actions at the end. Below <code>lg</code> the links move into a menu behind a button at the start.",
         "html": f"""<header class="flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6">
   <div class="lg:hidden">
@@ -993,7 +993,7 @@ COMPONENTS = [
         "avoid": ["More than one primary action in the bar."],
     },
     {
-        "slug": "steps", "name": "Steps", "icon": "ph-list-numbers", "group": "Navigation",
+        "slug": "steps", "since": "0.20.0", "name": "Steps", "icon": "ph-list-numbers", "group": "Navigation",
         "summary": "A numbered row of the steps in a task: done steps show a check, the current one carries <code>aria-current=\"step\"</code>, and a rule joins each to the next.",
         "html": f"""<ol class="flex flex-col sm:flex-row sm:items-center gap-xs list-none p-0 max-w-form">
   <li class="flex items-center gap-xs grow"><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast"><i class="icon icon-sm ph-bold ph-check"></i></span><span class="text-base fg-neutral-12">Account</span><span class="hidden sm:block grow border-t border-accent-1-7" aria-hidden="true"></span></li>
@@ -1004,7 +1004,7 @@ COMPONENTS = [
         "avoid": ["Steps for a single form people fill in one go."],
     },
     {
-        "slug": "drawer", "name": "Drawer", "icon": "ph-sidebar", "group": "Overlays",
+        "slug": "drawer", "since": "0.20.0", "name": "Drawer", "icon": "ph-sidebar", "group": "Overlays",
         "summary": "A modal <code>&lt;dialog&gt;</code> that sits against the end edge, opened with <code>command</code>. For filters and settings that work on the page behind it.",
         "html": f"""<button class="{BTN_SECONDARY}" commandfor="doc-drawer" command="show-modal"><i class="icon ph ph-funnel"></i><span>Filters</span></button>
 <dialog id="doc-drawer" class="ms-auto me-xs my-xs p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-title">
@@ -1072,7 +1072,7 @@ COMPONENTS = [
         "avoid": ["A drawer for a short confirmation; use a dialog."],
     },
     {
-        "slug": "description-list", "name": "Description list", "icon": "ph-list-dashes", "group": "Data display",
+        "slug": "description-list", "since": "0.20.0", "name": "Description list", "icon": "ph-list-dashes", "group": "Data display",
         "summary": "Terms and their values in a <code>&lt;dl&gt;</code>: one column on a phone, the term beside its value from <code>sm</code> up.",
         "html": f"""<dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-md gap-y-xs max-w-form">
   <dt class="text-sm font-medium fg-neutral-11">Plan</dt>
@@ -1086,7 +1086,7 @@ COMPONENTS = [
         "avoid": ["A description list for data people compare across rows; use a table."],
     },
     {
-        "slug": "stat", "name": "Stat", "icon": "ph-chart-line-up", "group": "Data display",
+        "slug": "stat", "since": "0.20.0", "name": "Stat", "icon": "ph-chart-line-up", "group": "Data display",
         "summary": "One figure in a card: what it counts, the value in tabular figures, and how it moved.",
         "html": f"""<div class="flex flex-col gap-3xs p-md rounded-md bg-neutral-1 border border-neutral-6 max-w-form">
   <span class="text-sm fg-neutral-11">Monthly revenue</span>
@@ -1100,7 +1100,7 @@ COMPONENTS = [
         "avoid": ["More than four stats in a row; people stop reading them."],
     },
     {
-        "slug": "timeline", "name": "Timeline", "icon": "ph-git-commit", "group": "Data display",
+        "slug": "timeline", "since": "0.20.0", "name": "Timeline", "icon": "ph-git-commit", "group": "Data display",
         "summary": "Events in order down a rule: a small round marker for each, its title and when it happened.",
         "html": f"""<ol class="flex flex-col list-none p-0 max-w-form">
   <li class="flex gap-sm">
@@ -1120,7 +1120,7 @@ COMPONENTS = [
         "avoid": ["A timeline for events people need to filter or sort; use a table."],
     },
     {
-        "slug": "code-block", "name": "Code block", "icon": "ph-code", "group": "Data display",
+        "slug": "code-block", "since": "0.20.0", "name": "Code block", "icon": "ph-code", "group": "Data display",
         "summary": "A <code>&lt;figure&gt;</code> with a caption naming the file and a copy button, over a <code>&lt;pre&gt;</code> that scrolls sideways rather than wrap.",
         "html": f"""<figure class="flex flex-col rounded-md bg-neutral-1 border border-neutral-6 overflow-hidden max-w-form">
   <figcaption class="flex items-center justify-between gap-sm ps-md pe-xs py-3xs border-b border-neutral-6">
@@ -1133,14 +1133,14 @@ COMPONENTS = [
         "avoid": ["Wrapping code lines; it changes what the code looks like."],
     },
     {
-        "slug": "kbd", "name": "Keyboard key", "icon": "ph-keyboard", "group": "Data display",
+        "slug": "kbd", "since": "0.20.0", "name": "Keyboard key", "icon": "ph-keyboard", "group": "Data display",
         "summary": "A key in running text, at the nested height with the keycap's padding and corner, set in the mono face.",
         "html": f"""<p class="text-base max-w-text">Press <kbd class="{KBD}">⌘</kbd> <kbd class="{KBD}">K</kbd> to search, or <kbd class="{KBD}">/</kbd> from anywhere on the page.</p>""",
         "use": ["One <code>&lt;kbd&gt;</code> per key, a space between the keys of a shortcut."],
         "avoid": ["Keycaps for words that aren't keys."],
     },
     {
-        "slug": "banner", "name": "Banner", "icon": "ph-megaphone", "group": "Feedback",
+        "slug": "banner", "since": "0.20.0", "name": "Banner", "icon": "ph-megaphone", "group": "Feedback",
         "summary": "A message across the top of a page or region, on the accent's solid with its contrast text, and one link.",
         "html": f"""<div role="status" class="flex flex-wrap items-center gap-gutter py-xs ps-xs pe-sm rounded-md bg-accent-1-9 fg-accent-1-contrast">
   <i class="icon ph ph-megaphone"></i>
@@ -1151,7 +1151,7 @@ COMPONENTS = [
         "avoid": ["A banner for an error in a form; put that next to the field."],
     },
     {
-        "slug": "callout", "name": "Callout", "icon": "ph-lightbulb", "group": "Feedback",
+        "slug": "callout", "since": "0.20.0", "name": "Callout", "icon": "ph-lightbulb", "group": "Feedback",
         "summary": "A note set apart from the text around it by a start rule and a soft fill, with a title and its detail.",
         "html": f"""<aside class="flex gap-gutter p-md rounded-md border-s-4 border-info-7 bg-info-2 max-w-form">
   <i class="icon ph ph-lightbulb fg-info-11"></i>
@@ -1164,7 +1164,7 @@ COMPONENTS = [
         "avoid": ["A callout for a status the reader must act on; use an alert."],
     },
     {
-        "slug": "context-menu", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
+        "slug": "context-menu", "since": "unreleased", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
         "summary": "The menu a right-click opens, at the pointer: the same items as an action menu, each with its shortcut. The area is focusable, so Shift+F10 or the menu key opens it too, at the area's centre.",
         "html": """<div tabindex="0" data-context-menu="doc-context" class="flex items-center justify-center p-xl rounded-md border-2 border-dashed border-neutral-6 text-center select-none" aria-label="Design canvas, right-click for actions"><p class="text-base fg-neutral-11">Right-click here, or focus it and press Shift+F10.</p></div>
 <div id="doc-context" popover class="w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
@@ -1205,7 +1205,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
     },
     {
-        "slug": "action-menu", "name": "Action menu", "icon": "ph-dots-three-vertical", "group": "Overlays",
+        "slug": "action-menu", "since": "0.20.0", "name": "Action menu", "icon": "ph-dots-three-vertical", "group": "Overlays",
         "summary": "The actions for one item, behind an icon button: a <code>role=\"menu\"</code> popover with a rule between groups and the destructive action last, in the danger colour. A script can open the same menu on right-click with <code>showPopover()</code>.",
         "html": f"""<div class="inline-block">
 <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" popovertarget="doc-actions" aria-label="Actions for Q3 report"><i class="icon ph-bold ph-dots-three-vertical"></i></button>
@@ -1223,7 +1223,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["An action menu for the one action most people take; show that as a button."],
     },
     {
-        "slug": "popover-card", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
+        "slug": "popover-card", "since": "0.20.0", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
         "summary": "A preview of a person or a thing, opened from its name with <code>popovertarget</code> and placed with <code>anchor-bottom</code>. A hover card is the same card, shown by a script on hover and focus.",
         "html": f"""<p class="text-base max-w-text">Reviewed by <button class="inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-accent-1-12 font-medium underline cursor-pointer" popovertarget="doc-person">Ada Lovelace</button> on Monday.</p>
 <div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg text-sm">
@@ -1240,7 +1240,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["Anything people need to finish a task; a card that only shows on hover is easy to miss."],
     },
     {
-        "slug": "tree", "name": "Tree", "icon": "ph-tree-structure", "group": "Navigation",
+        "slug": "tree", "since": "0.20.0", "name": "Tree", "icon": "ph-tree-structure", "group": "Navigation",
         "summary": "Folders as <code>&lt;details&gt;</code>, each a row at the control height whose caret turns when it opens, and its files indented one step. <code>aria-current=\"page\"</code> marks the open file.",
         "html": f"""<nav aria-label="Files" class="flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6">
   <details open class="group">
@@ -1261,7 +1261,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A tree for fewer than a dozen items; a list is quicker to scan."],
     },
     {
-        "slug": "calendar", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
+        "slug": "calendar", "since": "0.20.0", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
         "summary": "A month as a seven-column grid of day buttons. The chosen day is <code>aria-pressed</code>, today carries <code>aria-current=\"date\"</code>, and days from the next month are quieter.",
         "html": f"""<div class="flex flex-col gap-sm w-fit p-md rounded-md bg-neutral-1 border border-neutral-6">
   <div class="flex items-center justify-between gap-sm">
@@ -1278,7 +1278,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A calendar for a date years away, such as a birthday; let people type it."],
     },
     {
-        "slug": "command-palette", "name": "Command palette", "icon": "ph-command", "group": "Overlays",
+        "slug": "command-palette", "since": "0.20.0", "name": "Command palette", "icon": "ph-command", "group": "Overlays",
         "summary": "A search field over grouped results, one line each, with the active result <code>aria-selected</code> and the keys in a footer. Shown here in place; on a page it is a modal <code>&lt;dialog&gt;</code> opened with ⌘K.",
         "html": f"""<div class="flex flex-col rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" role="dialog" aria-label="Command menu">
   <div class="flex items-center gap-gutter px-md py-xs border-b border-neutral-6">
@@ -1299,7 +1299,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A palette as the only way to reach a command; it is a shortcut, not the menu."],
     },
     {
-        "slug": "button-group", "name": "Button group", "icon": "ph-rows-plus-bottom", "group": "Actions",
+        "slug": "button-group", "since": "0.20.0", "name": "Button group", "icon": "ph-rows-plus-bottom", "group": "Actions",
         "summary": "Related buttons in one run, a hairline (<code>gap-px</code>) apart. The outer ends keep the control corner; the corners that face each other drop to the small one, so the run reads as one object.",
         "html": f"""<div class="flex flex-wrap items-center gap-md">
   <div class="inline-flex items-center gap-px" role="group" aria-label="History">
@@ -1316,7 +1316,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A group for options where one is chosen; use a segmented control."],
     },
     {
-        "slug": "split-button", "name": "Split button", "icon": "ph-caret-circle-down", "group": "Actions",
+        "slug": "split-button", "since": "0.20.0", "name": "Split button", "icon": "ph-caret-circle-down", "group": "Actions",
         "summary": "The usual action and, joined to it, a square key that opens the other ways to do it in a menu. Both halves share a variant; the group has its own name.",
         "html": f"""<div class="inline-flex items-center gap-px" role="group" aria-label="Save options">
   <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-sm rounded-e-xs state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk"></i><span>Save</span></button>
@@ -1332,7 +1332,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A split button whose menu holds unrelated actions; use an action menu."],
     },
     {
-        "slug": "tag", "name": "Tag", "icon": "ph-tag", "group": "Status",
+        "slug": "tag", "since": "0.20.0", "name": "Tag", "icon": "ph-tag", "group": "Status",
         "summary": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft (dashed) face. A removable tag ends in its own small round key.",
         "html": f"""<div class="flex flex-wrap items-center gap-2xs">
   <span class="inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium"><span>Design</span></span>
@@ -1345,7 +1345,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["Colour as the only meaning of a tag; the label says it."],
     },
     {
-        "slug": "rich-text", "name": "Rich text", "icon": "ph-article", "group": "Data display",
+        "slug": "rich-text", "since": "0.20.0", "name": "Rich text", "icon": "ph-article", "group": "Data display",
         "summary": "Formatted prose, such as rendered Markdown or an agent's answer: a heading, paragraphs, a list, a quote and code, each block a step apart in one column at a readable measure.",
         "html": f"""<article class="flex flex-col gap-sm max-w-text">
   <h3 class="text-lg font-semibold">Release summary</h3>
@@ -1362,7 +1362,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["Headings larger than the page's own; rich text sits inside a page."],
     },
     {
-        "slug": "color-picker", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
+        "slug": "color-picker", "since": "0.20.0", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
         "summary": "The platform colour input as the swatch, a row of presets that are pressed when chosen, and the hue and lightness as labelled sliders with their values printed.",
         "html": f"""<div class="flex flex-col gap-md max-w-form {CARD}" role="group" aria-labelledby="doc-colour-label">
   <div class="flex items-center gap-sm">
@@ -1393,7 +1393,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["Colour without a name or value beside it; not everyone can tell the swatches apart."],
     },
     {
-        "slug": "response-actions", "name": "Response actions", "icon": "ph-thumbs-up", "group": "Agent",
+        "slug": "response-actions", "since": "0.20.0", "name": "Response actions", "icon": "ph-thumbs-up", "group": "Agent",
         "summary": "The row under a generated answer: copy, helpful and not helpful as pressed toggles, retry, the version switcher, then a quiet line of when and how long.",
         "html": response_actions(),
         "examples": [
@@ -1405,14 +1405,14 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["Labels on every action; the icons are common enough, and each has an <code>aria-label</code>."],
     },
     {
-        "slug": "trace", "name": "Trace", "icon": "ph-path", "group": "Agent",
+        "slug": "trace", "since": "0.20.0", "name": "Trace", "icon": "ph-path", "group": "Agent",
         "summary": "What an agent did, one step to a row: a round mark for its state (done, running, waiting, failed), its name, its time or status, and the detail behind a <code>&lt;details&gt;</code>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come.",
         "html": TRACE,
         "use": ["Each row's <code>aria-label</code> joins the name and the state, so it reads as one.", "Open the running step, closed the rest."],
         "avoid": ["The trace instead of the answer; it explains how, the answer says what."],
     },
     {
-        "slug": "composer", "name": "Composer", "icon": "ph-chat-text", "group": "Agent",
+        "slug": "composer", "since": "0.20.0", "name": "Composer", "icon": "ph-chat-text", "group": "Agent",
         "summary": "A message box: context chips, a text area that grows with what is typed (<code>field-sizing-content</code>), then one row with Attach at the start and, at the end, the model as a quiet text trigger and one round key at the full control size: Dictate while the box is empty, Send once something is typed (a few lines of script swap their <code>hidden</code>).",
         "html": composer(),
         "examples": [
@@ -1424,7 +1424,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A placeholder as the only label."],
     },
     {
-        "slug": "otp", "name": "One-time code", "icon": "ph-password", "group": "Forms",
+        "slug": "otp", "since": "0.20.0", "name": "One-time code", "icon": "ph-password", "group": "Forms",
         "summary": "Six square cells in two groups of three, one digit each. A few lines of script move to the next cell as you type, back on Backspace, and spread a pasted or autofilled code across the cells. The first cell takes <code>autocomplete=\"one-time-code\"</code>, so a phone offers the code from the message.",
         "html": otp("doc-otp", "Verification code", "482"),
         "examples": [

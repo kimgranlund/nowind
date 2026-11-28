@@ -181,12 +181,14 @@
         {
           "neutral": "--bg",
           "accent": "--bg-accent-N",
+          "status": "--bg-{status}",
           "step": 1,
           "use": "Page background."
         },
         {
           "neutral": "--bg-strong",
           "accent": "--bg-accent-N-strong",
+          "status": "--bg-{status}-strong",
           "step": 2,
           "use": "Subtle areas: sidebars, striped rows, code blocks."
         }
@@ -199,18 +201,21 @@
         {
           "neutral": "--component-weak",
           "accent": "--component-accent-N-weak",
+          "status": "--component-{status}-weak",
           "step": 3,
           "use": "Interactive fill at rest."
         },
         {
           "neutral": "--component",
           "accent": "--component-accent-N",
+          "status": "--component-{status}",
           "step": 4,
           "use": "Hover."
         },
         {
           "neutral": "--component-strong",
           "accent": "--component-accent-N-strong",
+          "status": "--component-{status}-strong",
           "step": 5,
           "use": "Pressed or selected."
         }
@@ -223,18 +228,21 @@
         {
           "neutral": "--border-weak",
           "accent": "--border-accent-N-weak",
+          "status": "--border-{status}-weak",
           "step": 6,
           "use": "Separators and card outlines."
         },
         {
           "neutral": "--border",
           "accent": "--border-accent-N",
+          "status": "--border-{status}",
           "step": 7,
           "use": "Control borders and the focus ring."
         },
         {
           "neutral": "--border-strong",
           "accent": "--border-accent-N-strong",
+          "status": "--border-{status}-strong",
           "step": 8,
           "use": "Control border on hover."
         }
@@ -247,18 +255,21 @@
         {
           "neutral": "--solid",
           "accent": "--solid-accent-N",
+          "status": "--solid-{status}",
           "step": 9,
           "use": "Buttons, badges, indicators."
         },
         {
           "neutral": "--solid-strong",
           "accent": "--solid-accent-N-strong",
+          "status": "--solid-{status}-strong",
           "step": 10,
           "use": "Hover."
         },
         {
           "neutral": "--on-solid",
           "accent": "--on-solid-accent-N",
+          "status": "--on-solid-{status}",
           "maps": "--{neutral|accent-N}-contrast",
           "use": "Text and icons on a solid."
         }
@@ -271,24 +282,28 @@
         {
           "neutral": "--fg-subtle",
           "accent": "--fg-accent-N-subtle",
+          "status": "--fg-{status}-subtle",
           "step": 8,
           "use": "Hints, disabled labels. Below body-text contrast."
         },
         {
           "neutral": "--fg-weak",
           "accent": "--fg-accent-N-weak",
+          "status": "--fg-{status}-weak",
           "step": 11,
           "use": "Secondary text, captions, links."
         },
         {
           "neutral": "--fg",
           "accent": "--fg-accent-N",
+          "status": "--fg-{status}",
           "step": 12,
           "use": "Body text and headings."
         },
         {
           "neutral": "--fg-strong",
           "accent": "--fg-accent-N-strong",
+          "status": "--fg-{status}-strong",
           "maps": "light-dark(var(--{neutral|accent-N}-contrast-black), var(--{neutral|accent-N}-contrast-white))",
           "use": "Maximum contrast against the page."
         }

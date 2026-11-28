@@ -39,14 +39,14 @@ def quote(text, initials, tone, name, role):
     <blockquote><p class="text-base">“{text}”</p></blockquote>
     <figcaption class="flex items-center gap-sm">
       <span class="{AVATAR} bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
-      <div class="flex flex-col gap-3xs"><span class="text-base">{name}</span><span class="{HELP}">{role}</span></div>
+      <div class="flex flex-col gap-3xs"><span class="text-lg font-semibold">{name}</span><span class="{HELP}">{role}</span></div>
     </figcaption>
   </figure>"""
 
 
 BLOCKS = [
     {
-        "slug": "hero", "name": "Hero", "icon": "ph-flag-banner", "group": "Marketing",
+        "slug": "hero", "since": "0.20.0", "name": "Hero", "icon": "ph-flag-banner", "group": "Marketing",
         "components": ["button", "badge"],
         "summary": "The top of a landing page: a kicker, a headline at the display size, one sentence of what it is, and two actions, the primary first. Centred, at a readable measure.",
         "html": f"""<section class="flex flex-col items-center text-center gap-md py-2xl px-md" aria-labelledby="blk-hero-title">
@@ -62,7 +62,7 @@ BLOCKS = [
         "avoid": ["A carousel of headlines; people read the first."],
     },
     {
-        "slug": "feature-section", "name": "Feature section", "icon": "ph-squares-four", "group": "Marketing",
+        "slug": "feature-section", "since": "0.20.0", "name": "Feature section", "icon": "ph-squares-four", "group": "Marketing",
         "components": ["card"], "patterns": ["feature-grid"],
         "summary": "A section heading with a kicker and a lead, then the feature grid under it.",
         "html": f"""<section class="flex flex-col gap-xl py-xl px-md" aria-labelledby="blk-feat-title">
@@ -81,7 +81,7 @@ BLOCKS = [
         "avoid": ["A feature section with no heading; the grid alone doesn't say why."],
     },
     {
-        "slug": "stats-band", "name": "Stats band", "icon": "ph-chart-bar", "group": "Marketing",
+        "slug": "stats-band", "since": "0.20.0", "name": "Stats band", "icon": "ph-chart-bar", "group": "Marketing",
         "components": ["stat"],
         "summary": "Three or four figures in a row of cards from <code>md</code> up, each with what it counts and how it moved.",
         "html": f"""<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Key figures">
@@ -94,7 +94,7 @@ BLOCKS = [
         "avoid": ["More than four figures; the band stops being read."],
     },
     {
-        "slug": "testimonials", "name": "Testimonials", "icon": "ph-quotes", "group": "Marketing",
+        "slug": "testimonials", "since": "0.20.0", "name": "Testimonials", "icon": "ph-quotes", "group": "Marketing",
         "components": ["card", "avatar"],
         "summary": "Quotes from people who use it, each a card with the quote and who said it, side by side from <code>md</code> up.",
         "html": f"""<section class="grid grid-cols-1 md:grid-cols-2 gap-md" aria-label="What people say">
@@ -105,7 +105,7 @@ BLOCKS = [
         "avoid": ["Quotes nobody said."],
     },
     {
-        "slug": "call-to-action", "name": "Call to action", "icon": "ph-megaphone-simple", "group": "Marketing",
+        "slug": "call-to-action", "since": "0.20.0", "name": "Call to action", "icon": "ph-megaphone-simple", "group": "Marketing",
         "components": ["button"], "patterns": ["newsletter"],
         "summary": "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action.",
         "html": f"""<section class="flex flex-col md:flex-row md:items-end gap-md p-xl rounded-lg bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
@@ -119,7 +119,7 @@ BLOCKS = [
         "avoid": ["A second, different action here; the page has asked once."],
     },
     {
-        "slug": "pricing-section", "name": "Pricing section", "icon": "ph-tag-chevron", "group": "Marketing",
+        "slug": "pricing-section", "since": "0.20.0", "name": "Pricing section", "icon": "ph-tag-chevron", "group": "Marketing",
         "components": ["card", "button"], "patterns": ["pricing", "faq"],
         "summary": "A centred heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
         "html": f"""<section class="flex flex-col gap-xl py-xl px-md" aria-labelledby="blk-price-title">
@@ -139,7 +139,7 @@ BLOCKS = [
         "avoid": ["Hiding the price behind a contact form for every plan."],
     },
     {
-        "slug": "site-footer", "name": "Site footer", "icon": "ph-rows", "group": "Marketing",
+        "slug": "site-footer", "since": "0.20.0", "name": "Site footer", "icon": "ph-rows", "group": "Marketing",
         "components": [],
         "summary": "The foot of every page: the wordmark and one line, columns of links that stack on a phone, and a last row with the year and the legal links.",
         "html": f"""<footer class="flex flex-col gap-xl pt-xl px-md border-t border-neutral-6">
@@ -161,7 +161,7 @@ BLOCKS = [
         "avoid": ["Links people need often; those belong in the header."],
     },
     {
-        "slug": "app-shell", "name": "App shell", "icon": "ph-app-window", "group": "Application",
+        "slug": "app-shell", "since": "0.20.0", "name": "App shell", "icon": "ph-app-window", "group": "Application",
         "components": ["navbar", "sidebar-nav", "button"], "patterns": ["page-header"],
         "summary": "The frame of an app: the navbar across the top, the grouped sidebar navigation from <code>md</code> up, with a heading per group and a rule before Settings (below that, the same links in a menu behind a button), and the page in the rest, starting with its header.",
         "html": f"""<div class="flex flex-col border border-neutral-6 bg-neutral-1">
@@ -208,7 +208,7 @@ BLOCKS = [
         "avoid": ["A second sidebar on the other side; put that detail in a drawer."],
     },
     {
-        "slug": "dashboard", "name": "Dashboard", "icon": "ph-gauge", "group": "Application",
+        "slug": "dashboard", "since": "0.20.0", "name": "Dashboard", "icon": "ph-gauge", "group": "Application",
         "components": ["stat", "table", "badge"], "patterns": ["page-header", "filter-bar"],
         "summary": "A page header, a row of figures, then the table the figures summarise, with a link to see all of it.",
         "html": f"""<div class="flex flex-col gap-lg">
