@@ -3577,6 +3577,8 @@
   :root[data-lens="on"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }
   .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }
   :where(.size-control, .size-nested) { align-self: center; }
+  .icon.animate-spin { animation: none; }
+  .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }
   .h-control > .h-full { height: auto; align-self: stretch; }
   .h-nested > .h-full { height: auto; align-self: stretch; }
   .h-header > .h-full { height: auto; align-self: stretch; }

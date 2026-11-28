@@ -803,6 +803,10 @@ out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens
 out.push("  .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }");
 // A square sits centred on the cross axis rather than stretching, at zero specificity so any self-* on it wins (a square in a column takes self-start).
 out.push("  :where(.size-control, .size-nested) { align-self: center; }");
+// A spinning icon turns its glyph, not its box: the glyph sits on the font's metrics a hair off the box's centre, so
+// turning the box makes it wobble. The glyph's own em square turns about its centre.
+out.push("  .icon.animate-spin { animation: none; }");
+out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }");
 for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`);
 // A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.
 for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"]]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
