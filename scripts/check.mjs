@@ -218,7 +218,16 @@ function check(root) {
       else readFileSync(replay, "utf8").split("\n").filter(Boolean).forEach((line, i) => {
         try {
           const t = JSON.parse(line);
-          if (typeof t.prompt !== "string" || !Array.isArray(t.events) || t.events.some((e) => !["step", "delta", "complete", "error"].includes(e.type))) throw new Error("each line is {prompt, events: [{type: step|delta|complete|error}]}");
+          if (typeof t.prompt !== "string" || !Array.isArray(t.events) || t.events.some((e) => !["step", "delta", "ui", "complete", "error"].includes(e.type))) throw new Error("each line is {prompt, events: [{type: step|delta|ui|complete|error}]}");
+          if (session.a2ui) for (const e of t.events.filter((x) => x.type === "ui")) {
+            const cat = JSON.parse(readFileSync(join(dir, session.a2ui.catalog), "utf8"));
+            const problems = [];
+            for (const msg of e.messages) {
+              validate(msg, cat.$defs.Message, `surface ${e.surfaceId}`, problems, "", cat);
+              for (const c of msg.updateComponents?.components || []) validate(c, cat.components[c.component] || { const: "a catalog component" }, `${e.surfaceId}/${c.id}`, problems, "", cat);
+            }
+            if (problems.length) throw new Error(`its surface doesn't pass the A2UI catalog: ${problems[0]}`);
+          }
         } catch (e) { errors.push(`${where}/${session.connection.replay}: line ${i + 1}: ${e.message}.`); }
       });
     }
@@ -281,7 +290,7 @@ if (process.argv.includes("--self-test")) {
     ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
     ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
     ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
-    ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace('"sources": ["classes",', '"sources": ["clases",'), "isn't in the context file"],
+    ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
     ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
     ["contract variant without a class set", "components/button.manifest.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],

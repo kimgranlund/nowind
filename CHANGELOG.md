@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The agent draws surfaces:** in Agent chat, attaching the A2UI catalog (a new context source) gives the agent a `render_ui` tool. The gateway checks each call against the catalog and hands problems back to the model to fix (up to `a2ui.maxRounds`); a surface that passes is drawn in the answer with the A2UI runtime, and pressing one of its buttons sends the action back as your next message. The replay has a third turn with a request-access form, and `check.mjs` checks replayed surfaces against the catalog. Reading context no longer shows as steps unless a source had to be cut.
+
 - **A2UI:** `components/a2ui.catalog.json`, an A2UI catalog generated from the component contracts (`node scripts/a2ui.mjs`): Button, Card, CheckBox, Column, Row, Select, TextField and Text, each a JSON Schema whose strings and booleans may be literals or `{path}` bindings into a data model, whose children are component ids, and which takes an action when it has events, plus the message shapes. `site/a2ui.js` is the runtime: a `Surface` checks each message against the catalog, renders every component from its contract's recipe, writes bound fields back to the data model and sends actions with their context resolved. New layout contracts (Column, Row, Text) and slots for children; Card takes children. A new playground demo, **A2UI surface**, draws a contact form from editable messages and shows the data model and the actions it sends.
 - The agent chat's context chips take the Tag geometry: an icon button that opens the source's details, the label and a remove button, at the nested height with icon padding at both ends.
 

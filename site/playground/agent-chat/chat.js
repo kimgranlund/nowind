@@ -56,6 +56,7 @@
     feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-sm">
       ${session.presentation === "agent" ? '<ol data-steps role="list" aria-label="Steps" class="flex flex-col list-none p-0"></ol>' : ""}
       <div data-text class="flex flex-col gap-xs max-w-text"></div>
+      <div data-surfaces class="flex flex-col gap-sm max-w-form" hidden></div>
       <div data-actions class="flex flex-wrap items-center gap-3xs" hidden>
         <button type="button" data-copy-answer class="${GHOST}" aria-label="Copy answer"><i class="icon ph ph-copy"></i></button>
         <span data-meta class="ps-xs text-sm fg-neutral-11 tabular-nums"></span>
@@ -63,6 +64,7 @@
     </div>`);
     const el = feed.lastElementChild;
     let text = "";
+    const notes = [];
     return {
       el,
       step(s) {
@@ -72,9 +74,21 @@
         if (old) old.outerHTML = step(s); else list.insertAdjacentHTML("beforeend", step(s));
       },
       delta(t) { text += t; el.querySelector("[data-text]").innerHTML = md(text); feed.scrollTop = feed.scrollHeight; },
-      done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; },
+      get prose() { return text; },
+      done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; a.hidden = !text; },
       error(message) { el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-gutter py-xs ps-xs pe-sm rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
-      get text() { return text; },
+      async ui(e) {
+        const box = el.querySelector("[data-surfaces]");
+        box.hidden = false;
+        box.insertAdjacentHTML("beforeend", `<div data-surface="${esc(e.surfaceId)}"></div>`);
+        const target = box.lastElementChild;
+        const { lib, Surface } = await a2ui();
+        const surface = new Surface(target, lib, { onAction: (a) => act(a, e.surfaceId), onError: (errs) => this.error(errs.join(" ")) });
+        for (const m of e.messages) surface.apply(m);
+        notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents).updateComponents.components)}]`);
+        feed.scrollTop = feed.scrollHeight;
+      },
+      get text() { return [text, ...notes].filter(Boolean).join("\n\n"); },
     };
   };
 
@@ -153,8 +167,26 @@
     input.dispatchEvent(new Event("input"));
   };
 
-  async function ask(text) {
-    userBubble(text);
+  let a2uiLib = null;
+  const a2ui = async () => {
+    if (!a2uiLib) {
+      const mod = await import(new URL("../../a2ui.js", here));
+      a2uiLib = { lib: await mod.loadCatalog(), Surface: mod.Surface };
+    }
+    return a2uiLib;
+  };
+
+  // A pressed button on a surface: the action becomes the next user turn, as A2UI hosts do.
+  function act(a, surfaceId) {
+    if (busy) return;
+    if (mode !== "live") { note.hidden = false; note.textContent = "In the replay, actions stop here; with a live gateway they go to the agent as your next message."; return; }
+    const shown = `${session.labels.action} ${a.name}`;
+    const sent = `${session.labels.action} "${a.name}" on surface ${surfaceId}. Context: ${JSON.stringify(a.context)}`;
+    ask(sent, shown);
+  }
+
+  async function ask(text, shown = text) {
+    userBubble(shown);
     const view = agentTurn();
     const ctrl = new AbortController();
     busy = ctrl;
@@ -203,6 +235,7 @@
   const handle = (e, view) => {
     if (e.type === "step") view.step(e);
     else if (e.type === "delta") view.delta(e.text);
+    else if (e.type === "ui") view.ui(e);
     else if (e.type === "complete") view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
     else if (e.type === "error") view.error(e.message);
   };

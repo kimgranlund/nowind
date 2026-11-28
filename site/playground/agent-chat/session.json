@@ -13,7 +13,8 @@
     "live": "Live",
     "replay": "Replay",
     "replayNote": "No gateway answered, so this plays a sample conversation written for the demo, through the same interface. Run node scripts/serve.mjs with ANTHROPIC_API_KEY set to chat live.",
-    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node scripts/serve.mjs."
+    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node scripts/serve.mjs.",
+    "action": "Pressed"
   },
   "composer": {
     "placeholder": "Ask about Nowind",
@@ -22,7 +23,8 @@
     "suggestions": [
       "Build a settings row with a label, help text and a switch.",
       "Which classes make a button the control height?",
-      "When should I use a drawer instead of a dialog?"
+      "When should I use a drawer instead of a dialog?",
+      "Give me a form to request access to a workspace."
     ]
   },
   "connection": {
@@ -31,6 +33,16 @@
     "replay": "./replay.jsonl"
   },
   "context": {
-    "sources": ["classes", "components", "theme"]
+    "sources": [
+      "classes",
+      "components",
+      "theme",
+      "a2ui"
+    ]
+  },
+  "a2ui": {
+    "source": "a2ui",
+    "catalog": "../../../components/a2ui.catalog.json",
+    "maxRounds": 3
   }
 }

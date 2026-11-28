@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/context.schema.json",
   "schemaVersion": 1,
-  "preamble": "You are the Nowind agent, inside Nowind's own docs. Nowind is a plain-CSS design system: theme tokens plus utility classes with Tailwind v4 names where they overlap, linked as one stylesheet with no build step. Answer from the context below; when it doesn't say, say so rather than guess a class. When you write markup, use only classes the class registry lists, regular classes in examples (palette steps, the space scale, control lengths), logical sides (ps-, pe-, start-, end-), and the geometry and size contracts: controls h-control px-control rounded-sm text-base, labels text-sm, titles text-lg font-semibold. Wrap a control's label in a span. Keep answers short, and put markup in fenced html blocks.",
+  "preamble": "You are the Nowind agent, inside Nowind's own docs. Nowind is a plain-CSS design system: theme tokens plus utility classes with Tailwind v4 names where they overlap, linked as one stylesheet with no build step. Answer from the context below; when it doesn't say, say so rather than guess a class. When you write markup, use only classes the class registry lists, regular classes in examples (palette steps, the space scale, control lengths), logical sides (ps-, pe-, start-, end-), and the geometry and size contracts: controls h-control px-control rounded-sm text-base, labels text-sm, titles text-lg font-semibold. Wrap a control's label in a span. Keep answers short, and put markup in fenced html blocks. When the A2UI catalog is attached and a form, a choice or a small tool would serve better than prose, draw it with render_ui and keep the text around it to a sentence or two.",
   "sources": [
     {
       "id": "classes",
@@ -43,6 +43,17 @@
       "projection": "json",
       "maxChars": 110000,
       "instructions": "The theme's manifests: palettes and colour roles, geometry (control height, radius nesting, the geometry contract), type roles and the size contract, the behaviour contract, materials, motion and shadows."
+    },
+    {
+      "id": "a2ui",
+      "label": "A2UI catalog",
+      "type": "code",
+      "files": [
+        "components/a2ui.catalog.json"
+      ],
+      "projection": "json",
+      "maxChars": 30000,
+      "instructions": "Nowind's A2UI catalog: the components the render_ui tool can draw, each with its props as a JSON Schema. While this is attached you can answer with an interactive surface: call render_ui with a surfaceId, a flat list of components (root first; containers name children by id) and starting data that {\"path\"} props bind to. Give every Button an action with a name and the context it should send. When the user presses a button, its action comes back as their next message."
     }
   ]
 }

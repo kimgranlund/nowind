@@ -2,12 +2,97 @@
 // after maison-ui's chat gateway. A project is a folder with session.json, which names its gateway and context files.
 // The key stays here: it comes from the environment variable the gateway file names, or from .env at the repository
 // root. The browser sends only a model, a thinking level, the messages and context source ids; the gateway builds the
-// system prompt from the context file and streams the answer back as JSON lines: {type: "step" | "delta" | "complete" | "error"}.
+// system prompt from the context file and streams the answer back as JSON lines: {type: "step" | "delta" | "ui" | "complete" | "error"}.
+// When the session's A2UI catalog source is attached, the agent gets a render_ui tool: each call is checked against the
+// catalog (problems go back to the model to fix, up to maxRounds), and a surface that passes is streamed as {type: "ui"}.
 import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { validate } from "./schema.mjs";
 
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
+
+// Reads one streamed provider turn (Anthropic Messages SSE): forwards text as it comes, and returns the turn's content
+// blocks (thinking with its signature, text, tool calls with their parsed input) so a tool round can send them back.
+async function readTurn(body, onText, onError) {
+  const blocks = [];
+  let buffer = "", tokens = 0, stop = null;
+  const decoder = new TextDecoder();
+  for await (const chunk of body) {
+    buffer += decoder.decode(chunk, { stream: true });
+    let nl;
+    while ((nl = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (!line.startsWith("data:")) continue;
+      let ev;
+      try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+      if (ev.type === "content_block_start") blocks[ev.index] = { ...ev.content_block, _json: "" };
+      else if (ev.type === "content_block_delta") {
+        const b = blocks[ev.index], d = ev.delta;
+        if (d.type === "text_delta") { b.text = (b.text || "") + d.text; onText(d.text); }
+        else if (d.type === "thinking_delta") b.thinking = (b.thinking || "") + d.thinking;
+        else if (d.type === "signature_delta") b.signature = (b.signature || "") + d.signature;
+        else if (d.type === "input_json_delta") b._json += d.partial_json;
+      } else if (ev.type === "message_delta") { if (ev.usage?.output_tokens) tokens = ev.usage.output_tokens; if (ev.delta?.stop_reason) stop = ev.delta.stop_reason; }
+      else if (ev.type === "error") onError(ev.error?.message || "provider error");
+    }
+  }
+  const content = blocks.filter(Boolean).map(({ _json, ...b }) => {
+    if (b.type === "tool_use") { try { b.input = JSON.parse(_json || "{}"); } catch { b.input = {}; } }
+    return b;
+  });
+  return { content, tokens, stop };
+}
+
+const catalogs = new Map();
+async function loadCatalog(path) {
+  if (!catalogs.has(path)) catalogs.set(path, JSON.parse(await readFile(path, "utf8")));
+  return catalogs.get(path);
+}
+
+// The tool the agent draws with: a surface as a flat list of catalog components and its starting data.
+function renderTool(catalog) {
+  return {
+    name: "render_ui",
+    description: "Draw an interactive surface in the conversation with Nowind's A2UI catalog (in the context). Give a short surfaceId, the components as a flat list (each with an id and a component name; the one with id root is drawn first; containers name children by id), and data, the starting data model that {path} props bind to. Use it when a form, a choice or a small tool serves the user better than prose; keep the prose answer short around it.",
+    input_schema: {
+      type: "object",
+      properties: {
+        surfaceId: { type: "string", pattern: "^[a-z0-9-]+$" },
+        components: { type: "array", minItems: 1, items: { type: "object", properties: { id: { type: "string" }, component: { type: "string", enum: Object.keys(catalog.components) } }, required: ["id", "component"] } },
+        data: { type: "object", description: "The starting data model; a prop's {\"path\": \"/a/b\"} reads and writes data.a.b." },
+      },
+      required: ["surfaceId", "components"],
+    },
+  };
+}
+
+// A surface passes when every component is in the catalog and matches its schema, ids are unique, root exists, and
+// every child id names a component.
+function checkSurface(input, catalog) {
+  const problems = [];
+  if (!input || !Array.isArray(input.components)) return ["components must be an array"];
+  if (typeof input.surfaceId !== "string" || !/^[a-z0-9-]+$/.test(input.surfaceId)) problems.push("surfaceId must be lowercase letters, digits and hyphens");
+  const ids = new Set();
+  for (const c of input.components) {
+    if (ids.has(c.id)) problems.push(`id ${c.id} is used twice`);
+    ids.add(c.id);
+    const schema = catalog.components[c.component];
+    if (!schema) { problems.push(`${c.id}: ${c.component} isn't in the catalog (use one of ${Object.keys(catalog.components).join(", ")})`); continue; }
+    validate(c, schema, c.id, problems, "", catalog);
+  }
+  if (!ids.has("root")) problems.push("no component has id root");
+  for (const c of input.components) for (const child of c.children || []) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
+  if (input.data !== undefined && (typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
+  return problems;
+}
+
+const toMessages = ({ surfaceId, components, data }) => [
+  { createSurface: { surfaceId, catalogId: "nowind" } },
+  ...Object.entries(data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${k}`, value } })),
+  { updateComponents: { surfaceId, components } },
+];
 
 export function createPlaygroundGateway(root) {
   const env = () => {
@@ -125,45 +210,56 @@ export function createPlaygroundGateway(root) {
       try {
         const blocks = [{ type: "text", text: context.preamble }];
         for (const s of sources) {
-          const { text } = await project(s);
+          const { text, cut } = await project(s);
           blocks.push({ type: "text", text: `# Context: ${s.label}\n\n${text}` });
-          send({ type: "step", id: `context-${s.id}`, label: `Read ${s.label}`, status: "done", detail: `${text.length.toLocaleString("en")} characters` });
+          // Reading context is quiet; a source shows as a step only when something went wrong with it.
+          if (cut) send({ type: "step", id: `context-${s.id}`, label: `${s.label} was cut to fit`, status: "failed", detail: `${s.maxChars.toLocaleString("en")} characters` });
         }
         blocks[blocks.length - 1].cache_control = { type: "ephemeral" };
-        send({ type: "step", id: "model", label: `Asked ${model.label}`, status: "running" });
-        const request = { ...p.request, ...thinking.request, model: model.upstreamModel, system: blocks, messages };
-        const upstream = await fetch(p.endpoint, {
-          method: "POST", signal: ac.signal,
-          headers: { "content-type": "application/json", "x-api-key": key, ...p.headers, ...extra },
-          body: JSON.stringify(request),
-        });
-        if (!upstream.ok) {
-          const detail = await upstream.text();
-          let message = `${upstream.status} from the provider`;
-          try { message = JSON.parse(detail).error?.message || message; } catch {}
-          send({ type: "step", id: "model", label: `Asked ${model.label}`, status: "failed", detail: `${upstream.status}` });
-          send({ type: "error", message });
-        } else {
-          let buffer = "", tokens = 0;
-          const decoder = new TextDecoder();
-          for await (const chunk of upstream.body) {
-            buffer += decoder.decode(chunk, { stream: true });
-            let nl;
-            while ((nl = buffer.indexOf("\n")) >= 0) {
-              const line = buffer.slice(0, nl).trim();
-              buffer = buffer.slice(nl + 1);
-              if (!line.startsWith("data:")) continue;
-              let ev;
-              try { ev = JSON.parse(line.slice(5)); } catch { continue; }
-              if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") send({ type: "delta", text: ev.delta.text });
-              else if (ev.type === "message_delta" && ev.usage?.output_tokens) tokens = ev.usage.output_tokens;
-              else if (ev.type === "error") send({ type: "error", message: ev.error?.message || "provider error" });
+        // The A2UI tool is offered while the session's catalog source is attached: the agent can then draw surfaces.
+        const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;
+        const tools = ui ? [renderTool(ui)] : undefined;
+        const convo = [...messages];
+        let tokens = 0, surfaces = 0, spoke = false;
+        for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
+          send({ type: "step", id: `model-${round}`, label: `Asked ${model.label}`, status: "running" });
+          const request = { ...p.request, ...thinking.request, model: model.upstreamModel, system: blocks, messages: convo, ...(tools ? { tools } : {}) };
+          const upstream = await fetch(p.endpoint, {
+            method: "POST", signal: ac.signal,
+            headers: { "content-type": "application/json", "x-api-key": key, ...p.headers, ...extra },
+            body: JSON.stringify(request),
+          });
+          if (!upstream.ok) {
+            const detail = await upstream.text();
+            let message = `${upstream.status} from the provider`;
+            try { message = JSON.parse(detail).error?.message || message; } catch {}
+            send({ type: "step", id: `model-${round}`, label: `Asked ${model.label}`, status: "failed", detail: `${upstream.status}` });
+            send({ type: "error", message });
+            break;
+          }
+          let first = true;
+          const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; }, (m) => send({ type: "error", message: m }));
+          tokens += turn.tokens;
+          send({ type: "step", id: `model-${round}`, label: `Asked ${model.label}`, status: "done", detail: `${((Date.now() - started) / 1000).toFixed(1)} s` });
+          const calls = turn.content.filter((b) => b.type === "tool_use");
+          if (turn.stop !== "tool_use" || !calls.length) break;
+          const results = [];
+          for (const call of calls) {
+            const problems = call.name === "render_ui" ? checkSurface(call.input, ui) : [`no tool ${call.name}`];
+            if (problems.length) {
+              send({ type: "step", id: `ui-${call.id}`, label: "Surface didn't pass the catalog", status: "failed", detail: `${problems.length} problem${problems.length > 1 ? "s" : ""}` });
+              results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call render_ui again:\n- ${problems.slice(0, 12).join("\n- ")}` });
+            } else {
+              surfaces++;
+              send({ type: "step", id: `ui-${call.id}`, label: `Drew ${call.input.surfaceId}`, status: "done", detail: `${call.input.components.length} components` });
+              send({ type: "ui", surfaceId: call.input.surfaceId, messages: toMessages(call.input) });
+              results.push({ type: "tool_result", tool_use_id: call.id, content: `Drew surface ${call.input.surfaceId}. The user sees it now; when they press a button its action comes back as their next message.` });
             }
           }
-          const duration = (Date.now() - started) / 1000;
-          send({ type: "step", id: "model", label: `Asked ${model.label}`, status: "done", detail: `${duration.toFixed(1)} s` });
-          send({ type: "complete", tokens, duration });
+          convo.push({ role: "assistant", content: turn.content }, { role: "user", content: results });
         }
+        const duration = (Date.now() - started) / 1000;
+        send({ type: "complete", tokens, duration, surfaces });
       } catch (e) {
         if (!ac.signal.aborted || !res.destroyed) send({ type: "error", message: ac.signal.aborted ? "stopped" : String(e.message || e) });
       } finally {
