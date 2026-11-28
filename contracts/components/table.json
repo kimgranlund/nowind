@@ -8,7 +8,7 @@
     "name": "Table"
   },
   "behaviour": "sort",
-  "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows.",
+  "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows. A cell or a header may hold a component (a checkbox, a badge) by its id.",
   "props": {
     "label": {
       "type": "string",
@@ -22,7 +22,7 @@
       "fields": {
         "label": {
           "type": "string",
-          "description": "The header.",
+          "description": "The header (empty when a component fills it).",
           "required": true
         },
         "align": {
@@ -36,12 +36,16 @@
         "mono": {
           "type": "boolean",
           "description": "Cells in the mono face (ids, amounts)."
+        },
+        "child": {
+          "type": "id",
+          "description": "A component in the header instead of text (a select-all checkbox)."
         }
       }
     },
     "rows": {
       "type": "rows",
-      "description": "The rows: each a list of cell texts in column order.",
+      "description": "The rows: each a list of cells in column order, text or {child: id} for a component (a checkbox, a badge).",
       "required": true
     },
     "sortable": {
@@ -104,7 +108,7 @@
                         "end": "text-end",
                         "undefined": "text-start"
                       },
-                      "sortable": {
+                      "sortable|!item.child": {
                         "true": "py-0",
                         "false": "text-sm font-medium fg-neutral-11"
                       }
@@ -118,7 +122,7 @@
                         "part": "sort",
                         "element": "button",
                         "class": "inline-flex items-center gap-gutter-half min-h-0 p-0 border-0 bg-transparent text-sm font-medium cursor-pointer",
-                        "when": "sortable",
+                        "when": "sortable&!item.child",
                         "attrs": {
                           "type": "button",
                           "data-sort": "{item.label}"
@@ -165,7 +169,8 @@
                           }
                         ]
                       }
-                    ]
+                    ],
+                    "html": "item.html"
                   }
                 ]
               }
@@ -211,7 +216,8 @@
                         "false": "",
                         "undefined": ""
                       }
-                    }
+                    },
+                    "html": "item.html"
                   }
                 ]
               }

@@ -1,0 +1,177 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "popover",
+  "docs": "none",
+  "name": "Popover",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Popover"
+  },
+  "description": "A button that opens a panel against it (popovertarget), holding any components: a launcher's chat, a filter panel, a small form. Light dismiss and Escape close it.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The button's text, or its name when iconOnly."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A Phosphor icon on the button."
+    },
+    "iconOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "The button shows only its icon (a launcher)."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "primary",
+        "secondary",
+        "ghost"
+      ],
+      "default": "secondary",
+      "description": "The button's fill."
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "square",
+        "round"
+      ],
+      "default": "square",
+      "description": "round for a floating launcher."
+    },
+    "placement": {
+      "type": "enum",
+      "values": [
+        "bottom",
+        "bottom-end",
+        "top"
+      ],
+      "default": "bottom",
+      "description": "Where the panel opens: under the button from its start edge, under it from its end edge, or above it."
+    },
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "What the panel holds."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "group inline-block",
+    "children": [
+      {
+        "part": "trigger",
+        "element": "button",
+        "class": "inline-flex items-center justify-center state border border-transparent cursor-pointer",
+        "variants": {
+          "iconOnly": {
+            "true": "size-control shrink-0",
+            "false": "h-control px-control gap-gutter text-base font-medium"
+          },
+          "tone": {
+            "primary": "bg-accent-1-9 fg-accent-1-contrast",
+            "secondary": "bg-neutral-a2 fg-neutral-12",
+            "ghost": "bg-transparent fg-neutral-11"
+          },
+          "shape": {
+            "square": "rounded-sm",
+            "round": "rounded-full"
+          }
+        },
+        "attrs": {
+          "type": "button",
+          "popovertarget": "{id}",
+          "aria-label": "{?iconOnly:{label}:}"
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon ph ph-{icon}",
+            "when": "icon"
+          },
+          {
+            "part": "label",
+            "element": "span",
+            "when": "!iconOnly",
+            "text": "{label}"
+          }
+        ]
+      },
+      {
+        "part": "panel",
+        "element": "div",
+        "class": "w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-xl",
+        "variants": {
+          "placement": {
+            "bottom": "anchor-bottom",
+            "bottom-end": "anchor-bottom-end",
+            "top": "anchor-top"
+          }
+        },
+        "attrs": {
+          "id": "{id}",
+          "popover": true,
+          "aria-label": "{label}"
+        },
+        "children": [
+          {
+            "part": "content",
+            "element": "div",
+            "class": "flex flex-col gap-xs",
+            "slot": "children"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":popover-open on the panel"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "button and popover",
+    "name": "Its label.",
+    "keyboard": "Enter opens it; Escape closes it; Tab moves through what it holds."
+  },
+  "alternatives": [
+    {
+      "use": "dialog",
+      "when": "the reader must answer before going on"
+    },
+    {
+      "use": "menu",
+      "when": "it is a list of options"
+    }
+  ],
+  "examples": [
+    {
+      "id": "chat",
+      "props": {
+        "id": "cx-pop",
+        "label": "Open chat",
+        "icon": "chat-circle-dots",
+        "iconOnly": true,
+        "tone": "primary",
+        "shape": "round",
+        "placement": "bottom-end",
+        "children": [
+          "<p class=\"text-base\">How can I help?</p>"
+        ]
+      }
+    }
+  ]
+}

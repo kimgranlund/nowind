@@ -1,0 +1,78 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "message",
+  "docs": "none",
+  "name": "Message",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Message"
+  },
+  "description": "One turn of a conversation: yours as a bubble at the end edge on the accent, with its sender corner sharper; the agent's as plain text.",
+  "props": {
+    "text": {
+      "type": "string",
+      "required": true,
+      "description": "What was said."
+    },
+    "from": {
+      "type": "enum",
+      "values": [
+        "user",
+        "agent"
+      ],
+      "default": "user",
+      "description": "Who said it."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "attrs": {
+      "role": "article",
+      "aria-label": "{?from=user:You:Agent}"
+    },
+    "variants": {
+      "from": {
+        "user": "self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast",
+        "agent": ""
+      }
+    },
+    "children": [
+      {
+        "part": "text",
+        "element": "p",
+        "class": "text-base",
+        "variants": {
+          "from": {
+            "user": "fg-accent-1-contrast",
+            "agent": ""
+          }
+        },
+        "text": "{text}"
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "article",
+    "name": "You, or Agent.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "you",
+      "props": {
+        "text": "What changed in this release?"
+      }
+    },
+    {
+      "id": "agent",
+      "props": {
+        "text": "Five new components.",
+        "from": "agent"
+      }
+    }
+  ]
+}

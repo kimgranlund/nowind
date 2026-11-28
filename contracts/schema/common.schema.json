@@ -65,7 +65,8 @@
                   "number",
                   "url",
                   "enum",
-                  "boolean"
+                  "boolean",
+                  "id"
                 ]
               },
               "values": {
@@ -184,6 +185,10 @@
         "along": {
           "type": "string",
           "description": "In a repeat over item (a row's cells): an items prop read beside it, so column is its entry at the same position."
+        },
+        "html": {
+          "type": "string",
+          "description": "A name whose value is markup already rendered (item.html: a component a table cell holds), written as is after the text."
         }
       }
     },

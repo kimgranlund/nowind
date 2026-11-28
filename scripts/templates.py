@@ -1360,6 +1360,7 @@ def type_audit():
     def kind(n):
         if any(is_control(a) or a.tag == "kbd" for a in n.ancestors()): return None  # text inside a control or keycap is the control's
         if n.tag == "kbd": return "keycap"
+        if any(a.tag == "th" for a in n.ancestors()) and n.tag == "input" and n.attrs.get("type") in ("checkbox", "radio"): return None  # a select-all check has no text to size
         if any(a.tag == "th" for a in n.ancestors()) and is_control(n): return "header"  # a sort button is the header's text
         if n.tag == "th" and not n.text.strip() and n.has(is_control): return None  # its button carries the kind
         if "sr-only" in n.toks: return None  # visually hidden: no size to check
@@ -1389,6 +1390,7 @@ def type_audit():
         if navlist(n): return "navigation"
         if n.tag in ("span", "div", "li", "ol", "ul", "a") and n.alltext().strip():
             if n.parent and n.parent.text.strip(): return None  # inline in a sentence: takes the sentence's size
+            if n.attrs.get("role") != "tooltip" and "popover" in n.attrs and not n.text.strip() and not any(t.startswith("text-") for t in n.toks) and n.has(lambda k: k.tag in ("p", "form", "section", "article")): return None  # a panel of components: its parts carry their own sizes
             if n.attrs.get("role") == "tooltip" or (("absolute" in n.toks or any(t.startswith("anchor-") for t in n.toks)) and any(t.startswith("bg-") for t in n.toks)): return "supporting"
             if any(a.tag == "figcaption" for a in n.ancestors()) and "font-semibold" in n.toks: return "byline"  # who said it: a name at the body size, set apart by weight
             if "font-semibold" in n.toks or "font-bold" in n.toks: return "title"
@@ -1989,7 +1991,7 @@ def expand_defaults(html_):
         if tag == "label" and not re.search(r'<input[^>]*type="(checkbox|radio)"', inner or ""):
             return STACKS["label"]
         if tag == "th":  # a header whose sort button carries its text takes the size from the button
-            return None if "<button" in (inner or "") else STACKS["th"]
+            return None if "<button" in (inner or "") or "<input" in (inner or "") else STACKS["th"]  # or a select-all check
         return None
     def one(m):
         tag, attrs = m.group(1), m.group(2)

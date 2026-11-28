@@ -36,6 +36,11 @@
       "type": "boolean",
       "default": false,
       "description": "Cannot be changed."
+    },
+    "hideLabel": {
+      "type": "boolean",
+      "default": false,
+      "description": "The label is for screen readers only (a checkbox in a table row, whose row says what it selects)."
     }
   },
   "root": {
@@ -62,7 +67,13 @@
       {
         "part": "label",
         "element": "span",
-        "text": "{label}"
+        "text": "{label}",
+        "variants": {
+          "hideLabel": {
+            "true": "sr-only",
+            "false": ""
+          }
+        }
       },
       {
         "part": "switch",

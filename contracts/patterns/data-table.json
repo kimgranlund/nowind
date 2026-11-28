@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "data-table",
+  "name": "Data table",
+  "since": "0.21.0",
+  "description": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages under it.",
+  "data": {
+    "query": "",
+    "all": false,
+    "picked": {
+      "contoso": true,
+      "fabrikam": false,
+      "northwind": false
+    },
+    "page": "1"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "tools",
+        "customers",
+        "foot"
+      ]
+    },
+    {
+      "id": "tools",
+      "component": "row",
+      "gap": "xs",
+      "align": "end",
+      "children": [
+        "search",
+        "filter"
+      ]
+    },
+    {
+      "id": "search",
+      "component": "text-field",
+      "label": "Search customers",
+      "type": "search",
+      "icon": "magnifying-glass",
+      "placeholder": "Search customers",
+      "value": {
+        "path": "/query"
+      }
+    },
+    {
+      "id": "filter",
+      "component": "button",
+      "label": "Filter",
+      "icon": "funnel",
+      "tone": "ghost",
+      "action": {
+        "name": "filter"
+      }
+    },
+    {
+      "id": "customers",
+      "component": "table",
+      "label": "Customers",
+      "sortable": true,
+      "sort": "Customer",
+      "direction": "ascending",
+      "columns": [
+        {
+          "label": "",
+          "child": "all"
+        },
+        {
+          "label": "Customer"
+        },
+        {
+          "label": "Status"
+        },
+        {
+          "label": "Seats",
+          "align": "end"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "child": "pick-1"
+          },
+          "Contoso",
+          {
+            "child": "status-1"
+          },
+          "48"
+        ],
+        [
+          {
+            "child": "pick-2"
+          },
+          "Fabrikam",
+          {
+            "child": "status-2"
+          },
+          "12"
+        ],
+        [
+          {
+            "child": "pick-3"
+          },
+          "Northwind",
+          {
+            "child": "status-3"
+          },
+          "7"
+        ]
+      ]
+    },
+    {
+      "id": "all",
+      "component": "checkbox",
+      "label": "Select all customers",
+      "hideLabel": true,
+      "checked": {
+        "path": "/all"
+      }
+    },
+    {
+      "id": "pick-1",
+      "component": "checkbox",
+      "label": "Select Contoso",
+      "hideLabel": true,
+      "checked": {
+        "path": "/picked/contoso"
+      }
+    },
+    {
+      "id": "status-1",
+      "component": "badge",
+      "label": "Active",
+      "tone": "success"
+    },
+    {
+      "id": "pick-2",
+      "component": "checkbox",
+      "label": "Select Fabrikam",
+      "hideLabel": true,
+      "checked": {
+        "path": "/picked/fabrikam"
+      }
+    },
+    {
+      "id": "status-2",
+      "component": "badge",
+      "label": "Trial",
+      "tone": "info"
+    },
+    {
+      "id": "pick-3",
+      "component": "checkbox",
+      "label": "Select Northwind",
+      "hideLabel": true,
+      "checked": {
+        "path": "/picked/northwind"
+      }
+    },
+    {
+      "id": "status-3",
+      "component": "badge",
+      "label": "Overdue",
+      "tone": "danger"
+    },
+    {
+      "id": "foot",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "shown",
+        "pages"
+      ]
+    },
+    {
+      "id": "shown",
+      "component": "text",
+      "text": "1–3 of 48",
+      "variant": "supporting"
+    },
+    {
+      "id": "pages",
+      "component": "pagination",
+      "pages": [
+        "1",
+        "2",
+        "3"
+      ],
+      "value": {
+        "path": "/page"
+      }
+    }
+  ]
+}

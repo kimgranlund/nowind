@@ -617,7 +617,7 @@ PATTERNS = [
     },
     {
         "slug": "floating-agent-session", "since": "0.20.0", "name": "Floating agent session", "icon": "ph-chat-circle-dots", "group": "Agent",
-        "components": ["button", "card", "composer"],
+        "components": ["button", "composer"],
         "summary": "A round launcher that opens the chat as a popover over the page: a title bar with minimise and expand, the conversation, and the composer. The same draft stays when it closes.",
         "html": f"""<div class="flex justify-end">
   <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots"></i></button>

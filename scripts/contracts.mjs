@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validate } from "./schema.mjs";
-import { render, renderTree, parts, holds } from "./render.mjs";
+import { render, renderTree, parts, holds, childIds } from "./render.mjs";
 import { checkSurface } from "./playground-gateway.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -61,7 +61,7 @@ function sample(contract) {
     if (d.type === "rows") p[k] = [["One a", "One b", "One c"], ["Two a", "Two b", "Two c"]];
     // As many items as the longest enum field has values, so every value renders (a trace's fourth state).
     if (d.type === "items") p[k] = Array.from({ length: Math.max(3, ...Object.values(d.fields).map((f) => f.values?.length || 0)) }, (_, i) => `Item ${i + 1}`).map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
-      [f, fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
+      [f, fd.type === "id" ? undefined : fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
     if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
     if (d.type === "number" && d.required) p[k] = 10;
@@ -73,7 +73,7 @@ function sample(contract) {
 // A docs entry whose component has no contract of its own maps to the contracts that draw it.
 const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sortable-table": ["table"], "rich-text": ["text", "code-block"] };
 // Layout and text primitives any pattern may use without naming them.
-const PRIMITIVES = new Set(["column", "row", "text", "divider", "list", "link", "icon", "image"]);
+const PRIMITIVES = new Set(["column", "row", "grid", "text", "message", "divider", "list", "link", "icon", "image", "popover"]);
 
 // The patterns (contracts/patterns/{slug}.json): each a component tree that renders, passes the A2UI surface check the
 // agent's surfaces pass (catalog schemas, ids, a root, bound paths with starting data), reaches every node, and uses
@@ -108,7 +108,7 @@ export function checkPatterns(root, byId, patternDocs, registry, fixtures) {
       if (trail.includes(id)) { errors.push(`${file}: node ${id} holds itself (${[...trail, id].join(" → ")}).`); return; }
       if (seen.has(id) || !nodes.has(id)) return;
       seen.add(id);
-      for (const c of nodes.get(id).children || []) walk(c, [...trail, id]);
+      for (const c of childIds(nodes.get(id))) walk(c, [...trail, id]);
     };
     walk("root", []);
     for (const id of nodes.keys()) if (!seen.has(id)) errors.push(`${file}: node ${id} isn't reached from root. Fix: make it a child, or drop it.`);

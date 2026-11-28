@@ -5405,7 +5405,6 @@
       "summary": "A round launcher that opens the chat as a popover over the page: a title bar with minimise and expand, the conversation, and the composer. The same draft stays when it closes.",
       "components": [
         "button",
-        "card",
         "composer"
       ],
       "use": [

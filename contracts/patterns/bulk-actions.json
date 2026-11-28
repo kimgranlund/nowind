@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "bulk-actions",
+  "name": "Bulk actions",
+  "since": "0.20.0",
+  "description": "A table with a checkbox on each row and, while rows are selected, a bar above it that says how many and holds what can be done to them.",
+  "data": {
+    "all": false,
+    "picked": {
+      "invoices": true,
+      "contracts": true,
+      "receipts": false
+    }
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "bar",
+        "folders"
+      ]
+    },
+    {
+      "id": "bar",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "count",
+        "actions"
+      ]
+    },
+    {
+      "id": "count",
+      "component": "text",
+      "text": "2 folders selected"
+    },
+    {
+      "id": "actions",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "archive",
+        "delete"
+      ]
+    },
+    {
+      "id": "archive",
+      "component": "button",
+      "label": "Archive",
+      "icon": "archive",
+      "action": {
+        "name": "archive"
+      }
+    },
+    {
+      "id": "delete",
+      "component": "button",
+      "label": "Delete",
+      "icon": "trash",
+      "tone": "danger",
+      "action": {
+        "name": "delete"
+      }
+    },
+    {
+      "id": "folders",
+      "component": "table",
+      "label": "Folders",
+      "columns": [
+        {
+          "label": "",
+          "child": "all"
+        },
+        {
+          "label": "Folder"
+        },
+        {
+          "label": "Files",
+          "align": "end"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "child": "pick-1"
+          },
+          "Invoices",
+          "128"
+        ],
+        [
+          {
+            "child": "pick-2"
+          },
+          "Contracts",
+          "42"
+        ],
+        [
+          {
+            "child": "pick-3"
+          },
+          "Receipts",
+          "311"
+        ]
+      ]
+    },
+    {
+      "id": "all",
+      "component": "checkbox",
+      "label": "Select all folders",
+      "hideLabel": true,
+      "checked": {
+        "path": "/all"
+      }
+    },
+    {
+      "id": "pick-1",
+      "component": "checkbox",
+      "label": "Select Invoices",
+      "hideLabel": true,
+      "checked": {
+        "path": "/picked/invoices"
+      }
+    },
+    {
+      "id": "pick-2",
+      "component": "checkbox",
+      "label": "Select Contracts",
+      "hideLabel": true,
+      "checked": {
+        "path": "/picked/contracts"
+      }
+    },
+    {
+      "id": "pick-3",
+      "component": "checkbox",
+      "label": "Select Receipts",
+      "hideLabel": true,
+      "checked": {
+        "path": "/picked/receipts"
+      }
+    }
+  ]
+}

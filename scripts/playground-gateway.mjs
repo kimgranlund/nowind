@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { validate } from "./schema.mjs";
+import { childIds } from "./render.mjs";
 
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 
@@ -83,7 +84,7 @@ export function checkSurface(input, catalog) {
     validate(c, schema, c.id, problems, "", catalog);
   }
   if (!ids.has("root")) problems.push("no component has id root");
-  for (const c of input.components) for (const child of c.children || []) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
+  for (const c of input.components) for (const child of childIds(c)) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
   if (input.data !== undefined && (typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
   // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.
   const paths = [];

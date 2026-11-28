@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "grid",
+  "docs": "none",
+  "name": "Grid",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Grid"
+  },
+  "description": "Children in even columns: one on a phone, two from sm, and three or four from lg. For a set of equal things (providers, plans, features), where a Row would leave them uneven.",
+  "props": {
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "The components, in order."
+    },
+    "columns": {
+      "type": "enum",
+      "values": [
+        "2",
+        "3",
+        "4"
+      ],
+      "default": "2",
+      "description": "Columns on a wide screen."
+    },
+    "gap": {
+      "type": "enum",
+      "values": [
+        "none",
+        "3xs",
+        "2xs",
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "sm",
+      "description": "The space between children."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "grid grid-cols-1",
+    "variants": {
+      "columns": {
+        "2": "sm:grid-cols-2",
+        "3": "sm:grid-cols-2 lg:grid-cols-3",
+        "4": "sm:grid-cols-2 lg:grid-cols-4"
+      },
+      "gap": {
+        "none": "gap-0",
+        "3xs": "gap-3xs",
+        "2xs": "gap-2xs",
+        "xs": "gap-xs",
+        "sm": "gap-sm",
+        "md": "gap-md",
+        "lg": "gap-lg"
+      }
+    },
+    "slot": "children"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none",
+    "name": "None.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "two",
+      "props": {
+        "children": [
+          "<p class=\"text-base\">One</p>",
+          "<p class=\"text-base\">Two</p>"
+        ]
+      }
+    }
+  ]
+}

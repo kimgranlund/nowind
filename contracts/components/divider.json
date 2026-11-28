@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Divider"
   },
-  "description": "A one-border rule: across, between groups, or upright, between items in a row.",
+  "description": "A one-border rule: across, between groups, or upright, between items in a row. With a label, the word sits in the middle of the rule (or, Continue with).",
   "props": {
     "axis": {
       "type": "enum",
@@ -17,21 +17,66 @@
       ],
       "default": "horizontal",
       "description": "horizontal across the width; vertical the height of the row it sits in."
+    },
+    "label": {
+      "type": "string",
+      "description": "A word in the middle of the rule (or, Continue with)."
     }
   },
   "root": {
     "part": "root",
     "element": "div",
-    "variants": {
-      "axis": {
-        "horizontal": "border-t border-neutral-6",
-        "vertical": "self-stretch border-s border-neutral-6"
+    "class": "contents",
+    "children": [
+      {
+        "part": "rule",
+        "element": "div",
+        "variants": {
+          "axis": {
+            "horizontal": "border-t border-neutral-6",
+            "vertical": "self-stretch border-s border-neutral-6"
+          }
+        },
+        "attrs": {
+          "role": "separator",
+          "aria-orientation": "{axis}"
+        },
+        "when": "!label"
+      },
+      {
+        "part": "labelled",
+        "element": "div",
+        "class": "flex items-center gap-sm text-sm fg-neutral-11",
+        "when": "label",
+        "attrs": {
+          "role": "separator",
+          "aria-label": "{label}"
+        },
+        "children": [
+          {
+            "part": "before",
+            "element": "span",
+            "class": "grow border-t border-neutral-6",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "part": "label",
+            "element": "span",
+            "text": "{label}"
+          },
+          {
+            "part": "after",
+            "element": "span",
+            "class": "grow border-t border-neutral-6",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          }
+        ]
       }
-    },
-    "attrs": {
-      "role": "separator",
-      "aria-orientation": "{axis}"
-    }
+    ]
   },
   "states": {},
   "events": {},

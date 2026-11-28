@@ -46,33 +46,17 @@
     },
     {
       "id": "providers-rule",
-      "component": "text",
-      "text": "Continue with",
-      "variant": "supporting"
+      "component": "divider",
+      "label": "Continue with"
     },
     {
       "id": "providers",
-      "component": "column",
-      "gap": "xs",
-      "children": [
-        "providers-1",
-        "providers-2"
-      ]
-    },
-    {
-      "id": "providers-1",
-      "component": "row",
+      "component": "grid",
+      "columns": "2",
       "gap": "xs",
       "children": [
         "google",
-        "apple"
-      ]
-    },
-    {
-      "id": "providers-2",
-      "component": "row",
-      "gap": "xs",
-      "children": [
+        "apple",
         "github",
         "microsoft"
       ]
@@ -127,7 +111,8 @@
     },
     {
       "id": "or",
-      "component": "divider"
+      "component": "divider",
+      "label": "or"
     },
     {
       "id": "email",

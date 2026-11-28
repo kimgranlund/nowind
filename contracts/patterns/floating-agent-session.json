@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "floating-agent-session",
+  "name": "Floating agent session",
+  "since": "0.20.0",
+  "description": "A round launcher that opens the chat as a popover over the page: a title, the conversation and the composer.",
+  "data": {
+    "message": "",
+    "model": "Balanced model"
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "row",
+      "justify": "end",
+      "children": [
+        "launcher"
+      ]
+    },
+    {
+      "id": "launcher",
+      "component": "popover",
+      "label": "Open chat",
+      "icon": "chat-circle-dots",
+      "iconOnly": true,
+      "tone": "primary",
+      "shape": "round",
+      "placement": "bottom-end",
+      "children": [
+        "chat"
+      ]
+    },
+    {
+      "id": "chat",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "title",
+        "asked",
+        "answered",
+        "composer",
+        "page"
+      ]
+    },
+    {
+      "id": "title",
+      "component": "text",
+      "text": "Chat",
+      "variant": "title"
+    },
+    {
+      "id": "asked",
+      "component": "message",
+      "text": "Which pages changed?"
+    },
+    {
+      "id": "answered",
+      "component": "message",
+      "text": "The component index, the site map and nine new pattern pages.",
+      "from": "agent"
+    },
+    {
+      "id": "composer",
+      "component": "composer",
+      "value": {
+        "path": "/message"
+      },
+      "models": [
+        "Balanced model",
+        "Fast model"
+      ],
+      "model": {
+        "path": "/model"
+      },
+      "action": {
+        "name": "send",
+        "context": {
+          "text": {
+            "path": "/message"
+          }
+        }
+      }
+    },
+    {
+      "id": "page",
+      "component": "button",
+      "label": "Open as a page",
+      "icon": "arrows-out-simple",
+      "tone": "ghost",
+      "action": {
+        "name": "open-page"
+      }
+    }
+  ]
+}

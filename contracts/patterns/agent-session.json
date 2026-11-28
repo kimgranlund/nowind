@@ -18,12 +18,18 @@
       "title": "Release review",
       "children": [
         "header",
+        "asked",
         "trace",
         "answer",
         "points",
         "actions",
         "composer"
       ]
+    },
+    {
+      "id": "asked",
+      "component": "message",
+      "text": "What changed in this release?"
     },
     {
       "id": "header",

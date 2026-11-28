@@ -9,7 +9,7 @@
 // component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
 // values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
-import { render } from "../../scripts/render.mjs";
+import { render, withChildren } from "../../scripts/render.mjs";
 import { validate } from "../../scripts/schema.mjs";
 
 export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.json", import.meta.url)) {
@@ -98,12 +98,14 @@ export class Surface {
       else if (p.type === "children") props[k] = (node[k] || []).map((c) => this.#html(c, trail));
       else if (node[k] !== undefined) props[k] = this.resolve(node[k]);
       if (p.type === "url" && props[k] !== undefined && !SAFE_URL.test(String(props[k]))) props[k] = undefined;  // only https, http, data and relative addresses
+      if ((p.type === "rows" || p.type === "items") && Array.isArray(props[k])) props[k] = withChildren(props[k], (c) => this.#html(c, trail));  // a component in a cell or a header
       if (p.type === "items" && Array.isArray(props[k])) props[k] = props[k].map((it) => Object.fromEntries(Object.entries(it || {}).map(([f, v]) => [f, p.fields?.[f]?.type === "url" && !SAFE_URL.test(String(v)) ? "#" : v])));
     }
     if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
     if (contract.behaviour === "sort" && props.sort && Array.isArray(props.rows)) {  // sorted by the chosen column, figures as numbers
       const i = (props.columns || []).findIndex((c) => c.label === props.sort);
-      if (i >= 0) props.rows = [...props.rows].sort((a, b) => String(a[i]).localeCompare(String(b[i]), undefined, { numeric: true }) * (props.direction === "descending" ? -1 : 1));
+      const key = (c) => (c && typeof c === "object" ? String(c.html || "").replace(/<[^>]*>/g, "") : String(c));  // a component cell sorts by its text
+      if (i >= 0) props.rows = [...props.rows].sort((a, b) => key(a[i]).localeCompare(key(b[i]), undefined, { numeric: true }) * (props.direction === "descending" ? -1 : 1));
     }
     if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
     return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;

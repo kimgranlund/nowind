@@ -7,6 +7,7 @@
 //   {?cond:yes:no}     yes when cond holds, else no (aria-selected="{?index=0:true:false}"); yes and no may hold {name}
 //   {item}, {index}    the option and its position, in a part that repeats (each) or a slot's wrap
 //   {ordinal}          the position counted from 1, for a step's number
+// A part's html names a value holding markup already rendered (item.html: a component in a table cell), written as is.
 //   {item.field}       a field of the item (and prev.field, the item before; row.last, column.align in a nested repeat), when the prop is a list of items (type items: an icon and a label)
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value,
 // and prop<value, prop>value for numbers. A name may be item.field, index or last (true on a repeat's last item), and
@@ -52,6 +53,7 @@ function fill(template, props, item) {
   template = template.replace(/\{\?([^:{}]+):((?:[^:{}]|\{[\w.-]+\})*):((?:[^:{}]|\{[\w.-]+\})*)\}/g, (_, cond, yes, no) => (holds(cond, props) ? yes : no));
   return template.replace(/\{([\w.-]+)(?:\|([^}]*)|\?((?:[^{}]|\{[\w.-]+\})*))?\}/g, (_, name, cond, text) => {
     const v = name === "item" ? item : get(props, name);
+    if (v && typeof v === "object") return "";  // a cell holding a component prints through html, never as text
     if (text !== undefined) return set(v) ? fill(text, props, item) : "";
     if (cond !== undefined && !holds(cond, props)) return "";
     return set(v) ? String(v === true ? "" : v) : "";
@@ -92,6 +94,7 @@ function renderPart(contract, part, props, item) {
   const open = `<${part.element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
   if (["input", "img", "br", "hr"].includes(part.element)) return open;
   const text = part.text ? esc(fill(part.text, props, item)) : "";
+  const raw = part.html ? get(props, part.html) || "" : "";  // markup the caller already rendered (a component in a table cell)
   const wrap = (html, i) => {
     if (!part.wrap) return html;
     const at = { ...props, index: i };
@@ -99,7 +102,7 @@ function renderPart(contract, part, props, item) {
     return `<${part.wrap.element}${part.wrap.class ? ` class="${esc(part.wrap.class)}"` : ""}${extra.map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("")}>${html}</${part.wrap.element}>`;
   };
   const kids = part.slot ? (props[part.slot] || []).map(wrap).join("") : (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
-  return `${open}${text}${kids}</${part.element}>`;
+  return `${open}${text}${raw}${kids}</${part.element}>`;
 }
 
 export function render(contract, props = {}) {
@@ -111,6 +114,21 @@ export function parts(part, out = []) {
   out.push(part);
   for (const c of part.children || []) parts(c, out);
   return out;
+}
+
+// The ids a node points at: its children, and any component held in a table cell or header ({child: id}).
+export function childIds(node) {
+  const out = [...(node.children || [])];
+  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") { if (typeof v.child === "string") out.push(v.child); Object.values(v).forEach(walk); } };
+  for (const [k, v] of Object.entries(node)) if (k !== "children" && k !== "action") walk(v);
+  return out;
+}
+
+// Puts rendered markup where a list or a row holds {child: id}: a cell becomes {html}, an item gains html.
+export function withChildren(value, draw) {
+  if (Array.isArray(value)) return value.map((v) => withChildren(v, draw));
+  if (value && typeof value === "object" && typeof value.child === "string") return { ...value, html: draw(value.child) };
+  return value;
 }
 
 // Renders a component tree: nodes in the flat form A2UI uses ({id, component, …props, children: [ids]}), where component
@@ -130,6 +148,7 @@ export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
     for (const [k, p] of Object.entries(contract.props)) {
       if (p.type === "id" && props[k] === undefined) props[k] = `${prefix}${node.id}`;
       if (p.type === "children" && props[k]) props[k] = props[k].map((c) => draw(c, new Set(trail).add(id)));
+      if ((p.type === "rows" || p.type === "items") && props[k]) props[k] = withChildren(props[k], (c) => draw(c, new Set(trail).add(id)));
     }
     return render(contract, props);
   };

@@ -609,6 +609,11 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Cannot be changed.",
           "default": false
+        },
+        "hideLabel": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "The label is for screen readers only (a checkbox in a table row, whose row says what it selects).",
+          "default": false
         }
       },
       "required": [
@@ -1100,7 +1105,7 @@
     },
     "Divider": {
       "type": "object",
-      "description": "A one-border rule: across, between groups, or upright, between items in a row.",
+      "description": "A one-border rule: across, between groups, or upright, between items in a row. With a label, the word sits in the middle of the rule (or, Continue with).",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1115,6 +1120,10 @@
           ],
           "description": "horizontal across the width; vertical the height of the row it sits in.",
           "default": "horizontal"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A word in the middle of the rule (or, Continue with)."
         }
       },
       "required": [
@@ -1240,6 +1249,53 @@
         "id",
         "component",
         "title"
+      ],
+      "additionalProperties": false
+    },
+    "Grid": {
+      "type": "object",
+      "description": "Children in even columns: one on a phone, two from sm, and three or four from lg. For a set of equal things (providers, plans, features), where a Row would leave them uneven.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Grid"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The components, in order."
+        },
+        "columns": {
+          "enum": [
+            "2",
+            "3",
+            "4"
+          ],
+          "description": "Columns on a wide screen.",
+          "default": "2"
+        },
+        "gap": {
+          "enum": [
+            "none",
+            "3xs",
+            "2xs",
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "The space between children.",
+          "default": "sm"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "children"
       ],
       "additionalProperties": false
     },
@@ -1609,6 +1665,36 @@
       ],
       "additionalProperties": false
     },
+    "Message": {
+      "type": "object",
+      "description": "One turn of a conversation: yours as a bubble at the end edge on the accent, with its sender corner sharper; the agent's as plain text.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Message"
+        },
+        "text": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What was said."
+        },
+        "from": {
+          "enum": [
+            "user",
+            "agent"
+          ],
+          "description": "Who said it.",
+          "default": "user"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "text"
+      ],
+      "additionalProperties": false
+    },
     "Navbar": {
       "type": "object",
       "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. Not for when there are more than five or six places: use SidebarNav.",
@@ -1811,6 +1897,72 @@
         "component",
         "name",
         "initials"
+      ],
+      "additionalProperties": false
+    },
+    "Popover": {
+      "type": "object",
+      "description": "A button that opens a panel against it (popovertarget), holding any components: a launcher's chat, a filter panel, a small form. Light dismiss and Escape close it. Not for when the reader must answer before going on: use Modal. Not for when it is a list of options: use Menu.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Popover"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The button's text, or its name when iconOnly."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon on the button."
+        },
+        "iconOnly": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "The button shows only its icon (a launcher).",
+          "default": false
+        },
+        "tone": {
+          "enum": [
+            "primary",
+            "secondary",
+            "ghost"
+          ],
+          "description": "The button's fill.",
+          "default": "secondary"
+        },
+        "shape": {
+          "enum": [
+            "square",
+            "round"
+          ],
+          "description": "round for a floating launcher.",
+          "default": "square"
+        },
+        "placement": {
+          "enum": [
+            "bottom",
+            "bottom-end",
+            "top"
+          ],
+          "description": "Where the panel opens: under the button from its start edge, under it from its end edge, or above it.",
+          "default": "bottom"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What the panel holds."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "children"
       ],
       "additionalProperties": false
     },
@@ -2210,7 +2362,7 @@
     },
     "Table": {
       "type": "object",
-      "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows. Not for when it describes one thing, a term and a value a line: use DescriptionList. Not for when each record is one line of text: use List.",
+      "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows. A cell or a header may hold a component (a checkbox, a badge) by its id. Not for when it describes one thing, a term and a value a line: use DescriptionList. Not for when each record is one line of text: use List.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -2231,7 +2383,7 @@
             "properties": {
               "label": {
                 "type": "string",
-                "description": "The header."
+                "description": "The header (empty when a component fills it)."
               },
               "align": {
                 "enum": [
@@ -2243,6 +2395,10 @@
               "mono": {
                 "type": "boolean",
                 "description": "Cells in the mono face (ids, amounts)."
+              },
+              "child": {
+                "$ref": "#/$defs/ComponentId",
+                "description": "A component in the header instead of text (a select-all checkbox)."
               }
             },
             "required": [
@@ -2256,10 +2412,26 @@
           "items": {
             "type": "array",
             "items": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "child"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "child": {
+                      "$ref": "#/$defs/ComponentId"
+                    }
+                  }
+                }
+              ]
             }
           },
-          "description": "The rows: each a list of cell texts in column order."
+          "description": "The rows: each a list of cells in column order, text or {child: id} for a component (a checkbox, a badge)."
         },
         "sortable": {
           "$ref": "#/$defs/DynamicBoolean",
@@ -2974,6 +3146,7 @@
           "title": "Release review",
           "children": [
             "header",
+            "asked",
             "trace",
             "answer",
             "points",
@@ -2981,6 +3154,11 @@
             "composer"
           ],
           "component": "Card"
+        },
+        {
+          "id": "asked",
+          "text": "What changed in this release?",
+          "component": "Message"
         },
         {
           "id": "header",
@@ -3064,6 +3242,149 @@
             }
           },
           "component": "Composer"
+        }
+      ]
+    },
+    "bulk-actions": {
+      "name": "Bulk actions",
+      "description": "A table with a checkbox on each row and, while rows are selected, a bar above it that says how many and holds what can be done to them.",
+      "data": {
+        "all": false,
+        "picked": {
+          "invoices": true,
+          "contracts": true,
+          "receipts": false
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "xs",
+          "children": [
+            "bar",
+            "folders"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "bar",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "count",
+            "actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "count",
+          "text": "2 folders selected",
+          "component": "Text"
+        },
+        {
+          "id": "actions",
+          "gap": "xs",
+          "children": [
+            "archive",
+            "delete"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "archive",
+          "label": "Archive",
+          "icon": "archive",
+          "action": {
+            "name": "archive"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "delete",
+          "label": "Delete",
+          "icon": "trash",
+          "tone": "danger",
+          "action": {
+            "name": "delete"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "folders",
+          "label": "Folders",
+          "columns": [
+            {
+              "label": "",
+              "child": "all"
+            },
+            {
+              "label": "Folder"
+            },
+            {
+              "label": "Files",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "child": "pick-1"
+              },
+              "Invoices",
+              "128"
+            ],
+            [
+              {
+                "child": "pick-2"
+              },
+              "Contracts",
+              "42"
+            ],
+            [
+              {
+                "child": "pick-3"
+              },
+              "Receipts",
+              "311"
+            ]
+          ],
+          "component": "Table"
+        },
+        {
+          "id": "all",
+          "label": "Select all folders",
+          "hideLabel": true,
+          "checked": {
+            "path": "/all"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "pick-1",
+          "label": "Select Invoices",
+          "hideLabel": true,
+          "checked": {
+            "path": "/picked/invoices"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "pick-2",
+          "label": "Select Contracts",
+          "hideLabel": true,
+          "checked": {
+            "path": "/picked/contracts"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "pick-3",
+          "label": "Select Receipts",
+          "hideLabel": true,
+          "checked": {
+            "path": "/picked/receipts"
+          },
+          "component": "CheckBox"
         }
       ]
     },
@@ -3493,6 +3814,201 @@
         }
       ]
     },
+    "data-table": {
+      "name": "Data table",
+      "description": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages under it.",
+      "data": {
+        "query": "",
+        "all": false,
+        "picked": {
+          "contoso": true,
+          "fabrikam": false,
+          "northwind": false
+        },
+        "page": "1"
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "tools",
+            "customers",
+            "foot"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "tools",
+          "gap": "xs",
+          "align": "end",
+          "children": [
+            "search",
+            "filter"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "search",
+          "label": "Search customers",
+          "type": "search",
+          "icon": "magnifying-glass",
+          "placeholder": "Search customers",
+          "value": {
+            "path": "/query"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "filter",
+          "label": "Filter",
+          "icon": "funnel",
+          "tone": "ghost",
+          "action": {
+            "name": "filter"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "customers",
+          "label": "Customers",
+          "sortable": true,
+          "sort": "Customer",
+          "direction": "ascending",
+          "columns": [
+            {
+              "label": "",
+              "child": "all"
+            },
+            {
+              "label": "Customer"
+            },
+            {
+              "label": "Status"
+            },
+            {
+              "label": "Seats",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "child": "pick-1"
+              },
+              "Contoso",
+              {
+                "child": "status-1"
+              },
+              "48"
+            ],
+            [
+              {
+                "child": "pick-2"
+              },
+              "Fabrikam",
+              {
+                "child": "status-2"
+              },
+              "12"
+            ],
+            [
+              {
+                "child": "pick-3"
+              },
+              "Northwind",
+              {
+                "child": "status-3"
+              },
+              "7"
+            ]
+          ],
+          "component": "Table"
+        },
+        {
+          "id": "all",
+          "label": "Select all customers",
+          "hideLabel": true,
+          "checked": {
+            "path": "/all"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "pick-1",
+          "label": "Select Contoso",
+          "hideLabel": true,
+          "checked": {
+            "path": "/picked/contoso"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "status-1",
+          "label": "Active",
+          "tone": "success",
+          "component": "Badge"
+        },
+        {
+          "id": "pick-2",
+          "label": "Select Fabrikam",
+          "hideLabel": true,
+          "checked": {
+            "path": "/picked/fabrikam"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "status-2",
+          "label": "Trial",
+          "tone": "info",
+          "component": "Badge"
+        },
+        {
+          "id": "pick-3",
+          "label": "Select Northwind",
+          "hideLabel": true,
+          "checked": {
+            "path": "/picked/northwind"
+          },
+          "component": "CheckBox"
+        },
+        {
+          "id": "status-3",
+          "label": "Overdue",
+          "tone": "danger",
+          "component": "Badge"
+        },
+        {
+          "id": "foot",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "shown",
+            "pages"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "shown",
+          "text": "1–3 of 48",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "pages",
+          "pages": [
+            "1",
+            "2",
+            "3"
+          ],
+          "value": {
+            "path": "/page"
+          },
+          "component": "Pagination"
+        }
+      ]
+    },
     "details-panel": {
       "name": "Details panel",
       "description": "One record's facts in a card: its name and status, then terms and values.",
@@ -3789,6 +4305,98 @@
             ]
           ],
           "component": "Table"
+        }
+      ]
+    },
+    "floating-agent-session": {
+      "name": "Floating agent session",
+      "description": "A round launcher that opens the chat as a popover over the page: a title, the conversation and the composer.",
+      "data": {
+        "message": "",
+        "model": "Balanced model"
+      },
+      "components": [
+        {
+          "id": "root",
+          "justify": "end",
+          "children": [
+            "launcher"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "launcher",
+          "label": "Open chat",
+          "icon": "chat-circle-dots",
+          "iconOnly": true,
+          "tone": "primary",
+          "shape": "round",
+          "placement": "bottom-end",
+          "children": [
+            "chat"
+          ],
+          "component": "Popover"
+        },
+        {
+          "id": "chat",
+          "gap": "sm",
+          "children": [
+            "title",
+            "asked",
+            "answered",
+            "composer",
+            "page"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "title",
+          "text": "Chat",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "asked",
+          "text": "Which pages changed?",
+          "component": "Message"
+        },
+        {
+          "id": "answered",
+          "text": "The component index, the site map and nine new pattern pages.",
+          "from": "agent",
+          "component": "Message"
+        },
+        {
+          "id": "composer",
+          "value": {
+            "path": "/message"
+          },
+          "models": [
+            "Balanced model",
+            "Fast model"
+          ],
+          "model": {
+            "path": "/model"
+          },
+          "action": {
+            "name": "send",
+            "context": {
+              "text": {
+                "path": "/message"
+              }
+            }
+          },
+          "component": "Composer"
+        },
+        {
+          "id": "page",
+          "label": "Open as a page",
+          "icon": "arrows-out-simple",
+          "tone": "ghost",
+          "action": {
+            "name": "open-page"
+          },
+          "component": "Button"
         }
       ]
     },
@@ -5371,36 +5979,20 @@
         },
         {
           "id": "providers-rule",
-          "text": "Continue with",
-          "variant": "supporting",
-          "component": "Text"
+          "label": "Continue with",
+          "component": "Divider"
         },
         {
           "id": "providers",
-          "gap": "xs",
-          "children": [
-            "providers-1",
-            "providers-2"
-          ],
-          "component": "Column"
-        },
-        {
-          "id": "providers-1",
+          "columns": "2",
           "gap": "xs",
           "children": [
             "google",
-            "apple"
-          ],
-          "component": "Row"
-        },
-        {
-          "id": "providers-2",
-          "gap": "xs",
-          "children": [
+            "apple",
             "github",
             "microsoft"
           ],
-          "component": "Row"
+          "component": "Grid"
         },
         {
           "id": "google",
@@ -5461,6 +6053,7 @@
         },
         {
           "id": "or",
+          "label": "or",
           "component": "Divider"
         },
         {
@@ -5556,36 +6149,20 @@
         },
         {
           "id": "providers-rule",
-          "text": "Continue with",
-          "variant": "supporting",
-          "component": "Text"
+          "label": "Continue with",
+          "component": "Divider"
         },
         {
           "id": "providers",
-          "gap": "xs",
-          "children": [
-            "providers-1",
-            "providers-2"
-          ],
-          "component": "Column"
-        },
-        {
-          "id": "providers-1",
+          "columns": "2",
           "gap": "xs",
           "children": [
             "google",
-            "apple"
-          ],
-          "component": "Row"
-        },
-        {
-          "id": "providers-2",
-          "gap": "xs",
-          "children": [
+            "apple",
             "github",
             "microsoft"
           ],
-          "component": "Row"
+          "component": "Grid"
         },
         {
           "id": "google",
@@ -5637,6 +6214,7 @@
         },
         {
           "id": "or",
+          "label": "or",
           "component": "Divider"
         },
         {
@@ -5904,6 +6482,7 @@
     "Drawer": "components/drawer.json",
     "EmptyState": "components/empty-state.json",
     "FileUpload": "components/file-upload.json",
+    "Grid": "components/grid.json",
     "IconButton": "components/icon-button.json",
     "Icon": "components/icon.json",
     "Image": "components/image.json",
@@ -5913,11 +6492,13 @@
     "Loading": "components/loading.json",
     "MediaCard": "components/media-card.json",
     "Menu": "components/menu.json",
+    "Message": "components/message.json",
     "Navbar": "components/navbar.json",
     "NumberField": "components/number-field.json",
     "OneTimeCode": "components/otp.json",
     "Pagination": "components/pagination.json",
     "PopoverCard": "components/popover-card.json",
+    "Popover": "components/popover.json",
     "Progress": "components/progress.json",
     "ResponseActions": "components/response-actions.json",
     "Row": "components/row.json",
