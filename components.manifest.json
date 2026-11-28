@@ -247,7 +247,7 @@
         "text-start",
         "w-fit"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": true,
       "convenience": [
         "btn-ghost"
@@ -287,7 +287,7 @@
         "underline",
         "w-fit"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -1203,7 +1203,7 @@
         "text-sm",
         "transition"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": [
         "badge"
@@ -1246,7 +1246,7 @@
         "text-sm",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -2657,7 +2657,7 @@
         "text-base",
         "text-lg"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -2687,7 +2687,7 @@
         "py-xs",
         "text-base"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -2719,7 +2719,7 @@
         "self-stretch",
         "text-base"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -2751,7 +2751,7 @@
         "items-center",
         "text-base"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -3222,7 +3222,7 @@
         "size-control",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -3250,7 +3250,7 @@
         "rounded-md",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -3279,7 +3279,7 @@
         "text-sm",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": []
     },
@@ -4852,7 +4852,7 @@
         "transition",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.21.0",
       "scripted": false,
       "convenience": [
         "badge",

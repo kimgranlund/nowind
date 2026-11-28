@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "date-time-field",
   "name": "Date and time field",
-  "since": "unreleased",
+  "since": "0.21.0",
   "a2ui": {
     "name": "DateTimeInput",
     "bind": {

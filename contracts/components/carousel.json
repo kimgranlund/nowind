@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "carousel",
   "name": "Carousel",
-  "since": "unreleased",
+  "since": "0.21.0",
   "a2ui": {
     "name": "Carousel"
   },

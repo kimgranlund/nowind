@@ -431,7 +431,7 @@ PATTERNS = [
         "avoid": ["Showing the bar before anything is selected."],
     },
     {
-        "slug": "data-table", "since": "unreleased", "name": "Data table", "icon": "ph-table", "group": "Data",
+        "slug": "data-table", "since": "0.21.0", "name": "Data table", "icon": "ph-table", "group": "Data",
         "components": ["text-field", "button", "sortable-table", "form-controls", "badge", "pagination"],
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
         "html": f"""<div class="flex flex-col rounded-md border border-neutral-6 bg-neutral-1">

@@ -4,7 +4,7 @@
   "id": "text",
   "docs": "none",
   "name": "Text",
-  "since": "unreleased",
+  "since": "0.21.0",
   "description": "A run of text at a size-contract role: a title, body or a supporting line.",
   "a2ui": {
     "name": "Text"

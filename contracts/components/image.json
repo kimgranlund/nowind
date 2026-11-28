@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "image",
   "name": "Image",
-  "since": "unreleased",
+  "since": "0.21.0",
   "a2ui": {
     "name": "Image"
   },

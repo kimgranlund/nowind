@@ -4,7 +4,7 @@
   "id": "column",
   "docs": "none",
   "name": "Column",
-  "since": "unreleased",
+  "since": "0.21.0",
   "description": "A layout primitive: children stacked top to bottom, a space step apart.",
   "a2ui": {
     "name": "Column"

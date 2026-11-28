@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "choice-group",
   "name": "Choice group",
-  "since": "unreleased",
+  "since": "0.21.0",
   "a2ui": {
     "name": "ChoicePicker",
     "bind": {
