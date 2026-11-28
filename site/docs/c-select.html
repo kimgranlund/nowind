@@ -104,6 +104,20 @@
           </div>
           </div>
         </section>
+        <section id="donts" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Don't</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">Each is drawn as it would render, with why it's wrong and what to use instead.</p>
+          <div data-dont class="flex flex-col gap-xs">
+            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong"><select class="select-base w-full h-control px-control rounded-sm border border-neutral-5 bg-neutral-1 text-base"><option>Editor</option><option>Viewer</option></select></div>
+            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">A select with no label</span><span class="text-body-sm fg-weak">Its first option looks like a label, but once something else is chosen nothing says what the choice is for, and screen readers announce no name.</span></div></div>
+          </div>
+<div data-dont class="flex flex-col gap-xs">
+            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong"><div class="flex flex-col gap-2xs max-w-form"><label class="text-sm font-semibold">Billing</label><select class="select-base h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"><button class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button><option>Monthly</option><option>Yearly</option></select></div></div>
+            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">A select with two options</span><span class="text-body-sm fg-weak">Two choices hide behind a click that a segmented control or two radios would show at once. Use <a href="c-segmented.html">Segmented control</a> instead.</span></div></div>
+          </div>
+          </div>
+        </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Classes</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">

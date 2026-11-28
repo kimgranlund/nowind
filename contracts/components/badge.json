@@ -164,5 +164,17 @@
         "style": "solid"
       }
     }
+  ],
+  "donts": [
+    {
+      "id": "badge-as-button",
+      "label": "A badge people are meant to click",
+      "props": {
+        "label": "Filter: Open",
+        "tone": "accent"
+      },
+      "why": "A badge is a label: it has no hover, no focus and no press, so nothing says it can be clicked. A filter that can be removed is a tag with a remove key, or a button.",
+      "instead": "tag"
+    }
   ]
 }

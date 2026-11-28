@@ -157,5 +157,28 @@
         "display": "chips"
       }
     }
+  ],
+  "donts": [
+    {
+      "id": "many-radios",
+      "label": "Nine radios for a country",
+      "props": {
+        "id": "cx-dont-country",
+        "label": "Country",
+        "options": [
+          "Finland",
+          "Sweden",
+          "Norway",
+          "Denmark",
+          "Iceland",
+          "Estonia",
+          "Latvia",
+          "Lithuania",
+          "Germany"
+        ]
+      },
+      "why": "A long column of radios pushes everything else down and is slow to scan. Past six or seven options, a select or a combobox holds them in one control.",
+      "instead": "select"
+    }
   ]
 }

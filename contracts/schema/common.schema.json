@@ -482,7 +482,9 @@
         "rule": {
           "enum": [
             "named-control",
-            "one-primary"
+            "one-primary",
+            "labelled-field",
+            "named-dialog"
           ],
           "description": "The examples-lint rule that must flag it."
         }

@@ -114,5 +114,35 @@
         "checked": true
       }
     }
+  ],
+  "donts": [
+    {
+      "id": "switch-with-save",
+      "label": "A switch in a form that waits for Save",
+      "tree": [
+        {
+          "id": "root",
+          "component": "column",
+          "gap": "sm",
+          "children": [
+            "s",
+            "save"
+          ]
+        },
+        {
+          "id": "s",
+          "component": "checkbox",
+          "label": "Weekly summary",
+          "kind": "switch"
+        },
+        {
+          "id": "save",
+          "component": "button",
+          "label": "Save",
+          "tone": "primary"
+        }
+      ],
+      "why": "A switch says it applies at once. In a form that applies on Save, use a checkbox, so nothing looks done before it is."
+    }
   ]
 }

@@ -116,6 +116,20 @@
           <ul role="list" class="flex flex-col gap-xs max-w-text"><li class="flex flex-col gap-3xs"><a href="c-drawer.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Drawer</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When it holds filters or settings that work on the page behind it.</span></li><li class="flex flex-col gap-3xs"><a href="c-popover-card.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Popover card</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When it shows a little more about something without blocking the page.</span></li></ul>
           </div>
         </section>
+        <section id="donts" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Don't</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">Each is drawn as it would render, with why it's wrong and what to use instead.</p>
+          <div data-dont class="flex flex-col gap-xs">
+            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong"><div role="dialog" class="flex flex-col gap-md max-w-form p-lg rounded-lg bg-neutral-1 border border-neutral-6 shadow-xl"><p class="text-base">Are you sure?</p></div></div>
+            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">A dialog with no name</span><span class="text-body-sm fg-weak">A screen reader announces a dialog by its name; with none, people hear only that a dialog opened. Give it a title and point aria-labelledby at it.</span></div></div>
+          </div>
+<div data-dont class="flex flex-col gap-xs">
+            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong"><div class="contents"><button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" type="button" commandfor="cx-dont-filters" command="show-modal"><span>Filters</span></button><dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" id="cx-dont-filters" aria-labelledby="cx-dont-filters-title"><div class="flex flex-col gap-md"><h3 class="text-lg font-semibold" id="cx-dont-filters-title">Filters</h3><div class="flex flex-col gap-sm"><p class="text-base fg-neutral-11">Status, owner and date.</p></div><div class="flex justify-end gap-xs"><button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" type="button" commandfor="cx-dont-filters" command="close"><span>Close</span></button></div></div></dialog></div></div>
+            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">Filters in a modal dialog</span><span class="text-body-sm fg-weak">Filters work on the page behind them, which a modal hides. A drawer keeps the page in view. Use <a href="c-drawer.html">Drawer</a> instead.</span></div></div>
+          </div>
+          </div>
+        </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Classes</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">

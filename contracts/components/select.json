@@ -118,5 +118,27 @@
         ]
       }
     }
+  ],
+  "donts": [
+    {
+      "id": "unlabelled",
+      "label": "A select with no label",
+      "html": "<select class=\"select-base w-full h-control px-control rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
+      "why": "Its first option looks like a label, but once something else is chosen nothing says what the choice is for, and screen readers announce no name.",
+      "rule": "labelled-field"
+    },
+    {
+      "id": "two-options",
+      "label": "A select with two options",
+      "props": {
+        "label": "Billing",
+        "options": [
+          "Monthly",
+          "Yearly"
+        ]
+      },
+      "why": "Two choices hide behind a click that a segmented control or two radios would show at once.",
+      "instead": "segmented"
+    }
   ]
 }

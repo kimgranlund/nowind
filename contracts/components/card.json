@@ -101,5 +101,28 @@
         "body": "Sizes that grow with the screen, without a single media query."
       }
     }
+  ],
+  "donts": [
+    {
+      "id": "card-in-card",
+      "label": "A card inside a card",
+      "tree": [
+        {
+          "id": "root",
+          "component": "card",
+          "title": "Project",
+          "children": [
+            "inner"
+          ]
+        },
+        {
+          "id": "inner",
+          "component": "card",
+          "title": "Details",
+          "body": "Owner, dates and budget."
+        }
+      ],
+      "why": "A border inside a border adds a level the content doesn't have. Inside a card, group with a heading and a divider, or a description list."
+    }
   ]
 }

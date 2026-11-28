@@ -1638,12 +1638,17 @@ def lint_examples():
     variant = re.compile(r"^(hover|active|focus-visible|focus-within|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-open|group-focus-within):")
     def bad(html_, where):
         out = []
-        # Rules a contract's don'ts can name (the [rule: id] tag): a control with no accessible name, and two primary
-        # buttons side by side.
+        # Rules a contract's don'ts can name (the [rule: id] tag): a control with no accessible name, two primary
+        # buttons side by side, a field with no label, and a dialog with no name.
         for n in parse_tree(html_):
             in_select = any(x.tag == "select" for x in n.ancestors())  # a customizable select's button takes the select's name
             if n.tag in ("button", "a") and not in_select and not n.alltext().strip() and not any(k in n.attrs for k in ("aria-label", "aria-labelledby", "title")):
                 out.append(f"{where}: a <{n.tag}> with no text and no aria-label has no accessible name. Fix: an aria-label that says what it does. [rule: named-control]")
+            if n.tag in ("input", "select", "textarea") and n.attrs.get("type") not in ("hidden", "submit", "button", "reset", "image") and not any(k in n.attrs for k in ("aria-label", "aria-labelledby", "title")) \
+                    and not any(x.tag == "label" for x in n.ancestors()) and not (n.attrs.get("id") and re.search(rf'<label\b[^>]*\bfor="{re.escape(n.attrs["id"])}"', html_)):
+                out.append(f"{where}: a <{n.tag}> with no label, aria-label or <label for> has no name; a placeholder isn't one. Fix: a visible label. [rule: labelled-field]")
+            if (n.tag == "dialog" or n.attrs.get("role") in ("dialog", "alertdialog")) and not any(k in n.attrs for k in ("aria-label", "aria-labelledby")):
+                out.append(f"{where}: a dialog with no aria-labelledby or aria-label has no name. Fix: point aria-labelledby at its title. [rule: named-dialog]")
             primaries = [k for k in n.kids if k.tag == "button" and "bg-accent-1-9" in k.toks]
             if len(primaries) > 1 and not any("aria-haspopup" in k.attrs or "popovertarget" in k.attrs for k in primaries):
                 out.append(f"{where}: {len(primaries)} primary buttons side by side, so nothing says which one matters. Fix: one primary; make the others secondary or ghost. [rule: one-primary]")

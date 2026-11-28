@@ -123,5 +123,26 @@
         ]
       }
     }
+  ],
+  "donts": [
+    {
+      "id": "tabs-as-steps",
+      "label": "Tabs for the steps of a task",
+      "props": {
+        "id": "cx-dont-tabs",
+        "tabs": [
+          "1. Account",
+          "2. Team",
+          "3. Billing"
+        ],
+        "children": [
+          "<p class=\"text-base\">Your account.</p>",
+          "<p class=\"text-base\">Your team.</p>",
+          "<p class=\"text-base\">Billing.</p>"
+        ]
+      },
+      "why": "Tabs say the views are equal and can be read in any order. Steps that must be done in order, and show what's done, are Steps.",
+      "instead": "steps"
+    }
   ]
 }
