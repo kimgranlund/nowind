@@ -15,18 +15,18 @@
   dialog.className = "w-full max-w-measure h-command m-auto p-0 rounded-lg bg fg border shadow-xl";
   dialog.innerHTML = `
     <div class="flex flex-col h-full">
-      <div class="flex items-center gap-gutter ps-md pe-xs py-xs">
+      <div class="flex items-center gap-gutter shrink-0 ps-md pe-xs py-xs">
         <i class="icon ph ph-magnifying-glass fg-weak"></i>
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
           class="grow min-w-0 p-0 border-0 bg-transparent fg text-lg outline-0">
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent bg-transparent state fg-weak cursor-pointer"><i class="icon ph ph-x"></i></button>
       </div>
-      <div class="px-md pb-xs border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2">
+      <div class="shrink-0 px-md pb-xs border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2">
         ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-xs py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
-      <div class="flex flex-wrap items-center gap-md px-md py-xs border-t text-sm fg-weak">
+      <div class="flex flex-wrap items-center gap-md shrink-0 px-md py-xs border-t text-sm fg-weak">
         <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
         <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
         <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">Tab</kbd><span>Filter</span></span>
@@ -440,6 +440,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           const t = rg.getBoundingClientRect();
           if (t.width && t.right > r.right - px(c.paddingRight) - px(c.borderRightWidth) + 1.5 && c.display !== "inline") { out.push({ rule: "text-overflow", where: where(e), detail: `text ends ${(t.right - r.right).toFixed(1)}px past the box` }); break; }
         }
+      }
+      // carousel-keys: a scroller's ::scroll-button keys float over the neighbouring slides' peeking edges, so where the row
+      // is wide enough to show them (from 480px) the peek must hold a key and its margin, or the keys cover the current slide.
+      if (e.classList.contains("scroll-buttons") && CSS.supports("selector(::scroll-button(*))") && r.width >= 480 && e.firstElementChild) {
+        const k = px(getComputedStyle(e, "::scroll-button(inline-start)").width);
+        const peek = (r.width - R(e.firstElementChild).width) / 2 - px(c.columnGap);
+        if (k && peek + 0.5 < k) out.push({ rule: "carousel-keys", where: where(e), detail: `keys ${k.toFixed(1)}px wide, the slides peek ${peek.toFixed(1)}px: the keys cover the current slide` });
       }
       // padding-symmetry: a painted box with uneven inline padding and nothing at the short edge to explain it.
       const bg = c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent";

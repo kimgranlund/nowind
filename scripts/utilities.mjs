@@ -3,6 +3,8 @@
 // Usage: node scripts/utilities.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { loadContracts } from "./contracts.mjs";
+import { partClasses, withDefaults } from "./render.mjs";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -826,21 +828,39 @@ out.push("  :where(.size-control, .size-nested) { align-self: center; }");
 out.push("  .icon.animate-spin { animation: none; }");
 // The carousel's keys and dots. A key is a round control on the scroller's inline end, anchored to it; a dot is a
 // nested-size mark, the accent when its slide is the current one. A parent scopes the anchor, so carousels don't share it.
-// The keys sit outside the slides, in a gutter the carousel's parent keeps on each inline side (a key and a margin), so
-// they never cover a slide's content. Their glyph is Phosphor's bold caret, at the small icon size, as every caret is.
-out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; padding-inline: calc(var(--control-height) + 2 * var(--space-xs)); }");
-out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-family: \"Phosphor-Bold\"; font-size: var(--icon-sm); line-height: 1; inline-size: var(--control-height); block-size: var(--control-height); border: var(--border-width) solid var(--border-weak); border-radius: 9999px; background: var(--bg); color: var(--fg); box-shadow: var(--shadow-sm); cursor: pointer; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
-out.push("  .scroll-buttons::scroll-button(inline-start) { content: \"\\e138\" / \"Previous\"; inset-inline-end: calc(anchor(start) + var(--space-xs)); }");
-out.push("  .scroll-buttons::scroll-button(inline-end) { content: \"\\e13a\" / \"Next\"; inset-inline-start: calc(anchor(end) + var(--space-xs)); }");
-out.push("  .scroll-buttons:dir(rtl)::scroll-button(inline-start) { content: \"\\e13a\" / \"Previous\"; }");
-out.push("  .scroll-buttons:dir(rtl)::scroll-button(inline-end) { content: \"\\e138\" / \"Next\"; }");
-out.push("  .scroll-buttons::scroll-button(*):hover { background: var(--component-weak); }");
-out.push("  .scroll-buttons::scroll-button(*):focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }");
-out.push("  .scroll-buttons::scroll-button(*):disabled { opacity: 0; cursor: default; }");
+// A CSS carousel's keys and dots. Placement is here: the keys float over the scroller's inline ends, anchored to its
+// middle, where the neighbouring slides peek in (slides take 4/5 of the row), so they sit over a slide's edge, not its content. Their
+// look is the carousel contract's (components/carousel.manifest.json, pseudo): each is built from another contract's
+// recipe (the keys from Button at size icon), with a class set per state and a glyph, so they follow the button recipe.
+out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");
+out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-style: solid; line-height: 1; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");
+out.push("  .scroll-buttons::scroll-button(inline-start) { inset-inline-start: calc(anchor(start) + var(--space-xs)); }");
+out.push("  .scroll-buttons::scroll-button(inline-end) { inset-inline-end: calc(anchor(end) + var(--space-xs)); }");
+out.push("  .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }");
 out.push("  .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }");
-out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); border-radius: 9999px; background: var(--border); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }");
-out.push("  .scroll-markers > *::scroll-marker:target-current { background: var(--solid-accent-1); }");
-out.push("  .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }");
+out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }");
+{
+  const all = loadContracts(root);
+  const byId = Object.fromEntries(all.map(({ contract }) => [contract.id, contract]));
+  const decls = (classes, where) => classes.map((c) => { if (!D.has(c)) throw new Error(`${where}: ${c} isn't a class`); return D.get(c); }).join("; ");
+  const STATE = { hover: ":hover", disabled: ":disabled", current: ":target-current" };
+  for (const { file, contract } of all) {
+    for (const p of contract.pseudo || []) {
+      const sel = `.${p.utility}${p.selector}`;
+      let classes = [];
+      if (p.from) {
+        const src = byId[p.from.contract];
+        if (!src) throw new Error(`${file}: pseudo ${p.part} takes its recipe from ${p.from.contract}, which has no contract`);
+        classes = partClasses(src.root, withDefaults(src, p.from.props)).filter((c) => !(p.from.drop || []).includes(c)).concat(p.from.add || []);
+      }
+      classes = classes.concat((p.class || "").split(/\s+/).filter(Boolean));
+      const glyph = p.glyph ? `; content: "\\${p.glyph.codepoint}" / "${p.label}"; font-family: "${p.glyph.font}"; ${decls([p.glyph.size], file)}` : "";
+      out.push(`  ${sel} { ${decls(classes, `${file} pseudo ${p.part}`)}${glyph}; }`);
+      if (p.glyph?.rtl) out.push(`  .${p.utility}:dir(rtl)${p.selector} { content: "\\${p.glyph.rtl}" / "${p.label}"; }`);
+      for (const [state, cls] of Object.entries(p.states || {})) out.push(`  ${sel}${STATE[state]} { ${decls(cls.split(/\s+/), `${file} pseudo ${p.part} ${state}`)}; }`);
+    }
+  }
+}
 out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }");
 for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`);
 // A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.

@@ -210,6 +210,107 @@
           "description": "Two-way bindings: prop → the DOM property the runtime reads back into the data model when it changes (value, checked)."
         }
       }
+    },
+    "pseudo": {
+      "type": "array",
+      "description": "Pseudo-elements a utility class draws for this component (a carousel's ::scroll-button keys and ::scroll-marker dots). scripts/utilities.mjs writes their CSS from here: the classes a recipe of another contract renders (from), minus drop, plus add and class, then a class set per state, and a glyph. Placement stays in the generator.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "utility",
+          "selector"
+        ],
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "utility": {
+            "type": "string",
+            "description": "The class on the host element that draws the pseudo-element."
+          },
+          "selector": {
+            "type": "string",
+            "description": "Appended to the utility class: ::scroll-button(inline-start), > *::scroll-marker."
+          },
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contract",
+              "props"
+            ],
+            "properties": {
+              "contract": {
+                "type": "string"
+              },
+              "props": {
+                "type": "object"
+              },
+              "drop": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "add": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "class": {
+            "type": "string"
+          },
+          "states": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hover": {
+                "type": "string"
+              },
+              "disabled": {
+                "type": "string"
+              },
+              "current": {
+                "type": "string"
+              }
+            }
+          },
+          "glyph": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "font",
+              "codepoint",
+              "size"
+            ],
+            "properties": {
+              "font": {
+                "type": "string"
+              },
+              "codepoint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{4,5}$"
+              },
+              "rtl": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{4,5}$"
+              },
+              "size": {
+                "type": "string"
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "The pseudo-element's accessible name (content alt text)."
+          }
+        }
+      }
     }
   },
   "$defs": {

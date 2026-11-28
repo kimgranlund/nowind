@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Carousel"
   },
-  "description": "Slides in a row that snap into place, with previous and next keys and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
+  "description": "Slides in a row that snap into place, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
   "props": {
     "label": {
       "type": "string",
@@ -55,7 +55,7 @@
         "slot": "children",
         "wrap": {
           "element": "li",
-          "class": "snap-center shrink-0 basis-full flex flex-col"
+          "class": "snap-center shrink-0 basis-4/5 flex flex-col"
         }
       }
     ]
@@ -83,6 +83,102 @@
           "<div class=\"p-xl rounded-md bg-accent-1-3\"><span class=\"text-lg font-semibold\">One</span></div>",
           "<div class=\"p-xl rounded-md bg-accent-2-3\"><span class=\"text-lg font-semibold\">Two</span></div>"
         ]
+      }
+    },
+    {
+      "id": "cards",
+      "props": {
+        "label": "Forecast",
+        "children": [
+          "<article class=\"flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6\"><h3 class=\"text-lg font-semibold\">Thursday</h3><p class=\"text-base fg-neutral-11\">Cloudy, 18°</p></article>",
+          "<article class=\"flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6\"><h3 class=\"text-lg font-semibold\">Friday</h3><p class=\"text-base fg-neutral-11\">Sun, 21°</p></article>"
+        ]
+      }
+    }
+  ],
+  "pseudo": [
+    {
+      "part": "previous",
+      "utility": "scroll-buttons",
+      "selector": "::scroll-button(inline-start)",
+      "from": {
+        "contract": "button",
+        "props": {
+          "size": "icon",
+          "tone": "secondary"
+        },
+        "drop": [
+          "state",
+          "rounded-sm",
+          "inline-flex",
+          "shrink-0",
+          "border-transparent",
+          "bg-neutral-a2"
+        ],
+        "add": [
+          "rounded-full",
+          "border-neutral-6",
+          "bg-neutral-1",
+          "shadow-sm"
+        ]
+      },
+      "states": {
+        "hover": "bg-neutral-3",
+        "disabled": "opacity-0"
+      },
+      "glyph": {
+        "font": "Phosphor-Bold",
+        "codepoint": "e138",
+        "rtl": "e13a",
+        "size": "icon-sm"
+      },
+      "label": "Previous"
+    },
+    {
+      "part": "next",
+      "utility": "scroll-buttons",
+      "selector": "::scroll-button(inline-end)",
+      "from": {
+        "contract": "button",
+        "props": {
+          "size": "icon",
+          "tone": "secondary"
+        },
+        "drop": [
+          "state",
+          "rounded-sm",
+          "inline-flex",
+          "shrink-0",
+          "border-transparent",
+          "bg-neutral-a2"
+        ],
+        "add": [
+          "rounded-full",
+          "border-neutral-6",
+          "bg-neutral-1",
+          "shadow-sm"
+        ]
+      },
+      "states": {
+        "hover": "bg-neutral-3",
+        "disabled": "opacity-0"
+      },
+      "glyph": {
+        "font": "Phosphor-Bold",
+        "codepoint": "e13a",
+        "rtl": "e138",
+        "size": "icon-sm"
+      },
+      "label": "Next"
+    },
+    {
+      "part": "dot",
+      "utility": "scroll-markers",
+      "selector": " > *::scroll-marker",
+      "class": "rounded-full bg-neutral-6 cursor-pointer",
+      "states": {
+        "hover": "bg-neutral-8",
+        "current": "bg-accent-1-9"
       }
     }
   ]

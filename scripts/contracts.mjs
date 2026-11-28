@@ -110,6 +110,12 @@ export function checkContracts(root = defaultRoot) {
         for (const cls of k.split(/\s+/)) if (!base.has(cls)) errors.push(`${file}: convenience ${c.name} takes ${cls}, which isn't in part ${c.part}'s base.`);
       }
     }
+    // Pseudo parts: each is drawn by a class this contract renders, and takes its recipe from a contract that exists.
+    const rendered = new Set(parts(contract.root).flatMap((pt) => [...(pt.class || "").split(/\s+/), ...Object.values(pt.variants || {}).flatMap((v) => Object.values(v).flatMap((c) => c.split(/\s+/)))]));
+    for (const ps of contract.pseudo || []) {
+      if (!rendered.has(ps.utility)) errors.push(`${file}: pseudo ${ps.part} is drawn by ${ps.utility}, which no part of the contract renders. Fix: a variant that adds it.`);
+      if (ps.from && !loadContracts(root).some(({ contract: c }) => c.id === ps.from.contract)) errors.push(`${file}: pseudo ${ps.part} takes its recipe from ${ps.from.contract}, which has no contract.`);
+    }
     // Render every combination and every example, for the lint.
     for (const combo of combos(contract)) fixtures.push(`<div data-contract="${contract.id}">${render(contract, { ...sample(contract), ...combo })}</div>`);
     for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);

@@ -133,7 +133,7 @@
     },
     "Carousel": {
       "type": "object",
-      "description": "Slides in a row that snap into place, with previous and next keys and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
+      "description": "Slides in a row that snap into place, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS (::scroll-button and ::scroll-marker where the browser has them; swiping and snapping everywhere).",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
