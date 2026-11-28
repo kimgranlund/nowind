@@ -4,6 +4,9 @@
   "id": "card",
   "name": "Card",
   "since": "0.6.0",
+  "a2ui": {
+    "name": "Card"
+  },
   "description": "A surface that groups one thing: an optional kicker, a title, a line of body and its actions.",
   "props": {
     "title": {
@@ -27,6 +30,10 @@
       ],
       "default": "raised",
       "description": "raised lifts it off the page with a small shadow."
+    },
+    "children": {
+      "type": "children",
+      "description": "Content under the body, stacked: a form, a Row of actions."
     }
   },
   "root": {
@@ -59,6 +66,13 @@
         "when": "body",
         "class": "text-base fg-neutral-11",
         "text": "{body}"
+      },
+      {
+        "part": "content",
+        "element": "div",
+        "when": "children",
+        "class": "flex flex-col gap-sm pt-xs",
+        "slot": "children"
       }
     ]
   },

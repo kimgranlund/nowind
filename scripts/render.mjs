@@ -7,7 +7,8 @@
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value.
 // An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
 // attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
-// only when cond holds (inheritSize|size!=icon).
+// only when cond holds (inheritSize|size!=icon). A part with a slot holds the children prop it names: an array of
+// already-rendered HTML strings (the A2UI runtime renders each child component first).
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -68,7 +69,7 @@ function renderPart(contract, part, props, item) {
   const open = `<${part.element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
   if (["input", "img", "br", "hr"].includes(part.element)) return open;
   const text = part.text ? esc(fill(part.text, props, item)) : "";
-  const kids = (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
+  const kids = part.slot ? (props[part.slot] || []).join("") : (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
   return `${open}${text}${kids}</${part.element}>`;
 }
 

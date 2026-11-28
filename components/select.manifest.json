@@ -4,12 +4,19 @@
   "id": "select",
   "name": "Select",
   "since": "0.6.0",
+  "a2ui": {
+    "name": "Select",
+    "bind": {
+      "value": "value"
+    }
+  },
   "description": "A labelled choice from a list: a customizable select (appearance: base-select) at the control height, with the chosen option shown in its button.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
-      "description": "The select's id, which the label points at."
+      "description": "The select's id, which the label points at.",
+      "a2ui": "omit"
     },
     "label": {
       "type": "string",
@@ -25,6 +32,10 @@
       "type": "boolean",
       "default": false,
       "description": "Cannot be changed."
+    },
+    "value": {
+      "type": "string",
+      "description": "The chosen option."
     }
   },
   "root": {

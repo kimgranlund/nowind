@@ -1,0 +1,133 @@
+[
+  {
+    "createSurface": {
+      "surfaceId": "contact",
+      "catalogId": "nowind"
+    }
+  },
+  {
+    "updateDataModel": {
+      "surfaceId": "contact",
+      "path": "/contact",
+      "value": {
+        "name": "",
+        "email": "",
+        "updates": true
+      }
+    }
+  },
+  {
+    "updateComponents": {
+      "surfaceId": "contact",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Contact us",
+          "body": "We answer within a working day.",
+          "elevation": "flat",
+          "children": [
+            "form"
+          ]
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": "md",
+          "children": [
+            "name",
+            "email",
+            "topic",
+            "updates",
+            "actions"
+          ]
+        },
+        {
+          "id": "name",
+          "component": "TextField",
+          "label": "Name",
+          "icon": "user-circle",
+          "placeholder": "Ada Lovelace",
+          "value": {
+            "path": "/contact/name"
+          }
+        },
+        {
+          "id": "email",
+          "component": "TextField",
+          "label": "Email",
+          "type": "email",
+          "icon": "envelope-simple",
+          "placeholder": "ada@example.com",
+          "help": "We reply to this address.",
+          "value": {
+            "path": "/contact/email"
+          }
+        },
+        {
+          "id": "topic",
+          "component": "Select",
+          "label": "Topic",
+          "options": [
+            "A question",
+            "A bug",
+            "An idea"
+          ],
+          "value": {
+            "path": "/contact/topic"
+          }
+        },
+        {
+          "id": "updates",
+          "component": "CheckBox",
+          "label": "Send me release notes",
+          "checked": {
+            "path": "/contact/updates"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "gap": "xs",
+          "children": [
+            "send",
+            "reset"
+          ]
+        },
+        {
+          "id": "send",
+          "component": "Button",
+          "label": "Send message",
+          "tone": "primary",
+          "icon": "paper-plane-tilt",
+          "action": {
+            "name": "submitContact",
+            "context": {
+              "name": {
+                "path": "/contact/name"
+              },
+              "email": {
+                "path": "/contact/email"
+              },
+              "topic": {
+                "path": "/contact/topic"
+              },
+              "updates": {
+                "path": "/contact/updates"
+              }
+            }
+          }
+        },
+        {
+          "id": "reset",
+          "component": "Button",
+          "label": "Clear",
+          "tone": "ghost",
+          "action": {
+            "name": "reset"
+          }
+        }
+      ]
+    }
+  }
+]

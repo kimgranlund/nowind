@@ -4,12 +4,19 @@
   "id": "text-field",
   "name": "Text field",
   "since": "0.6.0",
+  "a2ui": {
+    "name": "TextField",
+    "bind": {
+      "value": "value"
+    }
+  },
   "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
   "props": {
     "id": {
       "type": "id",
       "required": true,
-      "description": "The input's id, which the label points at."
+      "description": "The input's id, which the label points at.",
+      "a2ui": "omit"
     },
     "label": {
       "type": "string",

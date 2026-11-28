@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// Writes components/a2ui.catalog.json: an A2UI catalog generated from the component contracts that name themselves for
+// A2UI (components/*.manifest.json, a2ui.name). Each component is a JSON Schema: id, component (its name), and its props,
+// where a string or boolean may be a literal or a {path} into the surface's data model, children are component ids, and
+// a component with an event takes an action ({name, context}). $defs also holds the message shapes the runtime accepts.
+// After maison-ui's A2UI catalogs and the A2UI protocol's flat component form.
+// Usage: node scripts/a2ui.mjs   (after editing a contract; check.mjs confirms the output matches)
+import { writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadContracts } from "./contracts.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ref = (n) => ({ $ref: `#/$defs/${n}` });
+const TYPES = {
+  string: () => ref("DynamicString"),
+  boolean: () => ref("DynamicBoolean"),
+  enum: (p) => ({ enum: p.values }),
+  icon: () => ({ type: "string", pattern: "^[a-z0-9-]+$", description: "A Phosphor icon name, without ph-." }),
+  options: () => ({ type: "array", items: { type: "string" }, minItems: 1 }),
+  children: () => ({ type: "array", items: ref("ComponentId") }),
+  id: () => ({ type: "string" }),
+};
+
+const components = {};
+const files = {};
+for (const { file, contract } of loadContracts(root)) {
+  if (!contract.a2ui) continue;
+  const name = contract.a2ui.name;
+  files[name] = file.replace(/^components\//, "");
+  const properties = { id: ref("ComponentId"), component: { const: name } };
+  const required = ["id", "component"];
+  for (const [k, p] of Object.entries(contract.props)) {
+    if (p.a2ui === "omit") continue;
+    const binds = contract.a2ui.bind?.[k];
+    properties[k] = { ...TYPES[p.type](p), description: p.description + (binds ? " Bind it to a {path} and the surface writes what is entered back to the data model." : "") };
+    if (p.default !== undefined) properties[k].default = p.default;
+    if (p.required) required.push(k);
+  }
+  if (Object.keys(contract.events).length) properties.action = { ...ref("Action"), description: `Sent when it is ${Object.keys(contract.events).join(" or ")}ed.` };
+  components[name] = { type: "object", description: contract.description, properties, required, additionalProperties: false };
+}
+
+const catalog = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "urn:nowind:a2ui:catalog:v1",
+  catalogId: "nowind",
+  protocolVersion: "0.9",
+  title: "Nowind A2UI catalog",
+  generated: "scripts/a2ui.mjs from components/*.manifest.json",
+  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
+  components,
+  contracts: files,
+  $defs: {
+    ComponentId: { type: "string", pattern: "^[A-Za-z0-9_-]+$" },
+    Path: { type: "object", required: ["path"], properties: { path: { type: "string", pattern: "^/" } }, additionalProperties: false },
+    DynamicString: { anyOf: [{ type: "string" }, ref("Path")] },
+    DynamicBoolean: { anyOf: [{ type: "boolean" }, ref("Path")] },
+    DynamicValue: { anyOf: [{ type: "string" }, { type: "number" }, { type: "boolean" }, ref("Path")] },
+    Action: { type: "object", required: ["name"], properties: { name: { type: "string" }, context: { type: "object", additionalProperties: ref("DynamicValue") } }, additionalProperties: false },
+    Message: {
+      anyOf: [
+        { type: "object", required: ["createSurface"], additionalProperties: false, properties: { createSurface: { type: "object", required: ["surfaceId"], additionalProperties: false, properties: { surfaceId: { type: "string" }, catalogId: { const: "nowind" } } } } },
+        { type: "object", required: ["updateComponents"], additionalProperties: false, properties: { updateComponents: { type: "object", required: ["surfaceId", "components"], additionalProperties: false, properties: { surfaceId: { type: "string" }, components: { type: "array", items: { type: "object", required: ["id", "component"] } } } } } },
+        { type: "object", required: ["updateDataModel"], additionalProperties: false, properties: { updateDataModel: { type: "object", required: ["surfaceId", "path", "value"], additionalProperties: false, properties: { surfaceId: { type: "string" }, path: { type: "string", pattern: "^/" }, value: {} } } } },
+        { type: "object", required: ["deleteSurface"], additionalProperties: false, properties: { deleteSurface: { type: "object", required: ["surfaceId"], additionalProperties: false, properties: { surfaceId: { type: "string" } } } } },
+      ],
+    },
+  },
+};
+writeFileSync(join(root, "components", "a2ui.catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
+console.log(`components/a2ui.catalog.json  ${Object.keys(components).length} components: ${Object.keys(components).join(", ")}`);

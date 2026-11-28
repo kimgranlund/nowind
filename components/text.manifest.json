@@ -1,0 +1,64 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "text",
+  "docs": "none",
+  "name": "Text",
+  "since": "unreleased",
+  "description": "A run of text at a size-contract role: a title, body or a supporting line.",
+  "a2ui": {
+    "name": "Text"
+  },
+  "props": {
+    "text": {
+      "type": "string",
+      "required": true,
+      "description": "The words."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "title",
+        "body",
+        "supporting"
+      ],
+      "default": "body",
+      "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "span",
+    "variants": {
+      "variant": {
+        "title": "text-lg font-semibold",
+        "body": "text-base",
+        "supporting": "text-sm fg-neutral-11"
+      }
+    },
+    "text": "{text}",
+    "class": "block"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none",
+    "name": "Its text. A title that heads a region is labelled by it (aria-labelledby on the region)."
+  },
+  "examples": [
+    {
+      "id": "title",
+      "props": {
+        "text": "Contact us",
+        "variant": "title"
+      }
+    },
+    {
+      "id": "supporting",
+      "props": {
+        "text": "We answer within a day.",
+        "variant": "supporting"
+      }
+    }
+  ]
+}

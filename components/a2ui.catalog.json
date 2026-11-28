@@ -1,0 +1,617 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:a2ui:catalog:v1",
+  "catalogId": "nowind",
+  "protocolVersion": "0.9",
+  "title": "Nowind A2UI catalog",
+  "generated": "scripts/a2ui.mjs from components/*.manifest.json",
+  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
+  "components": {
+    "Button": {
+      "type": "object",
+      "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Button"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the button does. Shown, or the accessible name of an icon button."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon before the label (or alone, at size icon)."
+        },
+        "tone": {
+          "enum": [
+            "primary",
+            "secondary",
+            "soft",
+            "ghost",
+            "danger"
+          ],
+          "description": "primary for the one main action, secondary for the rest, soft for a tinted one, ghost in toolbars and rows, danger for destructive actions.",
+          "default": "secondary"
+        },
+        "size": {
+          "enum": [
+            "control",
+            "nested",
+            "icon"
+          ],
+          "description": "control beside other controls; nested only inside an inset container (a toolbar, field or segmented group); icon for a square icon-only button.",
+          "default": "control"
+        },
+        "inheritSize": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Leave out the text size so a scope's size applies (a scope text-sm region).",
+          "default": false
+        },
+        "disabled": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Cannot be pressed.",
+          "default": false
+        },
+        "pressed": {
+          "enum": [
+            "none",
+            "true",
+            "false"
+          ],
+          "description": "A toggle button's state, as aria-pressed; none for a plain button.",
+          "default": "none"
+        },
+        "type": {
+          "enum": [
+            "button",
+            "submit",
+            "reset"
+          ],
+          "description": "The form behaviour.",
+          "default": "button"
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Card": {
+      "type": "object",
+      "description": "A surface that groups one thing: an optional kicker, a title, a line of body and its actions.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Card"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the card is."
+        },
+        "kicker": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A category above the title, in the kicker style."
+        },
+        "body": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "One or two lines about it."
+        },
+        "elevation": {
+          "enum": [
+            "flat",
+            "raised"
+          ],
+          "description": "raised lifts it off the page with a small shadow.",
+          "default": "raised"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "Content under the body, stacked: a form, a Row of actions."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "CheckBox": {
+      "type": "object",
+      "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "CheckBox"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What turning it on does."
+        },
+        "kind": {
+          "enum": [
+            "checkbox",
+            "switch"
+          ],
+          "description": "checkbox for a choice in a list or a form; switch for a setting that applies at once.",
+          "default": "checkbox"
+        },
+        "checked": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "On. Bind it to a {path} and the surface writes what is entered back to the data model.",
+          "default": false
+        },
+        "disabled": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Cannot be changed.",
+          "default": false
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is changeed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Column": {
+      "type": "object",
+      "description": "A layout primitive: children stacked top to bottom, a space step apart.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Column"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The components, in order."
+        },
+        "gap": {
+          "enum": [
+            "none",
+            "3xs",
+            "2xs",
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "The space between children, a step on the space scale.",
+          "default": "sm"
+        },
+        "align": {
+          "enum": [
+            "stretch",
+            "start",
+            "center",
+            "end"
+          ],
+          "description": "How children sit across the column.",
+          "default": "stretch"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "Row": {
+      "type": "object",
+      "description": "A layout primitive: children side by side, wrapping when they don't fit, a space step apart.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Row"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The components, in order."
+        },
+        "gap": {
+          "enum": [
+            "none",
+            "3xs",
+            "2xs",
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "The space between children.",
+          "default": "sm"
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ],
+          "description": "Where children sit along the row.",
+          "default": "start"
+        },
+        "align": {
+          "enum": [
+            "center",
+            "start",
+            "end",
+            "baseline"
+          ],
+          "description": "How children line up across the row.",
+          "default": "center"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "Select": {
+      "type": "object",
+      "description": "A labelled choice from a list: a customizable select (appearance: base-select) at the control height, with the chosen option shown in its button.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Select"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The visible label."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The choices, in order."
+        },
+        "disabled": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Cannot be changed.",
+          "default": false
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chosen option. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is changeed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "TextField": {
+      "type": "object",
+      "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "TextField"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The visible label."
+        },
+        "type": {
+          "enum": [
+            "text",
+            "email",
+            "password",
+            "search",
+            "url",
+            "tel",
+            "number"
+          ],
+          "description": "The input type.",
+          "default": "text"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon that says what kind of value it takes."
+        },
+        "placeholder": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "An example value, never the only label."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The current value. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "help": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A supporting line under the field."
+        },
+        "error": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "An error under the field; sets aria-invalid and replaces the help."
+        },
+        "inheritSize": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Leave out the text size so a scope's size applies.",
+          "default": false
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is changeed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Text": {
+      "type": "object",
+      "description": "A run of text at a size-contract role: a title, body or a supporting line.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Text"
+        },
+        "text": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The words."
+        },
+        "variant": {
+          "enum": [
+            "title",
+            "body",
+            "supporting"
+          ],
+          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter).",
+          "default": "body"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "contracts": {
+    "Button": "button.manifest.json",
+    "Card": "card.manifest.json",
+    "CheckBox": "checkbox.manifest.json",
+    "Column": "column.manifest.json",
+    "Row": "row.manifest.json",
+    "Select": "select.manifest.json",
+    "TextField": "text-field.manifest.json",
+    "Text": "text.manifest.json"
+  },
+  "$defs": {
+    "ComponentId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "Path": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DynamicString": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        }
+      ]
+    },
+    "DynamicBoolean": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        }
+      ]
+    },
+    "DynamicValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/Path"
+        }
+      ]
+    },
+    "Action": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/DynamicValue"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Message": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "createSurface"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "createSurface": {
+              "type": "object",
+              "required": [
+                "surfaceId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                },
+                "catalogId": {
+                  "const": "nowind"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "updateComponents"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "updateComponents": {
+              "type": "object",
+              "required": [
+                "surfaceId",
+                "components"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                },
+                "components": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "component"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "updateDataModel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "updateDataModel": {
+              "type": "object",
+              "required": [
+                "surfaceId",
+                "path",
+                "value"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "pattern": "^/"
+                },
+                "value": {}
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "deleteSurface"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "deleteSurface": {
+              "type": "object",
+              "required": [
+                "surfaceId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "surfaceId": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

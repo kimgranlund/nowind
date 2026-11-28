@@ -1,0 +1,84 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "column",
+  "docs": "none",
+  "name": "Column",
+  "since": "unreleased",
+  "description": "A layout primitive: children stacked top to bottom, a space step apart.",
+  "a2ui": {
+    "name": "Column"
+  },
+  "props": {
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "The components, in order."
+    },
+    "gap": {
+      "type": "enum",
+      "values": [
+        "none",
+        "3xs",
+        "2xs",
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "sm",
+      "description": "The space between children, a step on the space scale."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "stretch",
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "stretch",
+      "description": "How children sit across the column."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col",
+    "variants": {
+      "gap": {
+        "none": "gap-0",
+        "3xs": "gap-3xs",
+        "2xs": "gap-2xs",
+        "xs": "gap-xs",
+        "sm": "gap-sm",
+        "md": "gap-md",
+        "lg": "gap-lg"
+      },
+      "align": {
+        "stretch": "",
+        "start": "items-start",
+        "center": "items-center",
+        "end": "items-end"
+      }
+    },
+    "slot": "children"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none",
+    "name": "None: it only arranges."
+  },
+  "examples": [
+    {
+      "id": "two",
+      "props": {
+        "children": [
+          "<p class=\"text-base\">One</p>",
+          "<p class=\"text-base\">Two</p>"
+        ]
+      }
+    }
+  ]
+}

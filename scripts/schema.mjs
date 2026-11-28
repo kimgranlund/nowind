@@ -1,8 +1,13 @@
-// A small JSON Schema check, for the subset Nowind's schemas use: $ref (to #/$defs), type, const, enum, required,
+// A small JSON Schema check, for the subset Nowind's schemas use: $ref (to #/$defs), anyOf, type, const, enum, required,
 // properties, additionalProperties, items, minItems, minLength, pattern, minimum. Errors are pushed as strings.
 export function validate(value, sch, where, errors, path = "", rootSchema = sch) {
   if (sch.$ref) return validate(value, sch.$ref.replace(/^#\//, "").split("/").reduce((o, k) => o[k], rootSchema), where, errors, path, rootSchema);
   const at = `${where}${path ? ` at ${path}` : ""}`;
+  if (sch.anyOf) {
+    const tries = sch.anyOf.map((alt) => { const e = []; validate(value, alt, where, e, path, rootSchema); return e; });
+    if (!tries.some((e) => !e.length)) errors.push(`${at}: matches none of its allowed forms (${tries.map((e) => e[0]?.split(": ").slice(1).join(": ")).join("; ")}).`);
+    return;
+  }
   const kind = Array.isArray(value) ? "array" : value === null ? "null" : Number.isInteger(value) ? "integer" : typeof value;
   if (sch.const !== undefined && value !== sch.const) return errors.push(`${at}: must be ${JSON.stringify(sch.const)}.`);
   if (sch.enum && !sch.enum.includes(value)) return errors.push(`${at}: must be one of ${sch.enum.join(", ")}.`);

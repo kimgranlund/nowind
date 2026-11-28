@@ -1,0 +1,101 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "row",
+  "docs": "none",
+  "name": "Row",
+  "since": "unreleased",
+  "description": "A layout primitive: children side by side, wrapping when they don't fit, a space step apart.",
+  "a2ui": {
+    "name": "Row"
+  },
+  "props": {
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "The components, in order."
+    },
+    "gap": {
+      "type": "enum",
+      "values": [
+        "none",
+        "3xs",
+        "2xs",
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "sm",
+      "description": "The space between children."
+    },
+    "justify": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end",
+        "between"
+      ],
+      "default": "start",
+      "description": "Where children sit along the row."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "center",
+        "start",
+        "end",
+        "baseline"
+      ],
+      "default": "center",
+      "description": "How children line up across the row."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-wrap",
+    "variants": {
+      "gap": {
+        "none": "gap-0",
+        "3xs": "gap-3xs",
+        "2xs": "gap-2xs",
+        "xs": "gap-xs",
+        "sm": "gap-sm",
+        "md": "gap-md",
+        "lg": "gap-lg"
+      },
+      "justify": {
+        "start": "",
+        "center": "justify-center",
+        "end": "justify-end",
+        "between": "justify-between"
+      },
+      "align": {
+        "center": "items-center",
+        "start": "items-start",
+        "end": "items-end",
+        "baseline": "items-baseline"
+      }
+    },
+    "slot": "children"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none",
+    "name": "None: it only arranges."
+  },
+  "examples": [
+    {
+      "id": "two",
+      "props": {
+        "children": [
+          "<p class=\"text-base\">One</p>",
+          "<p class=\"text-base\">Two</p>"
+        ]
+      }
+    }
+  ]
+}

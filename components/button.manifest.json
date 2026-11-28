@@ -4,6 +4,9 @@
   "id": "button",
   "name": "Button",
   "since": "0.6.0",
+  "a2ui": {
+    "name": "Button"
+  },
   "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label.",
   "props": {
     "label": {

@@ -44,6 +44,10 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `components/schema/component.schema.json` | The contract schema | yes |
 | `scripts/render.mjs` | Renders a contract with props into markup (an HTML string, no DOM, for node and the browser) | yes |
 | `scripts/contracts.mjs` | Checks the contracts: schema, props and variants agree, every combination and example renders lint-clean, and every element in the component's docs examples is a combination the recipe can make; builds the convenience classes a contract lists, for `scripts/components.mjs` | yes |
+| `components/a2ui.catalog.json` | The A2UI catalog: each contract that names itself for A2UI (`a2ui.name`) as a JSON Schema (props as literals or `{path}` bindings, children as ids, an action when it has events), the message shapes, and the contract file behind each component | no, `node scripts/a2ui.mjs` |
+| `scripts/a2ui.mjs` | Writes the A2UI catalog from the contracts | yes |
+| `site/a2ui.js` | The A2UI runtime (an ES module): a `Surface` takes A2UI messages, checks them against the catalog, renders each component from its contract with `scripts/render.mjs`, writes bound fields back to the data model and sends actions | yes |
+| `site/playground/a2ui/` | A2UI surface demo: `index.html`, `demo.js` and `surface.json`, sample messages for a contact form | yes |
 | `scripts/schema.mjs` | The small JSON Schema validator `check.mjs` and `contracts.mjs` share | yes |
 | `scripts/component_docs.py` | Each component's snippet (rendered live and shown as code), summary, use and avoid | yes |
 | `scripts/block_docs.py` | Each block (a whole section of a page: hero, footer, app shell, dashboard): the same shape as a pattern, plus `patterns`, the pattern slugs it is built from | yes |
@@ -73,6 +77,7 @@ node scripts/materials.mjs   # only if the paint roles or glass faces changed
 node scripts/utilities.mjs   # after any token change, so classes follow
 node scripts/bundle.mjs      # always last
 node scripts/components.mjs  # after bundle.mjs: the convenience classes follow the utilities
+node scripts/a2ui.mjs        # after a contract changes: the A2UI catalog follows the contracts
 python3 scripts/templates.py # after a release (it reads CHANGELOG.md), a class change (it reads classes.md) or a change to the templates
 node scripts/check.mjs       # before every commit
 node scripts/review.mjs all  # before a release (release.mjs runs it): every review domain in strict mode, then its self-test
@@ -133,7 +138,7 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 
 ## Component contracts
 
-A contract (`components/{id}.manifest.json`, schema in `components/schema/`) says what a component accepts and renders: `props` (string, boolean, icon, id, options, enum with `values`), and `root`, the anatomy as nested parts. Each part has an element, base `class`, `variants` (prop → value → classes; every value of an enum and both values of a boolean need a set, empty when it adds nothing; a key may carry a condition, `inheritSize|size!=icon`), `attrs` and `text` with `{prop}` templates, and `when` to render only for some props. `node scripts/contracts.mjs` (and `check.mjs`) render every combination of the enum and boolean props and the contract's examples and lint them, and check that each element in the component's docs examples that has a part's base classes is a combination the recipe makes, plus layout classes (widths, margins, grow and shrink). A convenience class listed in `convenience` is built from the recipe, so changing a tone in the contract changes `btn-primary` too. Change a component's classes in its contract and its docs examples together.
+A contract (`components/{id}.manifest.json`, schema in `components/schema/`) says what a component accepts and renders: `props` (string, boolean, icon, id, options, enum with `values`), and `root`, the anatomy as nested parts. Each part has an element, base `class`, `variants` (prop → value → classes; every value of an enum and both values of a boolean need a set, empty when it adds nothing; a key may carry a condition, `inheritSize|size!=icon`), `attrs` and `text` with `{prop}` templates, and `when` to render only for some props. `node scripts/contracts.mjs` (and `check.mjs`) render every combination of the enum and boolean props and the contract's examples and lint them, and check that each element in the component's docs examples that has a part's base classes is a combination the recipe makes, plus layout classes (widths, margins, grow and shrink). A convenience class listed in `convenience` is built from the recipe, so changing a tone in the contract changes `btn-primary` too. Change a component's classes in its contract and its docs examples together. A contract with `a2ui.name` is in the A2UI catalog (`node scripts/a2ui.mjs` rewrites it); `a2ui.bind` names the props a field writes back, and a prop with `"a2ui": "omit"` (an id the runtime derives) stays out. Layout primitives (column, row, text) have `"docs": "none"` and a `slot` part for their children.
 
 ## Adding a playground project
 

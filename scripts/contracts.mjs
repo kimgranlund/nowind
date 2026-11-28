@@ -58,6 +58,7 @@ function sample(contract) {
     if (d.type === "id") p[k] = `cx-${contract.id}`;
     if (d.type === "options") p[k] = ["One", "Two"];
     if (d.type === "icon" && d.required) p[k] = "circle";
+    if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
   }
   return p;
 }
@@ -76,7 +77,7 @@ export function checkContracts(root = defaultRoot) {
     if (seen.has(contract.id)) errors.push(`${file}: id ${contract.id} is used twice.`);
     seen.add(contract.id);
     const slug = contract.docs || contract.id;
-    if (!docs[slug]) errors.push(`${file}: no docs entry ${slug} in scripts/component_docs.py. Fix: set docs to its slug.`);
+    if (slug !== "none" && !docs[slug]) errors.push(`${file}: no docs entry ${slug} in scripts/component_docs.py. Fix: set docs to its slug, or none.`);
     const props = contract.props;
     for (const [k, p] of Object.entries(props)) {
       if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
@@ -92,6 +93,7 @@ export function checkContracts(root = defaultRoot) {
         for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
         for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);
       }
+      if (part.slot && props[part.slot]?.type !== "children") errors.push(`${file}: part ${part.part} has slot ${part.slot}, which isn't a children prop.`);
       const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {})].filter(Boolean).join(" ");
       for (const m of texts.matchAll(PROP_REF)) if (m[1] !== "item" && !props[m[1]]) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
       for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
@@ -115,7 +117,7 @@ export function checkContracts(root = defaultRoot) {
     for (const part of parts(contract.root)) {
       const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
       if (!base.length || !part.variants) continue;
-      for (const html of docs[slug] || []) {
+      for (const html of (slug === "none" ? [] : docs[slug]) || []) {
         for (const m of html.matchAll(new RegExp(`<${part.element}\\b[^>]*class="([^"]*)"`, "g"))) {
           let rest = new Set(m[1].split(/\s+/).filter(Boolean));
           if (!base.every((c) => rest.has(c))) continue;

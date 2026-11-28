@@ -1,0 +1,121 @@
+// The A2UI runtime: draws a surface from A2UI messages with Nowind's component contracts. Each component a message
+// names is rendered by scripts/render.mjs from its contract (listed in components/a2ui.catalog.json), so a surface is
+// made only of recipes the contracts check. Messages (A2UI's flat form):
+//   {createSurface: {surfaceId, catalogId: "nowind"}}
+//   {updateComponents: {surfaceId, components: [{id, component: "Button", label: "Send", action: {...}}, …]}}
+//   {updateDataModel: {surfaceId, path: "/contact/name", value: "Ada"}}
+//   {deleteSurface: {surfaceId}}
+// A string or boolean prop may be {path} into the surface's data model; a bound field writes edits back to its path. A
+// component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
+// values resolved from the data model. Every message and component is checked against the catalog first; problems go
+// to onError and the rest still draws.
+import { render } from "../scripts/render.mjs";
+import { validate } from "../scripts/schema.mjs";
+
+export async function loadCatalog(url = new URL("../components/a2ui.catalog.json", import.meta.url)) {
+  const catalog = await (await fetch(url)).json();
+  const contracts = {};
+  await Promise.all(Object.entries(catalog.contracts).map(async ([name, file]) => {
+    contracts[name] = await (await fetch(new URL(file, url))).json();
+  }));
+  return { catalog, contracts };
+}
+
+const isPath = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string";
+const keys = (path) => path.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
+export const getAt = (data, path) => keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data);
+export function setAt(data, path, value) {
+  const ks = keys(path);
+  let o = data;
+  ks.slice(0, -1).forEach((k) => { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
+  if (ks.length) o[ks.at(-1)] = value;
+  return data;
+}
+
+export class Surface {
+  constructor(el, { catalog, contracts }, { onAction = () => {}, onError = () => {}, onData = () => {} } = {}) {
+    Object.assign(this, { el, catalog, contracts, onAction, onError, onData });
+    this.id = null;
+    this.nodes = new Map();
+    this.data = {};
+    el.addEventListener("click", (e) => this.#press(e));
+    el.addEventListener("input", (e) => this.#edit(e));
+    el.addEventListener("change", (e) => this.#edit(e));
+  }
+
+  apply(message) {
+    const errors = [];
+    validate(message, this.catalog.$defs.Message, "message", errors, "", this.catalog);
+    if (errors.length) return this.onError(errors);
+    if (message.createSurface) { this.id = message.createSurface.surfaceId; this.nodes.clear(); this.data = {}; }
+    else if (message.deleteSurface) { this.nodes.clear(); this.data = {}; this.el.innerHTML = ""; return; }
+    else if (message.updateComponents) {
+      for (const node of message.updateComponents.components) {
+        const schema = this.catalog.components[node.component];
+        if (!schema) { errors.push(`component ${node.id}: ${node.component} isn't in the catalog`); continue; }
+        const e = [];
+        validate(node, schema, `component ${node.id}`, e, "", this.catalog);
+        if (e.length) errors.push(...e);
+        else this.nodes.set(node.id, node);
+      }
+    } else if (message.updateDataModel) {
+      setAt(this.data, message.updateDataModel.path, message.updateDataModel.value);
+      this.onData(this.data);
+    }
+    if (errors.length) this.onError(errors);
+    this.draw();
+  }
+
+  resolve(v) { return isPath(v) ? getAt(this.data, v.path) : v; }
+
+  #html(id, trail = new Set()) {
+    const node = this.nodes.get(id);
+    if (!node) return trail.size ? `<span class="text-sm fg-danger-11">Missing ${id}</span>` : "";
+    if (trail.has(id)) return "";
+    trail = new Set(trail).add(id);
+    const contract = this.contracts[node.component];
+    const props = {};
+    for (const [k, p] of Object.entries(contract.props)) {
+      if (p.type === "id") props[k] = `${this.id}-${node.id}`;
+      else if (p.type === "children") props[k] = (node[k] || []).map((c) => this.#html(c, trail));
+      else if (node[k] !== undefined) props[k] = this.resolve(node[k]);
+    }
+    return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;
+  }
+
+  draw() {
+    this.el.innerHTML = this.#html("root");
+    for (const [id, node] of this.nodes) {
+      const bind = this.contracts[node.component]?.a2ui?.bind || {};
+      for (const [prop, dom] of Object.entries(bind)) {
+        const field = this.#field(id);
+        const value = node[prop] === undefined ? undefined : this.resolve(node[prop]);
+        if (field && value !== undefined) field[dom] = value;
+        else if (field && isPath(node[prop])) { setAt(this.data, node[prop].path, field[dom]); this.onData(this.data); }  // an unset binding takes the field's own start (a select's first option)
+      }
+    }
+  }
+
+  #field(id) { return this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"] :is(input, select, textarea)`); }
+
+  #edit(e) {
+    const wrap = e.target.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (!node) return;
+    const bind = this.contracts[node.component]?.a2ui?.bind || {};
+    let changed = false;
+    for (const [prop, dom] of Object.entries(bind)) {
+      if (isPath(node[prop])) { setAt(this.data, node[prop].path, e.target[dom]); changed = true; }
+    }
+    if (changed) this.onData(this.data);
+  }
+
+  #press(e) {
+    const wrap = e.target.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (!node?.action || !e.target.closest("button")) return;
+    e.preventDefault();
+    const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
+    this.onAction({ surfaceId: this.id, componentId: node.id, name: node.action.name, context });
+  }
+}

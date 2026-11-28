@@ -5,6 +5,12 @@
   "docs": "form-controls",
   "name": "Checkbox and switch",
   "since": "0.6.0",
+  "a2ui": {
+    "name": "CheckBox",
+    "bind": {
+      "checked": "checked"
+    }
+  },
   "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
   "props": {
     "label": {

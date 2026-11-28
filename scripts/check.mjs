@@ -66,6 +66,8 @@ const GENERATED = [
   "site/utilities.html",
   "site/playground/index.html",
   "site/playground/agent-chat/index.html",
+  "site/playground/a2ui/index.html",
+  "components/a2ui.catalog.json",
 ];
 
 function check(root) {
@@ -191,6 +193,7 @@ function check(root) {
     const schema = (n) => JSON.parse(readFileSync(join(pg, "schemas", `${n}.schema.json`), "utf8"));
     for (const id of readdirSync(pg).filter((n) => n !== "schemas" && statSync(join(pg, n)).isDirectory())) {
       const dir = join(pg, id), where = `site/playground/${id}`;
+      if (!existsSync(join(dir, "session.json"))) continue;  // a demo without an agent has no agent files to check
       const read = (f, label) => { try { return JSON.parse(readFileSync(join(dir, f), "utf8")); } catch (e) { errors.push(`${where}/${f}: ${label} doesn't parse (${e.message}). Fix: valid JSON.`); return null; } };
       const session = read("session.json", "the session");
       if (!session) continue;
@@ -255,7 +258,7 @@ function check(root) {
     // A script that fails is a finding, not a crash: the remaining checks still report.
     const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`scripts/${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
     let generated = true;
-    for (const script of ["utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "components.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
+    for (const script of ["utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "components.mjs", "a2ui.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
     generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "templates.py") && generated;
     if (generated)
     for (const f of GENERATED) {
@@ -282,6 +285,7 @@ if (process.argv.includes("--self-test")) {
     ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
     ["contract variant without a class set", "components/button.manifest.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
+    ["hand-edited A2UI catalog", "components/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
     ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
     ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
     ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],

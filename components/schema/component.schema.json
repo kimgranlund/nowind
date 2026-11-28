@@ -42,7 +42,7 @@
     },
     "props": {
       "type": "object",
-      "description": "What a caller sets. type: string, boolean, icon (a Phosphor name without ph-), id, options (an array of strings) or enum (with values). A prop with values selects a class set on any part whose variants name it.",
+      "description": "What a caller sets. type: string, boolean, icon (a Phosphor name without ph-), id, options (an array of strings) enum (with values) or children (other components, rendered into a slot). A prop with values selects a class set on any part whose variants name it.",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
@@ -58,7 +58,8 @@
               "icon",
               "id",
               "options",
-              "enum"
+              "enum",
+              "children"
             ]
           },
           "values": {
@@ -74,6 +75,12 @@
           },
           "description": {
             "type": "string"
+          },
+          "a2ui": {
+            "enum": [
+              "omit"
+            ],
+            "description": "omit keeps the prop out of the A2UI catalog (an id the runtime derives)."
           }
         }
       }
@@ -181,7 +188,28 @@
     "docs": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "The docs entry (scripts/component_docs.py slug) when it differs from id."
+      "description": "The docs entry (scripts/component_docs.py slug) when it differs from id, or none for a component with no docs page of its own (a layout primitive)."
+    },
+    "a2ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z]+$",
+          "description": "The component's name in the A2UI catalog."
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Two-way bindings: prop → the DOM property the runtime reads back into the data model when it changes (value, checked)."
+        }
+      }
     }
   },
   "$defs": {
@@ -238,6 +266,10 @@
           "items": {
             "$ref": "#/$defs/part"
           }
+        },
+        "slot": {
+          "type": "string",
+          "description": "A children prop: the part's content is the rendered child components."
         }
       }
     }
