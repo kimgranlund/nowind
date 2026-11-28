@@ -16,7 +16,7 @@
   const TONE = { running: ["bg-accent-1-3 fg-accent-1-11", "ph-circle-notch animate-spin"], done: ["bg-success-3 fg-success-11", "ph-check"], failed: ["bg-danger-3 fg-danger-11", "ph-x"] };
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
 
-  let session, contextFile, config = null, mode = "replay", replay = [], turn = 0;
+  let session, contextFile, config = null, mode = null, replay = [], turn = 0;
   const history = [];
   let attached = [];
   let busy = null;
@@ -257,7 +257,8 @@
   // Live or Replay, as a badge at the start of the composer's toolbar (drawn again whenever the composer is).
   const paintMode = () => {
     const modeBadge = slot.querySelector("[data-mode]");
-    if (!modeBadge || !mode) return;
+    if (!modeBadge) return;
+    if (!mode) { modeBadge.className = "inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
     const live = mode === "live";
     modeBadge.className = `inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
     modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;

@@ -260,7 +260,7 @@ add("anchor-end", `position-area: inline-end span-block-end; ${INLINE}`);
 add("anchor-start", `position-area: inline-start span-block-end; ${INLINE}`);
 add("anchor-bottom-end", `position-area: block-end span-inline-start; ${BLOCK}`);
 add("anchor-center", `position-area: block-end center; ${BLOCK}`);
-add("anchor-below", "position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none");
+add("anchor-below", "max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0");
 
 // The customizable select (appearance: base-select): the picker takes the theme's overlay look.
 add("select-base", "appearance: base-select; align-items: center");
@@ -876,6 +876,9 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 // button one): without min-height: 0 a segmented control grows by its 2px inset on each side.
 // A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
 for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
+// anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
+// header instead (its base rule), never the browser's centred box over the bar.
+out.push(`  @supports (position-area: block-end) { .anchor-below { position-area: block-end span-all; inset: auto; } }`);
 // A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.
 for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"]]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
 for (const c of ["size-control", "size-nested"]) out.push(`  .${c}:not(:has(> *)) { line-height: 1; }`);

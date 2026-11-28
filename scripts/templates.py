@@ -1946,6 +1946,20 @@ def _box_props(decl_props):
     return out
 
 
+BOX_CLASSES = {"h-control", "h-nested", "h-header", "size-control", "size-nested"}
+VOID = {"input", "img", "br", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"}
+
+def _parent_classes(text, pos):
+    """The classes of the element that holds the tag starting at pos: the last tag opened before it and not closed."""
+    stack = []
+    for t in re.finditer(r'<(/?)([a-z][a-z0-9]*)\b([^>]*)>', text[max(0, pos - 4000):pos]):
+        if t.group(1): 
+            while stack and stack.pop()[0] != t.group(2): pass
+        elif t.group(2) not in VOID and not t.group(3).endswith("/"):
+            c = re.search(r'class="([^"]*)"', t.group(3))
+            stack.append((t.group(2), c.group(1).split() if c else []))
+    return stack[-1][1] if stack else []
+
 def expand_defaults(html_):
     """Model the defaults layer for the page lint: give each button, field, label and table header the utility stack
     its element default stands for, then let the author's own classes win where they set the same property, as the
@@ -1980,8 +1994,8 @@ def expand_defaults(html_):
             return m.group(0)
         cm = re.search(r'class="([^"]*)"', attrs)
         own = cm.group(1).split() if cm else []
-        if "h-full" in own:  # an item that fills its control box drops the default control height (the generator's h-full rule)
-            st = st.replace("h-control ", "")
+        if "h-full" in own and "aspect-square" not in own and BOX_CLASSES & set(_parent_classes(m.string, m.start())):
+            st = st.replace("h-control ", "")  # an item that fills its control box drops the default height, as the generator's h-full rule does
         owned = set().union(*(props.get(t, set()) for t in own if ":" not in t)) if own else set()
         keep = [t for t in st.split() if t not in own and not (props.get(t, set()) & owned)]
         cls = " ".join(keep + own)

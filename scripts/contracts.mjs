@@ -60,7 +60,7 @@ function sample(contract) {
     if (d.type === "options") p[k] = ["One", "Two"];
     if (d.type === "rows") p[k] = [["One a", "One b", "One c"], ["Two a", "Two b", "Two c"]];
     // As many items as the longest enum field has values, so every value renders (a trace's fourth state).
-    if (d.type === "items") p[k] = Array.from({ length: Math.max(3, ...Object.values(d.fields).map((f) => f.values?.length || 0)) }, (_, i) => ["One", "Two", "Three", "Four", "Five", "Six"][i]).map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
+    if (d.type === "items") p[k] = Array.from({ length: Math.max(3, ...Object.values(d.fields).map((f) => f.values?.length || 0)) }, (_, i) => `Item ${i + 1}`).map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
       [f, fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
     if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];

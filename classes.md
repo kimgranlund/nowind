@@ -108,7 +108,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.anchor-start` | `position-area: inline-start span-block-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-inline: var(--space-3xs); min-block-size: anchor-size(height)` |
 | `.anchor-bottom-end` | `position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
 | `.anchor-center` | `position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
-| `.anchor-below` | `position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none` |
+| `.anchor-below` | `max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0` |
 | `.select-base` | `appearance: base-select; align-items: center` |
 | `.duration-fade` | `--_duration: var(--duration-fade); transition-duration: var(--duration-fade)` |
 | `.duration-snappy` | `--_duration: var(--duration-snappy); transition-duration: var(--duration-snappy)` |

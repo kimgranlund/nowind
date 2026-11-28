@@ -297,7 +297,7 @@ export class Surface {
   }
 
   // A component's options: the elements carrying a value (a bare data-value only prints one).
-  #options(id) { return [...this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]:not([data-value=""])`)]; }
+  #options(id) { return [...this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]:not([data-value=""])`)].filter((o) => o.closest("[data-a2ui-node]").dataset.a2uiNode === id); }
 
   // Marked options (bind: pressed, selected or current): a click on an option chooses it, writes it to the bound path,
   // moves the mark and closes the popover it sits in; previous and next keys (data-action) move the mark one option.
@@ -306,6 +306,8 @@ export class Surface {
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
     const [prop, dom] = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).find(([, d]) => MARKS[d]) || [];
     if (!prop) return;
+    // A link with somewhere to go and nothing listening (no bound value, no action) just goes there.
+    if (hit.matches("a") && !hit.dataset.action && !isPath(node[prop]) && !node.action && hit.getAttribute("href") && hit.getAttribute("href") !== "#") return;
     const options = this.#options(node.id);
     let b = hit;
     if (hit.dataset.action) {
@@ -323,6 +325,7 @@ export class Surface {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
     if (!node?.action || !e.target.closest("button, a")) return;  // a button's press, or a link that sends an action instead of going
+    if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
     const which = e.target.closest("[data-action], [data-value]:not([data-value=''])");  // which item of a menu or list was pressed

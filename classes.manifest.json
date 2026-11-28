@@ -532,7 +532,7 @@
       "class": "anchor-below",
       "category": "Motion, anchors and select",
       "semantic": false,
-      "declares": "position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none",
+      "declares": "max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0",
       "page": "site/docs/classes.html#class-anchor-below"
     },
     {

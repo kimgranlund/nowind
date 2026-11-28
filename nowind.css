@@ -1223,7 +1223,7 @@
   .anchor-start { position-area: inline-start span-block-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-inline: var(--space-3xs); min-block-size: anchor-size(height); }
   .anchor-bottom-end { position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
   .anchor-center { position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
-  .anchor-below { position-area: block-end span-all; inset: auto; margin: 0; max-width: none; max-height: none; }
+  .anchor-below { max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0; }
   .select-base { appearance: base-select; align-items: center; }
   .duration-fade { --_duration: var(--duration-fade); transition-duration: var(--duration-fade); }
   .duration-snappy { --_duration: var(--duration-snappy); transition-duration: var(--duration-snappy); }
@@ -1495,6 +1495,7 @@
   .size-control > .h-full:not(.aspect-square) { min-height: 0; }
   .size-nested > .h-full { height: auto; align-self: stretch; }
   .size-nested > .h-full:not(.aspect-square) { min-height: 0; }
+  @supports (position-area: block-end) { .anchor-below { position-area: block-end span-all; inset: auto; } }
   :where(td, th).h-control { height: var(--control-height); }
   :where(td, th).h-nested { height: var(--nested-height); }
   .size-control:not(:has(> *)) { line-height: 1; }

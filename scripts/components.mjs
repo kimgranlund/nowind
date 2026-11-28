@@ -78,7 +78,7 @@ const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0;
 const tree = ["reset.css", "defaults.css", "nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
 const utilities = tree.find((n) => n.type === "at" && n.head === "@layer nowind");
 const reset = tree.find((n) => n.type === "at" && n.head === "@layer reset");
-const defaults = tree.find((n) => n.type === "at" && n.head === "@layer defaults");  // its few class-keyed rules (an h-full button drops the control minimum) follow the class
+const defaults = tree.find((n) => n.type === "at" && n.head === "@layer defaults");  // any rule there keyed on a recipe class follows the class (none today: its rules are on elements)
 if (!utilities || !reset || !defaults) throw new Error("components: reset.css, defaults.css and nowind.css each need their @layer block");
 
 const defined = new Set();
