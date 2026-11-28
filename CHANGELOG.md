@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Manifests and registries close:** `check.mjs` now fails when a theme token is in no manifest (named, or matched by a manifest pattern such as `--{palette}-N`), and the examples lint fails when a pattern or block names a component or pattern that doesn't exist. Each registry entry in `components.manifest.json` records `since` (the release it shipped in), `scripted` and the `convenience` classes that match its stacks. A new `classes.manifest.json` gives every class a record: category, semantic or regular, what it declares, its page. Three self-test breaks prove the new checks fire, and each self-test break now has to be caught by its own error. The new check found the status palettes' role variants (`--bg-danger-strong`, `--fg-info-subtle` and the rest) undocumented; the colour manifest's role table now names them as `--{group}-{status}` patterns.
-- Testimonial names are titles (`text-lg font-semibold`).
+- Testimonial names are `text-base font-semibold`, a new "byline" kind in the size contract (a name in a `figcaption`).
 
 - **Hero headline at `text-5xl`** (a new "display headline" kind in the size contract: a display-face heading that names its section); the Data table's search and Filter sit on the bar without fills; the Connections check mark is the nested size. Section headings are bold. The Call to action's button sits on its text's last line (`md:items-end`), and the App shell's sidebar is the grouped sidebar navigation.
 

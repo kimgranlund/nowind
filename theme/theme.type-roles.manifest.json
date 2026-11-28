@@ -500,6 +500,14 @@
         "icon": "none",
         "status": "decided",
         "current": "text-3xl"
+      },
+      {
+        "kind": "byline",
+        "identify": "a person's name in a figcaption (a quote's attribution), above their role",
+        "size": "text-base font-semibold",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-base"
       }
     ],
     "rules": [

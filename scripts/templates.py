@@ -1299,7 +1299,7 @@ def type_audit():
     text-* class, else the nearest ancestor's, else text-base) must be the kind's size. Returns (findings, unclassified)."""
     VOID = {"input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"}
     WANT = {"inline": set(), "navigation": {"base"}, "control": {"base"}, "code cell": {"xl"}, "option label": {"base"}, "cell": {"base"}, "header": {"sm"}, "label": {"sm"}, "supporting": {"sm"},
-            "body": {"base"}, "title": {"lg"}, "section heading": {"3xl"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"3xl"}}
+            "body": {"base"}, "title": {"lg"}, "section heading": {"3xl"}, "byline": {"base"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"3xl"}}
 
     class Node:
         def __init__(self, tag, attrs, parent):
@@ -1353,6 +1353,7 @@ def type_audit():
         if n.tag in ("span", "div", "li", "ol", "ul", "a") and n.alltext().strip():
             if n.parent and n.parent.text.strip(): return None  # inline in a sentence: takes the sentence's size
             if n.attrs.get("role") == "tooltip" or (("absolute" in n.toks or any(t.startswith("anchor-") for t in n.toks)) and any(t.startswith("bg-") for t in n.toks)): return "supporting"
+            if any(a.tag == "figcaption" for a in n.ancestors()) and "font-semibold" in n.toks: return "byline"  # who said it: a name at the body size, set apart by weight
             if "font-semibold" in n.toks or "font-bold" in n.toks: return "title"
             if "font-medium" in n.toks and (n.tag == "span" or "justify-between" in n.toks):
                 sib = n.parent.kids[n.parent.kids.index(n) + 1] if n.parent and n.parent.kids.index(n) + 1 < len(n.parent.kids) else None

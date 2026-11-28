@@ -39,7 +39,7 @@ def quote(text, initials, tone, name, role):
     <blockquote><p class="text-base">“{text}”</p></blockquote>
     <figcaption class="flex items-center gap-sm">
       <span class="{AVATAR} bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
-      <div class="flex flex-col gap-3xs"><span class="text-lg font-semibold">{name}</span><span class="{HELP}">{role}</span></div>
+      <div class="flex flex-col gap-3xs"><span class="text-base font-semibold">{name}</span><span class="{HELP}">{role}</span></div>
     </figcaption>
   </figure>"""
 
