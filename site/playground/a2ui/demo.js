@@ -1,5 +1,5 @@
 // The A2UI surface demo: applies the messages in the editor to a Surface (site/shared/a2ui.js), with a menu that loads the
-// sample form or any catalog component, shows the data model as it
+// sample form, a pattern or any catalog component (and, with ?gallery, every one of them at once), shows the data model as it
 // changes and logs the actions the surface sends. Clear resets the data model, as a host would on that action.
 import { loadCatalog, Surface } from "../../shared/a2ui.js";
 
@@ -35,7 +35,7 @@ function apply() {
 // with an action sends press.
 const SLIDES = ["Colour", "Geometry", "Contracts"];
 const PICTURE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3C/svg%3E";
-function surfaceFor(name) {
+function surfaceFor(name, surfaceId = "sample") {
   const contract = lib.contracts[name], schema = lib.catalog.components[name];
   const ex = structuredClone(contract.examples[0]?.props || {});
   const nodes = [], data = {};
@@ -53,6 +53,7 @@ function surfaceFor(name) {
       : name === "Tabs" ? texts(["Profile settings.", "Billing settings.", "Members."])
       : name === "Modal" ? texts(["This removes the project for everyone."])
       : name === "List" ? texts(["Contoso", "Fabrikam", "Northwind"])
+      : name === "Navbar" ? [{ id: "bell", component: "IconButton", label: "Notifications", icon: "bell", tone: "ghost" }, { id: "me", component: "Avatar", initials: "AL", name: "Ada Lovelace" }]
       : ["One", "Two", "Three"].map((t, i) => ({ id: `item-${i + 1}`, component: "Button", label: t, action: { name: "press", context: { item: t } } }));
     root.children = kids.map((k) => k.id);
     nodes.push(...kids);
@@ -61,18 +62,18 @@ function surfaceFor(name) {
   if (["Image", "Video"].includes(name)) { root.url = PICTURE; if (name === "Video") root.poster = PICTURE; }
   for (const k of schema.required) if (root[k] === undefined && contract.props[k]?.type === "string") root[k] = name;
   return [
-    { createSurface: { surfaceId: "sample", catalogId: "nowind" } },
-    ...(Object.keys(data).length ? [{ updateDataModel: { surfaceId: "sample", path: "/sample", value: data } }] : []),
-    { updateComponents: { surfaceId: "sample", components: [root, ...nodes] } },
+    { createSurface: { surfaceId, catalogId: "nowind" } },
+    ...(Object.keys(data).length ? [{ updateDataModel: { surfaceId, path: "/sample", value: data } }] : []),
+    { updateComponents: { surfaceId, components: [root, ...nodes] } },
   ];
 }
 // A pattern loads as the surface the catalog holds for it: its components and its starting data.
-function patternSurface(id) {
+function patternSurface(id, surfaceId = "sample") {
   const p = lib.catalog.patterns[id];
   return [
-    { createSurface: { surfaceId: "sample", catalogId: "nowind" } },
-    ...Object.entries(p.data).map(([k, value]) => ({ updateDataModel: { surfaceId: "sample", path: `/${k}`, value } })),
-    { updateComponents: { surfaceId: "sample", components: p.components } },
+    { createSurface: { surfaceId, catalogId: "nowind" } },
+    ...Object.entries(p.data).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${k}`, value } })),
+    { updateComponents: { surfaceId, components: p.components } },
   ];
 }
 const load = $("[data-load]");
@@ -88,3 +89,30 @@ editor.value = sample;
 $("[data-apply]").addEventListener("click", apply);
 $("[data-reset]").addEventListener("click", () => { editor.value = sample; apply(); });
 apply();
+
+// ?gallery draws every pattern and every catalog component through the runtime, each in its own example frame, so the
+// rendered review (scripts/review.mjs) checks what an agent's surfaces look like; the root's data-gallery says when it
+// is done.
+if (new URLSearchParams(location.search).has("gallery")) {
+  document.documentElement.dataset.gallery = "drawing";
+  const frames = [
+    ...Object.entries(lib.catalog.patterns || {}).map(([id, p]) => [`pattern-${id}`, p.name, patternSurface(id, `g-${id}`)]),
+    ...Object.keys(lib.catalog.components).sort().map((n) => [`component-${n.toLowerCase()}`, n, surfaceFor(n, `g-${n.toLowerCase()}`)]),
+  ];
+  const section = document.createElement("section");
+  section.setAttribute("aria-labelledby", "a2ui-gallery-title");
+  section.className = "flex flex-col gap-md max-w-container mx-auto pb-md";
+  section.innerHTML = `<h2 id="a2ui-gallery-title" class="text-title-sm">Gallery</h2><div class="flex flex-col gap-grid" data-gallery-frames></div>`;
+  $("main").append(section);
+  const failed = [];
+  for (const [id, name, messages] of frames) {
+    const figure = document.createElement("figure");
+    figure.className = "flex flex-col gap-xs min-w-0";
+    figure.innerHTML = `<figcaption class="text-caption fg-weak">${esc(name)}</figcaption><div data-example="${id}" class="tier-product p-surface rounded-md border border-weak bg-strong"></div>`;
+    section.querySelector("[data-gallery-frames]").append(figure);
+    const s = new Surface(figure.querySelector("[data-example]"), lib, { onError: (e) => failed.push(`${name}: ${e.join("; ")}`) });
+    for (const m of messages) s.apply(m);
+  }
+  if (failed.length) { errorsBox.hidden = false; errorsBox.innerHTML = failed.map((p) => `<p class="text-sm fg-danger">${esc(p)}</p>`).join(""); }
+  document.documentElement.dataset.gallery = "ready";
+}

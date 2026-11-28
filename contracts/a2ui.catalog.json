@@ -1611,7 +1611,7 @@
     },
     "Navbar": {
       "type": "object",
-      "description": "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start. Not for when there are more than five or six places: use SidebarNav.",
+      "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. Not for when there are more than five or six places: use SidebarNav.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"

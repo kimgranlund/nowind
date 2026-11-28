@@ -18,10 +18,6 @@
   :where(:not(select):is(.segmented, .h-nested, .size-control, .size-nested)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 }
 
-@layer defaults {
-  :where(.segment:is(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"])) { min-block-size: 0; }
-}
-
 @layer components {
   .btn { display: inline-flex; justify-content: center; align-items: center; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); font-weight: var(--font-weight-medium); border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; min-height: var(--control-height); padding-inline: var(--control-padding); gap: var(--gutter); isolation: isolate; }
   :where(.btn) { position: relative; }
@@ -105,11 +101,16 @@
   :where(td, th).segmented { height: var(--control-height); }
   .segment { display: inline-flex; align-items: center; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); font-weight: var(--font-weight-medium); color: var(--neutral-11); background-color: transparent; border-width: 0; --_bw: 0px; border-radius: var(--_nest, var(--radius-sm)); cursor: pointer; height: 100%; padding-inline: var(--nested-padding); gap: calc(var(--gutter) / 2); }
   .select-base.segment { padding-inline-end: var(--nested-icon-padding); }
-  .h-control > .segment { height: auto; min-height: 0; align-self: stretch; }
-  .h-nested > .segment { height: auto; min-height: 0; align-self: stretch; }
-  .h-header > .segment { height: auto; min-height: 0; align-self: stretch; }
-  .size-control > .segment { height: auto; min-height: 0; align-self: stretch; }
-  .size-nested > .segment { height: auto; min-height: 0; align-self: stretch; }
+  .h-control > .segment { height: auto; align-self: stretch; }
+  .h-control > .segment:not(.aspect-square) { min-height: 0; }
+  .h-nested > .segment { height: auto; align-self: stretch; }
+  .h-nested > .segment:not(.aspect-square) { min-height: 0; }
+  .h-header > .segment { height: auto; align-self: stretch; }
+  .h-header > .segment:not(.aspect-square) { min-height: 0; }
+  .size-control > .segment { height: auto; align-self: stretch; }
+  .size-control > .segment:not(.aspect-square) { min-height: 0; }
+  .size-nested > .segment { height: auto; align-self: stretch; }
+  .size-nested > .segment:not(.aspect-square) { min-height: 0; }
   .segment:where(:not(td, th):has(> :is(.icon, .h-nested, .size-nested):first-child)) { padding-inline-start: var(--nested-icon-padding); }
   .segment:where(:not(td, th):has(> :is(.icon, .h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }
   .segment:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
@@ -121,14 +122,21 @@
 }
 
 @layer nowind {
-  .btn > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .btn-sm > .h-full { height: auto; min-height: 0; align-self: stretch; }
+  .btn > .h-full { height: auto; align-self: stretch; }
+  .btn > .h-full:not(.aspect-square) { min-height: 0; }
+  .btn-sm > .h-full { height: auto; align-self: stretch; }
+  .btn-sm > .h-full:not(.aspect-square) { min-height: 0; }
   .btn-sm > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
-  .icon-btn > .h-full { height: auto; min-height: 0; align-self: stretch; }
+  .icon-btn > .h-full { height: auto; align-self: stretch; }
+  .icon-btn > .h-full:not(.aspect-square) { min-height: 0; }
   .field > .select-base::picker(select) { position-anchor: --nw-field; }
-  .field > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .badge > .h-full { height: auto; min-height: 0; align-self: stretch; }
+  .field > .h-full { height: auto; align-self: stretch; }
+  .field > .h-full:not(.aspect-square) { min-height: 0; }
+  .badge > .h-full { height: auto; align-self: stretch; }
+  .badge > .h-full:not(.aspect-square) { min-height: 0; }
   .badge > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
-  .segmented > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .segmented > .segment { height: auto; min-height: 0; align-self: stretch; }
+  .segmented > .h-full { height: auto; align-self: stretch; }
+  .segmented > .h-full:not(.aspect-square) { min-height: 0; }
+  .segmented > .segment { height: auto; align-self: stretch; }
+  .segmented > .segment:not(.aspect-square) { min-height: 0; }
 }

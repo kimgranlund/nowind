@@ -4,7 +4,7 @@
 //
 // Usage: node scripts/review.mjs [domain] [--pages a,b] [--widths 375,768] [--roots 12,16] [--quick] [--strict]
 //        node scripts/review.mjs all         the release gate: every domain with --strict (fail on any finding), then the self-test
-//        node scripts/review.mjs --self-test   break the showcase twenty ways and confirm the layout, paint, behaviour and vocabulary checks catch each
+//        node scripts/review.mjs --self-test   break the showcase twenty-two ways and confirm the layout, paint, behaviour and vocabulary checks catch each
 //   domain  form (type, geometry, layout; the default), paint (colour by step in light and dark) behaviour (hover,
 //           press, focus, on, disabled, targets and motion, forced per element over the DevTools protocol) or vocabulary
 //           (each convenience class renders as its utility stack, in every state); one width and root
@@ -53,6 +53,11 @@ const pages = (() => {
   const found = [
     ...readdirSync(join(root, "site")).filter((n) => n.endsWith(".html")).map((n) => `site/${n}`),
     ...readdirSync(join(root, "site/docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
+    // The playground: its index, each project's page, and the A2UI demo's gallery (every pattern and component drawn
+    // through the runtime, as an agent's surfaces are).
+    "site/playground/index.html",
+    ...readdirSync(join(root, "site/playground"), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(root, "site/playground", d.name, "index.html"))).map((d) => `site/playground/${d.name}/index.html`),
+    "site/playground/a2ui/index.html?gallery",
   ].filter((p) => p !== "site/docs/classes.html" && p !== "site/docs/semantic.html" || want);
   if (!want && DOMAINS[domain]?.pages) return DOMAINS[domain].pages.split(",");
   return want ? found.filter((p) => want.split(",").some((w) => p.includes(w))) : found;
@@ -318,13 +323,17 @@ async function main() {
   const once = (method, sessionId) => new Promise((res) => { const l = (m) => { if (m.method === method && m.sessionId === sessionId) { listeners.splice(listeners.indexOf(l), 1); res(m.params); } }; listeners.push(l); });
 
   // Navigate and wait for load, at most 15 seconds, so a page that never finishes loading cannot hang the run.
-  const go = async (url) => { const loaded = once("Page.loadEventFired", sessionId); await send("Page.navigate", { url }, sessionId); await Promise.race([loaded, new Promise((r) => setTimeout(r, 15000))]); };
+  const go = async (url) => {
+    const loaded = once("Page.loadEventFired", sessionId); await send("Page.navigate", { url }, sessionId); await Promise.race([loaded, new Promise((r) => setTimeout(r, 15000))]);
+    // A page that draws after load (the A2UI gallery) says so on the root; wait for it, at most 10s.
+    await send("Runtime.evaluate", { expression: `(async () => { for (let i = 0; i < 100 && document.documentElement.dataset.gallery !== "ready" && (document.documentElement.dataset.gallery || /[?&]gallery/.test(location.search)); i++) await new Promise((r) => setTimeout(r, 100)); return 1; })()`, awaitPromise: true }, sessionId);
+  };
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
   await send("Page.enable", {}, sessionId);
   await send("Runtime.enable", {}, sessionId);
   if (args.includes("--self-test")) {
-    // Break the showcase twenty ways and confirm the layout, paint, behaviour and vocabulary checks report each rule.
+    // Break the showcase twenty-two ways (one in the A2UI gallery) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await go(`${BASE}/site/components.html?audit=layout,paint`);
     const res = {};
@@ -353,6 +362,15 @@ async function main() {
       const got = (await vocabularyPage(send, sessionId)).some((f) => f.rule === "equivalence");
       res.equivalence = !clean ? "already reported before the break" : got ? "caught" : "missed";
     }
+    {
+      // The A2UI gallery: the review reaches what the runtime draws, so a break inside a gallery frame is caught.
+      await go(`${BASE}/site/playground/a2ui/index.html?gallery&audit=layout`);
+      const count = async () => await ev(`(async () => { for (let i = 0; i < 50 && typeof window.nowindRunLayoutAudit !== "function"; i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; return window.nowindRunLayoutAudit().filter((f) => f.rule === "text-overflow").length; })()`);
+      const before = await count();
+      await ev(`(() => { document.querySelector('[data-example^="pattern-"]').insertAdjacentHTML("beforeend", '<p id="nwt-g" style="width:60px;white-space:nowrap">This text will not wrap here</p>'); return 1; })()`);
+      const after = await count();
+      res["gallery-reached"] = after > before ? "caught" : "missed";
+    }
     await go(`${BASE}/site/components.html`);
     const base = new Set((await behaviourPage(send, sessionId)).map((f) => f.rule));
     for (const [rule, js] of Object.entries(BREAKS)) {
@@ -377,7 +395,7 @@ async function main() {
     for (const width of widths) {
       await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 }, sessionId);
       for (const page of pages) {
-        await go(`${BASE}/${page}?audit=${audits.join(",")}`);
+        await go(`${BASE}/${page}${page.includes("?") ? "&" : "?"}audit=${audits.join(",")}`);
         if (DOMAINS[domain].custom) {
           for (const f of await (domain === "vocabulary" ? vocabularyPage : behaviourPage)(send, sessionId)) findings.push({ domain, audit: domain, page, width, root: rootSize, ...f });
           done++;
@@ -388,7 +406,7 @@ async function main() {
         let { result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, sessionId);
         if (!exceptionDetails && /"rule":"missing"/.test(result.value)) {
           // A page that loaded too slowly to run site.js gets one more try before its audits count as missing.
-          await go(`${BASE}/${page}?audit=${audits.join(",")}`);
+          await go(`${BASE}/${page}${page.includes("?") ? "&" : "?"}audit=${audits.join(",")}`);
           ({ result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, sessionId));
         }
         if (exceptionDetails) findings.push({ domain, audit: "harness", rule: "error", page, width, root: rootSize, where: "page", detail: exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text });

@@ -965,9 +965,10 @@ COMPONENTS = [
     },
     {
         "slug": "navbar", "since": "0.20.0", "name": "Navbar", "icon": "ph-browser", "group": "Navigation",
-        "summary": "The app's top bar: a wordmark, the main links, then actions at the end. Below <code>lg</code> the links move into a menu behind a button at the start.",
-        "html": f"""<header class="flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6">
-  <div class="lg:hidden">
+        "summary": "The app's top bar: a wordmark, the main links, then actions at the end. When the bar is narrower than <code>@lg</code> (its own width) the links move into a menu behind a button at the start.",
+        "html": f"""<div class="@container">
+<header class="flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6">
+  <div class="@lg:hidden">
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list"></i></button>
     <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
       <nav aria-label="Main" class="flex flex-col">
@@ -978,7 +979,7 @@ COMPONENTS = [
     </div>
   </div>
   <a href="#" class="inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Acme</span></a>
-  <nav aria-label="Main" class="hidden lg:flex items-center gap-3xs">
+  <nav aria-label="Main" class="hidden @lg:flex items-center gap-3xs">
     <a href="#" aria-current="page" class="inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12"><span>Projects</span></a>
     <a href="#" aria-current="false" class="inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12"><span>Reports</span></a>
     <a href="#" aria-current="false" class="inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12"><span>Team</span></a>
@@ -988,8 +989,9 @@ COMPONENTS = [
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" aria-label="Notifications"><i class="icon ph ph-bell"></i></button>
     <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium">AL</span>
   </div>
-</header>""",
-        "use": ["In an app shell give it <code>h-header</code>, and keep its content on one line: that is the height the rest of the shell assumes.", "The same links twice: <code>hidden lg:flex</code> in the bar, and in a popover behind a <code>lg:hidden</code> menu button."],
+</header>
+</div>""",
+        "use": ["In an app shell give it <code>h-header</code>, and keep its content on one line: that is the height the rest of the shell assumes.", "The same links twice: <code>hidden @lg:flex</code> in the bar, and in a popover behind an <code>@lg:hidden</code> menu button. The bar is its own <code>@container</code>, so it switches by its own width, in a sidebar layout or a narrow pane as well as on a phone."],
         "avoid": ["More than one primary action in the bar."],
     },
     {

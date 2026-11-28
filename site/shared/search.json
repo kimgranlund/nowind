@@ -157,7 +157,7 @@
 ["File upload", "docs/c-file-upload.html", "Component", "A drop zone that is a label for a hidden file input, so a click opens the picker and the whole area is the target."],
 ["Tag input", "docs/c-tag-input.html", "Component", "Chips inside a field box, each with its own remove button, then a bare input for the next one."],
 ["Sidebar navigation", "docs/c-sidebar-nav.html", "Component", "A column of links at the control height, each an icon and a label. aria-current=\"page\" marks where you are, and current: paints it."],
-["Navbar", "docs/c-navbar.html", "Component", "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start."],
+["Navbar", "docs/c-navbar.html", "Component", "The app's top bar: a wordmark, the main links, then actions at the end. When the bar is narrower than @lg (its own width) the links move into a menu behind a button at the start."],
 ["Steps", "docs/c-steps.html", "Component", "A numbered row of the steps in a task: done steps show a check, the current one carries aria-current=\"step\", and a rule joins each to the next."],
 ["Drawer", "docs/c-drawer.html", "Component", "A modal <dialog> that sits against the end edge, opened with command. For filters and settings that work on the page behind it."],
 ["Carousel", "docs/c-carousel.html", "Component", "Slides in a row that snap into place as you swipe or scroll, the neighbours peeking in at each side, with previous and next keys over the peeking edges and a dot per slide, all in CSS: snap-x snap-mandatory on the scroller, snap-center basis-3/4 on each slide, scroll-buttons and scroll-markers for the keys and dots."],

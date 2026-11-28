@@ -1482,11 +1482,16 @@
   .scroll-markers > *::scroll-marker:hover { background-color: var(--neutral-8); }
   .scroll-markers > *::scroll-marker:target-current { background-color: var(--accent-1-9); }
   .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }
-  .h-control > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .h-nested > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .h-header > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .size-control > .h-full { height: auto; min-height: 0; align-self: stretch; }
-  .size-nested > .h-full { height: auto; min-height: 0; align-self: stretch; }
+  .h-control > .h-full { height: auto; align-self: stretch; }
+  .h-control > .h-full:not(.aspect-square) { min-height: 0; }
+  .h-nested > .h-full { height: auto; align-self: stretch; }
+  .h-nested > .h-full:not(.aspect-square) { min-height: 0; }
+  .h-header > .h-full { height: auto; align-self: stretch; }
+  .h-header > .h-full:not(.aspect-square) { min-height: 0; }
+  .size-control > .h-full { height: auto; align-self: stretch; }
+  .size-control > .h-full:not(.aspect-square) { min-height: 0; }
+  .size-nested > .h-full { height: auto; align-self: stretch; }
+  .size-nested > .h-full:not(.aspect-square) { min-height: 0; }
   :where(td, th).h-control { height: var(--control-height); }
   :where(td, th).h-nested { height: var(--nested-height); }
   .size-control:not(:has(> *)) { line-height: 1; }

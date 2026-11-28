@@ -514,7 +514,6 @@ const DEFAULTS_CSS = [
   `:where(button[type="submit"], input[type="submit"]) { background-color: ${DT["button-primary-bg"]}; color: ${DT["button-primary-fg"]}; }`,
   `@media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: ${DT["button-primary-bg-hover"]}; } }`,
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
-  `:where(.h-full:is(${BUTTONS})) { min-block-size: 0; }`,  // a button that fills its box (a segment) takes the box's height, not a control height
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { min-block-size: ${DT["field-height"]}; padding-inline: ${DT["field-padding"]}; }`,
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
@@ -872,7 +871,8 @@ out.push("  .scroll-markers > *::scroll-marker { content: \"\"; inline-size: cal
 out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }");
 // An item that fills its control box takes the box's height, not a control height of its own (the defaults layer gives every
 // button one): without min-height: 0 a segmented control grows by its 2px inset on each side.
-for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; min-height: 0; align-self: stretch; }`);
+// A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
+for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
 // A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.
 for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"]]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
 for (const c of ["size-control", "size-nested"]) out.push(`  .${c}:not(:has(> *)) { line-height: 1; }`);

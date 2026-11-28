@@ -10,7 +10,7 @@
       "value": "current"
     }
   },
-  "description": "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start.",
+  "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start.",
   "props": {
     "id": {
       "type": "id",
@@ -56,130 +56,137 @@
   },
   "root": {
     "part": "root",
-    "element": "header",
-    "class": "flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6",
+    "element": "div",
+    "class": "@container",
     "children": [
       {
-        "part": "compact",
-        "element": "div",
-        "class": "lg:hidden",
+        "part": "bar",
+        "element": "header",
+        "class": "flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6",
         "children": [
           {
-            "part": "menu-button",
-            "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer",
-            "attrs": {
-              "type": "button",
-              "popovertarget": "{id}",
-              "aria-label": "Menu"
-            },
-            "children": [
-              {
-                "part": "menu-icon",
-                "element": "i",
-                "class": "icon ph ph-list"
-              }
-            ]
-          },
-          {
-            "part": "menu",
+            "part": "compact",
             "element": "div",
-            "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
-            "attrs": {
-              "id": "{id}",
-              "popover": true
-            },
+            "class": "@lg:hidden",
             "children": [
               {
-                "part": "menu-nav",
-                "element": "nav",
-                "class": "flex flex-col",
+                "part": "menu-button",
+                "element": "button",
+                "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer",
                 "attrs": {
-                  "aria-label": "Main"
+                  "type": "button",
+                  "popovertarget": "{id}",
+                  "aria-label": "Menu"
                 },
                 "children": [
                   {
-                    "part": "menu-link",
-                    "element": "a",
-                    "each": "items",
-                    "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3",
+                    "part": "menu-icon",
+                    "element": "i",
+                    "class": "icon ph ph-list"
+                  }
+                ]
+              },
+              {
+                "part": "menu",
+                "element": "div",
+                "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+                "attrs": {
+                  "id": "{id}",
+                  "popover": true
+                },
+                "children": [
+                  {
+                    "part": "menu-nav",
+                    "element": "nav",
+                    "class": "flex flex-col",
                     "attrs": {
-                      "href": "{item.href}",
-                      "data-value": "{item.label}",
-                      "aria-current": "{?item.label=@value:page:false}"
+                      "aria-label": "Main"
                     },
                     "children": [
                       {
-                        "part": "menu-label",
-                        "element": "span",
-                        "text": "{item.label}"
+                        "part": "menu-link",
+                        "element": "a",
+                        "each": "items",
+                        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3",
+                        "attrs": {
+                          "href": "{item.href}",
+                          "data-value": "{item.label}",
+                          "aria-current": "{?item.label=@value:page:false}"
+                        },
+                        "children": [
+                          {
+                            "part": "menu-label",
+                            "element": "span",
+                            "text": "{item.label}"
+                          }
+                        ]
                       }
                     ]
                   }
                 ]
               }
             ]
-          }
-        ]
-      },
-      {
-        "part": "brand",
-        "element": "a",
-        "class": "inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
-        "attrs": {
-          "href": "#"
-        },
-        "children": [
-          {
-            "part": "brand-icon",
-            "element": "i",
-            "class": "icon ph-bold ph-{brandIcon} fg-accent-1-9"
           },
           {
-            "part": "brand-label",
-            "element": "span",
-            "text": "{brand}"
-          }
-        ]
-      },
-      {
-        "part": "links",
-        "element": "nav",
-        "class": "hidden lg:flex items-center gap-3xs",
-        "attrs": {
-          "aria-label": "Main"
-        },
-        "children": [
-          {
-            "part": "link",
+            "part": "brand",
             "element": "a",
-            "each": "items",
-            "class": "inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12",
+            "class": "inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
-              "href": "{item.href}",
-              "data-value": "{item.label}",
-              "aria-current": "{?item.label=@value:page:false}"
+              "href": "#"
             },
             "children": [
               {
-                "part": "link-label",
+                "part": "brand-icon",
+                "element": "i",
+                "class": "icon ph-bold ph-{brandIcon} fg-accent-1-9"
+              },
+              {
+                "part": "brand-label",
                 "element": "span",
-                "text": "{item.label}"
+                "text": "{brand}"
               }
             ]
+          },
+          {
+            "part": "links",
+            "element": "nav",
+            "class": "hidden @lg:flex items-center gap-3xs",
+            "attrs": {
+              "aria-label": "Main"
+            },
+            "children": [
+              {
+                "part": "link",
+                "element": "a",
+                "each": "items",
+                "class": "inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12",
+                "attrs": {
+                  "href": "{item.href}",
+                  "data-value": "{item.label}",
+                  "aria-current": "{?item.label=@value:page:false}"
+                },
+                "children": [
+                  {
+                    "part": "link-label",
+                    "element": "span",
+                    "text": "{item.label}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "part": "spacer",
+            "element": "span",
+            "class": "grow"
+          },
+          {
+            "part": "actions",
+            "element": "div",
+            "class": "flex items-center gap-xs",
+            "slot": "children"
           }
         ]
-      },
-      {
-        "part": "spacer",
-        "element": "span",
-        "class": "grow"
-      },
-      {
-        "part": "actions",
-        "element": "div",
-        "class": "flex items-center gap-xs",
-        "slot": "children"
       }
     ]
   },

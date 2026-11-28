@@ -1761,10 +1761,10 @@
       "name": "Navbar",
       "group": "Navigation",
       "page": "site/docs/c-navbar.html",
-      "summary": "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start.",
+      "summary": "The app's top bar: a wordmark, the main links, then actions at the end. When the bar is narrower than @lg (its own width) the links move into a menu behind a button at the start.",
       "use": [
         "In an app shell give it h-header, and keep its content on one line: that is the height the rest of the shell assumes.",
-        "The same links twice: hidden lg:flex in the bar, and in a popover behind a lg:hidden menu button."
+        "The same links twice: hidden @lg:flex in the bar, and in a popover behind an @lg:hidden menu button. The bar is its own @container, so it switches by its own width, in a sidebar layout or a narrow pane as well as on a phone."
       ],
       "avoid": [
         "More than one primary action in the bar."
@@ -1773,6 +1773,9 @@
         "example"
       ],
       "classes": [
+        "@container",
+        "@lg:flex",
+        "@lg:hidden",
         "anchor-bottom",
         "bg-accent-2-9",
         "bg-neutral-1",
@@ -1804,8 +1807,6 @@
         "inline-flex",
         "items-center",
         "justify-center",
-        "lg:flex",
-        "lg:hidden",
         "no-underline",
         "p-inset",
         "px-control",
