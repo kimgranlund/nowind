@@ -1962,13 +1962,13 @@ def expand_defaults(html_):
             return STACKS["textarea"]
         if tag == "label" and not re.search(r'<input[^>]*type="(checkbox|radio)"', inner or ""):
             return STACKS["label"]
-        if tag == "th":
-            return STACKS["th"]
+        if tag == "th":  # a header whose sort button carries its text takes the size from the button
+            return None if "<button" in (inner or "") else STACKS["th"]
         return None
     def one(m):
         tag, attrs = m.group(1), m.group(2)
-        rest = html_[m.end():m.end() + 300]
-        st = stack_for(tag, attrs, rest.split(f"</{tag}>")[0] if tag == "label" else "")
+        rest = m.string[m.end():m.end() + 300]  # the chunk being rewritten, not the whole page (a select splits it)
+        st = stack_for(tag, attrs, rest.split(f"</{tag}>")[0] if tag in ("label", "th") else "")
         if not st:
             return m.group(0)
         cm = re.search(r'class="([^"]*)"', attrs)

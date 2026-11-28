@@ -57,6 +57,7 @@ function sample(contract) {
     if (d.type === "string") p[k] = d.required ? `${contract.name} ${k}` : undefined;
     if (d.type === "id") p[k] = `cx-${contract.id}`;
     if (d.type === "options") p[k] = ["One", "Two"];
+    if (d.type === "rows") p[k] = [["One a", "One b", "One c"], ["Two a", "Two b", "Two c"]];
     if (d.type === "items") p[k] = ["One", "Two", "Three"].map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
       [f, fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
@@ -95,8 +96,13 @@ export function checkContracts(root = defaultRoot) {
     }
     // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
     const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
-    const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, last: { type: "boolean" }, item: { type: "string" } };
-    const known = (n) => props[n] || REPEAT[n] || (n.startsWith("item.") && fields[n.slice(5)] ? { ...fields[n.slice(5)], field: true } : undefined);
+    const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, first: { type: "boolean" }, last: { type: "boolean" }, item: { type: "string" } };
+    const known = (n) => {
+      const [head, rest] = n.split(".");
+      if (rest === undefined) return props[n] || REPEAT[n];
+      if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
+      if (head === "row") return REPEAT[rest];
+    };
     const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>]/)[0].trim();
     for (const part of parts(contract.root)) {
       for (const [key, values] of Object.entries(part.variants || {})) {
@@ -147,29 +153,41 @@ export function checkContracts(root = defaultRoot) {
     if (all.length > 5000) errors.push(`${file}: ${all.length} combinations of its enum and boolean props, more than the 5,000 the check renders. Fix: fewer variant props, or split the component.`);
     for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${render(contract, { ...sample(contract), ...combo })}</div>`);
     for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
-    // The docs examples: every element a recipe part would render is a combination the recipe can make.
-    for (const part of parts(contract.root)) {
+    // The docs examples: every element a recipe part would render is a combination the recipe can make. An element
+    // may carry the base classes of several parts (a caret and a mark icon are both icon icon-sm ph-bold): it passes
+    // when one of them makes it, and an error names the most specific.
+    const base = (part) => (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
+    const judge = (part, cls) => {
       const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
       const templated = (part.class || "").split(/\s+/).filter((c) => c.includes("{")).map((c) => new RegExp("^" + c.replace(/\{[^}]+\}/g, "[a-z0-9-]+") + "$"));
-      if (!base.length || !part.variants) continue;
-      for (const html of (slug === "none" ? [] : docs[slug]) || []) {
-        for (const m of html.matchAll(new RegExp(`<${part.element}\\b[^>]*class="([^"]*)"`, "g"))) {
-          let rest = new Set(m[1].split(/\s+/).filter(Boolean));
-          if (!base.every((c) => rest.has(c))) continue;
-          for (const c of base) rest.delete(c);
-          // Keys for one prop (tone|style=soft, tone|style=solid) are tried together: the best match among them wins.
-          const byProp = {};
-          for (const [key, values] of Object.entries(part.variants)) (byProp[key.split("|")[0]] ||= []).push(values);
-          for (const [prop, sets] of Object.entries(byProp)) {
-            const options = sets.flatMap((values) => Object.entries(values)).map(([v, cls]) => [v, cls.split(/\s+/).filter(Boolean)])
-              .filter(([, cls]) => cls.every((c) => rest.has(c))).sort((a, b) => b[1].length - a[1].length);
-            if (!options.length) { errors.push(`${file}: a ${part.part} in the ${slug} docs examples matches no ${prop} value: class="${m[1]}". Fix: the recipe, or the example.`); rest = null; break; }
-            for (const c of options[0][1]) rest.delete(c);
-          }
-          if (!rest) continue;
-          const extra = [...rest].filter((c) => !LAYOUT.test(c) && !templated.some((r) => r.test(c)));
-          if (extra.length) errors.push(`${file}: a ${part.part} in the ${slug} docs examples adds ${extra.join(" ")}, which the recipe doesn't make: class="${m[1]}". Fix: a variant in the contract, or drop it from the example.`);
-        }
+      let rest = new Set(cls);
+      for (const c of base) rest.delete(c);
+      // Keys for one prop (tone|style=soft, tone|style=solid) are tried together: the best match among them wins. When
+      // every key for a prop carries a condition, the element may be one where none holds (the last step's rule).
+      const byProp = {};
+      for (const [key, values] of Object.entries(part.variants)) (byProp[key.split("|")[0]] ||= []).push([key, values]);
+      for (const [prop, sets] of Object.entries(byProp)) {
+        const options = sets.flatMap(([, values]) => Object.entries(values)).map(([v, c]) => [v, c.split(/\s+/).filter(Boolean)])
+          .filter(([, c]) => c.every((x) => rest.has(x))).sort((a, b) => b[1].length - a[1].length);
+        if (!options.length && sets.every(([key]) => key.includes("|"))) continue;
+        if (!options.length) return `matches no ${prop} value`;
+        for (const c of options[0][1]) rest.delete(c);
+      }
+      const extra = [...rest].filter((c) => !LAYOUT.test(c) && !templated.some((r) => r.test(c)));
+      return extra.length ? `adds ${extra.join(" ")}, which the recipe doesn't make` : "";
+    };
+    const checked = parts(contract.root).map((part) => ({ part, base: (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{")) }))
+      .filter(({ base }) => base.length);  // a part without variants only clears an element; it is never what an error names
+    for (const html of (slug === "none" ? [] : docs[slug]) || []) {
+      for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*class="([^"]*)"/g)) {
+        const cls = m[2].split(/\s+/).filter(Boolean);
+        const candidates = checked.filter(({ part, base }) => part.element === m[1] && base.every((c) => cls.includes(c))).sort((a, b) => b.base.length - a.base.length);
+        if (!candidates.some(({ part }) => part.variants)) continue;
+        if (candidates.some(({ part }) => !part.variants && base(part).length === cls.filter((c) => !LAYOUT.test(c)).length)) continue;
+        const verdicts = candidates.filter(({ part }) => part.variants).map(({ part }) => [part, judge(part, cls)]);
+        if (verdicts.some(([, v]) => !v)) continue;
+        const [part, why] = verdicts[0];
+        errors.push(`${file}: a ${part.part} in the ${slug} docs examples ${why}: class="${m[2]}". Fix: ${why.startsWith("adds") ? "a variant in the contract, or drop it from the example" : "the recipe, or the example"}.`);
       }
     }
   }

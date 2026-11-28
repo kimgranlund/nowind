@@ -171,6 +171,47 @@
       ],
       "additionalProperties": false
     },
+    "Avatar": {
+      "type": "object",
+      "description": "Initials on a solid, one control height round; in a group each after the first overlaps the one before.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Avatar"
+        },
+        "initials": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Up to two letters, or +5 for the rest of a group."
+        },
+        "name": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Whose they are, shown on hover."
+        },
+        "tone": {
+          "enum": [
+            "accent-1",
+            "accent-2",
+            "accent-3",
+            "neutral"
+          ],
+          "description": "The fill: an accent for a person, neutral for a count.",
+          "default": "accent-1"
+        },
+        "overlap": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Overlaps the avatar before it, in a group.",
+          "default": false
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "initials"
+      ],
+      "additionalProperties": false
+    },
     "Badge": {
       "type": "object",
       "description": "A status as a small pill: a word, an optional icon, a tone, soft or solid. Not for when it is a label someone added, not a status: use Tag.",
@@ -638,6 +679,37 @@
       ],
       "additionalProperties": false
     },
+    "CodeBlock": {
+      "type": "object",
+      "description": "A <figure> with a caption naming the file and a copy button, over a <pre> that scrolls sideways rather than wrap.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "CodeBlock"
+        },
+        "file": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The file's name, the caption."
+        },
+        "code": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The code, as text."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "file",
+        "code"
+      ],
+      "additionalProperties": false
+    },
     "ColorPicker": {
       "type": "object",
       "description": "The browser's colour input as a swatch, with the label and the colour's hex beside it.",
@@ -813,6 +885,56 @@
       ],
       "additionalProperties": false
     },
+    "Composer": {
+      "type": "object",
+      "description": "A message box: context chips, a text area that grows with what is typed, then Attach at the start and, at the end, the model and one round key: Dictate while the box is empty, Send once something is typed. Not for when the text is a field in a form, not a message: use TextArea.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Composer"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The box's hint.",
+          "default": "How can I help you today?"
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What is typed, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "chips": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Context attached to the message (a file's name)."
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The models to choose from."
+        },
+        "model": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chosen model, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component"
+      ],
+      "additionalProperties": false
+    },
     "DateRange": {
       "type": "object",
       "description": "Two dates under one legend: where a range starts and where it ends. Not for when people pick days by looking at the month: use Calendar.",
@@ -893,6 +1015,51 @@
         "id",
         "component",
         "label"
+      ],
+      "additionalProperties": false
+    },
+    "DescriptionList": {
+      "type": "object",
+      "description": "Terms and their values in a <dl>: one column on a phone, the term beside its value from sm up. Not for when several records share the same fields: use Table.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "DescriptionList"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "term": {
+                "type": "string",
+                "description": "What it is."
+              },
+              "value": {
+                "type": "string",
+                "description": "Its value."
+              },
+              "figures": {
+                "type": "boolean",
+                "description": "The value is a figure: tabular numerals."
+              }
+            },
+            "required": [
+              "term",
+              "value"
+            ]
+          },
+          "description": "The terms and values."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items"
       ],
       "additionalProperties": false
     },
@@ -1210,6 +1377,28 @@
       ],
       "additionalProperties": false
     },
+    "Kbd": {
+      "type": "object",
+      "description": "A key in running text, at the nested height with a keycap's padding and corner, in the mono face.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Kbd"
+        },
+        "key": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The key's label (⌘, K, Enter)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "key"
+      ],
+      "additionalProperties": false
+    },
     "Link": {
       "type": "object",
       "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so. Not for when it does something on this page instead of going somewhere: use Button. Not for when it shows where the page sits in the site: use Breadcrumbs.",
@@ -1261,7 +1450,7 @@
     },
     "List": {
       "type": "object",
-      "description": "Items of one kind in order, each in its own <li>: a column, or a wrapping row. Not for when people compare items across several values: use table.",
+      "description": "Items of one kind in order, each in its own <li>: a column, or a wrapping row. Not for when people compare items across several values: use Table.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1318,6 +1507,50 @@
       "required": [
         "id",
         "component"
+      ],
+      "additionalProperties": false
+    },
+    "MediaCard": {
+      "type": "object",
+      "description": "A card led by a 16:9 media area (an image, or an icon on a tint), then a kicker, a title and its author; beside the media from a medium container up. Not for when there is no media to lead with: use Card.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "MediaCard"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The title."
+        },
+        "kicker": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A short label above it (Case study)."
+        },
+        "image": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The media's image."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "An icon for the media area when there is no image.",
+          "default": "image"
+        },
+        "initials": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The author's initials."
+        },
+        "byline": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The author and a detail (6 min read)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
       ],
       "additionalProperties": false
     },
@@ -1581,6 +1814,75 @@
       ],
       "additionalProperties": false
     },
+    "Progress": {
+      "type": "object",
+      "description": "A native <progress> under its label, with the value as text at the end of the label row. Not for when how far along it is isn't known: use Loading.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Progress"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What is in progress."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "How far, out of max."
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The whole.",
+          "default": 100
+        },
+        "text": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The value as words (64%, 6.4 of 10 GB)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "ResponseActions": {
+      "type": "object",
+      "description": "The row under a generated answer: copy, helpful and not helpful as pressed toggles, retry, the version switcher, then a quiet line of when and how long.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ResponseActions"
+        },
+        "rating": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "up or down once rated, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "version": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Which version shows (2 / 3)."
+        },
+        "meta": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "When, and how long (Just now · 340 tokens)."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component"
+      ],
+      "additionalProperties": false
+    },
     "Row": {
       "type": "object",
       "description": "A layout primitive: children side by side, wrapping when they don't fit, a space step apart.",
@@ -1818,9 +2120,52 @@
       ],
       "additionalProperties": false
     },
+    "Stat": {
+      "type": "object",
+      "description": "One figure in a card: what it counts, the value in tabular figures, how it moved and against what.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Stat"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it counts."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The figure, formatted."
+        },
+        "change": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "How it moved (12%)."
+        },
+        "trend": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "description": "Which way it moved: up is good (green), down is bad (red).",
+          "default": "up"
+        },
+        "note": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Against what (vs. last month)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
     "Steps": {
       "type": "object",
-      "description": "A numbered row of a task's steps: done steps show a check, the current one is outlined in the accent, and a rule joins each to the next. Not for when only how far along matters, not the named steps: use progress.",
+      "description": "A numbered row of a task's steps: done steps show a check, the current one is outlined in the accent, and a rule joins each to the next. Not for when only how far along matters, not the named steps: use Progress.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1860,6 +2205,86 @@
         "id",
         "component",
         "items"
+      ],
+      "additionalProperties": false
+    },
+    "Table": {
+      "type": "object",
+      "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows. Not for when it describes one thing, a term and a value a line: use DescriptionList. Not for when each record is one line of text: use List.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Table"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the rows are, the table's name."
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The header."
+              },
+              "align": {
+                "enum": [
+                  "start",
+                  "end"
+                ],
+                "description": "end for figures, which also take tabular figures."
+              },
+              "mono": {
+                "type": "boolean",
+                "description": "Cells in the mono face (ids, amounts)."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The columns, in order."
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "The rows: each a list of cell texts in column order."
+        },
+        "sortable": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Headers sort the rows.",
+          "default": false
+        },
+        "sort": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The column the rows are sorted by."
+        },
+        "direction": {
+          "enum": [
+            "ascending",
+            "descending"
+          ],
+          "description": "The sort order.",
+          "default": "ascending"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "columns",
+        "rows"
       ],
       "additionalProperties": false
     },
@@ -2100,6 +2525,62 @@
       ],
       "additionalProperties": false
     },
+    "Timeline": {
+      "type": "object",
+      "description": "Events in order down a rule: a small round marker with an icon for each, its title and when it happened. Not for when the events are an agent's steps, with a state and detail each: use Trace. Not for when they are the stages of a task still under way: use Steps.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Timeline"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "What happened."
+              },
+              "time": {
+                "type": "string",
+                "description": "When."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon in the marker."
+              },
+              "tone": {
+                "enum": [
+                  "success",
+                  "accent",
+                  "neutral",
+                  "danger"
+                ],
+                "description": "The marker's colour: success for a finished event."
+              }
+            },
+            "required": [
+              "title",
+              "time",
+              "icon"
+            ]
+          },
+          "description": "The events, newest first."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "Toast": {
       "type": "object",
       "description": "A brief confirmation on the inverse colours: an icon, the message, and one action. Not for when the message must stay until it's dealt with: use Alert.",
@@ -2174,6 +2655,61 @@
         "component",
         "icon",
         "label"
+      ],
+      "additionalProperties": false
+    },
+    "Trace": {
+      "type": "object",
+      "description": "What an agent did, one step to a row: a round mark for its state, its name, its time or status, and the detail behind a <details>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come. Not for when the events are finished history with no state or detail: use Timeline.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Trace"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The step's name."
+              },
+              "state": {
+                "enum": [
+                  "done",
+                  "running",
+                  "waiting",
+                  "failed"
+                ],
+                "description": "Where it stands."
+              },
+              "status": {
+                "type": "string",
+                "description": "Its time once done (0.2 s), else a word (Running)."
+              },
+              "detail": {
+                "type": "string",
+                "description": "What it found or did, behind the row."
+              }
+            },
+            "required": [
+              "label",
+              "state",
+              "status"
+            ]
+          },
+          "description": "The steps, in order."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items"
       ],
       "additionalProperties": false
     },
@@ -2313,6 +2849,7 @@
     "ActionMenu": "components/action-menu.json",
     "Alert": "components/alert.json",
     "AudioPlayer": "components/audio-player.json",
+    "Avatar": "components/avatar.json",
     "Badge": "components/badge.json",
     "Banner": "components/banner.json",
     "Breadcrumbs": "components/breadcrumbs.json",
@@ -2323,12 +2860,15 @@
     "Carousel": "components/carousel.json",
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",
+    "CodeBlock": "components/code-block.json",
     "ColorPicker": "components/color-picker.json",
     "Column": "components/column.json",
     "Combobox": "components/combobox.json",
     "CommandPalette": "components/command-palette.json",
+    "Composer": "components/composer.json",
     "DateRange": "components/date-range.json",
     "DateTimeInput": "components/date-time-field.json",
+    "DescriptionList": "components/description-list.json",
     "Modal": "components/dialog.json",
     "Divider": "components/divider.json",
     "Drawer": "components/drawer.json",
@@ -2337,29 +2877,37 @@
     "IconButton": "components/icon-button.json",
     "Icon": "components/icon.json",
     "Image": "components/image.json",
+    "Kbd": "components/kbd.json",
     "Link": "components/link.json",
     "List": "components/list.json",
     "Loading": "components/loading.json",
+    "MediaCard": "components/media-card.json",
     "Menu": "components/menu.json",
     "Navbar": "components/navbar.json",
     "NumberField": "components/number-field.json",
     "OneTimeCode": "components/otp.json",
     "Pagination": "components/pagination.json",
     "PopoverCard": "components/popover-card.json",
+    "Progress": "components/progress.json",
+    "ResponseActions": "components/response-actions.json",
     "Row": "components/row.json",
     "Segmented": "components/segmented.json",
     "Select": "components/select.json",
     "SidebarNav": "components/sidebar-nav.json",
     "Slider": "components/slider.json",
+    "Stat": "components/stat.json",
     "Steps": "components/steps.json",
+    "Table": "components/table.json",
     "Tabs": "components/tabs.json",
     "TagInput": "components/tag-input.json",
     "Tag": "components/tag.json",
     "TextField": "components/text-field.json",
     "Text": "components/text.json",
     "TextArea": "components/textarea.json",
+    "Timeline": "components/timeline.json",
     "Toast": "components/toast.json",
     "Tooltip": "components/tooltip.json",
+    "Trace": "components/trace.json",
     "TreeFolder": "components/tree-folder.json",
     "Tree": "components/tree.json",
     "Video": "components/video.json"

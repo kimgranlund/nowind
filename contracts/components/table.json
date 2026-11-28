@@ -1,0 +1,316 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "table",
+  "name": "Table",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Table"
+  },
+  "behaviour": "sort",
+  "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows.",
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "What the rows are, the table's name.",
+      "required": true
+    },
+    "columns": {
+      "type": "items",
+      "description": "The columns, in order.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The header.",
+          "required": true
+        },
+        "align": {
+          "type": "enum",
+          "description": "end for figures, which also take tabular figures.",
+          "values": [
+            "start",
+            "end"
+          ]
+        },
+        "mono": {
+          "type": "boolean",
+          "description": "Cells in the mono face (ids, amounts)."
+        }
+      }
+    },
+    "rows": {
+      "type": "rows",
+      "description": "The rows: each a list of cell texts in column order.",
+      "required": true
+    },
+    "sortable": {
+      "type": "boolean",
+      "description": "Headers sort the rows.",
+      "default": false
+    },
+    "sort": {
+      "type": "string",
+      "description": "The column the rows are sorted by."
+    },
+    "direction": {
+      "type": "enum",
+      "description": "The sort order.",
+      "values": [
+        "ascending",
+        "descending"
+      ],
+      "default": "ascending"
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "rounded-md bg-neutral-1 border border-neutral-6 overflow-x-auto",
+    "children": [
+      {
+        "part": "table",
+        "element": "table",
+        "class": "w-full",
+        "attrs": {
+          "aria-label": "{label}"
+        },
+        "children": [
+          {
+            "part": "head",
+            "element": "thead",
+            "class": "bg-neutral-2",
+            "children": [
+              {
+                "part": "head-row",
+                "element": "tr",
+                "children": [
+                  {
+                    "part": "header",
+                    "element": "th",
+                    "each": "columns",
+                    "class": "h-control border-b border-neutral-6",
+                    "variants": {
+                      "first": {
+                        "true": "ps-md",
+                        "false": "ps-control"
+                      },
+                      "last": {
+                        "true": "pe-md",
+                        "false": "pe-control"
+                      },
+                      "item.align": {
+                        "start": "text-start",
+                        "end": "text-end",
+                        "undefined": "text-start"
+                      },
+                      "sortable": {
+                        "true": "py-0",
+                        "false": "text-sm font-medium fg-neutral-11"
+                      }
+                    },
+                    "attrs": {
+                      "aria-sort": "{?sortable&item.label=@sort:{direction}:}{?sortable&item.label!=@sort:none:}"
+                    },
+                    "text": "{item.label|!sortable}",
+                    "children": [
+                      {
+                        "part": "sort",
+                        "element": "button",
+                        "class": "inline-flex items-center gap-gutter-half min-h-0 p-0 border-0 bg-transparent text-sm font-medium cursor-pointer",
+                        "when": "sortable",
+                        "attrs": {
+                          "type": "button",
+                          "data-sort": "{item.label}"
+                        },
+                        "variants": {
+                          "sortable|item.label=@sort": {
+                            "true": "fg-neutral-12",
+                            "false": ""
+                          },
+                          "sortable|item.label!=@sort": {
+                            "true": "fg-neutral-11 hover:fg-neutral-12",
+                            "false": ""
+                          }
+                        },
+                        "children": [
+                          {
+                            "part": "sorted-icon-start",
+                            "element": "i",
+                            "class": "icon icon-sm ph-bold ph-caret-{?direction=descending:down:up}",
+                            "when": "item.align=end&item.label=@sort"
+                          },
+                          {
+                            "part": "sort-icon-start",
+                            "element": "i",
+                            "class": "icon icon-sm ph-bold ph-caret-up-down",
+                            "when": "item.align=end&item.label!=@sort"
+                          },
+                          {
+                            "part": "sort-label",
+                            "element": "span",
+                            "text": "{item.label}"
+                          },
+                          {
+                            "part": "sorted-icon-end",
+                            "element": "i",
+                            "class": "icon icon-sm ph-bold ph-caret-{?direction=descending:down:up}",
+                            "when": "item.align!=end&item.label=@sort"
+                          },
+                          {
+                            "part": "sort-icon-end",
+                            "element": "i",
+                            "class": "icon icon-sm ph-bold ph-caret-up-down",
+                            "when": "item.align!=end&item.label!=@sort"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "part": "body",
+            "element": "tbody",
+            "children": [
+              {
+                "part": "row",
+                "element": "tr",
+                "each": "rows",
+                "class": "transition state",
+                "children": [
+                  {
+                    "part": "cell",
+                    "element": "td",
+                    "each": "item",
+                    "along": "columns",
+                    "class": "h-control",
+                    "text": "{item}",
+                    "variants": {
+                      "first": {
+                        "true": "ps-md",
+                        "false": "ps-control"
+                      },
+                      "last": {
+                        "true": "pe-md",
+                        "false": "pe-control"
+                      },
+                      "row.last": {
+                        "true": "",
+                        "false": "border-b border-neutral-6"
+                      },
+                      "column.align": {
+                        "start": "",
+                        "end": "text-end tabular-nums",
+                        "undefined": ""
+                      },
+                      "column.mono": {
+                        "true": "font-mono",
+                        "false": "",
+                        "undefined": ""
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "sorted": {
+      "trigger": "aria-sort on the header"
+    },
+    "hover": {
+      "trigger": ":hover on a row"
+    }
+  },
+  "events": {
+    "change": "click on a header"
+  },
+  "a11y": {
+    "role": "table",
+    "name": "Its label (aria-label).",
+    "keyboard": "Tab reaches each header's button when sortable; Enter sorts by it, again to reverse."
+  },
+  "alternatives": [
+    {
+      "use": "description-list",
+      "when": "it describes one thing, a term and a value a line"
+    },
+    {
+      "use": "list",
+      "when": "each record is one line of text"
+    }
+  ],
+  "examples": [
+    {
+      "id": "invoices",
+      "props": {
+        "label": "Invoices",
+        "columns": [
+          {
+            "label": "Invoice",
+            "mono": true
+          },
+          {
+            "label": "Status"
+          },
+          {
+            "label": "Amount",
+            "align": "end",
+            "mono": true
+          }
+        ],
+        "rows": [
+          [
+            "INV-1042",
+            "Paid",
+            "$1,280.00"
+          ],
+          [
+            "INV-1043",
+            "Pending",
+            "$640.50"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sortable",
+      "props": {
+        "label": "Customers",
+        "sortable": true,
+        "sort": "Name",
+        "columns": [
+          {
+            "label": "Name"
+          },
+          {
+            "label": "Seats",
+            "align": "end",
+            "mono": true
+          }
+        ],
+        "rows": [
+          [
+            "Contoso",
+            "48"
+          ],
+          [
+            "Fabrikam",
+            "12"
+          ],
+          [
+            "Northwind",
+            "7"
+          ]
+        ]
+      }
+    }
+  ]
+}

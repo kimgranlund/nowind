@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "timeline",
+  "name": "Timeline",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Timeline"
+  },
+  "description": "Events in order down a rule: a small round marker with an icon for each, its title and when it happened.",
+  "props": {
+    "items": {
+      "type": "items",
+      "description": "The events, newest first.",
+      "required": true,
+      "fields": {
+        "title": {
+          "type": "string",
+          "description": "What happened.",
+          "required": true
+        },
+        "time": {
+          "type": "string",
+          "description": "When.",
+          "required": true
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon in the marker.",
+          "required": true
+        },
+        "tone": {
+          "type": "enum",
+          "description": "The marker's colour: success for a finished event.",
+          "values": [
+            "success",
+            "accent",
+            "neutral",
+            "danger"
+          ]
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "ol",
+    "class": "flex flex-col list-none p-0 max-w-form",
+    "children": [
+      {
+        "part": "event",
+        "element": "li",
+        "each": "items",
+        "class": "flex gap-sm",
+        "children": [
+          {
+            "part": "track",
+            "element": "div",
+            "class": "flex flex-col items-center",
+            "children": [
+              {
+                "part": "marker",
+                "element": "span",
+                "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
+                "variants": {
+                  "item.tone": {
+                    "success": "bg-success-3 fg-success-11",
+                    "accent": "bg-accent-1-3 fg-accent-1-11",
+                    "neutral": "bg-neutral-3 fg-neutral-11",
+                    "danger": "bg-danger-3 fg-danger-11",
+                    "undefined": "bg-neutral-3 fg-neutral-11"
+                  }
+                },
+                "children": [
+                  {
+                    "part": "icon",
+                    "element": "i",
+                    "class": "icon icon-sm ph-bold ph-{item.icon}"
+                  }
+                ]
+              },
+              {
+                "part": "rule",
+                "element": "span",
+                "class": "grow border-s border-neutral-6",
+                "when": "!last",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              }
+            ]
+          },
+          {
+            "part": "text",
+            "element": "div",
+            "class": "flex flex-col gap-3xs",
+            "variants": {
+              "last": {
+                "false": "pb-md",
+                "true": ""
+              }
+            },
+            "children": [
+              {
+                "part": "title",
+                "element": "span",
+                "class": "text-base fg-neutral-12",
+                "text": "{item.title}"
+              },
+              {
+                "part": "time",
+                "element": "span",
+                "class": "text-sm fg-neutral-11",
+                "text": "{item.time}"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "list",
+    "name": "None; a heading above names it.",
+    "keyboard": "None."
+  },
+  "alternatives": [
+    {
+      "use": "trace",
+      "when": "the events are an agent's steps, with a state and detail each"
+    },
+    {
+      "use": "steps",
+      "when": "they are the stages of a task still under way"
+    }
+  ],
+  "examples": [
+    {
+      "id": "deploy",
+      "props": {
+        "items": [
+          {
+            "title": "Deployed to production",
+            "time": "Today, 14:02",
+            "icon": "check",
+            "tone": "success"
+          },
+          {
+            "title": "Pull request merged",
+            "time": "Today, 13:48",
+            "icon": "git-pull-request"
+          },
+          {
+            "title": "Review requested",
+            "time": "Yesterday, 17:20",
+            "icon": "chat-circle"
+          }
+        ]
+      }
+    }
+  ]
+}

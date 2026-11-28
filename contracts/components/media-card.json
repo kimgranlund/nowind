@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "media-card",
+  "name": "Media card",
+  "since": "0.8.0",
+  "a2ui": {
+    "name": "MediaCard"
+  },
+  "description": "A card led by a 16:9 media area (an image, or an icon on a tint), then a kicker, a title and its author; beside the media from a medium container up.",
+  "props": {
+    "title": {
+      "type": "string",
+      "description": "The title.",
+      "required": true
+    },
+    "kicker": {
+      "type": "string",
+      "description": "A short label above it (Case study)."
+    },
+    "image": {
+      "type": "url",
+      "description": "The media's image."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "An icon for the media area when there is no image.",
+      "default": "image"
+    },
+    "initials": {
+      "type": "string",
+      "description": "The author's initials."
+    },
+    "byline": {
+      "type": "string",
+      "description": "The author and a detail (6 min read)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "@container",
+    "children": [
+      {
+        "part": "card",
+        "element": "article",
+        "class": "flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-6 overflow-hidden",
+        "children": [
+          {
+            "part": "media",
+            "element": "div",
+            "class": "aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11",
+            "children": [
+              {
+                "part": "image",
+                "element": "img",
+                "class": "w-full h-full object-cover",
+                "when": "image",
+                "attrs": {
+                  "src": "{image}",
+                  "alt": ""
+                }
+              },
+              {
+                "part": "icon",
+                "element": "i",
+                "class": "icon icon-lg ph-light ph-{icon}",
+                "when": "!image"
+              }
+            ]
+          },
+          {
+            "part": "body",
+            "element": "div",
+            "class": "flex flex-col gap-2xs p-md",
+            "children": [
+              {
+                "part": "kicker",
+                "element": "span",
+                "class": "text-xs font-mono uppercase tracking-widest fg-accent-2-11",
+                "when": "kicker",
+                "text": "{kicker}"
+              },
+              {
+                "part": "title",
+                "element": "h3",
+                "class": "text-lg font-semibold",
+                "text": "{title}"
+              },
+              {
+                "part": "author",
+                "element": "div",
+                "class": "flex items-center gap-xs pt-2xs",
+                "when": "byline",
+                "children": [
+                  {
+                    "part": "avatar",
+                    "element": "span",
+                    "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-3-9 fg-accent-3-contrast text-xs font-medium",
+                    "when": "initials",
+                    "text": "{initials}"
+                  },
+                  {
+                    "part": "byline",
+                    "element": "span",
+                    "class": "text-sm fg-neutral-11",
+                    "text": "{byline}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "article",
+    "name": "Its title.",
+    "keyboard": "None of its own; a link inside is reached with Tab."
+  },
+  "alternatives": [
+    {
+      "use": "card",
+      "when": "there is no media to lead with"
+    }
+  ],
+  "examples": [
+    {
+      "id": "case",
+      "props": {
+        "title": "Rebuilding a design system in a week",
+        "kicker": "Case study",
+        "icon": "mountains",
+        "initials": "GH",
+        "byline": "Grace Hopper · 6 min read"
+      }
+    }
+  ]
+}

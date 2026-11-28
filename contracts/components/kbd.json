@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "kbd",
+  "name": "Keyboard key",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Kbd"
+  },
+  "description": "A key in running text, at the nested height with a keycap's padding and corner, in the mono face.",
+  "props": {
+    "key": {
+      "type": "string",
+      "description": "The key's label (⌘, K, Enter).",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "kbd",
+    "class": "inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono",
+    "text": "{key}"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none (kbd)",
+    "name": "Its label.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "k",
+      "props": {
+        "key": "K"
+      }
+    }
+  ]
+}

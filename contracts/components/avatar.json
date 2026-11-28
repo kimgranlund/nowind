@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "avatar",
+  "name": "Avatar",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Avatar"
+  },
+  "description": "Initials on a solid, one control height round; in a group each after the first overlaps the one before.",
+  "props": {
+    "initials": {
+      "type": "string",
+      "description": "Up to two letters, or +5 for the rest of a group.",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "description": "Whose they are, shown on hover."
+    },
+    "tone": {
+      "type": "enum",
+      "description": "The fill: an accent for a person, neutral for a count.",
+      "values": [
+        "accent-1",
+        "accent-2",
+        "accent-3",
+        "neutral"
+      ],
+      "default": "accent-1"
+    },
+    "overlap": {
+      "type": "boolean",
+      "description": "Overlaps the avatar before it, in a group.",
+      "default": false
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "span",
+    "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium",
+    "variants": {
+      "tone": {
+        "accent-1": "bg-accent-1-9 fg-accent-1-contrast",
+        "accent-2": "bg-accent-2-9 fg-accent-2-contrast",
+        "accent-3": "bg-accent-3-9 fg-accent-3-contrast",
+        "neutral": "bg-neutral-4 fg-neutral-11"
+      },
+      "overlap": {
+        "true": "-ms-2xs",
+        "false": ""
+      }
+    },
+    "attrs": {
+      "title": "{name}"
+    },
+    "text": "{initials}"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none (text)",
+    "name": "The initials; name adds a title.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "person",
+      "props": {
+        "initials": "AL",
+        "name": "Ada Lovelace"
+      }
+    },
+    {
+      "id": "more",
+      "props": {
+        "initials": "+5",
+        "tone": "neutral",
+        "overlap": true
+      }
+    }
+  ]
+}

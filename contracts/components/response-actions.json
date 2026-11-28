@@ -1,0 +1,205 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "response-actions",
+  "name": "Response actions",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "ResponseActions",
+    "bind": {
+      "rating": "pressed"
+    }
+  },
+  "description": "The row under a generated answer: copy, helpful and not helpful as pressed toggles, retry, the version switcher, then a quiet line of when and how long.",
+  "props": {
+    "rating": {
+      "type": "string",
+      "description": "up or down once rated, bound."
+    },
+    "version": {
+      "type": "string",
+      "description": "Which version shows (2 / 3)."
+    },
+    "meta": {
+      "type": "string",
+      "description": "When, and how long (Just now · 340 tokens)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-wrap items-center gap-xs",
+    "attrs": {
+      "role": "group",
+      "aria-label": "Response actions"
+    },
+    "children": [
+      {
+        "part": "toolbar",
+        "element": "div",
+        "class": "flex flex-wrap items-center gap-3xs",
+        "attrs": {
+          "role": "toolbar",
+          "aria-label": "Response actions"
+        },
+        "children": [
+          {
+            "part": "copy",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Copy",
+              "data-action": "copy"
+            },
+            "children": [
+              {
+                "part": "copy-icon",
+                "element": "i",
+                "class": "icon ph ph-copy"
+              }
+            ]
+          },
+          {
+            "part": "up",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer pressed:bg-neutral-4 pressed:fg-neutral-12",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Helpful",
+              "data-value": "up",
+              "aria-pressed": "{?rating=up:true:false}"
+            },
+            "children": [
+              {
+                "part": "up-icon",
+                "element": "i",
+                "class": "icon ph ph-thumbs-up"
+              }
+            ]
+          },
+          {
+            "part": "down",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer pressed:bg-neutral-4 pressed:fg-neutral-12",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Not helpful",
+              "data-value": "down",
+              "aria-pressed": "{?rating=down:true:false}"
+            },
+            "children": [
+              {
+                "part": "down-icon",
+                "element": "i",
+                "class": "icon ph ph-thumbs-down"
+              }
+            ]
+          },
+          {
+            "part": "retry",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Retry",
+              "data-action": "retry"
+            },
+            "children": [
+              {
+                "part": "retry-icon",
+                "element": "i",
+                "class": "icon ph ph-arrow-clockwise"
+              }
+            ]
+          },
+          {
+            "part": "versions",
+            "element": "div",
+            "class": "flex items-center gap-3xs",
+            "when": "version",
+            "attrs": {
+              "role": "group",
+              "aria-label": "Response versions"
+            },
+            "children": [
+              {
+                "part": "older",
+                "element": "button",
+                "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+                "attrs": {
+                  "type": "button",
+                  "aria-label": "Previous version",
+                  "data-action": "older"
+                },
+                "children": [
+                  {
+                    "part": "older-icon",
+                    "element": "i",
+                    "class": "icon icon-sm ph-bold ph-caret-left"
+                  }
+                ]
+              },
+              {
+                "part": "version",
+                "element": "span",
+                "class": "text-sm fg-neutral-11 tabular-nums whitespace-nowrap",
+                "text": "{version}"
+              },
+              {
+                "part": "newer",
+                "element": "button",
+                "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+                "attrs": {
+                  "type": "button",
+                  "aria-label": "Next version",
+                  "data-action": "newer"
+                },
+                "children": [
+                  {
+                    "part": "newer-icon",
+                    "element": "i",
+                    "class": "icon icon-sm ph-bold ph-caret-right"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "meta",
+        "element": "span",
+        "class": "text-sm fg-neutral-11",
+        "when": "meta",
+        "text": "{meta}"
+      }
+    ]
+  },
+  "states": {
+    "pressed": {
+      "trigger": "aria-pressed on a rating"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "group holding a toolbar",
+    "name": "Response actions.",
+    "keyboard": "Tab reaches each button; Enter or Space presses it."
+  },
+  "examples": [
+    {
+      "id": "rated",
+      "props": {
+        "rating": "up",
+        "version": "2 / 3",
+        "meta": "Just now · 340 tokens"
+      }
+    }
+  ]
+}

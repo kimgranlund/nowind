@@ -52,8 +52,10 @@ export class Surface {
     this.id = null;
     this.nodes = new Map();
     this.data = {};
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#press(e); });
-    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); });
+    el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); });
+    el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
     el.addEventListener("input", (e) => this.#edit(e));
     el.addEventListener("change", (e) => this.#edit(e));
@@ -99,6 +101,10 @@ export class Surface {
       if (p.type === "items" && Array.isArray(props[k])) props[k] = props[k].map((it) => Object.fromEntries(Object.entries(it || {}).map(([f, v]) => [f, p.fields?.[f]?.type === "url" && !SAFE_URL.test(String(v)) ? "#" : v])));
     }
     if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
+    if (contract.behaviour === "sort" && props.sort && Array.isArray(props.rows)) {  // sorted by the chosen column, figures as numbers
+      const i = (props.columns || []).findIndex((c) => c.label === props.sort);
+      if (i >= 0) props.rows = [...props.rows].sort((a, b) => String(a[i]).localeCompare(String(b[i]), undefined, { numeric: true }) * (props.direction === "descending" ? -1 : 1));
+    }
     if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
     return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;
   }
@@ -130,7 +136,48 @@ export class Surface {
         if (field && value !== undefined) field[dom] = value;
         else if (field && isPath(node[prop])) { setAt(this.data, node[prop].path, field[dom]); this.onData(this.data); }  // an unset binding takes the field's own start (a select's first option)
       }
+      this.#compose(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
     }
+  }
+
+  // Composer (behaviour: composer): Dictate shows while the box is empty, Send once something is typed.
+  #compose(wrap) {
+    if (this.contracts[this.nodes.get(wrap?.dataset.a2uiNode)?.component]?.behaviour !== "composer") return;
+    const empty = !wrap.querySelector("textarea")?.value.trim();
+    for (const b of wrap.querySelectorAll("[data-when]")) b.hidden = (b.dataset.when === "empty") !== empty;
+  }
+  // Enter sends a composer's text (Shift+Enter adds a line); after the send's action goes, the box empties.
+  #enter(e) {
+    if (e.key !== "Enter" || e.shiftKey || e.target.tagName !== "TEXTAREA") return;
+    const send = e.target.closest("[data-a2ui-node]")?.querySelector('[data-when="text"]');
+    if (!send || send.hidden) return;
+    e.preventDefault(); send.click();
+  }
+  #sent(e) {
+    const send = e.target.closest('[data-when="text"]'), wrap = send?.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (!node) return;
+    if (isPath(node.value)) { setAt(this.data, node.value.path, ""); this.onData(this.data); } else node.value = "";
+    this.draw();
+  }
+
+  // Sortable table (behaviour: sort): a header's button sorts by its column, again to reverse.
+  #sort(e) {
+    const b = e.target.closest("[data-sort]"), wrap = b?.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (!node) return;
+    const same = this.resolve(node.sort) === b.dataset.sort;
+    const direction = same && this.resolve(node.direction) !== "descending" ? "descending" : "ascending";
+    for (const [k, v] of [["sort", b.dataset.sort], ["direction", direction]]) { if (isPath(node[k])) setAt(this.data, node[k].path, v); else node[k] = v; }
+    if (isPath(node.sort) || isPath(node.direction)) this.onData(this.data);
+    this.draw();
+  }
+
+  // A copy key (data-copy) puts its component's code on the clipboard.
+  #copy(e) {
+    const b = e.target.closest("[data-copy]");
+    const code = b?.closest("[data-a2ui-node]")?.querySelector("code")?.textContent;
+    if (code !== undefined) navigator.clipboard?.writeText(code).catch(() => {});
   }
 
   // A component's field for a prop: the one marked data-bind with that prop's name (a date range has two), else its first.

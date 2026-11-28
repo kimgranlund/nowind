@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "description-list",
+  "name": "Description list",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "DescriptionList"
+  },
+  "description": "Terms and their values in a <dl>: one column on a phone, the term beside its value from sm up.",
+  "props": {
+    "items": {
+      "type": "items",
+      "description": "The terms and values.",
+      "required": true,
+      "fields": {
+        "term": {
+          "type": "string",
+          "description": "What it is.",
+          "required": true
+        },
+        "value": {
+          "type": "string",
+          "description": "Its value.",
+          "required": true
+        },
+        "figures": {
+          "type": "boolean",
+          "description": "The value is a figure: tabular numerals."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "dl",
+    "class": "grid grid-cols-1 sm:grid-cols-3 gap-x-md gap-y-xs max-w-form",
+    "children": [
+      {
+        "part": "pair",
+        "element": "div",
+        "each": "items",
+        "class": "contents",
+        "children": [
+          {
+            "part": "term",
+            "element": "dt",
+            "class": "text-sm font-medium fg-neutral-11",
+            "text": "{item.term}"
+          },
+          {
+            "part": "value",
+            "element": "dd",
+            "class": "sm:col-span-2",
+            "variants": {
+              "item.figures": {
+                "true": "tabular-nums",
+                "false": "",
+                "undefined": ""
+              }
+            },
+            "text": "{item.value}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "list of terms",
+    "name": "None; a heading above names it.",
+    "keyboard": "None."
+  },
+  "alternatives": [
+    {
+      "use": "table",
+      "when": "several records share the same fields"
+    }
+  ],
+  "examples": [
+    {
+      "id": "plan",
+      "props": {
+        "items": [
+          {
+            "term": "Plan",
+            "value": "Team, billed yearly"
+          },
+          {
+            "term": "Seats",
+            "value": "7 of 10",
+            "figures": true
+          },
+          {
+            "term": "Renews",
+            "value": "2 March 2027"
+          }
+        ]
+      }
+    }
+  ]
+}

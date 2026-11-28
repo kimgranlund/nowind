@@ -1,0 +1,227 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "composer",
+  "name": "Composer",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Composer",
+    "bind": {
+      "value": "value",
+      "model": "value"
+    }
+  },
+  "behaviour": "composer",
+  "description": "A message box: context chips, a text area that grows with what is typed, then Attach at the start and, at the end, the model and one round key: Dictate while the box is empty, Send once something is typed.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "The box's hint.",
+      "default": "How can I help you today?"
+    },
+    "value": {
+      "type": "string",
+      "description": "What is typed, bound."
+    },
+    "chips": {
+      "type": "options",
+      "description": "Context attached to the message (a file's name)."
+    },
+    "models": {
+      "type": "options",
+      "description": "The models to choose from."
+    },
+    "model": {
+      "type": "string",
+      "description": "The chosen model, bound."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "form",
+    "class": "flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "attrs": {
+      "role": "group",
+      "aria-label": "Message"
+    },
+    "children": [
+      {
+        "part": "context",
+        "element": "div",
+        "class": "flex flex-wrap items-center gap-2xs px-xs",
+        "when": "chips",
+        "attrs": {
+          "role": "toolbar",
+          "aria-label": "Message context"
+        },
+        "children": [
+          {
+            "part": "chip",
+            "element": "span",
+            "each": "chips",
+            "class": "inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium",
+            "children": [
+              {
+                "part": "chip-icon",
+                "element": "i",
+                "class": "icon icon-sm ph ph-file-text"
+              },
+              {
+                "part": "chip-label",
+                "element": "span",
+                "text": "{item}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "input",
+        "element": "textarea",
+        "class": "px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "attrs": {
+          "id": "{id}",
+          "rows": "2",
+          "aria-label": "Message",
+          "placeholder": "{placeholder}",
+          "data-bind": "value"
+        }
+      },
+      {
+        "part": "actions",
+        "element": "div",
+        "class": "flex flex-wrap items-center gap-3xs",
+        "attrs": {
+          "role": "toolbar",
+          "aria-label": "Message actions"
+        },
+        "children": [
+          {
+            "part": "attach",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Attach",
+              "data-action": "attach"
+            },
+            "children": [
+              {
+                "part": "attach-icon",
+                "element": "i",
+                "class": "icon ph ph-plus"
+              }
+            ]
+          },
+          {
+            "part": "spacer",
+            "element": "span",
+            "class": "grow"
+          },
+          {
+            "part": "model",
+            "element": "select",
+            "class": "select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
+            "when": "models",
+            "attrs": {
+              "aria-label": "Model",
+              "data-bind": "model"
+            },
+            "children": [
+              {
+                "part": "option",
+                "element": "option",
+                "each": "models",
+                "attrs": {
+                  "selected": "{?item=@model:selected:}"
+                },
+                "text": "{item}"
+              }
+            ]
+          },
+          {
+            "part": "dictate",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Dictate",
+              "data-when": "empty",
+              "data-action": "dictate"
+            },
+            "children": [
+              {
+                "part": "dictate-icon",
+                "element": "i",
+                "class": "icon ph ph-microphone"
+              }
+            ]
+          },
+          {
+            "part": "send",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast",
+            "attrs": {
+              "type": "submit",
+              "aria-label": "Send",
+              "data-when": "text",
+              "data-action": "send",
+              "hidden": true
+            },
+            "children": [
+              {
+                "part": "send-icon",
+                "element": "i",
+                "class": "icon ph-bold ph-arrow-up"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-within on the box"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click or Enter"
+  },
+  "a11y": {
+    "role": "group (form)",
+    "name": "Message.",
+    "keyboard": "Enter sends once something is typed; Shift+Enter adds a line."
+  },
+  "alternatives": [
+    {
+      "use": "textarea",
+      "when": "the text is a field in a form, not a message"
+    }
+  ],
+  "examples": [
+    {
+      "id": "empty",
+      "props": {
+        "id": "cx-composer",
+        "chips": [
+          "Release notes"
+        ],
+        "models": [
+          "Balanced model",
+          "Fast model"
+        ],
+        "model": "Balanced model"
+      }
+    }
+  ]
+}

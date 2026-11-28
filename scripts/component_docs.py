@@ -700,11 +700,11 @@ COMPONENTS = [
         "html": """<div class="rounded-md bg-neutral-1 border border-neutral-6 overflow-x-auto">
   <table class="w-full">
     <thead class="bg-neutral-2">
-      <tr><th class="text-start h-control ps-md pe-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Invoice</th><th class="text-start h-control px-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Status</th><th class="text-end h-control ps-control pe-md text-sm font-medium fg-neutral-11 border-b border-neutral-6">Amount</th></tr>
+      <tr><th class="text-start h-control ps-md pe-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Invoice</th><th class="text-start h-control ps-control pe-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Status</th><th class="text-end h-control ps-control pe-md text-sm font-medium fg-neutral-11 border-b border-neutral-6">Amount</th></tr>
     </thead>
     <tbody>
-      <tr class="transition state"><td class="h-control ps-md pe-control font-mono border-b border-neutral-6">INV-1042</td><td class="h-control px-control border-b border-neutral-6">Paid</td><td class="h-control ps-control pe-md text-end font-mono tabular-nums border-b border-neutral-6">$1,280.00</td></tr>
-      <tr class="transition state"><td class="h-control ps-md pe-control font-mono">INV-1043</td><td class="h-control px-control">Pending</td><td class="h-control ps-control pe-md text-end font-mono tabular-nums">$640.50</td></tr>
+      <tr class="transition state"><td class="h-control ps-md pe-control font-mono border-b border-neutral-6">INV-1042</td><td class="h-control ps-control pe-control border-b border-neutral-6">Paid</td><td class="h-control ps-control pe-md text-end font-mono tabular-nums border-b border-neutral-6">$1,280.00</td></tr>
+      <tr class="transition state"><td class="h-control ps-md pe-control font-mono">INV-1043</td><td class="h-control ps-control pe-control">Pending</td><td class="h-control ps-control pe-md text-end font-mono tabular-nums">$640.50</td></tr>
     </tbody>
   </table>
 </div>""",

@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "stat",
+  "name": "Stat",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Stat"
+  },
+  "description": "One figure in a card: what it counts, the value in tabular figures, how it moved and against what.",
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "What it counts.",
+      "required": true
+    },
+    "value": {
+      "type": "string",
+      "description": "The figure, formatted.",
+      "required": true
+    },
+    "change": {
+      "type": "string",
+      "description": "How it moved (12%)."
+    },
+    "trend": {
+      "type": "enum",
+      "description": "Which way it moved: up is good (green), down is bad (red).",
+      "values": [
+        "up",
+        "down"
+      ],
+      "default": "up"
+    },
+    "note": {
+      "type": "string",
+      "description": "Against what (vs. last month)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-3xs p-md rounded-md bg-neutral-1 border border-neutral-6 max-w-form",
+    "children": [
+      {
+        "part": "label",
+        "element": "span",
+        "class": "text-sm fg-neutral-11",
+        "text": "{label}"
+      },
+      {
+        "part": "figures",
+        "element": "div",
+        "class": "flex flex-wrap items-baseline gap-xs",
+        "children": [
+          {
+            "part": "value",
+            "element": "span",
+            "class": "text-3xl font-display font-extrabold tracking-tight tabular-nums",
+            "text": "{value}"
+          },
+          {
+            "part": "change",
+            "element": "span",
+            "class": "inline-flex items-baseline text-sm",
+            "when": "change",
+            "variants": {
+              "trend": {
+                "up": "fg-success-11",
+                "down": "fg-danger-11"
+              }
+            },
+            "children": [
+              {
+                "part": "trend-icon",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-trend-{trend}"
+              },
+              {
+                "part": "change-text",
+                "element": "span",
+                "text": "{change}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "note",
+        "element": "span",
+        "class": "text-sm fg-neutral-11",
+        "when": "note",
+        "text": "{note}"
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "group",
+    "name": "Its label.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "revenue",
+      "props": {
+        "label": "Monthly revenue",
+        "value": "$48,210",
+        "change": "12%",
+        "trend": "up",
+        "note": "vs. last month"
+      }
+    }
+  ]
+}

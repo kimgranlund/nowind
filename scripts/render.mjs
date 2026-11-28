@@ -7,7 +7,7 @@
 //   {?cond:yes:no}     yes when cond holds, else no (aria-selected="{?index=0:true:false}"); yes and no may hold {name}
 //   {item}, {index}    the option and its position, in a part that repeats (each) or a slot's wrap
 //   {ordinal}          the position counted from 1, for a step's number
-//   {item.field}       a field of the item, when the prop is a list of items (type items: an icon and a label)
+//   {item.field}       a field of the item (and prev.field, the item before; row.last, column.align in a nested repeat), when the prop is a list of items (type items: an icon and a label)
 // A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value,
 // and prop<value, prop>value for numbers. A name may be item.field, index or last (true on a repeat's last item), and
 // a value @prop compares with another prop (item.value=@value: this item is the chosen one).
@@ -28,7 +28,9 @@ export function withDefaults(contract, props) {
 const set = (v) => v !== undefined && v !== null && v !== "" && v !== false;
 
 // A name's value: a prop, or a field of the repeating item (item.icon).
-export const get = (props, name) => (name.startsWith("item.") ? props.item?.[name.slice(5)] : props[name]);
+// A dotted name reads a field of an object in scope: item (this repeat's item), prev (the one before it), row (the
+// outer repeat, inside a nested one: row.last) or column (the matching entry of the list a nested repeat runs along).
+export const get = (props, name) => { const i = name.indexOf("."); return i < 0 ? props[name] : props[name.slice(0, i)]?.[name.slice(i + 1)]; };
 const operand = (props, v) => (v.startsWith("@") ? String(get(props, v.slice(1))) : v);
 
 export function holds(cond, props) {
@@ -70,7 +72,12 @@ export function partClasses(part, props) {
 
 function renderPart(contract, part, props, item) {
   if (!part.each && !holds(part.when, props)) return "";
-  if (part.each) return (props[part.each] || []).map((it, i, all) => renderPart(contract, { ...part, each: undefined }, { ...props, index: i, ordinal: i + 1, last: i === all.length - 1, item: it }, it)).join("");
+  if (part.each) {
+    // A repeat over item (cells of a row) keeps the outer repeat as row, and along names a list read beside it (columns).
+    const nested = part.each === "item", row = nested ? { item: props.item, index: props.index, first: props.first, last: props.last } : props.row;
+    return [].concat(get(props, part.each) || []).map((it, i, all) => renderPart(contract, { ...part, each: undefined },
+      { ...props, row, index: i, ordinal: i + 1, first: i === 0, last: i === all.length - 1, prev: all[i - 1], item: it, column: part.along ? props[part.along]?.[i] : props.column }, it)).join("");
+  }
   const cls = partClasses(part, props).join(" ");
   const attrs = [];
   if (cls) attrs.push(`class="${esc(cls)}"`);

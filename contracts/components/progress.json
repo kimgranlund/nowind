@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "progress",
+  "name": "Progress bar",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Progress"
+  },
+  "description": "A native <progress> under its label, with the value as text at the end of the label row.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "What is in progress.",
+      "required": true
+    },
+    "value": {
+      "type": "number",
+      "description": "How far, out of max.",
+      "required": true
+    },
+    "max": {
+      "type": "number",
+      "description": "The whole.",
+      "default": 100
+    },
+    "text": {
+      "type": "string",
+      "description": "The value as words (64%, 6.4 of 10 GB)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "header",
+        "element": "div",
+        "class": "flex justify-between text-sm font-medium",
+        "children": [
+          {
+            "part": "label",
+            "element": "label",
+            "attrs": {
+              "for": "{id}"
+            },
+            "text": "{label}"
+          },
+          {
+            "part": "text",
+            "element": "span",
+            "class": "fg-neutral-11 tabular-nums",
+            "when": "text",
+            "text": "{text}"
+          }
+        ]
+      },
+      {
+        "part": "bar",
+        "element": "progress",
+        "attrs": {
+          "id": "{id}",
+          "value": "{value}",
+          "max": "{max}"
+        },
+        "text": "{text}"
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "progressbar",
+    "name": "Its label.",
+    "keyboard": "None."
+  },
+  "alternatives": [
+    {
+      "use": "loading",
+      "when": "how far along it is isn't known"
+    }
+  ],
+  "examples": [
+    {
+      "id": "upload",
+      "props": {
+        "id": "cx-upload",
+        "label": "Uploading",
+        "value": 64,
+        "text": "64%"
+      }
+    }
+  ]
+}

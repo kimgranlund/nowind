@@ -22,6 +22,7 @@ const TYPES = {
   id: () => ({ type: "string" }),
   number: () => ref("DynamicNumber"),
   url: () => ({ ...ref("DynamicString"), description: "https, http, data or a relative path; anything else draws nothing." }),
+  rows: () => ({ type: "array", items: { type: "array", items: { type: "string" } }, description: "Rows, each a list of cell texts in column order." }),
   items: (p) => {  // a list of objects, each with the contract's fields as literals (a label and an icon)
     const field = (f) => (f.type === "enum" ? { enum: f.values } : f.type === "icon" ? TYPES.icon() : { type: f.type === "url" ? "string" : f.type });
     return { type: "array", minItems: 1, items: { type: "object", additionalProperties: false,

@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "code-block",
+  "name": "Code block",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "CodeBlock"
+  },
+  "description": "A <figure> with a caption naming the file and a copy button, over a <pre> that scrolls sideways rather than wrap.",
+  "props": {
+    "file": {
+      "type": "string",
+      "description": "The file's name, the caption.",
+      "required": true
+    },
+    "code": {
+      "type": "string",
+      "description": "The code, as text.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "figure",
+    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-6 overflow-hidden max-w-form",
+    "children": [
+      {
+        "part": "caption",
+        "element": "figcaption",
+        "class": "flex items-center justify-between gap-sm ps-md pe-xs py-3xs border-b border-neutral-6",
+        "children": [
+          {
+            "part": "file",
+            "element": "span",
+            "class": "text-sm font-mono fg-neutral-11",
+            "text": "{file}"
+          },
+          {
+            "part": "copy",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Copy code",
+              "data-copy": true
+            },
+            "children": [
+              {
+                "part": "copy-icon",
+                "element": "i",
+                "class": "icon ph ph-copy"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "pre",
+        "element": "pre",
+        "class": "p-md overflow-x-auto",
+        "children": [
+          {
+            "part": "code",
+            "element": "code",
+            "class": "font-mono",
+            "text": "{code}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {
+    "press": "click on copy"
+  },
+  "a11y": {
+    "role": "figure",
+    "name": "Its caption.",
+    "keyboard": "Tab reaches Copy; the code scrolls with the arrow keys once focused."
+  },
+  "examples": [
+    {
+      "id": "link",
+      "props": {
+        "file": "index.html",
+        "code": "<link rel=\"stylesheet\" href=\"nowind.min.css\">"
+      }
+    }
+  ]
+}

@@ -23,7 +23,8 @@
             "children",
             "number",
             "url",
-            "items"
+            "items",
+            "rows"
           ]
         },
         "values": {
@@ -179,6 +180,10 @@
             }
           },
           "description": "With slot: each child is wrapped in this element (a carousel's slides in <li>)."
+        },
+        "along": {
+          "type": "string",
+          "description": "In a repeat over item (a row's cells): an items prop read beside it, so column is its entry at the same position."
         }
       }
     },
