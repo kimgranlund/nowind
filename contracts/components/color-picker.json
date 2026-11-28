@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "color-picker",
+  "name": "Colour picker",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "ColorPicker",
+    "bind": {
+      "value": "value"
+    }
+  },
+  "description": "The browser's colour input as a swatch, with the label and the colour's hex beside it.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the colour is for."
+    },
+    "value": {
+      "type": "string",
+      "default": "#3e63dd",
+      "description": "The colour, as #rrggbb."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex items-center gap-sm",
+    "children": [
+      {
+        "part": "swatch",
+        "element": "input",
+        "class": "size-control shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer",
+        "attrs": {
+          "id": "{id}",
+          "type": "color",
+          "value": "{value}"
+        }
+      },
+      {
+        "part": "text",
+        "element": "div",
+        "class": "flex flex-col gap-3xs",
+        "children": [
+          {
+            "part": "label",
+            "element": "label",
+            "class": "text-sm font-semibold",
+            "attrs": {
+              "for": "{id}"
+            },
+            "text": "{label}"
+          },
+          {
+            "part": "hex",
+            "element": "span",
+            "class": "text-sm fg-neutral-11 font-mono",
+            "attrs": {
+              "data-value": true
+            },
+            "text": "{value}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "button that opens a colour picker",
+    "name": "The label, by for and id.",
+    "keyboard": "Enter or Space opens the picker."
+  },
+  "examples": [
+    {
+      "id": "accent",
+      "props": {
+        "id": "cx-colour",
+        "label": "Accent colour",
+        "value": "#3e63dd"
+      }
+    }
+  ]
+}

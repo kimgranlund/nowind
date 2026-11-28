@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Forms contracts:** Textarea, Number field, File upload, Tag input and Date range have contracts and are in the A2UI catalog (TextArea, NumberField, FileUpload, TagInput, DateRange). The runtime steps a number field's buttons, adds and removes tags (Enter, Backspace, a chip's remove button) in a bound list, and binds each date of a range to its own path (`data-bind`). Textarea has a don't: a placeholder as the only label.
+- **Forms contracts:** Textarea, Number field, File upload, Tag input, Date range, Combobox, Colour picker, One-time code and Calendar have contracts and are in the A2UI catalog (TextArea, NumberField, FileUpload, TagInput, DateRange, Combobox, ColorPicker, OneTimeCode, Calendar). The runtime writes a calendar's month (title, days, blanks for the week's start), picks a day and changes month; moves a one-time code between cells, spreads a pasted code and joins the digits; steps a number field's buttons, adds and removes tags (Enter, Backspace, a chip's remove button) in a bound list, and binds each date of a range to its own path (`data-bind`). Textarea has a don't: a placeholder as the only label.
 
 - **The agent's surfaces open with their values:** the gateway now hands a surface back to the model when a prop binds a path that has no starting value in its data, so a slider or choice opens where the agent says it does. Found in a live test with the full catalog, where the agent otherwise picked the right parts: Link over Button for navigation, a danger-tone Button in a Modal to confirm a delete, Tabs with a Slider and a Choice group for settings.
 

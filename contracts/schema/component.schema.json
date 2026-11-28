@@ -111,9 +111,11 @@
       "enum": [
         "tabs",
         "stepper",
-        "tags"
+        "tags",
+        "otp",
+        "calendar"
       ],
-      "description": "Behaviour the A2UI runtime adds after drawing: tabs (arrow keys and clicks choose a tab and show its panel), stepper (the step buttons step the number), tags (Enter adds a tag, a remove button takes one out). Without it the markup still works."
+      "description": "Behaviour the A2UI runtime adds after drawing: tabs (arrow keys and clicks choose a tab and show its panel), stepper (the step buttons step the number), tags (Enter adds a tag, a remove button takes one out). Without it the markup still works. otp (typing moves between cells, a pasted code spreads, the digits join into one value), calendar (the runtime writes the month's days, picks a day, changes month)."
     }
   }
 }

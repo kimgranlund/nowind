@@ -58,8 +58,8 @@ export function partClasses(part, props) {
 }
 
 function renderPart(contract, part, props, item) {
-  if (!holds(part.when, props)) return "";
-  if (part.each) return (props[part.each] || []).map((it, i) => renderPart(contract, { ...part, each: undefined }, { ...props, index: i }, it)).join("");
+  if (!part.each && !holds(part.when, props)) return "";
+  if (part.each) return (props[part.each] || []).map((it, i) => renderPart(contract, { ...part, each: undefined }, { ...props, index: i, item: it }, it)).join("");
   const cls = partClasses(part, props).join(" ");
   const attrs = [];
   if (cls) attrs.push(`class="${esc(cls)}"`);

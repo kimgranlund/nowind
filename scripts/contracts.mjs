@@ -104,7 +104,7 @@ export function checkContracts(root = defaultRoot) {
       if (part.slot && props[part.slot]?.type !== "children") errors.push(`${file}: part ${part.part} has slot ${part.slot}, which isn't a children prop.`);
       const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {}), ...Object.values(part.wrap?.attrs || {})].filter((x) => typeof x === "string").join(" ").replace(/\{\?([^:}]+):/g, "{$1:");
       for (const m of texts.matchAll(PROP_REF)) if (!["item", "index"].includes(m[1]) && !props[m[1]]) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
-      for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && n !== "index" && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
+      for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !["index", "item"].includes(n) && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
     }
     for (const c of contract.convenience || []) {
       const part = parts(contract.root).find((p) => p.part === c.part);

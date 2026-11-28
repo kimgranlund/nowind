@@ -33,14 +33,24 @@ export function setAt(data, path, value) {
   return data;
 }
 
+// A calendar month (YYYY-MM): its title and its days, blanks first so the 1st sits under its weekday (weeks start Monday).
+function monthOf(ym) {
+  const [y, m] = String(ym).split("-").map(Number);
+  const first = new Date(y, m - 1, 1), count = new Date(y, m, 0).getDate();
+  const blanks = (first.getDay() + 6) % 7;
+  return { title: first.toLocaleDateString("en", { month: "long", year: "numeric" }), days: [...Array(blanks).fill(""), ...Array.from({ length: count }, (_, i) => String(i + 1))] };
+}
+const pad = (n) => String(n).padStart(2, "0");
+
 export class Surface {
   constructor(el, { catalog, contracts }, { onAction = () => {}, onError = () => {}, onData = () => {} } = {}) {
     Object.assign(this, { el, catalog, contracts, onAction, onError, onData });
     this.id = null;
     this.nodes = new Map();
     this.data = {};
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#press(e); });
-    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#press(e); });
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); });
+    el.addEventListener("input", (e) => this.#otp(e));
     el.addEventListener("input", (e) => this.#edit(e));
     el.addEventListener("change", (e) => this.#edit(e));
   }
@@ -83,6 +93,8 @@ export class Surface {
       else if (node[k] !== undefined) props[k] = this.resolve(node[k]);
       if (p.type === "url" && props[k] !== undefined && !SAFE_URL.test(String(props[k]))) props[k] = undefined;  // only https, http, data and relative addresses
     }
+    if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
+    if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
     return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;
   }
 
@@ -91,7 +103,12 @@ export class Surface {
     this.el.innerHTML = this.#html("root");
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
+      if (this.contracts[node.component]?.behaviour === "calendar") {
+        const chosen = this.resolve(node.value), month = node._month || this.resolve(node.month);
+        for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-day]`)) b.setAttribute("aria-pressed", chosen === `${month}-${pad(b.dataset.day)}`);
+      }
       for (const [prop, dom] of Object.entries(bind)) {
+        if (dom === "code" || dom === "day") continue;  // drawn from the value itself
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
           const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
           for (const input of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`)) input.checked = chosen.includes(input.value);
@@ -120,7 +137,7 @@ export class Surface {
     let changed = false;
     const contract = this.contracts[node.component];
     for (const [prop, dom] of Object.entries(bind)) {
-      if (!isPath(node[prop]) || dom === "tags") continue;
+      if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom)) continue;
       if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
       let value;
       if (dom === "group") {
@@ -181,6 +198,45 @@ export class Surface {
     const b = e.target.closest("[data-remove]");
     const t = b && this.#tagList(b.closest("[data-a2ui-node]"));
     if (t) t.save(t.list.filter((x) => x !== b.dataset.remove));
+  }
+
+  // Calendar (behaviour: calendar): a day button picks that date into the bound value; the keys change month.
+  #day(e) {
+    const b = e.target.closest("[data-day], [data-month]");
+    const wrap = b?.closest("[data-a2ui-node]"), node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (!node || this.contracts[node.component]?.behaviour !== "calendar") return;
+    const month = node._month || this.resolve(node.month);
+    if (b.dataset.month) { const [y, m] = month.split("-").map(Number), d = new Date(y, m - 1 + Number(b.dataset.month), 1); node._month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+    else if (isPath(node.value)) { setAt(this.data, node.value.path, `${month}-${pad(b.dataset.day)}`); this.onData(this.data); }
+    else node.value = `${month}-${pad(b.dataset.day)}`;
+    this.draw();
+    this.el.querySelector(`[data-a2ui-node="${CSS.escape(node.id)}"] ${b.dataset.month ? `[data-month="${b.dataset.month}"]` : `[data-day="${b.dataset.day}"]`}`)?.focus();
+  }
+  // One-time code (behaviour: otp): a cell keeps one digit and moves on; a pasted or autofilled code spreads; the digits
+  // join into the bound value.
+  #otpCells(target) {
+    const wrap = target.closest?.("[data-a2ui-node]"), node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (!node || this.contracts[node.component]?.behaviour !== "otp" || target.tagName !== "INPUT") return null;
+    return { node, cells: [...wrap.querySelectorAll("input")] };
+  }
+  #otp(e) {
+    const o = this.#otpCells(e.target);
+    if (!o) return;
+    const i = o.cells.indexOf(e.target), digits = e.target.value.replace(/\D/g, "");
+    [...(digits || "")].slice(0, o.cells.length - i).forEach((d, j) => { o.cells[i + j].value = d; });
+    if (!digits) e.target.value = "";
+    o.cells[Math.min(i + Math.max(digits.length, 0), o.cells.length - 1)][digits ? "focus" : "blur"]?.();
+    if (!digits) e.target.focus();
+    const code = o.cells.map((c) => c.value).join("");
+    if (isPath(o.node.value)) { setAt(this.data, o.node.value.path, code); this.onData(this.data); }
+  }
+  #otpKey(e) {
+    const o = this.#otpCells(e.target);
+    if (!o) return;
+    const i = o.cells.indexOf(e.target);
+    if (e.key === "Backspace" && !e.target.value && i > 0) { e.preventDefault(); o.cells[i - 1].focus(); }
+    if (e.key === "ArrowLeft" && i > 0) o.cells[i - 1].focus();
+    if (e.key === "ArrowRight" && i < o.cells.length - 1) o.cells[i + 1].focus();
   }
 
   #press(e) {

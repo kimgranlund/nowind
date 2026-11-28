@@ -112,6 +112,32 @@
       ],
       "additionalProperties": false
     },
+    "Calendar": {
+      "type": "object",
+      "description": "A month of days to pick one from, with the month's name between previous and next keys; the chosen day is pressed. Not for when people know the date and would rather type it: use DateTimeInput.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Calendar"
+        },
+        "month": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The month shown, as YYYY-MM."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chosen day, as YYYY-MM-DD, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "month"
+      ],
+      "additionalProperties": false
+    },
     "Card": {
       "type": "object",
       "description": "A surface that groups one thing: an optional kicker, a title, a line of body and its actions.",
@@ -298,6 +324,33 @@
       ],
       "additionalProperties": false
     },
+    "ColorPicker": {
+      "type": "object",
+      "description": "The browser's colour input as a swatch, with the label and the colour's hex beside it.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ColorPicker"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the colour is for."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The colour, as #rrggbb. Bind it to a {path} and the surface writes what is entered back to the data model.",
+          "default": "#3e63dd"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "Column": {
       "type": "object",
       "description": "A layout primitive: children stacked top to bottom, a space step apart.",
@@ -346,9 +399,48 @@
       ],
       "additionalProperties": false
     },
+    "Combobox": {
+      "type": "object",
+      "description": "A text field that suggests from a list as you type (a datalist); any text is still allowed. Not for when only the listed values are allowed: use Select.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Combobox"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The visible label."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The suggestions."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The text. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "placeholder": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A hint, never the only label."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
     "DateRange": {
       "type": "object",
-      "description": "Two dates under one legend: where a range starts and where it ends. Not for when people pick days by looking at the month: use calendar.",
+      "description": "Two dates under one legend: where a range starts and where it ends. Not for when people pick days by looking at the month: use Calendar.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -722,6 +814,32 @@
         "unit": {
           "$ref": "#/$defs/DynamicString",
           "description": "What one step is, for the buttons' names (seat, day)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "OneTimeCode": {
+      "type": "object",
+      "description": "A one-time code as a row of single-digit cells: typing moves to the next, a pasted or autofilled code spreads across them, and the digits join into one value. Not for when the code is long or has letters: use TextField.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "OneTimeCode"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the code is (Verification code)."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The code so far, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
         }
       },
       "required": [
@@ -1109,11 +1227,14 @@
   "contracts": {
     "AudioPlayer": "components/audio-player.json",
     "Button": "components/button.json",
+    "Calendar": "components/calendar.json",
     "Card": "components/card.json",
     "Carousel": "components/carousel.json",
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",
+    "ColorPicker": "components/color-picker.json",
     "Column": "components/column.json",
+    "Combobox": "components/combobox.json",
     "DateRange": "components/date-range.json",
     "DateTimeInput": "components/date-time-field.json",
     "Modal": "components/dialog.json",
@@ -1124,6 +1245,7 @@
     "Link": "components/link.json",
     "List": "components/list.json",
     "NumberField": "components/number-field.json",
+    "OneTimeCode": "components/otp.json",
     "Row": "components/row.json",
     "Select": "components/select.json",
     "Slider": "components/slider.json",

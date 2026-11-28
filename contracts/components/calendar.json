@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "calendar",
+  "name": "Calendar",
+  "since": "0.20.0",
+  "behaviour": "calendar",
+  "a2ui": {
+    "name": "Calendar",
+    "bind": {
+      "value": "day"
+    }
+  },
+  "description": "A month of days to pick one from, with the month's name between previous and next keys; the chosen day is pressed.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "month": {
+      "type": "string",
+      "required": true,
+      "description": "The month shown, as YYYY-MM."
+    },
+    "value": {
+      "type": "string",
+      "description": "The chosen day, as YYYY-MM-DD, bound."
+    },
+    "title": {
+      "type": "string",
+      "a2ui": "omit",
+      "description": "The month's name; the runtime writes it from month.",
+      "required": true
+    },
+    "days": {
+      "type": "options",
+      "a2ui": "omit",
+      "description": "The month's day numbers, blanks first for the week's start; the runtime writes them from month."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-sm w-fit p-md rounded-md bg-neutral-1 border border-neutral-6",
+    "children": [
+      {
+        "part": "head",
+        "element": "div",
+        "class": "flex items-center justify-between gap-sm",
+        "children": [
+          {
+            "part": "previous",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "data-month": "-1",
+              "aria-label": "Previous month"
+            },
+            "children": [
+              {
+                "part": "previous-icon",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-caret-left"
+              }
+            ]
+          },
+          {
+            "part": "title",
+            "element": "span",
+            "class": "text-lg font-semibold",
+            "text": "{title}"
+          },
+          {
+            "part": "next",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "data-month": "1",
+              "aria-label": "Next month"
+            },
+            "children": [
+              {
+                "part": "next-icon",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-caret-right"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "weekdays",
+        "element": "div",
+        "class": "grid grid-cols-7 gap-3xs text-center text-sm fg-neutral-11",
+        "attrs": {
+          "aria-hidden": "true"
+        },
+        "children": [
+          {
+            "part": "weekday",
+            "element": "span",
+            "text": "Mo"
+          },
+          {
+            "part": "weekday-2",
+            "element": "span",
+            "text": "Tu"
+          },
+          {
+            "part": "weekday-3",
+            "element": "span",
+            "text": "We"
+          },
+          {
+            "part": "weekday-4",
+            "element": "span",
+            "text": "Th"
+          },
+          {
+            "part": "weekday-5",
+            "element": "span",
+            "text": "Fr"
+          },
+          {
+            "part": "weekday-6",
+            "element": "span",
+            "text": "Sa"
+          },
+          {
+            "part": "weekday-7",
+            "element": "span",
+            "text": "Su"
+          }
+        ]
+      },
+      {
+        "part": "grid",
+        "element": "div",
+        "class": "grid grid-cols-7 gap-3xs",
+        "attrs": {
+          "role": "group",
+          "aria-label": "{title}"
+        },
+        "children": [
+          {
+            "part": "blank",
+            "element": "span",
+            "each": "days",
+            "when": "!item"
+          },
+          {
+            "part": "day",
+            "element": "button",
+            "each": "days",
+            "class": "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "data-day": "{item}",
+              "aria-pressed": "false",
+              "aria-label": "{item} {title}"
+            },
+            "children": [
+              {
+                "part": "number",
+                "element": "span",
+                "text": "{item}"
+              }
+            ],
+            "when": "item"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "pressed": {
+      "trigger": "aria-pressed on the chosen day"
+    },
+    "current": {
+      "trigger": "aria-current=date on today"
+    }
+  },
+  "events": {
+    "change": "click"
+  },
+  "a11y": {
+    "role": "group of buttons",
+    "name": "The month; each day by its date.",
+    "keyboard": "Tab reaches the days; Enter or Space picks one."
+  },
+  "alternatives": [
+    {
+      "use": "date-time-field",
+      "when": "people know the date and would rather type it"
+    }
+  ],
+  "examples": [
+    {
+      "id": "march",
+      "props": {
+        "id": "cx-cal",
+        "month": "2027-03",
+        "title": "March 2027",
+        "days": [
+          "",
+          "",
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    }
+  ]
+}
