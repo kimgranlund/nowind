@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "toast",
+  "name": "Toast",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Toast"
+  },
+  "description": "A brief confirmation on the inverse colours: an icon, the message, and one action.",
+  "props": {
+    "message": {
+      "type": "string",
+      "required": true,
+      "description": "What happened."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "success",
+        "info",
+        "danger"
+      ],
+      "default": "success",
+      "description": "The icon's colour."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "check-circle",
+      "description": "A Phosphor icon."
+    },
+    "actionLabel": {
+      "type": "string",
+      "description": "One action (Undo); the toast's action is sent when it is pressed."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg",
+    "attrs": {
+      "role": "{?tone=danger:alert:status}"
+    },
+    "children": [
+      {
+        "part": "icon",
+        "element": "i",
+        "class": "icon ph ph-{icon} fg-{tone}-9"
+      },
+      {
+        "part": "text",
+        "element": "span",
+        "class": "text-base fg-neutral-1",
+        "text": "{message}"
+      },
+      {
+        "part": "action",
+        "element": "button",
+        "when": "actionLabel",
+        "class": "inline-flex items-center h-nested px-nested gap-gutter-half rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer",
+        "attrs": {
+          "type": "button"
+        },
+        "children": [
+          {
+            "part": "action-label",
+            "element": "span",
+            "text": "{actionLabel}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "status, or alert for an error",
+    "name": "Its text."
+  },
+  "alternatives": [
+    {
+      "use": "alert",
+      "when": "the message must stay until it's dealt with"
+    }
+  ],
+  "examples": [
+    {
+      "id": "saved",
+      "props": {
+        "message": "Changes saved",
+        "actionLabel": "Undo"
+      }
+    }
+  ]
+}

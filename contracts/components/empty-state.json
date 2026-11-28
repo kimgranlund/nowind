@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "empty-state",
+  "name": "Empty state",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "EmptyState"
+  },
+  "description": "What to show where a list or page has nothing yet: an icon, a title, a sentence and the action that fills it.",
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What's missing (No projects yet)."
+    },
+    "body": {
+      "type": "string",
+      "description": "Why it matters, or what to do."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "folder-open",
+      "description": "A Phosphor icon."
+    },
+    "actionLabel": {
+      "type": "string",
+      "description": "The action that fills it; its action is sent when pressed."
+    },
+    "actionIcon": {
+      "type": "icon",
+      "description": "An icon on the action."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col items-center justify-center text-center gap-xs p-2xl rounded-md border-2 border-dashed",
+    "children": [
+      {
+        "part": "mark",
+        "element": "span",
+        "class": "inline-flex items-center justify-center p-sm shrink-0 rounded-full bg-neutral-3 fg-neutral-11",
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon icon-lg ph ph-{icon}"
+          }
+        ]
+      },
+      {
+        "part": "title",
+        "element": "h3",
+        "class": "text-lg font-semibold",
+        "text": "{title}"
+      },
+      {
+        "part": "body",
+        "element": "p",
+        "when": "body",
+        "class": "text-base fg-neutral-11 max-w-text",
+        "text": "{body}"
+      },
+      {
+        "part": "action",
+        "element": "button",
+        "when": "actionLabel",
+        "class": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer",
+        "attrs": {
+          "type": "button"
+        },
+        "children": [
+          {
+            "part": "action-icon",
+            "element": "i",
+            "when": "actionIcon",
+            "class": "icon ph ph-{actionIcon}"
+          },
+          {
+            "part": "action-label",
+            "element": "span",
+            "text": "{actionLabel}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "none",
+    "name": "Its title."
+  },
+  "examples": [
+    {
+      "id": "projects",
+      "props": {
+        "title": "No projects yet",
+        "body": "Create a project to collect designs, notes and feedback in one place.",
+        "actionLabel": "New project",
+        "actionIcon": "plus"
+      }
+    }
+  ]
+}

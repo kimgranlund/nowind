@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "tag",
+  "name": "Tag",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Tag"
+  },
+  "description": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft face.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The tag."
+    },
+    "face": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "tinted",
+        "solid",
+        "draft"
+      ],
+      "default": "neutral",
+      "description": "neutral, tinted, solid, or draft (dashed) for one not yet saved."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "span",
+    "class": "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium",
+    "variants": {
+      "face": {
+        "neutral": "border-neutral-6 bg-neutral-2 fg-neutral-12",
+        "tinted": "border-accent-2-6 bg-accent-2-3 fg-accent-2-11",
+        "solid": "border-transparent bg-accent-3-9 fg-accent-3-contrast",
+        "draft": "border-dashed border-neutral-7 bg-transparent fg-neutral-11"
+      }
+    },
+    "children": [
+      {
+        "part": "text",
+        "element": "span",
+        "text": "{label}"
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none (text)",
+    "name": "Its word."
+  },
+  "alternatives": [
+    {
+      "use": "badge",
+      "when": "it says a status"
+    }
+  ],
+  "examples": [
+    {
+      "id": "design",
+      "props": {
+        "label": "Design"
+      }
+    }
+  ]
+}

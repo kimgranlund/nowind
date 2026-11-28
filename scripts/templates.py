@@ -1973,6 +1973,8 @@ def expand_defaults(html_):
             return m.group(0)
         cm = re.search(r'class="([^"]*)"', attrs)
         own = cm.group(1).split() if cm else []
+        if "h-full" in own:  # an item that fills its control box drops the default control height (the generator's h-full rule)
+            st = st.replace("h-control ", "")
         owned = set().union(*(props.get(t, set()) for t in own if ":" not in t)) if own else set()
         keep = [t for t in st.split() if t not in own and not (props.get(t, set()) & owned)]
         cls = " ".join(keep + own)

@@ -26,11 +26,11 @@ export const RECIPES = [
   contract("btn-sm"),
   contract("icon-btn"),
   contract("field"),
-  { name: "badge", use: "A status pill: small height, pill radius, label size. Add a tone.", recipe: "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium" },
-  ...Object.entries(BADGE_TONES).map(([t, p]) => ({ name: `badge-${t}`, use: `The ${t} tone for badge.`, recipe: `bg-${p}-3 border-${p}-6 fg-${p}-11` })),
+  contract("badge"),
+  ...Object.keys(BADGE_TONES).map((t) => contract(`badge-${t}`)),
   contract("card"),
-  { name: "segmented", use: "A segmented control's group: control height, inset border, soft fill. Holds segment buttons with aria-pressed.", recipe: "inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" },
-  { name: "segment", use: "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes.", recipe: "inline-flex items-center justify-center self-stretch px-nested gap-gutter-half rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black font-medium text-base cursor-pointer" },
+  contract("segmented"),
+  contract("segment"),
 ];
 
 // A small CSS reader: rules and at-rules with their children. Nowind's CSS has no comments and no braces in strings.
@@ -75,10 +75,11 @@ function rename(selector, token, name) {
 }
 const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { if (sel[i] === "(") d++; else if (sel[i] === ")") d--; else if (sel[i] === "," && !d) { parts.push(sel.slice(s, i).trim()); s = i + 1; } } parts.push(sel.slice(s).trim()); return parts; };
 
-const tree = [...parse(readFileSync(join(root, "reset.css"), "utf8")), ...parse(readFileSync(join(root, "nowind.css"), "utf8"))];
+const tree = ["reset.css", "defaults.css", "nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
 const utilities = tree.find((n) => n.type === "at" && n.head === "@layer nowind");
 const reset = tree.find((n) => n.type === "at" && n.head === "@layer reset");
-if (!utilities || !reset) throw new Error("components: reset.css needs its @layer reset block and nowind.css its @layer nowind block");
+const defaults = tree.find((n) => n.type === "at" && n.head === "@layer defaults");  // its few class-keyed rules (an h-full button drops the control minimum) follow the class
+if (!utilities || !reset || !defaults) throw new Error("components: reset.css, defaults.css and nowind.css each need their @layer block");
 
 const defined = new Set();
 const walk = (nodes, fn) => nodes.forEach((n) => n.type === "at" ? walk(n.kids, fn) : n.type === "rule" && fn(n));
@@ -107,7 +108,7 @@ function emit(nodes, tokens, name, keep = () => true) {
   return merged;
 }
 
-const sections = [], childRules = [], resetRules = [], manifest = [];
+const sections = [], childRules = [], resetRules = [], defaultRules = [], manifest = [];
 for (const { name, use, recipe } of RECIPES) {
   const tokens = recipe.split(/\s+/);
   const missing = tokens.filter((t) => !defined.has(t));
@@ -115,11 +116,26 @@ for (const { name, use, recipe } of RECIPES) {
   sections.push(...emit(utilities.kids, tokens, name, (p) => !targetsChild(p, name)));
   childRules.push(...emit(utilities.kids, tokens, name, (p) => targetsChild(p, name)));
   resetRules.push(...emit(reset.kids, tokens, name));
+  defaultRules.push(...emit(defaults.kids, tokens, name));
   manifest.push({ class: name, recipe, use });
 }
 
+// A rule between two classes of one stack (.h-control > .h-full: a segment fills its group) holds between the two
+// convenience classes of one contract too (.segmented > .segment), so the pair renders as its two stacks do.
+for (const parent of RECIPES) for (const child of RECIPES) {
+  if (parent === child || !parent.contract || parent.contract !== child.contract) continue;
+  const pt = parent.recipe.split(/\s+/), ct = child.recipe.split(/\s+/);
+  for (const r of utilities.kids.filter((n) => n.type === "rule")) {  // top-level rules only: one inside @media would lose its query
+    for (const sel of splitList(r.head)) for (const a of pt) for (const b of ct) {
+      const one = rename(sel, a, "\u0000"), both = rename(one, b, "\u0001");
+      if (one === sel || both === one || !targetsChild(both.replace("\u0000", "p").replace("\u0001", "c"), "p")) continue;
+      childRules.push(`${rename(rename(sel, a, parent.name), b, child.name)} { ${r.body} }`);
+    }
+  }
+}
+
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
-const css = `@layer reset, defaults, styles, components, nowind;\n${block("reset", resetRules)}${block("components", sections)}${block("nowind", childRules)}`;
+const css = `@layer reset, defaults, styles, components, nowind;\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("components", sections)}${block("nowind", childRules)}`;
 const min = css.replace(/\s+/g, " ").replace(/\s*([{};])\s*/g, "$1").replace(/;}/g, "}").replace(/,\s+(?![^(]*\))/g, ",").trim() + "\n";
 let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("components: unbalanced braces"); }
 if (depth) throw new Error("components: unbalanced braces");

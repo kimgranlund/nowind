@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "segmented",
+  "name": "Segmented control",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Segmented",
+    "bind": {
+      "value": "pressed"
+    }
+  },
+  "description": "A few options side by side in one inset box; the chosen one is pressed and lifts white.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the options choose, for the group's name."
+    },
+    "options": {
+      "type": "options",
+      "required": true,
+      "description": "The options, two to five."
+    },
+    "value": {
+      "type": "string",
+      "description": "The chosen option, bound."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2",
+    "attrs": {
+      "role": "group",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "segment",
+        "element": "button",
+        "each": "options",
+        "class": "inline-flex items-center h-full px-nested gap-gutter-half rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "data-value": "{item}",
+          "aria-pressed": "false"
+        },
+        "children": [
+          {
+            "part": "text",
+            "element": "span",
+            "text": "{item}"
+          }
+        ]
+      }
+    ]
+  },
+  "convenience": [
+    {
+      "name": "segmented",
+      "part": "root",
+      "from": [
+        "base"
+      ],
+      "use": "A segmented control's group: control height, inset border, soft fill. Holds segment buttons with aria-pressed."
+    },
+    {
+      "name": "segment",
+      "part": "segment",
+      "from": [
+        "base"
+      ],
+      "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
+    }
+  ],
+  "states": {
+    "pressed": {
+      "trigger": "aria-pressed on the chosen segment"
+    },
+    "hover": {
+      "trigger": ":hover"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "change": "click"
+  },
+  "a11y": {
+    "role": "group of toggle buttons",
+    "name": "The label; each segment by its text.",
+    "keyboard": "Tab reaches each; Enter or Space chooses."
+  },
+  "alternatives": [
+    {
+      "use": "tabs",
+      "when": "each option shows a different panel"
+    },
+    {
+      "use": "choice-group",
+      "when": "the options need room to read or there are more than five"
+    }
+  ],
+  "examples": [
+    {
+      "id": "range",
+      "props": {
+        "label": "Range",
+        "options": [
+          "Day",
+          "Week",
+          "Month"
+        ],
+        "value": "Day"
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "callout",
+  "name": "Callout",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Callout"
+  },
+  "description": "A note set apart from the text around it by a start rule and a soft fill, with a title and its detail.",
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What kind of note (Tip, Note)."
+    },
+    "body": {
+      "type": "string",
+      "required": true,
+      "description": "The note."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "info",
+      "description": "info, success, warning or danger."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "lightbulb",
+      "description": "A Phosphor icon."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "aside",
+    "class": "flex gap-gutter p-md rounded-md border-s-4",
+    "variants": {
+      "tone": {
+        "info": "border-info-7 bg-info-2",
+        "success": "border-success-7 bg-success-2",
+        "warning": "border-warning-7 bg-warning-2",
+        "danger": "border-danger-7 bg-danger-2"
+      }
+    },
+    "children": [
+      {
+        "part": "icon",
+        "element": "i",
+        "class": "icon ph ph-{icon} fg-{tone}-11"
+      },
+      {
+        "part": "text",
+        "element": "div",
+        "class": "flex flex-col gap-3xs",
+        "children": [
+          {
+            "part": "title",
+            "element": "span",
+            "class": "text-lg font-semibold",
+            "text": "{title}"
+          },
+          {
+            "part": "body",
+            "element": "p",
+            "class": "text-base fg-neutral-11",
+            "text": "{body}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "note (aside)",
+    "name": "Its title."
+  },
+  "alternatives": [
+    {
+      "use": "alert",
+      "when": "it's a status the reader must act on"
+    }
+  ],
+  "examples": [
+    {
+      "id": "tip",
+      "props": {
+        "title": "Tip",
+        "body": "Wrap a control's label in a span, so the reset can trim it to its cap height."
+      }
+    }
+  ]
+}

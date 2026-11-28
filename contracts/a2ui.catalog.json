@@ -7,6 +7,48 @@
   "generated": "scripts/a2ui.mjs from contracts/components/*.json",
   "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
   "components": {
+    "Alert": {
+      "type": "object",
+      "description": "A message in a status tone: one line with its icon, or a title over a supporting line. Not for when it confirms something the user just did: use Toast. Not for when it concerns everyone on the page: use Banner.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Alert"
+        },
+        "message": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What happened, or what to do."
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A title; with one, the message is its supporting line."
+        },
+        "tone": {
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "description": "info, success, warning or danger.",
+          "default": "info"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon for the tone (info, check-circle, warning, x-circle).",
+          "default": "info"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "message"
+      ],
+      "additionalProperties": false
+    },
     "AudioPlayer": {
       "type": "object",
       "description": "Audio with the browser's controls, as wide as its column.",
@@ -33,9 +75,92 @@
       ],
       "additionalProperties": false
     },
+    "Badge": {
+      "type": "object",
+      "description": "A status as a small pill: a word, an optional icon, a tone, soft or solid. Not for when it is a label someone added, not a status: use Tag.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Badge"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The status, in a word or two."
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "accent",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ],
+          "description": "What kind of status it is.",
+          "default": "neutral"
+        },
+        "style": {
+          "enum": [
+            "soft",
+            "solid"
+          ],
+          "description": "soft for most; solid for the one that must stand out.",
+          "default": "soft"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon before the word, so the status doesn't rely on colour."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Banner": {
+      "type": "object",
+      "description": "A message across the top of a page or region, on the accent's solid with its contrast text, and one link. Not for when it concerns one part of the page, or a form: use Alert.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Banner"
+        },
+        "message": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The news."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon.",
+          "default": "megaphone"
+        },
+        "linkLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Where to read more."
+        },
+        "href": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The link's address."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "message"
+      ],
+      "additionalProperties": false
+    },
     "Button": {
       "type": "object",
-      "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use action-menu. Not for when it picks one of a few options that stay in view: use segmented.",
+      "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use action-menu. Not for when it picks one of a few options that stay in view: use Segmented.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -135,6 +260,49 @@
         "id",
         "component",
         "month"
+      ],
+      "additionalProperties": false
+    },
+    "Callout": {
+      "type": "object",
+      "description": "A note set apart from the text around it by a start rule and a soft fill, with a title and its detail. Not for when it's a status the reader must act on: use Alert.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Callout"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What kind of note (Tip, Note)."
+        },
+        "body": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The note."
+        },
+        "tone": {
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "description": "info, success, warning or danger.",
+          "default": "info"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon.",
+          "default": "lightbulb"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title",
+        "body"
       ],
       "additionalProperties": false
     },
@@ -265,7 +433,7 @@
     },
     "ChoicePicker": {
       "type": "object",
-      "description": "A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row. Not for when there are more than about five options: use Select. Not for when the choice switches a view and stays in a toolbar: use segmented.",
+      "description": "A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row. Not for when there are more than about five options: use Select. Not for when the choice switches a view and stays in a toolbar: use Segmented.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -581,6 +749,51 @@
       ],
       "additionalProperties": false
     },
+    "EmptyState": {
+      "type": "object",
+      "description": "What to show where a list or page has nothing yet: an icon, a title, a sentence and the action that fills it.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "EmptyState"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What's missing (No projects yet)."
+        },
+        "body": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Why it matters, or what to do."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon.",
+          "default": "folder-open"
+        },
+        "actionLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The action that fills it; its action is sent when pressed."
+        },
+        "actionIcon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "An icon on the action."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
     "FileUpload": {
       "type": "object",
       "description": "A drop zone that is also a button: an icon, a title, what it takes, and a hidden file input.",
@@ -613,6 +826,57 @@
         "id",
         "component",
         "title"
+      ],
+      "additionalProperties": false
+    },
+    "IconButton": {
+      "type": "object",
+      "description": "A square or round button holding one icon, named by aria-label. Not for when the icon alone wouldn't say what it does: use Button.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "IconButton"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it does, as its accessible name."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon name."
+        },
+        "tone": {
+          "enum": [
+            "primary",
+            "secondary",
+            "soft",
+            "ghost",
+            "danger"
+          ],
+          "description": "As Button's tones.",
+          "default": "secondary"
+        },
+        "shape": {
+          "enum": [
+            "square",
+            "round"
+          ],
+          "description": "square with the control corner; round for a floating or primary action.",
+          "default": "square"
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "icon"
       ],
       "additionalProperties": false
     },
@@ -781,6 +1045,35 @@
       ],
       "additionalProperties": false
     },
+    "Loading": {
+      "type": "object",
+      "description": "Work in progress: a spinner with what's happening, or a skeleton shaped like what's coming.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Loading"
+        },
+        "kind": {
+          "enum": [
+            "spinner",
+            "skeleton"
+          ],
+          "description": "spinner for an action; skeleton for content on its way.",
+          "default": "spinner"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What's happening (Saving changes…), beside the spinner."
+        }
+      },
+      "required": [
+        "id",
+        "component"
+      ],
+      "additionalProperties": false
+    },
     "NumberField": {
       "type": "object",
       "description": "A labelled number with a step button at each end, inside one field box. Not for when an approximate value in a range is enough: use Slider.",
@@ -907,6 +1200,41 @@
       ],
       "additionalProperties": false
     },
+    "Segmented": {
+      "type": "object",
+      "description": "A few options side by side in one inset box; the chosen one is pressed and lifts white. Not for when each option shows a different panel: use Tabs. Not for when the options need room to read or there are more than five: use ChoicePicker.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Segmented"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the options choose, for the group's name."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The options, two to five."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chosen option, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
     "Select": {
       "type": "object",
       "description": "A labelled choice from a list: a customizable select (appearance: base-select) at the control height, with the chosen option shown in its button.",
@@ -990,7 +1318,7 @@
     },
     "Tabs": {
       "type": "object",
-      "description": "Panels that share one place, one shown at a time, chosen from a row of tabs. Not for when it switches a view of the same content rather than different panels: use segmented. Not for when people may want several sections open at once: use accordion.",
+      "description": "Panels that share one place, one shown at a time, chosen from a row of tabs. Not for when it switches a view of the same content rather than different panels: use Segmented. Not for when people may want several sections open at once: use accordion.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1053,6 +1381,38 @@
         "placeholder": {
           "$ref": "#/$defs/DynamicString",
           "description": "An example tag."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "Tag": {
+      "type": "object",
+      "description": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft face. Not for when it says a status: use Badge.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Tag"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The tag."
+        },
+        "face": {
+          "enum": [
+            "neutral",
+            "tinted",
+            "solid",
+            "draft"
+          ],
+          "description": "neutral, tinted, solid, or draft (dashed) for one not yet saved.",
+          "default": "neutral"
         }
       },
       "required": [
@@ -1193,6 +1553,51 @@
       ],
       "additionalProperties": false
     },
+    "Toast": {
+      "type": "object",
+      "description": "A brief confirmation on the inverse colours: an icon, the message, and one action. Not for when the message must stay until it's dealt with: use Alert.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Toast"
+        },
+        "message": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What happened."
+        },
+        "tone": {
+          "enum": [
+            "success",
+            "info",
+            "danger"
+          ],
+          "description": "The icon's colour.",
+          "default": "success"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon.",
+          "default": "check-circle"
+        },
+        "actionLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "One action (Undo); the toast's action is sent when it is pressed."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "message"
+      ],
+      "additionalProperties": false
+    },
     "Video": {
       "type": "object",
       "description": "A video with the browser's controls, a poster frame and a 16:9 box.",
@@ -1225,9 +1630,13 @@
     }
   },
   "contracts": {
+    "Alert": "components/alert.json",
     "AudioPlayer": "components/audio-player.json",
+    "Badge": "components/badge.json",
+    "Banner": "components/banner.json",
     "Button": "components/button.json",
     "Calendar": "components/calendar.json",
+    "Callout": "components/callout.json",
     "Card": "components/card.json",
     "Carousel": "components/carousel.json",
     "CheckBox": "components/checkbox.json",
@@ -1239,21 +1648,27 @@
     "DateTimeInput": "components/date-time-field.json",
     "Modal": "components/dialog.json",
     "Divider": "components/divider.json",
+    "EmptyState": "components/empty-state.json",
     "FileUpload": "components/file-upload.json",
+    "IconButton": "components/icon-button.json",
     "Icon": "components/icon.json",
     "Image": "components/image.json",
     "Link": "components/link.json",
     "List": "components/list.json",
+    "Loading": "components/loading.json",
     "NumberField": "components/number-field.json",
     "OneTimeCode": "components/otp.json",
     "Row": "components/row.json",
+    "Segmented": "components/segmented.json",
     "Select": "components/select.json",
     "Slider": "components/slider.json",
     "Tabs": "components/tabs.json",
     "TagInput": "components/tag-input.json",
+    "Tag": "components/tag.json",
     "TextField": "components/text-field.json",
     "Text": "components/text.json",
     "TextArea": "components/textarea.json",
+    "Toast": "components/toast.json",
     "Video": "components/video.json"
   },
   "$defs": {

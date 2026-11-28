@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "icon-button",
+  "name": "Icon button",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "IconButton"
+  },
+  "description": "A square or round button holding one icon, named by aria-label.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What it does, as its accessible name."
+    },
+    "icon": {
+      "type": "icon",
+      "required": true,
+      "description": "A Phosphor icon name."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "primary",
+        "secondary",
+        "soft",
+        "ghost",
+        "danger"
+      ],
+      "default": "secondary",
+      "description": "As Button's tones."
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "square",
+        "round"
+      ],
+      "default": "square",
+      "description": "square with the control corner; round for a floating or primary action."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "button",
+    "class": "inline-flex items-center justify-center size-control gap-gutter state border cursor-pointer",
+    "variants": {
+      "shape": {
+        "square": "rounded-sm",
+        "round": "rounded-full"
+      },
+      "tone": {
+        "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
+        "secondary": "border-transparent bg-neutral-a2 fg-neutral-12",
+        "soft": "border-transparent bg-accent-1-3 fg-accent-1-11",
+        "ghost": "border-transparent bg-transparent fg-neutral-12",
+        "danger": "border-transparent bg-danger-9 fg-danger-contrast"
+      }
+    },
+    "attrs": {
+      "type": "button",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "icon",
+        "element": "i",
+        "class": "icon ph ph-{icon}"
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    },
+    "press": {
+      "trigger": ":active"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
+    },
+    "disabled": {
+      "trigger": ":disabled"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "button",
+    "name": "The label, as aria-label.",
+    "keyboard": "Enter and Space press it."
+  },
+  "alternatives": [
+    {
+      "use": "button",
+      "when": "the icon alone wouldn't say what it does"
+    }
+  ],
+  "donts": [
+    {
+      "id": "unnamed",
+      "label": "An icon button with no name",
+      "html": "<button class=\"inline-flex items-center justify-center size-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer\"><i class=\"icon ph ph-gear\"></i></button>",
+      "why": "A screen reader says only 'button'.",
+      "rule": "named-control"
+    }
+  ],
+  "examples": [
+    {
+      "id": "settings",
+      "props": {
+        "label": "Settings",
+        "icon": "gear"
+      }
+    },
+    {
+      "id": "add",
+      "props": {
+        "label": "Add",
+        "icon": "plus",
+        "tone": "primary",
+        "shape": "round"
+      }
+    }
+  ]
+}

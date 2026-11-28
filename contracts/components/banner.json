@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "banner",
+  "name": "Banner",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Banner"
+  },
+  "description": "A message across the top of a page or region, on the accent's solid with its contrast text, and one link.",
+  "props": {
+    "message": {
+      "type": "string",
+      "required": true,
+      "description": "The news."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "megaphone",
+      "description": "A Phosphor icon."
+    },
+    "linkLabel": {
+      "type": "string",
+      "description": "Where to read more."
+    },
+    "href": {
+      "type": "url",
+      "description": "The link's address."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-wrap items-center gap-gutter py-xs ps-xs pe-sm rounded-md bg-accent-1-9 fg-accent-1-contrast",
+    "attrs": {
+      "role": "status"
+    },
+    "children": [
+      {
+        "part": "icon",
+        "element": "i",
+        "class": "icon ph ph-{icon}"
+      },
+      {
+        "part": "text",
+        "element": "span",
+        "class": "grow text-base",
+        "text": "{message}"
+      },
+      {
+        "part": "link",
+        "element": "a",
+        "when": "linkLabel",
+        "class": "hover:opacity-70 text-base font-medium fg-accent-1-contrast",
+        "attrs": {
+          "href": "{href}"
+        },
+        "text": "{linkLabel}"
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "status",
+    "name": "Its text."
+  },
+  "alternatives": [
+    {
+      "use": "alert",
+      "when": "it concerns one part of the page, or a form"
+    }
+  ],
+  "examples": [
+    {
+      "id": "release",
+      "props": {
+        "message": "Element defaults and a new command palette are out.",
+        "linkLabel": "Read the release notes",
+        "href": "#"
+      }
+    }
+  ]
+}

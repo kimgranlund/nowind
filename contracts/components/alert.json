@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "alert",
+  "name": "Alert",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Alert"
+  },
+  "description": "A message in a status tone: one line with its icon, or a title over a supporting line.",
+  "props": {
+    "message": {
+      "type": "string",
+      "required": true,
+      "description": "What happened, or what to do."
+    },
+    "title": {
+      "type": "string",
+      "description": "A title; with one, the message is its supporting line."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "info",
+      "description": "info, success, warning or danger."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "info",
+      "description": "A Phosphor icon for the tone (info, check-circle, warning, x-circle)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "contents",
+    "children": [
+      {
+        "part": "line",
+        "element": "div",
+        "when": "!title",
+        "class": "flex items-center gap-gutter py-xs ps-xs pe-sm rounded-md border",
+        "variants": {
+          "tone": {
+            "info": "border-info-6 bg-info-3",
+            "success": "border-success-6 bg-success-3",
+            "warning": "border-warning-6 bg-warning-3",
+            "danger": "border-danger-6 bg-danger-3"
+          }
+        },
+        "attrs": {
+          "role": "status"
+        },
+        "children": [
+          {
+            "part": "line-icon",
+            "element": "i",
+            "class": "icon ph ph-{icon} fg-{tone}-11"
+          },
+          {
+            "part": "line-text",
+            "element": "span",
+            "class": "text-base fg-{tone}-12",
+            "text": "{message}"
+          }
+        ]
+      },
+      {
+        "part": "titled",
+        "element": "div",
+        "when": "title",
+        "class": "flex flex-col gap-3xs p-xs rounded-md border",
+        "variants": {
+          "tone": {
+            "info": "border-info-6 bg-info-3",
+            "success": "border-success-6 bg-success-3",
+            "warning": "border-warning-6 bg-warning-3",
+            "danger": "border-danger-6 bg-danger-3"
+          }
+        },
+        "attrs": {
+          "role": "status"
+        },
+        "children": [
+          {
+            "part": "head",
+            "element": "div",
+            "class": "flex items-center gap-xs",
+            "children": [
+              {
+                "part": "titled-icon",
+                "element": "i",
+                "class": "icon icon-lg ph ph-{icon} fg-{tone}-11"
+              },
+              {
+                "part": "title",
+                "element": "span",
+                "class": "text-lg font-semibold fg-{tone}-12",
+                "text": "{title}"
+              }
+            ]
+          },
+          {
+            "part": "detail",
+            "element": "span",
+            "class": "text-sm fg-{tone}-11",
+            "text": "{message}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "status (alert for an error that needs action now)",
+    "name": "Its text."
+  },
+  "alternatives": [
+    {
+      "use": "toast",
+      "when": "it confirms something the user just did"
+    },
+    {
+      "use": "banner",
+      "when": "it concerns everyone on the page"
+    }
+  ],
+  "examples": [
+    {
+      "id": "line",
+      "props": {
+        "message": "A new version is available."
+      }
+    },
+    {
+      "id": "titled",
+      "props": {
+        "title": "Your trial ends in 3 days",
+        "message": "Add a payment method to keep your projects active.",
+        "tone": "warning",
+        "icon": "warning"
+      }
+    }
+  ]
+}

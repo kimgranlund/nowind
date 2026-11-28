@@ -1,0 +1,168 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "badge",
+  "name": "Badge",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Badge"
+  },
+  "description": "A status as a small pill: a word, an optional icon, a tone, soft or solid.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The status, in a word or two."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "accent",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "default": "neutral",
+      "description": "What kind of status it is."
+    },
+    "style": {
+      "type": "enum",
+      "values": [
+        "soft",
+        "solid"
+      ],
+      "default": "soft",
+      "description": "soft for most; solid for the one that must stand out."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A Phosphor icon before the word, so the status doesn't rely on colour."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "span",
+    "class": "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium",
+    "variants": {
+      "tone|style=soft": {
+        "neutral": "bg-neutral-3 border-neutral-6 fg-neutral-11",
+        "accent": "bg-accent-1-3 border-accent-1-6 fg-accent-1-11",
+        "success": "bg-success-3 border-success-6 fg-success-11",
+        "warning": "bg-warning-3 border-warning-6 fg-warning-11",
+        "danger": "bg-danger-3 border-danger-6 fg-danger-11",
+        "info": "bg-info-3 border-info-6 fg-info-11"
+      },
+      "tone|style=solid": {
+        "neutral": "border-transparent bg-neutral-12 fg-neutral-1",
+        "accent": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
+        "success": "border-transparent bg-success-9 fg-success-contrast",
+        "warning": "border-transparent bg-warning-9 fg-warning-contrast",
+        "danger": "border-transparent bg-danger-9 fg-danger-contrast",
+        "info": "border-transparent bg-info-9 fg-info-contrast"
+      }
+    },
+    "children": [
+      {
+        "part": "icon",
+        "element": "i",
+        "when": "icon",
+        "class": "icon icon-sm ph-bold ph-{icon}"
+      },
+      {
+        "part": "text",
+        "element": "span",
+        "text": "{label}"
+      }
+    ]
+  },
+  "convenience": [
+    {
+      "name": "badge",
+      "part": "root",
+      "from": [
+        "base"
+      ],
+      "use": "A status pill: small height, pill radius, label size. Add a tone."
+    },
+    {
+      "name": "badge-neutral",
+      "part": "root",
+      "from": [
+        "tone.neutral"
+      ],
+      "use": "The neutral tone for badge."
+    },
+    {
+      "name": "badge-accent",
+      "part": "root",
+      "from": [
+        "tone.accent"
+      ],
+      "use": "The accent tone for badge."
+    },
+    {
+      "name": "badge-success",
+      "part": "root",
+      "from": [
+        "tone.success"
+      ],
+      "use": "The success tone for badge."
+    },
+    {
+      "name": "badge-warning",
+      "part": "root",
+      "from": [
+        "tone.warning"
+      ],
+      "use": "The warning tone for badge."
+    },
+    {
+      "name": "badge-danger",
+      "part": "root",
+      "from": [
+        "tone.danger"
+      ],
+      "use": "The danger tone for badge."
+    },
+    {
+      "name": "badge-info",
+      "part": "root",
+      "from": [
+        "tone.info"
+      ],
+      "use": "The info tone for badge."
+    }
+  ],
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none (text)",
+    "name": "Its word."
+  },
+  "alternatives": [
+    {
+      "use": "tag",
+      "when": "it is a label someone added, not a status"
+    }
+  ],
+  "examples": [
+    {
+      "id": "paid",
+      "props": {
+        "label": "Paid",
+        "tone": "success",
+        "icon": "check"
+      }
+    },
+    {
+      "id": "new",
+      "props": {
+        "label": "New",
+        "tone": "info",
+        "style": "solid"
+      }
+    }
+  ]
+}

@@ -34,7 +34,7 @@ export function convenienceRecipes(root = defaultRoot) {
         if (key) return (part.variants[key][m[2]] || "").split(/\s+/);
         return k.split(/\s+/);
       }).filter(Boolean);
-      out.push({ name: c.name, use: c.use, recipe: classes.join(" ") });
+      out.push({ name: c.name, use: c.use, recipe: classes.join(" "), contract: contract.id });
     }
   }
   return out;
@@ -150,9 +150,11 @@ export function checkContracts(root = defaultRoot) {
           let rest = new Set(m[1].split(/\s+/).filter(Boolean));
           if (!base.every((c) => rest.has(c))) continue;
           for (const c of base) rest.delete(c);
-          for (const [key, values] of Object.entries(part.variants)) {
-            const prop = key.split("|")[0];
-            const options = Object.entries(values).map(([v, cls]) => [v, cls.split(/\s+/).filter(Boolean)])
+          // Keys for one prop (tone|style=soft, tone|style=solid) are tried together: the best match among them wins.
+          const byProp = {};
+          for (const [key, values] of Object.entries(part.variants)) (byProp[key.split("|")[0]] ||= []).push(values);
+          for (const [prop, sets] of Object.entries(byProp)) {
+            const options = sets.flatMap((values) => Object.entries(values)).map(([v, cls]) => [v, cls.split(/\s+/).filter(Boolean)])
               .filter(([, cls]) => cls.every((c) => rest.has(c))).sort((a, b) => b[1].length - a[1].length);
             if (!options.length) { errors.push(`${file}: a ${part.part} in the ${slug} docs examples matches no ${prop} value: class="${m[1]}". Fix: the recipe, or the example.`); rest = null; break; }
             for (const c of options[0][1]) rest.delete(c);

@@ -1,0 +1,103 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "loading",
+  "name": "Loading",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Loading"
+  },
+  "description": "Work in progress: a spinner with what's happening, or a skeleton shaped like what's coming.",
+  "props": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "spinner",
+        "skeleton"
+      ],
+      "default": "spinner",
+      "description": "spinner for an action; skeleton for content on its way."
+    },
+    "label": {
+      "type": "string",
+      "description": "What's happening (Saving changes…), beside the spinner."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex items-center gap-sm",
+    "variants": {
+      "kind": {
+        "spinner": "",
+        "skeleton": "animate-pulse"
+      }
+    },
+    "attrs": {
+      "aria-hidden": "{?kind=skeleton:true:}",
+      "role": "{?kind=spinner:status:}"
+    },
+    "children": [
+      {
+        "part": "spinner",
+        "element": "i",
+        "when": "kind=spinner",
+        "class": "icon icon-sm ph-bold ph-circle-notch animate-spin fg-accent-1-11",
+        "attrs": {
+          "aria-hidden": "true"
+        }
+      },
+      {
+        "part": "label",
+        "element": "span",
+        "when": "kind=spinner&label",
+        "class": "text-sm fg-neutral-11",
+        "text": "{label}"
+      },
+      {
+        "part": "avatar",
+        "element": "span",
+        "when": "kind=skeleton",
+        "class": "p-xs rounded-full bg-neutral-4"
+      },
+      {
+        "part": "lines",
+        "element": "span",
+        "when": "kind=skeleton",
+        "class": "flex flex-col gap-2xs grow",
+        "children": [
+          {
+            "part": "line-1",
+            "element": "span",
+            "class": "w-1/2 py-2xs rounded-full bg-neutral-4"
+          },
+          {
+            "part": "line-2",
+            "element": "span",
+            "class": "w-3/4 py-2xs rounded-full bg-neutral-4"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "status (the spinner); hidden (the skeleton)",
+    "name": "The label."
+  },
+  "examples": [
+    {
+      "id": "saving",
+      "props": {
+        "label": "Saving changes…"
+      }
+    },
+    {
+      "id": "skeleton",
+      "props": {
+        "kind": "skeleton"
+      }
+    }
+  ]
+}

@@ -48,7 +48,7 @@ export class Surface {
     this.id = null;
     this.nodes = new Map();
     this.data = {};
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#press(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#press(e); });
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); });
     el.addEventListener("input", (e) => this.#otp(e));
     el.addEventListener("input", (e) => this.#edit(e));
@@ -109,6 +109,11 @@ export class Surface {
       }
       for (const [prop, dom] of Object.entries(bind)) {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
+        if (dom === "pressed") {  // a segmented control: press the option whose value is chosen
+          const chosen = node[prop] === undefined ? undefined : this.resolve(node[prop]);
+          for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]`)) b.setAttribute("aria-pressed", b.dataset.value === String(chosen));
+          continue;
+        }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
           const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
           for (const input of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`)) input.checked = chosen.includes(input.value);
@@ -137,7 +142,7 @@ export class Surface {
     let changed = false;
     const contract = this.contracts[node.component];
     for (const [prop, dom] of Object.entries(bind)) {
-      if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom)) continue;
+      if (!isPath(node[prop]) || ["tags", "code", "day", "pressed"].includes(dom)) continue;
       if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
       let value;
       if (dom === "group") {
@@ -237,6 +242,16 @@ export class Surface {
     if (e.key === "Backspace" && !e.target.value && i > 0) { e.preventDefault(); o.cells[i - 1].focus(); }
     if (e.key === "ArrowLeft" && i > 0) o.cells[i - 1].focus();
     if (e.key === "ArrowRight" && i < o.cells.length - 1) o.cells[i + 1].focus();
+  }
+
+  // Pressed options (bind: pressed): a click on an option chooses it, writes it to the bound path and moves aria-pressed.
+  #pick(e) {
+    const b = e.target.closest("[data-value]"), wrap = b?.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    const prop = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).find(([, dom]) => dom === "pressed")?.[0];
+    if (!prop) return;
+    if (isPath(node[prop])) { setAt(this.data, node[prop].path, b.dataset.value); this.onData(this.data); } else node[prop] = b.dataset.value;
+    for (const o of wrap.querySelectorAll("[data-value]")) o.setAttribute("aria-pressed", o === b);
   }
 
   #press(e) {
