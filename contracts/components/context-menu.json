@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "context-menu",
+  "name": "Context menu",
+  "since": "0.21.0",
+  "a2ui": {
+    "name": "ContextMenu"
+  },
+  "behaviour": "context-menu",
+  "description": "An area whose right-click (or Shift+F10 when focused) opens a menu at the pointer: the same items as an action menu, each with its shortcut.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "What the area is (Design canvas), its name.",
+      "required": true
+    },
+    "hint": {
+      "type": "string",
+      "description": "What the area says (Right-click here).",
+      "required": true
+    },
+    "menuLabel": {
+      "type": "string",
+      "description": "The menu's name (Canvas actions).",
+      "required": true
+    },
+    "options": {
+      "type": "items",
+      "description": "The actions, in order.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The action's text.",
+          "required": true
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon before it."
+        },
+        "shortcut": {
+          "type": "string",
+          "description": "Its keyboard shortcut (⌘C)."
+        },
+        "tone": {
+          "type": "enum",
+          "description": "danger for a destructive action.",
+          "values": [
+            "neutral",
+            "danger"
+          ]
+        },
+        "group": {
+          "type": "boolean",
+          "description": "Starts a new group, after a rule."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "contents",
+    "children": [
+      {
+        "part": "area",
+        "element": "div",
+        "class": "flex items-center justify-center p-xl rounded-md border-2 border-dashed border-neutral-6 text-center select-none",
+        "attrs": {
+          "tabindex": "0",
+          "data-context-menu": "{id}",
+          "aria-label": "{label}"
+        },
+        "children": [
+          {
+            "part": "hint",
+            "element": "p",
+            "class": "text-base fg-neutral-11",
+            "text": "{hint}"
+          }
+        ]
+      },
+      {
+        "part": "popover",
+        "element": "div",
+        "class": "w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+        "attrs": {
+          "id": "{id}",
+          "popover": true
+        },
+        "children": [
+          {
+            "part": "list",
+            "element": "div",
+            "class": "flex flex-col",
+            "attrs": {
+              "role": "menu",
+              "aria-label": "{menuLabel}"
+            },
+            "children": [
+              {
+                "part": "entry",
+                "element": "div",
+                "each": "options",
+                "class": "contents",
+                "attrs": {
+                  "role": "none"
+                },
+                "children": [
+                  {
+                    "part": "separator",
+                    "element": "div",
+                    "class": "my-3xs border-t border-neutral-6",
+                    "when": "item.group",
+                    "attrs": {
+                      "role": "separator"
+                    }
+                  },
+                  {
+                    "part": "action",
+                    "element": "button",
+                    "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                    "variants": {
+                      "item.tone": {
+                        "neutral": "fg-neutral-12",
+                        "danger": "fg-danger-11",
+                        "undefined": "fg-neutral-12"
+                      }
+                    },
+                    "attrs": {
+                      "type": "button",
+                      "role": "menuitem",
+                      "data-action": "{item.label}"
+                    },
+                    "children": [
+                      {
+                        "part": "icon",
+                        "element": "i",
+                        "class": "icon ph ph-{item.icon}",
+                        "when": "item.icon"
+                      },
+                      {
+                        "part": "action-label",
+                        "element": "span",
+                        "class": "grow text-start",
+                        "text": "{item.label}"
+                      },
+                      {
+                        "part": "shortcut",
+                        "element": "span",
+                        "class": "ps-md text-sm fg-neutral-11 font-mono",
+                        "when": "item.shortcut",
+                        "text": "{item.shortcut}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":popover-open on the menu"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "menu",
+    "name": "The area by its label; the menu by menuLabel.",
+    "keyboard": "Shift+F10 or the menu key opens it on the focused area; Up and Down move; Enter runs an action; Escape closes it and focus returns to the area."
+  },
+  "alternatives": [
+    {
+      "use": "action-menu",
+      "when": "the actions belong to one item and need a visible button"
+    }
+  ],
+  "examples": [
+    {
+      "id": "canvas",
+      "props": {
+        "id": "cx-ctx",
+        "label": "Design canvas, right-click for actions",
+        "hint": "Right-click here, or focus it and press Shift+F10.",
+        "menuLabel": "Canvas actions",
+        "options": [
+          {
+            "label": "Cut",
+            "icon": "scissors",
+            "shortcut": "⌘X"
+          },
+          {
+            "label": "Copy",
+            "icon": "copy",
+            "shortcut": "⌘C"
+          },
+          {
+            "label": "Paste",
+            "icon": "clipboard-text",
+            "shortcut": "⌘V"
+          },
+          {
+            "label": "Delete",
+            "icon": "trash",
+            "shortcut": "⌫",
+            "tone": "danger",
+            "group": true
+          }
+        ]
+      }
+    }
+  ]
+}

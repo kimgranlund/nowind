@@ -1440,7 +1440,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
   </div>
   <div class="inline-flex items-center gap-px" role="group" aria-label="Zoom">
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom out"><i class="icon ph ph-minus"></i></button>
-    <button class="inline-flex items-center justify-center h-control px-control rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
+    <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom in"><i class="icon ph ph-plus"></i></button>
   </div>
 </div>""",

@@ -345,6 +345,64 @@
       ],
       "additionalProperties": false
     },
+    "ButtonGroup": {
+      "type": "object",
+      "description": "Related buttons in one run, a hairline apart: the outer ends keep the control corner and the corners that face each other drop to the small one, so the run reads as one object. Not for when one of them is chosen and stays chosen: use Segmented. Not for when one action leads and the others are other ways to do it: use SplitButton.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ButtonGroup"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the buttons do together (History, Zoom), the group's name."
+        },
+        "buttons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The button's text, or its name when iconOnly."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon."
+              },
+              "iconOnly": {
+                "type": "boolean",
+                "description": "Shows only its icon (Zoom out)."
+              },
+              "figures": {
+                "type": "boolean",
+                "description": "Its text is a figure (100%): tabular numerals."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The buttons, in order."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "buttons"
+      ],
+      "additionalProperties": false
+    },
     "Button": {
       "type": "object",
       "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use ActionMenu. Not for when it picks one of a few options that stay in view: use Segmented.",
@@ -937,6 +995,81 @@
       "required": [
         "id",
         "component"
+      ],
+      "additionalProperties": false
+    },
+    "ContextMenu": {
+      "type": "object",
+      "description": "An area whose right-click (or Shift+F10 when focused) opens a menu at the pointer: the same items as an action menu, each with its shortcut. Not for when the actions belong to one item and need a visible button: use ActionMenu.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ContextMenu"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the area is (Design canvas), its name."
+        },
+        "hint": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the area says (Right-click here)."
+        },
+        "menuLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The menu's name (Canvas actions)."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The action's text."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon before it."
+              },
+              "shortcut": {
+                "type": "string",
+                "description": "Its keyboard shortcut (⌘C)."
+              },
+              "tone": {
+                "enum": [
+                  "neutral",
+                  "danger"
+                ],
+                "description": "danger for a destructive action."
+              },
+              "group": {
+                "type": "boolean",
+                "description": "Starts a new group, after a rule."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The actions, in order."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "hint",
+        "menuLabel",
+        "options"
       ],
       "additionalProperties": false
     },
@@ -2269,6 +2402,74 @@
         "label",
         "value",
         "max"
+      ],
+      "additionalProperties": false
+    },
+    "SplitButton": {
+      "type": "object",
+      "description": "The usual action and, joined to it, a square key that opens the other ways to do it in a menu. Both halves share a tone. Not for when no action leads: they are all equal: use ActionMenu. Not for when each button is its own action, shown at once: use ButtonGroup.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "SplitButton"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The usual action (Save)."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon on it."
+        },
+        "menuLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the key opens (More save options): its name and the menu's."
+        },
+        "tone": {
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "Both halves' fill.",
+          "default": "primary"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The option's text."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon before it."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The other ways, in the menu."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "menuLabel",
+        "options"
       ],
       "additionalProperties": false
     },
@@ -6461,6 +6662,7 @@
     "Badge": "components/badge.json",
     "Banner": "components/banner.json",
     "Breadcrumbs": "components/breadcrumbs.json",
+    "ButtonGroup": "components/button-group.json",
     "Button": "components/button.json",
     "Calendar": "components/calendar.json",
     "Callout": "components/callout.json",
@@ -6474,6 +6676,7 @@
     "Combobox": "components/combobox.json",
     "CommandPalette": "components/command-palette.json",
     "Composer": "components/composer.json",
+    "ContextMenu": "components/context-menu.json",
     "DateRange": "components/date-range.json",
     "DateTimeInput": "components/date-time-field.json",
     "DescriptionList": "components/description-list.json",
@@ -6506,6 +6709,7 @@
     "Select": "components/select.json",
     "SidebarNav": "components/sidebar-nav.json",
     "Slider": "components/slider.json",
+    "SplitButton": "components/split-button.json",
     "Stat": "components/stat.json",
     "Steps": "components/steps.json",
     "Table": "components/table.json",

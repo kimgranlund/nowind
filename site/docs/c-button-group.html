@@ -72,7 +72,7 @@
   </div>
   <div class="inline-flex items-center gap-px" role="group" aria-label="Zoom">
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom out"><i class="icon ph ph-minus"></i></button>
-    <button class="inline-flex items-center justify-center h-control px-control rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
+    <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom in"><i class="icon ph ph-plus"></i></button>
   </div>
 </div>
@@ -88,7 +88,7 @@
   &lt;/div&gt;
   &lt;div class=&quot;inline-flex items-center gap-px&quot; role=&quot;group&quot; aria-label=&quot;Zoom&quot;&gt;
     &lt;button class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer&quot; aria-label=&quot;Zoom out&quot;&gt;&lt;i class=&quot;icon ph ph-minus&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-    &lt;button class=&quot;inline-flex items-center justify-center h-control px-control rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer&quot;&gt;&lt;span&gt;100%&lt;/span&gt;&lt;/button&gt;
+    &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer&quot;&gt;&lt;span&gt;100%&lt;/span&gt;&lt;/button&gt;
     &lt;button class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer&quot; aria-label=&quot;Zoom in&quot;&gt;&lt;i class=&quot;icon ph ph-plus&quot;&gt;&lt;/i&gt;&lt;/button&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
@@ -107,6 +107,13 @@
             <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-weak"></i><span>A group for options where one is chosen; use a segmented control.</span></li>
             </ul></div>
           </div>
+          </div>
+        </section>
+        <section id="instead" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Use instead</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">When one of these fits better, use it instead.</p>
+          <ul role="list" class="flex flex-col gap-xs max-w-text"><li class="flex flex-col gap-3xs"><a href="c-segmented.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Segmented control</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When one of them is chosen and stays chosen.</span></li><li class="flex flex-col gap-3xs"><a href="c-split-button.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Split button</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When one action leads and the others are other ways to do it.</span></li></ul>
           </div>
         </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">

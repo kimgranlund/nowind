@@ -52,9 +52,10 @@ export class Surface {
     this.id = null;
     this.nodes = new Map();
     this.data = {};
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); });
-    el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
-    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); this.#closeMenu(e); });
+    el.addEventListener("submit", (e) => e.preventDefault());
+    el.addEventListener("contextmenu", (e) => this.#context(e));  // a composer's form sends through its action, never a page load
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); });
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
     el.addEventListener("input", (e) => this.#edit(e));
@@ -322,6 +323,33 @@ export class Surface {
     for (const o of options) mark(o, dom, o === b);
     hit.closest("[popover]")?.hidePopover();
   }
+
+  // Context menu (behaviour: context-menu): a right-click, or Shift+F10 or the menu key on the focused area, opens the
+  // menu at the pointer (the area's centre from the keyboard), kept on screen, with focus on its first item.
+  #context(e) {
+    const area = e.target.closest("[data-context-menu]"), wrap = area?.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (this.contracts[node?.component]?.behaviour !== "context-menu") return;
+    const menu = wrap.querySelector(`#${CSS.escape(area.dataset.contextMenu)}`);
+    if (!menu) return;
+    e.preventDefault();
+    const r = area.getBoundingClientRect();
+    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    Object.assign(menu.style, { margin: "0", inset: "auto" });
+    menu.showPopover();
+    menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
+    menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
+    menu.querySelector("[role=menuitem]")?.focus();
+    menu.addEventListener("toggle", (t) => { if (t.newState === "closed") area.focus(); }, { once: true });
+  }
+  // In any menu, Up and Down move between items; choosing one closes the popover it sits in.
+  #menuKey(e) {
+    const menu = e.target.closest?.("[role=menu]");
+    if (!menu || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    const items = [...menu.querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
+    e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+  }
+  #closeMenu(e) { if (e.target.closest("[role=menuitem]")) e.target.closest("[popover]")?.hidePopover(); }
 
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");

@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "button-group",
+  "name": "Button group",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "ButtonGroup"
+  },
+  "description": "Related buttons in one run, a hairline apart: the outer ends keep the control corner and the corners that face each other drop to the small one, so the run reads as one object.",
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "What the buttons do together (History, Zoom), the group's name.",
+      "required": true
+    },
+    "buttons": {
+      "type": "items",
+      "description": "The buttons, in order.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The button's text, or its name when iconOnly.",
+          "required": true
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon."
+        },
+        "iconOnly": {
+          "type": "boolean",
+          "description": "Shows only its icon (Zoom out)."
+        },
+        "figures": {
+          "type": "boolean",
+          "description": "Its text is a figure (100%): tabular numerals."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-flex items-center gap-px",
+    "attrs": {
+      "role": "group",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "button",
+        "element": "button",
+        "each": "buttons",
+        "class": "inline-flex items-center justify-center state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer",
+        "variants": {
+          "first": {
+            "true": "rounded-s-sm",
+            "false": "rounded-s-xs"
+          },
+          "last": {
+            "true": "rounded-e-sm",
+            "false": "rounded-e-xs"
+          },
+          "item.iconOnly": {
+            "true": "size-control shrink-0",
+            "false": "h-control px-control gap-gutter text-base font-medium",
+            "undefined": "h-control px-control gap-gutter text-base font-medium"
+          },
+          "item.figures": {
+            "true": "tabular-nums",
+            "false": "",
+            "undefined": ""
+          }
+        },
+        "attrs": {
+          "type": "button",
+          "data-action": "{item.label}",
+          "aria-label": "{?item.iconOnly:{item.label}:}"
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon ph ph-{item.icon}",
+            "when": "item.icon"
+          },
+          {
+            "part": "text",
+            "element": "span",
+            "when": "!item.iconOnly",
+            "text": "{item.label}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "group",
+    "name": "Its label.",
+    "keyboard": "Tab moves between the buttons; Enter or Space presses one."
+  },
+  "alternatives": [
+    {
+      "use": "segmented",
+      "when": "one of them is chosen and stays chosen"
+    },
+    {
+      "use": "split-button",
+      "when": "one action leads and the others are other ways to do it"
+    }
+  ],
+  "examples": [
+    {
+      "id": "history",
+      "props": {
+        "label": "History",
+        "buttons": [
+          {
+            "label": "Undo",
+            "icon": "arrow-counter-clockwise"
+          },
+          {
+            "label": "Redo",
+            "icon": "arrow-clockwise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom",
+      "props": {
+        "label": "Zoom",
+        "buttons": [
+          {
+            "label": "Zoom out",
+            "icon": "minus",
+            "iconOnly": true
+          },
+          {
+            "label": "100%",
+            "figures": true
+          },
+          {
+            "label": "Zoom in",
+            "icon": "plus",
+            "iconOnly": true
+          }
+        ]
+      }
+    }
+  ]
+}

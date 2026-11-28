@@ -1,0 +1,215 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "split-button",
+  "name": "Split button",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "SplitButton"
+  },
+  "description": "The usual action and, joined to it, a square key that opens the other ways to do it in a menu. Both halves share a tone.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "The usual action (Save).",
+      "required": true
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A Phosphor icon on it."
+    },
+    "menuLabel": {
+      "type": "string",
+      "description": "What the key opens (More save options): its name and the menu's.",
+      "required": true
+    },
+    "tone": {
+      "type": "enum",
+      "description": "Both halves' fill.",
+      "values": [
+        "primary",
+        "secondary"
+      ],
+      "default": "primary"
+    },
+    "options": {
+      "type": "items",
+      "description": "The other ways, in the menu.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The option's text.",
+          "required": true
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon before it."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-flex items-center gap-px",
+    "attrs": {
+      "role": "group",
+      "aria-label": "{label} options"
+    },
+    "children": [
+      {
+        "part": "main",
+        "element": "button",
+        "class": "inline-flex items-center justify-center h-control px-control gap-gutter state border border-transparent text-base font-medium cursor-pointer rounded-s-sm rounded-e-xs",
+        "variants": {
+          "tone": {
+            "primary": "bg-accent-1-9 fg-accent-1-contrast",
+            "secondary": "bg-neutral-a2 fg-neutral-12"
+          }
+        },
+        "attrs": {
+          "type": "button",
+          "data-action": "{label}"
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon ph ph-{icon}",
+            "when": "icon"
+          },
+          {
+            "part": "text",
+            "element": "span",
+            "text": "{label}"
+          }
+        ]
+      },
+      {
+        "part": "key",
+        "element": "button",
+        "class": "inline-flex items-center justify-center size-control shrink-0 state border border-transparent cursor-pointer rounded-s-xs rounded-e-sm",
+        "variants": {
+          "tone": {
+            "primary": "bg-accent-1-9 fg-accent-1-contrast",
+            "secondary": "bg-neutral-a2 fg-neutral-12"
+          }
+        },
+        "attrs": {
+          "type": "button",
+          "popovertarget": "{id}",
+          "aria-haspopup": "menu",
+          "aria-label": "{menuLabel}"
+        },
+        "children": [
+          {
+            "part": "caret",
+            "element": "i",
+            "class": "icon icon-sm ph-bold ph-caret-down"
+          }
+        ]
+      },
+      {
+        "part": "popover",
+        "element": "div",
+        "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+        "attrs": {
+          "id": "{id}",
+          "popover": true
+        },
+        "children": [
+          {
+            "part": "list",
+            "element": "div",
+            "class": "flex flex-col",
+            "attrs": {
+              "role": "menu",
+              "aria-label": "{menuLabel}"
+            },
+            "children": [
+              {
+                "part": "option",
+                "element": "button",
+                "each": "options",
+                "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12",
+                "attrs": {
+                  "type": "button",
+                  "role": "menuitem",
+                  "data-action": "{item.label}"
+                },
+                "children": [
+                  {
+                    "part": "option-icon",
+                    "element": "i",
+                    "class": "icon ph ph-{item.icon}",
+                    "when": "item.icon"
+                  },
+                  {
+                    "part": "option-label",
+                    "element": "span",
+                    "class": "grow text-start",
+                    "text": "{item.label}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":popover-open on the menu"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "group holding a button and a menu button",
+    "name": "The group is named for its action; the key by menuLabel.",
+    "keyboard": "Tab reaches both halves; Enter on the key opens the menu; Escape closes it."
+  },
+  "alternatives": [
+    {
+      "use": "action-menu",
+      "when": "no action leads: they are all equal"
+    },
+    {
+      "use": "button-group",
+      "when": "each button is its own action, shown at once"
+    }
+  ],
+  "examples": [
+    {
+      "id": "save",
+      "props": {
+        "id": "cx-split",
+        "label": "Save",
+        "icon": "floppy-disk",
+        "menuLabel": "More save options",
+        "options": [
+          {
+            "label": "Save as copy",
+            "icon": "copy"
+          },
+          {
+            "label": "Save and download",
+            "icon": "file-arrow-down"
+          }
+        ]
+      }
+    }
+  ]
+}
