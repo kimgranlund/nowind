@@ -37,7 +37,7 @@ for (const { file, contract } of loadContracts(root)) {
   for (const [k, p] of Object.entries(contract.props)) {
     if (p.a2ui === "omit") continue;
     const binds = contract.a2ui.bind?.[k];
-    const shape = binds === "group" ? { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" } }, ref("Path")] } : TYPES[p.type](p);
+    const shape = binds === "tags" ? { anyOf: [{ type: "array", items: { type: "string" } }, ref("Path")] } : binds === "group" ? { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" } }, ref("Path")] } : TYPES[p.type](p);
     properties[k] = { ...shape, description: (p.description + (binds ? " Bind it to a {path} and the surface writes what is entered back to the data model." : "")).trim() };
     if (p.default !== undefined) properties[k].default = p.default;
     if (p.required) required.push(k);

@@ -109,9 +109,11 @@
     },
     "behaviour": {
       "enum": [
-        "tabs"
+        "tabs",
+        "stepper",
+        "tags"
       ],
-      "description": "Behaviour the A2UI runtime adds after drawing (tabs: arrow keys and clicks choose a tab and show its panel). Without it the markup still works, with every panel shown."
+      "description": "Behaviour the A2UI runtime adds after drawing: tabs (arrow keys and clicks choose a tab and show its panel), stepper (the step buttons step the number), tags (Enter adds a tag, a remove button takes one out). Without it the markup still works."
     }
   }
 }

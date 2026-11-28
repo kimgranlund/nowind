@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "file-upload",
+  "name": "File upload",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "FileUpload"
+  },
+  "description": "A drop zone that is also a button: an icon, a title, what it takes, and a hidden file input.",
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What to do (Drop files to upload)."
+    },
+    "hint": {
+      "type": "string",
+      "description": "What it takes."
+    },
+    "accept": {
+      "type": "string",
+      "description": "The file types (image/png, image/jpeg)."
+    },
+    "multiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Several files at once."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "label",
+    "class": "flex flex-col items-center justify-center text-center gap-xs p-lg rounded-md border-2 border-dashed border-neutral-6 hover:border-accent-1-8 bg-neutral-1 cursor-pointer transition text-base",
+    "children": [
+      {
+        "part": "mark",
+        "element": "span",
+        "class": "inline-flex items-center justify-center p-sm shrink-0 rounded-full bg-neutral-3 fg-neutral-11",
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon icon-lg ph ph-upload-simple"
+          }
+        ]
+      },
+      {
+        "part": "title",
+        "element": "span",
+        "class": "text-lg font-semibold",
+        "text": "{title}"
+      },
+      {
+        "part": "hint",
+        "element": "span",
+        "when": "hint",
+        "class": "text-sm fg-neutral-11",
+        "text": "{hint}"
+      },
+      {
+        "part": "input",
+        "element": "input",
+        "class": "sr-only",
+        "attrs": {
+          "type": "file",
+          "accept": "{accept}",
+          "multiple": "{multiple}"
+        }
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover (the accent border)"
+    },
+    "focus": {
+      "trigger": ":focus-within"
+    }
+  },
+  "events": {
+    "change": "change"
+  },
+  "a11y": {
+    "role": "button (the label of a file input)",
+    "name": "Its title and hint.",
+    "keyboard": "Enter or Space opens the picker."
+  },
+  "examples": [
+    {
+      "id": "images",
+      "props": {
+        "title": "Drop files to upload",
+        "hint": "or click to choose · PNG or JPG, up to 10 MB",
+        "accept": "image/png, image/jpeg",
+        "multiple": true
+      }
+    }
+  ]
+}

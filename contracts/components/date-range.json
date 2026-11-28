@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "date-range",
+  "name": "Date range",
+  "since": "0.8.0",
+  "a2ui": {
+    "name": "DateRange",
+    "bind": {
+      "start": "value",
+      "end": "value"
+    }
+  },
+  "description": "Two dates under one legend: where a range starts and where it ends.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the range is, as the legend."
+    },
+    "startLabel": {
+      "type": "string",
+      "default": "From",
+      "description": "The first date's label."
+    },
+    "endLabel": {
+      "type": "string",
+      "default": "To",
+      "description": "The second date's label."
+    },
+    "start": {
+      "type": "string",
+      "description": "The first date, ISO 8601."
+    },
+    "end": {
+      "type": "string",
+      "description": "The last date, ISO 8601."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "fieldset",
+    "class": "flex flex-col gap-2xs border-0 p-0",
+    "children": [
+      {
+        "part": "legend",
+        "element": "legend",
+        "class": "text-sm font-semibold pb-2xs",
+        "text": "{label}"
+      },
+      {
+        "part": "dates",
+        "element": "div",
+        "class": "grid grid-cols-1 sm:grid-cols-2 gap-sm",
+        "children": [
+          {
+            "part": "from",
+            "element": "div",
+            "class": "flex flex-col gap-2xs",
+            "children": [
+              {
+                "part": "from-label",
+                "element": "label",
+                "class": "text-sm fg-neutral-11",
+                "attrs": {
+                  "for": "{id}-from"
+                },
+                "text": "{startLabel}"
+              },
+              {
+                "part": "from-input",
+                "element": "input",
+                "class": "h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+                "attrs": {
+                  "id": "{id}-from",
+                  "type": "date",
+                  "value": "{start}",
+                  "max": "{end}",
+                  "data-bind": "start"
+                }
+              }
+            ]
+          },
+          {
+            "part": "to",
+            "element": "div",
+            "class": "flex flex-col gap-2xs",
+            "children": [
+              {
+                "part": "to-label",
+                "element": "label",
+                "class": "text-sm fg-neutral-11",
+                "attrs": {
+                  "for": "{id}-to"
+                },
+                "text": "{endLabel}"
+              },
+              {
+                "part": "to-input",
+                "element": "input",
+                "class": "h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+                "attrs": {
+                  "id": "{id}-to",
+                  "type": "date",
+                  "value": "{end}",
+                  "min": "{start}",
+                  "data-bind": "end"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "invalid": {
+      "trigger": ":invalid (the end before the start)"
+    }
+  },
+  "events": {
+    "change": "change"
+  },
+  "a11y": {
+    "role": "group",
+    "name": "The legend; each date by its label.",
+    "keyboard": "Each date as a date field."
+  },
+  "alternatives": [
+    {
+      "use": "calendar",
+      "when": "people pick days by looking at the month"
+    }
+  ],
+  "examples": [
+    {
+      "id": "stay",
+      "props": {
+        "id": "cx-stay",
+        "label": "Stay",
+        "startLabel": "Check in",
+        "endLabel": "Check out",
+        "start": "2027-03-01",
+        "end": "2027-03-05"
+      }
+    }
+  ]
+}

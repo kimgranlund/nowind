@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "tag-input",
+  "name": "Tag input",
+  "since": "0.20.0",
+  "behaviour": "tags",
+  "a2ui": {
+    "name": "TagInput",
+    "bind": {
+      "tags": "tags"
+    }
+  },
+  "description": "Chips inside a field box, each with its own remove button, then a bare input for the next one.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the tags are."
+    },
+    "tags": {
+      "type": "options",
+      "description": "The tags so far, bound: Enter adds one, a chip's remove button takes it out."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "An example tag."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "label",
+        "element": "label",
+        "class": "text-sm font-semibold",
+        "attrs": {
+          "for": "{id}"
+        },
+        "text": "{label}"
+      },
+      {
+        "part": "box",
+        "element": "div",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition",
+        "children": [
+          {
+            "part": "tag",
+            "element": "span",
+            "each": "tags",
+            "class": "inline-flex items-center h-nested px-nested rounded-xs bg-neutral-3 text-sm font-medium",
+            "children": [
+              {
+                "part": "text",
+                "element": "span",
+                "text": "{item}"
+              },
+              {
+                "part": "remove",
+                "element": "button",
+                "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer",
+                "attrs": {
+                  "type": "button",
+                  "data-remove": "{item}",
+                  "aria-label": "Remove {item}"
+                },
+                "children": [
+                  {
+                    "part": "x",
+                    "element": "i",
+                    "class": "icon icon-sm ph-bold ph-x"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "part": "input",
+            "element": "input",
+            "class": "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12",
+            "attrs": {
+              "id": "{id}",
+              "placeholder": "{placeholder}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-within on the box"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "textbox with a list of tags",
+    "name": "The label; each remove button by its tag.",
+    "keyboard": "Enter adds the typed tag; Backspace in an empty field removes the last."
+  },
+  "alternatives": [
+    {
+      "use": "choice-group",
+      "when": "the tags come from a short, fixed list"
+    }
+  ],
+  "examples": [
+    {
+      "id": "topics",
+      "props": {
+        "id": "cx-topic",
+        "label": "Topics",
+        "tags": [
+          "design",
+          "tokens"
+        ],
+        "placeholder": "Add a topic"
+      }
+    }
+  ]
+}

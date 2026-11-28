@@ -346,6 +346,46 @@
       ],
       "additionalProperties": false
     },
+    "DateRange": {
+      "type": "object",
+      "description": "Two dates under one legend: where a range starts and where it ends. Not for when people pick days by looking at the month: use calendar.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "DateRange"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the range is, as the legend."
+        },
+        "startLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The first date's label.",
+          "default": "From"
+        },
+        "endLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The second date's label.",
+          "default": "To"
+        },
+        "start": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The first date, ISO 8601. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "end": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The last date, ISO 8601. Bind it to a {path} and the surface writes what is entered back to the data model."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "DateTimeInput": {
       "type": "object",
       "description": "A labelled date, time or date-and-time input with the browser's own picker.",
@@ -446,6 +486,41 @@
       "required": [
         "id",
         "component"
+      ],
+      "additionalProperties": false
+    },
+    "FileUpload": {
+      "type": "object",
+      "description": "A drop zone that is also a button: an icon, a title, what it takes, and a hidden file input.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "FileUpload"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What to do (Drop files to upload)."
+        },
+        "hint": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it takes."
+        },
+        "accept": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The file types (image/png, image/jpeg)."
+        },
+        "multiple": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Several files at once.",
+          "default": false
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
       ],
       "additionalProperties": false
     },
@@ -614,6 +689,48 @@
       ],
       "additionalProperties": false
     },
+    "NumberField": {
+      "type": "object",
+      "description": "A labelled number with a step button at each end, inside one field box. Not for when an approximate value in a range is enough: use Slider.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "NumberField"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it counts."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The number. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "min": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The lowest value."
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The highest value."
+        },
+        "step": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "How much a step changes it."
+        },
+        "unit": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What one step is, for the buttons' names (seat, day)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "Row": {
       "type": "object",
       "description": "A layout primitive: children side by side, wrapping when they don't fit, a space step apart.",
@@ -714,7 +831,7 @@
     },
     "Slider": {
       "type": "object",
-      "description": "A labelled range with its value printed beside the label. Not for when people need an exact number: use number-field.",
+      "description": "A labelled range with its value printed beside the label. Not for when people need an exact number: use NumberField.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -784,6 +901,46 @@
         "component",
         "tabs",
         "children"
+      ],
+      "additionalProperties": false
+    },
+    "TagInput": {
+      "type": "object",
+      "description": "Chips inside a field box, each with its own remove button, then a bare input for the next one. Not for when the tags come from a short, fixed list: use ChoicePicker.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "TagInput"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the tags are."
+        },
+        "tags": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "$ref": "#/$defs/Path"
+            }
+          ],
+          "description": "The tags so far, bound: Enter adds one, a chip's remove button takes it out. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "placeholder": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "An example tag."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
       ],
       "additionalProperties": false
     },
@@ -879,6 +1036,45 @@
       ],
       "additionalProperties": false
     },
+    "TextArea": {
+      "type": "object",
+      "description": "A labelled field for a few lines of text, with an optional supporting line. Not for when the answer fits on one line: use TextField. Not for when people need headings, lists or links: use rich-text.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "TextArea"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The visible label."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The text. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "placeholder": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "An example, never the only label."
+        },
+        "help": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A supporting line under it."
+        },
+        "rows": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "How many lines it shows.",
+          "default": 4
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "Video": {
       "type": "object",
       "description": "A video with the browser's controls, a poster frame and a 16:9 box.",
@@ -918,19 +1114,24 @@
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",
     "Column": "components/column.json",
+    "DateRange": "components/date-range.json",
     "DateTimeInput": "components/date-time-field.json",
     "Modal": "components/dialog.json",
     "Divider": "components/divider.json",
+    "FileUpload": "components/file-upload.json",
     "Icon": "components/icon.json",
     "Image": "components/image.json",
     "Link": "components/link.json",
     "List": "components/list.json",
+    "NumberField": "components/number-field.json",
     "Row": "components/row.json",
     "Select": "components/select.json",
     "Slider": "components/slider.json",
     "Tabs": "components/tabs.json",
+    "TagInput": "components/tag-input.json",
     "TextField": "components/text-field.json",
     "Text": "components/text.json",
+    "TextArea": "components/textarea.json",
     "Video": "components/video.json"
   },
   "$defs": {

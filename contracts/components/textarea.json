@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "textarea",
+  "name": "Textarea",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "TextArea",
+    "bind": {
+      "value": "value"
+    }
+  },
+  "description": "A labelled field for a few lines of text, with an optional supporting line.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The visible label."
+    },
+    "value": {
+      "type": "string",
+      "description": "The text."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "An example, never the only label."
+    },
+    "help": {
+      "type": "string",
+      "description": "A supporting line under it."
+    },
+    "rows": {
+      "type": "number",
+      "default": 4,
+      "description": "How many lines it shows."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "label",
+        "element": "label",
+        "class": "text-sm font-semibold",
+        "attrs": {
+          "for": "{id}"
+        },
+        "text": "{label}"
+      },
+      {
+        "part": "input",
+        "element": "textarea",
+        "class": "px-control py-xs rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-1 text-base w-full",
+        "attrs": {
+          "id": "{id}",
+          "rows": "{rows}",
+          "placeholder": "{placeholder}",
+          "aria-describedby": "{help?{id}-help}"
+        },
+        "text": "{value}"
+      },
+      {
+        "part": "help",
+        "element": "span",
+        "when": "help",
+        "class": "text-sm fg-neutral-11",
+        "attrs": {
+          "id": "{id}-help"
+        },
+        "text": "{help}"
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "textbox (multi-line)",
+    "name": "The label, by for and id.",
+    "keyboard": "Typing edits; Enter starts a new line."
+  },
+  "alternatives": [
+    {
+      "use": "text-field",
+      "when": "the answer fits on one line"
+    },
+    {
+      "use": "rich-text",
+      "when": "people need headings, lists or links"
+    }
+  ],
+  "donts": [
+    {
+      "id": "placeholder-label",
+      "label": "A placeholder as the only label",
+      "html": "<textarea rows=\"3\" placeholder=\"Bio\" class=\"px-control py-xs rounded-sm border border-neutral-5 bg-neutral-1 text-base w-full\"></textarea>",
+      "why": "The placeholder disappears as soon as people type, and screen readers may not read it as a name. Keep a visible label."
+    }
+  ],
+  "examples": [
+    {
+      "id": "bio",
+      "props": {
+        "id": "cx-bio",
+        "label": "Bio",
+        "placeholder": "A few words about you",
+        "help": "Up to 280 characters."
+      }
+    }
+  ]
+}

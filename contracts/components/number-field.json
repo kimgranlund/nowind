@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "number-field",
+  "name": "Number field",
+  "since": "0.20.0",
+  "behaviour": "stepper",
+  "a2ui": {
+    "name": "NumberField",
+    "bind": {
+      "value": "value"
+    }
+  },
+  "description": "A labelled number with a step button at each end, inside one field box.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What it counts."
+    },
+    "value": {
+      "type": "number",
+      "description": "The number."
+    },
+    "min": {
+      "type": "number",
+      "description": "The lowest value."
+    },
+    "max": {
+      "type": "number",
+      "description": "The highest value."
+    },
+    "step": {
+      "type": "number",
+      "description": "How much a step changes it."
+    },
+    "unit": {
+      "type": "string",
+      "description": "What one step is, for the buttons' names (seat, day)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "label",
+        "element": "label",
+        "class": "text-sm font-semibold",
+        "attrs": {
+          "for": "{id}"
+        },
+        "text": "{label}"
+      },
+      {
+        "part": "box",
+        "element": "div",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition w-fit",
+        "children": [
+          {
+            "part": "down",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "data-step": "down",
+              "aria-label": "Fewer {unit}"
+            },
+            "children": [
+              {
+                "part": "minus",
+                "element": "i",
+                "class": "icon icon-sm ph ph-minus"
+              }
+            ]
+          },
+          {
+            "part": "input",
+            "element": "input",
+            "class": "grow min-w-0 h-full min-h-0 p-0 border-0 bg-transparent fg-neutral-12 appearance-none text-center tabular-nums",
+            "attrs": {
+              "id": "{id}",
+              "type": "number",
+              "inputmode": "numeric",
+              "min": "{min}",
+              "max": "{max}",
+              "step": "{step}",
+              "value": "{value}"
+            }
+          },
+          {
+            "part": "up",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "data-step": "up",
+              "aria-label": "More {unit}"
+            },
+            "children": [
+              {
+                "part": "plus",
+                "element": "i",
+                "class": "icon icon-sm ph ph-plus"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-within on the box"
+    },
+    "invalid": {
+      "trigger": ":invalid (outside min and max)"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "spinbutton",
+    "name": "The label, by for and id.",
+    "keyboard": "Arrow Up and Down step; typing sets it."
+  },
+  "alternatives": [
+    {
+      "use": "slider",
+      "when": "an approximate value in a range is enough"
+    }
+  ],
+  "examples": [
+    {
+      "id": "seats",
+      "props": {
+        "id": "cx-seats",
+        "label": "Seats",
+        "value": 5,
+        "min": 1,
+        "max": 50,
+        "unit": "seats"
+      }
+    }
+  ]
+}

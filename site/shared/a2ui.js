@@ -39,8 +39,8 @@ export class Surface {
     this.id = null;
     this.nodes = new Map();
     this.data = {};
-    el.addEventListener("click", (e) => { this.#tab(e); this.#press(e); });
-    el.addEventListener("keydown", (e) => this.#tabKey(e));
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#press(e); });
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); });
     el.addEventListener("input", (e) => this.#edit(e));
     el.addEventListener("change", (e) => this.#edit(e));
   }
@@ -97,7 +97,8 @@ export class Surface {
           for (const input of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`)) input.checked = chosen.includes(input.value);
           continue;
         }
-        const field = this.#field(id);
+        const field = this.#field(id, prop);
+        if (dom === "tags") continue;  // tags draw from the bound list itself
         const value = node[prop] === undefined ? undefined : this.resolve(node[prop]);
         if (field && value !== undefined) field[dom] = value;
         else if (field && isPath(node[prop])) { setAt(this.data, node[prop].path, field[dom]); this.onData(this.data); }  // an unset binding takes the field's own start (a select's first option)
@@ -105,7 +106,11 @@ export class Surface {
     }
   }
 
-  #field(id) { return this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"] :is(input, select, textarea)`); }
+  // A component's field for a prop: the one marked data-bind with that prop's name (a date range has two), else its first.
+  #field(id, prop) {
+    const wrap = this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`);
+    return wrap?.querySelector(`[data-bind="${CSS.escape(prop)}"]`) || wrap?.querySelector("input, select, textarea");
+  }
 
   #edit(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
@@ -115,12 +120,13 @@ export class Surface {
     let changed = false;
     const contract = this.contracts[node.component];
     for (const [prop, dom] of Object.entries(bind)) {
-      if (!isPath(node[prop])) continue;
+      if (!isPath(node[prop]) || dom === "tags") continue;
+      if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
       let value;
       if (dom === "group") {
         const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
         value = contract.props.multiple && this.resolve(node.multiple) ? checked : checked[0] ?? "";
-      } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : e.target[dom];
+      } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : (e.target.dataset.bind ? e.target : this.#field(wrap.dataset.a2uiNode, prop))[dom];
       setAt(this.data, node[prop].path, value);
       changed = true;
       const shown = wrap.querySelector("[data-value]");
@@ -146,6 +152,35 @@ export class Surface {
     const tabs = [...tab.closest("[role=tablist]").querySelectorAll("[role=tab]")], i = tabs.indexOf(tab);
     const next = { ArrowLeft: tabs[(i + tabs.length - 1) % tabs.length], ArrowRight: tabs[(i + 1) % tabs.length], Home: tabs[0], End: tabs.at(-1) }[e.key];
     e.preventDefault(); this.#choose(next); next.focus();
+  }
+
+  // Stepper (behaviour: stepper): a step button steps its number and reports it like typing would.
+  #step(e) {
+    const b = e.target.closest("[data-step]");
+    const input = b?.closest("[data-a2ui-node]")?.querySelector("input[type=number]");
+    if (!input) return;
+    b.dataset.step === "up" ? input.stepUp() : input.stepDown();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  // Tags (behaviour: tags): Enter adds the typed tag, a remove button takes one out, Backspace in an empty field the last.
+  #tagList(wrap) {
+    const node = this.nodes.get(wrap.dataset.a2uiNode);
+    if (this.contracts[node?.component]?.behaviour !== "tags") return null;
+    const list = [].concat(this.resolve(node.tags) ?? []);
+    const save = (next) => { if (isPath(node.tags)) { setAt(this.data, node.tags.path, next); this.onData(this.data); } else node.tags = next; this.draw(); };
+    return { list, save, id: wrap.dataset.a2uiNode };
+  }
+  #tag(e) {
+    const input = e.target.closest?.("input:not([type])");
+    const t = input && this.#tagList(input.closest("[data-a2ui-node]"));
+    if (!t) return;
+    if (e.key === "Enter" && input.value.trim()) { e.preventDefault(); if (!t.list.includes(input.value.trim())) t.save([...t.list, input.value.trim()]); this.#field(t.id)?.focus(); }
+    else if (e.key === "Backspace" && !input.value && t.list.length) { t.save(t.list.slice(0, -1)); this.#field(t.id)?.focus(); }
+  }
+  #untag(e) {
+    const b = e.target.closest("[data-remove]");
+    const t = b && this.#tagList(b.closest("[data-a2ui-node]"));
+    if (t) t.save(t.list.filter((x) => x !== b.dataset.remove));
   }
 
   #press(e) {
