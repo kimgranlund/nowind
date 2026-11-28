@@ -280,8 +280,8 @@
 <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending"></i><span>Sort</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
 <div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
   <div class="flex flex-col" role="listbox" aria-label="Sort by">
-    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="true"><i class="icon ph ph-clock"></i><span class="grow">Last edited</span></a>
-    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="false"><i class="icon ph ph-text-aa"></i><span class="grow">Name</span></a>
+    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="true"><i class="icon ph ph-clock"></i><span class="grow">Last edited</span></a>
+    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="false"><i class="icon ph ph-text-aa"></i><span class="grow">Name</span></a>
   </div>
 </div>
 </div>
@@ -304,8 +304,8 @@
 &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer&quot; popovertarget=&quot;doc-sort&quot;&gt;&lt;i class=&quot;icon ph ph-sort-ascending&quot;&gt;&lt;/i&gt;&lt;span&gt;Sort&lt;/span&gt;&lt;i class=&quot;icon icon-sm ph ph-caret-down transition group-open:rotate-180&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
 &lt;div id=&quot;doc-sort&quot; popover class=&quot;anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg&quot;&gt;
   &lt;div class=&quot;flex flex-col&quot; role=&quot;listbox&quot; aria-label=&quot;Sort by&quot;&gt;
-    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;true&quot;&gt;&lt;i class=&quot;icon ph ph-clock&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Last edited&lt;/span&gt;&lt;/a&gt;
-    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;false&quot;&gt;&lt;i class=&quot;icon ph ph-text-aa&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Name&lt;/span&gt;&lt;/a&gt;
+    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;true&quot;&gt;&lt;i class=&quot;icon ph ph-clock&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Last edited&lt;/span&gt;&lt;/a&gt;
+    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;false&quot;&gt;&lt;i class=&quot;icon ph ph-text-aa&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Name&lt;/span&gt;&lt;/a&gt;
   &lt;/div&gt;
 &lt;/div&gt;
 &lt;/div&gt;
@@ -504,11 +504,11 @@
 <div class="max-w-form">
   <details class="group border-b border-neutral-6" open>
     <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
-    <p class="text-base fg-neutral-11 pb-sm">No. Link one stylesheet; every class already exists.</p>
+    <div class="flex flex-col gap-xs pb-sm"><p class="text-base fg-neutral-11">No. Link one stylesheet; every class already exists.</p></div>
   </details>
   <details class="group border-b border-neutral-6">
     <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
-    <p class="text-base fg-neutral-11 pb-sm">Yes. Any class works in any HTML.</p>
+    <div class="flex flex-col gap-xs pb-sm"><p class="text-base fg-neutral-11">Yes. Any class works in any HTML.</p></div>
   </details>
 </div>
           </div>
@@ -519,11 +519,11 @@
             <pre class="p-surface overflow-x-auto whitespace-pre text-mono-sm"><code>&lt;div class=&quot;max-w-form&quot;&gt;
   &lt;details class=&quot;group border-b border-neutral-6&quot; open&gt;
     &lt;summary class=&quot;flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11&quot;&gt;Do I need a build step?&lt;i class=&quot;icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/summary&gt;
-    &lt;p class=&quot;text-base fg-neutral-11 pb-sm&quot;&gt;No. Link one stylesheet; every class already exists.&lt;/p&gt;
+    &lt;div class=&quot;flex flex-col gap-xs pb-sm&quot;&gt;&lt;p class=&quot;text-base fg-neutral-11&quot;&gt;No. Link one stylesheet; every class already exists.&lt;/p&gt;&lt;/div&gt;
   &lt;/details&gt;
   &lt;details class=&quot;group border-b border-neutral-6&quot;&gt;
     &lt;summary class=&quot;flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11&quot;&gt;Does it work in a CMS?&lt;i class=&quot;icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/summary&gt;
-    &lt;p class=&quot;text-base fg-neutral-11 pb-sm&quot;&gt;Yes. Any class works in any HTML.&lt;/p&gt;
+    &lt;div class=&quot;flex flex-col gap-xs pb-sm&quot;&gt;&lt;p class=&quot;text-base fg-neutral-11&quot;&gt;Yes. Any class works in any HTML.&lt;/p&gt;&lt;/div&gt;
   &lt;/details&gt;
 &lt;/div&gt;</code></pre>
           </figure>

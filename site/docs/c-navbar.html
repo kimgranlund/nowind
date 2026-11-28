@@ -82,8 +82,10 @@
     <a href="#" aria-current="false" class="inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12"><span>Team</span></a>
   </nav>
   <span class="grow"></span>
-  <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" aria-label="Notifications"><i class="icon ph ph-bell"></i></button>
-  <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium">AL</span>
+  <div class="flex items-center gap-xs">
+    <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" aria-label="Notifications"><i class="icon ph ph-bell"></i></button>
+    <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium">AL</span>
+  </div>
 </header>
           </div>
           <figure class="flex flex-col min-w-0 rounded-md border border-weak bg-strong overflow-hidden">
@@ -108,8 +110,10 @@
     &lt;a href=&quot;#&quot; aria-current=&quot;false&quot; class=&quot;inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12&quot;&gt;&lt;span&gt;Team&lt;/span&gt;&lt;/a&gt;
   &lt;/nav&gt;
   &lt;span class=&quot;grow&quot;&gt;&lt;/span&gt;
-  &lt;button class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer&quot; aria-label=&quot;Notifications&quot;&gt;&lt;i class=&quot;icon ph ph-bell&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-  &lt;span class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium&quot;&gt;AL&lt;/span&gt;
+  &lt;div class=&quot;flex items-center gap-xs&quot;&gt;
+    &lt;button class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer&quot; aria-label=&quot;Notifications&quot;&gt;&lt;i class=&quot;icon ph ph-bell&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+    &lt;span class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium&quot;&gt;AL&lt;/span&gt;
+  &lt;/div&gt;
 &lt;/header&gt;</code></pre>
           </figure>
           </div>
@@ -126,6 +130,13 @@
             <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-weak"></i><span>More than one primary action in the bar.</span></li>
             </ul></div>
           </div>
+          </div>
+        </section>
+        <section id="instead" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Use instead</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">When one of these fits better, use it instead.</p>
+          <ul role="list" class="flex flex-col gap-xs max-w-text"><li class="flex flex-col gap-3xs"><a href="c-sidebar-nav.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Sidebar navigation</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When there are more than five or six places.</span></li></ul>
           </div>
         </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">

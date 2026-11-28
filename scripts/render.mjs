@@ -4,9 +4,13 @@
 //   {prop}             the prop's value (escaped)
 //   {prop|cond}        the prop's value only when cond holds (see when)
 //   {prop?text}        text when the prop is set, where text may hold {other}
-//   {?cond:yes:no}     yes when cond holds, else no (aria-selected="{?index=0:true:false}")
+//   {?cond:yes:no}     yes when cond holds, else no (aria-selected="{?index=0:true:false}"); yes and no may hold {name}
 //   {item}, {index}    the option and its position, in a part that repeats (each) or a slot's wrap
-// A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value.
+//   {ordinal}          the position counted from 1, for a step's number
+//   {item.field}       a field of the item, when the prop is a list of items (type items: an icon and a label)
+// A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value,
+// and prop<value, prop>value for numbers. A name may be item.field, index or last (true on a repeat's last item), and
+// a value @prop compares with another prop (item.value=@value: this item is the chosen one).
 // An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
 // attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
 // only when cond holds (inheritSize|size!=icon). A part with a slot holds the children prop it names: an array of
@@ -23,22 +27,29 @@ export function withDefaults(contract, props) {
 
 const set = (v) => v !== undefined && v !== null && v !== "" && v !== false;
 
+// A name's value: a prop, or a field of the repeating item (item.icon).
+export const get = (props, name) => (name.startsWith("item.") ? props.item?.[name.slice(5)] : props[name]);
+const operand = (props, v) => (v.startsWith("@") ? String(get(props, v.slice(1))) : v);
+
 export function holds(cond, props) {
   if (!cond) return true;
   return cond.split("&").every((t) => {
     t = t.trim();
     let m;
-    if ((m = t.match(/^([\w-]+)!=(.*)$/))) return String(props[m[1]]) !== m[2];
-    if ((m = t.match(/^([\w-]+)=(.*)$/))) return String(props[m[1]]) === m[2];
-    if (t.startsWith("!")) return !set(props[t.slice(1)]);
-    return set(props[t]);
+    if ((m = t.match(/^([\w.-]+)!=(.*)$/))) return String(get(props, m[1])) !== operand(props, m[2]);
+    if ((m = t.match(/^([\w.-]+)([=<>])(.*)$/))) {
+      const a = get(props, m[1]), b = operand(props, m[3]);
+      return m[2] === "=" ? String(a) === b : m[2] === "<" ? Number(a) < Number(b) : Number(a) > Number(b);
+    }
+    if (t.startsWith("!")) return !set(get(props, t.slice(1)));
+    return set(get(props, t));
   });
 }
 
 function fill(template, props, item) {
-  template = template.replace(/\{\?([^:}]+):([^:}]*):([^}]*)\}/g, (_, cond, yes, no) => (holds(cond, props) ? yes : no));
-  return template.replace(/\{([\w-]+)(?:\|([^}]*)|\?((?:[^{}]|\{[\w-]+\})*))?\}/g, (_, name, cond, text) => {
-    const v = name === "item" ? item : name === "index" ? props.index : props[name];
+  template = template.replace(/\{\?([^:{}]+):((?:[^:{}]|\{[\w.-]+\})*):((?:[^:{}]|\{[\w.-]+\})*)\}/g, (_, cond, yes, no) => (holds(cond, props) ? yes : no));
+  return template.replace(/\{([\w.-]+)(?:\|([^}]*)|\?((?:[^{}]|\{[\w.-]+\})*))?\}/g, (_, name, cond, text) => {
+    const v = name === "item" ? item : get(props, name);
     if (text !== undefined) return set(v) ? fill(text, props, item) : "";
     if (cond !== undefined && !holds(cond, props)) return "";
     return set(v) ? String(v === true ? "" : v) : "";
@@ -51,7 +62,7 @@ export function partClasses(part, props) {
   for (const [key, values] of Object.entries(part.variants || {})) {
     const [prop, cond] = key.split("|");
     if (!holds(cond, props)) continue;
-    const v = values[String(props[prop])];
+    const v = values[String(get(props, prop))];
     if (v) out.push(...v.split(/\s+/).filter(Boolean));
   }
   return out;
@@ -59,7 +70,7 @@ export function partClasses(part, props) {
 
 function renderPart(contract, part, props, item) {
   if (!part.each && !holds(part.when, props)) return "";
-  if (part.each) return (props[part.each] || []).map((it, i) => renderPart(contract, { ...part, each: undefined }, { ...props, index: i, item: it }, it)).join("");
+  if (part.each) return (props[part.each] || []).map((it, i, all) => renderPart(contract, { ...part, each: undefined }, { ...props, index: i, ordinal: i + 1, last: i === all.length - 1, item: it }, it)).join("");
   const cls = partClasses(part, props).join(" ");
   const attrs = [];
   if (cls) attrs.push(`class="${esc(cls)}"`);

@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "command-palette",
+  "name": "Command palette",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "CommandPalette",
+    "bind": {
+      "query": "value",
+      "value": "selected"
+    }
+  },
+  "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "What it searches (Search commands): the field's name and placeholder.",
+      "required": true
+    },
+    "query": {
+      "type": "string",
+      "description": "What is typed, bound."
+    },
+    "items": {
+      "type": "items",
+      "description": "The results in order, each group's heading first.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The result's or the heading's text.",
+          "required": true
+        },
+        "kind": {
+          "type": "enum",
+          "description": "A result, or a group's heading.",
+          "values": [
+            "option",
+            "heading"
+          ]
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon before a result."
+        }
+      }
+    },
+    "value": {
+      "type": "string",
+      "description": "The active result, bound."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+    "attrs": {
+      "role": "dialog",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "search",
+        "element": "div",
+        "class": "flex items-center gap-gutter px-md py-xs border-b border-neutral-6",
+        "children": [
+          {
+            "part": "search-icon",
+            "element": "i",
+            "class": "icon ph ph-magnifying-glass fg-neutral-11"
+          },
+          {
+            "part": "input",
+            "element": "input",
+            "class": "grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0",
+            "attrs": {
+              "role": "combobox",
+              "aria-expanded": "true",
+              "aria-controls": "{id}-results",
+              "aria-label": "{label}",
+              "placeholder": "{label}",
+              "value": "{query}"
+            }
+          }
+        ]
+      },
+      {
+        "part": "results",
+        "element": "ul",
+        "class": "flex flex-col p-inset list-none",
+        "attrs": {
+          "id": "{id}-results",
+          "role": "listbox"
+        },
+        "children": [
+          {
+            "part": "row",
+            "element": "li",
+            "each": "items",
+            "variants": {
+              "item.kind": {
+                "heading": "px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11",
+                "option": "flex items-center gap-gutter h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition",
+                "undefined": "flex items-center gap-gutter h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"
+              }
+            },
+            "attrs": {
+              "role": "{?item.kind=heading:presentation:option}",
+              "data-value": "{?item.kind!=heading:{item.label}:}",
+              "aria-selected": "{?item.kind!=heading&item.label=@value:true:}{?item.kind!=heading&item.label!=@value:false:}"
+            },
+            "children": [
+              {
+                "part": "result-icon",
+                "element": "i",
+                "class": "icon ph ph-{item.icon}",
+                "when": "item.icon&item.kind!=heading"
+              },
+              {
+                "part": "heading",
+                "element": "span",
+                "when": "item.kind=heading",
+                "text": "{item.label}"
+              },
+              {
+                "part": "result-label",
+                "element": "span",
+                "class": "grow",
+                "when": "item.kind!=heading",
+                "text": "{item.label}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "footer",
+        "element": "div",
+        "class": "flex flex-wrap items-center gap-md px-md py-xs border-t border-neutral-6 text-sm fg-neutral-11",
+        "children": [
+          {
+            "part": "key-move",
+            "element": "span",
+            "text": "↑ ↓ to move"
+          },
+          {
+            "part": "key-open",
+            "element": "span",
+            "text": "↵ to open"
+          },
+          {
+            "part": "key-close",
+            "element": "span",
+            "text": "Esc to close"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "selected": {
+      "trigger": "aria-selected on the active result"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "change": "click"
+  },
+  "a11y": {
+    "role": "dialog holding a combobox and a listbox",
+    "name": "Its label.",
+    "keyboard": "Typing searches; Up and Down move the active result; Enter opens it; Escape closes the palette."
+  },
+  "alternatives": [
+    {
+      "use": "combobox",
+      "when": "it fills one field in a form"
+    }
+  ],
+  "examples": [
+    {
+      "id": "new",
+      "props": {
+        "id": "cx-cmd",
+        "label": "Search commands",
+        "query": "new",
+        "value": "New document",
+        "items": [
+          {
+            "label": "Create",
+            "kind": "heading"
+          },
+          {
+            "label": "New document",
+            "icon": "file-plus"
+          },
+          {
+            "label": "New folder",
+            "icon": "folder-plus"
+          },
+          {
+            "label": "Team",
+            "kind": "heading"
+          },
+          {
+            "label": "Invite a new member",
+            "icon": "user-plus"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Navigation, overlays and disclosure contracts:** Breadcrumbs, Pagination, Steps, Sidebar navigation, Navbar, Tree (with Tree folder), Accordion, Tooltip, Popover menu, Action menu, Popover card, Drawer and Command palette have contracts and are in the A2UI catalog (54 components). Contracts take lists of items with their own fields (a label, an icon, a link, a state), so a menu's options and a sidebar's links carry icons and counts. The runtime marks the chosen option of a menu, sidebar, navbar, tree, pagination or command palette (selected or current), writes it to the data model, closes the menu it sits in, steps pagination with its previous and next keys, and tells the agent which item was pressed. Docs examples now match the recipes: a breadcrumb's caret sits inside its item, menu options are body size, an accordion's and a drawer's content and a navbar's actions have one wrapper each.
+
 - **Actions and feedback contracts:** Icon button, Segmented, Badge, Tag, Alert, Toast, Empty state, Loading, Banner and Callout have contracts and are in the A2UI catalog. A segmented control binds its value: the runtime presses the chosen option and a click writes the new one to the data model. The badge, segmented and segment convenience classes are now built from their contracts, like the button's.
 
 - **A segment fills its group exactly:** the defaults layer gave every button a control-height minimum, which `h-full` didn't lift, so a segmented control grew 4px past the control height. An `h-full` button now drops the minimum (in the defaults layer and inside a control box), and the convenience `segmented` and `segment` classes carry the same rules, so they render as their utility stacks do.

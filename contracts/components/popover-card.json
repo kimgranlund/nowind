@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "popover-card",
+  "name": "Popover card",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "PopoverCard"
+  },
+  "description": "A name in running text that opens a card about the person or thing (popovertarget, anchor-bottom): initials, name, a line under it and a sentence.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "name": {
+      "type": "string",
+      "description": "The name, the trigger and the card's title.",
+      "required": true
+    },
+    "initials": {
+      "type": "string",
+      "description": "Up to two letters for the round marker.",
+      "required": true
+    },
+    "meta": {
+      "type": "string",
+      "description": "A line under the name: a role, a place."
+    },
+    "text": {
+      "type": "string",
+      "description": "A sentence about them."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "span",
+    "class": "contents",
+    "children": [
+      {
+        "part": "trigger",
+        "element": "button",
+        "class": "inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-accent-1-12 font-medium underline cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "popovertarget": "{id}"
+        },
+        "text": "{name}"
+      },
+      {
+        "part": "popover",
+        "element": "div",
+        "class": "anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg text-sm",
+        "attrs": {
+          "id": "{id}",
+          "popover": true
+        },
+        "children": [
+          {
+            "part": "body",
+            "element": "div",
+            "class": "flex gap-sm p-xs",
+            "children": [
+              {
+                "part": "avatar",
+                "element": "span",
+                "class": "inline-flex items-center justify-center size-control shrink-0 self-start rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium",
+                "text": "{initials}"
+              },
+              {
+                "part": "text",
+                "element": "div",
+                "class": "flex flex-col gap-3xs",
+                "children": [
+                  {
+                    "part": "name",
+                    "element": "span",
+                    "class": "text-lg font-semibold",
+                    "text": "{name}"
+                  },
+                  {
+                    "part": "meta",
+                    "element": "span",
+                    "class": "text-sm fg-neutral-11",
+                    "when": "meta",
+                    "text": "{meta}"
+                  },
+                  {
+                    "part": "about",
+                    "element": "p",
+                    "class": "text-base",
+                    "when": "text",
+                    "text": "{text}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":popover-open on the card"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "button and popover",
+    "name": "The name.",
+    "keyboard": "Enter opens it; Escape closes it."
+  },
+  "alternatives": [
+    {
+      "use": "tooltip",
+      "when": "a few words name a control"
+    },
+    {
+      "use": "dialog",
+      "when": "the reader must answer before going on"
+    }
+  ],
+  "examples": [
+    {
+      "id": "person",
+      "props": {
+        "id": "cx-person",
+        "name": "Ada Lovelace",
+        "initials": "AL",
+        "meta": "Analyst · London",
+        "text": "Reviews the quarterly reports and owns the forecasting model."
+      }
+    }
+  ]
+}

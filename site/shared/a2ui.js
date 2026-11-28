@@ -22,6 +22,10 @@ export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.js
 }
 
 const SAFE_URL = /^(https?:|data:|\/|\.{1,2}\/|#|[^:]*$)/i;
+// The attribute each marking binding moves, and the value that marks the chosen option.
+const MARKS = { pressed: "aria-pressed", selected: "aria-selected", current: "aria-current" };
+const MARKS_ON = { pressed: "true", selected: "true", current: "page" };
+const mark = (el, dom, on) => el.setAttribute(MARKS[dom], on ? MARKS_ON[dom] : "false");
 const isPath = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string";
 const keys = (path) => path.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
 export const getAt = (data, path) => keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data);
@@ -92,6 +96,7 @@ export class Surface {
       else if (p.type === "children") props[k] = (node[k] || []).map((c) => this.#html(c, trail));
       else if (node[k] !== undefined) props[k] = this.resolve(node[k]);
       if (p.type === "url" && props[k] !== undefined && !SAFE_URL.test(String(props[k]))) props[k] = undefined;  // only https, http, data and relative addresses
+      if (p.type === "items" && Array.isArray(props[k])) props[k] = props[k].map((it) => Object.fromEntries(Object.entries(it || {}).map(([f, v]) => [f, p.fields?.[f]?.type === "url" && !SAFE_URL.test(String(v)) ? "#" : v])));
     }
     if (contract.behaviour === "calendar") Object.assign(props, monthOf(node._month || props.month));
     if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
@@ -109,9 +114,9 @@ export class Surface {
       }
       for (const [prop, dom] of Object.entries(bind)) {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
-        if (dom === "pressed") {  // a segmented control: press the option whose value is chosen
+        if (MARKS[dom]) {  // options marked by their state: press, select or make current the one whose value is chosen
           const chosen = node[prop] === undefined ? undefined : this.resolve(node[prop]);
-          for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]`)) b.setAttribute("aria-pressed", b.dataset.value === String(chosen));
+          for (const b of this.#options(id)) mark(b, dom, b.dataset.value === String(chosen));
           continue;
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
@@ -142,7 +147,7 @@ export class Surface {
     let changed = false;
     const contract = this.contracts[node.component];
     for (const [prop, dom] of Object.entries(bind)) {
-      if (!isPath(node[prop]) || ["tags", "code", "day", "pressed"].includes(dom)) continue;
+      if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom) || MARKS[dom]) continue;
       if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
       let value;
       if (dom === "group") {
@@ -151,7 +156,7 @@ export class Surface {
       } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : (e.target.dataset.bind ? e.target : this.#field(wrap.dataset.a2uiNode, prop))[dom];
       setAt(this.data, node[prop].path, value);
       changed = true;
-      const shown = wrap.querySelector("[data-value]");
+      const shown = wrap.querySelector('[data-value=""]');  // a bare data-value prints the value (a slider's); one with a value is an option
       if (shown && dom !== "group") shown.textContent = value;
     }
     if (changed) this.onData(this.data);
@@ -244,14 +249,27 @@ export class Surface {
     if (e.key === "ArrowRight" && i < o.cells.length - 1) o.cells[i + 1].focus();
   }
 
-  // Pressed options (bind: pressed): a click on an option chooses it, writes it to the bound path and moves aria-pressed.
+  // A component's options: the elements carrying a value (a bare data-value only prints one).
+  #options(id) { return [...this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]:not([data-value=""])`)]; }
+
+  // Marked options (bind: pressed, selected or current): a click on an option chooses it, writes it to the bound path,
+  // moves the mark and closes the popover it sits in; previous and next keys (data-action) move the mark one option.
   #pick(e) {
-    const b = e.target.closest("[data-value]"), wrap = b?.closest("[data-a2ui-node]");
+    const hit = e.target.closest('[data-value]:not([data-value=""]), [data-action="previous"], [data-action="next"]'), wrap = hit?.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    const prop = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).find(([, dom]) => dom === "pressed")?.[0];
+    const [prop, dom] = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).find(([, d]) => MARKS[d]) || [];
     if (!prop) return;
+    const options = this.#options(node.id);
+    let b = hit;
+    if (hit.dataset.action) {
+      const i = options.findIndex((o) => o.getAttribute(MARKS[dom]) === MARKS_ON[dom]);
+      b = options[Math.min(options.length - 1, Math.max(0, i + (hit.dataset.action === "next" ? 1 : -1)))];
+      if (!b) return;
+    }
+    if (hit.matches("a")) e.preventDefault();  // a link option chooses in place; the action, if any, tells the agent
     if (isPath(node[prop])) { setAt(this.data, node[prop].path, b.dataset.value); this.onData(this.data); } else node[prop] = b.dataset.value;
-    for (const o of wrap.querySelectorAll("[data-value]")) o.setAttribute("aria-pressed", o === b);
+    for (const o of options) mark(o, dom, o === b);
+    hit.closest("[popover]")?.hidePopover();
   }
 
   #press(e) {
@@ -260,6 +278,8 @@ export class Surface {
     if (!node?.action || !e.target.closest("button, a")) return;  // a button's press, or a link that sends an action instead of going
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
+    const which = e.target.closest("[data-action], [data-value]:not([data-value=''])");  // which item of a menu or list was pressed
+    if (which && wrap.contains(which) && context.value === undefined) context.value = which.dataset.action ?? which.dataset.value;
     this.onAction({ surfaceId: this.id, componentId: node.id, name: node.action.name, context });
   }
 }

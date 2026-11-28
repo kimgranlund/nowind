@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "tooltip",
+  "name": "Tooltip",
+  "since": "0.8.0",
+  "a2ui": {
+    "name": "Tooltip"
+  },
+  "description": "An icon button with a hint that shows on hover and focus, from group-hover and group-focus-within. No script.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "icon": {
+      "type": "icon",
+      "description": "The button's Phosphor icon.",
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "description": "The button's name, which the hint shows.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "span",
+    "class": "group relative inline-block",
+    "children": [
+      {
+        "part": "trigger",
+        "element": "button",
+        "class": "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "aria-label": "{label}",
+          "aria-describedby": "{id}"
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon ph ph-{icon}"
+          }
+        ]
+      },
+      {
+        "part": "hint",
+        "element": "span",
+        "class": "absolute top-full start-0 z-20 mt-3xs px-xs py-3xs rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity",
+        "attrs": {
+          "id": "{id}",
+          "role": "tooltip"
+        },
+        "text": "{label}"
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":hover or :focus-within on the wrapper"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "button with a tooltip",
+    "name": "Its label (aria-label), repeated by the hint.",
+    "keyboard": "Focus shows the hint; Enter presses the button."
+  },
+  "alternatives": [
+    {
+      "use": "popover-card",
+      "when": "the extra content is more than a few words, or holds a link"
+    }
+  ],
+  "examples": [
+    {
+      "id": "copy",
+      "props": {
+        "id": "cx-tip",
+        "icon": "link",
+        "label": "Copy link"
+      }
+    }
+  ]
+}

@@ -22,6 +22,12 @@ const TYPES = {
   id: () => ({ type: "string" }),
   number: () => ref("DynamicNumber"),
   url: () => ({ ...ref("DynamicString"), description: "https, http, data or a relative path; anything else draws nothing." }),
+  items: (p) => {  // a list of objects, each with the contract's fields as literals (a label and an icon)
+    const field = (f) => (f.type === "enum" ? { enum: f.values } : f.type === "icon" ? TYPES.icon() : { type: f.type === "url" ? "string" : f.type });
+    return { type: "array", minItems: 1, items: { type: "object", additionalProperties: false,
+      properties: Object.fromEntries(Object.entries(p.fields).map(([k, f]) => [k, { ...field(f), description: f.description }])),
+      required: Object.entries(p.fields).filter(([, f]) => f.required).map(([k]) => k) } };
+  },
 };
 
 const components = {};

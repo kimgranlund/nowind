@@ -1,0 +1,232 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "navbar",
+  "name": "Navbar",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Navbar",
+    "bind": {
+      "value": "current"
+    }
+  },
+  "description": "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "brand": {
+      "type": "string",
+      "description": "The wordmark's text.",
+      "required": true
+    },
+    "brandIcon": {
+      "type": "icon",
+      "description": "The wordmark's Phosphor icon.",
+      "default": "wind"
+    },
+    "items": {
+      "type": "items",
+      "description": "The main links.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "What the link says.",
+          "required": true
+        },
+        "href": {
+          "type": "url",
+          "description": "Where it goes.",
+          "required": true
+        }
+      }
+    },
+    "value": {
+      "type": "string",
+      "description": "The current link's label, bound."
+    },
+    "children": {
+      "type": "children",
+      "description": "The actions at the end: icon buttons, an avatar."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "header",
+    "class": "flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6",
+    "children": [
+      {
+        "part": "compact",
+        "element": "div",
+        "class": "lg:hidden",
+        "children": [
+          {
+            "part": "menu-button",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "popovertarget": "{id}",
+              "aria-label": "Menu"
+            },
+            "children": [
+              {
+                "part": "menu-icon",
+                "element": "i",
+                "class": "icon ph ph-list"
+              }
+            ]
+          },
+          {
+            "part": "menu",
+            "element": "div",
+            "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+            "attrs": {
+              "id": "{id}",
+              "popover": true
+            },
+            "children": [
+              {
+                "part": "menu-nav",
+                "element": "nav",
+                "class": "flex flex-col",
+                "attrs": {
+                  "aria-label": "Main"
+                },
+                "children": [
+                  {
+                    "part": "menu-link",
+                    "element": "a",
+                    "each": "items",
+                    "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3",
+                    "attrs": {
+                      "href": "{item.href}",
+                      "data-value": "{item.label}",
+                      "aria-current": "{?item.label=@value:page:false}"
+                    },
+                    "children": [
+                      {
+                        "part": "menu-label",
+                        "element": "span",
+                        "text": "{item.label}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "brand",
+        "element": "a",
+        "class": "inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
+        "attrs": {
+          "href": "#"
+        },
+        "children": [
+          {
+            "part": "brand-icon",
+            "element": "i",
+            "class": "icon ph-bold ph-{brandIcon} fg-accent-1-9"
+          },
+          {
+            "part": "brand-label",
+            "element": "span",
+            "text": "{brand}"
+          }
+        ]
+      },
+      {
+        "part": "links",
+        "element": "nav",
+        "class": "hidden lg:flex items-center gap-3xs",
+        "attrs": {
+          "aria-label": "Main"
+        },
+        "children": [
+          {
+            "part": "link",
+            "element": "a",
+            "each": "items",
+            "class": "inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12",
+            "attrs": {
+              "href": "{item.href}",
+              "data-value": "{item.label}",
+              "aria-current": "{?item.label=@value:page:false}"
+            },
+            "children": [
+              {
+                "part": "link-label",
+                "element": "span",
+                "text": "{item.label}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "spacer",
+        "element": "span",
+        "class": "grow"
+      },
+      {
+        "part": "actions",
+        "element": "div",
+        "class": "flex items-center gap-xs",
+        "slot": "children"
+      }
+    ]
+  },
+  "states": {
+    "current": {
+      "trigger": "aria-current=page on the current link"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "navigate": "click"
+  },
+  "a11y": {
+    "role": "banner holding navigation",
+    "name": "The links' nav is Main.",
+    "keyboard": "Tab moves through the links and actions; below lg, Enter on Menu opens the links."
+  },
+  "alternatives": [
+    {
+      "use": "sidebar-nav",
+      "when": "there are more than five or six places"
+    }
+  ],
+  "examples": [
+    {
+      "id": "acme",
+      "props": {
+        "id": "cx-nav",
+        "brand": "Acme",
+        "value": "Projects",
+        "items": [
+          {
+            "label": "Projects",
+            "href": "#"
+          },
+          {
+            "label": "Reports",
+            "href": "#"
+          },
+          {
+            "label": "Team",
+            "href": "#"
+          }
+        ]
+      }
+    }
+  ]
+}

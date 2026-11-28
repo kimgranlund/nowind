@@ -11,7 +11,7 @@ KBD = "inline-flex items-center justify-center h-nested min-w-nested px-2xs roun
 NESTED_SELECT = "select-base w-fit shrink-0 h-nested px-nested rounded-xs border border-transparent bg-transparent hover:bg-neutral-3 fg-neutral-12 text-base cursor-pointer"
 NESTED_ICON = "inline-flex items-center justify-center size-nested rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer"
 CARD = "p-md rounded-md bg-neutral-1 border border-neutral-6"
-MENU_ITEM = "flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11"
+MENU_ITEM = "flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11"
 
 
 
@@ -591,10 +591,8 @@ COMPONENTS = [
         "summary": "Shows where a page sits in the hierarchy.",
         "html": """<nav aria-label="Breadcrumb">
   <ol role="list" class="flex flex-wrap items-center gap-3xs text-base fg-neutral-11">
-    <li><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Projects</a></li>
-    <li class="inline-flex" aria-hidden="true"><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8"></i></li>
-    <li><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Nowind</a></li>
-    <li class="inline-flex" aria-hidden="true"><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8"></i></li>
+    <li class="inline-flex items-center gap-3xs"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Projects</a><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true"></i></li>
+    <li class="inline-flex items-center gap-3xs"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Nowind</a><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true"></i></li>
     <li class="fg-neutral-12" aria-current="page">Settings</li>
   </ol>
 </nav>""",
@@ -652,11 +650,11 @@ COMPONENTS = [
         "html": """<div class="max-w-form">
   <details class="group border-b border-neutral-6" open>
     <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
-    <p class="text-base fg-neutral-11 pb-sm">No. Link one stylesheet; every class already exists.</p>
+    <div class="flex flex-col gap-xs pb-sm"><p class="text-base fg-neutral-11">No. Link one stylesheet; every class already exists.</p></div>
   </details>
   <details class="group border-b border-neutral-6">
     <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
-    <p class="text-base fg-neutral-11 pb-sm">Yes. Any class works in any HTML.</p>
+    <div class="flex flex-col gap-xs pb-sm"><p class="text-base fg-neutral-11">Yes. Any class works in any HTML.</p></div>
   </details>
 </div>""",
         "use": ["<code>list-none</code> on the summary hides the marker, including Safari's."],
@@ -986,8 +984,10 @@ COMPONENTS = [
     <a href="#" aria-current="false" class="inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-3 current:bg-neutral-3 current:fg-neutral-12"><span>Team</span></a>
   </nav>
   <span class="grow"></span>
-  <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" aria-label="Notifications"><i class="icon ph ph-bell"></i></button>
-  <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium">AL</span>
+  <div class="flex items-center gap-xs">
+    <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" aria-label="Notifications"><i class="icon ph ph-bell"></i></button>
+    <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium">AL</span>
+  </div>
 </header>""",
         "use": ["In an app shell give it <code>h-header</code>, and keep its content on one line: that is the height the rest of the shell assumes.", "The same links twice: <code>hidden lg:flex</code> in the bar, and in a popover behind a <code>lg:hidden</code> menu button."],
         "avoid": ["More than one primary action in the bar."],
@@ -1013,11 +1013,13 @@ COMPONENTS = [
       <h3 id="doc-drawer-title" class="text-lg font-semibold">Filters</h3>
       <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" commandfor="doc-drawer" command="close" aria-label="Close filters"><i class="icon ph ph-x"></i></button>
     </div>
-    <label class="flex items-center gap-xs text-base"><input type="checkbox" checked><span>Assigned to me</span></label>
-    <label class="flex items-center gap-xs text-base"><input type="checkbox"><span>Has attachments</span></label>
-    <div class="flex justify-end gap-xs">
-      <button class="{BTN_SECONDARY}" commandfor="doc-drawer" command="close"><span>Reset</span></button>
-      <button class="{BTN_PRIMARY}" commandfor="doc-drawer" command="close"><span>Apply</span></button>
+    <div class="flex flex-col gap-sm">
+      <label class="flex items-center gap-xs text-base"><input type="checkbox" checked><span>Assigned to me</span></label>
+      <label class="flex items-center gap-xs text-base"><input type="checkbox"><span>Has attachments</span></label>
+      <div class="flex justify-end gap-xs">
+        <button class="{BTN_SECONDARY}" commandfor="doc-drawer" command="close"><span>Reset</span></button>
+        <button class="{BTN_PRIMARY}" commandfor="doc-drawer" command="close"><span>Apply</span></button>
+      </div>
     </div>
   </div>
 </dialog>""",

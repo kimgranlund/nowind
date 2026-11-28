@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "steps",
+  "name": "Steps",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Steps"
+  },
+  "description": "A numbered row of a task's steps: done steps show a check, the current one is outlined in the accent, and a rule joins each to the next.",
+  "props": {
+    "items": {
+      "type": "items",
+      "description": "The steps, in order.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The step's name.",
+          "required": true
+        },
+        "state": {
+          "type": "enum",
+          "description": "Done, the current step, or still to come.",
+          "required": true,
+          "values": [
+            "done",
+            "current",
+            "upcoming"
+          ]
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "ol",
+    "class": "flex flex-col sm:flex-row sm:items-center gap-xs list-none p-0 max-w-form",
+    "children": [
+      {
+        "part": "step",
+        "element": "li",
+        "each": "items",
+        "class": "flex items-center gap-xs",
+        "variants": {
+          "last": {
+            "false": "grow",
+            "true": ""
+          }
+        },
+        "attrs": {
+          "aria-current": "{?item.state=current:step:}"
+        },
+        "children": [
+          {
+            "part": "marker",
+            "element": "span",
+            "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
+            "variants": {
+              "item.state": {
+                "done": "bg-accent-1-9 fg-accent-1-contrast",
+                "current": "border border-accent-1-8 fg-accent-1-11 text-xs font-medium tabular-nums",
+                "upcoming": "border border-neutral-6 fg-neutral-11 text-xs font-medium tabular-nums"
+              }
+            },
+            "children": [
+              {
+                "part": "check",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-check",
+                "when": "item.state=done"
+              },
+              {
+                "part": "number",
+                "element": "span",
+                "when": "item.state!=done",
+                "text": "{ordinal}"
+              }
+            ]
+          },
+          {
+            "part": "label",
+            "element": "span",
+            "class": "text-base fg-neutral-12",
+            "text": "{item.label}"
+          },
+          {
+            "part": "rule",
+            "element": "span",
+            "class": "hidden sm:block grow border-t",
+            "when": "!last",
+            "attrs": {
+              "aria-hidden": "true"
+            },
+            "variants": {
+              "item.state": {
+                "done": "border-accent-1-7",
+                "current": "border-neutral-6",
+                "upcoming": "border-neutral-6"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "current": {
+      "trigger": "aria-current=step on the current step"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "list",
+    "name": "None of its own; a heading above names the task.",
+    "keyboard": "None: the steps are a record, not controls."
+  },
+  "alternatives": [
+    {
+      "use": "progress",
+      "when": "only how far along matters, not the named steps"
+    }
+  ],
+  "examples": [
+    {
+      "id": "team",
+      "props": {
+        "items": [
+          {
+            "label": "Account",
+            "state": "done"
+          },
+          {
+            "label": "Team",
+            "state": "current"
+          },
+          {
+            "label": "Billing",
+            "state": "upcoming"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -22,7 +22,8 @@
             "enum",
             "children",
             "number",
-            "url"
+            "url",
+            "items"
           ]
         },
         "values": {
@@ -44,6 +45,43 @@
             "omit"
           ],
           "description": "omit keeps the prop out of the A2UI catalog (an id the runtime derives)."
+        },
+        "fields": {
+          "type": "object",
+          "description": "For type items: each item's fields, by name (a label, an icon, a state).",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "description"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "string",
+                  "icon",
+                  "number",
+                  "url",
+                  "enum",
+                  "boolean"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -72,7 +110,7 @@
         },
         "variants": {
           "type": "object",
-          "description": "prop → value → classes. Every value of an enum prop, or true and false of a boolean, has a class set (empty when it adds none). A key may add a condition, prop|cond (inheritSize|size!=icon): the set applies only when it holds.",
+          "description": "prop \u2192 value \u2192 classes. Every value of an enum prop, or true and false of a boolean, has a class set (empty when it adds none). A key may add a condition, prop|cond (inheritSize|size!=icon): the set applies only when it holds.",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": {
@@ -339,7 +377,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Two-way bindings: prop → the DOM property the runtime reads back into the data model when it changes (value, checked)."
+          "description": "Two-way bindings: prop \u2192 the DOM property the runtime reads back into the data model when it changes (value, checked)."
         }
       }
     },

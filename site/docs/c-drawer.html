@@ -71,11 +71,13 @@
       <h3 id="doc-drawer-title" class="text-lg font-semibold">Filters</h3>
       <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer" commandfor="doc-drawer" command="close" aria-label="Close filters"><i class="icon ph ph-x"></i></button>
     </div>
-    <label class="flex items-center gap-xs text-base"><input type="checkbox" checked><span>Assigned to me</span></label>
-    <label class="flex items-center gap-xs text-base"><input type="checkbox"><span>Has attachments</span></label>
-    <div class="flex justify-end gap-xs">
-      <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Reset</span></button>
-      <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Apply</span></button>
+    <div class="flex flex-col gap-sm">
+      <label class="flex items-center gap-xs text-base"><input type="checkbox" checked><span>Assigned to me</span></label>
+      <label class="flex items-center gap-xs text-base"><input type="checkbox"><span>Has attachments</span></label>
+      <div class="flex justify-end gap-xs">
+        <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Reset</span></button>
+        <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Apply</span></button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -91,11 +93,13 @@
       &lt;h3 id=&quot;doc-drawer-title&quot; class=&quot;text-lg font-semibold&quot;&gt;Filters&lt;/h3&gt;
       &lt;button class=&quot;inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer&quot; commandfor=&quot;doc-drawer&quot; command=&quot;close&quot; aria-label=&quot;Close filters&quot;&gt;&lt;i class=&quot;icon ph ph-x&quot;&gt;&lt;/i&gt;&lt;/button&gt;
     &lt;/div&gt;
-    &lt;label class=&quot;flex items-center gap-xs text-base&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span&gt;Assigned to me&lt;/span&gt;&lt;/label&gt;
-    &lt;label class=&quot;flex items-center gap-xs text-base&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;span&gt;Has attachments&lt;/span&gt;&lt;/label&gt;
-    &lt;div class=&quot;flex justify-end gap-xs&quot;&gt;
-      &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer&quot; commandfor=&quot;doc-drawer&quot; command=&quot;close&quot;&gt;&lt;span&gt;Reset&lt;/span&gt;&lt;/button&gt;
-      &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer&quot; commandfor=&quot;doc-drawer&quot; command=&quot;close&quot;&gt;&lt;span&gt;Apply&lt;/span&gt;&lt;/button&gt;
+    &lt;div class=&quot;flex flex-col gap-sm&quot;&gt;
+      &lt;label class=&quot;flex items-center gap-xs text-base&quot;&gt;&lt;input type=&quot;checkbox&quot; checked&gt;&lt;span&gt;Assigned to me&lt;/span&gt;&lt;/label&gt;
+      &lt;label class=&quot;flex items-center gap-xs text-base&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt;&lt;span&gt;Has attachments&lt;/span&gt;&lt;/label&gt;
+      &lt;div class=&quot;flex justify-end gap-xs&quot;&gt;
+        &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer&quot; commandfor=&quot;doc-drawer&quot; command=&quot;close&quot;&gt;&lt;span&gt;Reset&lt;/span&gt;&lt;/button&gt;
+        &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer&quot; commandfor=&quot;doc-drawer&quot; command=&quot;close&quot;&gt;&lt;span&gt;Apply&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/dialog&gt;</code></pre>
@@ -230,6 +234,13 @@
             <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-weak"></i><span>A drawer for a short confirmation; use a dialog.</span></li>
             </ul></div>
           </div>
+          </div>
+        </section>
+        <section id="instead" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Use instead</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">When one of these fits better, use it instead.</p>
+          <ul role="list" class="flex flex-col gap-xs max-w-text"><li class="flex flex-col gap-3xs"><a href="c-dialog.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Dialog</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When it asks one question that the reader must answer.</span></li></ul>
           </div>
         </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">

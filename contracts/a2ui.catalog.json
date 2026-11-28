@@ -7,6 +7,102 @@
   "generated": "scripts/a2ui.mjs from contracts/components/*.json",
   "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface.",
   "components": {
+    "Accordion": {
+      "type": "object",
+      "description": "One section that opens and closes, from <details>: a title row with a caret that turns, and what it holds. Stack several in a Column. Not for when only one section shows at a time and the reader moves between them: use Tabs.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Accordion"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The section's title, always shown."
+        },
+        "open": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Open at the start.",
+          "default": false
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What the open section shows."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "ActionMenu": {
+      "type": "object",
+      "description": "An item's actions behind an icon button: a role=menu popover with a rule between groups and the destructive action in the danger colour. Not for when the options are a choice that stays chosen: use Menu. Not for when there are one or two actions: show them: use Button.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ActionMenu"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the actions are for (Actions for Q3 report), the button's and the menu's name."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The action's text."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon before it."
+              },
+              "tone": {
+                "enum": [
+                  "neutral",
+                  "danger"
+                ],
+                "description": "danger for a destructive action."
+              },
+              "group": {
+                "type": "boolean",
+                "description": "Starts a new group, after a rule."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The actions, in order."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
     "Alert": {
       "type": "object",
       "description": "A message in a status tone: one line with its icon, or a title over a supporting line. Not for when it confirms something the user just did: use Toast. Not for when it concerns everyone on the page: use Banner.",
@@ -158,9 +254,59 @@
       ],
       "additionalProperties": false
     },
+    "Breadcrumbs": {
+      "type": "object",
+      "description": "The pages above this one, each a link with a caret after it, then the current page as plain text. Not for when the places are siblings on one level, not a path down: use Tabs.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Breadcrumbs"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "What the link says."
+              },
+              "href": {
+                "type": "string",
+                "description": "Where it goes."
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          },
+          "description": "The pages above this one, top first."
+        },
+        "current": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "This page's name."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent instead of following the link when it is set."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items",
+        "current"
+      ],
+      "additionalProperties": false
+    },
     "Button": {
       "type": "object",
-      "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use action-menu. Not for when it picks one of a few options that stay in view: use Segmented.",
+      "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use ActionMenu. Not for when it picks one of a few options that stay in view: use Segmented.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -606,6 +752,67 @@
       ],
       "additionalProperties": false
     },
+    "CommandPalette": {
+      "type": "object",
+      "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer. Not for when it fills one field in a form: use Combobox.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "CommandPalette"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it searches (Search commands): the field's name and placeholder."
+        },
+        "query": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What is typed, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The result's or the heading's text."
+              },
+              "kind": {
+                "enum": [
+                  "option",
+                  "heading"
+                ],
+                "description": "A result, or a group's heading."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon before a result."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The results in order, each group's heading first."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The active result, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "DateRange": {
       "type": "object",
       "description": "Two dates under one legend: where a range starts and where it ends. Not for when people pick days by looking at the month: use Calendar.",
@@ -691,7 +898,7 @@
     },
     "Modal": {
       "type": "object",
-      "description": "A modal <dialog> opened by its own button (invoker commands, no script): a title, its content and a Close button. Not for when it holds filters or settings that work on the page behind it: use drawer. Not for when it shows a little more about something without blocking the page: use popover-card.",
+      "description": "A modal <dialog> opened by its own button (invoker commands, no script): a title, its content and a Close button. Not for when it holds filters or settings that work on the page behind it: use Drawer. Not for when it shows a little more about something without blocking the page: use PopoverCard.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -746,6 +953,46 @@
       "required": [
         "id",
         "component"
+      ],
+      "additionalProperties": false
+    },
+    "Drawer": {
+      "type": "object",
+      "description": "A modal <dialog> against the end edge, opened by its own button (invoker commands): a title with a close key, and what it holds. Not for when it asks one question that the reader must answer: use Modal.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Drawer"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The button that opens it."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon on that button."
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The drawer's title, which names it."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What it holds: fields, then a Row of actions."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "title",
+        "children"
       ],
       "additionalProperties": false
     },
@@ -965,7 +1212,7 @@
     },
     "Link": {
       "type": "object",
-      "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so. Not for when it does something on this page instead of going somewhere: use Button. Not for when it shows where the page sits in the site: use breadcrumbs.",
+      "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so. Not for when it does something on this page instead of going somewhere: use Button. Not for when it shows where the page sits in the site: use Breadcrumbs.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1074,6 +1321,128 @@
       ],
       "additionalProperties": false
     },
+    "Menu": {
+      "type": "object",
+      "description": "A button that opens a list of options in a popover against it (popovertarget, anchor-bottom); the chosen option is selected. Not for when it is a form field whose value is sent with the form: use Select. Not for when the options are actions, not a choice: use ActionMenu.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Menu"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The button's text, and the list's name."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon before the label."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The option's text."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon before it."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The options."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chosen option, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "Navbar": {
+      "type": "object",
+      "description": "The app's top bar: a wordmark, the main links, then actions at the end. Below lg the links move into a menu behind a button at the start. Not for when there are more than five or six places: use SidebarNav.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Navbar"
+        },
+        "brand": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The wordmark's text."
+        },
+        "brandIcon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The wordmark's Phosphor icon.",
+          "default": "wind"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "What the link says."
+              },
+              "href": {
+                "type": "string",
+                "description": "Where it goes."
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          },
+          "description": "The main links."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The current link's label, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The actions at the end: icon buttons, an avatar."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent instead of following the link when it is set."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "brand",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "NumberField": {
       "type": "object",
       "description": "A labelled number with a step button at each end, inside one field box. Not for when an approximate value in a range is enough: use Slider.",
@@ -1139,6 +1508,76 @@
         "id",
         "component",
         "label"
+      ],
+      "additionalProperties": false
+    },
+    "Pagination": {
+      "type": "object",
+      "description": "Previous and next keys around the page numbers; the current page is filled with the accent.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Pagination"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The page numbers shown, as text."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The current page, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent instead of following the link when it is set."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "pages",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "PopoverCard": {
+      "type": "object",
+      "description": "A name in running text that opens a card about the person or thing (popovertarget, anchor-bottom): initials, name, a line under it and a sentence. Not for when a few words name a control: use Tooltip. Not for when the reader must answer before going on: use Modal.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "PopoverCard"
+        },
+        "name": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The name, the trigger and the card's title."
+        },
+        "initials": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Up to two letters for the round marker."
+        },
+        "meta": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A line under the name: a role, a place."
+        },
+        "text": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A sentence about them."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "name",
+        "initials"
       ],
       "additionalProperties": false
     },
@@ -1275,6 +1714,69 @@
       ],
       "additionalProperties": false
     },
+    "SidebarNav": {
+      "type": "object",
+      "description": "A titled column of links at the control height, each an icon and a label; the current one is painted with the accent. Not for when the views share one page and switch in place: use Tabs. Not for when the places nest in folders: use Tree.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "SidebarNav"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The column's title, and the navigation's name."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The link's text."
+              },
+              "href": {
+                "type": "string",
+                "description": "Where it goes."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon before it."
+              },
+              "count": {
+                "type": "number",
+                "description": "A count at the end (unread items)."
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          },
+          "description": "The links."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The current link's label, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent instead of following the link when it is set."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "Slider": {
       "type": "object",
       "description": "A labelled range with its value printed beside the label. Not for when people need an exact number: use NumberField.",
@@ -1316,9 +1818,54 @@
       ],
       "additionalProperties": false
     },
+    "Steps": {
+      "type": "object",
+      "description": "A numbered row of a task's steps: done steps show a check, the current one is outlined in the accent, and a rule joins each to the next. Not for when only how far along matters, not the named steps: use progress.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Steps"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The step's name."
+              },
+              "state": {
+                "enum": [
+                  "done",
+                  "current",
+                  "upcoming"
+                ],
+                "description": "Done, the current step, or still to come."
+              }
+            },
+            "required": [
+              "label",
+              "state"
+            ]
+          },
+          "description": "The steps, in order."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "Tabs": {
       "type": "object",
-      "description": "Panels that share one place, one shown at a time, chosen from a row of tabs. Not for when it switches a view of the same content rather than different panels: use Segmented. Not for when people may want several sections open at once: use accordion.",
+      "description": "Panels that share one place, one shown at a time, chosen from a row of tabs. Not for when it switches a view of the same content rather than different panels: use Segmented. Not for when people may want several sections open at once: use Accordion.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1598,6 +2145,138 @@
       ],
       "additionalProperties": false
     },
+    "Tooltip": {
+      "type": "object",
+      "description": "An icon button with a hint that shows on hover and focus, from group-hover and group-focus-within. No script. Not for when the extra content is more than a few words, or holds a link: use PopoverCard.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Tooltip"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The button's Phosphor icon."
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The button's name, which the hint shows."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "icon",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "TreeFolder": {
+      "type": "object",
+      "description": "One folder of a Tree, from <details>: a row whose caret turns when it opens, and its files indented one step.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "TreeFolder"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The folder's name."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Its Phosphor icon.",
+          "default": "folder-simple"
+        },
+        "open": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Open at the start.",
+          "default": false
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The file's name."
+              },
+              "href": {
+                "type": "string",
+                "description": "Where it opens."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Its Phosphor icon."
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          },
+          "description": "Its files."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The open file's name, bound; share the path across folders. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent instead of following the link when it is set."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "Tree": {
+      "type": "object",
+      "description": "Folders that open and close, each a Tree folder, in a bordered column. Not for when the places are one level deep: use SidebarNav.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Tree"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the tree holds (Files), its name."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "Its folders: Tree folder components."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "children"
+      ],
+      "additionalProperties": false
+    },
     "Video": {
       "type": "object",
       "description": "A video with the browser's controls, a poster frame and a 16:9 box.",
@@ -1630,10 +2309,13 @@
     }
   },
   "contracts": {
+    "Accordion": "components/accordion.json",
+    "ActionMenu": "components/action-menu.json",
     "Alert": "components/alert.json",
     "AudioPlayer": "components/audio-player.json",
     "Badge": "components/badge.json",
     "Banner": "components/banner.json",
+    "Breadcrumbs": "components/breadcrumbs.json",
     "Button": "components/button.json",
     "Calendar": "components/calendar.json",
     "Callout": "components/callout.json",
@@ -1644,10 +2326,12 @@
     "ColorPicker": "components/color-picker.json",
     "Column": "components/column.json",
     "Combobox": "components/combobox.json",
+    "CommandPalette": "components/command-palette.json",
     "DateRange": "components/date-range.json",
     "DateTimeInput": "components/date-time-field.json",
     "Modal": "components/dialog.json",
     "Divider": "components/divider.json",
+    "Drawer": "components/drawer.json",
     "EmptyState": "components/empty-state.json",
     "FileUpload": "components/file-upload.json",
     "IconButton": "components/icon-button.json",
@@ -1656,12 +2340,18 @@
     "Link": "components/link.json",
     "List": "components/list.json",
     "Loading": "components/loading.json",
+    "Menu": "components/menu.json",
+    "Navbar": "components/navbar.json",
     "NumberField": "components/number-field.json",
     "OneTimeCode": "components/otp.json",
+    "Pagination": "components/pagination.json",
+    "PopoverCard": "components/popover-card.json",
     "Row": "components/row.json",
     "Segmented": "components/segmented.json",
     "Select": "components/select.json",
+    "SidebarNav": "components/sidebar-nav.json",
     "Slider": "components/slider.json",
+    "Steps": "components/steps.json",
     "Tabs": "components/tabs.json",
     "TagInput": "components/tag-input.json",
     "Tag": "components/tag.json",
@@ -1669,6 +2359,9 @@
     "Text": "components/text.json",
     "TextArea": "components/textarea.json",
     "Toast": "components/toast.json",
+    "Tooltip": "components/tooltip.json",
+    "TreeFolder": "components/tree-folder.json",
+    "Tree": "components/tree.json",
     "Video": "components/video.json"
   },
   "$defs": {

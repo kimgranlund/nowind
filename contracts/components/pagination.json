@@ -1,0 +1,111 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "pagination",
+  "name": "Pagination",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Pagination",
+    "bind": {
+      "value": "current"
+    }
+  },
+  "description": "Previous and next keys around the page numbers; the current page is filled with the accent.",
+  "props": {
+    "pages": {
+      "type": "options",
+      "description": "The page numbers shown, as text.",
+      "required": true
+    },
+    "value": {
+      "type": "string",
+      "description": "The current page, bound.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "nav",
+    "class": "inline-flex items-center gap-3xs",
+    "attrs": {
+      "aria-label": "Pagination"
+    },
+    "children": [
+      {
+        "part": "previous",
+        "element": "a",
+        "class": "inline-flex items-center justify-center size-control state border border-transparent rounded-sm fg-neutral-11 no-underline",
+        "attrs": {
+          "href": "#",
+          "aria-label": "Previous",
+          "data-action": "previous"
+        },
+        "children": [
+          {
+            "part": "previous-icon",
+            "element": "i",
+            "class": "icon icon-sm ph ph-caret-left"
+          }
+        ]
+      },
+      {
+        "part": "page",
+        "element": "a",
+        "each": "pages",
+        "class": "inline-flex items-center justify-center size-control border border-transparent rounded-sm fg-neutral-11 hover:bg-neutral-3 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums",
+        "attrs": {
+          "href": "#",
+          "data-value": "{item}",
+          "aria-current": "{?item=@value:page:false}"
+        },
+        "text": "{item}"
+      },
+      {
+        "part": "next",
+        "element": "a",
+        "class": "inline-flex items-center justify-center size-control state border border-transparent rounded-sm fg-neutral-11 no-underline",
+        "attrs": {
+          "href": "#",
+          "aria-label": "Next",
+          "data-action": "next"
+        },
+        "children": [
+          {
+            "part": "next-icon",
+            "element": "i",
+            "class": "icon icon-sm ph ph-caret-right"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "current": {
+      "trigger": "aria-current=page on the current page"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "navigate": "click"
+  },
+  "a11y": {
+    "role": "navigation",
+    "name": "Pagination.",
+    "keyboard": "Tab moves between the keys; Enter follows one."
+  },
+  "examples": [
+    {
+      "id": "middle",
+      "props": {
+        "pages": [
+          "2",
+          "3",
+          "4"
+        ],
+        "value": "3"
+      }
+    }
+  ]
+}

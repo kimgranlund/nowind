@@ -1,0 +1,126 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "breadcrumbs",
+  "name": "Breadcrumbs",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Breadcrumbs"
+  },
+  "description": "The pages above this one, each a link with a caret after it, then the current page as plain text.",
+  "props": {
+    "items": {
+      "type": "items",
+      "description": "The pages above this one, top first.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "What the link says.",
+          "required": true
+        },
+        "href": {
+          "type": "url",
+          "description": "Where it goes.",
+          "required": true
+        }
+      }
+    },
+    "current": {
+      "type": "string",
+      "description": "This page's name.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "nav",
+    "attrs": {
+      "aria-label": "Breadcrumb"
+    },
+    "children": [
+      {
+        "part": "list",
+        "element": "ol",
+        "class": "flex flex-wrap items-center gap-3xs text-base fg-neutral-11",
+        "attrs": {
+          "role": "list"
+        },
+        "children": [
+          {
+            "part": "crumb",
+            "element": "li",
+            "each": "items",
+            "class": "inline-flex items-center gap-3xs",
+            "children": [
+              {
+                "part": "link",
+                "element": "a",
+                "class": "fg-neutral-11 hover:fg-neutral-12 no-underline",
+                "attrs": {
+                  "href": "{item.href}",
+                  "data-value": "{item.label}"
+                },
+                "text": "{item.label}"
+              },
+              {
+                "part": "separator",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-8",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              }
+            ]
+          },
+          {
+            "part": "current",
+            "element": "li",
+            "class": "fg-neutral-12",
+            "attrs": {
+              "aria-current": "page"
+            },
+            "text": "{current}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover on a link"
+    }
+  },
+  "events": {
+    "navigate": "click"
+  },
+  "a11y": {
+    "role": "navigation",
+    "name": "Breadcrumb.",
+    "keyboard": "Tab moves between the links."
+  },
+  "alternatives": [
+    {
+      "use": "tabs",
+      "when": "the places are siblings on one level, not a path down"
+    }
+  ],
+  "examples": [
+    {
+      "id": "settings",
+      "props": {
+        "items": [
+          {
+            "label": "Projects",
+            "href": "#"
+          },
+          {
+            "label": "Nowind",
+            "href": "#"
+          }
+        ],
+        "current": "Settings"
+      }
+    }
+  ]
+}

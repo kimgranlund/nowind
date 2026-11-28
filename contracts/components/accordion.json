@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "accordion",
+  "name": "Accordion",
+  "since": "0.6.0",
+  "a2ui": {
+    "name": "Accordion"
+  },
+  "description": "One section that opens and closes, from <details>: a title row with a caret that turns, and what it holds. Stack several in a Column.",
+  "props": {
+    "title": {
+      "type": "string",
+      "description": "The section's title, always shown.",
+      "required": true
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Open at the start.",
+      "default": false
+    },
+    "children": {
+      "type": "children",
+      "description": "What the open section shows.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "details",
+    "class": "group border-b border-neutral-6",
+    "attrs": {
+      "open": "{open}"
+    },
+    "children": [
+      {
+        "part": "summary",
+        "element": "summary",
+        "class": "flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11",
+        "text": "{title}",
+        "children": [
+          {
+            "part": "caret",
+            "element": "i",
+            "class": "icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          }
+        ]
+      },
+      {
+        "part": "content",
+        "element": "div",
+        "class": "flex flex-col gap-xs pb-sm",
+        "slot": "children"
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": "[open] on the details"
+    },
+    "hover": {
+      "trigger": ":hover on the title"
+    }
+  },
+  "events": {
+    "toggle": "toggle"
+  },
+  "a11y": {
+    "role": "group (details)",
+    "name": "Its title.",
+    "keyboard": "Enter or Space on the title opens and closes it."
+  },
+  "alternatives": [
+    {
+      "use": "tabs",
+      "when": "only one section shows at a time and the reader moves between them"
+    }
+  ],
+  "examples": [
+    {
+      "id": "faq",
+      "props": {
+        "title": "Do I need a build step?",
+        "open": true,
+        "children": [
+          "<p class=\"text-base fg-neutral-11\">No. Link one stylesheet; every class already exists.</p>"
+        ]
+      }
+    }
+  ]
+}

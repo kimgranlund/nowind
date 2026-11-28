@@ -40,7 +40,7 @@ export function convenienceRecipes(root = defaultRoot) {
   return out;
 }
 
-const PROP_REF = /\{([\w-]+)/g;
+const PROP_REF = /\{([\w.-]+)/g;
 const LAYOUT = /^(w-|max-w-|min-w-|shrink|grow|self-|justify-self-|m[trblxyse]?-|-m|order-|col-span|basis-)/;
 
 function combos(contract) {
@@ -57,6 +57,8 @@ function sample(contract) {
     if (d.type === "string") p[k] = d.required ? `${contract.name} ${k}` : undefined;
     if (d.type === "id") p[k] = `cx-${contract.id}`;
     if (d.type === "options") p[k] = ["One", "Two"];
+    if (d.type === "items") p[k] = ["One", "Two", "Three"].map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
+      [f, fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
     if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
     if (d.type === "number" && d.required) p[k] = 10;
@@ -91,20 +93,25 @@ export function checkContracts(root = defaultRoot) {
       if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
       if (p.default !== undefined && p.type === "enum" && !p.values.includes(p.default)) errors.push(`${file}: prop ${k} defaults to ${p.default}, which isn't one of its values.`);
     }
+    // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
+    const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
+    const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, last: { type: "boolean" }, item: { type: "string" } };
+    const known = (n) => props[n] || REPEAT[n] || (n.startsWith("item.") && fields[n.slice(5)] ? { ...fields[n.slice(5)], field: true } : undefined);
+    const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>]/)[0].trim();
     for (const part of parts(contract.root)) {
       for (const [key, values] of Object.entries(part.variants || {})) {
         const [prop, cond] = key.split("|");
-        for (const t of (cond || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !props[n]) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
-        const p = props[prop];
+        for (const t of (cond || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
+        const p = known(prop);
         if (!p) { errors.push(`${file}: part ${part.part} has variants for ${prop}, which isn't a prop.`); continue; }
-        const want = p.type === "boolean" ? ["false", "true"] : p.values || [];
+        const want = [...(p.type === "boolean" ? ["false", "true"] : p.values || []), ...(p.field && !p.required ? ["undefined"] : [])];  // an optional field may be left out
         for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
         for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);
       }
       if (part.slot && props[part.slot]?.type !== "children") errors.push(`${file}: part ${part.part} has slot ${part.slot}, which isn't a children prop.`);
       const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {}), ...Object.values(part.wrap?.attrs || {})].filter((x) => typeof x === "string").join(" ").replace(/\{\?([^:}]+):/g, "{$1:");
-      for (const m of texts.matchAll(PROP_REF)) if (!["item", "index"].includes(m[1]) && !props[m[1]]) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
-      for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !["index", "item"].includes(n) && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
+      for (const m of texts.matchAll(PROP_REF)) if (!known(m[1])) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
+      for (const t of (part.when || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
     }
     for (const c of contract.convenience || []) {
       const part = parts(contract.root).find((p) => p.part === c.part);

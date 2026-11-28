@@ -1,0 +1,200 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "action-menu",
+  "name": "Action menu",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "ActionMenu"
+  },
+  "description": "An item's actions behind an icon button: a role=menu popover with a rule between groups and the destructive action in the danger colour.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "What the actions are for (Actions for Q3 report), the button's and the menu's name.",
+      "required": true
+    },
+    "options": {
+      "type": "items",
+      "description": "The actions, in order.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The action's text.",
+          "required": true
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon before it."
+        },
+        "tone": {
+          "type": "enum",
+          "description": "danger for a destructive action.",
+          "values": [
+            "neutral",
+            "danger"
+          ]
+        },
+        "group": {
+          "type": "boolean",
+          "description": "Starts a new group, after a rule."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-block",
+    "children": [
+      {
+        "part": "trigger",
+        "element": "button",
+        "class": "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "popovertarget": "{id}",
+          "aria-label": "{label}"
+        },
+        "children": [
+          {
+            "part": "trigger-icon",
+            "element": "i",
+            "class": "icon ph-bold ph-dots-three-vertical"
+          }
+        ]
+      },
+      {
+        "part": "popover",
+        "element": "div",
+        "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+        "attrs": {
+          "id": "{id}",
+          "popover": true
+        },
+        "children": [
+          {
+            "part": "list",
+            "element": "div",
+            "class": "flex flex-col",
+            "attrs": {
+              "role": "menu",
+              "aria-label": "{label}"
+            },
+            "children": [
+              {
+                "part": "entry",
+                "element": "div",
+                "each": "options",
+                "class": "contents",
+                "attrs": {
+                  "role": "none"
+                },
+                "children": [
+                  {
+                    "part": "separator",
+                    "element": "div",
+                    "class": "my-3xs border-t border-neutral-6",
+                    "when": "item.group",
+                    "attrs": {
+                      "role": "separator"
+                    }
+                  },
+                  {
+                    "part": "action",
+                    "element": "button",
+                    "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                    "variants": {
+                      "item.tone": {
+                        "neutral": "fg-neutral-12",
+                        "danger": "fg-danger-11",
+                        "undefined": "fg-neutral-12"
+                      }
+                    },
+                    "attrs": {
+                      "type": "button",
+                      "role": "menuitem",
+                      "data-action": "{item.label}"
+                    },
+                    "children": [
+                      {
+                        "part": "icon",
+                        "element": "i",
+                        "class": "icon ph ph-{item.icon}",
+                        "when": "item.icon"
+                      },
+                      {
+                        "part": "action-label",
+                        "element": "span",
+                        "class": "grow text-start",
+                        "text": "{item.label}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":popover-open on the menu"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "button and menu",
+    "name": "Its label (aria-label).",
+    "keyboard": "Enter opens it; Escape closes it; Tab moves through the actions."
+  },
+  "alternatives": [
+    {
+      "use": "menu",
+      "when": "the options are a choice that stays chosen"
+    },
+    {
+      "use": "button",
+      "when": "there are one or two actions: show them"
+    }
+  ],
+  "examples": [
+    {
+      "id": "report",
+      "props": {
+        "id": "cx-actions",
+        "label": "Actions for Q3 report",
+        "options": [
+          {
+            "label": "Rename",
+            "icon": "pencil-simple"
+          },
+          {
+            "label": "Duplicate",
+            "icon": "copy"
+          },
+          {
+            "label": "Delete",
+            "icon": "trash",
+            "tone": "danger",
+            "group": true
+          }
+        ]
+      }
+    }
+  ]
+}

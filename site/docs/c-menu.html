@@ -68,8 +68,8 @@
 <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending"></i><span>Sort</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
 <div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
   <div class="flex flex-col" role="listbox" aria-label="Sort by">
-    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="true"><i class="icon ph ph-clock"></i><span class="grow">Last edited</span></a>
-    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="false"><i class="icon ph ph-text-aa"></i><span class="grow">Name</span></a>
+    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="true"><i class="icon ph ph-clock"></i><span class="grow">Last edited</span></a>
+    <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11" role="option" aria-selected="false"><i class="icon ph ph-text-aa"></i><span class="grow">Name</span></a>
   </div>
 </div>
 </div>
@@ -82,8 +82,8 @@
 &lt;button class=&quot;inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer&quot; popovertarget=&quot;doc-sort&quot;&gt;&lt;i class=&quot;icon ph ph-sort-ascending&quot;&gt;&lt;/i&gt;&lt;span&gt;Sort&lt;/span&gt;&lt;i class=&quot;icon icon-sm ph ph-caret-down transition group-open:rotate-180&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
 &lt;div id=&quot;doc-sort&quot; popover class=&quot;anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg&quot;&gt;
   &lt;div class=&quot;flex flex-col&quot; role=&quot;listbox&quot; aria-label=&quot;Sort by&quot;&gt;
-    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;true&quot;&gt;&lt;i class=&quot;icon ph ph-clock&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Last edited&lt;/span&gt;&lt;/a&gt;
-    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;false&quot;&gt;&lt;i class=&quot;icon ph ph-text-aa&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Name&lt;/span&gt;&lt;/a&gt;
+    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;true&quot;&gt;&lt;i class=&quot;icon ph ph-clock&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Last edited&lt;/span&gt;&lt;/a&gt;
+    &lt;a href=&quot;#&quot; class=&quot;flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11&quot; role=&quot;option&quot; aria-selected=&quot;false&quot;&gt;&lt;i class=&quot;icon ph ph-text-aa&quot;&gt;&lt;/i&gt;&lt;span class=&quot;grow&quot;&gt;Name&lt;/span&gt;&lt;/a&gt;
   &lt;/div&gt;
 &lt;/div&gt;
 &lt;/div&gt;</code></pre>
@@ -101,6 +101,13 @@
             <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-weak"></i><span>A menu for the page's main navigation.</span></li>
             </ul></div>
           </div>
+          </div>
+        </section>
+        <section id="instead" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Use instead</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">When one of these fits better, use it instead.</p>
+          <ul role="list" class="flex flex-col gap-xs max-w-text"><li class="flex flex-col gap-3xs"><a href="c-select.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Select</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When it is a form field whose value is sent with the form.</span></li><li class="flex flex-col gap-3xs"><a href="c-action-menu.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Action menu</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When the options are actions, not a choice.</span></li></ul>
           </div>
         </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">

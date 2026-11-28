@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "drawer",
+  "name": "Drawer",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Drawer"
+  },
+  "description": "A modal <dialog> against the end edge, opened by its own button (invoker commands): a title with a close key, and what it holds.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "The button that opens it.",
+      "required": true
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A Phosphor icon on that button."
+    },
+    "title": {
+      "type": "string",
+      "description": "The drawer's title, which names it.",
+      "required": true
+    },
+    "children": {
+      "type": "children",
+      "description": "What it holds: fields, then a Row of actions.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "contents",
+    "children": [
+      {
+        "part": "trigger",
+        "element": "button",
+        "class": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "commandfor": "{id}",
+          "command": "show-modal"
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon ph ph-{icon}",
+            "when": "icon"
+          },
+          {
+            "part": "label",
+            "element": "span",
+            "text": "{label}"
+          }
+        ]
+      },
+      {
+        "part": "dialog",
+        "element": "dialog",
+        "class": "ms-auto me-xs my-xs p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full",
+        "attrs": {
+          "id": "{id}",
+          "aria-labelledby": "{id}-title"
+        },
+        "children": [
+          {
+            "part": "body",
+            "element": "div",
+            "class": "flex flex-col gap-md",
+            "children": [
+              {
+                "part": "header",
+                "element": "div",
+                "class": "flex items-center justify-between gap-sm",
+                "children": [
+                  {
+                    "part": "title",
+                    "element": "h3",
+                    "class": "text-lg font-semibold",
+                    "attrs": {
+                      "id": "{id}-title"
+                    },
+                    "text": "{title}"
+                  },
+                  {
+                    "part": "close",
+                    "element": "button",
+                    "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+                    "attrs": {
+                      "type": "button",
+                      "commandfor": "{id}",
+                      "command": "close",
+                      "aria-label": "Close {title}"
+                    },
+                    "children": [
+                      {
+                        "part": "close-icon",
+                        "element": "i",
+                        "class": "icon ph ph-x"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "part": "content",
+                "element": "div",
+                "class": "flex flex-col gap-sm",
+                "slot": "children"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": "[open] on the dialog"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "dialog",
+    "name": "Its title (aria-labelledby).",
+    "keyboard": "Escape closes it; focus moves in when it opens and back when it closes."
+  },
+  "alternatives": [
+    {
+      "use": "dialog",
+      "when": "it asks one question that the reader must answer"
+    }
+  ],
+  "examples": [
+    {
+      "id": "filters",
+      "props": {
+        "id": "cx-drawer",
+        "label": "Filters",
+        "icon": "funnel",
+        "title": "Filters",
+        "children": [
+          "<label class=\"flex items-center gap-xs text-base\"><input type=\"checkbox\" checked><span>Assigned to me</span></label>"
+        ]
+      }
+    }
+  ]
+}

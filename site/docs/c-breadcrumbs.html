@@ -66,10 +66,8 @@
           <div data-example class="tier-product p-surface rounded-md border border-weak bg-strong">
 <nav aria-label="Breadcrumb">
   <ol role="list" class="flex flex-wrap items-center gap-3xs text-base fg-neutral-11">
-    <li><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Projects</a></li>
-    <li class="inline-flex" aria-hidden="true"><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8"></i></li>
-    <li><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Nowind</a></li>
-    <li class="inline-flex" aria-hidden="true"><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8"></i></li>
+    <li class="inline-flex items-center gap-3xs"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Projects</a><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true"></i></li>
+    <li class="inline-flex items-center gap-3xs"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Nowind</a><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true"></i></li>
     <li class="fg-neutral-12" aria-current="page">Settings</li>
   </ol>
 </nav>
@@ -80,10 +78,8 @@
             </figcaption>
             <pre class="p-surface overflow-x-auto whitespace-pre text-mono-sm"><code>&lt;nav aria-label=&quot;Breadcrumb&quot;&gt;
   &lt;ol role=&quot;list&quot; class=&quot;flex flex-wrap items-center gap-3xs text-base fg-neutral-11&quot;&gt;
-    &lt;li&gt;&lt;a href=&quot;#&quot; class=&quot;fg-neutral-11 hover:fg-neutral-12 no-underline&quot;&gt;Projects&lt;/a&gt;&lt;/li&gt;
-    &lt;li class=&quot;inline-flex&quot; aria-hidden=&quot;true&quot;&gt;&lt;i class=&quot;icon icon-sm ph-bold ph-caret-right fg-neutral-8&quot;&gt;&lt;/i&gt;&lt;/li&gt;
-    &lt;li&gt;&lt;a href=&quot;#&quot; class=&quot;fg-neutral-11 hover:fg-neutral-12 no-underline&quot;&gt;Nowind&lt;/a&gt;&lt;/li&gt;
-    &lt;li class=&quot;inline-flex&quot; aria-hidden=&quot;true&quot;&gt;&lt;i class=&quot;icon icon-sm ph-bold ph-caret-right fg-neutral-8&quot;&gt;&lt;/i&gt;&lt;/li&gt;
+    &lt;li class=&quot;inline-flex items-center gap-3xs&quot;&gt;&lt;a href=&quot;#&quot; class=&quot;fg-neutral-11 hover:fg-neutral-12 no-underline&quot;&gt;Projects&lt;/a&gt;&lt;i class=&quot;icon icon-sm ph-bold ph-caret-right fg-neutral-8&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/li&gt;
+    &lt;li class=&quot;inline-flex items-center gap-3xs&quot;&gt;&lt;a href=&quot;#&quot; class=&quot;fg-neutral-11 hover:fg-neutral-12 no-underline&quot;&gt;Nowind&lt;/a&gt;&lt;i class=&quot;icon icon-sm ph-bold ph-caret-right fg-neutral-8&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/li&gt;
     &lt;li class=&quot;fg-neutral-12&quot; aria-current=&quot;page&quot;&gt;Settings&lt;/li&gt;
   &lt;/ol&gt;
 &lt;/nav&gt;</code></pre>
@@ -101,6 +97,13 @@
             <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-weak"></i><span>Repeating the page title right below it.</span></li>
             </ul></div>
           </div>
+          </div>
+        </section>
+        <section id="instead" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-heading-md text-balance">Use instead</h2></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <p class="text-body-md max-w-text break-words">When one of these fits better, use it instead.</p>
+          <ul role="list" class="flex flex-col gap-xs max-w-text"><li class="flex flex-col gap-3xs"><a href="c-tabs.html" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>Tabs</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When the places are siblings on one level, not a path down.</span></li></ul>
           </div>
         </section>
         <section id="classes" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">

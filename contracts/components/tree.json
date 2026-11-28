@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "tree",
+  "name": "Tree",
+  "since": "0.20.0",
+  "a2ui": {
+    "name": "Tree"
+  },
+  "description": "Folders that open and close, each a Tree folder, in a bordered column.",
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "What the tree holds (Files), its name.",
+      "required": true
+    },
+    "children": {
+      "type": "children",
+      "description": "Its folders: Tree folder components.",
+      "required": true
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "nav",
+    "class": "flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6",
+    "attrs": {
+      "aria-label": "{label}"
+    },
+    "slot": "children"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "navigation",
+    "name": "Its label.",
+    "keyboard": "Tab moves between folders and files; Enter opens a folder or follows a file."
+  },
+  "alternatives": [
+    {
+      "use": "sidebar-nav",
+      "when": "the places are one level deep"
+    }
+  ],
+  "examples": [
+    {
+      "id": "files",
+      "props": {
+        "label": "Files",
+        "children": []
+      }
+    }
+  ]
+}
