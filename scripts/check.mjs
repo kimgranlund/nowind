@@ -317,7 +317,7 @@ if (process.argv.includes("--self-test")) {
     ["field box sized by padding", "site/components.html", (s) => s.replace(/<div class="flex items-center gap-gutter h-control px-control rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-xs ps-xs pe-sm gap-gutter rounded-sm border bg-neutral-1">$1')],
     ["two classes set one property", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bh-control\b/, "$1h-control h-full")],
     ["oval round marker", "site/components.html", (s) => s.replace(/size-nested shrink-0 rounded-full border-2/, "p-3xs rounded-full border-2")],
-    ["control gap from the space scale", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?h-control px-control )gap-gutter\b/, "$1gap-xs")],
+    ["control gap from the space scale", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?h-control px-control )/, "$1gap-xs ")],
     ["control sized by padding", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?<button class="[^"]*?)\bh-control px-control\b/, "$1py-xs px-sm")],
     ["text padding at an icon edge", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bps-xs pe-sm\b/, "$1px-sm")],
     ["page CSS reusing a Nowind class", "site/specimen.html", (s) => s.replace(".spec-grid {", ".grid {")],

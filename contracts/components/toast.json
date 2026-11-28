@@ -57,7 +57,7 @@
         "part": "action",
         "element": "button",
         "when": "actionLabel",
-        "class": "inline-flex items-center h-nested px-nested gap-gutter-half rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button"
         },

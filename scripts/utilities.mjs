@@ -331,6 +331,7 @@ add("min-w-control", "min-width: var(--control-height)");
 add("min-w-nested", "min-width: var(--nested-height)");
 add("px-control", "padding-inline: var(--control-padding)");
 add("ps-control", "padding-inline-start: var(--control-padding)");
+add("ps-glyph", "padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)");  // where an edge icon's glyph starts in its cell: a heading over icon items lines up with them
 add("pe-control", "padding-inline-end: var(--control-padding)");
 add("px-nested", "padding-inline: var(--nested-padding)");
 add("gap-gutter", "gap: var(--gutter)");
@@ -896,7 +897,7 @@ for (const [cls, pad, height] of [["px-control", "--control-icon-padding", "--co
   out.push(`  .${cls}:where(:not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(${height}) - 2 * var(--border-width)); height: calc(var(${height}) - 2 * var(--border-width)); }`);
   out.push(`  .${cls}:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }`);
   out.push(`  .${cls}:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon)))) { column-gap: 0; }`);
+  out.push(`  .${cls}:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon))):not(:has(> .icon:not(:first-child, :last-child)))) { column-gap: 0; }`);  // an icon in the middle keeps its gap
   // Letter-spacing adds space after the last letter too, so a tracked label would sit off-centre between its cells:
   // the label takes that space back at its end (0 where the text isn't tracked).
   out.push(`  :where(.${cls}:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }`);  // no specificity: a margin class on the label wins
@@ -1077,7 +1078,7 @@ const manifest = {
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
-    controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",

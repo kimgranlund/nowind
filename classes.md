@@ -836,7 +836,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Spacing
 
-337 classes.
+338 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1170,6 +1170,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.gap-4xl` | `gap: var(--space-4xl)` |
 | `.gap-x-4xl` | `column-gap: var(--space-4xl)` |
 | `.gap-y-4xl` | `row-gap: var(--space-4xl)` |
+| `.ps-glyph` | `padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)` |
 | `.pt-page` | `padding-top: var(--page-margin)` |
 | `.pb-page` | `padding-bottom: var(--page-margin)` |
 | `.p-inset` | `padding: var(--inset); --_inset: var(--inset)` |

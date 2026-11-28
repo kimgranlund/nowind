@@ -3478,6 +3478,7 @@
   .min-w-nested { min-width: var(--nested-height); }
   .px-control { padding-inline: var(--control-padding); }
   .ps-control { padding-inline-start: var(--control-padding); }
+  .ps-glyph { padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2); }
   .pe-control { padding-inline-end: var(--control-padding); }
   .px-nested { padding-inline: var(--nested-padding); }
   .gap-gutter { gap: var(--gutter); }
@@ -3640,7 +3641,7 @@
   .px-control:where(:not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(--control-height) - 2 * var(--border-width)); height: calc(var(--control-height) - 2 * var(--border-width)); }
   .px-control:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }
   .px-control:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }
-  .px-control:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon)))) { column-gap: 0; }
+  .px-control:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon))):not(:has(> .icon:not(:first-child, :last-child)))) { column-gap: 0; }
   :where(.px-control:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }
   .px-control:where(:not(td, th):has(> :is(.h-nested, .size-nested):first-child)) { padding-inline-start: var(--control-icon-padding); }
   .px-control:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--control-icon-padding); }
@@ -3649,7 +3650,7 @@
   .px-nested:where(:not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
   .px-nested:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }
   .px-nested:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }
-  .px-nested:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon)))) { column-gap: 0; }
+  .px-nested:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon))):not(:has(> .icon:not(:first-child, :last-child)))) { column-gap: 0; }
   :where(.px-nested:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }
   .px-nested:where(:not(td, th):has(> :is(.h-nested, .size-nested):first-child)) { padding-inline-start: var(--nested-icon-padding); }
   .px-nested:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }

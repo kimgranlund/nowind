@@ -5,7 +5,7 @@
   "classes": [
     {
       "class": "btn",
-      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-control px-control gap-gutter rounded-sm font-medium text-base",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium text-base",
       "use": "A button: control height and padding, icon gap, control radius, state layer. Add a tone."
     },
     {
@@ -35,7 +35,7 @@
     },
     {
       "class": "btn-sm",
-      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-nested px-nested gap-gutter-half rounded-inner font-medium text-base",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-nested px-nested rounded-inner font-medium text-base",
       "use": "A small button inside an inset container (a toolbar, field or segmented group), never beside full-size controls."
     },
     {
@@ -95,7 +95,7 @@
     },
     {
       "class": "segment",
-      "recipe": "inline-flex items-center h-full px-nested gap-gutter-half rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer",
+      "recipe": "inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer",
       "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
     }
   ]

@@ -43,7 +43,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button",
           "commandfor": "{id}",

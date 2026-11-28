@@ -77,8 +77,8 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size": {
-        "control": "h-control px-control gap-gutter rounded-sm font-medium",
-        "nested": "h-nested px-nested gap-gutter-half rounded-inner font-medium",
+        "control": "h-control px-control rounded-sm font-medium",
+        "nested": "h-nested px-nested rounded-inner font-medium",
         "icon": "size-control shrink-0 rounded-sm"
       },
       "tone": {

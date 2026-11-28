@@ -58,7 +58,7 @@
       {
         "part": "heading",
         "element": "span",
-        "class": "px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11",
+        "class": "ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11",
         "text": "{label}"
       },
       {

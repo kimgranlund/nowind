@@ -107,7 +107,7 @@
                         "part": "menu-link",
                         "element": "a",
                         "each": "items",
-                        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3",
+                        "class": "flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3",
                         "attrs": {
                           "href": "{item.href}",
                           "data-value": "{item.label}",

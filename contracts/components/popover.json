@@ -77,7 +77,7 @@
         "variants": {
           "iconOnly": {
             "true": "size-control shrink-0",
-            "false": "h-control px-control gap-gutter text-base font-medium"
+            "false": "h-control px-control text-base font-medium"
           },
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",

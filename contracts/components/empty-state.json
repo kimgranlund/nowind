@@ -66,7 +66,7 @@
         "part": "action",
         "element": "button",
         "when": "actionLabel",
-        "class": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button"
         },

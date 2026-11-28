@@ -110,7 +110,7 @@
                   {
                     "part": "action",
                     "element": "button",
-                    "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                    "class": "flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                     "variants": {
                       "item.tone": {
                         "neutral": "fg-neutral-12",

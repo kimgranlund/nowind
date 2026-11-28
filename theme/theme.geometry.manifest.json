@@ -585,10 +585,10 @@
         "identify": "button, select, field box, tab, menu item, option",
         "height": "h-control (icon only: size-control)",
         "padding": "px-control (a half-height cap on a text side; an edge icon is a square cell with no padding beside it)",
-        "gap": "gap-gutter",
+        "gap": "none: the cells space it (an edge icon is a square cell, a text side a half-height cap); gap-gutter only between the inner items of a control holding more than an icon and one label (a field's input, a shortcut)",
         "corner": "rounded-sm (tabs: none)",
         "status": "decided",
-        "current": "135 parts; all on h-control px-control gap-gutter"
+        "current": "every control on the cell model; gap-gutter only on field boxes and multi-part rows"
       },
       {
         "kind": "cell",
@@ -605,7 +605,7 @@
         "identify": "a button or link inside a toolbar, field, toast or alert",
         "height": "h-nested (icon only: size-nested)",
         "padding": "px-nested",
-        "gap": "gap-gutter-half",
+        "gap": "none: the cells space it; gap-gutter-half only between inner items when it holds more than an icon and one label",
         "corner": "rounded-inner at a surface's padding; rounded-xs one inset inside a control",
         "status": "decided",
         "current": "20: 15 rounded-inner, 5 rounded-xs"

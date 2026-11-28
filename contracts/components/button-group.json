@@ -64,8 +64,8 @@
           },
           "item.iconOnly": {
             "true": "size-control shrink-0",
-            "false": "h-control px-control gap-gutter text-base font-medium",
-            "undefined": "h-control px-control gap-gutter text-base font-medium"
+            "false": "h-control px-control text-base font-medium",
+            "undefined": "h-control px-control text-base font-medium"
           },
           "item.figures": {
             "true": "tabular-nums",

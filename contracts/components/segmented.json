@@ -40,7 +40,7 @@
         "part": "segment",
         "element": "button",
         "each": "options",
-        "class": "inline-flex items-center h-full px-nested gap-gutter-half rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button",
           "data-value": "{item}",

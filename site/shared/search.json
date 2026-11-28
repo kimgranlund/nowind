@@ -1881,6 +1881,7 @@
 [".gap-4xl", "docs/classes.html#class-gap-4xl", "Class", "gap: var(--space-4xl)"],
 [".gap-x-4xl", "docs/classes.html#class-gap-x-4xl", "Class", "column-gap: var(--space-4xl)"],
 [".gap-y-4xl", "docs/classes.html#class-gap-y-4xl", "Class", "row-gap: var(--space-4xl)"],
+[".ps-glyph", "docs/classes.html#class-ps-glyph", "Class", "padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)"],
 [".pt-page", "docs/semantic.html#class-pt-page", "Class", "padding-top: var(--page-margin)"],
 [".pb-page", "docs/semantic.html#class-pb-page", "Class", "padding-bottom: var(--page-margin)"],
 [".p-inset", "docs/classes.html#class-p-inset", "Class", "padding: var(--inset); --_inset: var(--inset)"],

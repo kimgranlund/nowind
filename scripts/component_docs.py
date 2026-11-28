@@ -1,7 +1,7 @@
 """Component docs data for scripts/templates.py: one entry per component, each a single HTML snippet that is both
 rendered live and shown as code, with when to use it and when not to. Utility classes only."""
 
-BTN = "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm"
+BTN = "inline-flex items-center justify-center h-control px-control rounded-sm"
 BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"
 BTN_SECONDARY = f"{BTN} state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"
 FIELD = "h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"
@@ -11,7 +11,7 @@ KBD = "inline-flex items-center justify-center h-nested min-w-nested px-2xs roun
 NESTED_SELECT = "select-base w-fit shrink-0 h-nested px-nested rounded-xs border border-transparent bg-transparent hover:bg-neutral-3 fg-neutral-12 text-base cursor-pointer"
 NESTED_ICON = "inline-flex items-center justify-center size-nested rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer"
 CARD = "p-md rounded-md bg-neutral-1 border border-neutral-6"
-MENU_ITEM = "flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11"
+MENU_ITEM = "flex items-center h-control px-control border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11"
 
 
 
@@ -212,8 +212,8 @@ COMPONENTS = [
             {"id": "toolbar", "label": "In a toolbar",
              "summary": "The toolbar is built like the segmented control: <code>h-control rounded-sm border-2 border-transparent</code>, a 2px inset, with <code>h-full rounded-inner</code> items (<code>aspect-square</code> for an icon) that touch, and a divider between groups. On its own, beside full-size buttons, it looks undersized and square.",
              "html": """<div class="inline-flex h-control rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
-  <button class="inline-flex items-center h-full px-nested gap-gutter-half rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-funnel"></i><span>Filter</span></button>
-  <button class="inline-flex items-center h-full px-nested gap-gutter-half rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-sort-ascending"></i><span>Sort</span></button>
+  <button class="inline-flex items-center h-full px-nested rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-funnel"></i><span>Filter</span></button>
+  <button class="inline-flex items-center h-full px-nested rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-sort-ascending"></i><span>Sort</span></button>
   <span class="mx-3xs my-2xs border-s border-neutral-6" aria-hidden="true"></span>
   <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="Close"><i class="icon icon-sm ph-bold ph-x"></i></button>
 </div>"""},
@@ -579,9 +579,9 @@ COMPONENTS = [
         "slug": "tabs", "since": "0.6.0", "name": "Tabs", "icon": "ph-tabs", "group": "Navigation",
         "summary": "Switches between views of the same thing. The selected tab is styled by <code>aria-selected</code>.",
         "html": """<div class="flex gap-md border-b border-neutral-6 overflow-x-auto" role="tablist">
-  <button role="tab" aria-selected="true" class="inline-flex items-center gap-gutter h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-user"></i><span>Profile</span></button>
-  <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-credit-card"></i><span>Billing</span></button>
-  <button role="tab" aria-selected="false" class="inline-flex items-center gap-gutter h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-users"></i><span>Members</span></button>
+  <button role="tab" aria-selected="true" class="inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-user"></i><span>Profile</span></button>
+  <button role="tab" aria-selected="false" class="inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-credit-card"></i><span>Billing</span></button>
+  <button role="tab" aria-selected="false" class="inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-users"></i><span>Members</span></button>
 </div>""",
         "use": ["Moving <code>aria-selected</code> is all the script a tab needs for its look."],
         "avoid": ["More than six tabs; use a sidebar."],
@@ -909,11 +909,11 @@ COMPONENTS = [
         "slug": "sidebar-nav", "since": "0.20.0", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
         "summary": "A column of links at the control height, each an icon and a label. <code>aria-current=\"page\"</code> marks where you are, and <code>current:</code> paints it.",
         "html": f"""<nav aria-label="Workspace" class="flex flex-col gap-3xs w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6">
-  <span class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-  <a href="#" aria-current="page" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i><span class="grow">Home</span></a>
+  <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+  <a href="#" aria-current="page" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i><span class="grow">Home</span></a>
   <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-tray"></i><span class="grow">Inbox</span><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums">3</span></a>
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-folder-simple"></i><span class="grow">Projects</span></a>
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-gear-six"></i><span class="grow">Settings</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-folder-simple"></i><span class="grow">Projects</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-gear-six"></i><span class="grow">Settings</span></a>
 </nav>""",
         "use": ["In an app shell, <code>w-sidebar</code> gives it the shell's sidebar width.", "A count sits at the end of its row, in a small round marker."],
         "avoid": ["More than about eight links without a heading between groups."],
@@ -921,36 +921,36 @@ COMPONENTS = [
             {"id": "groups", "label": "Groups and dividers",
              "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-6</code>, spaced by the list's own gap) sets a last group apart without one.",
              "html": """<nav aria-label="Workspace, grouped" class="flex flex-col gap-3xs w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6">
-  <span class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-  <a href="#" aria-current="page" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i><span class="grow">Home</span></a>
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-tray"></i><span class="grow">Inbox</span></a>
+  <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+  <a href="#" aria-current="page" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i><span class="grow">Home</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-tray"></i><span class="grow">Inbox</span></a>
   <hr class="border-0 border-t border-neutral-6">
-  <span class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-folder-simple"></i><span class="grow">Projects</span></a>
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-text"></i><span class="grow">Documents</span></a>
+  <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-folder-simple"></i><span class="grow">Projects</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-text"></i><span class="grow">Documents</span></a>
   <hr class="border-0 border-t border-neutral-6">
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-gear-six"></i><span class="grow">Settings</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-gear-six"></i><span class="grow">Settings</span></a>
 </nav>"""},
             {"id": "nested", "label": "Expanding groups",
              "summary": "A <code>&lt;details&gt;</code> per group: its summary is a row at the control height with a caret that turns when it opens, and its links sit under a start rule, one step in. Open the group that holds the current page.",
              "html": """<nav aria-label="Workspace, nested" class="flex flex-col gap-3xs w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6">
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i><span class="grow">Home</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i><span class="grow">Home</span></a>
   <details class="group" open>
-    <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12"><i class="icon ph ph-folder-simple"></i><span class="grow">Projects</span><i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <summary class="flex items-center h-control px-control rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12"><i class="icon ph ph-folder-simple"></i><span class="grow">Projects</span><i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
     <div class="flex flex-col gap-3xs mt-3xs ms-md ps-3xs border-s border-neutral-6">
-      <a href="#" aria-current="page" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Nowind</span></a>
-      <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Massimo</span></a>
-      <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Archive</span></a>
+      <a href="#" aria-current="page" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Nowind</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Massimo</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Archive</span></a>
     </div>
   </details>
   <details class="group">
-    <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12"><i class="icon ph ph-users"></i><span class="grow">Team</span><i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <summary class="flex items-center h-control px-control rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12"><i class="icon ph ph-users"></i><span class="grow">Team</span><i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
     <div class="flex flex-col gap-3xs mt-3xs ms-md ps-3xs border-s border-neutral-6">
-      <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Members</span></a>
-      <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Roles</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Members</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><span class="grow">Roles</span></a>
     </div>
   </details>
-  <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-gear-six"></i><span class="grow">Settings</span></a>
+  <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-gear-six"></i><span class="grow">Settings</span></a>
 </nav>"""},
             {"id": "rail", "label": "Rail",
              "summary": "Icons only, as <code>size-control</code> squares, for a collapsed sidebar. Each link keeps its name in <code>aria-label</code> and <code>title</code>.",
@@ -972,9 +972,9 @@ COMPONENTS = [
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list"></i></button>
     <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
       <nav aria-label="Main" class="flex flex-col">
-        <a href="#" aria-current="page" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3"><span>Projects</span></a>
-        <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3"><span>Reports</span></a>
-        <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3"><span>Team</span></a>
+        <a href="#" aria-current="page" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3"><span>Projects</span></a>
+        <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3"><span>Reports</span></a>
+        <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-neutral-3"><span>Team</span></a>
       </nav>
     </div>
   </div>
@@ -1332,11 +1332,11 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
 <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" popovertarget="doc-actions" aria-label="Actions for Q3 report"><i class="icon ph-bold ph-dots-three-vertical"></i></button>
 <div id="doc-actions" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
   <div class="flex flex-col" role="menu" aria-label="Actions for Q3 report">
-    <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-pencil-simple"></i><span class="grow text-start">Rename</span></button>
-    <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Duplicate</span></button>
-    <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-share-network"></i><span class="grow text-start">Share</span></button>
+    <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-pencil-simple"></i><span class="grow text-start">Rename</span></button>
+    <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Duplicate</span></button>
+    <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-share-network"></i><span class="grow text-start">Share</span></button>
     <div class="my-3xs border-t border-neutral-6" role="separator"></div>
-    <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-danger-11 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span></button>
+    <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-danger-11 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span></button>
   </div>
 </div>
 </div>""",
@@ -1367,14 +1367,14 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
   <details open class="group">
     <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-right transition group-open:rotate-90" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">theme</span></summary>
     <div class="flex flex-col ps-md">
-      <a href="#" aria-current="page" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-css"></i><span class="grow">colors.css</span></a>
-      <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-css"></i><span class="grow">geometry.css</span></a>
+      <a href="#" aria-current="page" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-css"></i><span class="grow">colors.css</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-css"></i><span class="grow">geometry.css</span></a>
     </div>
   </details>
   <details class="group">
     <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-right transition group-open:rotate-90" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">scripts</span></summary>
     <div class="flex flex-col ps-md">
-      <a href="#" aria-current="false" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-js"></i><span class="grow">bundle.mjs</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-file-js"></i><span class="grow">bundle.mjs</span></a>
     </div>
   </details>
 </nav>""",
@@ -1406,11 +1406,11 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     <i class="icon ph ph-magnifying-glass fg-neutral-11"></i><input class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0" role="combobox" aria-expanded="true" aria-controls="doc-cmd-results" aria-label="Search commands" placeholder="Search commands" value="new">
   </div>
   <ul id="doc-cmd-results" role="listbox" class="flex flex-col p-inset list-none">
-    <li role="presentation" class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Create</li>
-    <li role="option" aria-selected="true" class="flex items-center gap-gutter h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-file-plus"></i><span class="grow">New document</span></li>
-    <li role="option" aria-selected="false" class="flex items-center gap-gutter h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-folder-plus"></i><span class="grow">New folder</span></li>
-    <li role="presentation" class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Team</li>
-    <li role="option" aria-selected="false" class="flex items-center gap-gutter h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-user-plus"></i><span class="grow">Invite a new member</span></li>
+    <li role="presentation" class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Create</li>
+    <li role="option" aria-selected="true" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-file-plus"></i><span class="grow">New document</span></li>
+    <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-folder-plus"></i><span class="grow">New folder</span></li>
+    <li role="presentation" class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Team</li>
+    <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-user-plus"></i><span class="grow">Invite a new member</span></li>
   </ul>
   <div class="flex flex-wrap items-center gap-md px-md py-xs border-t border-neutral-6 text-sm fg-neutral-11">
     <span>↑ ↓ to move</span><span>↵ to open</span><span>Esc to close</span>
@@ -1435,12 +1435,12 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "summary": "Related buttons in one run, a hairline (<code>gap-px</code>) apart. The outer ends keep the control corner; the corners that face each other drop to the small one, so the run reads as one object.",
         "html": f"""<div class="flex flex-wrap items-center gap-md">
   <div class="inline-flex items-center gap-px" role="group" aria-label="History">
-    <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-counter-clockwise"></i><span>Undo</span></button>
-    <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-clockwise"></i><span>Redo</span></button>
+    <button class="inline-flex items-center justify-center h-control px-control rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-counter-clockwise"></i><span>Undo</span></button>
+    <button class="inline-flex items-center justify-center h-control px-control rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-clockwise"></i><span>Redo</span></button>
   </div>
   <div class="inline-flex items-center gap-px" role="group" aria-label="Zoom">
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom out"><i class="icon ph ph-minus"></i></button>
-    <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
+    <button class="inline-flex items-center justify-center h-control px-control rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
     <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom in"><i class="icon ph ph-plus"></i></button>
   </div>
 </div>""",
@@ -1451,12 +1451,12 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "slug": "split-button", "since": "0.20.0", "name": "Split button", "icon": "ph-caret-circle-down", "group": "Actions",
         "summary": "The usual action and, joined to it, a square key that opens the other ways to do it in a menu. Both halves share a variant; the group has its own name.",
         "html": f"""<div class="inline-flex items-center gap-px" role="group" aria-label="Save options">
-  <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-s-sm rounded-e-xs state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk"></i><span>Save</span></button>
+  <button class="inline-flex items-center justify-center h-control px-control rounded-s-sm rounded-e-xs state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk"></i><span>Save</span></button>
   <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast cursor-pointer" popovertarget="doc-save-menu" aria-haspopup="menu" aria-label="More save options"><i class="icon icon-sm ph-bold ph-caret-down"></i></button>
   <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
     <div class="flex flex-col" role="menu" aria-label="More save options">
-      <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Save as copy</span></button>
-      <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-file-arrow-down"></i><span class="grow text-start">Save and download</span></button>
+      <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Save as copy</span></button>
+      <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-file-arrow-down"></i><span class="grow text-start">Save and download</span></button>
     </div>
   </div>
 </div>""",

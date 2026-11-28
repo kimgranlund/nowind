@@ -8,7 +8,7 @@ from pattern_docs import tier, HELP, BADGE, AVATAR
 KICKER = "text-xs font-mono uppercase tracking-widest fg-accent-1-11"
 HEADLINE = "text-3xl font-display font-extrabold tracking-tight"
 LINK = "fg-neutral-11 hover:fg-neutral-12 no-underline"
-NAV_LINK = "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"
+NAV_LINK = "flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"
 
 
 def stat(label, value, delta, up=True):
@@ -23,7 +23,7 @@ def stat(label, value, delta, up=True):
 
 
 def nav_item(icon, label, current=False):
-    return f'<a href="#" aria-current="{"page" if current else "false"}" class="{NAV_LINK}"><i class="icon ph {icon}"></i><span class="grow">{label}</span></a>'
+    return f'<a href="#" aria-current="{"page" if current else "false"}" class="{NAV_LINK} gap-gutter"><i class="icon ph {icon}"></i><span class="grow">{label}</span></a>'
 
 
 def footer_col(title, links):
@@ -113,7 +113,7 @@ BLOCKS = [
     <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-accent-1-contrast">Start with one stylesheet</h2>
     <p class="text-base fg-accent-1-contrast">Free and open source. Link it from the CDN and start writing classes.</p>
   </div>
-  <button class="inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
+  <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
 </section>""",
         "use": ["The same action as the hero's primary."],
         "avoid": ["A second, different action here; the page has asked once."],
@@ -186,10 +186,10 @@ BLOCKS = [
   </header>
   <div class="flex">
     <nav aria-label="Workspace" class="hidden md:flex flex-col gap-3xs p-inset border-e border-neutral-6">
-      <span class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+      <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
       {nav_item("ph-house", "Home", True)}
       {nav_item("ph-tray", "Inbox")}
-      <span class="px-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
+      <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
       {nav_item("ph-folder-simple", "Projects")}
       {nav_item("ph-users", "Team")}
       <hr class="border-0 border-t border-neutral-6">

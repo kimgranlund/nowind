@@ -7620,6 +7620,13 @@
       "page": "site/docs/classes.html#class-gap-y-4xl"
     },
     {
+      "class": "ps-glyph",
+      "category": "Spacing",
+      "semantic": false,
+      "declares": "padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)",
+      "page": "site/docs/classes.html#class-ps-glyph"
+    },
+    {
       "class": "pt-page",
       "category": "Spacing",
       "semantic": true,
