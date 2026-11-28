@@ -1,0 +1,149 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "link",
+  "name": "Link",
+  "since": "unreleased",
+  "description": "Goes somewhere: inline in running text, underlined, or standing alone with an arrow; a link that leaves the site says so.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "Where it goes, in words."
+    },
+    "href": {
+      "type": "string",
+      "required": true,
+      "description": "The address."
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        "inline",
+        "standalone"
+      ],
+      "default": "inline",
+      "description": "inline inside running text (underlined); standalone on its own line (medium weight, an arrow)."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A standalone link's trailing arrow: arrow-right, or arrow-up-right for one that leaves the site."
+    },
+    "external": {
+      "type": "boolean",
+      "default": false,
+      "description": "Leaves the site: opens in a new tab, with rel=noopener."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "a",
+    "class": "fg-accent-1-11 hover:fg-accent-1-12",
+    "variants": {
+      "kind": {
+        "inline": "underline",
+        "standalone": "inline-flex items-center gap-gutter-half no-underline text-base font-medium"
+      }
+    },
+    "attrs": {
+      "href": "{href}",
+      "target": "{external?_blank}",
+      "rel": "{external?noopener}"
+    },
+    "text": "{label|kind=inline}",
+    "children": [
+      {
+        "part": "label",
+        "element": "span",
+        "when": "kind=standalone",
+        "text": "{label}"
+      },
+      {
+        "part": "icon",
+        "element": "i",
+        "when": "kind=standalone&icon",
+        "class": "icon icon-sm ph-bold ph-{icon}"
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover (a stronger accent)"
+    },
+    "focus": {
+      "trigger": ":focus-visible (the reset's ring)"
+    },
+    "current": {
+      "trigger": "aria-current"
+    }
+  },
+  "events": {
+    "navigate": "click"
+  },
+  "a11y": {
+    "role": "link",
+    "name": "Its text.",
+    "keyboard": "Enter follows it."
+  },
+  "alternatives": [
+    {
+      "use": "button",
+      "when": "it does something on this page instead of going somewhere",
+      "why": "A button acts; people expect a link to change where they are."
+    },
+    {
+      "use": "breadcrumbs",
+      "when": "it shows where the page sits in the site"
+    }
+  ],
+  "donts": [
+    {
+      "id": "click-here",
+      "label": "A link that says what to do, not where it goes",
+      "props": {
+        "label": "Click here",
+        "href": "#"
+      },
+      "why": "Out of its sentence, and in a screen reader's list of links, 'click here' says nothing. Name the destination."
+    },
+    {
+      "id": "acts",
+      "label": "A link that deletes something",
+      "props": {
+        "label": "Delete project",
+        "href": "#",
+        "kind": "standalone"
+      },
+      "why": "It changes something here; it doesn't go anywhere. Screen readers announce it as a link, and it opens in a new tab on a middle click.",
+      "instead": "button"
+    }
+  ],
+  "examples": [
+    {
+      "id": "inline",
+      "props": {
+        "label": "migration guide",
+        "href": "#"
+      }
+    },
+    {
+      "id": "standalone",
+      "props": {
+        "label": "All components",
+        "href": "#",
+        "kind": "standalone",
+        "icon": "arrow-right"
+      }
+    },
+    {
+      "id": "external",
+      "props": {
+        "label": "Nowind on GitHub",
+        "href": "https://github.com/kimgranlund/nowind",
+        "kind": "standalone",
+        "icon": "arrow-up-right",
+        "external": true
+      }
+    }
+  ]
+}

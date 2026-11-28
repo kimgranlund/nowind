@@ -212,6 +212,68 @@
     "name": "The label; an icon button carries it in aria-label.",
     "keyboard": "Enter and Space press it."
   },
+  "alternatives": [
+    {
+      "use": "link",
+      "when": "it goes to another page or place instead of doing something here",
+      "why": "A link navigates: it shows its address, opens in a new tab and is announced as a link."
+    },
+    {
+      "use": "action-menu",
+      "when": "there are more than three related actions"
+    },
+    {
+      "use": "segmented",
+      "when": "it picks one of a few options that stay in view"
+    }
+  ],
+  "donts": [
+    {
+      "id": "navigates",
+      "label": "A button that only goes to a page",
+      "props": {
+        "label": "See pricing"
+      },
+      "why": "Screen readers announce a button, so people expect it to act; it can't be opened in a new tab or copied.",
+      "instead": "link"
+    },
+    {
+      "id": "two-primaries",
+      "label": "Two primary buttons side by side",
+      "tree": [
+        {
+          "id": "row",
+          "component": "row",
+          "gap": "xs",
+          "children": [
+            "save",
+            "publish"
+          ]
+        },
+        {
+          "id": "save",
+          "component": "button",
+          "label": "Save",
+          "tone": "primary"
+        },
+        {
+          "id": "publish",
+          "component": "button",
+          "label": "Publish",
+          "tone": "primary"
+        }
+      ],
+      "why": "Nothing says which one matters. Keep one primary and make the others secondary or ghost.",
+      "rule": "one-primary"
+    },
+    {
+      "id": "unnamed-icon",
+      "label": "An icon button with no name",
+      "html": "<button class=\"inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer\"><i class=\"icon ph ph-gear-six\"></i></button>",
+      "why": "A screen reader says only 'button'. Give it an aria-label (the contract's label prop does).",
+      "rule": "named-control"
+    }
+  ],
   "examples": [
     {
       "id": "primary",

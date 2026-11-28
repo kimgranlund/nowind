@@ -297,6 +297,8 @@ if (process.argv.includes("--self-test")) {
     ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
     ["pseudo part drawn by a class the contract doesn't render", "contracts/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
     ["contract off the shared schema", "contracts/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
+    ["don't its rule doesn't flag", "contracts/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
+    ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
     ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
     ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
     ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],

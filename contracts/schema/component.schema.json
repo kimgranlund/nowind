@@ -92,6 +92,20 @@
       "items": {
         "$ref": "common.schema.json#/$defs/Example"
       }
+    },
+    "alternatives": {
+      "type": "array",
+      "description": "When to use another component or pattern instead.",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Alternative"
+      }
+    },
+    "donts": {
+      "type": "array",
+      "description": "Negative examples, each with why and what to do instead.",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Dont"
+      }
     }
   }
 }

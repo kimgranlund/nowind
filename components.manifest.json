@@ -254,6 +254,45 @@
       ]
     },
     {
+      "slug": "link",
+      "name": "Link",
+      "group": "Actions",
+      "page": "site/docs/c-link.html",
+      "summary": "Goes somewhere: another page, a place on this one, a file. Inline in running text it is underlined; standing alone it is a medium-weight line in the accent with an arrow, and one that leaves the site says so.",
+      "use": [
+        "Name where it goes (the migration guide), never what to do with it (click here).",
+        "Underline a link inside text, so it doesn't rely on colour alone.",
+        "Mark a link that leaves the site with the up-right arrow, and open it in a new tab only when the user would lose work otherwise."
+      ],
+      "avoid": [
+        "A link that does something on this page instead of going somewhere; use a button."
+      ],
+      "examples": [
+        "example"
+      ],
+      "classes": [
+        "fg-accent-1-11",
+        "flex",
+        "flex-col",
+        "font-medium",
+        "gap-gutter-half",
+        "gap-sm",
+        "hover:fg-accent-1-12",
+        "icon",
+        "icon-sm",
+        "inline-flex",
+        "items-center",
+        "max-w-text",
+        "no-underline",
+        "text-base",
+        "underline",
+        "w-fit"
+      ],
+      "since": "unreleased",
+      "scripted": false,
+      "convenience": []
+    },
+    {
       "slug": "button-group",
       "name": "Button group",
       "group": "Actions",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stamp the Nowind docs templates (designed with the massimo-vignelli agent). Shared parts are defined once here.
 Usage: python3 scripts/templates.py [output-dir]   (default: site/docs/)"""
-import html, json, os, re, sys
+import html, json, os, re, subprocess, sys
 from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +44,14 @@ TITLES.update({f"docs/p-{x['slug']}.html": x["name"] for x in PATTERNS})
 TITLES["docs/patterns-index.html"] = "Patterns"
 TITLES.update({f"docs/b-{x['slug']}.html": x["name"] for x in BLOCKS})
 TITLES["docs/blocks-index.html"] = "Blocks"
+# Each contract's alternatives and rendered don'ts, by docs slug (scripts/contracts.mjs renders them).
+_EXTRAS = None
+def contract_extras(slug):
+    global _EXTRAS
+    if _EXTRAS is None:
+        _EXTRAS = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts", "contracts.mjs"), "--docs-extras"], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+    return _EXTRAS.get(slug, {"alternatives": [], "donts": []})
+
 # Every documented snippet: (entry, page prefix, its source file).
 ITEMS = [(c, "c", "scripts/component_docs.py") for c in COMPONENTS] + [(x, "p", "scripts/pattern_docs.py") for x in PATTERNS] + [(x, "b", "scripts/block_docs.py") for x in BLOCKS]
 
@@ -1179,10 +1187,18 @@ def classes_of(snippet):
     return sorted(found)
 
 
+def ALT_PAGE(slug):
+    return f"c-{slug}.html" if any(x["slug"] == slug for x in COMPONENTS) else f"p-{slug}.html"
+
+def ALT_NAME(slug):
+    return next((x["name"] for x in COMPONENTS + PATTERNS if x["slug"] == slug), slug)
+
 def component_page(c, prefix="c"):
     name = f"{prefix}-{c['slug']}.html"
     built = c.get("components", []) or c.get("patterns", [])
-    toc_items = [("example", "Example"), ("usage", "Usage")] + ([("built-from", "Built from")] if built else []) + [("classes", "Classes")]
+    cx = contract_extras(c["slug"]) if prefix == "c" else {"alternatives": [], "donts": []}
+    toc_items = ([("example", "Example"), ("usage", "Usage")] + ([("instead", "Use instead")] if cx["alternatives"] else [])
+                 + ([("donts", "Don't")] if cx["donts"] else []) + ([("built-from", "Built from")] if built else []) + [("classes", "Classes")])
     extras = c.get("examples", [])
     all_html = c["html"] + "".join(x["html"] for x in extras)
     chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center h-nested px-nested rounded-full bg-strong border border-weak hover:border-strong no-underline fg text-mono-sm whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
@@ -1208,6 +1224,17 @@ def component_page(c, prefix="c"):
             </ul></div>
           </div>""",
         ),
+        *([section("instead", "Use instead",
+            p("When one of these fits better, use it instead."),
+            '<ul role="list" class="flex flex-col gap-xs max-w-text">' + "".join(
+                f'<li class="flex flex-col gap-3xs"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
+                for a in cx["alternatives"]) + "</ul>")] if cx["alternatives"] else []),
+        *([section("donts", "Don't",
+            p("Each is drawn as it would render, with why it's wrong and what to use instead."),
+            "\n".join(f'''<div data-dont class="flex flex-col gap-xs">
+            <div class="p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong">{d["html"]}</div>
+            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">{E(d["label"])}</span><span class="text-body-sm fg-weak">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
+          </div>''' for d in cx["donts"]))] if cx["donts"] else []),
         *([section("built-from", "Built from",
             p(f"The components{' and patterns' if c.get('patterns') else ''} this {'block' if prefix == 'b' else 'pattern'} puts together. Each page has the parts on their own, with what to use them for."),
             '<div class="flex flex-wrap gap-2xs">' + " ".join(
@@ -1299,7 +1326,7 @@ def type_audit():
     (sizeContract). Each element gets a kind from its tag, role, classes and content; its effective size (its own
     text-* class, else the nearest ancestor's, else text-base) must be the kind's size. Returns (findings, unclassified)."""
     VOID = {"input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"}
-    WANT = {"inline": set(), "navigation": {"base"}, "control": {"base"}, "code cell": {"xl"}, "option label": {"base"}, "cell": {"base"}, "header": {"sm"}, "label": {"sm"}, "supporting": {"sm"},
+    WANT = {"inline": set(), "navigation": {"base"}, "control": {"base"}, "code cell": {"xl"}, "option label": {"base"}, "cell": {"base"}, "header": {"sm"}, "label": {"sm"}, "supporting": {"sm"}, "link": {"base", "sm"},
             "body": {"base"}, "title": {"lg"}, "section heading": {"3xl"}, "byline": {"base"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"3xl"}}
 
     class Node:
@@ -1360,6 +1387,8 @@ def type_audit():
                 sib = n.parent.kids[n.parent.kids.index(n) + 1] if n.parent and n.parent.kids.index(n) + 1 < len(n.parent.kids) else None
                 if sib is not None and sib.tag in ("span", "p") and not sib.kids: return "title"  # heads a line of detail: a toast or item title
                 return "label"  # names a group or a meter, as a field label does
+            if n.tag == "a" and "href" in n.attrs:  # a link: standing alone at the body size, inline (underlined) at the size around it
+                return None if "underline" in n.toks and not n.own else "link"
             if any(re.fullmatch(r"fg-[a-z]+(-\d)?-(8|11)", t) for t in n.toks): return "supporting"
             if n.own: return "body"
         return None
@@ -1600,6 +1629,15 @@ def lint_examples():
     variant = re.compile(r"^(hover|active|focus-visible|focus-within|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-open|group-focus-within):")
     def bad(html_, where):
         out = []
+        # Rules a contract's don'ts can name (the [rule: id] tag): a control with no accessible name, and two primary
+        # buttons side by side.
+        for n in parse_tree(html_):
+            in_select = any(x.tag == "select" for x in n.ancestors())  # a customizable select's button takes the select's name
+            if n.tag in ("button", "a") and not in_select and not n.alltext().strip() and not any(k in n.attrs for k in ("aria-label", "aria-labelledby", "title")):
+                out.append(f"{where}: a <{n.tag}> with no text and no aria-label has no accessible name. Fix: an aria-label that says what it does. [rule: named-control]")
+            primaries = [k for k in n.kids if k.tag == "button" and "bg-accent-1-9" in k.toks]
+            if len(primaries) > 1 and not any("aria-haspopup" in k.attrs or "popovertarget" in k.attrs for k in primaries):
+                out.append(f"{where}: {len(primaries)} primary buttons side by side, so nothing says which one matters. Fix: one primary; make the others secondary or ghost. [rule: one-primary]")
         # An element that changes with state animates the change: interactive elements get it from the reset; any
         # other element with a state or hover variant names a transition class.
         for m in re.finditer(r'<(\w+)\b([^>]*?)\sclass="([^"]*)"([^>]*)>', html_):

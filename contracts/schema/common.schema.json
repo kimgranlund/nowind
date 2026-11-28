@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nowind:contracts:common:v1",
   "title": "Nowind contracts: shared definitions",
-  "description": "The pieces every contract kind uses: a prop, a part of the anatomy, a pseudo-element part, a state, accessibility, a glyph, an example, a convenience class and the A2UI entry. component.schema.json (and, later, pattern and block) refer to these, so a definition lives in one place.",
+  "description": "The pieces every contract kind uses: a prop, a part of the anatomy, a pseudo-element part, a state, accessibility, a glyph, an example, a tree node, an alternative, a don't, a convenience class and the A2UI entry. component.schema.json (and, later, pattern and block) refer to these, so a definition lives in one place.",
   "$defs": {
     "Prop": {
       "type": "object",
@@ -328,6 +328,99 @@
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
       "description": "The slug: the same as the component's docs entry."
+    },
+    "Node": {
+      "type": "object",
+      "required": [
+        "id",
+        "component"
+      ],
+      "description": "One node of a component tree (the flat form A2UI uses): an id, a contract id and that contract's props; children name other nodes by id. The first node is the root.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use",
+        "when"
+      ],
+      "description": "Another component or pattern to use instead, and when.",
+      "properties": {
+        "use": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A component or pattern slug."
+        },
+        "when": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    },
+    "Dont": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "why"
+      ],
+      "description": "A negative example: what not to do, why, and what to do instead. Give props (rendered by this contract), a tree (a composition) or html (markup no recipe makes). With rule, the examples lint must flag it with that rule, so the check is proven and the example can't quietly become valid; without, it is a judgement the docs show.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "props": {
+          "type": "object"
+        },
+        "tree": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "html": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "instead": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A component or pattern slug to use instead."
+        },
+        "rule": {
+          "enum": [
+            "named-control",
+            "one-primary"
+          ],
+          "description": "The examples-lint rule that must flag it."
+        }
+      }
     }
   }
 }

@@ -1324,6 +1324,17 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "avoid": ["A palette as the only way to reach a command; it is a shortcut, not the menu."],
     },
     {
+        "slug": "link", "since": "unreleased", "name": "Link", "icon": "ph-link", "group": "Actions",
+        "summary": "Goes somewhere: another page, a place on this one, a file. Inline in running text it is underlined; standing alone it is a medium-weight line in the accent with an arrow, and one that leaves the site says so.",
+        "html": """<div class="flex flex-col gap-sm max-w-text">
+  <p class="text-base">Read the <a href="#" class="underline fg-accent-1-11 hover:fg-accent-1-12">migration guide</a> before you upgrade.</p>
+  <a href="#" class="inline-flex items-center gap-gutter-half w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-accent-1-12"><span>All components</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a>
+  <a href="https://github.com/kimgranlund/nowind" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-half w-fit no-underline text-base font-medium fg-accent-1-11 hover:fg-accent-1-12"><span>Nowind on GitHub</span><i class="icon icon-sm ph-bold ph-arrow-up-right"></i></a>
+</div>""",
+        "use": ["Name where it goes (the migration guide), never what to do with it (click here).", "Underline a link inside text, so it doesn't rely on colour alone.", "Mark a link that leaves the site with the up-right arrow, and open it in a new tab only when the user would lose work otherwise."],
+        "avoid": ["A link that does something on this page instead of going somewhere; use a button."],
+    },
+    {
         "slug": "button-group", "since": "0.20.0", "name": "Button group", "icon": "ph-rows-plus-bottom", "group": "Actions",
         "summary": "Related buttons in one run, a hairline (<code>gap-px</code>) apart. The outer ends keep the control corner; the corners that face each other drop to the small one, so the run reads as one object.",
         "html": f"""<div class="flex flex-wrap items-center gap-md">

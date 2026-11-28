@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Link:** a new component page and contract: inline in running text (underlined), standalone (medium weight, a trailing arrow) or leaving the site (up-right arrow, a new tab, rel=noopener). Links are a "link" kind in the size contract: body or small standing alone, the surrounding size inline.
+- **Use instead and Don't:** contracts list `alternatives` (when to use another component, and why) and `donts` (negative examples with why and what to use instead). Component pages show both; the A2UI catalog adds the alternatives to each component's description, so an agent picks a Link over a Button for navigation. Button and Link have them. Two new examples-lint rules: a button or link with no text and no name (named-control), and two primary buttons side by side (one-primary); a don't that names a rule must be flagged by it, so each rule is proven.
+
 - **Contracts have their own folder:** `contracts/components/{id}.json` (was `components/{id}.manifest.json`), with the schemas in `contracts/schema/`: a new `common.schema.json` holds the definitions every contract kind shares (prop, part, pseudo part, state, accessibility, glyph, example, convenience class, A2UI entry), and `component.schema.json` is built from it. The A2UI catalog is `contracts/a2ui.catalog.json`. The JSON Schema check follows a `$ref` into another schema file.
 
 - **A2UI demo menu:** a Load menu lists the sample form and every component in the catalog; a component loads as a surface built from its contract's first example, with bound props in the data model, a few children where it takes them and an action where it has one. The runtime now reports a surface with no root instead of drawing nothing.

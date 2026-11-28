@@ -5,13 +5,13 @@
 // all the part's base classes) is a combination the recipe can make. Also builds the convenience classes a contract
 // lists, for scripts/components.mjs.
 // Usage: node scripts/contracts.mjs [--check]   (check.mjs runs it with --check; prints findings, exits 1 on any)
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, realpathSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validate } from "./schema.mjs";
-import { render, parts, holds } from "./render.mjs";
+import { render, renderTree, parts, holds } from "./render.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -68,9 +68,12 @@ export function checkContracts(root = defaultRoot) {
   const schemaDir = join(root, "contracts", "schema");
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
   const registry = Object.fromEntries(readdirSync(schemaDir).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(schemaDir, n), "utf8"))]));
-  const docs = JSON.parse(execFileSync("python3", ["-c",
-    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;print(json.dumps({c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS}))"],
+  const dumped = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;print(json.dumps({'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS]}))"],
     { cwd: root, encoding: "utf8" }));
+  const docs = dumped.docs, slugs = new Set([...Object.keys(docs), ...dumped.patterns]);
+  const byId = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
+  const dontPages = [];
   const fixtures = [];
   const seen = new Set();
   for (const { file, contract } of loadContracts(root)) {
@@ -118,6 +121,17 @@ export function checkContracts(root = defaultRoot) {
       if (!rendered.has(ps.utility)) errors.push(`${file}: pseudo ${ps.part} is drawn by ${ps.utility}, which no part of the contract renders. Fix: a variant that adds it.`);
       if (ps.from && !loadContracts(root).some(({ contract: c }) => c.id === ps.from.contract)) errors.push(`${file}: pseudo ${ps.part} takes its recipe from ${ps.from.contract}, which has no contract.`);
     }
+    // Alternatives and don'ts: each names a real component or pattern; a don't renders, and one with a rule must be
+    // flagged by the examples lint with that rule (checked below, one page per don't).
+    for (const alt of contract.alternatives || []) if (!slugs.has(alt.use)) errors.push(`${file}: alternative ${alt.use} isn't a component or pattern.`);
+    for (const d of contract.donts || []) {
+      if (d.instead && !slugs.has(d.instead)) errors.push(`${file}: don't ${d.id} says use ${d.instead} instead, which isn't a component or pattern.`);
+      const forms = ["props", "tree", "html"].filter((k) => d[k] !== undefined);
+      if (forms.length !== 1) { errors.push(`${file}: don't ${d.id} needs exactly one of props, tree or html.`); continue; }
+      let html;
+      try { html = d.html ?? (d.tree ? renderTree(d.tree, byId) : render(contract, d.props)); } catch (e) { errors.push(`${file}: don't ${d.id} doesn't render (${e.message}).`); continue; }
+      dontPages.push({ file, d, html });
+    }
     // Render every combination and every example, for the lint.
     for (const combo of combos(contract)) fixtures.push(`<div data-contract="${contract.id}">${render(contract, { ...sample(contract), ...combo })}</div>`);
     for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
@@ -144,6 +158,15 @@ export function checkContracts(root = defaultRoot) {
       }
     }
   }
+  if (dontPages.some((x) => x.d.rule)) {
+    const dir = mkdtempSync(join(tmpdir(), "nowind-donts-"));
+    try {
+      const pages = dontPages.filter((x) => x.d.rule).map((x, i) => { const page = join(dir, `dont-${i}.html`); writeFileSync(page, `<!doctype html><body>\n${x.html}\n</body>`); return { ...x, page }; });
+      let out = "";
+      try { out = execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint-file", ...pages.map((p) => p.page)], { cwd: root, encoding: "utf8" }); } catch (e) { out = String(e.stdout); }
+      for (const p of pages) if (!out.split("\n").some((l) => l.startsWith(p.page) && l.includes(`[rule: ${p.d.rule}]`))) errors.push(`${p.file}: don't ${p.d.id} should break ${p.d.rule}, but the examples lint doesn't flag it. Fix: the example, or the rule.`);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
   if (fixtures.length) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-contracts-"));
     const page = join(dir, "contracts.html");
@@ -159,7 +182,30 @@ export function checkContracts(root = defaultRoot) {
   return errors;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// For the docs (scripts/templates.py): each contract's alternatives and rendered don'ts, by docs slug.
+export function docsExtras(root = defaultRoot) {
+  const all = loadContracts(root);
+  const byId = Object.fromEntries(all.map(({ contract }) => [contract.id, contract]));
+  const out = {};
+  for (const { contract } of all) {
+    const slug = contract.docs || contract.id;
+    if (slug === "none") continue;
+    out[slug] = {
+      alternatives: contract.alternatives || [],
+      donts: (contract.donts || []).map((d) => ({ ...d, html: d.html ?? (d.tree ? renderTree(d.tree, byId) : render(contract, d.props)) })),
+    };
+  }
+  return out;
+}
+
+// Run as a script (compared by real path: a temporary copy may sit behind a symlink, /var → /private/var on macOS).
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+if (isMain && process.argv.includes("--docs-extras")) {
+  process.stdout.write(JSON.stringify(docsExtras()));
+  process.exit(0);
+}
+
+if (isMain) {
   const errors = checkContracts();
   for (const e of errors) console.log(`ERROR ${e}`);
   console.log(`contracts: ${loadContracts().length} contract(s), ${errors.length} error(s)`);

@@ -85,3 +85,19 @@ export function parts(part, out = []) {
   for (const c of part.children || []) parts(c, out);
   return out;
 }
+
+// Renders a component tree: nodes in the flat form A2UI uses ({id, component, …props, children: [ids]}), where component
+// is a contract id. The first node is the root; children are rendered first and handed to the slot that takes them.
+export function renderTree(nodes, contracts) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const draw = (id, trail = new Set()) => {
+    const node = byId.get(id);
+    if (!node || trail.has(id)) return "";
+    const contract = contracts[node.component];
+    if (!contract) throw new Error(`no contract ${node.component}`);
+    const { id: _id, component: _c, ...props } = node;
+    for (const [k, p] of Object.entries(contract.props)) if (p.type === "children" && props[k]) props[k] = props[k].map((c) => draw(c, new Set(trail).add(id)));
+    return render(contract, props);
+  };
+  return draw(nodes[0].id);
+}

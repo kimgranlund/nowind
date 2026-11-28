@@ -422,6 +422,14 @@
         "current": "mostly text-sm"
       },
       {
+        "kind": "link",
+        "identify": "a standalone link (an a with href, not inside running text); an inline, underlined link takes the size around it",
+        "size": "text-base font-medium, or text-sm as a supporting link (See all, a footer link)",
+        "icon": "icon-sm",
+        "status": "decided",
+        "current": "text-base, text-sm"
+      },
+      {
         "kind": "body",
         "identify": "p in a surface (dialog, card, alert, toast, empty state)",
         "size": "text-base, in every surface",
