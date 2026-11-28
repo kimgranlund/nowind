@@ -1967,6 +1967,21 @@ def _parent_classes(text, pos):
             stack.append((t.group(2), c.group(1).split() if c else []))
     return stack[-1][1] if stack else []
 
+def _keeps_gap(inner):
+    """As the generator decides: a control keeps its gap when it holds a field, a nested control, a second label or an
+    icon in the middle; holding only edge icons and one label, its cells do the spacing."""
+    kids, depth = [], 0
+    for t in re.finditer(r'<(/?)([a-z][a-z0-9]*)\b([^>]*)>', inner):
+        if t.group(1): depth -= 1; continue
+        if depth == 0:
+            c = re.search(r'class="([^"]*)"', t.group(3))
+            kids.append((t.group(2), (c.group(1) if c else "").split()))
+        if t.group(2) not in VOID: depth += 1
+    icon = lambda k: k[0] == "i" and "icon" in k[1]
+    if any(k[0] in ("input", "select", "textarea", "button", "a") or {"h-nested", "size-nested"} & set(k[1]) for k in kids): return True
+    if sum(1 for k in kids if not icon(k)) >= 2: return True
+    return any(icon(k) for k in kids[1:-1])
+
 def expand_defaults(html_):
     """Model the defaults layer for the page lint: give each button, field, label and table header the utility stack
     its element default stands for, then let the author's own classes win where they set the same property, as the
@@ -1995,13 +2010,13 @@ def expand_defaults(html_):
         return None
     def one(m):
         tag, attrs = m.group(1), m.group(2)
-        rest = m.string[m.end():m.end() + 300]  # the chunk being rewritten, not the whole page (a select splits it)
+        rest = m.string[m.end():m.end() + 1500]  # the chunk being rewritten, not the whole page (a select splits it)
         st = stack_for(tag, attrs, rest.split(f"</{tag}>")[0] if tag in ("label", "th") else "")
         if not st:
             return m.group(0)
         cm = re.search(r'class="([^"]*)"', attrs)
         own = cm.group(1).split() if cm else []
-        if {"px-control", "px-nested"} & set(own):  # a control built from cells spaces its parts with them, not the default gap
+        if {"px-control", "px-nested"} & set(own) and not _keeps_gap(rest.split(f"</{tag}>")[0]):  # a control built from cells spaces an icon and one label with them, not the default gap
             st = st.replace(" gap-gutter", "")
         if "h-full" in own and "aspect-square" not in own and BOX_CLASSES & set(_parent_classes(m.string, m.start())):
             st = st.replace("h-control ", "")  # an item that fills its control box drops the default height, as the generator's h-full rule does

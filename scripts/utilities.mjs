@@ -892,12 +892,24 @@ out.push("  input.appearance-none[type=\"number\"] { -moz-appearance: textfield;
 // The cell model: a control's ends are cells. A side with text ends in a cap of padding half as wide as the control is
 // tall (--control-padding); an icon at either end is itself the cell, a square as tall as the inside of the control
 // with its glyph centred, so that side has no padding and the icon meets the label with no gap. A control holding
-// more than an icon and one label (a field's input, a chip's remove key) keeps its gap between those inner items.
-for (const [cls, pad, height] of [["px-control", "--control-icon-padding", "--control-height"], ["px-nested", "--nested-icon-padding", "--nested-height"]]) {
-  out.push(`  .${cls}:where(:not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(${height}) - 2 * var(--border-width)); height: calc(var(${height}) - 2 * var(--border-width)); }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested))):not(:has(> :not(.icon) ~ :not(.icon))):not(:has(> .icon:not(:first-child, :last-child)))) { column-gap: 0; }`);  // an icon in the middle keeps its gap
+// more than an icon and one label (a field's input, a chip's remove key) keeps its gap between those inner items. The cells
+// belong to controls (an element of a control's height); any other element padded px-control steps an icon edge in.
+for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-padding", "--control-height", "var(--gutter)", ".h-control"], ["px-nested", "--nested-icon-padding", "--nested-height", "calc(var(--gutter) / 2)", ":is(.h-nested, .h-full)"]]) {
+  // Anything padded px-control with an icon at its edge (a row, an alert line) steps that edge in to the icon padding.
+  out.push(`  .${cls}:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: var(${pad}); }`);
+  out.push(`  .${cls}:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: var(${pad}); }`);
+  // A control (a control's height) makes that icon its cell: a square as tall as its inside, no padding beside it.
+  const ctl = `.${cls}:where(${box}:not(td, th))`;
+  out.push(`  ${ctl} > .icon:is(:first-child, :last-child) { width: calc(var(${height}) - 2 * var(--border-width)); height: calc(var(${height}) - 2 * var(--border-width)); }`);
+  out.push(`  .${cls}:where(${box}:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }`);
+  out.push(`  .${cls}:where(${box}:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }`);
+  // Holding only edge icons and one label, the cells do the spacing: no gap. Holding more (a field's input, a second
+  // label, an icon in the middle), the control keeps its gap between those parts, and an edge cell gives that gap
+  // back on its inner side, so its glyph sits as far from the next part as from the edge.
+  const more = `:is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))`;
+  out.push(`  .${cls}:where(${box}:not(td, th):has(> .icon:is(:first-child, :last-child)):not(${more})) { column-gap: 0; }`);
+  out.push(`  .${cls}:where(${box}:not(td, th)${more}) > .icon:first-child { margin-inline-end: calc(-1 * ${gap}); }`);
+  out.push(`  .${cls}:where(${box}:not(td, th)${more}) > .icon:last-child { margin-inline-start: calc(-1 * ${gap}); }`);
   // Letter-spacing adds space after the last letter too, so a tracked label would sit off-centre between its cells:
   // the label takes that space back at its end (0 where the text isn't tracked).
   out.push(`  :where(.${cls}:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }`);  // no specificity: a margin class on the label wins

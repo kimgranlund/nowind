@@ -53,8 +53,8 @@ export class Surface {
     this.nodes = new Map();
     this.data = {};
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); this.#closeMenu(e); });
-    el.addEventListener("submit", (e) => e.preventDefault());
-    el.addEventListener("contextmenu", (e) => this.#context(e));  // a composer's form sends through its action, never a page load
+    el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
+    el.addEventListener("contextmenu", (e) => this.#context(e));
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); this.#paletteKey(e); });
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
@@ -336,13 +336,16 @@ export class Surface {
     if (!menu) return;
     e.preventDefault();
     const r = area.getBoundingClientRect();
-    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    const keyboard = e.button !== 2 && e.clientX === 0 && e.clientY === 0;  // Shift+F10 or the menu key: no pointer to open at
+    const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
     Object.assign(menu.style, { margin: "0", inset: "auto" });
     menu.showPopover();
     menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
     menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
     menu.querySelector("[role=menuitem]")?.focus();
-    menu.addEventListener("toggle", (t) => { if (t.newState === "closed") area.focus(); }, { once: true });
+    const back = (t) => { if (t.newState !== "closed") return; menu.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
+    menu.removeEventListener("toggle", menu._nwBack || back); menu._nwBack = back;
+    menu.addEventListener("toggle", back);
   }
   // In any menu, Up and Down move between items; choosing one closes the popover it sits in.
   #menuKey(e) {
@@ -372,7 +375,7 @@ export class Surface {
     const shown = [...wrap.querySelectorAll("[role=option]")].filter((o) => !o.hidden);
     const i = shown.findIndex((o) => o.getAttribute("aria-selected") === "true");
     if (e.key === "Enter") { (shown[i] || shown[0])?.click(); return; }
-    const next = shown[(i + (e.key === "ArrowDown" ? 1 : shown.length - 1) + (i < 0 && e.key === "ArrowUp" ? 1 : 0)) % shown.length];
+    const next = i < 0 ? shown[e.key === "ArrowDown" ? 0 : shown.length - 1] : shown[(i + (e.key === "ArrowDown" ? 1 : shown.length - 1)) % shown.length];
     if (!next) return;
     if (isPath(node.value)) { setAt(this.data, node.value.path, next.dataset.value); this.onData(this.data); } else node.value = next.dataset.value;
     for (const o of wrap.querySelectorAll("[role=option]")) o.setAttribute("aria-selected", o === next);
