@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The agent sees the whole A2UI catalog:** the playground's catalog source was its JSON Schema cut at 30,000 of 165,000 characters, so the agent saw a third of the components and none of the patterns. A new context projection, `catalog`, writes each component as its description and a line of props, then each pattern as its components and data: 55,000 characters, nothing cut. In a live test (sign-in, notification settings, members, an invoice table to filter) the agent started each surface from the matching pattern, and every one passed the surface check on its first round.
+
 - **Don'ts for the core components:** Text field, Select, Checkbox, Choice group, Dialog, Card, Tabs and Badge show what not to do and what to use instead (a placeholder as the only label, a select with two options, a switch that waits for Save, nine radios, filters in a modal, a card in a card, tabs as steps, a badge to click). Two new examples-lint rules back them: a field with no label (labelled-field) and a dialog with no name (named-dialog); the Textarea's placeholder don't now names its rule too.
 
 ## 0.22.0 (2026-11-28)
