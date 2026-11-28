@@ -10,7 +10,7 @@
 //      fails it puts every file back and stops. Otherwise it commits "Release <version>" and tags v<version>.
 //   3. Push yourself, after reading the result: git push origin main && git push origin v<version>
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,7 +50,8 @@ try {
   const [lmaj, lmin] = last.split("."), [vmaj, vmin] = version.split(".");
   const readme = join(root, "README.md");
   writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
-  for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py"]) {
+  const contractFiles = readdirSync(join(root, "contracts", "components")).filter((n) => n.endsWith(".json")).map((n) => `contracts/components/${n}`);
+  for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py", ...contractFiles]) {
     const file = join(root, f);
     writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
   }

@@ -228,10 +228,6 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Cannot be changed.",
           "default": false
-        },
-        "action": {
-          "$ref": "#/$defs/Action",
-          "description": "Sent when it is changeed."
         }
       },
       "required": [
@@ -292,10 +288,6 @@
           ],
           "description": "list stacks radios or checkboxes; chips sets them in a row as pills.",
           "default": "list"
-        },
-        "action": {
-          "$ref": "#/$defs/Action",
-          "description": "Sent when it is changeed."
         }
       },
       "required": [
@@ -388,10 +380,6 @@
         "max": {
           "$ref": "#/$defs/DynamicString",
           "description": "The latest value."
-        },
-        "action": {
-          "$ref": "#/$defs/Action",
-          "description": "Sent when it is changeed."
         }
       },
       "required": [
@@ -582,7 +570,7 @@
         },
         "action": {
           "$ref": "#/$defs/Action",
-          "description": "Sent when it is navigateed."
+          "description": "Sent instead of following the link when it is set."
         }
       },
       "required": [
@@ -714,10 +702,6 @@
         "value": {
           "$ref": "#/$defs/DynamicString",
           "description": "The chosen option. Bind it to a {path} and the surface writes what is entered back to the data model."
-        },
-        "action": {
-          "$ref": "#/$defs/Action",
-          "description": "Sent when it is changeed."
         }
       },
       "required": [
@@ -758,10 +742,6 @@
         "step": {
           "$ref": "#/$defs/DynamicNumber",
           "description": "The step between values."
-        },
-        "action": {
-          "$ref": "#/$defs/Action",
-          "description": "Sent when it is changeed."
         }
       },
       "required": [
@@ -859,10 +839,6 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Leave out the text size so a scope's size applies.",
           "default": false
-        },
-        "action": {
-          "$ref": "#/$defs/Action",
-          "description": "Sent when it is changeed."
         }
       },
       "required": [

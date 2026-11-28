@@ -28,6 +28,7 @@ const ROLES = roleProps.filter((p) => p.endsWith("--font-family")).map((p) => p.
 const roleHas = (r, prop) => roleProps.includes(`--${r}--${prop}`);
 const NUM_SLOTS = ["ordinal", "zero", "figure", "spacing", "fraction"];
 const NUMS = NUM_SLOTS.map((n) => `var(--_nums-${n}, )`).join(" ");
+const NUM_SLOT = { ordinal: "ordinal", "slashed-zero": "zero", "lining-nums": "figure", "oldstyle-nums": "figure", "proportional-nums": "spacing", "tabular-nums": "spacing", "diagonal-fractions": "fraction", "stacked-fractions": "fraction" };
 const SPACE = props(read("theme/theme.space.css")).map((p) => p.slice(8));
 
 // ---- Class table ----
@@ -100,7 +101,13 @@ for (const r of ROLES) {
   const decl = [`font-size: var(--${r})`, `line-height: var(--${r}--line-height)`, `font-weight: var(--${r}--font-weight)`, `font-family: var(--${r}--font-family)`];
   for (const p of ["letter-spacing", "text-transform", "font-style", "font-variant-ligatures"]) if (roleHas(r, p)) decl.push(`${p}: var(--${r}--${p})`);
   // A role's figures fill the spacing slot, so a numeral class beside it (text-data slashed-zero) adds to them rather than replacing them.
-  if (roleHas(r, "font-variant-numeric")) decl.push(`--_nums-spacing: var(--${r}--font-variant-numeric)`, `font-variant-numeric: ${NUMS}`);
+  // A role's figures fill their own slots (tabular-nums the spacing slot, lining-nums the figure slot), read from its
+  // token, so a numeral class beside the role (text-data oldstyle-nums) replaces one slot instead of clashing.
+  if (roleHas(r, "font-variant-numeric")) {
+    const value = (read("theme/theme.type-roles.css").match(new RegExp(`--${r}--font-variant-numeric:\\s*([^;]+);`)) || [])[1] || "";
+    for (const kw of value.trim().split(/\s+/)) decl.push(`--_nums-${NUM_SLOT[kw] || "spacing"}: ${kw}`);
+    decl.push(`font-variant-numeric: ${NUMS}`);
+  }
   add(`text-${r}`, decl.join("; "));
 }
 for (const a of ["left", "center", "right", "justify", "start", "end"]) add(`text-${a}`, `text-align: ${a}`);

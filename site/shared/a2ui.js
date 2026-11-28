@@ -151,7 +151,7 @@ export class Surface {
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node?.action || !e.target.closest("button")) return;
+    if (!node?.action || !e.target.closest("button, a")) return;  // a button's press, or a link that sends an action instead of going
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
     this.onAction({ surfaceId: this.id, componentId: node.id, name: node.action.name, context });

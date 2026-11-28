@@ -205,8 +205,8 @@ export function createPlaygroundGateway(root) {
       const send = (e) => res.write(JSON.stringify(e) + "\n");
       const started = Date.now();
       const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), gateway.limits.timeoutMs);
-      res.on("close", () => ac.abort());
+      const timer = setTimeout(() => ac.abort("timeout"), gateway.limits.timeoutMs);
+      res.on("close", () => ac.abort("closed"));
       try {
         const blocks = [{ type: "text", text: context.preamble }];
         for (const s of sources) {
@@ -220,7 +220,7 @@ export function createPlaygroundGateway(root) {
         const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;
         const tools = ui ? [renderTool(ui)] : undefined;
         const convo = [...messages];
-        let tokens = 0, surfaces = 0, spoke = false, lastFailed = false;
+        let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, failed = false, pending = false;
         for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
           // Step copy: what is happening while it runs, what happened when done; the model sits in the detail column.
           const doing = round === 0 ? (thinking.value === "off" ? "Writing an answer" : "Thinking") : (lastFailed ? "Fixing the surface" : "Following up");
@@ -238,6 +238,7 @@ export function createPlaygroundGateway(root) {
             try { message = JSON.parse(detail).error?.message || message; } catch {}
             send({ type: "step", id: `model-${round}`, label: `${model.label} didn't answer`, status: "failed", detail: `${upstream.status}` });
             send({ type: "error", message });
+            failed = true;
             break;
           }
           let first = true;
@@ -245,7 +246,8 @@ export function createPlaygroundGateway(root) {
           tokens += turn.tokens;
           send({ type: "step", id: `model-${round}`, label: did, status: "done", detail: `${model.label} · ${((Date.now() - started) / 1000).toFixed(1)} s` });
           const calls = turn.content.filter((b) => b.type === "tool_use");
-          if (turn.stop !== "tool_use" || !calls.length) break;
+          pending = turn.stop === "tool_use" && calls.length > 0;
+          if (!pending) break;
           const results = [];
           for (const call of calls) {
             const problems = call.name === "render_ui" ? checkSurface(call.input, ui) : [`no tool ${call.name}`];
@@ -262,10 +264,11 @@ export function createPlaygroundGateway(root) {
           lastFailed = results.some((r) => r.is_error);
           convo.push({ role: "assistant", content: turn.content }, { role: "user", content: results });
         }
+        if (pending && !failed) send({ type: "error", message: lastFailed ? "The surface still didn't pass the catalog after the last try." : "The answer ran out of rounds before it finished." });
         const duration = (Date.now() - started) / 1000;
-        send({ type: "complete", tokens, duration, surfaces });
+        if (!failed) send({ type: "complete", tokens, duration, surfaces });
       } catch (e) {
-        if (!ac.signal.aborted || !res.destroyed) send({ type: "error", message: ac.signal.aborted ? "stopped" : String(e.message || e) });
+        if (!res.destroyed) send({ type: "error", message: ac.signal.reason === "timeout" ? `The answer took longer than ${Math.round(gateway.limits.timeoutMs / 1000)} s and was stopped.` : ac.signal.aborted ? "Stopped." : String(e.message || e) });
       } finally {
         clearTimeout(timer);
         res.end();

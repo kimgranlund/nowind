@@ -80,6 +80,8 @@
       async ui(e) {
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;
+        // A surface drawn again replaces the earlier drawing, so its derived ids (a dialog's, a tab's) stay unique on the page.
+        for (const old of feed.querySelectorAll(`[data-surface="${CSS.escape(e.surfaceId)}"]`)) old.remove();
         box.insertAdjacentHTML("beforeend", `<div data-surface="${esc(e.surfaceId)}"></div>`);
         const target = box.lastElementChild;
         const { lib, Surface } = await a2ui();

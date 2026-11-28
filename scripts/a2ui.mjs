@@ -42,7 +42,9 @@ for (const { file, contract } of loadContracts(root)) {
     if (p.default !== undefined) properties[k].default = p.default;
     if (p.required) required.push(k);
   }
-  if (Object.keys(contract.events).length) properties.action = { ...ref("Action"), description: `Sent when it is ${Object.keys(contract.events).join(" or ")}ed.` };
+  // An action only where the runtime sends one: a press (Button) or following a link (Link). Fields report through bindings.
+  const fires = Object.keys(contract.events).filter((ev) => ["press", "navigate"].includes(ev));
+  if (fires.length) properties.action = { ...ref("Action"), description: fires.includes("press") ? "Sent when it is pressed." : "Sent instead of following the link when it is set." };
   // When to pick something else: the alternatives the contract names, so an agent chooses the right component.
   const instead = (contract.alternatives || []).map((alt) => ` Not for when ${alt.when}: use ${byIdName(alt.use)}.`).join("");
   components[name] = { type: "object", description: contract.description + instead, properties, required, additionalProperties: false };

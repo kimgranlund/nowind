@@ -48,7 +48,7 @@ function combos(contract) {
     .map(([k, p]) => [k, p.type === "boolean" ? [false, true] : p.values]);
   let out = [{}];
   for (const [k, vals] of axes) out = out.flatMap((o) => vals.map((v) => ({ ...o, [k]: v })));
-  return out.slice(0, 400);
+  return out;
 }
 
 function sample(contract) {
@@ -71,7 +71,7 @@ export function checkContracts(root = defaultRoot) {
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
   const registry = Object.fromEntries(readdirSync(schemaDir).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(schemaDir, n), "utf8"))]));
   const dumped = JSON.parse(execFileSync("python3", ["-c",
-    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;print(json.dumps({'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS]}))"],
+    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;print(json.dumps({'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS]}))"],
     { cwd: root, encoding: "utf8" }));
   const docs = dumped.docs, slugs = new Set([...Object.keys(docs), ...dumped.patterns]);
   const byId = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
@@ -84,6 +84,7 @@ export function checkContracts(root = defaultRoot) {
     if (seen.has(contract.id)) errors.push(`${file}: id ${contract.id} is used twice.`);
     seen.add(contract.id);
     const slug = contract.docs || contract.id;
+    if (slug !== "none" && docs[slug] && dumped.since[slug] !== contract.since) errors.push(`${file}: since is ${contract.since}, but its docs entry says ${dumped.since[slug]}. Fix: make them match (release.mjs dates both).`);
     if (slug !== "none" && !docs[slug]) errors.push(`${file}: no docs entry ${slug} in scripts/component_docs.py. Fix: set docs to its slug, or none.`);
     const props = contract.props;
     for (const [k, p] of Object.entries(props)) {
@@ -135,7 +136,9 @@ export function checkContracts(root = defaultRoot) {
       dontPages.push({ file, d, html });
     }
     // Render every combination and every example, for the lint.
-    for (const combo of combos(contract)) fixtures.push(`<div data-contract="${contract.id}">${render(contract, { ...sample(contract), ...combo })}</div>`);
+    const all = combos(contract);
+    if (all.length > 5000) errors.push(`${file}: ${all.length} combinations of its enum and boolean props, more than the 5,000 the check renders. Fix: fewer variant props, or split the component.`);
+    for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${render(contract, { ...sample(contract), ...combo })}</div>`);
     for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
     // The docs examples: every element a recipe part would render is a combination the recipe can make.
     for (const part of parts(contract.root)) {

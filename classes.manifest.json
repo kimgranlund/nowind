@@ -819,7 +819,7 @@
       "class": "text-figure",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--figure); line-height: var(--figure--line-height); font-weight: var(--figure--font-weight); font-family: var(--figure--font-family); letter-spacing: var(--figure--letter-spacing); --_nums-spacing: var(--figure--font-variant-numeric); font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--figure); line-height: var(--figure--line-height); font-weight: var(--figure--font-weight); font-family: var(--figure--font-family); letter-spacing: var(--figure--letter-spacing); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-figure"
     },
     {
@@ -882,7 +882,7 @@
       "class": "text-data",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--data); line-height: var(--data--line-height); font-weight: var(--data--font-weight); font-family: var(--data--font-family); --_nums-spacing: var(--data--font-variant-numeric); font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--data); line-height: var(--data--line-height); font-weight: var(--data--font-weight); font-family: var(--data--font-family); --_nums-spacing: tabular-nums; --_nums-figure: lining-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-data"
     },
     {
@@ -903,28 +903,28 @@
       "class": "text-numeral",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--numeral); line-height: var(--numeral--line-height); font-weight: var(--numeral--font-weight); font-family: var(--numeral--font-family); --_nums-spacing: var(--numeral--font-variant-numeric); font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--numeral); line-height: var(--numeral--line-height); font-weight: var(--numeral--font-weight); font-family: var(--numeral--font-family); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-numeral"
     },
     {
       "class": "text-mono-sm",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--mono-sm); line-height: var(--mono-sm--line-height); font-weight: var(--mono-sm--font-weight); font-family: var(--mono-sm--font-family); --_nums-spacing: var(--mono-sm--font-variant-numeric); font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--mono-sm); line-height: var(--mono-sm--line-height); font-weight: var(--mono-sm--font-weight); font-family: var(--mono-sm--font-family); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-mono-sm"
     },
     {
       "class": "text-code",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--code); line-height: var(--code--line-height); font-weight: var(--code--font-weight); font-family: var(--code--font-family); font-variant-ligatures: var(--code--font-variant-ligatures); --_nums-spacing: var(--code--font-variant-numeric); font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--code); line-height: var(--code--line-height); font-weight: var(--code--font-weight); font-family: var(--code--font-family); font-variant-ligatures: var(--code--font-variant-ligatures); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-code"
     },
     {
       "class": "text-kbd",
       "category": "Type",
       "semantic": true,
-      "declares": "font-size: var(--kbd); line-height: var(--kbd--line-height); font-weight: var(--kbd--font-weight); font-family: var(--kbd--font-family); --_nums-spacing: var(--kbd--font-variant-numeric); font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
+      "declares": "font-size: var(--kbd); line-height: var(--kbd--line-height); font-weight: var(--kbd--font-weight); font-family: var(--kbd--font-family); --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, )",
       "page": "site/docs/semantic.html#class-text-kbd"
     },
     {
