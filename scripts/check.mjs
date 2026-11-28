@@ -62,7 +62,37 @@ const GENERATED = [
   "site/components.html",
   "site/specimen.html",
   "site/utilities.html",
+  "site/playground/index.html",
+  "site/playground/agent-chat/index.html",
 ];
+
+// A small JSON Schema check, for the subset the playground schemas use: type, const, enum, required, properties,
+// additionalProperties, items, minItems, minLength, pattern, minimum.
+function validate(value, sch, where, errors, path = "") {
+  const at = `${where}${path ? ` at ${path}` : ""}`;
+  const kind = Array.isArray(value) ? "array" : value === null ? "null" : Number.isInteger(value) ? "integer" : typeof value;
+  if (sch.const !== undefined && value !== sch.const) return errors.push(`${at}: must be ${JSON.stringify(sch.const)}.`);
+  if (sch.enum && !sch.enum.includes(value)) return errors.push(`${at}: must be one of ${sch.enum.join(", ")}.`);
+  if (sch.type && !(sch.type === kind || (sch.type === "number" && kind === "integer"))) return errors.push(`${at}: must be ${sch.type}, is ${kind}.`);
+  if (kind === "string") {
+    if (sch.minLength && value.length < sch.minLength) errors.push(`${at}: must not be empty.`);
+    if (sch.pattern && !new RegExp(sch.pattern).test(value)) errors.push(`${at}: must match ${sch.pattern}.`);
+  }
+  if ((kind === "integer") && sch.minimum !== undefined && value < sch.minimum) errors.push(`${at}: must be at least ${sch.minimum}.`);
+  if (kind === "array") {
+    if (sch.minItems && value.length < sch.minItems) errors.push(`${at}: needs at least ${sch.minItems} item(s).`);
+    if (sch.items) value.forEach((x, i) => validate(x, sch.items, where, errors, `${path}[${i}]`));
+  }
+  if (kind === "object") {
+    for (const r of sch.required ?? []) if (!(r in value)) errors.push(`${at}: needs ${r}.`);
+    for (const [k, x] of Object.entries(value)) {
+      const p = sch.properties?.[k];
+      if (p) validate(x, p, where, errors, `${path}.${k}`);
+      else if (sch.additionalProperties === false) errors.push(`${at}: ${k} isn't in the schema.`);
+      else if (typeof sch.additionalProperties === "object") validate(x, sch.additionalProperties, where, errors, `${path}.${k}`);
+    }
+  }
+}
 
 function check(root) {
   const errors = [];
@@ -180,6 +210,43 @@ function check(root) {
     rmSync(dir, { recursive: true, force: true });
   }
 
+  // 8. Every playground project (site/playground/{id}) has a session, gateway and context that pass their JSON Schemas
+  // (site/playground/schemas) and agree with each other, and a replay that parses.
+  const pg = join(root, "site", "playground");
+  if (existsSync(pg)) {
+    const schema = (n) => JSON.parse(readFileSync(join(pg, "schemas", `${n}.schema.json`), "utf8"));
+    for (const id of readdirSync(pg).filter((n) => n !== "schemas" && statSync(join(pg, n)).isDirectory())) {
+      const dir = join(pg, id), where = `site/playground/${id}`;
+      const read = (f, label) => { try { return JSON.parse(readFileSync(join(dir, f), "utf8")); } catch (e) { errors.push(`${where}/${f}: ${label} doesn't parse (${e.message}). Fix: valid JSON.`); return null; } };
+      const session = read("session.json", "the session");
+      if (!session) continue;
+      validate(session, schema("session"), `${where}/session.json`, errors);
+      if (session.id !== id) errors.push(`${where}/session.json: id is ${session.id}, not the folder name ${id}. Fix: make them match.`);
+      const gateway = read(session.connection?.gateway ?? "gateway.json", "the gateway");
+      const context = read(session.connection?.context ?? "context.json", "the context");
+      if (gateway) validate(gateway, schema("gateway"), `${where}/${session.connection.gateway}`, errors);
+      if (context) validate(context, schema("context"), `${where}/${session.connection.context}`, errors);
+      if (gateway) {
+        const model = gateway.models?.find((m) => m.value === session.composer?.model);
+        if (!model) errors.push(`${where}/session.json: composer.model ${session.composer?.model} isn't a model in the gateway. Fix: use one of ${gateway.models?.map((m) => m.value).join(", ")}.`);
+        else if (!model.thinkingOptions.some((t) => t.value === session.composer.thinking)) errors.push(`${where}/session.json: composer.thinking ${session.composer.thinking} isn't offered by ${model.value}.`);
+        for (const m of gateway.models ?? []) if (!gateway.providers?.some((p) => p.id === m.provider)) errors.push(`${where}: model ${m.value} names provider ${m.provider}, which the gateway doesn't define.`);
+      }
+      if (context) {
+        for (const sid of session.context?.sources ?? []) if (!context.sources?.some((x) => x.id === sid)) errors.push(`${where}/session.json: context source ${sid} isn't in the context file. Fix: use one of ${context.sources?.map((x) => x.id).join(", ")}.`);
+        for (const src of context.sources ?? []) for (const f of src.files ?? []) if (!existsSync(join(root, f))) errors.push(`${where}: context source ${src.id} reads ${f}, which doesn't exist.`);
+      }
+      const replay = join(dir, session.connection?.replay ?? "replay.jsonl");
+      if (!existsSync(replay)) errors.push(`${where}: no replay at ${session.connection?.replay}. Fix: record one, so the demo works where no gateway answers.`);
+      else readFileSync(replay, "utf8").split("\n").filter(Boolean).forEach((line, i) => {
+        try {
+          const t = JSON.parse(line);
+          if (typeof t.prompt !== "string" || !Array.isArray(t.events) || t.events.some((e) => !["step", "delta", "complete", "error"].includes(e.type))) throw new Error("each line is {prompt, events: [{type: step|delta|complete|error}]}");
+        } catch (e) { errors.push(`${where}/${session.connection.replay}: line ${i + 1}: ${e.message}.`); }
+      });
+    }
+  }
+
   // 7. AGENTS.md names every file in the repo (by path, glob or directory), and every path it names exists.
   {
     const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
@@ -231,6 +298,8 @@ if (process.argv.includes("--self-test")) {
     ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
     ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
     ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
+    ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace('"sources": ["classes",', '"sources": ["clases",'), "isn't in the context file"],
+    ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
     ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
     ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
     ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],

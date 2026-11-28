@@ -1,0 +1,36 @@
+{
+  "$schema": "../schemas/session.schema.json",
+  "schemaVersion": 1,
+  "id": "agent-chat",
+  "title": "Agent chat",
+  "description": "An agent that knows Nowind: its classes, its components, patterns and blocks, and its theme contracts, attached as context.",
+  "presentation": "agent",
+  "labels": {
+    "user": "You",
+    "agent": "Nowind agent",
+    "feed": "Conversation",
+    "empty": "Ask how to build something with Nowind, which class does what, or which component fits.",
+    "live": "Live",
+    "replay": "Replay",
+    "replayNote": "No gateway answered, so this plays a sample conversation written for the demo, through the same interface. Run node scripts/serve.mjs with ANTHROPIC_API_KEY set to chat live.",
+    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node scripts/serve.mjs."
+  },
+  "composer": {
+    "placeholder": "Ask about Nowind",
+    "model": "sonnet-5.5",
+    "thinking": "off",
+    "suggestions": [
+      "Build a settings row with a label, help text and a switch.",
+      "Which classes make a button the control height?",
+      "When should I use a drawer instead of a dialog?"
+    ]
+  },
+  "connection": {
+    "gateway": "./gateway.json",
+    "context": "./context.json",
+    "replay": "./replay.jsonl"
+  },
+  "context": {
+    "sources": ["classes", "components", "theme"]
+  }
+}

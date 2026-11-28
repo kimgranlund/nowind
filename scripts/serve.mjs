@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Serves the repository for local previews with caching turned off, so an edited stylesheet (and every file it
 // @imports) is fetched fresh on each reload.
+// It also mounts the playground gateway (scripts/playground-gateway.mjs) at /api/playground/{project}/*.
 // Usage: node scripts/serve.mjs [port]   (default 8765)
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, normalize, extname, sep } from "node:path";
+import { createPlaygroundGateway } from "./playground-gateway.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8765);
@@ -24,9 +26,12 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+const playground = createPlaygroundGateway(root);
+
 const NO_CACHE = { "Cache-Control": "no-store, max-age=0", Pragma: "no-cache", Expires: "0" };
 
 createServer(async (req, res) => {
+  if (await playground(req, res)) { console.log(`api ${req.method} ${req.url}`); return; }
   const pathname = (req.url ?? "/").split(/[?#]/)[0] || "/";
   let decoded;
   try {

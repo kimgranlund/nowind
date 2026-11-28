@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:playground:context:v1",
+  "title": "Playground context",
+  "description": "What the agent may know. Each source names repository files and a projection that turns them into text; the gateway builds the text, and the browser sends only source ids. The preamble opens the system prompt; each attached source follows it as its own block. Anything that can become text can be a source. After maison-ui's registry-context manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "preamble", "sources"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "preamble": { "type": "string", "minLength": 1 },
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "type", "files", "projection", "maxChars", "instructions"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "label": { "type": "string" },
+          "type": { "enum": ["database", "document", "file", "folder", "code"], "description": "The chip's icon." },
+          "files": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Repository paths, from the repository root." },
+          "projection": { "enum": ["classes", "components", "json", "text"], "description": "classes: one line per class; components: one block per component, pattern and block; json: minified; text: as is." },
+          "maxChars": { "type": "integer", "minimum": 1000 },
+          "instructions": { "type": "string" }
+        }
+      }
+    }
+  }
+}

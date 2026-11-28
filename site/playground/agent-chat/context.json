@@ -1,0 +1,48 @@
+{
+  "$schema": "../schemas/context.schema.json",
+  "schemaVersion": 1,
+  "preamble": "You are the Nowind agent, inside Nowind's own docs. Nowind is a plain-CSS design system: theme tokens plus utility classes with Tailwind v4 names where they overlap, linked as one stylesheet with no build step. Answer from the context below; when it doesn't say, say so rather than guess a class. When you write markup, use only classes the class registry lists, regular classes in examples (palette steps, the space scale, control lengths), logical sides (ps-, pe-, start-, end-), and the geometry and size contracts: controls h-control px-control rounded-sm text-base, labels text-sm, titles text-lg font-semibold. Wrap a control's label in a span. Keep answers short, and put markup in fenced html blocks.",
+  "sources": [
+    {
+      "id": "classes",
+      "label": "Class registry",
+      "type": "database",
+      "files": [
+        "classes.manifest.json"
+      ],
+      "projection": "classes",
+      "maxChars": 110000,
+      "instructions": "Every class Nowind defines, one per line: the class, then what it declares. A class marked semantic names a role (a container level, a colour role, a type role); examples use the regular ones."
+    },
+    {
+      "id": "components",
+      "label": "Component registry",
+      "type": "database",
+      "files": [
+        "components.manifest.json"
+      ],
+      "projection": "components",
+      "maxChars": 90000,
+      "instructions": "Every component, pattern and block Nowind documents: what it is, when to use it and not, the classes its examples use, and what a pattern or block is built from."
+    },
+    {
+      "id": "theme",
+      "label": "Theme manifests",
+      "type": "folder",
+      "files": [
+        "theme/theme.colors.manifest.json",
+        "theme/theme.geometry.manifest.json",
+        "theme/theme.type-roles.manifest.json",
+        "theme/theme.typography.manifest.json",
+        "theme/theme.space.manifest.json",
+        "theme/theme.behaviour.manifest.json",
+        "theme/theme.materials.manifest.json",
+        "theme/theme.motion.manifest.json",
+        "theme/theme.shadows.manifest.json"
+      ],
+      "projection": "json",
+      "maxChars": 110000,
+      "instructions": "The theme's manifests: palettes and colour roles, geometry (control height, radius nesting, the geometry contract), type roles and the size contract, the behaviour contract, materials, motion and shadows."
+    }
+  ]
+}

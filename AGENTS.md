@@ -43,6 +43,10 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `scripts/component_docs.py` | Each component's snippet (rendered live and shown as code), summary, use and avoid | yes |
 | `scripts/block_docs.py` | Each block (a whole section of a page: hero, footer, app shell, dashboard): the same shape as a pattern, plus `patterns`, the pattern slugs it is built from | yes |
 | `scripts/pattern_docs.py` | Each pattern (a task put together from components: sign in, settings, filtering, confirming): the same shape as a component, plus `components`, the slugs it is built from | yes |
+| `site/playground/` | Playground: demos that do something, one project per folder (`site/playground/{id}/`), each with a hand-written `index.html` (stamped between the markers like the other hand pages), its own script and data. `index.html` lists them | yes |
+| `site/playground/schemas/` | JSON Schemas for a project's three agent files, after maison-ui: `session` (what the page shows, which files it reads, the context attached at start), `gateway` (providers, the key's variable, models, thinking fragments) and `context` (sources: files plus a projection into text) | yes |
+| `site/playground/agent-chat/` | Agent chat: `session.json`, `gateway.json`, `context.json`, `chat.js` and `replay.jsonl`, a sample conversation played where no gateway answers | yes |
+| `scripts/playground-gateway.mjs` | The playground gateway `scripts/serve.mjs` mounts at `/api/playground/{id}/config`, `/context` and `/chat`: reads a project's files, takes the key from the environment or `.env` (never sent to the browser), builds the system prompt from the attached context sources and streams the answer as JSON lines | yes |
 | `site/components.html` | Component showcase built only from classes: no `<style>`, no `style=` | yes, except between the `<!--nowind:` markers, which `scripts/templates.py` stamps |
 
 Manifests: [`theme/theme.typography.manifest.json`](theme/theme.typography.manifest.json), [`theme/theme.space.manifest.json`](theme/theme.space.manifest.json), [`theme/theme.shadows.manifest.json`](theme/theme.shadows.manifest.json), [`nowind.manifest.json`](nowind.manifest.json) and [`components.manifest.json`](components.manifest.json) are written by their scripts; change the script, not the file. These are hand-written; update them in the same change as their CSS:
@@ -121,6 +125,10 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 2. Import it in `theme/theme.colors.css` and copy one palette's companion and role block with the new name.
 3. Add it to `palettes` in `theme/theme.colors.manifest.json`.
 4. Run `node scripts/utilities.mjs`, `node scripts/bundle.mjs` and `node scripts/check.mjs`. The specimen finds it by itself.
+
+## Adding a playground project
+
+Make `site/playground/{id}/` with `session.json`, `gateway.json` and `context.json` (each names its schema in `$schema`), a `replay.jsonl` (one line per turn: `{prompt, events}`, the events the gateway streams) and an `index.html` copied from `agent-chat` with the stamping markers. Add the page to `HAND_PAGES` and to the Playground section in `SECTIONS` (`scripts/templates.py`), a card to `site/playground/index.html`, and the folder to the list in `scripts/check.mjs` that names stamped pages. `check.mjs` validates the three files against their schemas and each other (models, thinking levels, context sources, files) and parses the replay. `node scripts/serve.mjs` serves the gateway; put `ANTHROPIC_API_KEY` (and `ANTHROPIC_WORKSPACE_ID` if the key needs one) in `.env`, which git ignores.
 
 ## Adding a component page
 

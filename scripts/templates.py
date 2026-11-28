@@ -29,8 +29,9 @@ SECTIONS = [
                [(f"docs/b-{x['slug']}.html", x["name"]) for x in BLOCKS]),
     ("Specimen", [("specimen.html", "Tokens"), ("utilities.html", "Utilities demo")]),
     ("Classes", [("docs/classes.html", "Regular"), ("docs/semantic.html", "Semantic")]),
+    ("Playground", [("playground/index.html", "All demos"), ("playground/agent-chat/index.html", "Agent chat")]),
 ]
-HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html"]
+HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html", "playground/index.html", "playground/agent-chat/index.html"]
 ORDER = [path for _, pages in SECTIONS for path, _ in pages]
 LABELS = {path: label for _, pages in SECTIONS for path, label in pages}
 TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/states.html": "States and variants",
@@ -122,7 +123,7 @@ def site_map(path):
   <nav aria-label="Site map" class="grid grid-cols-1 md:grid-cols-4 gap-group">
     {col("Docs", sec["Docs"])}
     {components}
-    <div class="flex flex-col gap-group">{col("Patterns", sec["Patterns"])}{col("Blocks", sec["Blocks"])}{col("Specimen", sec["Specimen"])}{col("Classes", sec["Classes"])}</div>
+    <div class="flex flex-col gap-group">{col("Patterns", sec["Patterns"])}{col("Blocks", sec["Blocks"])}{col("Specimen", sec["Specimen"])}{col("Classes", sec["Classes"])}{col("Playground", sec["Playground"])}</div>
   </nav>
 </div>
 """

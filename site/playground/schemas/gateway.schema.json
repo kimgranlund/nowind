@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:playground:gateway:v1",
+  "title": "Playground gateway",
+  "description": "How the local gateway (scripts/playground-gateway.mjs, mounted by scripts/serve.mjs) calls a model: providers, the key's environment variable, models and their thinking options as request fragments merged provider \u2192 model \u2192 thinking. Never sent to the browser whole: /config returns only labels and values. After maison-ui's chat.config.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "defaults",
+    "limits",
+    "providers",
+    "models"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "thinking"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "thinking": {
+          "type": "string"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxRequestBytes",
+        "maxMessages",
+        "maxMessageChars",
+        "timeoutMs"
+      ],
+      "properties": {
+        "maxRequestBytes": {
+          "type": "integer"
+        },
+        "maxMessages": {
+          "type": "integer"
+        },
+        "maxMessageChars": {
+          "type": "integer"
+        },
+        "timeoutMs": {
+          "type": "integer"
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "adapter",
+          "endpoint",
+          "keyVariable",
+          "headers",
+          "request"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "adapter": {
+            "const": "anthropic-messages"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "keyVariable": {
+            "type": "string",
+            "description": "The environment variable (or .env entry) that holds the key."
+          },
+          "headers": {
+            "type": "object"
+          },
+          "request": {
+            "type": "object"
+          },
+          "environmentHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers sent only when their environment variable (or .env entry) is set: header name \u2192 variable name."
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "label",
+          "provider",
+          "upstreamModel",
+          "thinkingOptions"
+        ],
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "upstreamModel": {
+            "type": "string"
+          },
+          "thinkingOptions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "label",
+                "request"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "request": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

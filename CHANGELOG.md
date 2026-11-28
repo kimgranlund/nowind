@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Playground:** a new section of the site for demos that do something, one project per folder under `site/playground`. The first is **Agent chat**, after maison-ui's chat: an agent defined by three JSON files with JSON Schemas (a session, a gateway and a context), whose context is Nowind's own registries (the class registry, the component registry, the theme manifests) attached as removable chips. `node scripts/serve.mjs` now mounts a local gateway (`scripts/playground-gateway.mjs`) that keeps the key on the server, builds the system prompt from the attached sources and streams the answer; where no gateway answers, as on GitHub Pages, the page plays a sample conversation through the same interface. `check.mjs` validates every project against its schemas and itself.
+
 - **`leading-*` beside a size wins in any order,** as in Tailwind v4: it sets `--_leading` (registered not to inherit) and `text-{size}` reads it before its own line height, so `text-base leading-tight` is allowed. Testimonial names and roles use it (1.25).
 - **One-corner radius classes:** `rounded-ss-*`, `rounded-se-*`, `rounded-es-*` and `rounded-ee-*` (Tailwind v4 names, logical), each winning over `rounded-*`. The agent sessions' own message bubble sharpens its sender corner (`rounded-md rounded-ee-xs`).
 

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:playground:session:v1",
+  "title": "Playground agent session",
+  "description": "What the page shows: title, labels, the composer and its defaults, which gateway and context files the agent reads, and which context sources start attached. After maison-ui's agent-session configuration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "presentation", "labels", "composer", "connection", "context"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "presentation": { "enum": ["agent", "chat"], "description": "agent shows the trace steps above each answer; chat shows bubbles only." },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user", "agent", "feed", "empty", "live", "replay", "replayNote", "noKey"],
+      "properties": {
+        "user": { "type": "string" }, "agent": { "type": "string" }, "feed": { "type": "string" }, "empty": { "type": "string" },
+        "live": { "type": "string" }, "replay": { "type": "string" }, "replayNote": { "type": "string" }, "noKey": { "type": "string" }
+      }
+    },
+    "composer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["placeholder", "model", "thinking"],
+      "properties": {
+        "placeholder": { "type": "string" },
+        "model": { "type": "string", "description": "A model value from the gateway file." },
+        "thinking": { "type": "string", "description": "A thinking value the model offers." },
+        "suggestions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gateway", "context", "replay"],
+      "properties": {
+        "gateway": { "type": "string", "description": "Path to the gateway file, from this file." },
+        "context": { "type": "string", "description": "Path to the context file, from this file." },
+        "replay": { "type": "string", "description": "Path to the recorded conversation played where no gateway answers." }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources"],
+      "properties": { "sources": { "type": "array", "items": { "type": "string" }, "description": "Context source ids attached at start." } }
+    }
+  }
+}

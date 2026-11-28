@@ -1,0 +1,263 @@
+// Agent chat: renders the session (session.json) with Nowind's composer, trace and response-action markup, and talks to
+// the local playground gateway (node scripts/serve.mjs) at /api/playground/{id}/*. Where no gateway answers (a static
+// host) or it has no key, it plays the recorded conversation in replay.jsonl through the same UI.
+(() => {
+  const root = document.querySelector("[data-agent-chat]");
+  if (!root) return;
+  const feed = root.querySelector("[data-feed]");
+  const slot = root.querySelector("[data-composer-slot]");
+  const modeBadge = document.querySelector("[data-mode]");
+  const note = document.querySelector("[data-note]");
+  const here = new URL(".", document.currentScript?.src || location.href);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const ROUND = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer";
+  const QUIET = "select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer";
+  const GHOST = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
+  const TONE = { running: ["bg-accent-1-3 fg-accent-1-11", "ph-circle-notch animate-spin"], done: ["bg-success-3 fg-success-11", "ph-check"], failed: ["bg-danger-3 fg-danger-11", "ph-x"] };
+  const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
+
+  let session, contextFile, config = null, mode = "replay", replay = [], turn = 0;
+  const history = [];
+  let attached = [];
+  let busy = null;
+
+  const md = (text) => {
+    const out = [];
+    const parts = text.split(/```(\w*)\n([\s\S]*?)(?:```|$)/);
+    for (let i = 0; i < parts.length; i += 3) {
+      const prose = parts[i];
+      for (const block of prose.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean)) {
+        const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code class="text-mono-sm">$1</code>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        const lines = block.split("\n");
+        if (lines.every((l) => /^\s*[-*] /.test(l))) out.push(`<ul class="flex flex-col gap-3xs ps-md list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
+        else if (lines.every((l) => /^\s*\d+\. /.test(l))) out.push(`<ol class="flex flex-col gap-3xs ps-md list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
+        else if (/^#{1,4} /.test(block)) out.push(`<p class="text-base font-semibold">${inline(block.replace(/^#+ /, ""))}</p>`);
+        else out.push(`<p class="text-base">${inline(block).replace(/\n/g, "<br>")}</p>`);
+      }
+      if (parts[i + 2] !== undefined) {
+        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-6 overflow-hidden"><figcaption class="flex items-center justify-between gap-sm ps-md pe-xs py-3xs border-b border-neutral-6"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="p-md overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
+      }
+    }
+    return out.join("");
+  };
+
+  const step = (s) => {
+    const [tone, icon] = TONE[s.status] || TONE.done;
+    return `<li data-step="${esc(s.id)}" class="flex items-center gap-gutter h-control px-control text-base fg-neutral-12"><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full ${tone}"><i class="icon icon-sm ph-bold ${icon}"></i></span><span class="grow min-w-0 truncate">${esc(s.label)}</span>${s.detail ? `<span class="text-sm fg-neutral-11 tabular-nums whitespace-nowrap">${esc(s.detail)}</span>` : ""}</li>`;
+  };
+
+  const userBubble = (text) => {
+    feed.querySelector("[data-empty]")?.remove();
+    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
+  };
+
+  const agentTurn = () => {
+    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-sm">
+      ${session.presentation === "agent" ? '<ol data-steps role="list" aria-label="Steps" class="flex flex-col list-none p-0"></ol>' : ""}
+      <div data-text class="flex flex-col gap-xs max-w-text"></div>
+      <div data-actions class="flex flex-wrap items-center gap-3xs" hidden>
+        <button type="button" data-copy-answer class="${GHOST}" aria-label="Copy answer"><i class="icon ph ph-copy"></i></button>
+        <span data-meta class="ps-xs text-sm fg-neutral-11 tabular-nums"></span>
+      </div>
+    </div>`);
+    const el = feed.lastElementChild;
+    let text = "";
+    return {
+      el,
+      step(s) {
+        const list = el.querySelector("[data-steps]");
+        if (!list) return;
+        const old = list.querySelector(`[data-step="${CSS.escape(s.id)}"]`);
+        if (old) old.outerHTML = step(s); else list.insertAdjacentHTML("beforeend", step(s));
+      },
+      delta(t) { text += t; el.querySelector("[data-text]").innerHTML = md(text); feed.scrollTop = feed.scrollHeight; },
+      done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; },
+      error(message) { el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-gutter py-xs ps-xs pe-sm rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
+      get text() { return text; },
+    };
+  };
+
+  const composer = () => {
+    const models = config?.models || [];
+    const model = models.find((m) => m.value === session.composer.model) || models[0];
+    slot.innerHTML = `<form data-form class="flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
+      <div data-chips class="flex flex-wrap items-center gap-2xs px-xs" role="toolbar" aria-label="Context"></div>
+      <textarea data-input rows="2" class="px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
+      <div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">
+        <span class="grow"></span>
+        ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
+        <select data-thinking class="${QUIET}" aria-label="Thinking"></select>` : ""}
+        <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon ph ph-microphone"></i></button>
+        <button type="submit" data-when="text" class="${ROUND} bg-accent-1-9 fg-accent-1-contrast" aria-label="Send" hidden><i class="icon ph-bold ph-arrow-up"></i></button>
+        <button type="button" data-stop class="${ROUND} bg-neutral-12 fg-neutral-1" aria-label="Stop" hidden><i class="icon ph-bold ph-stop"></i></button>
+      </div>
+    </form>`;
+    const form = slot.querySelector("[data-form]"), input = form.querySelector("[data-input]");
+    const thinkingFor = () => {
+      const sel = form.querySelector("[data-thinking]");
+      if (!sel) return;
+      const m = models.find((x) => x.value === form.querySelector("[data-model]").value);
+      sel.innerHTML = m.thinkingOptions.map((t) => `<option value="${esc(t.value)}"${t.value === session.composer.thinking ? " selected" : ""}>${esc(t.label)}</option>`).join("");
+      sel.hidden = m.thinkingOptions.length < 2;
+    };
+    form.querySelector("[data-model]")?.addEventListener("change", thinkingFor);
+    thinkingFor();
+    const sync = () => {
+      const empty = !input.value.trim();
+      form.querySelector("[data-when=empty]").hidden = !empty || !!busy;
+      form.querySelector("[data-when=text]").hidden = empty || !!busy;
+      form.querySelector("[data-stop]").hidden = !busy;
+    };
+    input.addEventListener("input", sync);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !busy) form.requestSubmit(); } });
+    form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || busy) return; input.value = ""; ask(text).finally(() => { sync(); input.focus(); }); sync(); });
+    form.querySelector("[data-stop]").addEventListener("click", () => busy?.abort());
+    chips();
+    if (mode === "replay") prefill();
+    sync();
+    return { sync };
+  };
+
+  const chips = () => {
+    const box = slot.querySelector("[data-chips]");
+    box.innerHTML = attached.map((id) => {
+      const s = contextFile.sources.find((x) => x.id === id);
+      return `<span class="inline-flex items-center h-nested ps-2xs rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium">
+        <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center gap-gutter-half h-full px-2xs rounded-full border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i><span>${esc(s.label)}</span></button>
+        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-nested rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
+        <div id="ctx-${esc(id)}" popover class="anchor-bottom w-full max-w-form p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
+          <div class="flex flex-col gap-xs"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-mono-sm">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
+        </div>
+      </span>`;
+    }).join("");
+    const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
+    if (avail.length) box.insertAdjacentHTML("beforeend", `<select data-add class="${QUIET.replace("h-control", "h-nested").replace("px-control", "px-nested")} text-sm" aria-label="Add context"><option value="">Add context</option>${avail.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("")}</select>`);
+    box.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => { attached = attached.filter((x) => x !== b.dataset.remove); chips(); }));
+    box.querySelector("[data-add]")?.addEventListener("change", (e) => { if (e.target.value) { attached.push(e.target.value); chips(); } });
+    box.querySelectorAll("[popover]").forEach((p) => p.addEventListener("toggle", async (e) => {
+      if (e.newState !== "open" || mode !== "live") return;
+      const out = p.querySelector("[data-size]");
+      if (out.textContent) return;
+      try { const r = await (await fetch(`/api/playground/${session.id}/context?source=${encodeURIComponent(p.id.slice(4))}`)).json(); out.textContent = `${r.characters.toLocaleString("en")} characters sent with each message${r.cut ? ", cut to fit" : ""}.`; } catch {}
+    }));
+  };
+
+  const prefill = () => {
+    const input = slot.querySelector("[data-input]");
+    const next = replay[turn];
+    input.readOnly = true;
+    input.value = next ? next.prompt : "";
+    input.placeholder = next ? input.placeholder : "End of the recorded conversation.";
+    input.dispatchEvent(new Event("input"));
+  };
+
+  async function ask(text) {
+    userBubble(text);
+    const view = agentTurn();
+    const ctrl = new AbortController();
+    busy = ctrl;
+    const form = slot.querySelector("[data-form]");
+    form.querySelectorAll("select").forEach((s) => (s.disabled = true));
+    try {
+      if (mode === "live") await live(text, view, ctrl);
+      else await play(view, ctrl);
+    } catch (e) {
+      if (!ctrl.signal.aborted) view.error(String(e.message || e));
+    } finally {
+      busy = null;
+      form.querySelectorAll("select").forEach((s) => (s.disabled = false));
+      if (mode === "replay") prefill();
+    }
+  }
+
+  async function live(text, view, ctrl) {
+    history.push({ role: "user", content: text });
+    const form = slot.querySelector("[data-form]");
+    const res = await fetch(`/api/playground/${session.id}/chat`, {
+      method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model: form.querySelector("[data-model]").value, thinking: form.querySelector("[data-thinking]").value, messages: history, context: { sources: attached } }),
+    });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); throw new Error(j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
+    await stream(res.body, view, ctrl);
+    if (view.text) history.push({ role: "assistant", content: view.text }); else history.pop();
+  }
+
+  async function stream(body, view) {
+    const reader = body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (line) handle(JSON.parse(line), view);
+      }
+    }
+  }
+
+  const handle = (e, view) => {
+    if (e.type === "step") view.step(e);
+    else if (e.type === "delta") view.delta(e.text);
+    else if (e.type === "complete") view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
+    else if (e.type === "error") view.error(e.message);
+  };
+
+  async function play(view, ctrl) {
+    const rec = replay[turn++];
+    if (!rec) { view.error("The recorded conversation has ended. Reload to play it again."); return; }
+    const wait = (ms) => new Promise((r, j) => { const t = setTimeout(r, ms); ctrl.signal.addEventListener("abort", () => { clearTimeout(t); j(new Error("stopped")); }); });
+    for (const e of rec.events) {
+      if (e.type === "delta") {
+        for (const piece of e.text.match(/\S+\s*|\s+/g) || []) { view.delta(piece); await wait(18); }
+      } else { handle(e, view); await wait(e.type === "step" ? 220 : 0); }
+    }
+  }
+
+  const setMode = (m, message) => {
+    mode = m;
+    const live = m === "live";
+    modeBadge.className = `inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
+    modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
+    note.hidden = !message;
+    note.textContent = message || "";
+  };
+
+  const empty = () => {
+    feed.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-sm text-center max-w-text">
+      <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon ph ph-chat-circle-dots"></i></span>
+      <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
+      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2xs">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-nested px-nested rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer"><span>${esc(s)}</span></button>`).join("")}</div>` : ""}
+    </div>`;
+    feed.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => { const i = slot.querySelector("[data-input]"); i.value = b.textContent.trim(); i.dispatchEvent(new Event("input")); i.focus(); }));
+  };
+
+  root.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy], [data-copy-answer]");
+    if (!b) return;
+    const text = b.dataset.text ?? b.closest("figure").querySelector("code").textContent;
+    try { await navigator.clipboard.writeText(text); b.setAttribute("aria-label", "Copied"); setTimeout(() => b.setAttribute("aria-label", b.hasAttribute("data-copy") ? "Copy code" : "Copy answer"), 1500); } catch {}
+  });
+
+  (async () => {
+    session = await (await fetch(new URL(root.dataset.session, here))).json();
+    contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
+    attached = [...session.context.sources];
+    try {
+      const r = await fetch(`/api/playground/${session.id}/config`);
+      if (!r.ok) throw new Error();
+      config = await r.json();
+      if (config.hasKey) setMode("live");
+      else setMode("replay", session.labels.noKey);
+    } catch { setMode("replay", session.labels.replayNote); }
+    if (mode === "replay") {
+      const text = await (await fetch(new URL(session.connection.replay, new URL(root.dataset.session, here)))).text();
+      replay = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    }
+    empty();
+    composer();
+  })();
+})();
