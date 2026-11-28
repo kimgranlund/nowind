@@ -152,7 +152,7 @@ def code_field(fid, label):
 
 
 def connection(icon, tone, name, connected):
-    badge = ('<span class="absolute bottom-0 end-0 inline-flex items-center justify-center rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon icon-sm ph-bold ph-check"></i></span>' if connected else "")
+    badge = ('<span class="absolute bottom-0 end-0 inline-flex items-center justify-center size-nested rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon icon-sm ph-bold ph-check"></i></span>' if connected else "")
     state = (f'<span class="text-sm fg-success-11">Connected</span>' if connected else f'<span class="{HELP}">Not connected</span>')
     btn = (f'<button class="{BTN_SECONDARY}"><span>Use</span></button>' if connected else f'<button class="{BTN_PRIMARY}"><span>Connect</span></button>')
     return f"""    <li class="flex items-center gap-sm px-md py-sm border-t border-neutral-6">
@@ -436,8 +436,8 @@ PATTERNS = [
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
         "html": f"""<div class="flex flex-col rounded-md border border-neutral-6 bg-neutral-1">
   <div class="flex flex-wrap items-center gap-xs p-inset border-b border-neutral-6">
-    <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-3 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="search" placeholder="Search customers" aria-label="Search customers"></div>
-    <button class="{BTN_SECONDARY}"><i class="icon ph ph-funnel"></i><span>Filter</span></button>
+    <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent hover:border-neutral-6 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="search" placeholder="Search customers" aria-label="Search customers"></div>
+    <button class="{BTN} state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-funnel"></i><span>Filter</span></button>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full">

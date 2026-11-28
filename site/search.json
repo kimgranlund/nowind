@@ -204,7 +204,7 @@
 ["Call to action", "docs/b-call-to-action.html", "Block", "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action."],
 ["Pricing section", "docs/b-pricing-section.html", "Block", "A centred heading and lead over the plans, and a line under them for anything a plan doesn't answer."],
 ["Site footer", "docs/b-site-footer.html", "Block", "The foot of every page: the wordmark and one line, columns of links that stack on a phone, and a last row with the year and the legal links."],
-["App shell", "docs/b-app-shell.html", "Block", "The frame of an app: the navbar across the top, the sidebar from md up (below that, the same links in a menu behind a button), and the page in the rest, starting with its header."],
+["App shell", "docs/b-app-shell.html", "Block", "The frame of an app: the navbar across the top, the grouped sidebar navigation from md up, with a heading per group and a rule before Settings (below that, the same links in a menu behind a button), and the page in the rest, starting with its header."],
 ["Dashboard", "docs/b-dashboard.html", "Block", "A page header, a row of figures, then the table the figures summarise, with a link to see all of it."],
 ["The frame", "docs/guide.html#frame", "Section", "Lay out a docs page"],
 ["The block", "docs/guide.html#grid", "Section", "Lay out a docs page"],
