@@ -889,7 +889,7 @@
     },
     "CommandPalette": {
       "type": "object",
-      "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer. Not for when it fills one field in a form: use Combobox.",
+      "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it. Not for when it fills one field in a form: use Combobox.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -938,6 +938,10 @@
         "value": {
           "$ref": "#/$defs/DynamicString",
           "description": "The active result, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
         }
       },
       "required": [

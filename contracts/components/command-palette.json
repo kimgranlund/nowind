@@ -11,7 +11,7 @@
       "value": "selected"
     }
   },
-  "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer.",
+  "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it.",
   "props": {
     "id": {
       "type": "id",
@@ -173,7 +173,7 @@
     }
   },
   "events": {
-    "change": "click"
+    "press": "click or Enter on a result"
   },
   "a11y": {
     "role": "dialog holding a combobox and a listbox",
@@ -218,5 +218,6 @@
         ]
       }
     }
-  ]
+  ],
+  "behaviour": "palette"
 }

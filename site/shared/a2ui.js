@@ -55,7 +55,8 @@ export class Surface {
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); this.#closeMenu(e); });
     el.addEventListener("submit", (e) => e.preventDefault());
     el.addEventListener("contextmenu", (e) => this.#context(e));  // a composer's form sends through its action, never a page load
-    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); });
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); this.#paletteKey(e); });
+    el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
     el.addEventListener("input", (e) => this.#edit(e));
@@ -140,6 +141,7 @@ export class Surface {
         else if (field && isPath(node[prop])) { setAt(this.data, node[prop].path, field[dom]); this.onData(this.data); }  // an unset binding takes the field's own start (a select's first option)
       }
       this.#compose(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
+      this.#filter(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
     }
   }
 
@@ -349,12 +351,39 @@ export class Surface {
     const items = [...menu.querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
     e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
   }
+  // Command palette (behaviour: palette): what is typed filters the results, and a group with none left hides its
+  // heading; Up and Down move the active result among those shown, and Enter opens it (as a click would).
+  #filter(wrap) {
+    if (this.contracts[this.nodes.get(wrap?.dataset.a2uiNode)?.component]?.behaviour !== "palette") return;
+    const q = (wrap.querySelector("input")?.value || "").trim().toLowerCase();
+    let heading = null, shown = 0;
+    const close = () => { if (heading) heading.hidden = !shown; };
+    for (const li of wrap.querySelectorAll("[role=listbox] > li")) {
+      if (li.getAttribute("role") !== "option") { close(); heading = li; shown = 0; continue; }
+      li.hidden = !!q && !li.textContent.toLowerCase().includes(q);
+      if (!li.hidden) shown++;
+    }
+    close();
+  }
+  #paletteKey(e) {
+    const wrap = e.target.closest?.("[data-a2ui-node]"), node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
+    if (this.contracts[node?.component]?.behaviour !== "palette" || e.target.tagName !== "INPUT" || !["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+    e.preventDefault();
+    const shown = [...wrap.querySelectorAll("[role=option]")].filter((o) => !o.hidden);
+    const i = shown.findIndex((o) => o.getAttribute("aria-selected") === "true");
+    if (e.key === "Enter") { (shown[i] || shown[0])?.click(); return; }
+    const next = shown[(i + (e.key === "ArrowDown" ? 1 : shown.length - 1) + (i < 0 && e.key === "ArrowUp" ? 1 : 0)) % shown.length];
+    if (!next) return;
+    if (isPath(node.value)) { setAt(this.data, node.value.path, next.dataset.value); this.onData(this.data); } else node.value = next.dataset.value;
+    for (const o of wrap.querySelectorAll("[role=option]")) o.setAttribute("aria-selected", o === next);
+    next.scrollIntoView({ block: "nearest" });
+  }
   #closeMenu(e) { if (e.target.closest("[role=menuitem]")) e.target.closest("[popover]")?.hidePopover(); }
 
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node?.action || !e.target.closest("button, a")) return;  // a button's press, or a link that sends an action instead of going
+    if (!node?.action || !e.target.closest("button, a, [role=option]")) return;  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
