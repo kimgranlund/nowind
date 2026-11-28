@@ -1,0 +1,112 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "checkbox",
+  "docs": "form-controls",
+  "name": "Checkbox and switch",
+  "since": "0.6.0",
+  "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What turning it on does."
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        "checkbox",
+        "switch"
+      ],
+      "default": "checkbox",
+      "description": "checkbox for a choice in a list or a form; switch for a setting that applies at once."
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false,
+      "description": "On."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Cannot be changed."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "label",
+    "class": "items-center text-base cursor-pointer",
+    "variants": {
+      "kind": {
+        "checkbox": "inline-flex gap-xs",
+        "switch": "flex justify-between gap-sm max-w-form"
+      }
+    },
+    "children": [
+      {
+        "part": "input",
+        "element": "input",
+        "when": "kind!=switch",
+        "attrs": {
+          "type": "checkbox",
+          "checked": "{checked}",
+          "disabled": "{disabled}"
+        }
+      },
+      {
+        "part": "label",
+        "element": "span",
+        "text": "{label}"
+      },
+      {
+        "part": "switch",
+        "element": "input",
+        "when": "kind=switch",
+        "attrs": {
+          "type": "checkbox",
+          "role": "switch",
+          "checked": "{checked}",
+          "disabled": "{disabled}"
+        }
+      }
+    ]
+  },
+  "states": {
+    "checked": {
+      "trigger": ":checked",
+      "prop": "checked"
+    },
+    "disabled": {
+      "trigger": ":disabled",
+      "prop": "disabled"
+    },
+    "focus": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "change": "change"
+  },
+  "a11y": {
+    "role": "checkbox, or switch",
+    "name": "The wrapping label.",
+    "keyboard": "Space toggles."
+  },
+  "examples": [
+    {
+      "id": "checkbox",
+      "props": {
+        "label": "Product updates",
+        "checked": true
+      }
+    },
+    {
+      "id": "switch",
+      "props": {
+        "label": "Email me about mentions",
+        "kind": "switch",
+        "checked": true
+      }
+    }
+  ]
+}

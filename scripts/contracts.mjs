@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// Component contracts (components/*.manifest.json): checks each against its schema and itself, renders every
+// combination of its variant props and its examples through scripts/render.mjs and lints the result with the examples
+// lint, and checks that every element in the component's docs examples that its recipe would render (same element,
+// all the part's base classes) is a combination the recipe can make. Also builds the convenience classes a contract
+// lists, for scripts/components.mjs.
+// Usage: node scripts/contracts.mjs [--check]   (check.mjs runs it with --check; prints findings, exits 1 on any)
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { validate } from "./schema.mjs";
+import { render, parts, holds } from "./render.mjs";
+
+const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export function loadContracts(root = defaultRoot) {
+  const dir = join(root, "components");
+  return readdirSync(dir).filter((n) => n.endsWith(".manifest.json")).sort()
+    .map((n) => ({ file: `components/${n}`, contract: JSON.parse(readFileSync(join(dir, n), "utf8")) }));
+}
+
+// A convenience class's recipe: each from entry is base, prop.value, or literal classes that must be in the part's base.
+export function convenienceRecipes(root = defaultRoot) {
+  const out = [];
+  for (const { contract } of loadContracts(root)) {
+    for (const c of contract.convenience || []) {
+      const part = parts(contract.root).find((p) => p.part === c.part);
+      const classes = c.from.flatMap((k) => {
+        if (k === "base") return (part.class || "").split(/\s+/);
+        const m = k.match(/^([\w-]+)\.([\w-]+)$/);
+        const key = m && Object.keys(part.variants || {}).find((k) => k.split("|")[0] === m[1]);
+        if (key) return (part.variants[key][m[2]] || "").split(/\s+/);
+        return k.split(/\s+/);
+      }).filter(Boolean);
+      out.push({ name: c.name, use: c.use, recipe: classes.join(" ") });
+    }
+  }
+  return out;
+}
+
+const PROP_REF = /\{([\w-]+)/g;
+const LAYOUT = /^(w-|max-w-|min-w-|shrink|grow|self-|justify-self-|m[trblxyse]?-|-m|order-|col-span|basis-)/;
+
+function combos(contract) {
+  const axes = Object.entries(contract.props).filter(([, p]) => p.type === "enum" || p.type === "boolean")
+    .map(([k, p]) => [k, p.type === "boolean" ? [false, true] : p.values]);
+  let out = [{}];
+  for (const [k, vals] of axes) out = out.flatMap((o) => vals.map((v) => ({ ...o, [k]: v })));
+  return out.slice(0, 400);
+}
+
+function sample(contract) {
+  const p = {};
+  for (const [k, d] of Object.entries(contract.props)) {
+    if (d.type === "string") p[k] = d.required ? `${contract.name} ${k}` : undefined;
+    if (d.type === "id") p[k] = `cx-${contract.id}`;
+    if (d.type === "options") p[k] = ["One", "Two"];
+    if (d.type === "icon" && d.required) p[k] = "circle";
+  }
+  return p;
+}
+
+export function checkContracts(root = defaultRoot) {
+  const errors = [];
+  const schema = JSON.parse(readFileSync(join(root, "components", "schema", "component.schema.json"), "utf8"));
+  const docs = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;print(json.dumps({c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS}))"],
+    { cwd: root, encoding: "utf8" }));
+  const fixtures = [];
+  const seen = new Set();
+  for (const { file, contract } of loadContracts(root)) {
+    validate(contract, schema, file, errors);
+    if (errors.length && errors.some((e) => e.startsWith(file))) continue;
+    if (seen.has(contract.id)) errors.push(`${file}: id ${contract.id} is used twice.`);
+    seen.add(contract.id);
+    const slug = contract.docs || contract.id;
+    if (!docs[slug]) errors.push(`${file}: no docs entry ${slug} in scripts/component_docs.py. Fix: set docs to its slug.`);
+    const props = contract.props;
+    for (const [k, p] of Object.entries(props)) {
+      if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
+      if (p.default !== undefined && p.type === "enum" && !p.values.includes(p.default)) errors.push(`${file}: prop ${k} defaults to ${p.default}, which isn't one of its values.`);
+    }
+    for (const part of parts(contract.root)) {
+      for (const [key, values] of Object.entries(part.variants || {})) {
+        const [prop, cond] = key.split("|");
+        for (const t of (cond || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !props[n]) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
+        const p = props[prop];
+        if (!p) { errors.push(`${file}: part ${part.part} has variants for ${prop}, which isn't a prop.`); continue; }
+        const want = p.type === "boolean" ? ["false", "true"] : p.values || [];
+        for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
+        for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);
+      }
+      const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {})].filter(Boolean).join(" ");
+      for (const m of texts.matchAll(PROP_REF)) if (m[1] !== "item" && !props[m[1]]) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
+      for (const t of (part.when || "").split("&")) { const n = t.replace(/^!/, "").split(/!?=/)[0].trim(); if (n && !props[n]) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
+    }
+    for (const c of contract.convenience || []) {
+      const part = parts(contract.root).find((p) => p.part === c.part);
+      if (!part) { errors.push(`${file}: convenience ${c.name} takes part ${c.part}, which the anatomy doesn't have.`); continue; }
+      const base = new Set((part.class || "").split(/\s+/));
+      for (const k of c.from) {
+        const m = k.match(/^([\w-]+)\.([\w-]+)$/);
+        const key = m && Object.keys(part.variants || {}).find((x) => x.split("|")[0] === m[1]);
+        if (k === "base" || (key && m[2] in part.variants[key])) continue;
+        if (m) { errors.push(`${file}: convenience ${c.name} takes ${k}, which part ${c.part} has no class set for.`); continue; }
+        for (const cls of k.split(/\s+/)) if (!base.has(cls)) errors.push(`${file}: convenience ${c.name} takes ${cls}, which isn't in part ${c.part}'s base.`);
+      }
+    }
+    // Render every combination and every example, for the lint.
+    for (const combo of combos(contract)) fixtures.push(`<div data-contract="${contract.id}">${render(contract, { ...sample(contract), ...combo })}</div>`);
+    for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
+    // The docs examples: every element a recipe part would render is a combination the recipe can make.
+    for (const part of parts(contract.root)) {
+      const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
+      if (!base.length || !part.variants) continue;
+      for (const html of docs[slug] || []) {
+        for (const m of html.matchAll(new RegExp(`<${part.element}\\b[^>]*class="([^"]*)"`, "g"))) {
+          let rest = new Set(m[1].split(/\s+/).filter(Boolean));
+          if (!base.every((c) => rest.has(c))) continue;
+          for (const c of base) rest.delete(c);
+          for (const [key, values] of Object.entries(part.variants)) {
+            const prop = key.split("|")[0];
+            const options = Object.entries(values).map(([v, cls]) => [v, cls.split(/\s+/).filter(Boolean)])
+              .filter(([, cls]) => cls.every((c) => rest.has(c))).sort((a, b) => b[1].length - a[1].length);
+            if (!options.length) { errors.push(`${file}: a ${part.part} in the ${slug} docs examples matches no ${prop} value: class="${m[1]}". Fix: the recipe, or the example.`); rest = null; break; }
+            for (const c of options[0][1]) rest.delete(c);
+          }
+          if (!rest) continue;
+          const extra = [...rest].filter((c) => !LAYOUT.test(c));
+          if (extra.length) errors.push(`${file}: a ${part.part} in the ${slug} docs examples adds ${extra.join(" ")}, which the recipe doesn't make: class="${m[1]}". Fix: a variant in the contract, or drop it from the example.`);
+        }
+      }
+    }
+  }
+  if (fixtures.length) {
+    const dir = mkdtempSync(join(tmpdir(), "nowind-contracts-"));
+    const page = join(dir, "contracts.html");
+    writeFileSync(page, `<!doctype html><body>\n${fixtures.join("\n")}\n</body>`);
+    try {
+      execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint-file", page], { cwd: root, encoding: "utf8" });
+    } catch (e) {
+      for (const line of String(e.stdout).split("\n").filter((l) => l && !l.startsWith("note"))) errors.push(`components (rendered): ${line.replace(page, "contracts.html")}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  return errors;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const errors = checkContracts();
+  for (const e of errors) console.log(`ERROR ${e}`);
+  console.log(`contracts: ${loadContracts().length} contract(s), ${errors.length} error(s)`);
+  process.exit(errors.length ? 1 : 0);
+}

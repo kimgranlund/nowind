@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nowind:component:v1",
+  "title": "Nowind component contract",
+  "description": "One component as data: what it accepts (props), what it renders (parts, each with base classes and a class set per variant value), the states and events it has, and how it is named for assistive technology. scripts/render.mjs turns props into markup; scripts/contracts.mjs checks every contract renders lint-clean in every combination, that the docs examples match its recipe, and builds the convenience classes it lists. The shape an A2UI catalog is exported from.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "since",
+    "description",
+    "props",
+    "root",
+    "states",
+    "events",
+    "a11y",
+    "examples"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The slug: the same as the component's docs entry."
+    },
+    "name": {
+      "type": "string"
+    },
+    "since": {
+      "type": "string",
+      "pattern": "^(\\d+\\.\\d+\\.\\d+|unreleased)$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "props": {
+      "type": "object",
+      "description": "What a caller sets. type: string, boolean, icon (a Phosphor name without ph-), id, options (an array of strings) or enum (with values). A prop with values selects a class set on any part whose variants name it.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "description"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "string",
+              "boolean",
+              "icon",
+              "id",
+              "options",
+              "enum"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "default": {},
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "root": {
+      "$ref": "#/$defs/part"
+    },
+    "convenience": {
+      "type": "array",
+      "description": "Convenience classes built from this recipe: each names a part and the keys it takes (base, or prop.value).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "part",
+          "from",
+          "use"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "part": {
+            "type": "string"
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "use": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "description": "Each state the component has: the attribute or pseudo-class that fires it, and the prop that sets it when there is one.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trigger"
+        ],
+        "properties": {
+          "trigger": {
+            "type": "string"
+          },
+          "prop": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "description": "What the component emits, by name, and the DOM event behind it.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "name"
+      ],
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "keyboard": {
+          "type": "string"
+        }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "props"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "props": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "docs": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The docs entry (scripts/component_docs.py slug) when it differs from id."
+    }
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part",
+        "element"
+      ],
+      "properties": {
+        "part": {
+          "type": "string",
+          "description": "The part's name in the anatomy."
+        },
+        "element": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string",
+          "description": "A prop that must be set (or, with !, unset) for the part to render."
+        },
+        "class": {
+          "type": "string",
+          "description": "Base classes; {prop} inserts a prop's value."
+        },
+        "variants": {
+          "type": "object",
+          "description": "prop → value → classes. Every value of an enum prop, or true and false of a boolean, has a class set (empty when it adds none). A key may add a condition, prop|cond (inheritSize|size!=icon): the set applies only when it holds.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Attributes; {prop} inserts a prop; an attribute whose value is a boolean prop is present only when it is true."
+        },
+        "text": {
+          "type": "string",
+          "description": "Text content; {prop} inserts a prop (escaped)."
+        },
+        "each": {
+          "type": "string",
+          "description": "An options prop: the part repeats once per option, with {item} for the option."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/part"
+          }
+        }
+      }
+    }
+  }
+}

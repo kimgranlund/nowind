@@ -26,7 +26,7 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `nowind.css` | The `nowind` layer: utility classes | no, `scripts/utilities.mjs` |
 | `dist/` | One-file bundle and its minified copy, and each part minified on its own (`nowind.theme`, `.reset`, `.defaults`, `.utilities`.min.css) (`scripts/bundle.mjs`); and the optional convenience classes, `dist/nowind.components.css` and its minified copy (`scripts/components.mjs`) | no |
 | `scripts/release.mjs` | Cuts a release locally: with `--reviewed`, dates the changelog, moves the links to the new tag, regenerates, runs `check.mjs`, its self-test and `review.mjs all`, and only then commits and tags; on any failure it puts every file back. Never pushes | yes |
-| `scripts/components.mjs` | The convenience classes: `RECIPES` (btn and its tones, btn-sm, icon-btn, field, badge and its tones, card, segmented, segment), each a stack of utility classes, written by copying every rule the stack uses under the new class | yes |
+| `scripts/components.mjs` | The convenience classes: `RECIPES` (btn and its tones, btn-sm, icon-btn, field and card from their contracts; badge and its tones, segmented, segment of its own), each a stack of utility classes, written by copying every rule the stack uses under the new class | yes |
 | `nowind.defaults.manifest.json` | The element defaults: every token the `defaults` layer reads, its fallback and its use | no, `scripts/utilities.mjs` (`DEFAULT_TOKENS`) |
 | `nowind.components.manifest.json` | Every convenience class, its recipe and its use | no, `scripts/components.mjs` |
 | `theme/*.manifest.json`, `nowind.manifest.json` | What each token or class is, how it is derived, what to use it for | see below |
@@ -40,6 +40,11 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `site/specimen.html` | Every token, the reset and every class, read live from the stylesheets | yes, except between the `<!--nowind:` markers, which `scripts/templates.py` stamps |
 | `site/utilities.html` | Demo page built only from classes | yes, except between the `<!--nowind:` markers, which `scripts/templates.py` stamps |
 | `site/docs/*.html` | Docs site, in the one page template every page shares (band, section row, label-column blocks; section map in `SECTIONS` in `scripts/templates.py`): home, guide, reference, regular and semantic class lists (`classes.html`, `semantic.html`, read from `classes.md` and sorted by `is_semantic` in `scripts/templates.py`), changelog, a `c-*.html` page per component and a `p-*.html` page per pattern and a `b-*.html` page per block, with their indexes (`components-index.html`, `patterns-index.html`, `blocks-index.html`) | no, `python3 scripts/templates.py` |
+| `components/*.manifest.json` | Component contracts (button, text-field, select, checkbox, card so far): props, the anatomy as parts with base classes and a class set per variant value, states, events, accessibility, examples, and the convenience classes the recipe makes. The machine-readable layer an A2UI catalog will be exported from | yes |
+| `components/schema/component.schema.json` | The contract schema | yes |
+| `scripts/render.mjs` | Renders a contract with props into markup (an HTML string, no DOM, for node and the browser) | yes |
+| `scripts/contracts.mjs` | Checks the contracts: schema, props and variants agree, every combination and example renders lint-clean, and every element in the component's docs examples is a combination the recipe can make; builds the convenience classes a contract lists, for `scripts/components.mjs` | yes |
+| `scripts/schema.mjs` | The small JSON Schema validator `check.mjs` and `contracts.mjs` share | yes |
 | `scripts/component_docs.py` | Each component's snippet (rendered live and shown as code), summary, use and avoid | yes |
 | `scripts/block_docs.py` | Each block (a whole section of a page: hero, footer, app shell, dashboard): the same shape as a pattern, plus `patterns`, the pattern slugs it is built from | yes |
 | `scripts/pattern_docs.py` | Each pattern (a task put together from components: sign in, settings, filtering, confirming): the same shape as a component, plus `components`, the slugs it is built from | yes |
@@ -125,6 +130,10 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 2. Import it in `theme/theme.colors.css` and copy one palette's companion and role block with the new name.
 3. Add it to `palettes` in `theme/theme.colors.manifest.json`.
 4. Run `node scripts/utilities.mjs`, `node scripts/bundle.mjs` and `node scripts/check.mjs`. The specimen finds it by itself.
+
+## Component contracts
+
+A contract (`components/{id}.manifest.json`, schema in `components/schema/`) says what a component accepts and renders: `props` (string, boolean, icon, id, options, enum with `values`), and `root`, the anatomy as nested parts. Each part has an element, base `class`, `variants` (prop → value → classes; every value of an enum and both values of a boolean need a set, empty when it adds nothing; a key may carry a condition, `inheritSize|size!=icon`), `attrs` and `text` with `{prop}` templates, and `when` to render only for some props. `node scripts/contracts.mjs` (and `check.mjs`) render every combination of the enum and boolean props and the contract's examples and lint them, and check that each element in the component's docs examples that has a part's base classes is a combination the recipe makes, plus layout classes (widths, margins, grow and shrink). A convenience class listed in `convenience` is built from the recipe, so changing a tone in the contract changes `btn-primary` too. Change a component's classes in its contract and its docs examples together.
 
 ## Adding a playground project
 

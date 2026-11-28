@@ -1,0 +1,84 @@
+// Renders a component contract (components/*.manifest.json) with props into Nowind markup: an HTML string, no DOM, so
+// it runs the same in node (scripts/contracts.mjs) and in a browser (the playground). The contract's parts say what to
+// render; its variants pick classes by prop value. Small template forms, used in class, attrs and text:
+//   {prop}             the prop's value (escaped)
+//   {prop|cond}        the prop's value only when cond holds (see when)
+//   {prop?text}        text when the prop is set, where text may hold {other}
+// A part's when (and cond above) is one or more tests joined by &: prop (set), !prop (unset), prop=value, prop!=value.
+// An attribute whose template is exactly {prop} for a boolean prop is present only when the prop is true, and any
+// attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
+// only when cond holds (inheritSize|size!=icon).
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+export function withDefaults(contract, props) {
+  const out = { ...props };
+  for (const [k, p] of Object.entries(contract.props)) if (out[k] === undefined && p.default !== undefined) out[k] = p.default;
+  return out;
+}
+
+const set = (v) => v !== undefined && v !== null && v !== "" && v !== false;
+
+export function holds(cond, props) {
+  if (!cond) return true;
+  return cond.split("&").every((t) => {
+    t = t.trim();
+    let m;
+    if ((m = t.match(/^([\w-]+)!=(.*)$/))) return String(props[m[1]]) !== m[2];
+    if ((m = t.match(/^([\w-]+)=(.*)$/))) return String(props[m[1]]) === m[2];
+    if (t.startsWith("!")) return !set(props[t.slice(1)]);
+    return set(props[t]);
+  });
+}
+
+function fill(template, props, item) {
+  return template.replace(/\{([\w-]+)(?:\|([^}]*)|\?((?:[^{}]|\{[\w-]+\})*))?\}/g, (_, name, cond, text) => {
+    const v = name === "item" ? item : props[name];
+    if (text !== undefined) return set(v) ? fill(text, props, item) : "";
+    if (cond !== undefined && !holds(cond, props)) return "";
+    return set(v) ? String(v === true ? "" : v) : "";
+  });
+}
+
+// The classes a part takes for these props: its base, then each variant's class set.
+export function partClasses(part, props) {
+  const out = (part.class ? fill(part.class, props) : "").split(/\s+/).filter(Boolean);
+  for (const [key, values] of Object.entries(part.variants || {})) {
+    const [prop, cond] = key.split("|");
+    if (!holds(cond, props)) continue;
+    const v = values[String(props[prop])];
+    if (v) out.push(...v.split(/\s+/).filter(Boolean));
+  }
+  return out;
+}
+
+function renderPart(contract, part, props, item) {
+  if (!holds(part.when, props)) return "";
+  if (part.each) return (props[part.each] || []).map((it) => renderPart(contract, { ...part, each: undefined }, props, it)).join("");
+  const cls = partClasses(part, props).join(" ");
+  const attrs = [];
+  if (cls) attrs.push(`class="${esc(cls)}"`);
+  for (const [k, t] of Object.entries(part.attrs || {})) {
+    const whole = t.match(/^\{([\w-]+)\}$/);
+    if (whole && contract.props[whole[1]]?.type === "boolean") { if (props[whole[1]] === true) attrs.push(k); continue; }
+    if (whole && props[whole[1]] === "none") continue;
+    const v = fill(t, props, item);
+    if (v !== "") attrs.push(`${k}="${esc(v)}"`);
+  }
+  const open = `<${part.element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
+  if (["input", "img", "br", "hr"].includes(part.element)) return open;
+  const text = part.text ? esc(fill(part.text, props, item)) : "";
+  const kids = (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
+  return `${open}${text}${kids}</${part.element}>`;
+}
+
+export function render(contract, props = {}) {
+  return renderPart(contract, contract.root, withDefaults(contract, props));
+}
+
+// Every part, depth first, for checks that walk the anatomy.
+export function parts(part, out = []) {
+  out.push(part);
+  for (const c of part.children || []) parts(c, out);
+  return out;
+}

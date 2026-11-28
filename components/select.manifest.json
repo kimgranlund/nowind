@@ -1,0 +1,111 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "select",
+  "name": "Select",
+  "since": "0.6.0",
+  "description": "A labelled choice from a list: a customizable select (appearance: base-select) at the control height, with the chosen option shown in its button.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "description": "The select's id, which the label points at."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The visible label."
+    },
+    "options": {
+      "type": "options",
+      "required": true,
+      "description": "The choices, in order."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Cannot be changed."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs max-w-form",
+    "children": [
+      {
+        "part": "label",
+        "element": "label",
+        "class": "text-sm font-semibold",
+        "attrs": {
+          "for": "{id}"
+        },
+        "text": "{label}"
+      },
+      {
+        "part": "select",
+        "element": "select",
+        "class": "select-base h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+        "attrs": {
+          "id": "{id}",
+          "disabled": "{disabled}"
+        },
+        "children": [
+          {
+            "part": "button",
+            "element": "button",
+            "class": "grow min-w-0 p-0 border-0 bg-transparent text-start",
+            "children": [
+              {
+                "part": "value",
+                "element": "selectedcontent",
+                "class": "block truncate"
+              }
+            ]
+          },
+          {
+            "part": "option",
+            "element": "option",
+            "each": "options",
+            "text": "{item}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover (a stronger border)"
+    },
+    "open": {
+      "trigger": ":open (the picker shows, the caret turns)"
+    },
+    "invalid": {
+      "trigger": ":invalid"
+    },
+    "disabled": {
+      "trigger": ":disabled",
+      "prop": "disabled"
+    }
+  },
+  "events": {
+    "change": "change"
+  },
+  "a11y": {
+    "role": "combobox",
+    "name": "The label, by for and id.",
+    "keyboard": "Space or Enter opens; arrows move; Enter chooses; Escape closes."
+  },
+  "examples": [
+    {
+      "id": "time-zone",
+      "props": {
+        "id": "cx-tz",
+        "label": "Time zone",
+        "options": [
+          "Europe/Helsinki (UTC+2)",
+          "Europe/London (UTC+0)"
+        ]
+      }
+    }
+  ]
+}

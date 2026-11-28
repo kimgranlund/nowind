@@ -5,7 +5,7 @@
   "classes": [
     {
       "class": "btn",
-      "recipe": "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm border state font-medium text-base cursor-pointer",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-control px-control gap-gutter rounded-sm font-medium text-base",
       "use": "A button: control height and padding, icon gap, control radius, state layer. Add a tone."
     },
     {
@@ -35,17 +35,17 @@
     },
     {
       "class": "btn-sm",
-      "recipe": "inline-flex items-center justify-center h-nested px-nested gap-gutter-half rounded-inner border state font-medium text-base cursor-pointer",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-nested px-nested gap-gutter-half rounded-inner font-medium text-base",
       "use": "A small button inside an inset container (a toolbar, field or segmented group), never beside full-size controls."
     },
     {
       "class": "icon-btn",
-      "recipe": "inline-flex items-center justify-center size-control rounded-sm border state cursor-pointer",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm",
       "use": "A square button holding one icon; give it an aria-label and a tone."
     },
     {
       "class": "field",
-      "recipe": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition",
+      "recipe": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition text-base",
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
     },
     {

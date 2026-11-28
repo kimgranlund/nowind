@@ -9,28 +9,26 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { convenienceRecipes } from "./contracts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const BTN = "inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm border state font-medium text-base cursor-pointer";
-const TONES = {
-  primary: "border-transparent bg-accent-1-9 fg-accent-1-contrast",
-  secondary: "border-transparent bg-neutral-a2 fg-neutral-12",
-  soft: "border-transparent bg-accent-1-3 fg-accent-1-11",
-  ghost: "border-transparent bg-transparent fg-neutral-12",
-  danger: "border-transparent bg-danger-9 fg-danger-contrast",
-};
 const BADGE_TONES = { neutral: "neutral", accent: "accent-1", success: "success", warning: "warning", danger: "danger", info: "info" };
 
+// Button, field and card come from their contracts (components/*.manifest.json), so a convenience class is the same
+// class set the contract's recipe renders; the rest are recipes of their own until their components have contracts.
+const fromContracts = Object.fromEntries(convenienceRecipes(root).map((r) => [r.name, r]));
+const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Error(`no contract lists the convenience class ${name}`); return r; };
+
 export const RECIPES = [
-  { name: "btn", use: "A button: control height and padding, icon gap, control radius, state layer. Add a tone.", recipe: BTN },
-  ...Object.entries(TONES).map(([t, r]) => ({ name: `btn-${t}`, use: `The ${t} tone for btn, btn-sm or icon-btn.`, recipe: r })),
-  { name: "btn-sm", use: "A small button inside an inset container (a toolbar, field or segmented group), never beside full-size controls.", recipe: "inline-flex items-center justify-center h-nested px-nested gap-gutter-half rounded-inner border state font-medium text-base cursor-pointer" },
-  { name: "icon-btn", use: "A square button holding one icon; give it an aria-label and a tone.", recipe: "inline-flex items-center justify-center size-control rounded-sm border state cursor-pointer" },
-  { name: "field", use: "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders.", recipe: "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition" },
+  contract("btn"),
+  ...["primary", "secondary", "soft", "ghost", "danger"].map((t) => contract(`btn-${t}`)),
+  contract("btn-sm"),
+  contract("icon-btn"),
+  contract("field"),
   { name: "badge", use: "A status pill: small height, pill radius, label size. Add a tone.", recipe: "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium" },
   ...Object.entries(BADGE_TONES).map(([t, p]) => ({ name: `badge-${t}`, use: `The ${t} tone for badge.`, recipe: `bg-${p}-3 border-${p}-6 fg-${p}-11` })),
-  { name: "card", use: "A card: surface padding and radius, border and fill.", recipe: "p-md rounded-md border border-neutral-6 bg-neutral-1" },
+  contract("card"),
   { name: "segmented", use: "A segmented control's group: control height, inset border, soft fill. Holds segment buttons with aria-pressed.", recipe: "inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" },
   { name: "segment", use: "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes.", recipe: "inline-flex items-center justify-center self-stretch px-nested gap-gutter-half rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black font-medium text-base cursor-pointer" },
 ];

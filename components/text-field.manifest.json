@@ -1,0 +1,190 @@
+{
+  "$schema": "./schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "text-field",
+  "name": "Text field",
+  "since": "0.6.0",
+  "description": "A labelled field: the label, a box (the control) around a bare input with an optional leading icon, and help or an error under it.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "description": "The input's id, which the label points at."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The visible label."
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "text",
+        "email",
+        "password",
+        "search",
+        "url",
+        "tel",
+        "number"
+      ],
+      "default": "text",
+      "description": "The input type."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A Phosphor icon that says what kind of value it takes."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "An example value, never the only label."
+    },
+    "value": {
+      "type": "string",
+      "description": "The current value."
+    },
+    "help": {
+      "type": "string",
+      "description": "A supporting line under the field."
+    },
+    "error": {
+      "type": "string",
+      "description": "An error under the field; sets aria-invalid and replaces the help."
+    },
+    "inheritSize": {
+      "type": "boolean",
+      "default": false,
+      "description": "Leave out the text size so a scope's size applies."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2xs",
+    "children": [
+      {
+        "part": "label",
+        "element": "label",
+        "class": "text-sm font-semibold",
+        "attrs": {
+          "for": "{id}"
+        },
+        "text": "{label}"
+      },
+      {
+        "part": "box",
+        "element": "div",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
+        "variants": {
+          "inheritSize": {
+            "false": "text-base",
+            "true": ""
+          }
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "when": "icon",
+            "class": "icon ph ph-{icon} fg-neutral-11",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "part": "input",
+            "element": "input",
+            "class": "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12",
+            "attrs": {
+              "id": "{id}",
+              "type": "{type}",
+              "placeholder": "{placeholder}",
+              "value": "{value}",
+              "aria-invalid": "{error?true}",
+              "aria-describedby": "{error?{id}-error}"
+            }
+          },
+          {
+            "part": "invalid",
+            "element": "i",
+            "when": "error",
+            "class": "icon ph ph-warning-circle fg-danger-11",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          }
+        ]
+      },
+      {
+        "part": "help",
+        "element": "span",
+        "when": "help&!error",
+        "class": "text-sm fg-neutral-11",
+        "text": "{help}"
+      },
+      {
+        "part": "error",
+        "element": "span",
+        "when": "error",
+        "class": "text-sm fg-danger-11",
+        "attrs": {
+          "id": "{id}-error"
+        },
+        "text": "{error}"
+      }
+    ]
+  },
+  "convenience": [
+    {
+      "name": "field",
+      "part": "box",
+      "from": [
+        "base",
+        "inheritSize.false"
+      ],
+      "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
+    }
+  ],
+  "states": {
+    "hover": {
+      "trigger": ":hover on the box (a stronger border)"
+    },
+    "focus": {
+      "trigger": ":focus-within on the box (the accent border)"
+    },
+    "invalid": {
+      "trigger": "aria-invalid on the input (has-invalid: on the box)",
+      "prop": "error"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "textbox",
+    "name": "The label, by for and id.",
+    "keyboard": "Typing edits; Tab moves on."
+  },
+  "examples": [
+    {
+      "id": "name",
+      "props": {
+        "id": "cx-name",
+        "label": "Full name",
+        "icon": "user-circle",
+        "placeholder": "Ada Lovelace",
+        "help": "Shown on your profile."
+      }
+    },
+    {
+      "id": "error",
+      "props": {
+        "id": "cx-email",
+        "label": "Email",
+        "type": "email",
+        "icon": "envelope-simple",
+        "value": "ada@",
+        "error": "Enter a complete email address."
+      }
+    }
+  ]
+}

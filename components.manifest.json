@@ -131,8 +131,7 @@
       "scripted": false,
       "convenience": [
         "btn-primary",
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     },
     {
@@ -1990,8 +1989,7 @@
       "since": "0.8.0",
       "scripted": false,
       "convenience": [
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     },
     {
@@ -2128,8 +2126,7 @@
       "scripted": false,
       "convenience": [
         "btn-ghost",
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     },
     {

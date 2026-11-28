@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
+import { validate } from "./schema.mjs";
+import { checkContracts } from "./contracts.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -65,34 +67,6 @@ const GENERATED = [
   "site/playground/index.html",
   "site/playground/agent-chat/index.html",
 ];
-
-// A small JSON Schema check, for the subset the playground schemas use: type, const, enum, required, properties,
-// additionalProperties, items, minItems, minLength, pattern, minimum.
-function validate(value, sch, where, errors, path = "") {
-  const at = `${where}${path ? ` at ${path}` : ""}`;
-  const kind = Array.isArray(value) ? "array" : value === null ? "null" : Number.isInteger(value) ? "integer" : typeof value;
-  if (sch.const !== undefined && value !== sch.const) return errors.push(`${at}: must be ${JSON.stringify(sch.const)}.`);
-  if (sch.enum && !sch.enum.includes(value)) return errors.push(`${at}: must be one of ${sch.enum.join(", ")}.`);
-  if (sch.type && !(sch.type === kind || (sch.type === "number" && kind === "integer"))) return errors.push(`${at}: must be ${sch.type}, is ${kind}.`);
-  if (kind === "string") {
-    if (sch.minLength && value.length < sch.minLength) errors.push(`${at}: must not be empty.`);
-    if (sch.pattern && !new RegExp(sch.pattern).test(value)) errors.push(`${at}: must match ${sch.pattern}.`);
-  }
-  if ((kind === "integer") && sch.minimum !== undefined && value < sch.minimum) errors.push(`${at}: must be at least ${sch.minimum}.`);
-  if (kind === "array") {
-    if (sch.minItems && value.length < sch.minItems) errors.push(`${at}: needs at least ${sch.minItems} item(s).`);
-    if (sch.items) value.forEach((x, i) => validate(x, sch.items, where, errors, `${path}[${i}]`));
-  }
-  if (kind === "object") {
-    for (const r of sch.required ?? []) if (!(r in value)) errors.push(`${at}: needs ${r}.`);
-    for (const [k, x] of Object.entries(value)) {
-      const p = sch.properties?.[k];
-      if (p) validate(x, p, where, errors, `${path}.${k}`);
-      else if (sch.additionalProperties === false) errors.push(`${at}: ${k} isn't in the schema.`);
-      else if (typeof sch.additionalProperties === "object") validate(x, sch.additionalProperties, where, errors, `${path}.${k}`);
-    }
-  }
-}
 
 function check(root) {
   const errors = [];
@@ -247,6 +221,10 @@ function check(root) {
     }
   }
 
+  // 9. Component contracts (components/*.manifest.json) pass their schema and themselves, render lint-clean in every
+  // combination, and match the docs examples (scripts/contracts.mjs).
+  if (existsSync(join(root, "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`scripts/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+
   // 7. AGENTS.md names every file in the repo (by path, glob or directory), and every path it names exists.
   {
     const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
@@ -274,10 +252,12 @@ function check(root) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-check-"));
   try {
     cpSync(root, tmp, { recursive: true, filter: (p) => !p.includes(`${join(root, ".git")}`) });
-    for (const script of ["utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "components.mjs"]) {
-      execFileSync(process.execPath, [join(tmp, "scripts", script)], { cwd: tmp, stdio: "ignore" });
-    }
-    execFileSync("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], { cwd: tmp, stdio: "ignore" });
+    // A script that fails is a finding, not a crash: the remaining checks still report.
+    const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`scripts/${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
+    let generated = true;
+    for (const script of ["utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "components.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
+    generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "templates.py") && generated;
+    if (generated)
     for (const f of GENERATED) {
       const a = join(root, f), b = join(tmp, f);
       if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in AGENTS.md order.`); continue; }
@@ -300,6 +280,8 @@ if (process.argv.includes("--self-test")) {
     ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
     ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace('"sources": ["classes",', '"sources": ["clases",'), "isn't in the context file"],
     ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
+    ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
+    ["contract variant without a class set", "components/button.manifest.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
     ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
     ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
     ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],
