@@ -220,9 +220,12 @@ export function createPlaygroundGateway(root) {
         const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;
         const tools = ui ? [renderTool(ui)] : undefined;
         const convo = [...messages];
-        let tokens = 0, surfaces = 0, spoke = false;
+        let tokens = 0, surfaces = 0, spoke = false, lastFailed = false;
         for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
-          send({ type: "step", id: `model-${round}`, label: `Asked ${model.label}`, status: "running" });
+          // Step copy: what is happening while it runs, what happened when done; the model sits in the detail column.
+          const doing = round === 0 ? (thinking.value === "off" ? "Writing an answer" : "Thinking") : (lastFailed ? "Fixing the surface" : "Following up");
+          const did = round === 0 ? "Answered" : (lastFailed ? "Fixed the surface" : "Followed up");
+          send({ type: "step", id: `model-${round}`, label: doing, status: "running", detail: model.label });
           const request = { ...p.request, ...thinking.request, model: model.upstreamModel, system: blocks, messages: convo, ...(tools ? { tools } : {}) };
           const upstream = await fetch(p.endpoint, {
             method: "POST", signal: ac.signal,
@@ -233,29 +236,30 @@ export function createPlaygroundGateway(root) {
             const detail = await upstream.text();
             let message = `${upstream.status} from the provider`;
             try { message = JSON.parse(detail).error?.message || message; } catch {}
-            send({ type: "step", id: `model-${round}`, label: `Asked ${model.label}`, status: "failed", detail: `${upstream.status}` });
+            send({ type: "step", id: `model-${round}`, label: `${model.label} didn't answer`, status: "failed", detail: `${upstream.status}` });
             send({ type: "error", message });
             break;
           }
           let first = true;
           const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; }, (m) => send({ type: "error", message: m }));
           tokens += turn.tokens;
-          send({ type: "step", id: `model-${round}`, label: `Asked ${model.label}`, status: "done", detail: `${((Date.now() - started) / 1000).toFixed(1)} s` });
+          send({ type: "step", id: `model-${round}`, label: did, status: "done", detail: `${model.label} · ${((Date.now() - started) / 1000).toFixed(1)} s` });
           const calls = turn.content.filter((b) => b.type === "tool_use");
           if (turn.stop !== "tool_use" || !calls.length) break;
           const results = [];
           for (const call of calls) {
             const problems = call.name === "render_ui" ? checkSurface(call.input, ui) : [`no tool ${call.name}`];
             if (problems.length) {
-              send({ type: "step", id: `ui-${call.id}`, label: "Surface didn't pass the catalog", status: "failed", detail: `${problems.length} problem${problems.length > 1 ? "s" : ""}` });
+              send({ type: "step", id: `ui-${call.id}`, label: "The surface needs fixes", status: "failed", detail: `${problems.length} problem${problems.length > 1 ? "s" : ""} with the catalog` });
               results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call render_ui again:\n- ${problems.slice(0, 12).join("\n- ")}` });
             } else {
               surfaces++;
-              send({ type: "step", id: `ui-${call.id}`, label: `Drew ${call.input.surfaceId}`, status: "done", detail: `${call.input.components.length} components` });
+              send({ type: "step", id: `ui-${call.id}`, label: "Drew a surface", status: "done", detail: `${call.input.surfaceId} · ${call.input.components.length} parts` });
               send({ type: "ui", surfaceId: call.input.surfaceId, messages: toMessages(call.input) });
               results.push({ type: "tool_result", tool_use_id: call.id, content: `Drew surface ${call.input.surfaceId}. The user sees it now; when they press a button its action comes back as their next message.` });
             }
           }
+          lastFailed = results.some((r) => r.is_error);
           convo.push({ role: "assistant", content: turn.content }, { role: "user", content: results });
         }
         const duration = (Date.now() - started) / 1000;
