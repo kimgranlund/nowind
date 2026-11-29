@@ -106,22 +106,28 @@ BLOCKS = [
     },
     {
         "slug": "call-to-action", "since": "0.20.0", "name": "Call to action", "icon": "ph-megaphone-simple", "group": "Marketing",
-        "components": ["button"],
-        "summary": "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action.",
-        "html": f"""<section class="flex flex-col md:flex-row md:items-end gap-md p-xl rounded-lg bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
+        "components": ["button"], "patterns": ["newsletter"],
+        "summary": "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action, then a quieter way to keep in touch by email.",
+        "html": f"""<div class="flex flex-col gap-lg">
+<section class="flex flex-col md:flex-row md:items-end gap-md p-xl rounded-lg bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
   <div class="grow flex flex-col gap-xs">
     <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-accent-1-contrast">Start with one stylesheet</h2>
     <p class="text-base fg-accent-1-contrast">Free and open source. Link it from the CDN and start writing classes.</p>
   </div>
   <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
-</section>""",
+</section>
+<form class="flex flex-col gap-sm max-w-form p-md rounded-md bg-neutral-1 border border-neutral-6">
+  <div class="flex flex-col gap-3xs"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
+  <div class="flex items-center gap-gutter h-control px-control rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-nested shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
+</form>
+</div>""",
         "use": ["The same action as the hero's primary."],
         "avoid": ["A second, different action here; the page has asked once."],
     },
     {
         "slug": "pricing-section", "since": "0.20.0", "name": "Pricing section", "icon": "ph-tag-chevron", "group": "Marketing",
-        "components": ["card", "button"], "patterns": ["pricing"],
-        "summary": "A centred heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
+        "components": ["card", "button"], "patterns": ["pricing", "faq"],
+        "summary": "A centred heading and lead over the plans, a line under them for anything a plan doesn't answer, and the questions people ask before they buy.",
         "html": f"""<section class="flex flex-col gap-xl py-xl px-md" aria-labelledby="blk-price-title">
   <div class="flex flex-col items-center text-center gap-xs">
     <span class="{KICKER}">Pricing</span>
@@ -134,6 +140,24 @@ BLOCKS = [
 {tier("Business", "€24", "For companies with many teams.", ["Everything in Team", "Single sign-on", "Audit log"], False)}
   </div>
   <p class="text-base fg-neutral-11 text-center">Need more than 100 seats? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12">Talk to us</a>.</p>
+<section class="flex flex-col gap-md max-w-form w-full self-center" aria-labelledby="blk-price-faq">
+  <h3 id="blk-price-faq" class="text-lg font-semibold">Questions</h3>
+  <div class="flex flex-col">
+  <details class="group border-b border-neutral-6" open>
+    <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <p class="text-base fg-neutral-11 pb-sm">No. Link one stylesheet and every class already exists.</p>
+  </details>
+  <details class="group border-b border-neutral-6">
+    <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <p class="text-base fg-neutral-11 pb-sm">Yes. Any class works in any HTML, including what an editor writes.</p>
+  </details>
+  <details class="group border-b border-neutral-6">
+    <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Can I change the colours?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <p class="text-base fg-neutral-11 pb-sm">Set the palette tokens in your own stylesheet; every class follows.</p>
+  </details>
+  </div>
+  <p class="text-base fg-neutral-11">Something else? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12">Ask us</a>.</p>
+</section>
 </section>""",
         "use": ["Prices in the reader's currency, with what the price is per."],
         "avoid": ["Hiding the price behind a contact form for every plan."],
@@ -209,8 +233,8 @@ BLOCKS = [
     },
     {
         "slug": "dashboard", "since": "0.20.0", "name": "Dashboard", "icon": "ph-gauge", "group": "Application",
-        "components": ["stat", "table", "badge"], "patterns": ["page-header"],
-        "summary": "A page header, a row of figures, then the table the figures summarise, with a link to see all of it.",
+        "components": ["stat", "table"], "patterns": ["page-header", "filter-bar"],
+        "summary": "A page header, a row of figures, then the table the figures summarise under a search and a status filter, with a link to see all of it.",
         "html": f"""<div class="flex flex-col gap-lg">
   <div class="flex flex-wrap items-center gap-sm">
     <div class="grow min-w-0 flex flex-col gap-3xs"><h2 class="text-lg font-semibold">Overview</h2><span class="{HELP}">March 2027</span></div>
@@ -223,14 +247,26 @@ BLOCKS = [
   </div>
   <section class="flex flex-col gap-sm" aria-labelledby="blk-dash-recent">
     <div class="flex items-center justify-between gap-sm"><h3 id="blk-dash-recent" class="text-lg font-semibold">Recent invoices</h3><a href="#" class="text-sm fg-accent-1-11 hover:fg-accent-1-12">See all</a></div>
-    <div class="overflow-x-auto rounded-md border border-neutral-6">
-      <table class="w-full">
-        <thead class="bg-neutral-2"><tr><th class="h-control ps-md pe-control text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-control px-control text-start text-sm font-medium fg-neutral-11">Status</th><th class="h-control ps-control pe-md text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
-        <tbody>
-          <tr class="border-t border-neutral-6"><td class="h-control ps-md pe-control tabular-nums">1042</td><td class="h-control px-control"><span class="{BADGE} bg-success-3 border-success-6 fg-success-11"><span>Paid</span></span></td><td class="h-control ps-control pe-md text-end tabular-nums">€1,200</td></tr>
-          <tr class="border-t border-neutral-6"><td class="h-control ps-md pe-control tabular-nums">1041</td><td class="h-control px-control"><span class="{BADGE} bg-warning-3 border-warning-6 fg-warning-11"><span>Due</span></span></td><td class="h-control ps-control pe-md text-end tabular-nums">€860</td></tr>
-        </tbody>
-      </table>
+    <div class="flex flex-col gap-sm">
+      <div class="flex flex-wrap items-center gap-sm">
+        <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+        <div class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
+          <button aria-pressed="true" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>All</span></button>
+          <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>Open</span></button>
+          <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>Paid</span></button>
+        </div>
+      </div>
+      <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
+      <div class="overflow-x-auto rounded-md border border-neutral-6">
+        <table class="w-full">
+          <thead class="bg-neutral-2"><tr><th class="h-control ps-md pe-control text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-control px-control text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-control ps-control pe-md text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-neutral-6"><td class="h-control ps-md pe-control tabular-nums">1042</td><td class="h-control px-control">Northwind</td><td class="h-control ps-control pe-md text-end tabular-nums">€1,200</td></tr>
+            <tr class="border-t border-neutral-6"><td class="h-control ps-md pe-control tabular-nums">1041</td><td class="h-control px-control">Contoso</td><td class="h-control ps-control pe-md text-end tabular-nums">€860</td></tr>
+            <tr class="border-t border-neutral-6"><td class="h-control ps-md pe-control tabular-nums">1040</td><td class="h-control px-control">Fabrikam</td><td class="h-control ps-control pe-md text-end tabular-nums">€2,450</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 </div>""",

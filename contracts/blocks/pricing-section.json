@@ -4,7 +4,7 @@
   "id": "pricing-section",
   "name": "Pricing section",
   "since": "0.20.0",
-  "description": "A heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
+  "description": "A heading and lead over the plans, a line under them for anything a plan doesn't answer, and the questions people ask before they buy.",
   "tree": [
     {
       "id": "root",
@@ -14,7 +14,8 @@
       "lead": "Every plan has every class. Plans differ in support and sign-in.",
       "children": [
         "plans",
-        "more"
+        "more",
+        "faq"
       ]
     },
     {
@@ -48,6 +49,10 @@
       "component": "link",
       "label": "Talk to us",
       "href": "#"
+    },
+    {
+      "id": "faq",
+      "pattern": "faq"
     }
   ]
 }

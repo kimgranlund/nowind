@@ -6962,12 +6962,27 @@
     },
     "call-to-action": {
       "name": "Call to action",
-      "description": "The last section of a landing page, on the brand solid: what to do, why, and the action.",
-      "patterns": [],
-      "data": {},
+      "description": "The last section of a landing page, on the brand solid: what to do, why, and the action, then a quieter way to keep in touch: the newsletter's email field.",
+      "patterns": [
+        "newsletter"
+      ],
+      "data": {
+        "news": {
+          "email": ""
+        }
+      },
       "components": [
         {
           "id": "root",
+          "gap": "lg",
+          "children": [
+            "band",
+            "news"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "band",
           "tone": "accent",
           "title": "Start with one stylesheet",
           "lead": "Free and open source. Link it from the CDN and start writing classes.",
@@ -6991,16 +7006,79 @@
             "name": "start"
           },
           "component": "Button"
+        },
+        {
+          "id": "news",
+          "gap": "sm",
+          "children": [
+            "news-title",
+            "news-hint",
+            "news-form"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "news-title",
+          "text": "Release notes by email",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "news-hint",
+          "text": "One email when a version ships, about once a month.",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "news-form",
+          "gap": "xs",
+          "align": "end",
+          "children": [
+            "news-email",
+            "news-subscribe"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "news-email",
+          "label": "Email",
+          "type": "email",
+          "icon": "envelope-simple",
+          "placeholder": "ada@example.com",
+          "value": {
+            "path": "/news/email"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "news-subscribe",
+          "label": "Subscribe",
+          "tone": "primary",
+          "action": {
+            "name": "subscribe",
+            "context": {
+              "email": {
+                "path": "/news/email"
+              }
+            }
+          },
+          "component": "Button"
         }
       ]
     },
     "dashboard": {
       "name": "Dashboard",
-      "description": "A page header, a row of figures, then the table the figures summarise, with a link to see all of it.",
+      "description": "A page header, a row of figures, then the table the figures summarise under a search and a status filter, with a link to see all of it.",
       "patterns": [
-        "page-header"
+        "page-header",
+        "filter-bar"
       ],
-      "data": {},
+      "data": {
+        "filter": {
+          "query": "",
+          "status": "All"
+        }
+      },
       "components": [
         {
           "id": "root",
@@ -7109,7 +7187,7 @@
           "gap": "sm",
           "children": [
             "recent-head",
-            "recent-table"
+            "filter"
           ],
           "component": "Column"
         },
@@ -7136,15 +7214,65 @@
           "component": "Link"
         },
         {
-          "id": "recent-table",
-          "label": "Recent invoices",
+          "id": "filter",
+          "gap": "sm",
+          "children": [
+            "filter-controls",
+            "filter-count",
+            "filter-invoices"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "filter-controls",
+          "gap": "sm",
+          "align": "end",
+          "children": [
+            "filter-search",
+            "filter-status"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "filter-search",
+          "label": "Filter invoices",
+          "type": "search",
+          "icon": "magnifying-glass",
+          "placeholder": "Filter invoices",
+          "value": {
+            "path": "/filter/query"
+          },
+          "component": "TextField"
+        },
+        {
+          "id": "filter-status",
+          "label": "Status",
+          "options": [
+            "All",
+            "Open",
+            "Paid"
+          ],
+          "value": {
+            "path": "/filter/status"
+          },
+          "component": "Segmented"
+        },
+        {
+          "id": "filter-count",
+          "text": "Showing 3 of 3 invoices",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "filter-invoices",
+          "label": "Invoices",
           "columns": [
             {
               "label": "Invoice",
               "align": "start"
             },
             {
-              "label": "Status"
+              "label": "Client"
             },
             {
               "label": "Amount",
@@ -7154,32 +7282,21 @@
           "rows": [
             [
               "1042",
-              {
-                "child": "paid"
-              },
+              "Northwind",
               "€1,200"
             ],
             [
               "1041",
-              {
-                "child": "due"
-              },
+              "Contoso",
               "€860"
+            ],
+            [
+              "1040",
+              "Fabrikam",
+              "€2,450"
             ]
           ],
           "component": "Table"
-        },
-        {
-          "id": "paid",
-          "label": "Paid",
-          "tone": "success",
-          "component": "Badge"
-        },
-        {
-          "id": "due",
-          "label": "Due",
-          "tone": "warning",
-          "component": "Badge"
         }
       ]
     },
@@ -7313,9 +7430,10 @@
     },
     "pricing-section": {
       "name": "Pricing section",
-      "description": "A heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
+      "description": "A heading and lead over the plans, a line under them for anything a plan doesn't answer, and the questions people ask before they buy.",
       "patterns": [
-        "pricing"
+        "pricing",
+        "faq"
       ],
       "data": {},
       "components": [
@@ -7326,7 +7444,8 @@
           "lead": "Every plan has every class. Plans differ in support and sign-in.",
           "children": [
             "plans",
-            "more"
+            "more",
+            "faq"
           ],
           "component": "Section"
         },
@@ -7536,6 +7655,96 @@
         {
           "id": "more-link",
           "label": "Talk to us",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "faq",
+          "gap": "md",
+          "children": [
+            "faq-title",
+            "faq-questions",
+            "faq-ask"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "faq-title",
+          "text": "Questions",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "faq-questions",
+          "gap": "none",
+          "children": [
+            "faq-q1",
+            "faq-q2",
+            "faq-q3"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "faq-q1",
+          "title": "Do I need a build step?",
+          "open": true,
+          "children": [
+            "faq-q1-a"
+          ],
+          "component": "Accordion"
+        },
+        {
+          "id": "faq-q1-a",
+          "text": "No. Link one stylesheet and every class already exists.",
+          "component": "Text"
+        },
+        {
+          "id": "faq-q2",
+          "title": "Does it work in a CMS?",
+          "open": false,
+          "children": [
+            "faq-q2-a"
+          ],
+          "component": "Accordion"
+        },
+        {
+          "id": "faq-q2-a",
+          "text": "Yes. Any class works in any HTML, including what an editor writes.",
+          "component": "Text"
+        },
+        {
+          "id": "faq-q3",
+          "title": "Can I change the colours?",
+          "open": false,
+          "children": [
+            "faq-q3-a"
+          ],
+          "component": "Accordion"
+        },
+        {
+          "id": "faq-q3-a",
+          "text": "Set the palette tokens in your own stylesheet; every class follows.",
+          "component": "Text"
+        },
+        {
+          "id": "faq-ask",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "faq-ask-text",
+            "faq-ask-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "faq-ask-text",
+          "text": "Something else?",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "faq-ask-link",
+          "label": "Ask us",
           "href": "#",
           "component": "Link"
         }

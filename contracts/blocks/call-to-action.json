@@ -4,10 +4,19 @@
   "id": "call-to-action",
   "name": "Call to action",
   "since": "0.20.0",
-  "description": "The last section of a landing page, on the brand solid: what to do, why, and the action.",
+  "description": "The last section of a landing page, on the brand solid: what to do, why, and the action, then a quieter way to keep in touch: the newsletter's email field.",
   "tree": [
     {
       "id": "root",
+      "component": "column",
+      "gap": "lg",
+      "children": [
+        "band",
+        "news"
+      ]
+    },
+    {
+      "id": "band",
       "component": "section",
       "tone": "accent",
       "title": "Start with one stylesheet",
@@ -31,6 +40,10 @@
       "action": {
         "name": "start"
       }
+    },
+    {
+      "id": "news",
+      "pattern": "newsletter"
     }
   ]
 }

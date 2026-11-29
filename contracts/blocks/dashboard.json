@@ -4,7 +4,7 @@
   "id": "dashboard",
   "name": "Dashboard",
   "since": "0.20.0",
-  "description": "A page header, a row of figures, then the table the figures summarise, with a link to see all of it.",
+  "description": "A page header, a row of figures, then the table the figures summarise under a search and a status filter, with a link to see all of it.",
   "tree": [
     {
       "id": "root",
@@ -82,7 +82,7 @@
       "gap": "sm",
       "children": [
         "recent-head",
-        "recent-table"
+        "filter"
       ]
     },
     {
@@ -108,50 +108,8 @@
       "href": "#"
     },
     {
-      "id": "recent-table",
-      "component": "table",
-      "label": "Recent invoices",
-      "columns": [
-        {
-          "label": "Invoice",
-          "align": "start"
-        },
-        {
-          "label": "Status"
-        },
-        {
-          "label": "Amount",
-          "align": "end"
-        }
-      ],
-      "rows": [
-        [
-          "1042",
-          {
-            "child": "paid"
-          },
-          "€1,200"
-        ],
-        [
-          "1041",
-          {
-            "child": "due"
-          },
-          "€860"
-        ]
-      ]
-    },
-    {
-      "id": "paid",
-      "component": "badge",
-      "label": "Paid",
-      "tone": "success"
-    },
-    {
-      "id": "due",
-      "component": "badge",
-      "label": "Due",
-      "tone": "warning"
+      "id": "filter",
+      "pattern": "filter-bar"
     }
   ]
 }
