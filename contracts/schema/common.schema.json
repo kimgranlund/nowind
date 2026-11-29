@@ -66,7 +66,8 @@
                   "url",
                   "enum",
                   "boolean",
-                  "id"
+                  "id",
+                  "numbers"
                 ]
               },
               "values": {
@@ -112,7 +113,7 @@
         },
         "variants": {
           "type": "object",
-          "description": "prop \u2192 value \u2192 classes. Every value of an enum prop, or true and false of a boolean, has a class set (empty when it adds none). A key may add a condition, prop|cond (inheritSize|size!=icon): the set applies only when it holds.",
+          "description": "prop → value → classes. Every value of an enum prop, or true and false of a boolean, has a class set (empty when it adds none). A key may add a condition, prop|cond (inheritSize|size!=icon): the set applies only when it holds.",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": {
@@ -387,7 +388,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Two-way bindings: prop \u2192 the DOM property the runtime reads back into the data model when it changes (value, checked)."
+          "description": "Two-way bindings: prop → the DOM property the runtime reads back into the data model when it changes (value, checked)."
         }
       }
     },

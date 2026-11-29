@@ -16,7 +16,10 @@
 // attribute that comes out empty is left out. A variants key may carry a condition, prop|cond: the class set applies
 // only when cond holds (inheritSize|size!=icon). A part with a slot holds the children prop it names: an array of
 // already-rendered HTML strings (the A2UI runtime renders each child component first); with wrap, each child sits in
-// that element (a carousel's slides in <li>).
+// that element (a carousel's slides in <li>). A contract's derive ({"plot": "chart"}) computes a value from the props
+// before rendering, with a pure function from chart-geometry.mjs (DERIVE), read in templates like a prop ({plot.area}).
+
+import { DERIVE } from "./chart-geometry.mjs";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -105,8 +108,14 @@ function renderPart(contract, part, props, item) {
   return `${open}${text}${raw}${kids}</${part.element}>`;
 }
 
+export function derived(contract, props) {
+  const out = { ...props };
+  for (const [name, fn] of Object.entries(contract.derive || {})) out[name] = DERIVE[fn](out);
+  return out;
+}
+
 export function render(contract, props = {}) {
-  return renderPart(contract, contract.root, withDefaults(contract, props));
+  return renderPart(contract, contract.root, derived(contract, withDefaults(contract, props)));
 }
 
 // Every part, depth first, for checks that walk the anatomy.

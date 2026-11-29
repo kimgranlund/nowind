@@ -655,7 +655,7 @@
         "identify": "a bordered surface holding content",
         "height": "content height",
         "padding": "p-md",
-        "gap": "gap-xs to gap-md inside",
+        "gap": "none: a card is a block whose parts stack in normal flow, spaced by space-y-* (a margin after each part but the last, so margins collapse), or by each part's own padding where a part bleeds to the card's edge (a chart's plot). A row inside a card keeps its own gap.",
         "corner": "rounded-md",
         "status": "decided",
         "current": "21 on p-md rounded-md"

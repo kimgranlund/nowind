@@ -939,7 +939,7 @@ def _stack(html_):
     return '<div class="flex flex-col gap-md">\n' + "\n".join(f"<div>\n{h}\n</div>" for h in html_) + "\n</div>"
 
 
-_STAT = '<div class="flex flex-col gap-3xs p-md rounded-md bg-neutral-1 border border-neutral-6">\n    <span class="text-sm fg-neutral-11">{label}</span>\n    <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>\n  </div>'
+_STAT = '<div class="p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-3xs">\n    <span class="block text-sm fg-neutral-11">{label}</span>\n    <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>\n  </div>'
 STATE_DEMOS = {
     "selected": _stack([_snip("tabs"), _snip("segmented"), _snip("pagination")]),
     "native": _stack([_snip("form-controls"), _snip("text-field", "states")]),
@@ -957,9 +957,9 @@ def _material_card(m):
     lens = " lens" if m == "glass" else ""
     label = ('<span class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-kicker fg-weak">glass</span><span data-lens-label class="text-caption fg-weak">Lens</span></span>'
              if m == "glass" else f'<span class="text-kicker fg-weak">{m}</span>')
-    return f"""  <div class="material-{m}{lens} flex flex-col gap-field p-surface rounded-md relief-ground bg border border-weak">
+    return f"""  <div class="material-{m}{lens} p-surface rounded-md relief-ground bg border border-weak space-y-field">
     {label}
-    <span class="text-title">Invite your team</span>
+    <span class="block text-title">Invite your team</span>
     <input class="relief-field h-control px-control rounded-sm border bg text-control-md w-full" placeholder="name@example.com" aria-label="Email">
     <div class="flex flex-wrap gap-row">
       <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-solid-accent-1 hover:bg-solid-accent-1-strong fg-on-solid-accent-1 text-title-sm cursor-pointer"><span>Invite</span></button>
@@ -971,8 +971,8 @@ def _material_card(m):
 MATERIAL_DEMOS = {
     "materials": '<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>\n<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-group">\n'
                  + "\n".join(_material_card(m) for m in ["flat", "physical", "frosted", "glass", "outline"]) + "\n</div>",
-    "reliefs": """<div class="material-physical flex flex-col gap-field p-surface rounded-md relief-ground bg border border-weak max-w-form">
-  <span class="text-caption fg-weak">relief-ground: the panel others sit on</span>
+    "reliefs": """<div class="material-physical p-surface rounded-md relief-ground bg border border-weak max-w-form space-y-field">
+  <span class="block text-caption fg-weak">relief-ground: the panel others sit on</span>
   <input class="relief-field h-control px-control rounded-sm border bg text-control-md w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-row">
     <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-solid-accent-1 hover:bg-solid-accent-1-strong fg-on-solid-accent-1 text-title-sm cursor-pointer"><span>relief-raised-solid</span></button>
@@ -1598,7 +1598,7 @@ def geometry_audit():
         "badge": ({"h-nested"}, {"px-nested"}, set(), {"rounded-full"}),
         "round marker": ({"size-nested", "size-control"}, {"p-0"}, None, {"rounded-full"}),
         "keycap": ({"h-nested"}, {"px-2xs"}, set(), {"rounded-xs"}),
-        "card": (None, {"p-md", "p-0"}, None, {"rounded-md"}),
+        "card": (None, {"p-md", "p-0"}, set(), {"rounded-md"}),  # no gap: a card's parts stack with space-y-* or their own padding
         "option card": (None, {"p-sm"}, {"gap-sm"}, {"rounded-sm"}),
         "popover": (None, {"p-inset"}, None, {"rounded-md"}),
         "tooltip": (None, {"py-2xs", "px-xs"}, None, {"rounded-sm"}),
@@ -1757,6 +1757,13 @@ def lint_examples():
         for t in sorted({t for c in re.findall(r'class="([^"]*)"', h) for t in c.split()}):
             if t not in defined and not re.match(r"ph(-|$)", t):
                 errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (classes.md lists them; variants cover the steps in AGENTS.md).")
+    data_props = set(re.findall(r"\(--([\w-]+)\)", " ".join(defined)))
+    for w, h in example_sources():
+        for st in re.findall(r'style="([^"]*)"', h):
+            for decl in filter(None, (d.strip() for d in st.split(";"))):
+                name = decl.split(":", 1)[0].strip()
+                if not name.startswith("--") or name[2:] not in data_props:
+                    errors.append(f"{w}: style sets {name}, but an example's style may hold only the data properties the utilities read ({', '.join('--' + d for d in sorted(data_props))}). Fix: a class for the look, a data property for where a mark sits.")
     errors += defaults_gap_audit()
     findings, unclassified = type_audit()
     errors += [f"{w}: {k} text is text-{eff}; the size contract wants text-{want}. Fix: the contract's size (sizeContract in theme/theme.type-roles.manifest.json). {lab}" for w, k, eff, want, lab in findings]

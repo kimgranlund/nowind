@@ -375,6 +375,13 @@
       "page": "site/docs/semantic.html#class-material-outline"
     },
     {
+      "class": "anchor-name-(--anchor)",
+      "category": "Motion, anchors and select",
+      "semantic": false,
+      "declares": "anchor-name: var(--anchor)",
+      "page": "site/docs/classes.html#class-anchor-name-_--anchor_"
+    },
+    {
       "class": "transition",
       "category": "Motion, anchors and select",
       "semantic": false,
@@ -527,6 +534,13 @@
       "semantic": false,
       "declares": "position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)",
       "page": "site/docs/classes.html#class-anchor-center"
+    },
+    {
+      "class": "anchor-top-center",
+      "category": "Motion, anchors and select",
+      "semantic": false,
+      "declares": "position-area: block-start center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-xs)",
+      "page": "site/docs/classes.html#class-anchor-top-center"
     },
     {
       "class": "anchor-below",
@@ -8159,6 +8173,83 @@
       "page": "site/docs/classes.html#class-not-sr-only"
     },
     {
+      "class": "space-y-0",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: 0",
+      "page": "site/docs/classes.html#class-space-y-0"
+    },
+    {
+      "class": "space-y-3xs",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-3xs)",
+      "page": "site/docs/classes.html#class-space-y-3xs"
+    },
+    {
+      "class": "space-y-2xs",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-2xs)",
+      "page": "site/docs/classes.html#class-space-y-2xs"
+    },
+    {
+      "class": "space-y-xs",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-xs)",
+      "page": "site/docs/classes.html#class-space-y-xs"
+    },
+    {
+      "class": "space-y-sm",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-sm)",
+      "page": "site/docs/classes.html#class-space-y-sm"
+    },
+    {
+      "class": "space-y-md",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-md)",
+      "page": "site/docs/classes.html#class-space-y-md"
+    },
+    {
+      "class": "space-y-lg",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-lg)",
+      "page": "site/docs/classes.html#class-space-y-lg"
+    },
+    {
+      "class": "space-y-xl",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-xl)",
+      "page": "site/docs/classes.html#class-space-y-xl"
+    },
+    {
+      "class": "space-y-2xl",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-2xl)",
+      "page": "site/docs/classes.html#class-space-y-2xl"
+    },
+    {
+      "class": "space-y-3xl",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-3xl)",
+      "page": "site/docs/classes.html#class-space-y-3xl"
+    },
+    {
+      "class": "space-y-4xl",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--space-4xl)",
+      "page": "site/docs/classes.html#class-space-y-4xl"
+    },
+    {
       "class": "scroll-mt-3xs",
       "category": "Layout and misc",
       "semantic": false,
@@ -8969,6 +9060,104 @@
       "semantic": false,
       "declares": "z-index: 100",
       "page": "site/docs/classes.html#class-z-100"
+    },
+    {
+      "class": "start-(--x)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "inset-inline-start: var(--x)",
+      "page": "site/docs/classes.html#class-start-_--x_"
+    },
+    {
+      "class": "start-(--lo)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "inset-inline-start: var(--lo)",
+      "page": "site/docs/classes.html#class-start-_--lo_"
+    },
+    {
+      "class": "bottom-(--y)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "bottom: var(--y)",
+      "page": "site/docs/classes.html#class-bottom-_--y_"
+    },
+    {
+      "class": "top-(--y)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "top: var(--y)",
+      "page": "site/docs/classes.html#class-top-_--y_"
+    },
+    {
+      "class": "bottom-(--y0)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "bottom: var(--y0)",
+      "page": "site/docs/classes.html#class-bottom-_--y0_"
+    },
+    {
+      "class": "w-(--w)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "width: var(--w)",
+      "page": "site/docs/classes.html#class-w-_--w_"
+    },
+    {
+      "class": "w-(--span)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "width: var(--span)",
+      "page": "site/docs/classes.html#class-w-_--span_"
+    },
+    {
+      "class": "h-(--h)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "height: var(--h)",
+      "page": "site/docs/classes.html#class-h-_--h_"
+    },
+    {
+      "class": "clip-(--shape)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "clip-path: var(--shape)",
+      "page": "site/docs/classes.html#class-clip-_--shape_"
+    },
+    {
+      "class": "position-anchor-(--anchor)",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "position-anchor: var(--anchor)",
+      "page": "site/docs/classes.html#class-position-anchor-_--anchor_"
+    },
+    {
+      "class": "interest-delay-0",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "interest-delay: 0s",
+      "page": "site/docs/classes.html#class-interest-delay-0"
+    },
+    {
+      "class": "h-mark",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "height: var(--space-3xs)",
+      "page": "site/docs/classes.html#class-h-mark"
+    },
+    {
+      "class": "bg-dash",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2))",
+      "page": "site/docs/classes.html#class-bg-dash"
+    },
+    {
+      "class": "mask-fade",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "mask-image: linear-gradient(to bottom, black, transparent 96%)",
+      "page": "site/docs/classes.html#class-mask-fade"
     },
     {
       "class": "opacity-0",

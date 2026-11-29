@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy forty-one ways and confirm each check fails
+//   node scripts/check.mjs --self-test  break a copy forty-three ways and confirm each check fails
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
@@ -103,8 +103,9 @@ function check(root) {
   for (const file of manifests) {
     const text = readFileSync(file, "utf8");
     JSON.parse(text);
-    // A token followed by "-{", "-N" or a placeholder is a pattern, and a flag followed by a number is a CLI option.
-    for (const m of text.matchAll(/(?<![\w}-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
+    // A token followed by "-{", "-N" or a placeholder is a pattern, a flag followed by a number is a CLI option, and a
+    // name in parentheses is a data property a class reads (h-(--h)), which the markup sets, not the theme.
+    for (const m of text.matchAll(/(?<![\w}(-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
       if (COMPANIONS.has(m[0].slice(2))) continue;
       if (!defined.has(m[0])) errors.push(`${rel(file)}: names ${m[0]}, which no CSS file defines. Fix: update the manifest in the same change as the CSS.`);
     }
@@ -295,6 +296,8 @@ if (process.argv.includes("--self-test")) {
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
     ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
     ["pattern tree using a component its docs entry doesn't name", "contracts/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
+    ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs"', '"flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6"'), "card: gap gap-2xs"],
+    ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('style="--x: ', 'style="left: 2px; --x: '), "style sets left"],
     ["block tree embedding a pattern its docs entry doesn't name", "contracts/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
     ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
     ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],

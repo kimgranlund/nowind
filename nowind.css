@@ -298,6 +298,17 @@
   .-me-3xl { margin-inline-end: calc(var(--space-3xl) * -1); }
   .-me-4xl { margin-inline-end: calc(var(--space-4xl) * -1); }
   .me-auto { margin-inline-end: auto; }
+  .space-y-0 { --_space-y: 0; }
+  .space-y-3xs { --_space-y: var(--space-3xs); }
+  .space-y-2xs { --_space-y: var(--space-2xs); }
+  .space-y-xs { --_space-y: var(--space-xs); }
+  .space-y-sm { --_space-y: var(--space-sm); }
+  .space-y-md { --_space-y: var(--space-md); }
+  .space-y-lg { --_space-y: var(--space-lg); }
+  .space-y-xl { --_space-y: var(--space-xl); }
+  .space-y-2xl { --_space-y: var(--space-2xl); }
+  .space-y-3xl { --_space-y: var(--space-3xl); }
+  .space-y-4xl { --_space-y: var(--space-4xl); }
   .gap-0 { gap: 0; }
   .gap-x-0 { column-gap: 0; }
   .gap-y-0 { row-gap: 0; }
@@ -447,6 +458,21 @@
   .z-80 { z-index: 80; }
   .z-90 { z-index: 90; }
   .z-100 { z-index: 100; }
+  .start-\(--x\) { inset-inline-start: var(--x); }
+  .start-\(--lo\) { inset-inline-start: var(--lo); }
+  .bottom-\(--y\) { bottom: var(--y); }
+  .top-\(--y\) { top: var(--y); }
+  .bottom-\(--y0\) { bottom: var(--y0); }
+  .w-\(--w\) { width: var(--w); }
+  .w-\(--span\) { width: var(--span); }
+  .h-\(--h\) { height: var(--h); }
+  .clip-\(--shape\) { clip-path: var(--shape); }
+  .anchor-name-\(--anchor\) { anchor-name: var(--anchor); }
+  .position-anchor-\(--anchor\) { position-anchor: var(--anchor); }
+  .interest-delay-0 { interest-delay: 0s; }
+  .h-mark { height: var(--space-3xs); }
+  .bg-dash { background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2)); }
+  .mask-fade { mask-image: linear-gradient(to bottom, black, transparent 96%); }
   .text-xs { font-size: var(--text-xs); line-height: var(--_leading, var(--text-xs--line-height)); }
   .text-sm { font-size: var(--text-sm); line-height: var(--_leading, var(--text-sm--line-height)); }
   .text-base { font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); }
@@ -1223,6 +1249,7 @@
   .anchor-start { position-area: inline-start span-block-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-inline: var(--space-3xs); min-block-size: anchor-size(height); }
   .anchor-bottom-end { position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
   .anchor-center { position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); }
+  .anchor-top-center { position-area: block-start center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-xs); }
   .anchor-below { max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0; }
   .select-base { appearance: base-select; align-items: center; }
   .duration-fade { --_duration: var(--duration-fade); transition-duration: var(--duration-fade); }
@@ -1486,6 +1513,17 @@
   .scroll-markers > *::scroll-marker:hover { background-color: var(--neutral-8); }
   .scroll-markers > *::scroll-marker:target-current { background-color: var(--accent-1-9); }
   .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }
+  :where(.space-y-0 > :not(:last-child)) { margin-block-end: 0; }
+  :where(.space-y-3xs > :not(:last-child)) { margin-block-end: var(--space-3xs); }
+  :where(.space-y-2xs > :not(:last-child)) { margin-block-end: var(--space-2xs); }
+  :where(.space-y-xs > :not(:last-child)) { margin-block-end: var(--space-xs); }
+  :where(.space-y-sm > :not(:last-child)) { margin-block-end: var(--space-sm); }
+  :where(.space-y-md > :not(:last-child)) { margin-block-end: var(--space-md); }
+  :where(.space-y-lg > :not(:last-child)) { margin-block-end: var(--space-lg); }
+  :where(.space-y-xl > :not(:last-child)) { margin-block-end: var(--space-xl); }
+  :where(.space-y-2xl > :not(:last-child)) { margin-block-end: var(--space-2xl); }
+  :where(.space-y-3xl > :not(:last-child)) { margin-block-end: var(--space-3xl); }
+  :where(.space-y-4xl > :not(:last-child)) { margin-block-end: var(--space-4xl); }
   .h-control > .h-full { height: auto; align-self: stretch; }
   .h-control > .h-full:not(.aspect-square) { min-height: 0; }
   .h-nested > .h-full { height: auto; align-self: stretch; }

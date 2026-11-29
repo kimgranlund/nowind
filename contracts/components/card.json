@@ -38,7 +38,7 @@
   "root": {
     "part": "root",
     "element": "article",
-    "class": "flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6",
+    "class": "p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs",
     "variants": {
       "elevation": {
         "flat": "",
@@ -50,7 +50,7 @@
         "part": "kicker",
         "element": "span",
         "when": "kicker",
-        "class": "text-xs font-mono uppercase tracking-widest fg-accent-1-11",
+        "class": "block text-xs font-mono uppercase tracking-widest fg-accent-1-11",
         "text": "{kicker}"
       },
       {

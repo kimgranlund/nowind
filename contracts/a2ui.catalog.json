@@ -635,6 +635,170 @@
       ],
       "additionalProperties": false
     },
+    "Chart": {
+      "type": "object",
+      "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Every kind runs to the edges of its box, with the tick values floating over the marks as pills; a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot. A caption names it, an optional summary says what it shows, and a table behind it reads every value. Not for when one figure matters more than its history: use Stat. Not for when people compare exact values more than they read a shape: use Table.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Chart"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chart's title: what it shows, in a word or two (Revenue)."
+        },
+        "description": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A line under the title, smaller: the period and the unit (By month, thousands of euros). Hidden in a box narrower than the @sm container width, where the title has to say enough."
+        },
+        "figure": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A headline figure over a small chart (256), with figureLabel under it (Total sessions)."
+        },
+        "figureLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the headline figure counts."
+        },
+        "series": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The series' name, for the legend a large chart shows beside its title (Revenue, Low to high). Small charts (snapshot, or a box narrower than @md) leave the legend out."
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The parts' names, bottom up, for a stacked column's legend and tooltips (Basic, Plus, Pro)."
+        },
+        "summary": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the chart says, in a sentence, for screen readers (August leads with 22 enrollments)."
+        },
+        "kind": {
+          "enum": [
+            "column",
+            "histogram",
+            "stacked",
+            "line",
+            "area",
+            "range"
+          ],
+          "description": "column (a bar per datum from zero, rounded at its value end), histogram (already-binned counts as bars flush to the edges with a narrow gap), stacked (a column per datum built from its parts, a legend naming them), line, area (a smoothed curve over a fill that fades down), or range (a row per datum, a bar from low to high on a shared scale: a forecast's temperatures).",
+          "default": "column"
+        },
+        "data": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "What the datum is (a day, a month)."
+              },
+              "title": {
+                "type": "string",
+                "description": "Its full name, for the tooltip (March 2026); the label if left out."
+              },
+              "value": {
+                "type": "number",
+                "description": "Its value; column, line and area. Leave it out for a missing value."
+              },
+              "low": {
+                "type": "number",
+                "description": "Its low; range."
+              },
+              "high": {
+                "type": "number",
+                "description": "Its high; range."
+              },
+              "current": {
+                "type": "boolean",
+                "description": "This datum is now: today in a forecast, this month in a year. A range row sits on a band with its label in the accent, and the label is marked aria-current=\"date\"."
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Its parts, bottom up; stacked. The column is their sum."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The series, in order. A datum with no value leaves a gap: a line breaks there and a faint dashed line bridges it, and a run of one point is a dot."
+        },
+        "min": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The scale's floor. Default: zero for columns and areas, and for a line unless its data sits far from zero (a share price), where it is the data's low rounded down to a tick. Set it for an area that should fit its data."
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The scale's ceiling. Default: the data's high rounded up to a tick."
+        },
+        "prefix": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Printed before each value ($)."
+        },
+        "unit": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Printed after each value (°, %)."
+        },
+        "tone": {
+          "enum": [
+            "accent",
+            "success",
+            "danger"
+          ],
+          "description": "The series colour: the brand, or a price that rose or fell.",
+          "default": "accent"
+        },
+        "size": {
+          "enum": [
+            "full",
+            "snapshot"
+          ],
+          "description": "full (a large chart: gridlines, tick values, x labels and its legend) or snapshot (a small one: the marks alone, the same data and scale, for a widget or a stat). Both show a tooltip with the label and value on hover.",
+          "default": "full"
+        },
+        "fit": {
+          "enum": [
+            "ratio",
+            "fill"
+          ],
+          "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a widget).",
+          "default": "ratio"
+        },
+        "frame": {
+          "enum": [
+            "none",
+            "card"
+          ],
+          "description": "none, or card (a bordered surface the plot bleeds to and its corners clip).",
+          "default": "none"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "Actions at the end of a large chart's header: a period select."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "data"
+      ],
+      "additionalProperties": false
+    },
     "CheckBox": {
       "type": "object",
       "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
@@ -8169,6 +8333,7 @@
     "Callout": "components/callout.json",
     "Card": "components/card.json",
     "Carousel": "components/carousel.json",
+    "Chart": "components/chart.json",
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",
     "CodeBlock": "components/code-block.json",

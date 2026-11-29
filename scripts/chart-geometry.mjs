@@ -1,0 +1,164 @@
+// Chart geometry for the chart contract, after native-dom-charts' geometry: pure functions from data to percentages of
+// the plot, so every mark is an HTML element placed by custom properties (--x, --y, --w, --h, --shape) and the chart
+// fills whatever container holds it. No DOM, no SVG, no measuring; it runs in node and in the browser, and render.mjs
+// calls it through a contract's derive.
+
+const STEPS = [1, 2, 2.5, 5, 10];
+const r = (n) => Math.round(n * 100) / 100;
+const finite = (v) => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+
+// A tick step near a quarter of the span, on the 1, 2, 2.5, 5 ladder.
+export function niceStep(span, count = 4) {
+  if (!(span > 0)) return 1;
+  const raw = span / count, mag = 10 ** Math.floor(Math.log10(raw));
+  return STEPS.find((s) => s * mag >= raw) * mag;
+}
+
+// A value as printed: grouped digits, at most one decimal, a true minus, the prefix and unit beside it.
+export function format(v, { prefix = "", unit = "" } = {}) {
+  const n = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(Math.abs(v));
+  return `${v < 0 ? "−" : ""}${prefix}${n}${unit}`;
+}
+
+// The domain: min and max given, else from the data. Columns and areas show magnitude, so they include zero, as in
+// native-dom-charts; a line includes it too unless the data sits far from it (a share price), where the scale fits the
+// data and the floor is not zero.
+export function scale(values, { kind = "column", min, max, nice = true } = {}) {
+  let lo = Math.min(...values), hi = Math.max(...values);
+  const near = lo >= 0 ? lo <= (hi - lo) * 2 : hi >= 0 || -hi <= (hi - lo) * 2;
+  if (kind === "column" || kind === "area" || (kind === "line" && near)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  lo = min ?? lo; hi = max ?? hi;  // a given bound wins before the step is chosen, so the ticks fit what is drawn
+  const step = niceStep(hi - lo || Math.abs(hi) || 1);
+  // A scale with ticks rounds out to whole steps; one without (a snapshot) ends at the data, so the marks take the height.
+  lo = min ?? (nice ? Math.floor(lo / step) * step : lo);
+  hi = max ?? (nice ? Math.ceil(hi / step) * step : hi);
+  if (hi === lo) hi = lo + step;
+  const at = (v) => r(((v - lo) / (hi - lo)) * 100);  // percent from the bottom (or the start, for a range)
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 1e6; v += step) ticks.push({ value: r(v), y: at(v) });
+  return { min: lo, max: hi, step, at, ticks };
+}
+
+// Monotone smoothstep between samples (native-dom-charts' area curve): it stays between neighbouring values, so it
+// never overshoots the data.
+export function smooth(points, sub) {
+  if (points.length < 2 || sub < 2) return points;
+  const out = [];
+  for (let i = 0; i < points.length - 1; i++) for (let j = 0; j < sub; j++) {
+    const t = j / sub, u = t * t * (3 - 2 * t), a = points[i], b = points[i + 1];
+    out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * u });
+  }
+  out.push(points.at(-1));
+  return out;
+}
+
+// One continuous ribbon about a run of points, with bounded miter joins. The direction of each normal comes from the
+// plot's aspect (known for fit=ratio, assumed for fill) and the offset is in pixels, so the stroke keeps its width at
+// any size with no measuring: calc(x% + nx px) calc(y% + ny px).
+export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
+  if (points.length < 2) return "";
+  const p = points.map((v) => ({ x: v.x * aspect, y: v.y }));
+  const normals = p.slice(1).map((v, i) => { const dx = v.x - p[i].x, dy = v.y - p[i].y, l = Math.hypot(dx, dy) || 1; return { x: -dy / l, y: dx / l }; });
+  const edge = points.map((v, i) => {
+    const a = normals[Math.max(0, i - 1)], b = normals[Math.min(i, normals.length - 1)];
+    const den = Math.max(0.25, 1 + a.x * b.x + a.y * b.y);
+    return { ...v, nx: (a.x + b.x) / den, ny: (a.y + b.y) / den };
+  });
+  const side = (v, s) => { const ox = r(v.nx * s * stroke / 2), oy = r(v.ny * s * stroke / 2); return `calc(${r(v.x)}% ${ox < 0 ? "-" : "+"} ${Math.abs(ox)}px) calc(${r(v.y)}% ${oy < 0 ? "-" : "+"} ${Math.abs(oy)}px)`; };
+  return `polygon(${[...edge.map((v) => side(v, 1)), ...[...edge].reverse().map((v) => side(v, -1))].join(", ")})`;
+}
+
+// Everything a chart contract draws, from its props: the scale and its ticks, one point per datum, the line and area
+// runs (a missing value splits them; a run of one is a dot), the x labels in density tiers, and the table rows.
+// Card floor (native-dom-charts): a full-size cartesian chart whose scale starts at zero takes the bottom of its box as
+// zero, drops the zero tick and floats its x labels over the plot; any other floor keeps its lowest tick and labels below.
+// The paint of each part of a stacked column, bottom up, and of its legend swatch: shades of the chart's tone, its
+// solid (9), then 11 and 12 (a mark holds no text, so the paint contract allows them), then 5.
+const TONES = { accent: "accent-1", success: "success", danger: "danger" };
+export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
+
+export function chart({ kind = "column", data = [], stack = [], tone = "accent", min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2 } = {}) {
+  const fmt = (v) => format(v, { prefix, unit });
+  const range = kind === "range", curve = kind === "line" || kind === "area", stacked = kind === "stacked";
+  const bars = kind === "column" || kind === "histogram" || stacked;
+  const sum = (d) => (Array.isArray(d.parts) ? d.parts.reduce((a, b) => a + Number(b || 0), 0) : NaN);
+  const valueOf = (d) => (stacked ? sum(d) : Number(d.value));
+  const known = (d) => (range ? finite(d.low) && finite(d.high) : stacked ? Array.isArray(d.parts) && d.parts.length > 0 : finite(d.value));
+  const values = data.filter(known).flatMap((d) => (range ? [Number(d.low), Number(d.high)] : [valueOf(d)]));
+  if (!values.length) return { empty: true, ticks: [], points: [], runs: [], dots: [], bridges: [], legend: [] };
+  const s = scale(values, { kind, min, max });
+  const n = data.length, slot = 100 / n;
+  const zero = s.at(Math.min(Math.max(0, s.min), s.max));
+  const cardFloor = size === "full" && !range && s.min === 0;
+  // Labels: about three in a narrow box, about six from the @md container width up. A curve's end labels sit on the
+  // box's edges, so they go.
+  const every = Math.max(1, Math.ceil(n / 3)), half = Math.max(1, Math.ceil(n / 6));
+  // Bars share the width evenly. Columns and stacked columns keep one gap, 0.7 of a bar, between bars and at both
+  // edges, so the spacing reads the same everywhere; a histogram's bins sit flush to the edges with a narrow gap, so
+  // the distribution reads as one shape.
+  const ratio = kind === "histogram" ? 0.06 : 0.7, edge = kind === "histogram" ? 0 : 1;
+  const cw = 100 / (n + ratio * (n - 1 + 2 * edge)), cg = cw * ratio;
+  const colX = (i) => edge * cg + i * (cw + cg);
+  const xOf = (i) => r(curve ? (n === 1 ? 50 : (i / (n - 1)) * 100) : bars ? colX(i) + cw / 2 : (i + 0.5) * slot);
+  const points = data.map((d, i) => {
+    const edge = curve && (i === 0 || i === n - 1);
+    const tier = edge ? "none" : i % every === 0 ? "all" : i % half === 0 ? "wide" : "none";
+    const show = tier === "all" ? "flex" : tier === "wide" ? "hidden @md:flex" : "hidden";  // the label's display, by tier
+    const p = { label: d.label, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d) };
+    if (!p.known) return { ...p, text: "No data" };
+    if (range) {
+      const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));
+      return { ...p, lo, span: r(hi - lo), low: fmt(Number(d.low)), high: fmt(Number(d.high)), text: `${fmt(Number(d.low))} to ${fmt(Number(d.high))}` };
+    }
+    const v = valueOf(d), y = s.at(v);
+    const q = { ...p, y, top: r(100 - y), y0: r(Math.min(y, zero)), h: r(Math.abs(y - zero)), neg: v < 0, text: fmt(v), bar: bars && !stacked, stack: stacked };
+    q.corner = kind === "histogram" ? "rounded-ss-xs rounded-se-xs" : v < 0 ? "rounded-es-sm rounded-ee-sm" : "rounded-ss-sm rounded-se-sm";
+    if (stacked) {
+      q.segments = d.parts.map((part, j) => ({ h: r(v ? (Number(part || 0) / v) * 100 : 0), paint: parts(tone)[j % 4], name: stack[j] ?? `Part ${j + 1}`, value: fmt(Number(part || 0)) }));
+      q.text = `${fmt(v)}: ${d.parts.map((part, j) => `${stack[j] ?? `Part ${j + 1}`} ${fmt(Number(part || 0))}`).join(", ")}`;
+    }
+    return q;
+  });
+  // Hover: each datum owns a strip of the plot, halfway to each neighbour; the strip is an interest invoker whose
+  // tooltip is a popover in the top layer, anchored to the point (tx, ty), so no container clips it.
+  points.forEach((p, i) => {
+    if (range || !p.known) return;
+    const lo = i === 0 ? 0 : (points[i - 1].cx + p.cx) / 2;  // the strip runs halfway to each neighbour
+    const hi = i === n - 1 ? 100 : (points[i + 1].cx + p.cx) / 2;
+    p.hx = r(lo); p.hw = r(hi - lo); p.tx = r(((p.cx - lo) / (hi - lo || 1)) * 100);
+    const tip = Math.max(p.y, Math.min(zero, p.y));  // a column's tooltip hangs from its value end
+    p.ty = r(tip);
+  });
+  const runs = [], dots = [], bridges = [];
+  if (curve) {
+    const aspect = fit === "ratio" ? 16 / 9 : 2;
+    let cur = [];
+    const flush = () => {
+      if (cur.length === 1) dots.push({ x: cur[0].x, y: r(100 - cur[0].y) });
+      if (cur.length > 1) {
+        const pts = kind === "area" ? smooth(cur, Math.min(10, Math.max(2, Math.ceil(48 / n)))) : cur;
+        const base = r(100 - zero);
+        runs.push({
+          stroke: ribbon(pts, { aspect, stroke }),
+          area: `polygon(${r(pts[0].x)}% ${base}%, ${pts.map((q) => `${r(q.x)}% ${r(q.y)}%`).join(", ")}, ${r(pts.at(-1).x)}% ${base}%)`,
+        });
+      }
+      cur = [];
+    };
+    points.forEach((p) => (p.known ? cur.push({ x: p.cx, y: p.top }) : flush()));
+    flush();
+    // A gap is bridged by a faint dashed ribbon from the last point before it to the first after it.
+    let prev = null, gap = false;
+    for (const p of points) {
+      if (!p.known) { gap = prev !== null; continue; }
+      if (gap) bridges.push({ shape: ribbon([prev, { x: p.cx, y: p.top }], { aspect, stroke }) });
+      prev = { x: p.cx, y: p.top }; gap = false;
+    }
+  }
+  const ticks = s.ticks.filter((t) => !(cardFloor && t.y === 0)).map((t) => ({ ...t, text: fmt(t.value) }));
+  const legend = stacked ? stack.map((label, j) => ({ label, paint: parts(tone)[j % 4] })) : [];
+  return { empty: false, cardFloor, curve, legend, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
+}
+
+// The derive functions a contract may name: each takes the props and returns one value the templates read.
+export const DERIVE = { chart };

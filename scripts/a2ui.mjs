@@ -24,7 +24,7 @@ const TYPES = {
   url: () => ({ ...ref("DynamicString"), description: "https, http, data or a relative path; anything else draws nothing." }),
   rows: () => ({ type: "array", items: { type: "array", items: { anyOf: [{ type: "string" }, { type: "object", required: ["child"], additionalProperties: false, properties: { child: ref("ComponentId") } }] } }, description: "Rows, each a list of cells in column order: a cell is text, or {\"child\": id} to hold a component (a checkbox, a badge)." }),
   items: (p) => {  // a list of objects, each with the contract's fields as literals (a label and an icon)
-    const field = (f) => (f.type === "enum" ? { enum: f.values } : f.type === "icon" ? TYPES.icon() : f.type === "id" ? ref("ComponentId") : { type: f.type === "url" ? "string" : f.type });
+    const field = (f) => (f.type === "enum" ? { enum: f.values } : f.type === "icon" ? TYPES.icon() : f.type === "id" ? ref("ComponentId") : f.type === "numbers" ? { type: "array", items: { type: "number" } } : { type: f.type === "url" ? "string" : f.type });
     return { type: "array", minItems: 1, items: { type: "object", additionalProperties: false,
       properties: Object.fromEntries(Object.entries(p.fields).map(([k, f]) => [k, { ...field(f), description: f.description }])),
       required: Object.entries(p.fields).filter(([, f]) => f.required).map(([k]) => k) } };

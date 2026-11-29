@@ -82,10 +82,11 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Motion, anchors and select
 
-34 classes.
+36 classes.
 
 | Class | Declarations |
 |---|---|
+| `.anchor-name-(--anchor)` | `anchor-name: var(--anchor)` |
 | `.transition` | `transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing))` |
 | `.transition-colors` | `transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing))` |
 | `.transition-opacity` | `transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing))` |
@@ -108,6 +109,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.anchor-start` | `position-area: inline-start span-block-end; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-inline: var(--space-3xs); min-block-size: anchor-size(height)` |
 | `.anchor-bottom-end` | `position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
 | `.anchor-center` | `position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
+| `.anchor-top-center` | `position-area: block-start center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-xs)` |
 | `.anchor-below` | `max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0` |
 | `.select-base` | `appearance: base-select; align-items: center` |
 | `.duration-fade` | `--_duration: var(--duration-fade); transition-duration: var(--duration-fade)` |
@@ -1257,10 +1259,21 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-285 classes.
+310 classes.
 
 | Class | Declarations |
 |---|---|
+| `.space-y-0` | `--_space-y: 0` |
+| `.space-y-3xs` | `--_space-y: var(--space-3xs)` |
+| `.space-y-2xs` | `--_space-y: var(--space-2xs)` |
+| `.space-y-xs` | `--_space-y: var(--space-xs)` |
+| `.space-y-sm` | `--_space-y: var(--space-sm)` |
+| `.space-y-md` | `--_space-y: var(--space-md)` |
+| `.space-y-lg` | `--_space-y: var(--space-lg)` |
+| `.space-y-xl` | `--_space-y: var(--space-xl)` |
+| `.space-y-2xl` | `--_space-y: var(--space-2xl)` |
+| `.space-y-3xl` | `--_space-y: var(--space-3xl)` |
+| `.space-y-4xl` | `--_space-y: var(--space-4xl)` |
 | `.scroll-mt-3xs` | `scroll-margin-block-start: var(--space-3xs)` |
 | `.scroll-mt-2xs` | `scroll-margin-block-start: var(--space-2xs)` |
 | `.scroll-mt-xs` | `scroll-margin-block-start: var(--space-xs)` |
@@ -1377,6 +1390,20 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.z-80` | `z-index: 80` |
 | `.z-90` | `z-index: 90` |
 | `.z-100` | `z-index: 100` |
+| `.start-(--x)` | `inset-inline-start: var(--x)` |
+| `.start-(--lo)` | `inset-inline-start: var(--lo)` |
+| `.bottom-(--y)` | `bottom: var(--y)` |
+| `.top-(--y)` | `top: var(--y)` |
+| `.bottom-(--y0)` | `bottom: var(--y0)` |
+| `.w-(--w)` | `width: var(--w)` |
+| `.w-(--span)` | `width: var(--span)` |
+| `.h-(--h)` | `height: var(--h)` |
+| `.clip-(--shape)` | `clip-path: var(--shape)` |
+| `.position-anchor-(--anchor)` | `position-anchor: var(--anchor)` |
+| `.interest-delay-0` | `interest-delay: 0s` |
+| `.h-mark` | `height: var(--space-3xs)` |
+| `.bg-dash` | `background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2))` |
+| `.mask-fade` | `mask-image: linear-gradient(to bottom, black, transparent 96%)` |
 | `.opacity-0` | `opacity: 0` |
 | `.opacity-10` | `opacity: 0.1` |
 | `.opacity-20` | `opacity: 0.2` |

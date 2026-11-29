@@ -55,6 +55,16 @@
     "root": {
       "$ref": "common.schema.json#/$defs/Part"
     },
+    "derive": {
+      "type": "object",
+      "description": "Values computed from the props before rendering, each by a pure function scripts/chart-geometry.mjs exports in DERIVE ({\"plot\": \"chart\"}); templates read them like props ({plot.area}).",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "chart"
+        ]
+      }
+    },
     "pseudo": {
       "type": "array",
       "description": "Pseudo-elements a utility class draws for this component (a carousel's ::scroll-button keys and ::scroll-marker dots). scripts/utilities.mjs writes their CSS from here: the classes a recipe of another contract renders (from), minus drop, plus add and class, then a class set per state, and a glyph. Placement stays in the generator.",

@@ -13,8 +13,8 @@ NAV_LINK = "flex items-center h-control px-control rounded-sm border border-tran
 
 def stat(label, value, delta, up=True):
     tone, icon = ("fg-success-11", "ph-trend-up") if up else ("fg-danger-11", "ph-trend-down")
-    return f"""    <div class="flex flex-col gap-3xs {CARD}">
-      <span class="{HELP}">{label}</span>
+    return f"""    <div class="{CARD} space-y-3xs">
+      <span class="block {HELP}">{label}</span>
       <div class="flex flex-wrap items-baseline gap-xs">
         <span class="{HEADLINE} tabular-nums">{value}</span>
         <span class="inline-flex items-baseline text-sm {tone}"><i class="icon icon-sm ph-bold {icon}"></i><span>{delta}</span></span>
@@ -116,7 +116,7 @@ BLOCKS = [
   </div>
   <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
 </section>
-<form class="flex flex-col gap-sm max-w-form p-md rounded-md bg-neutral-1 border border-neutral-6">
+<form class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-sm">
   <div class="flex flex-col gap-3xs"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-gutter h-control px-control rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-nested shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>

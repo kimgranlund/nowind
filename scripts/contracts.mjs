@@ -61,7 +61,7 @@ function sample(contract) {
     if (d.type === "rows") p[k] = [["One a", "One b", "One c"], ["Two a", "Two b", "Two c"]];
     // As many items as the longest enum field has values, so every value renders (a trace's fourth state).
     if (d.type === "items") p[k] = Array.from({ length: Math.max(3, ...Object.values(d.fields).map((f) => f.values?.length || 0)) }, (_, i) => `Item ${i + 1}`).map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
-      [f, fd.type === "id" ? undefined : fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
+      [f, fd.type === "id" ? undefined : fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "numbers" ? [i + 1, i + 2] : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
     if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
     if (d.type === "number" && d.required) p[k] = 10;
@@ -219,9 +219,13 @@ export function checkContracts(root = defaultRoot) {
     // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
     const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
     const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, first: { type: "boolean" }, last: { type: "boolean" }, item: { type: "string" } };
+    const derivedNames = Object.keys(contract.derive || {});
+    const overDerived = parts(contract.root).some((x) => derivedNames.includes((x.each || "").split(".")[0]));
     const known = (n) => {
       const [head, rest] = n.split(".");
+      if (derivedNames.includes(head)) return { type: "derived" };  // computed before rendering (derive)
       if (rest === undefined) return props[n] || REPEAT[n];
+      if (head === "item" && overDerived && !fields[rest]) return { type: "derived", field: true, required: true };  // a field of a derived list
       if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
       if (head === "row") return REPEAT[rest];
     };

@@ -1,0 +1,1388 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "chart",
+  "name": "Chart",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Chart"
+  },
+  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Every kind runs to the edges of its box, with the tick values floating over the marks as pills; a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "description": "The chart's title: what it shows, in a word or two (Revenue).",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "description": "A line under the title, smaller: the period and the unit (By month, thousands of euros). Hidden in a box narrower than the @sm container width, where the title has to say enough."
+    },
+    "figure": {
+      "type": "string",
+      "description": "A headline figure over a small chart (256), with figureLabel under it (Total sessions)."
+    },
+    "figureLabel": {
+      "type": "string",
+      "description": "What the headline figure counts."
+    },
+    "series": {
+      "type": "string",
+      "description": "The series' name, for the legend a large chart shows beside its title (Revenue, Low to high). Small charts (snapshot, or a box narrower than @md) leave the legend out."
+    },
+    "stack": {
+      "type": "options",
+      "description": "The parts' names, bottom up, for a stacked column's legend and tooltips (Basic, Plus, Pro)."
+    },
+    "summary": {
+      "type": "string",
+      "description": "What the chart says, in a sentence, for screen readers (August leads with 22 enrollments)."
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        "column",
+        "histogram",
+        "stacked",
+        "line",
+        "area",
+        "range"
+      ],
+      "default": "column",
+      "description": "column (a bar per datum from zero, rounded at its value end), histogram (already-binned counts as bars flush to the edges with a narrow gap), stacked (a column per datum built from its parts, a legend naming them), line, area (a smoothed curve over a fill that fades down), or range (a row per datum, a bar from low to high on a shared scale: a forecast's temperatures)."
+    },
+    "data": {
+      "type": "items",
+      "description": "The series, in order. A datum with no value leaves a gap: a line breaks there and a faint dashed line bridges it, and a run of one point is a dot.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "What the datum is (a day, a month).",
+          "required": true
+        },
+        "title": {
+          "type": "string",
+          "description": "Its full name, for the tooltip (March 2026); the label if left out."
+        },
+        "value": {
+          "type": "number",
+          "description": "Its value; column, line and area. Leave it out for a missing value."
+        },
+        "low": {
+          "type": "number",
+          "description": "Its low; range."
+        },
+        "high": {
+          "type": "number",
+          "description": "Its high; range."
+        },
+        "current": {
+          "type": "boolean",
+          "description": "This datum is now: today in a forecast, this month in a year. A range row sits on a band with its label in the accent, and the label is marked aria-current=\"date\"."
+        },
+        "parts": {
+          "type": "numbers",
+          "description": "Its parts, bottom up; stacked. The column is their sum."
+        }
+      }
+    },
+    "min": {
+      "type": "number",
+      "description": "The scale's floor. Default: zero for columns and areas, and for a line unless its data sits far from zero (a share price), where it is the data's low rounded down to a tick. Set it for an area that should fit its data."
+    },
+    "max": {
+      "type": "number",
+      "description": "The scale's ceiling. Default: the data's high rounded up to a tick."
+    },
+    "prefix": {
+      "type": "string",
+      "description": "Printed before each value ($)."
+    },
+    "unit": {
+      "type": "string",
+      "description": "Printed after each value (°, %)."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "accent",
+        "success",
+        "danger"
+      ],
+      "default": "accent",
+      "description": "The series colour: the brand, or a price that rose or fell."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "full",
+        "snapshot"
+      ],
+      "default": "full",
+      "description": "full (a large chart: gridlines, tick values, x labels and its legend) or snapshot (a small one: the marks alone, the same data and scale, for a widget or a stat). Both show a tooltip with the label and value on hover."
+    },
+    "fit": {
+      "type": "enum",
+      "values": [
+        "ratio",
+        "fill"
+      ],
+      "default": "ratio",
+      "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a widget)."
+    },
+    "frame": {
+      "type": "enum",
+      "values": [
+        "none",
+        "card"
+      ],
+      "default": "none",
+      "description": "none, or card (a bordered surface the plot bleeds to and its corners clip)."
+    },
+    "children": {
+      "type": "children",
+      "description": "Actions at the end of a large chart's header: a period select."
+    }
+  },
+  "derive": {
+    "plot": "chart"
+  },
+  "root": {
+    "part": "root",
+    "element": "figure",
+    "class": "@container flex flex-col min-w-0",
+    "attrs": {
+      "aria-labelledby": "{id}-caption"
+    },
+    "variants": {
+      "fit": {
+        "ratio": "",
+        "fill": "h-full"
+      },
+      "frame": {
+        "none": "",
+        "card": "rounded-md border border-neutral-6 bg-neutral-1 overflow-hidden"
+      }
+    },
+    "children": [
+      {
+        "part": "caption",
+        "element": "figcaption",
+        "attrs": {
+          "id": "{id}-caption"
+        },
+        "variants": {
+          "frame": {
+            "none": "",
+            "card": "px-md pt-md"
+          },
+          "size": {
+            "full": "pb-lg",
+            "snapshot": "pb-sm"
+          }
+        },
+        "children": [
+          {
+            "part": "heading",
+            "element": "div",
+            "class": "flex flex-col gap-3xs min-w-0",
+            "children": [
+              {
+                "part": "title",
+                "element": "h3",
+                "class": "text-lg font-semibold",
+                "when": "!figure",
+                "text": "{label}"
+              },
+              {
+                "part": "eyebrow",
+                "element": "span",
+                "class": "text-sm fg-neutral-11",
+                "when": "figure",
+                "text": "{label}"
+              },
+              {
+                "part": "figure",
+                "element": "span",
+                "class": "text-3xl font-display font-extrabold tracking-tight tabular-nums",
+                "when": "figure",
+                "text": "{figure}"
+              },
+              {
+                "part": "figure-label",
+                "element": "span",
+                "class": "text-sm fg-neutral-11",
+                "when": "figure&figureLabel",
+                "text": "{figureLabel}"
+              },
+              {
+                "part": "description",
+                "element": "span",
+                "class": "hidden @sm:block text-sm fg-neutral-11",
+                "when": "description&!figure",
+                "text": "{description}"
+              }
+            ]
+          },
+          {
+            "part": "end",
+            "element": "div",
+            "class": "flex items-center gap-sm shrink-0",
+            "when": "size=full",
+            "children": [
+              {
+                "part": "legend",
+                "element": "div",
+                "class": "hidden @md:flex items-center gap-2xs shrink-0",
+                "when": "series&size=full&kind!=stacked",
+                "children": [
+                  {
+                    "part": "swatch",
+                    "element": "i",
+                    "class": "p-3xs rounded-full",
+                    "variants": {
+                      "tone": {
+                        "accent": "bg-accent-1-9",
+                        "success": "bg-success-9",
+                        "danger": "bg-danger-9"
+                      }
+                    }
+                  },
+                  {
+                    "part": "legend-label",
+                    "element": "span",
+                    "class": "text-sm fg-neutral-11",
+                    "text": "{series}"
+                  }
+                ]
+              },
+              {
+                "part": "actions",
+                "element": "div",
+                "class": "flex items-center gap-xs",
+                "slot": "children",
+                "when": "children"
+              }
+            ]
+          }
+        ],
+        "class": "flex items-start justify-between gap-sm"
+      },
+      {
+        "part": "summary",
+        "element": "p",
+        "class": "sr-only",
+        "when": "summary",
+        "text": "{summary}"
+      },
+      {
+        "part": "empty",
+        "element": "div",
+        "class": "flex items-center justify-center aspect-video",
+        "when": "plot.empty",
+        "children": [
+          {
+            "part": "empty-text",
+            "element": "span",
+            "class": "text-sm fg-neutral-11",
+            "text": "No data"
+          }
+        ]
+      },
+      {
+        "part": "plot",
+        "element": "div",
+        "class": "relative",
+        "when": "kind!=range&!plot.empty",
+        "attrs": {
+          "aria-hidden": "true"
+        },
+        "variants": {
+          "fit": {
+            "ratio": "aspect-video grow",
+            "fill": "grow min-h-0"
+          }
+        },
+        "children": [
+          {
+            "part": "grid",
+            "element": "i",
+            "each": "plot.ticks",
+            "when": "size=full",
+            "class": "absolute start-0 end-0 bottom-(--y) border-t border-neutral-5",
+            "attrs": {
+              "style": "--y: {item.y}%"
+            }
+          },
+          {
+            "part": "marks",
+            "element": "div",
+            "class": "relative h-full",
+            "children": [
+              {
+                "part": "column",
+                "element": "i",
+                "each": "plot.points",
+                "when": "item.bar",
+                "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner}",
+                "variants": {
+                  "tone": {
+                    "accent": "bg-accent-1-9",
+                    "success": "bg-success-9",
+                    "danger": "bg-danger-9"
+                  }
+                },
+                "attrs": {
+                  "style": "--x: {item.x}%; --y0: {item.y0}%; --w: {item.w}%; --h: {item.h}%"
+                }
+              },
+              {
+                "part": "stack",
+                "element": "span",
+                "each": "plot.points",
+                "when": "item.stack&item.known",
+                "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} overflow-hidden flex flex-col-reverse",
+                "attrs": {
+                  "style": "--x: {item.x}%; --y0: {item.y0}%; --w: {item.w}%; --h: {item.h}%"
+                },
+                "children": [
+                  {
+                    "part": "segment",
+                    "element": "i",
+                    "each": "item.segments",
+                    "class": "shrink-0 h-(--h) {item.paint}",
+                    "attrs": {
+                      "style": "--h: {item.h}%"
+                    }
+                  }
+                ]
+              },
+              {
+                "part": "fill",
+                "element": "i",
+                "each": "plot.runs",
+                "when": "kind=area",
+                "class": "absolute inset-0 clip-(--shape) mask-fade",
+                "variants": {
+                  "tone": {
+                    "accent": "bg-accent-1-a5",
+                    "success": "bg-success-a5",
+                    "danger": "bg-danger-a5"
+                  }
+                },
+                "attrs": {
+                  "style": "--shape: {item.area}"
+                }
+              },
+              {
+                "part": "bridge",
+                "element": "i",
+                "each": "plot.bridges",
+                "when": "plot.curve",
+                "class": "absolute inset-0 clip-(--shape) bg-dash fg-neutral-8",
+                "attrs": {
+                  "style": "--shape: {item.shape}"
+                }
+              },
+              {
+                "part": "stroke",
+                "element": "i",
+                "each": "plot.runs",
+                "when": "plot.curve",
+                "class": "absolute inset-0 clip-(--shape)",
+                "variants": {
+                  "tone": {
+                    "accent": "bg-accent-1-9",
+                    "success": "bg-success-9",
+                    "danger": "bg-danger-9"
+                  }
+                },
+                "attrs": {
+                  "style": "--shape: {item.stroke}"
+                }
+              },
+              {
+                "part": "dot",
+                "element": "span",
+                "each": "plot.dots",
+                "when": "plot.curve",
+                "class": "absolute start-(--x) top-(--y) w-0 h-0 flex items-center justify-center",
+                "attrs": {
+                  "style": "--x: {item.x}%; --y: {item.y}%"
+                },
+                "children": [
+                  {
+                    "part": "dot-mark",
+                    "element": "i",
+                    "class": "shrink-0 p-3xs rounded-full",
+                    "variants": {
+                      "tone": {
+                        "accent": "bg-accent-1-9",
+                        "success": "bg-success-9",
+                        "danger": "bg-danger-9"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "part": "hit",
+                "element": "button",
+                "each": "plot.points",
+                "when": "kind!=range&item.known",
+                "class": "group absolute top-0 bottom-0 start-(--x) w-(--w) z-10 p-0 border-0 rounded-none bg-transparent cursor-default interest-delay-0",
+                "attrs": {
+                  "type": "button",
+                  "tabindex": "-1",
+                  "interestfor": "{id}-tip-{index}",
+                  "aria-label": "{item.label}: {item.text}",
+                  "style": "--x: {item.hx}%; --w: {item.hw}%"
+                },
+                "children": [
+                  {
+                    "part": "point",
+                    "element": "span",
+                    "class": "absolute start-(--x) bottom-(--y) w-0 h-0 flex items-center justify-center anchor-name-(--anchor)",
+                    "attrs": {
+                      "style": "--x: {item.tx}%; --y: {item.ty}%; --anchor: --{id}-p{index}"
+                    },
+                    "children": [
+                      {
+                        "part": "focus-mark",
+                        "element": "i",
+                        "when": "plot.curve",
+                        "class": "shrink-0 p-3xs rounded-full border-2 border-neutral-1 opacity-0 group-hover:opacity-100 transition",
+                        "variants": {
+                          "tone": {
+                            "accent": "bg-accent-1-9",
+                            "success": "bg-success-9",
+                            "danger": "bg-danger-9"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "tooltip",
+                    "element": "span",
+                    "class": "anchor-top-center position-anchor-(--anchor) px-xs py-2xs rounded-sm bg-neutral-12 fg-neutral-1 border-0 shadow-md text-sm whitespace-nowrap pointer-events-none",
+                    "attrs": {
+                      "popover": "hint",
+                      "id": "{id}-tip-{index}",
+                      "role": "tooltip",
+                      "style": "--anchor: --{id}-p{index}"
+                    },
+                    "children": [
+                      {
+                        "part": "tip-body",
+                        "element": "span",
+                        "class": "flex items-baseline gap-xs",
+                        "children": [
+                          {
+                            "part": "tip-label",
+                            "element": "span",
+                            "text": "{item.heading}"
+                          },
+                          {
+                            "part": "tip-value",
+                            "element": "strong",
+                            "class": "font-semibold tabular-nums",
+                            "text": "{item.text}"
+                          }
+                        ],
+                        "when": "!item.stack"
+                      },
+                      {
+                        "part": "tip-stack",
+                        "element": "span",
+                        "class": "flex flex-col gap-3xs",
+                        "when": "item.stack",
+                        "children": [
+                          {
+                            "part": "tip-heading",
+                            "element": "strong",
+                            "class": "font-semibold",
+                            "text": "{item.heading}"
+                          },
+                          {
+                            "part": "tip-row",
+                            "element": "span",
+                            "each": "item.segments",
+                            "class": "flex items-center gap-2xs",
+                            "children": [
+                              {
+                                "part": "tip-swatch",
+                                "element": "i",
+                                "class": "shrink-0 p-3xs rounded-full border border-neutral-8 {item.paint}"
+                              },
+                              {
+                                "part": "tip-part",
+                                "element": "span",
+                                "class": "tabular-nums",
+                                "text": "{item.name}: {item.value}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "part": "tick",
+            "element": "span",
+            "each": "plot.ticks",
+            "when": "size=full",
+            "class": "absolute start-0 bottom-(--y) h-0 flex items-center pointer-events-none",
+            "attrs": {
+              "style": "--y: {item.y}%"
+            },
+            "children": [
+              {
+                "part": "tick-pill",
+                "element": "span",
+                "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                "text": "{item.text}"
+              }
+            ],
+            "variants": {
+              "frame": {
+                "none": "",
+                "card": "ms-md"
+              }
+            }
+          },
+          {
+            "part": "axis-float",
+            "element": "div",
+            "class": "absolute start-0 end-0 bottom-0 pb-xs",
+            "children": [
+              {
+                "part": "axis-float-track",
+                "element": "div",
+                "class": "relative py-sm",
+                "children": [
+                  {
+                    "part": "axis-float-label",
+                    "element": "span",
+                    "each": "plot.points",
+                    "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center justify-center {item.show}",
+                    "attrs": {
+                      "style": "--x: {item.cx}%"
+                    },
+                    "children": [
+                      {
+                        "part": "axis-float-pill",
+                        "element": "span",
+                        "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                        "text": "{item.label}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "when": "size=full&plot.cardFloor"
+          }
+        ]
+      },
+      {
+        "part": "axis",
+        "element": "div",
+        "children": [
+          {
+            "part": "axis-track",
+            "element": "div",
+            "class": "relative py-sm",
+            "children": [
+              {
+                "part": "axis-label",
+                "element": "span",
+                "each": "plot.points",
+                "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center justify-center {item.show}",
+                "attrs": {
+                  "style": "--x: {item.cx}%"
+                },
+                "children": [
+                  {
+                    "part": "axis-pill",
+                    "element": "span",
+                    "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                    "text": "{item.label}"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "when": "size=full&kind!=range&!plot.empty&!plot.cardFloor"
+      },
+      {
+        "part": "parts",
+        "element": "div",
+        "class": "flex flex-wrap items-center gap-sm",
+        "when": "kind=stacked&size=full",
+        "children": [
+          {
+            "part": "part-key",
+            "element": "span",
+            "each": "plot.legend",
+            "class": "flex items-center gap-2xs",
+            "children": [
+              {
+                "part": "part-swatch",
+                "element": "i",
+                "class": "shrink-0 p-3xs rounded-full {item.paint}"
+              },
+              {
+                "part": "part-label",
+                "element": "span",
+                "class": "text-sm fg-neutral-11",
+                "text": "{item.label}"
+              }
+            ]
+          }
+        ],
+        "variants": {
+          "frame": {
+            "none": "pt-sm",
+            "card": "px-md pt-sm pb-md"
+          }
+        }
+      },
+      {
+        "part": "rows",
+        "element": "div",
+        "class": "grid gap-3xs",
+        "when": "kind=range&!plot.empty",
+        "attrs": {
+          "aria-hidden": "true"
+        },
+        "variants": {
+          "frame": {
+            "none": "",
+            "card": "px-md pb-md"
+          }
+        },
+        "children": [
+          {
+            "part": "row",
+            "element": "div",
+            "each": "plot.points",
+            "class": "flex items-center gap-xs py-3xs {?item.current:-mx-xs px-xs rounded-sm bg-neutral-2:}",
+            "children": [
+              {
+                "part": "row-label",
+                "element": "span",
+                "class": "w-1/5 min-w-0 truncate {?item.current:fg-accent-1-12:}",
+                "text": "{item.label}",
+                "attrs": {
+                  "aria-current": "{?item.current:date:}"
+                }
+              },
+              {
+                "part": "row-low",
+                "element": "span",
+                "class": "min-w-control shrink-0 text-end tabular-nums",
+                "text": "{item.low}"
+              },
+              {
+                "part": "track",
+                "element": "span",
+                "class": "relative grow h-mark rounded-full bg-neutral-3",
+                "children": [
+                  {
+                    "part": "bar",
+                    "element": "i",
+                    "class": "absolute start-(--lo) w-(--span) h-full rounded-full",
+                    "variants": {
+                      "tone": {
+                        "accent": "bg-accent-1-9",
+                        "success": "bg-success-9",
+                        "danger": "bg-danger-9"
+                      }
+                    },
+                    "attrs": {
+                      "style": "--lo: {item.lo}%; --span: {item.span}%"
+                    }
+                  }
+                ]
+              },
+              {
+                "part": "row-high",
+                "element": "span",
+                "class": "min-w-control shrink-0 tabular-nums",
+                "text": "{item.high}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "table",
+        "element": "table",
+        "class": "sr-only",
+        "children": [
+          {
+            "part": "table-body",
+            "element": "tbody",
+            "children": [
+              {
+                "part": "table-row",
+                "element": "tr",
+                "each": "plot.points",
+                "children": [
+                  {
+                    "part": "table-label",
+                    "element": "th",
+                    "class": "text-sm font-medium",
+                    "attrs": {
+                      "scope": "row",
+                      "aria-current": "{?item.current:date:}"
+                    },
+                    "text": "{item.label}"
+                  },
+                  {
+                    "part": "table-value",
+                    "element": "td",
+                    "text": "{item.text}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "figure, named by its caption, holding a summary and a table",
+    "name": "The caption names the figure; the plot is hidden from assistive technology, and the summary and the table behind it say what it shows and read each label and value.",
+    "keyboard": "None yet: each datum's strip is a button (tabindex -1) whose interestfor opens its tooltip on hover, in the top layer; the summary and the table behind the chart carry every value for the keyboard and screen readers."
+  },
+  "alternatives": [
+    {
+      "use": "stat",
+      "when": "one figure matters more than its history"
+    },
+    {
+      "use": "table",
+      "when": "people compare exact values more than they read a shape"
+    }
+  ],
+  "examples": [
+    {
+      "id": "revenue",
+      "props": {
+        "id": "cx-chart-rev",
+        "label": "Revenue",
+        "description": "By month, thousands of euros",
+        "series": "Revenue",
+        "summary": "June leads with 48 thousand euros.",
+        "kind": "column",
+        "frame": "card",
+        "prefix": "€",
+        "unit": "k",
+        "data": [
+          {
+            "label": "Jan",
+            "value": 32
+          },
+          {
+            "label": "Feb",
+            "value": 38
+          },
+          {
+            "label": "Mar",
+            "value": 35
+          },
+          {
+            "label": "Apr",
+            "value": 41
+          },
+          {
+            "label": "May",
+            "value": 46
+          },
+          {
+            "label": "Jun",
+            "value": 48
+          }
+        ]
+      }
+    },
+    {
+      "id": "members",
+      "props": {
+        "id": "cx-chart-members",
+        "label": "Active members",
+        "description": "Daily, the last ten days",
+        "series": "Members",
+        "summary": "Members held near 70 a day; Thursday's count is missing.",
+        "kind": "line",
+        "frame": "card",
+        "data": [
+          {
+            "label": "Sep 21",
+            "value": 64
+          },
+          {
+            "label": "Sep 22",
+            "value": 68
+          },
+          {
+            "label": "Sep 23",
+            "value": 66
+          },
+          {
+            "label": "Sep 24",
+            "value": 72
+          },
+          {
+            "label": "Sep 25"
+          },
+          {
+            "label": "Sep 26",
+            "value": 69
+          },
+          {
+            "label": "Sep 27",
+            "value": 74
+          },
+          {
+            "label": "Sep 28",
+            "value": 71
+          },
+          {
+            "label": "Sep 29",
+            "value": 76
+          },
+          {
+            "label": "Sep 30",
+            "value": 71
+          }
+        ]
+      }
+    },
+    {
+      "id": "price",
+      "props": {
+        "id": "cx-chart-price",
+        "label": "ACME",
+        "description": "Share price over 12 days, US dollars",
+        "series": "Close",
+        "summary": "The price rose from 182.40 to 191.60 dollars.",
+        "kind": "area",
+        "frame": "card",
+        "prefix": "$",
+        "tone": "success",
+        "data": [
+          {
+            "label": "Oct 1",
+            "value": 182.4
+          },
+          {
+            "label": "Oct 2",
+            "value": 183.1
+          },
+          {
+            "label": "Oct 3",
+            "value": 181.7
+          },
+          {
+            "label": "Oct 4",
+            "value": 184.9
+          },
+          {
+            "label": "Oct 5",
+            "value": 186.2
+          },
+          {
+            "label": "Oct 6",
+            "value": 185.4
+          },
+          {
+            "label": "Oct 7",
+            "value": 187.8
+          },
+          {
+            "label": "Oct 8",
+            "value": 186.9
+          },
+          {
+            "label": "Oct 9",
+            "value": 189.3
+          },
+          {
+            "label": "Oct 10",
+            "value": 190.1
+          },
+          {
+            "label": "Oct 11",
+            "value": 188.7
+          },
+          {
+            "label": "Oct 12",
+            "value": 191.6
+          }
+        ],
+        "min": 180
+      }
+    },
+    {
+      "id": "forecast",
+      "props": {
+        "id": "cx-chart-temp",
+        "label": "Forecast",
+        "description": "The next five days, °C",
+        "series": "Low to high",
+        "kind": "range",
+        "frame": "card",
+        "unit": "°",
+        "data": [
+          {
+            "label": "Mon",
+            "low": -2,
+            "high": 6,
+            "current": true
+          },
+          {
+            "label": "Tue",
+            "low": 1,
+            "high": 9
+          },
+          {
+            "label": "Wed",
+            "low": 3,
+            "high": 12
+          },
+          {
+            "label": "Thu",
+            "low": 0,
+            "high": 7
+          },
+          {
+            "label": "Fri",
+            "low": -4,
+            "high": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "snapshot",
+      "props": {
+        "id": "cx-chart-snap",
+        "label": "Enrollments",
+        "kind": "area",
+        "size": "snapshot",
+        "frame": "card",
+        "data": [
+          {
+            "label": "Sep 21",
+            "value": 29
+          },
+          {
+            "label": "Sep 22",
+            "value": 27
+          },
+          {
+            "label": "Sep 23",
+            "value": 25
+          },
+          {
+            "label": "Sep 24",
+            "value": 23
+          },
+          {
+            "label": "Sep 25",
+            "value": 22
+          },
+          {
+            "label": "Sep 26",
+            "value": 22
+          },
+          {
+            "label": "Sep 27",
+            "value": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "snapshot-revenue",
+      "props": {
+        "id": "cx-chart-snap-rev",
+        "label": "Revenue",
+        "kind": "column",
+        "size": "snapshot",
+        "frame": "card",
+        "prefix": "€",
+        "unit": "k",
+        "data": [
+          {
+            "label": "Jan",
+            "value": 32
+          },
+          {
+            "label": "Feb",
+            "value": 38
+          },
+          {
+            "label": "Mar",
+            "value": 35
+          },
+          {
+            "label": "Apr",
+            "value": 41
+          },
+          {
+            "label": "May",
+            "value": 46
+          },
+          {
+            "label": "Jun",
+            "value": 48
+          }
+        ],
+        "figure": "€48k",
+        "figureLabel": "June"
+      }
+    },
+    {
+      "id": "snapshot-members",
+      "props": {
+        "id": "cx-chart-snap-mem",
+        "label": "Members",
+        "kind": "line",
+        "size": "snapshot",
+        "frame": "card",
+        "data": [
+          {
+            "label": "Sep 21",
+            "value": 64
+          },
+          {
+            "label": "Sep 22",
+            "value": 68
+          },
+          {
+            "label": "Sep 23",
+            "value": 66
+          },
+          {
+            "label": "Sep 24",
+            "value": 72
+          },
+          {
+            "label": "Sep 25"
+          },
+          {
+            "label": "Sep 26",
+            "value": 69
+          },
+          {
+            "label": "Sep 27",
+            "value": 74
+          },
+          {
+            "label": "Sep 28",
+            "value": 71
+          },
+          {
+            "label": "Sep 29",
+            "value": 76
+          },
+          {
+            "label": "Sep 30",
+            "value": 71
+          }
+        ]
+      }
+    },
+    {
+      "id": "histogram",
+      "props": {
+        "id": "cx-chart-hist",
+        "label": "Session duration",
+        "description": "Minutes, this period",
+        "series": "Sessions",
+        "summary": "Most sessions last between 12 and 21 minutes.",
+        "kind": "histogram",
+        "frame": "card",
+        "data": [
+          {
+            "label": "0–3",
+            "value": 2
+          },
+          {
+            "label": "3–6",
+            "value": 7
+          },
+          {
+            "label": "6–9",
+            "value": 15
+          },
+          {
+            "label": "9–12",
+            "value": 27
+          },
+          {
+            "label": "12–15",
+            "value": 38
+          },
+          {
+            "label": "15–18",
+            "value": 46
+          },
+          {
+            "label": "18–21",
+            "value": 40
+          },
+          {
+            "label": "21–24",
+            "value": 31
+          },
+          {
+            "label": "24–27",
+            "value": 23
+          },
+          {
+            "label": "27–30",
+            "value": 14
+          },
+          {
+            "label": "30–33",
+            "value": 8
+          },
+          {
+            "label": "33–36",
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "stacked",
+      "props": {
+        "id": "cx-chart-mix",
+        "label": "Enrollment mix",
+        "description": "By month and plan",
+        "stack": [
+          "Basic",
+          "Plus",
+          "Pro"
+        ],
+        "summary": "Enrollments grow every month but June, to 22 in August.",
+        "kind": "stacked",
+        "frame": "card",
+        "children": [
+          "<div class=\"inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
+        ],
+        "data": [
+          {
+            "label": "Mar",
+            "title": "March 2026",
+            "parts": [
+              2,
+              2,
+              4
+            ]
+          },
+          {
+            "label": "Apr",
+            "title": "April 2026",
+            "parts": [
+              3,
+              3,
+              5
+            ]
+          },
+          {
+            "label": "May",
+            "title": "May 2026",
+            "parts": [
+              4,
+              3,
+              6
+            ]
+          },
+          {
+            "label": "Jun",
+            "title": "June 2026",
+            "parts": [
+              4,
+              3,
+              5
+            ]
+          },
+          {
+            "label": "Jul",
+            "title": "July 2026",
+            "parts": [
+              5,
+              4,
+              8
+            ]
+          },
+          {
+            "label": "Aug",
+            "title": "August 2026",
+            "parts": [
+              7,
+              6,
+              9
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "snapshot-histogram",
+      "props": {
+        "id": "cx-chart-snap-hist",
+        "label": "Session duration",
+        "figure": "256",
+        "figureLabel": "Total sessions",
+        "kind": "histogram",
+        "size": "snapshot",
+        "frame": "card",
+        "data": [
+          {
+            "label": "0–3",
+            "value": 2
+          },
+          {
+            "label": "3–6",
+            "value": 7
+          },
+          {
+            "label": "6–9",
+            "value": 15
+          },
+          {
+            "label": "9–12",
+            "value": 27
+          },
+          {
+            "label": "12–15",
+            "value": 38
+          },
+          {
+            "label": "15–18",
+            "value": 46
+          },
+          {
+            "label": "18–21",
+            "value": 40
+          },
+          {
+            "label": "21–24",
+            "value": 31
+          },
+          {
+            "label": "24–27",
+            "value": 23
+          },
+          {
+            "label": "27–30",
+            "value": 14
+          },
+          {
+            "label": "30–33",
+            "value": 8
+          },
+          {
+            "label": "33–36",
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "snapshot-stacked",
+      "props": {
+        "id": "cx-chart-snap-mix",
+        "label": "Enrollment mix",
+        "figure": "22",
+        "figureLabel": "Latest month",
+        "stack": [
+          "Basic",
+          "Plus",
+          "Pro"
+        ],
+        "kind": "stacked",
+        "size": "snapshot",
+        "frame": "card",
+        "data": [
+          {
+            "label": "Mar",
+            "title": "March 2026",
+            "parts": [
+              2,
+              2,
+              4
+            ]
+          },
+          {
+            "label": "Apr",
+            "title": "April 2026",
+            "parts": [
+              3,
+              3,
+              5
+            ]
+          },
+          {
+            "label": "May",
+            "title": "May 2026",
+            "parts": [
+              4,
+              3,
+              6
+            ]
+          },
+          {
+            "label": "Jun",
+            "title": "June 2026",
+            "parts": [
+              4,
+              3,
+              5
+            ]
+          },
+          {
+            "label": "Jul",
+            "title": "July 2026",
+            "parts": [
+              5,
+              4,
+              8
+            ]
+          },
+          {
+            "label": "Aug",
+            "title": "August 2026",
+            "parts": [
+              7,
+              6,
+              9
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

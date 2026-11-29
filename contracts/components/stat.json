@@ -40,12 +40,12 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-col gap-3xs p-md rounded-md bg-neutral-1 border border-neutral-6 max-w-form",
+    "class": "p-md rounded-md bg-neutral-1 border border-neutral-6 max-w-form space-y-3xs",
     "children": [
       {
         "part": "label",
         "element": "span",
-        "class": "text-sm fg-neutral-11",
+        "class": "block text-sm fg-neutral-11",
         "text": "{label}"
       },
       {
@@ -88,7 +88,7 @@
       {
         "part": "note",
         "element": "span",
-        "class": "text-sm fg-neutral-11",
+        "class": "block text-sm fg-neutral-11",
         "when": "note",
         "text": "{note}"
       }

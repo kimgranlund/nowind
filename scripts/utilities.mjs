@@ -47,6 +47,9 @@ for (const [side, ps] of Object.entries(box)) {
   for (const s of SPACE) add(`-m${side}-${s}`, ps.map((p) => `${p.replace("{p}", "margin")}: calc(var(--space-${s}) * -1)`).join("; "));
   add(`m${side}-auto`, ps.map((p) => `${p.replace("{p}", "margin")}: auto`).join("; "));
 }
+// space-y-*: Tailwind v4's stack spacing, a margin after each child but the last, so a block's parts (a card's) stack
+// in normal flow and their margins collapse. The class itself only records the step; the child rule is written below.
+for (const s of ["0", ...SPACE]) add(`space-y-${s}`, `--_space-y: ${sv(s)}`);
 for (const s of ["0", ...SPACE]) {
   add(`gap-${s}`, `gap: ${sv(s)}`);
   add(`gap-x-${s}`, `column-gap: ${sv(s)}`);
@@ -91,6 +94,25 @@ for (const [p, prop] of [["start", "inset-inline-start"], ["end", "inset-inline-
   add(`${p}-full`, `${prop}: 100%`);
 }
 for (let z = 0; z <= 100; z += 10) add(`z-${z}`, `z-index: ${z}`);
+
+// Data: a mark placed by a value the markup carries as a custom property (style="--x: 20%; --h: 64%"), with Tailwind
+// v4's names for reading one. The set is fixed so the examples lint can hold style to these properties only.
+export const DATA_PROPS = ["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"];
+add("start-(--x)", "inset-inline-start: var(--x)");
+add("start-(--lo)", "inset-inline-start: var(--lo)");
+add("bottom-(--y)", "bottom: var(--y)");
+add("top-(--y)", "top: var(--y)");
+add("bottom-(--y0)", "bottom: var(--y0)");
+add("w-(--w)", "width: var(--w)");
+add("w-(--span)", "width: var(--span)");
+add("h-(--h)", "height: var(--h)");
+add("clip-(--shape)", "clip-path: var(--shape)");
+add("anchor-name-(--anchor)", "anchor-name: var(--anchor)");
+add("position-anchor-(--anchor)", "position-anchor: var(--anchor)");
+add("interest-delay-0", "interest-delay: 0s");
+add("h-mark", "height: var(--space-3xs)");
+add("bg-dash", "background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2))");
+add("mask-fade", "mask-image: linear-gradient(to bottom, black, transparent 96%)");
 
 // Typography
 // A size sets its own line height unless a leading-* class on the same element names one (as Tailwind v4 does): --_leading does not inherit.
@@ -262,6 +284,7 @@ add("anchor-end", `position-area: inline-end span-block-end; ${INLINE}`);
 add("anchor-start", `position-area: inline-start span-block-end; ${INLINE}`);
 add("anchor-bottom-end", `position-area: block-end span-inline-start; ${BLOCK}`);
 add("anchor-center", `position-area: block-end center; ${BLOCK}`);
+add("anchor-top-center", `position-area: block-start center; ${ANCHOR}; margin-block: var(--space-xs)`);
 add("anchor-below", "max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0");
 
 // The customizable select (appearance: base-select): the picker takes the theme's overlay look.
@@ -432,7 +455,7 @@ const RETIRED = new Set([
 for (const c of RETIRED) { D.delete(c); ROLE_CLASSES.delete(c); }
 
 // ---- Variants (Prewind's rules) ----
-const esc = (c) => c.replace(/[:./@]/g, (ch) => `\\${ch}`).replace(/^(\d)/, (d) => `\\3${d} `);
+const esc = (c) => c.replace(/[:./@()]/g, (ch) => `\\${ch}`).replace(/^(\d)/, (d) => `\\3${d} `);
 const rule = (sel, decl) => `  .${esc(sel)} { ${decl}; }`;
 const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface|indicator|track)$/.test(p)).map((p) => p.slice(2));
 // Raw steps of the interactive palettes take hover and state variants too, so an example can be written in primitives only.
@@ -879,6 +902,7 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 // An item that fills its control box takes the box's height, not a control height of its own (the defaults layer gives every
 // button one): without min-height: 0 a segmented control grows by its 2px inset on each side.
 // A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
+for (const s of ["0", ...SPACE]) out.push(`  :where(.space-y-${s} > :not(:last-child)) { margin-block-end: ${sv(s)}; }`);
 for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
 // anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
 // header instead (its base rule), never the browser's centred box over the bar.
@@ -1075,7 +1099,7 @@ const manifest = {
     none: "No group- or dark: variants. Dark mode comes from the theme's light-dark() tokens.",
   },
   categories: {
-    spacing: `p-, px-, py-, pt-, pr-, pb-, pl-, m-*, -m-*, m*-auto, gap-, gap-x-, gap-y- with 0 and ${SPACE.join(", ")}; p-inset (margin − border, the padding between radius levels); scroll-mt-*, scroll-pt-* (where a linked element stops under sticky bars) with the same steps, no 0`,
+    spacing: `p-, px-, py-, pt-, pr-, pb-, pl-, m-*, -m-*, m*-auto, gap-, gap-x-, gap-y-, space-y- (a margin after each child but the last, as Tailwind v4: how a card's parts stack, since a card takes no gap) with 0 and ${SPACE.join(", ")}; p-inset (margin − border, the padding between radius levels); scroll-mt-*, scroll-pt-* (where a linked element stops under sticky bars) with the same steps, no 0`,
     typeScale: `text-{${SIZES.join(", ")}} (sets size and line height)`,
     kicker: `text-{${KICKERS.filter((k) => D.has(`text-${k}`)).join(", ")}} (size and the kicker style)`,
     typeRoles: `text-{${ROLES.filter((r) => !KICKERS.includes(r)).join(", ")}} (every role companion)`,
@@ -1090,6 +1114,7 @@ const manifest = {
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
+    data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
     controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
@@ -1097,7 +1122,7 @@ const manifest = {
     chrome: "text-chrome: a fixed 14px (--text-chrome) for a site's own settings panels; with scope, --F and every length inside are fixed too, whatever the root size or tier.",
     tiers: "tier-product (1×), tier-content (font +2px, spacing 1.5×), tier-brand (font +4px, spacing 2×). Each is a scope: it sets its font size to the base plus its own step (var(--text-base)), never to what it inherits, so a tier inside another tier replaces it rather than adding to it; --F and everything derived recompute inside it.",
     animation: "animate-spin, animate-pulse, animate-none (cut by the reset under reduced motion).",
-    anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away. They place a popover against its invoker with CSS anchor positioning, flipping at the screen edge.",
+    anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away; anchor-top-center centres a popover above its anchor (a point, not a box) an xs gap away, as a chart's tooltip. They place a popover against its invoker (or the anchor position-anchor-(--anchor) names) with CSS anchor positioning, flipping at the screen edge.",
     select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is rounded-md padded by the inset, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (control height, rounded-sm, a Phosphor check on the selected one) nest concentrically, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in.",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
