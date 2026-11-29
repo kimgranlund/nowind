@@ -8,7 +8,7 @@
   "a2ui": {
     "name": "Widget"
   },
-  "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (an icon, a title, a smaller subtitle and a note at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
+  "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (its minimum: in a box too narrow for its content it grows taller rather than cut the content off) (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (an icon, a title, a smaller subtitle and a note at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
   "props": {
     "id": {
       "type": "id",
@@ -64,7 +64,7 @@
   "root": {
     "part": "root",
     "element": "section",
-    "class": "@container relative flex flex-col min-w-0 overflow-hidden rounded-lg border border-neutral-6 bg-neutral-1",
+    "class": "@container relative flex flex-col min-w-0 rounded-md clip-rounded-md border border-neutral-6 bg-neutral-1",
     "attrs": {
       "aria-labelledby": "{?title:{id}-title:}",
       "aria-label": "{?title::Widget}"
@@ -80,13 +80,13 @@
       {
         "part": "header",
         "element": "header",
-        "class": "flex items-start justify-between gap-sm px-md pt-md",
+        "class": "flex items-baseline justify-between gap-sm px-md pt-md",
         "when": "title&header",
         "children": [
           {
             "part": "heading",
             "element": "div",
-            "class": "flex items-start gap-xs min-w-0",
+            "class": "flex items-baseline gap-xs min-w-0",
             "children": [
               {
                 "part": "header-icon",

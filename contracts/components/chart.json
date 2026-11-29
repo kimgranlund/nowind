@@ -641,7 +641,7 @@
           {
             "part": "axis-float",
             "element": "div",
-            "class": "absolute start-0 end-0 bottom-0 pb-xs",
+            "class": "absolute start-0 end-0 bottom-0 pb-sm",
             "children": [
               {
                 "part": "axis-float-track",

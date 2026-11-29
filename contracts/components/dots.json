@@ -91,7 +91,7 @@
         "part": "row",
         "element": "div",
         "each": "grid.rows",
-        "class": "flex",
+        "class": "flex items-start",
         "children": [
           {
             "part": "dot",

@@ -12,7 +12,7 @@
           "id": "now-icon",
           "component": "icon",
           "name": "cloud-sun",
-          "size": "lg",
+          "size": "md",
           "label": "Partly cloudy"
         },
         {
@@ -75,7 +75,7 @@
           "id": "m-icon",
           "component": "icon",
           "name": "cloud-sun",
-          "size": "lg",
+          "size": "md",
           "label": "Partly cloudy"
         },
         {
@@ -122,7 +122,6 @@
           "component": "row",
           "justify": "between",
           "align": "start",
-          "wrap": false,
           "children": [
             "m-now",
             "m-where"
@@ -305,9 +304,9 @@
         {
           "id": "hours",
           "component": "row",
+          "gap": "xs",
           "justify": "between",
           "align": "end",
-          "wrap": false,
           "children": [
             "h0",
             "h1",
@@ -325,7 +324,7 @@
           "id": "l-icon",
           "component": "icon",
           "name": "cloud-sun",
-          "size": "lg",
+          "size": "md",
           "label": "Partly cloudy"
         },
         {
@@ -344,7 +343,7 @@
           "id": "now",
           "component": "row",
           "gap": "xs",
-          "align": "center",
+          "align": "baseline",
           "wrap": false,
           "children": [
             "l-icon",

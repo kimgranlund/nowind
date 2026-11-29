@@ -9426,6 +9426,27 @@
       "page": "site/docs/classes.html#class-bg-clip-text"
     },
     {
+      "class": "clip-rounded-sm",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "clip-path: inset(0 round var(--radius-sm))",
+      "page": "site/docs/classes.html#class-clip-rounded-sm"
+    },
+    {
+      "class": "clip-rounded-md",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "clip-path: inset(0 round var(--radius-md))",
+      "page": "site/docs/classes.html#class-clip-rounded-md"
+    },
+    {
+      "class": "clip-rounded-lg",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "clip-path: inset(0 round var(--radius-lg))",
+      "page": "site/docs/classes.html#class-clip-rounded-lg"
+    },
+    {
       "class": "snap-x",
       "category": "Layout and misc",
       "semantic": false,

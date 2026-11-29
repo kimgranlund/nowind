@@ -3329,6 +3329,9 @@
   .rounded-se-full { border-start-end-radius: 9999px; }
   .rounded-es-full { border-end-start-radius: 9999px; }
   .rounded-ee-full { border-end-end-radius: 9999px; }
+  .clip-rounded-sm { clip-path: inset(0 round var(--radius-sm)); }
+  .clip-rounded-md { clip-path: inset(0 round var(--radius-md)); }
+  .clip-rounded-lg { clip-path: inset(0 round var(--radius-lg)); }
   .outline { outline-width: var(--border-width); outline-style: solid; }
   .outline-2 { outline-width: 2px; outline-style: solid; }
   .outline-0 { outline-width: 0; }

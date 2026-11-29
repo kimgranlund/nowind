@@ -383,7 +383,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // Shape: squares and circles.
-      if (e.matches(".aspect-square, .size-nested, .size-control") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
+      if (e.matches(".aspect-square, .size-nested, .size-control") && !e.matches("[class*='clip-rounded-']") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
       if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
         if (e.scrollHeight > e.clientHeight + 1 || (e.scrollWidth > e.clientWidth + 1 && c.textOverflow !== "ellipsis")) out.push({ rule: "clipping", where: where(e), detail: `content ${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight}` });
@@ -434,7 +434,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const e of all) {
       const c = cs(e), r = R(e);
       // text-overflow: own text spilling past its box, where the box neither scrolls nor truncates.
-      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && c.overflowX === "visible" && c.textOverflow !== "ellipsis" && !e.matches("input, textarea, select, option, code, kbd, .size-control, .size-nested") && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], .truncate")) {
+      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && c.overflowX === "visible" && c.textOverflow !== "ellipsis" && !e.matches("input, textarea, select, option, code, kbd, .size-control, .size-nested") && !e.closest(".sr-only") && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], .truncate")) {
         for (const n of e.childNodes) {
           if (n.nodeType !== 3 || !n.textContent.trim()) continue;
           const rg = document.createRange(); rg.selectNodeContents(n);

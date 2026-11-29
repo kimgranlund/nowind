@@ -18,8 +18,15 @@
           "title": "Plan",
           "subtitle": "Billed yearly",
           "children": [
-            "pick",
+            "pick-row",
             "pick-price"
+          ]
+        },
+        {
+          "id": "pick-row",
+          "component": "row",
+          "children": [
+            "pick"
           ]
         },
         {

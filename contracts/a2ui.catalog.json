@@ -3642,7 +3642,7 @@
     },
     "Widget": {
       "type": "object",
-      "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (an icon, a title, a smaller subtitle and a note at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
+      "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (its minimum: in a box too narrow for its content it grows taller rather than cut the content off) (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (an icon, a title, a smaller subtitle and a note at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -8887,10 +8887,17 @@
               "title": "Plan",
               "subtitle": "Billed yearly",
               "children": [
-                "pick",
+                "pick-row",
                 "pick-price"
               ],
               "component": "Widget"
+            },
+            {
+              "id": "pick-row",
+              "children": [
+                "pick"
+              ],
+              "component": "Row"
             },
             {
               "id": "pick",
@@ -10172,7 +10179,7 @@
             {
               "id": "now-icon",
               "name": "cloud-sun",
-              "size": "lg",
+              "size": "md",
               "label": "Partly cloudy",
               "component": "Icon"
             },
@@ -10235,7 +10242,7 @@
             {
               "id": "m-icon",
               "name": "cloud-sun",
-              "size": "lg",
+              "size": "md",
               "label": "Partly cloudy",
               "component": "Icon"
             },
@@ -10282,7 +10289,6 @@
               "id": "top",
               "justify": "between",
               "align": "start",
-              "wrap": false,
               "children": [
                 "m-now",
                 "m-where"
@@ -10465,9 +10471,9 @@
             },
             {
               "id": "hours",
+              "gap": "xs",
               "justify": "between",
               "align": "end",
-              "wrap": false,
               "children": [
                 "h0",
                 "h1",
@@ -10485,7 +10491,7 @@
             {
               "id": "l-icon",
               "name": "cloud-sun",
-              "size": "lg",
+              "size": "md",
               "label": "Partly cloudy",
               "component": "Icon"
             },
@@ -10504,7 +10510,7 @@
             {
               "id": "now",
               "gap": "xs",
-              "align": "center",
+              "align": "baseline",
               "wrap": false,
               "children": [
                 "l-icon",

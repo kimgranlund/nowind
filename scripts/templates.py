@@ -57,14 +57,15 @@ def contract_extras(slug):
         _EXTRAS = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts", "contracts.mjs"), "--docs-extras"], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
     return _EXTRAS.get(slug, {"alternatives": [], "donts": []})
 
-# A widget's example is its three trees drawn by scripts/contracts.mjs: small and medium side by side, large below.
+# A widget's example is its three trees drawn by scripts/contracts.mjs: small and medium side by side from lg (one column on a phone,
+# a small one half the width below lg), large below, so no size is drawn smaller than a widget is.
 def _widget_html(w):
     contract_extras(w["slug"])  # loads the extras, which carry each widget drawn at each size
     sizes = _EXTRAS["_widgets"][w["slug"]]
-    return f"""<div class="grid grid-cols-3 gap-md">
-  <div class="col-span-1">{sizes["small"]}</div>
-  <div class="col-span-2">{sizes["medium"]}</div>
-  <div class="col-span-2">{sizes["large"]}</div>
+    return f"""<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
+  <div>{sizes["small"]}</div>
+  <div class="sm:col-span-2">{sizes["medium"]}</div>
+  <div class="sm:col-span-2">{sizes["large"]}</div>
 </div>"""
 # Every documented snippet: (entry, page prefix, its source file).
 ITEMS = [(c, "c", "scripts/component_docs.py") for c in COMPONENTS] + [(x, "p", "scripts/pattern_docs.py") for x in PATTERNS] + [(x, "b", "scripts/block_docs.py") for x in BLOCKS] + [(x, "w", "scripts/widget_docs.py") for x in WIDGETS]

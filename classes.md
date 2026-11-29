@@ -1259,7 +1259,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-312 classes.
+315 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1442,6 +1442,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.bg-local` | `background-attachment: local` |
 | `.bg-scroll` | `background-attachment: scroll` |
 | `.bg-clip-text` | `-webkit-background-clip: text; background-clip: text` |
+| `.clip-rounded-sm` | `clip-path: inset(0 round var(--radius-sm))` |
+| `.clip-rounded-md` | `clip-path: inset(0 round var(--radius-md))` |
+| `.clip-rounded-lg` | `clip-path: inset(0 round var(--radius-lg))` |
 | `.snap-x` | `scroll-snap-type: x var(--_snap, proximity)` |
 | `.snap-y` | `scroll-snap-type: y var(--_snap, proximity)` |
 | `.snap-both` | `scroll-snap-type: both var(--_snap, proximity)` |
