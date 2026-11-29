@@ -54,12 +54,17 @@
       ],
       "default": "card",
       "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height)."
+    },
+    "collapse": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hide below lg of the nearest container (an app shell's root), where a Navbar with links set to menu holds the same links."
     }
   },
   "root": {
     "part": "root",
     "element": "nav",
-    "class": "flex flex-col gap-3xs p-inset bg-neutral-1",
+    "class": "flex-col gap-3xs p-inset bg-neutral-1",
     "attrs": {
       "aria-label": "{label}"
     },
@@ -107,6 +112,10 @@
       "frame": {
         "card": "w-fit rounded-md border border-neutral-6",
         "rail": "shrink-0 border-e border-neutral-6"
+      },
+      "collapse": {
+        "true": "hidden @lg:flex",
+        "false": "flex"
       }
     }
   },

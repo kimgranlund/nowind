@@ -53,6 +53,11 @@
       ],
       "default": "none",
       "description": "none, or md (the inset of a page region beside a rail)."
+    },
+    "container": {
+      "type": "boolean",
+      "default": false,
+      "description": "Make the column a size container, so the parts inside answer to its width (an app shell's root, where the sidebar folds into the navbar's menu)."
     }
   },
   "root": {
@@ -82,6 +87,10 @@
       "padding": {
         "none": "",
         "md": "p-md"
+      },
+      "container": {
+        "true": "@container",
+        "false": ""
       }
     },
     "slot": "children"

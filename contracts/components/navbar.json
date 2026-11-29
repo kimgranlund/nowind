@@ -10,7 +10,7 @@
       "value": "current"
     }
   },
-  "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start.",
+  "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. With links set to menu the bar shows only the menu, for an app shell whose sidebar takes over from lg.",
   "props": {
     "id": {
       "type": "id",
@@ -43,6 +43,15 @@
           "required": true
         }
       }
+    },
+    "links": {
+      "type": "enum",
+      "values": [
+        "bar",
+        "menu"
+      ],
+      "default": "bar",
+      "description": "bar (the links sit in the bar from lg up, in the menu below) or menu (the links are only the narrow menu: an app shell whose sidebar holds them from lg up)."
     },
     "value": {
       "type": "string",
@@ -174,7 +183,7 @@
                 ]
               }
             ],
-            "when": "items"
+            "when": "items&links=bar"
           },
           {
             "part": "spacer",

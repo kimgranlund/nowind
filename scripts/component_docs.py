@@ -954,7 +954,7 @@ COMPONENTS = [
 </nav>"""},
             {"id": "rail", "label": "Rail",
              "summary": "Icons only, as <code>size-control</code> squares, for a collapsed sidebar. Each link keeps its name in <code>aria-label</code> and <code>title</code>.",
-             "html": """<nav aria-label="Workspace, rail" class="inline-flex flex-col gap-3xs p-inset rounded-md bg-neutral-1 border border-neutral-6">
+             "html": """<nav aria-label="Workspace, rail" class="flex flex-col w-fit gap-3xs p-inset rounded-md bg-neutral-1 border border-neutral-6">
   <a href="#" aria-current="page" aria-label="Home" title="Home" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-house"></i></a>
   <a href="#" aria-current="false" aria-label="Inbox" title="Inbox" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-tray"></i></a>
   <a href="#" aria-current="false" aria-label="Projects" title="Projects" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"><i class="icon ph ph-folder-simple"></i></a>

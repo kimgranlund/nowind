@@ -4,7 +4,7 @@
   "id": "app-shell",
   "name": "App shell",
   "since": "0.20.0",
-  "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header.",
+  "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header. Narrower than lg the sidebar folds into the navbar's menu.",
   "tree": [
     {
       "id": "root",
@@ -13,7 +13,8 @@
       "children": [
         "bar",
         "body"
-      ]
+      ],
+      "container": true
     },
     {
       "id": "bar",
@@ -22,6 +23,30 @@
       "children": [
         "alerts",
         "me"
+      ],
+      "links": "menu",
+      "value": "Home",
+      "items": [
+        {
+          "label": "Home",
+          "href": "#"
+        },
+        {
+          "label": "Inbox",
+          "href": "#"
+        },
+        {
+          "label": "Projects",
+          "href": "#"
+        },
+        {
+          "label": "Team",
+          "href": "#"
+        },
+        {
+          "label": "Settings",
+          "href": "#"
+        }
       ]
     },
     {
@@ -84,7 +109,8 @@
           "href": "#",
           "icon": "gear-six"
         }
-      ]
+      ],
+      "collapse": true
     },
     {
       "id": "main",

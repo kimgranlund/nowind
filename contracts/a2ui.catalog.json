@@ -851,6 +851,11 @@
           ],
           "description": "none, or md (the inset of a page region beside a rail).",
           "default": "none"
+        },
+        "container": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Make the column a size container, so the parts inside answer to its width (an app shell's root, where the sidebar folds into the navbar's menu).",
+          "default": false
         }
       },
       "required": [
@@ -1846,7 +1851,7 @@
     },
     "Navbar": {
       "type": "object",
-      "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. Not for when there are more than five or six places: use SidebarNav.",
+      "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. With links set to menu the bar shows only the menu, for an app shell whose sidebar takes over from lg. Not for when there are more than five or six places: use SidebarNav.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1886,6 +1891,14 @@
             ]
           },
           "description": "The main links. Optional: a bar with only the brand and its actions (an app shell whose links are in the sidebar) leaves it out."
+        },
+        "links": {
+          "enum": [
+            "bar",
+            "menu"
+          ],
+          "description": "bar (the links sit in the bar from lg up, in the menu below) or menu (the links are only the narrow menu: an app shell whose sidebar holds them from lg up).",
+          "default": "bar"
         },
         "value": {
           "$ref": "#/$defs/DynamicString",
@@ -2448,6 +2461,11 @@
           ],
           "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height).",
           "default": "card"
+        },
+        "collapse": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Hide below lg of the nearest container (an app shell's root), where a Navbar with links set to menu holds the same links.",
+          "default": false
         },
         "action": {
           "$ref": "#/$defs/Action",
@@ -6754,7 +6772,7 @@
   "blocks": {
     "app-shell": {
       "name": "App shell",
-      "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header.",
+      "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header. Narrower than lg the sidebar folds into the navbar's menu.",
       "patterns": [
         "page-header"
       ],
@@ -6767,6 +6785,7 @@
             "bar",
             "body"
           ],
+          "container": true,
           "component": "Column"
         },
         {
@@ -6775,6 +6794,30 @@
           "children": [
             "alerts",
             "me"
+          ],
+          "links": "menu",
+          "value": "Home",
+          "items": [
+            {
+              "label": "Home",
+              "href": "#"
+            },
+            {
+              "label": "Inbox",
+              "href": "#"
+            },
+            {
+              "label": "Projects",
+              "href": "#"
+            },
+            {
+              "label": "Team",
+              "href": "#"
+            },
+            {
+              "label": "Settings",
+              "href": "#"
+            }
           ],
           "component": "Navbar"
         },
@@ -6838,6 +6881,7 @@
               "icon": "gear-six"
             }
           ],
+          "collapse": true,
           "component": "SidebarNav"
         },
         {
