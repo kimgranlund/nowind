@@ -349,7 +349,8 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           const ar = R(a), ra = radius(a), bw = px(cs(a).borderTopWidth);
           const corners = [[r.top - ar.top, r.left - ar.left], [r.top - ar.top, ar.right - r.right], [ar.bottom - r.bottom, r.left - ar.left], [ar.bottom - r.bottom, ar.right - r.right]];
           for (const [dy, dx] of corners) {
-            if (Math.abs(dy - dx) < 1 && dy < ra && dy >= 0) {
+            const clipped = dy < 1.5 && /hidden|clip/.test(cs(a).overflow);  // flush in a clipping container: its corner is the container's
+            if (Math.abs(dy - dx) < 1 && dy < ra && dy >= 0 && !clipped) {
               const want = Math.max(0, ra - dy), have = radius(e);
               if (Math.abs(have - want) > 1.5) out.push({ rule: "nesting", where: where(e), detail: `radius ${have.toFixed(1)}px in a ${ra.toFixed(1)}px corner ${dy.toFixed(1)}px in (want ${want.toFixed(1)}px)` });
               break;
@@ -372,7 +373,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           if (!n.textContent.trim()) continue;
           let host = n.parentElement;
           while (host && host !== e && !painted(host)) host = host.parentElement;
-          if (host !== e || n.parentElement.closest("code, kbd, input, select, textarea, .truncate") || (() => { for (let a = n.parentElement; a && a !== e; a = a.parentElement) if (/auto|scroll/.test(cs(a).overflowX)) return true; return false; })()) continue;
+          if (host !== e || n.parentElement.closest("code, kbd, input, select, textarea, .truncate, .sr-only") || (() => { for (let a = n.parentElement; a && a !== e; a = a.parentElement) if (/auto|scroll/.test(cs(a).overflowX)) return true; return false; })()) continue;
           const rg = document.createRange(); rg.selectNodeContents(n); const t = rg.getBoundingClientRect();
           if (!t.width) continue;
           const s0 = t.left - r.left - px(c.borderLeftWidth), en = r.right - t.right - px(c.borderRightWidth);

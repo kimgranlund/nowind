@@ -146,7 +146,7 @@ const BEHAVIOUR_SETUP = `(() => {
     const box = e.matches("input, select, textarea") && e.parentElement.closest(".cursor-text, .field");
     const field = e.matches("input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset]), select, textarea");
     return { where: where(e), w: r.width, h: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2, rect: [r.left, r.top, r.right, r.bottom], boxed: !!box, field,
-      label: !!e.closest("label") && e.matches("input[type=checkbox], input[type=radio]"), disabled: e.matches(":disabled, [aria-disabled=true]"), on: ON(e), state: e.classList.contains("state"), inText,
+      label: !!e.closest("label") && e.matches("input[type=checkbox], input[type=radio]"), reveal: e.hasAttribute("interestfor") && e.getAttribute("tabindex") === "-1", disabled: e.matches(":disabled, [aria-disabled=true]"), on: ON(e), state: e.classList.contains("state"), inText,
       sig: e.tagName + "|" + [...e.classList].filter((k) => !/^(pressed|selected|current|expanded|open):/.test(k)).sort().join(" "),
       prop: c.transitionProperty, dur: c.transitionDuration, ease: c.transitionTimingFunction };
   });
@@ -195,6 +195,9 @@ async function behaviourPage(send, sessionId) {
     await force(nodeId, []); if (boxId) await force(boxId, []);
     snaps[i] = { rest, hover };
     if (e.disabled) { if (hover !== rest) out.push({ rule: "disabled", where: e.where, detail: "changes on hover while disabled" }); continue; }
+    // A pointer-only reveal (an interest invoker out of the tab order: a chart's datum strip) answers hover with its
+    // target, a tooltip in the top layer, and its data is also in the chart's table, so hover and target don't apply.
+    if (e.reveal) continue;
     if (!e.on && !e.field && hover === rest && !e.inText && !e.label) out.push({ rule: "hover", where: e.where, detail: "no visible change on hover" });
     if (!e.on && e.state && press === hover) out.push({ rule: "press", where: e.where, detail: "press looks the same as hover" });
     const ringed = ring.outline || /\d/.test(ring.shadow);

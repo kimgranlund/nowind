@@ -2105,7 +2105,7 @@
 [".clip-(--shape)", "docs/classes.html#class-clip-_--shape_", "Class", "clip-path: var(--shape)"],
 [".position-anchor-(--anchor)", "docs/classes.html#class-position-anchor-_--anchor_", "Class", "position-anchor: var(--anchor)"],
 [".interest-delay-0", "docs/classes.html#class-interest-delay-0", "Class", "interest-delay: 0s"],
-[".h-mark", "docs/classes.html#class-h-mark", "Class", "height: var(--space-3xs)"],
+[".h-mark", "docs/classes.html#class-h-mark", "Class", "height: var(--space-2xs)"],
 [".bg-dash", "docs/classes.html#class-bg-dash", "Class", "background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2))"],
 [".mask-fade", "docs/classes.html#class-mask-fade", "Class", "mask-image: linear-gradient(to bottom, black, transparent 96%)"],
 [".opacity-0", "docs/classes.html#class-opacity-0", "Class", "opacity: 0"],

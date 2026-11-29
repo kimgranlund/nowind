@@ -157,7 +157,7 @@
   "root": {
     "part": "root",
     "element": "figure",
-    "class": "@container flex flex-col min-w-0",
+    "class": "@container relative flex flex-col min-w-0",
     "attrs": {
       "aria-labelledby": "{id}-caption"
     },
@@ -271,9 +271,36 @@
                 "when": "children"
               }
             ]
+          },
+          {
+            "part": "parts",
+            "element": "div",
+            "class": "flex flex-wrap items-center gap-sm w-full",
+            "when": "kind=stacked&size=full",
+            "children": [
+              {
+                "part": "part-key",
+                "element": "span",
+                "each": "plot.legend",
+                "class": "flex items-center gap-2xs",
+                "children": [
+                  {
+                    "part": "part-swatch",
+                    "element": "i",
+                    "class": "shrink-0 p-3xs rounded-full {item.paint}"
+                  },
+                  {
+                    "part": "part-label",
+                    "element": "span",
+                    "class": "text-sm fg-neutral-11",
+                    "text": "{item.label}"
+                  }
+                ]
+              }
+            ]
           }
         ],
-        "class": "flex items-start justify-between gap-sm"
+        "class": "flex flex-wrap items-start justify-between gap-sm"
       },
       {
         "part": "summary",
@@ -299,7 +326,7 @@
       {
         "part": "plot",
         "element": "div",
-        "class": "relative",
+        "class": "relative overflow-clip",
         "when": "kind!=range&!plot.empty",
         "attrs": {
           "aria-hidden": "true"
@@ -316,9 +343,9 @@
             "element": "i",
             "each": "plot.ticks",
             "when": "size=full",
-            "class": "absolute start-0 end-0 bottom-(--y) border-t border-neutral-5",
+            "class": "absolute start-0 end-0 bottom-(--y) border-b border-neutral-5",
             "attrs": {
-              "style": "--y: {item.y}%"
+              "style": "--y: min({item.y}%, 100% - 1px)"
             }
           },
           {
@@ -541,7 +568,7 @@
           {
             "part": "tick",
             "element": "span",
-            "each": "plot.ticks",
+            "each": "plot.values",
             "when": "size=full",
             "class": "absolute start-0 bottom-(--y) h-0 flex items-center pointer-events-none",
             "attrs": {
@@ -625,38 +652,11 @@
             ]
           }
         ],
-        "when": "size=full&kind!=range&!plot.empty&!plot.cardFloor"
-      },
-      {
-        "part": "parts",
-        "element": "div",
-        "class": "flex flex-wrap items-center gap-sm",
-        "when": "kind=stacked&size=full",
-        "children": [
-          {
-            "part": "part-key",
-            "element": "span",
-            "each": "plot.legend",
-            "class": "flex items-center gap-2xs",
-            "children": [
-              {
-                "part": "part-swatch",
-                "element": "i",
-                "class": "shrink-0 p-3xs rounded-full {item.paint}"
-              },
-              {
-                "part": "part-label",
-                "element": "span",
-                "class": "text-sm fg-neutral-11",
-                "text": "{item.label}"
-              }
-            ]
-          }
-        ],
+        "when": "size=full&kind!=range&!plot.empty&!plot.cardFloor",
         "variants": {
           "frame": {
-            "none": "pt-sm",
-            "card": "px-md pt-sm pb-md"
+            "none": "",
+            "card": "pb-xs"
           }
         }
       },
@@ -729,33 +729,39 @@
         ]
       },
       {
-        "part": "table",
-        "element": "table",
+        "part": "data",
+        "element": "div",
         "class": "sr-only",
         "children": [
           {
-            "part": "table-body",
-            "element": "tbody",
+            "part": "table",
+            "element": "table",
             "children": [
               {
-                "part": "table-row",
-                "element": "tr",
-                "each": "plot.points",
+                "part": "table-body",
+                "element": "tbody",
                 "children": [
                   {
-                    "part": "table-label",
-                    "element": "th",
-                    "class": "text-sm font-medium",
-                    "attrs": {
-                      "scope": "row",
-                      "aria-current": "{?item.current:date:}"
-                    },
-                    "text": "{item.label}"
-                  },
-                  {
-                    "part": "table-value",
-                    "element": "td",
-                    "text": "{item.text}"
+                    "part": "table-row",
+                    "element": "tr",
+                    "each": "plot.points",
+                    "children": [
+                      {
+                        "part": "table-label",
+                        "element": "th",
+                        "class": "text-sm font-medium",
+                        "attrs": {
+                          "scope": "row",
+                          "aria-current": "{?item.current:date:}"
+                        },
+                        "text": "{item.label}"
+                      },
+                      {
+                        "part": "table-value",
+                        "element": "td",
+                        "text": "{item.text}"
+                      }
+                    ]
                   }
                 ]
               }

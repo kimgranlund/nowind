@@ -9142,7 +9142,7 @@
       "class": "h-mark",
       "category": "Layout and misc",
       "semantic": false,
-      "declares": "height: var(--space-3xs)",
+      "declares": "height: var(--space-2xs)",
       "page": "site/docs/classes.html#class-h-mark"
     },
     {

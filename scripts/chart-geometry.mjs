@@ -29,13 +29,16 @@ export function scale(values, { kind = "column", min, max, nice = true } = {}) {
   if (kind === "column" || kind === "area" || (kind === "line" && near)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
   lo = min ?? lo; hi = max ?? hi;  // a given bound wins before the step is chosen, so the ticks fit what is drawn
   const step = niceStep(hi - lo || Math.abs(hi) || 1);
-  // A scale with ticks rounds out to whole steps; one without (a snapshot) ends at the data, so the marks take the height.
-  lo = min ?? (nice ? Math.floor(lo / step) * step : lo);
-  hi = max ?? (nice ? Math.ceil(hi / step) * step : hi);
+  // The scale ends just past the data (a twentieth of the span: room for the tallest mark under the header), not at
+  // the next whole step, so the marks take the height; a snapshot ends at the data itself. Ticks fall on whole steps
+  // inside it. Zero stays the floor where the kind includes it.
+  const pad = nice ? (hi - lo) / 20 : 0;
+  lo = min ?? (lo === 0 ? 0 : lo - pad);
+  hi = max ?? hi + pad;
   if (hi === lo) hi = lo + step;
   const at = (v) => r(((v - lo) / (hi - lo)) * 100);  // percent from the bottom (or the start, for a range)
   const ticks = [];
-  for (let v = lo; v <= hi + step / 1e6; v += step) ticks.push({ value: r(v), y: at(v) });
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step / 1e6; v += step) ticks.push({ value: r(v), y: at(v) });
   return { min: lo, max: hi, step, at, ticks };
 }
 
@@ -85,8 +88,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const valueOf = (d) => (stacked ? sum(d) : Number(d.value));
   const known = (d) => (range ? finite(d.low) && finite(d.high) : stacked ? Array.isArray(d.parts) && d.parts.length > 0 : finite(d.value));
   const values = data.filter(known).flatMap((d) => (range ? [Number(d.low), Number(d.high)] : [valueOf(d)]));
-  if (!values.length) return { empty: true, ticks: [], points: [], runs: [], dots: [], bridges: [], legend: [] };
-  const s = scale(values, { kind, min, max });
+  if (!values.length) return { empty: true, ticks: [], values: [], points: [], runs: [], dots: [], bridges: [], legend: [] };
+  const s = scale(values, { kind: bars ? "column" : kind, min, max, nice: size !== "snapshot" });
   const n = data.length, slot = 100 / n;
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
   const cardFloor = size === "full" && !range && s.min === 0;
@@ -156,8 +159,10 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     }
   }
   const ticks = s.ticks.filter((t) => !(cardFloor && t.y === 0)).map((t) => ({ ...t, text: fmt(t.value) }));
+  // Tick values print between the ends only: the x labels own the bottom edge and the top one would meet the header.
+  const values_ = s.ticks.map((t) => ({ ...t, text: fmt(t.value) })).filter((t) => t.y > 0 && t.y < 100);
   const legend = stacked ? stack.map((label, j) => ({ label, paint: parts(tone)[j % 4] })) : [];
-  return { empty: false, cardFloor, curve, legend, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
+  return { empty: false, cardFloor, curve, legend, values: values_, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
 }
 
 // The derive functions a contract may name: each takes the props and returns one value the templates read.

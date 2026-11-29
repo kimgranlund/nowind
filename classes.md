@@ -1401,7 +1401,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.clip-(--shape)` | `clip-path: var(--shape)` |
 | `.position-anchor-(--anchor)` | `position-anchor: var(--anchor)` |
 | `.interest-delay-0` | `interest-delay: 0s` |
-| `.h-mark` | `height: var(--space-3xs)` |
+| `.h-mark` | `height: var(--space-2xs)` |
 | `.bg-dash` | `background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2))` |
 | `.mask-fade` | `mask-image: linear-gradient(to bottom, black, transparent 96%)` |
 | `.opacity-0` | `opacity: 0` |
