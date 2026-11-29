@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from component_docs import COMPONENTS  # noqa: E402
 from pattern_docs import PATTERNS  # noqa: E402
 from block_docs import BLOCKS  # noqa: E402
+from widget_docs import WIDGETS  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "docs")
 E = html.escape
@@ -26,7 +27,9 @@ SECTIONS = [
     ("Patterns", [("docs/patterns-index.html", "All patterns")] +
                  [(f"docs/p-{x['slug']}.html", x["name"]) for x in PATTERNS]),
     ("Blocks", [("docs/blocks-index.html", "All blocks")] +
-               [(f"docs/b-{x['slug']}.html", x["name"]) for x in BLOCKS]),
+               [(f"docs/b-{x['slug']}.html", x["name"]) for x in BLOCKS] +
+               [("docs/widgets-index.html", "All widgets")] +
+               [(f"docs/w-{x['slug']}.html", x["name"]) for x in WIDGETS]),
     ("Specimen", [("specimen.html", "Tokens"), ("utilities.html", "Utilities demo")]),
     ("Classes", [("docs/classes.html", "Regular"), ("docs/semantic.html", "Semantic")]),
     ("Playground", [("playground/index.html", "All demos"), ("playground/agent-chat/index.html", "Agent chat"), ("playground/a2ui/index.html", "A2UI surface")]),
@@ -44,6 +47,8 @@ TITLES.update({f"docs/p-{x['slug']}.html": x["name"] for x in PATTERNS})
 TITLES["docs/patterns-index.html"] = "Patterns"
 TITLES.update({f"docs/b-{x['slug']}.html": x["name"] for x in BLOCKS})
 TITLES["docs/blocks-index.html"] = "Blocks"
+TITLES.update({f"docs/w-{x['slug']}.html": x["name"] for x in WIDGETS})
+TITLES["docs/widgets-index.html"] = "Widgets"
 # Each contract's alternatives and rendered don'ts, by docs slug (scripts/contracts.mjs renders them).
 _EXTRAS = None
 def contract_extras(slug):
@@ -52,8 +57,17 @@ def contract_extras(slug):
         _EXTRAS = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts", "contracts.mjs"), "--docs-extras"], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
     return _EXTRAS.get(slug, {"alternatives": [], "donts": []})
 
+# A widget's example is its three trees drawn by scripts/contracts.mjs: small and medium side by side, large below.
+def _widget_html(w):
+    contract_extras(w["slug"])  # loads the extras, which carry each widget drawn at each size
+    sizes = _EXTRAS["_widgets"][w["slug"]]
+    return f"""<div class="grid grid-cols-3 gap-md">
+  <div class="col-span-1">{sizes["small"]}</div>
+  <div class="col-span-2">{sizes["medium"]}</div>
+  <div class="col-span-2">{sizes["large"]}</div>
+</div>"""
 # Every documented snippet: (entry, page prefix, its source file).
-ITEMS = [(c, "c", "scripts/component_docs.py") for c in COMPONENTS] + [(x, "p", "scripts/pattern_docs.py") for x in PATTERNS] + [(x, "b", "scripts/block_docs.py") for x in BLOCKS]
+ITEMS = [(c, "c", "scripts/component_docs.py") for c in COMPONENTS] + [(x, "p", "scripts/pattern_docs.py") for x in PATTERNS] + [(x, "b", "scripts/block_docs.py") for x in BLOCKS] + [(x, "w", "scripts/widget_docs.py") for x in WIDGETS]
 
 def rel(target, frm):
     """A link from the page at site path frm to site path target."""
@@ -490,6 +504,8 @@ def reference():
 
 # ---------------------------------------------------------------- releases, read from CHANGELOG.md
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+for _w in WIDGETS:
+    _w["html"] = _widget_html(_w)
 
 
 def inline_md(text):
@@ -1243,7 +1259,7 @@ def component_page(c, prefix="c"):
             <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">{E(d["label"])}</span><span class="text-body-sm fg-weak">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
           </div>''' for d in cx["donts"]))] if cx["donts"] else []),
         *([section("built-from", "Built from",
-            p(f"The components{' and patterns' if c.get('patterns') else ''} this {'block' if prefix == 'b' else 'pattern'} puts together. Each page has the parts on their own, with what to use them for."),
+            p(f"The components{' and patterns' if c.get('patterns') else ''} this {({'b': 'block', 'w': 'widget'}).get(prefix, 'pattern')} puts together. Each page has the parts on their own, with what to use them for."),
             '<div class="flex flex-wrap gap-2xs">' + " ".join(
                 f'<a href="c-{s}.html" class="inline-flex items-center gap-gutter-half h-nested px-nested rounded-full bg-strong border border-weak hover:border-strong no-underline fg text-body-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {cc["icon"]} fg-accent-1-weak"></i><span>{cc["name"]}</span></a>'
                 for s in c.get("components", []) for cc in COMPONENTS if cc["slug"] == s) + " ".join(
@@ -1288,6 +1304,10 @@ def patterns_index():
 
 def blocks_index():
     return kind_index(BLOCKS, "b", "Blocks", f"{len(BLOCKS)} blocks, each a whole section of a page (a hero, a footer, an app shell) built from the components and patterns, in one snippet of HTML built only from Nowind utility classes. Every page links what it is built from.")
+
+
+def widgets_index():
+    return kind_index(WIDGETS, "w", "Widgets", f"{len(WIDGETS)} widgets, each a glanceable card (the weather, a metric, a calendar) at three sizes, small, medium and large, drawn from its component trees in contracts/widgets/. Every page shows the three sizes and links the components it uses.")
 
 
 def components_index():
@@ -1783,11 +1803,12 @@ def wrap_code(text):
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
-             "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "classes.html": classes_page(), "semantic.html": classes_page(True),
+             "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "semantic.html": classes_page(True),
              "colour.html": colour_page(), "type-space.html": type_space_page(), "states.html": states_page(), "materials.html": materials_page(), "convenience.html": convenience_page(), "resets.html": resets_page()}
     files.update({f"c-{c['slug']}.html": component_page(c) for c in COMPONENTS})
     files.update({f"p-{x['slug']}.html": component_page(x, "p") for x in PATTERNS})
     files.update({f"b-{x['slug']}.html": component_page(x, "b") for x in BLOCKS})
+    files.update({f"w-{x['slug']}.html": component_page(x, "w") for x in WIDGETS})
     for name, text in files.items():
         text = text.replace("<code>--", '<code class="whitespace-nowrap">--')
         text = text.replace("__VERSION__", VERSION)
@@ -1814,6 +1835,8 @@ def main():
         rows.append([c["name"], f"docs/c-{c['slug']}.html", "Component", html.unescape(re.sub(r"<[^>]+>", "", c["summary"]))])
     for x in PATTERNS:
         rows.append([x["name"], f"docs/p-{x['slug']}.html", "Pattern", html.unescape(re.sub(r"<[^>]+>", "", x["summary"]))])
+    for x in WIDGETS:
+        rows.append([x["name"], f"docs/w-{x['slug']}.html", "Widget", html.unescape(re.sub(r"<[^>]+>", "", x["summary"]))])
     for x in BLOCKS:
         rows.append([x["name"], f"docs/b-{x['slug']}.html", "Block", html.unescape(re.sub(r"<[^>]+>", "", x["summary"]))])
     for name, text in files.items():
@@ -1848,7 +1871,13 @@ def main():
                         "components": x["components"], "patterns": x.get("patterns", []),
                         "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["use"]],
                         "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
-                        "classes": classes_of(x["html"]), **entry_extras(x)} for x in BLOCKS]}
+                        "classes": classes_of(x["html"]), **entry_extras(x)} for x in BLOCKS],
+            "widgets": [{"slug": x["slug"], "name": x["name"], "group": x["group"], "page": f"site/docs/w-{x['slug']}.html",
+                         "summary": html.unescape(re.sub(r"<[^>]+>", "", x["summary"])),
+                         "components": x["components"],
+                         "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["use"]],
+                         "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
+                         "classes": classes_of(x["html"]), **entry_extras(x)} for x in WIDGETS]}
     classes = {"file": "nowind.css", "generated": "scripts/templates.py from classes.md",
                "description": "Every base class in the nowind layer, one record each: its category (the classes.md heading), whether it is semantic (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
                "classes": [{"class": k, "category": cat, "semantic": is_semantic(cat, k), "declares": decl,

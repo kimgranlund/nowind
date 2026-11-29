@@ -1259,7 +1259,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-310 classes.
+312 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1402,6 +1402,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.position-anchor-(--anchor)` | `position-anchor: var(--anchor)` |
 | `.interest-delay-0` | `interest-delay: 0s` |
 | `.h-mark` | `height: var(--space-2xs)` |
+| `.w-mark` | `width: var(--space-3xs)` |
 | `.bg-dash` | `background-image: repeating-linear-gradient(to right, currentColor 0 var(--space-3xs), transparent var(--space-3xs) calc(var(--space-3xs) * 2))` |
 | `.mask-fade` | `mask-image: linear-gradient(to bottom, black, transparent 96%)` |
 | `.opacity-0` | `opacity: 0` |
@@ -1562,6 +1563,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.invisible` | `visibility: hidden` |
 | `.aspect-square` | `aspect-ratio: 1 / 1` |
 | `.aspect-video` | `aspect-ratio: 16 / 9` |
+| `.aspect-2/1` | `aspect-ratio: 2 / 1` |
 | `.aspect-auto` | `aspect-ratio: auto` |
 | `.backdrop-blur-xs` | `backdrop-filter: blur(4px)` |
 | `.backdrop-blur-sm` | `backdrop-filter: blur(8px)` |

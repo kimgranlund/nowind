@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "event",
+  "docs": "none",
+  "name": "Event",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Event"
+  },
+  "description": "One entry in an agenda: a bar in its calendar's colour, the title and a detail line (the calendar, a place), and its start and end times at the end.",
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What it is (Meeting with Jen)."
+    },
+    "detail": {
+      "type": "string",
+      "description": "A line under the title: its calendar or place (Work)."
+    },
+    "start": {
+      "type": "string",
+      "description": "When it starts (9:00)."
+    },
+    "end": {
+      "type": "string",
+      "description": "When it ends (10:30)."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "accent",
+        "neutral",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "accent",
+      "description": "The bar's colour: its calendar."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex items-stretch gap-xs min-w-0",
+    "children": [
+      {
+        "part": "bar",
+        "element": "i",
+        "class": "shrink-0 w-mark rounded-full",
+        "variants": {
+          "tone": {
+            "accent": "bg-accent-1-9",
+            "neutral": "bg-neutral-9",
+            "success": "bg-success-9",
+            "warning": "bg-warning-9",
+            "danger": "bg-danger-9"
+          }
+        }
+      },
+      {
+        "part": "main",
+        "element": "div",
+        "class": "flex flex-col grow min-w-0",
+        "children": [
+          {
+            "part": "title",
+            "element": "span",
+            "class": "truncate",
+            "text": "{title}"
+          },
+          {
+            "part": "detail",
+            "element": "span",
+            "class": "text-sm fg-neutral-11 truncate",
+            "when": "detail",
+            "text": "{detail}"
+          }
+        ]
+      },
+      {
+        "part": "times",
+        "element": "div",
+        "class": "flex flex-col items-end shrink-0 text-sm fg-neutral-11 tabular-nums",
+        "when": "start",
+        "children": [
+          {
+            "part": "start",
+            "element": "span",
+            "text": "{start}"
+          },
+          {
+            "part": "end",
+            "element": "span",
+            "when": "end",
+            "text": "{end}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none: a group of text",
+    "name": "Its text reads in order: title, detail, start, end.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "meeting",
+      "props": {
+        "title": "Meeting with Jen",
+        "detail": "Work",
+        "start": "9:00",
+        "end": "10:30"
+      }
+    }
+  ]
+}

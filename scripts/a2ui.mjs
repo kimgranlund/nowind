@@ -78,17 +78,28 @@ for (const name of existsSync(blockDir) ? readdirSync(blockDir).filter((n) => n.
   blocks[b.id] = { name: b.name, description: b.description, patterns: built, data, components: tree.map(({ component, ...rest }) => ({ ...rest, component: byIdName(component) })) };
 }
 
+// Widgets (contracts/widgets/*.json): glanceable cards at three sizes, one tree per size over one data model, each
+// rooted in a Widget at that size, so an agent drawing a home-screen card starts from the size it has room for.
+const widgetDir = join(root, "contracts", "widgets");
+const widgets = {};
+for (const name of existsSync(widgetDir) ? readdirSync(widgetDir).filter((n) => n.endsWith(".json")).sort() : []) {
+  const w = JSON.parse(readFileSync(join(widgetDir, name), "utf8"));
+  widgets[w.id] = { name: w.name, description: w.description, data: w.data || {},
+    sizes: Object.fromEntries(Object.entries(w.sizes).map(([size, u]) => [size, { components: u.tree.map(({ component, ...rest }) => ({ ...rest, component: byIdName(component) })) }])) };
+}
+
 const catalog = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "urn:nowind:a2ui:catalog:v1",
   catalogId: "nowind",
   protocolVersion: "0.9",
   title: "Nowind A2UI catalog",
-  generated: "scripts/a2ui.mjs from contracts/components/*.json, contracts/patterns/*.json and contracts/blocks/*.json",
-  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them: when the task matches one, start from it and change what differs.",
+  generated: "scripts/a2ui.mjs from contracts/components/*.json, contracts/patterns/*.json, contracts/blocks/*.json and contracts/widgets/*.json",
+  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them, and widgets glanceable cards (weather, a metric, a calendar) at three sizes, small, medium and large, one surface per size: when the task matches one, start from it and change what differs.",
   components,
   patterns,
   blocks,
+  widgets,
   contracts: files,
   $defs: {
     ComponentId: { type: "string", pattern: "^[A-Za-z0-9_-]+$" },
@@ -109,4 +120,4 @@ const catalog = {
   },
 };
 writeFileSync(join(root, "contracts", "a2ui.catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components, ${Object.keys(patterns).length} patterns, ${Object.keys(blocks).length} blocks`);
+console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components, ${Object.keys(patterns).length} patterns, ${Object.keys(blocks).length} blocks, ${Object.keys(widgets).length} widgets`);

@@ -61,7 +61,8 @@
       "additionalProperties": {
         "type": "string",
         "enum": [
-          "chart"
+          "chart",
+          "dots"
         ]
       }
     },

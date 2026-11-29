@@ -4,8 +4,8 @@
   "catalogId": "nowind",
   "protocolVersion": "0.9",
   "title": "Nowind A2UI catalog",
-  "generated": "scripts/a2ui.mjs from contracts/components/*.json, contracts/patterns/*.json and contracts/blocks/*.json",
-  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them: when the task matches one, start from it and change what differs.",
+  "generated": "scripts/a2ui.mjs from contracts/components/*.json, contracts/patterns/*.json, contracts/blocks/*.json and contracts/widgets/*.json",
+  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them, and widgets glanceable cards (weather, a metric, a calendar) at three sizes, small, medium and large, one surface per size: when the task matches one, start from it and change what differs.",
   "components": {
     "Accordion": {
       "type": "object",
@@ -649,6 +649,11 @@
           "$ref": "#/$defs/DynamicString",
           "description": "The chart's title: what it shows, in a word or two (Revenue)."
         },
+        "caption": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Show the title (and description) over the chart; false keeps them for screen readers only, for a chart inside a widget whose header already names it.",
+          "default": true
+        },
         "description": {
           "$ref": "#/$defs/DynamicString",
           "description": "A line under the title, smaller: the period and the unit (By month, thousands of euros). Hidden in a box narrower than the @sm container width, where the title has to say enough."
@@ -704,6 +709,11 @@
                 "type": "string",
                 "description": "Its full name, for the tooltip (March 2026); the label if left out."
               },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon beside the label; range rows (a day's weather)."
+              },
               "value": {
                 "type": "number",
                 "description": "Its value; column, line and area. Leave it out for a missing value."
@@ -718,7 +728,7 @@
               },
               "current": {
                 "type": "boolean",
-                "description": "This datum is now: today in a forecast, this month in a year. A range row sits on a band with its label in the accent, and the label is marked aria-current=\"date\"."
+                "description": "This datum is now: today in a forecast, this week in a run of weeks. A range row sits on a band with its label in the accent; a column stays solid while the others step back, and its x label takes the accent; the label is marked aria-current=\"date\"."
               },
               "parts": {
                 "type": "array",
@@ -741,6 +751,14 @@
         "max": {
           "$ref": "#/$defs/DynamicNumber",
           "description": "The scale's ceiling. Default: the data's high rounded up to a tick."
+        },
+        "reference": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "A value to draw as a dashed line across the plot (an average, a target)."
+        },
+        "referenceLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the reference line is, printed after its value (AVG)."
         },
         "prefix": {
           "$ref": "#/$defs/DynamicString",
@@ -778,9 +796,10 @@
         "frame": {
           "enum": [
             "none",
-            "card"
+            "card",
+            "flush"
           ],
-          "description": "none, or card (a bordered surface the plot bleeds to and its corners clip).",
+          "description": "none, card (a bordered surface the plot bleeds to and its corners clip), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one).",
           "default": "none"
         },
         "children": {
@@ -1011,9 +1030,10 @@
         "padding": {
           "enum": [
             "none",
-            "md"
+            "md",
+            "inline"
           ],
-          "description": "none, or md (the inset of a page region beside a rail).",
+          "description": "none, md (the inset of a page region beside a rail), or inline (the card's padding at the sides only: a widget's figure over a chart that runs to the edges).",
           "default": "none"
         },
         "container": {
@@ -1450,6 +1470,70 @@
       ],
       "additionalProperties": false
     },
+    "Dots": {
+      "type": "object",
+      "description": "A grid of dots, one per item, each filled (done or past), current (today, now) or empty (to come), in rows of a set number of columns that share the width: the days of a month, the weeks of a year. Optional column headers (the weekdays) sit over the first row.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Dots"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the dots show, for screen readers (December 2025: today is the 28th)."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "What the dot stands for (28 December)."
+              },
+              "state": {
+                "enum": [
+                  "filled",
+                  "current",
+                  "empty"
+                ],
+                "description": "filled (done, past), current (now) or empty (to come)."
+              }
+            },
+            "required": []
+          },
+          "description": "The dots, in reading order."
+        },
+        "columns": {
+          "enum": [
+            "7",
+            "13",
+            "26"
+          ],
+          "description": "7 (the days of a week), 13 (four rows make the weeks of a year) or 26 (two rows of them, for a wide, short space).",
+          "default": "7"
+        },
+        "headers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Labels over the columns (M, T, W)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "Drawer": {
       "type": "object",
       "description": "A modal <dialog> against the end edge, opened by its own button (invoker commands): a title with a close key, and what it holds. Not for when it asks one question that the reader must answer: use Modal.",
@@ -1526,6 +1610,51 @@
         "action": {
           "$ref": "#/$defs/Action",
           "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "Event": {
+      "type": "object",
+      "description": "One entry in an agenda: a bar in its calendar's colour, the title and a detail line (the calendar, a place), and its start and end times at the end.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Event"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it is (Meeting with Jen)."
+        },
+        "detail": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A line under the title: its calendar or place (Work)."
+        },
+        "start": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "When it starts (9:00)."
+        },
+        "end": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "When it ends (10:30)."
+        },
+        "tone": {
+          "enum": [
+            "accent",
+            "neutral",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "description": "The bar's colour: its calendar.",
+          "default": "accent"
         }
       },
       "required": [
@@ -2410,6 +2539,11 @@
           ],
           "description": "How children line up across the row. stretch makes each as tall as the row (a sidebar beside a page).",
           "default": "center"
+        },
+        "wrap": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Wrap onto more lines when the row runs out of width; false keeps one line (a widget's hours), its children shrinking instead.",
+          "default": true
         }
       },
       "required": [
@@ -3126,9 +3260,10 @@
           "enum": [
             "title",
             "body",
-            "supporting"
+            "supporting",
+            "figure"
           ],
-          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter).",
+          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures.",
           "default": "body"
         }
       },
@@ -3493,6 +3628,69 @@
         "id",
         "component",
         "url"
+      ],
+      "additionalProperties": false
+    },
+    "Widget": {
+      "type": "object",
+      "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (an icon, a title, a smaller subtitle and a note at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Widget"
+        },
+        "size": {
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "description": "small (square, one cell), medium (twice as wide as tall, two cells) or large (square, two by two).",
+          "default": "small"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it shows (Amsterdam, Today)."
+        },
+        "subtitle": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A smaller line under the title (Rain, Last 8 weeks)."
+        },
+        "meta": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A short note at the header's end (4 events, 31%)."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon before the title."
+        },
+        "header": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Show the header; false keeps the title for screen readers only, for a widget whose body says it all (a medium weather widget names its place in the body).",
+          "default": true
+        },
+        "body": {
+          "enum": [
+            "inset",
+            "bleed"
+          ],
+          "description": "inset (the body sits at the card's padding) or bleed (it runs to the edges, for a chart).",
+          "default": "inset"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The body, top to bottom."
+        }
+      },
+      "required": [
+        "id",
+        "component"
       ],
       "additionalProperties": false
     }
@@ -8318,6 +8516,1460 @@
       ]
     }
   },
+  "widgets": {
+    "calendar": {
+      "name": "Calendar",
+      "description": "The day and what's in it: today's date at a glance in a small widget, today's events with their times in a medium one, and the month as a dot grid, past days filled and today in the accent, in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Sunday 28 December 2025",
+              "header": false,
+              "children": [
+                "c-day",
+                "c-date",
+                "c-month"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "c-day",
+              "text": "Sunday",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c-date",
+              "text": "28",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c-month",
+              "text": "December 2025",
+              "variant": "supporting",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Today",
+              "meta": "2 events",
+              "children": [
+                "e1",
+                "e2"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "e1",
+              "title": "Meeting with Jen",
+              "detail": "Work",
+              "start": "9:00",
+              "end": "10:30",
+              "component": "Event"
+            },
+            {
+              "id": "e2",
+              "title": "Dental appointment",
+              "detail": "Personal",
+              "start": "14:00",
+              "end": "14:30",
+              "tone": "success",
+              "component": "Event"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "December",
+              "subtitle": "2025",
+              "meta": "Sun 28",
+              "children": [
+                "month"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "month",
+              "label": "December 2025: today is Sunday the 28th",
+              "headers": [
+                "M",
+                "T",
+                "W",
+                "T",
+                "F",
+                "S",
+                "S"
+              ],
+              "items": [
+                {
+                  "label": "1 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "2 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "3 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "4 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "5 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "6 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "7 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "8 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "9 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "10 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "11 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "12 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "13 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "14 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "15 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "16 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "17 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "18 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "19 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "20 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "21 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "22 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "23 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "24 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "25 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "26 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "27 December",
+                  "state": "filled"
+                },
+                {
+                  "label": "28 December",
+                  "state": "current"
+                },
+                {
+                  "label": "29 December",
+                  "state": "empty"
+                },
+                {
+                  "label": "30 December",
+                  "state": "empty"
+                },
+                {
+                  "label": "31 December",
+                  "state": "empty"
+                }
+              ],
+              "component": "Dots"
+            }
+          ]
+        }
+      }
+    },
+    "metric": {
+      "name": "Metric",
+      "description": "One measure over time: this period's figure with its unit, over a column for each period with the current one solid and the rest stepping back; a large widget adds the scale and a dashed reference line (the average).",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "fig-value",
+              "text": "10,276",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "fig",
+              "gap": "none",
+              "padding": "inline",
+              "children": [
+                "fig-value"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "bars",
+              "label": "Steps a day, weekly average, last 8 weeks",
+              "caption": false,
+              "kind": "column",
+              "size": "snapshot",
+              "fit": "fill",
+              "frame": "flush",
+              "data": [
+                {
+                  "label": "1",
+                  "value": 8200
+                },
+                {
+                  "label": "2",
+                  "value": 7600
+                },
+                {
+                  "label": "3",
+                  "value": 9900
+                },
+                {
+                  "label": "4",
+                  "value": 10900
+                },
+                {
+                  "label": "5",
+                  "value": 8800
+                },
+                {
+                  "label": "6",
+                  "value": 9100
+                },
+                {
+                  "label": "7",
+                  "value": 10300
+                },
+                {
+                  "label": "8",
+                  "value": 10276,
+                  "current": true
+                }
+              ],
+              "component": "Chart"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Walking",
+              "subtitle": "Avg steps this week",
+              "icon": "person-simple-walk",
+              "body": "bleed",
+              "children": [
+                "fig",
+                "bars"
+              ],
+              "component": "Widget"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Walking",
+              "subtitle": "Last 8 weeks",
+              "icon": "person-simple-walk",
+              "body": "bleed",
+              "children": [
+                "split"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "bars",
+              "label": "Steps a day, weekly average, last 8 weeks",
+              "caption": false,
+              "kind": "column",
+              "size": "snapshot",
+              "fit": "fill",
+              "frame": "flush",
+              "data": [
+                {
+                  "label": "1",
+                  "value": 8200
+                },
+                {
+                  "label": "2",
+                  "value": 7600
+                },
+                {
+                  "label": "3",
+                  "value": 9900
+                },
+                {
+                  "label": "4",
+                  "value": 10900
+                },
+                {
+                  "label": "5",
+                  "value": 8800
+                },
+                {
+                  "label": "6",
+                  "value": 9100
+                },
+                {
+                  "label": "7",
+                  "value": 10300
+                },
+                {
+                  "label": "8",
+                  "value": 10276,
+                  "current": true
+                }
+              ],
+              "component": "Chart"
+            },
+            {
+              "id": "chart-col",
+              "grow": true,
+              "children": [
+                "bars"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "fig-eyebrow",
+              "text": "Avg this week",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "fig-value",
+              "text": "10,276",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "fig-unit",
+              "text": "steps",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "fig-figure",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "fig-value",
+                "fig-unit"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "fig",
+              "gap": "none",
+              "padding": "inline",
+              "children": [
+                "fig-eyebrow",
+                "fig-figure"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "split",
+              "gap": "none",
+              "align": "stretch",
+              "wrap": false,
+              "children": [
+                "fig",
+                "chart-col"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "fig-eyebrow",
+              "text": "Avg this week",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "fig-value",
+              "text": "10,276",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "fig-unit",
+              "text": "steps",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "fig-figure",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "fig-value",
+                "fig-unit"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "fig",
+              "gap": "none",
+              "padding": "inline",
+              "children": [
+                "fig-eyebrow",
+                "fig-figure"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "bars",
+              "label": "Steps a day, weekly average, last 8 weeks",
+              "caption": false,
+              "kind": "column",
+              "size": "full",
+              "fit": "fill",
+              "frame": "flush",
+              "data": [
+                {
+                  "label": "1",
+                  "value": 8200
+                },
+                {
+                  "label": "2",
+                  "value": 7600
+                },
+                {
+                  "label": "3",
+                  "value": 9900
+                },
+                {
+                  "label": "4",
+                  "value": 10900
+                },
+                {
+                  "label": "5",
+                  "value": 8800
+                },
+                {
+                  "label": "6",
+                  "value": 9100
+                },
+                {
+                  "label": "7",
+                  "value": 10300
+                },
+                {
+                  "label": "8",
+                  "value": 10276,
+                  "current": true
+                }
+              ],
+              "reference": 9459,
+              "referenceLabel": "AVG",
+              "component": "Chart"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Walking",
+              "subtitle": "Last 8 weeks",
+              "icon": "person-simple-walk",
+              "body": "bleed",
+              "children": [
+                "fig",
+                "bars"
+              ],
+              "component": "Widget"
+            }
+          ]
+        }
+      }
+    },
+    "weather": {
+      "name": "Weather",
+      "description": "The weather where you are: the condition and temperature now, with today's high and low; the next hours across a medium widget; the days ahead as low-to-high bars on a shared scale in a large one, today first.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "now-icon",
+              "name": "cloud-sun",
+              "size": "lg",
+              "label": "Partly cloudy",
+              "component": "Icon"
+            },
+            {
+              "id": "now-temp",
+              "text": "22°",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "now-figure",
+              "gap": "xs",
+              "align": "center",
+              "children": [
+                "now-icon",
+                "now-temp"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "now-range",
+              "text": "H 25°  L 14°",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "now",
+              "gap": "3xs",
+              "children": [
+                "now-figure",
+                "now-range"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Amsterdam",
+              "subtitle": "Partly cloudy",
+              "children": [
+                "now"
+              ],
+              "component": "Widget"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Amsterdam",
+              "header": false,
+              "children": [
+                "top",
+                "hours"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "m-icon",
+              "name": "cloud-sun",
+              "size": "lg",
+              "label": "Partly cloudy",
+              "component": "Icon"
+            },
+            {
+              "id": "m-temp",
+              "text": "22°",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "m-now",
+              "gap": "xs",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m-icon",
+                "m-temp"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m-place",
+              "text": "Amsterdam",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "m-condition",
+              "text": "Partly cloudy",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m-where",
+              "gap": "none",
+              "align": "end",
+              "children": [
+                "m-place",
+                "m-condition"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "top",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m-now",
+                "m-where"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "h0-time",
+              "text": "Now",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "h0-icon",
+              "name": "cloud-sun",
+              "size": "md",
+              "component": "Icon"
+            },
+            {
+              "id": "h0-temp",
+              "text": "22°",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "h0",
+              "gap": "3xs",
+              "align": "center",
+              "children": [
+                "h0-time",
+                "h0-icon",
+                "h0-temp"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "h1-time",
+              "text": "16:00",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "h1-icon",
+              "name": "cloud-sun",
+              "size": "md",
+              "component": "Icon"
+            },
+            {
+              "id": "h1-temp",
+              "text": "22°",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "h1",
+              "gap": "3xs",
+              "align": "center",
+              "children": [
+                "h1-time",
+                "h1-icon",
+                "h1-temp"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "h2-time",
+              "text": "17:00",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "h2-icon",
+              "name": "cloud",
+              "size": "md",
+              "component": "Icon"
+            },
+            {
+              "id": "h2-temp",
+              "text": "21°",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "h2",
+              "gap": "3xs",
+              "align": "center",
+              "children": [
+                "h2-time",
+                "h2-icon",
+                "h2-temp"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "h3-time",
+              "text": "18:00",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "h3-icon",
+              "name": "cloud-rain",
+              "size": "md",
+              "component": "Icon"
+            },
+            {
+              "id": "h3-temp",
+              "text": "19°",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "h3",
+              "gap": "3xs",
+              "align": "center",
+              "children": [
+                "h3-time",
+                "h3-icon",
+                "h3-temp"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "h4-time",
+              "text": "19:00",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "h4-icon",
+              "name": "cloud-rain",
+              "size": "md",
+              "component": "Icon"
+            },
+            {
+              "id": "h4-temp",
+              "text": "18°",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "h4",
+              "gap": "3xs",
+              "align": "center",
+              "children": [
+                "h4-time",
+                "h4-icon",
+                "h4-temp"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "h5-time",
+              "text": "20:00",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "h5-icon",
+              "name": "cloud",
+              "size": "md",
+              "component": "Icon"
+            },
+            {
+              "id": "h5-temp",
+              "text": "17°",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "h5",
+              "gap": "3xs",
+              "align": "center",
+              "children": [
+                "h5-time",
+                "h5-icon",
+                "h5-temp"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "hours",
+              "justify": "between",
+              "align": "end",
+              "wrap": false,
+              "children": [
+                "h0",
+                "h1",
+                "h2",
+                "h3",
+                "h4",
+                "h5"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "l-icon",
+              "name": "cloud-sun",
+              "size": "lg",
+              "label": "Partly cloudy",
+              "component": "Icon"
+            },
+            {
+              "id": "l-temp",
+              "text": "22°",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "l-range",
+              "text": "H 25°  L 14°",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "now",
+              "gap": "xs",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "l-icon",
+                "l-temp",
+                "l-range"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Amsterdam",
+              "subtitle": "Partly cloudy",
+              "meta": "5 days",
+              "children": [
+                "now",
+                "days"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "days",
+              "label": "Five-day forecast, °C",
+              "caption": false,
+              "kind": "range",
+              "unit": "°",
+              "series": "Low to high",
+              "data": [
+                {
+                  "label": "Mon",
+                  "icon": "cloud-sun",
+                  "low": 14,
+                  "high": 25,
+                  "current": true
+                },
+                {
+                  "label": "Tue",
+                  "icon": "sun",
+                  "low": 13,
+                  "high": 26
+                },
+                {
+                  "label": "Wed",
+                  "icon": "cloud",
+                  "low": 15,
+                  "high": 23
+                },
+                {
+                  "label": "Thu",
+                  "icon": "cloud-rain",
+                  "low": 12,
+                  "high": 19
+                },
+                {
+                  "label": "Fri",
+                  "icon": "cloud-sun",
+                  "low": 11,
+                  "high": 21
+                }
+              ],
+              "component": "Chart"
+            }
+          ]
+        }
+      }
+    },
+    "year-progress": {
+      "name": "Year progress",
+      "description": "How far through the year (or any run of periods) you are: a dot for each week, the weeks gone filled and this one in the accent, with the share as a note or, in a large widget, a figure.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Year",
+              "subtitle": "2026",
+              "children": [
+                "y-figure",
+                "y-note"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "y-figure",
+              "text": "31%",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "y-note",
+              "text": "Week 17 of 52",
+              "variant": "supporting",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Year",
+              "subtitle": "Week 17 of 52",
+              "meta": "31%",
+              "children": [
+                "y-dots"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "y-dots",
+              "label": "The year is 31% through: week 17 of 52",
+              "columns": "26",
+              "items": [
+                {
+                  "label": "Week 1",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 2",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 3",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 4",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 5",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 6",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 7",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 8",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 9",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 10",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 11",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 12",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 13",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 14",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 15",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 16",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 17",
+                  "state": "current"
+                },
+                {
+                  "label": "Week 18",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 19",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 20",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 21",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 22",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 23",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 24",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 25",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 26",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 27",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 28",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 29",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 30",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 31",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 32",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 33",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 34",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 35",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 36",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 37",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 38",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 39",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 40",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 41",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 42",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 43",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 44",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 45",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 46",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 47",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 48",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 49",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 50",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 51",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 52",
+                  "state": "empty"
+                }
+              ],
+              "component": "Dots"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Year",
+              "subtitle": "2026",
+              "children": [
+                "y-figure",
+                "y-note",
+                "y-dots"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "y-figure",
+              "text": "31%",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "y-note",
+              "text": "Week 17 of 52",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "y-dots",
+              "label": "The year is 31% through: week 17 of 52",
+              "columns": "13",
+              "items": [
+                {
+                  "label": "Week 1",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 2",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 3",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 4",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 5",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 6",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 7",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 8",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 9",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 10",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 11",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 12",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 13",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 14",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 15",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 16",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 17",
+                  "state": "current"
+                },
+                {
+                  "label": "Week 18",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 19",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 20",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 21",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 22",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 23",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 24",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 25",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 26",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 27",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 28",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 29",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 30",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 31",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 32",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 33",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 34",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 35",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 36",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 37",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 38",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 39",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 40",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 41",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 42",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 43",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 44",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 45",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 46",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 47",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 48",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 49",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 50",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 51",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 52",
+                  "state": "empty"
+                }
+              ],
+              "component": "Dots"
+            }
+          ]
+        }
+      }
+    }
+  },
   "contracts": {
     "Accordion": "components/accordion.json",
     "ActionMenu": "components/action-menu.json",
@@ -8348,8 +10000,10 @@
     "DescriptionList": "components/description-list.json",
     "Modal": "components/dialog.json",
     "Divider": "components/divider.json",
+    "Dots": "components/dots.json",
     "Drawer": "components/drawer.json",
     "EmptyState": "components/empty-state.json",
+    "Event": "components/event.json",
     "FileUpload": "components/file-upload.json",
     "Grid": "components/grid.json",
     "IconButton": "components/icon-button.json",
@@ -8392,7 +10046,8 @@
     "Trace": "components/trace.json",
     "TreeFolder": "components/tree-folder.json",
     "Tree": "components/tree.json",
-    "Video": "components/video.json"
+    "Video": "components/video.json",
+    "Widget": "components/widget.json"
   },
   "$defs": {
     "ComponentId": {

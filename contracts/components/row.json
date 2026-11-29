@@ -51,12 +51,17 @@
       ],
       "default": "center",
       "description": "How children line up across the row. stretch makes each as tall as the row (a sidebar beside a page)."
+    },
+    "wrap": {
+      "type": "boolean",
+      "default": true,
+      "description": "Wrap onto more lines when the row runs out of width; false keeps one line (a widget's hours), its children shrinking instead."
     }
   },
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-wrap",
+    "class": "flex",
     "variants": {
       "gap": {
         "none": "gap-0",
@@ -79,6 +84,10 @@
         "end": "items-end",
         "baseline": "items-baseline",
         "stretch": "items-stretch"
+      },
+      "wrap": {
+        "true": "flex-wrap",
+        "false": "flex-nowrap min-w-0"
       }
     },
     "slot": "children"

@@ -1,0 +1,412 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "weather",
+  "name": "Weather",
+  "since": "unreleased",
+  "description": "The weather where you are: the condition and temperature now, with today's high and low; the next hours across a medium widget; the days ahead as low-to-high bars on a shared scale in a large one, today first.",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "now-icon",
+          "component": "icon",
+          "name": "cloud-sun",
+          "size": "lg",
+          "label": "Partly cloudy"
+        },
+        {
+          "id": "now-temp",
+          "component": "text",
+          "text": "22°",
+          "variant": "figure"
+        },
+        {
+          "id": "now-figure",
+          "component": "row",
+          "gap": "xs",
+          "align": "center",
+          "children": [
+            "now-icon",
+            "now-temp"
+          ]
+        },
+        {
+          "id": "now-range",
+          "component": "text",
+          "text": "H 25°  L 14°",
+          "variant": "supporting"
+        },
+        {
+          "id": "now",
+          "component": "column",
+          "gap": "3xs",
+          "children": [
+            "now-figure",
+            "now-range"
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Amsterdam",
+          "subtitle": "Partly cloudy",
+          "children": [
+            "now"
+          ]
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Amsterdam",
+          "header": false,
+          "children": [
+            "top",
+            "hours"
+          ]
+        },
+        {
+          "id": "m-icon",
+          "component": "icon",
+          "name": "cloud-sun",
+          "size": "lg",
+          "label": "Partly cloudy"
+        },
+        {
+          "id": "m-temp",
+          "component": "text",
+          "text": "22°",
+          "variant": "figure"
+        },
+        {
+          "id": "m-now",
+          "component": "row",
+          "gap": "xs",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m-icon",
+            "m-temp"
+          ]
+        },
+        {
+          "id": "m-place",
+          "component": "text",
+          "text": "Amsterdam",
+          "variant": "title"
+        },
+        {
+          "id": "m-condition",
+          "component": "text",
+          "text": "Partly cloudy",
+          "variant": "supporting"
+        },
+        {
+          "id": "m-where",
+          "component": "column",
+          "gap": "none",
+          "align": "end",
+          "children": [
+            "m-place",
+            "m-condition"
+          ]
+        },
+        {
+          "id": "top",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m-now",
+            "m-where"
+          ]
+        },
+        {
+          "id": "h0-time",
+          "component": "text",
+          "text": "Now",
+          "variant": "supporting"
+        },
+        {
+          "id": "h0-icon",
+          "component": "icon",
+          "name": "cloud-sun",
+          "size": "md"
+        },
+        {
+          "id": "h0-temp",
+          "component": "text",
+          "text": "22°",
+          "variant": "body"
+        },
+        {
+          "id": "h0",
+          "component": "column",
+          "gap": "3xs",
+          "align": "center",
+          "children": [
+            "h0-time",
+            "h0-icon",
+            "h0-temp"
+          ]
+        },
+        {
+          "id": "h1-time",
+          "component": "text",
+          "text": "16:00",
+          "variant": "supporting"
+        },
+        {
+          "id": "h1-icon",
+          "component": "icon",
+          "name": "cloud-sun",
+          "size": "md"
+        },
+        {
+          "id": "h1-temp",
+          "component": "text",
+          "text": "22°",
+          "variant": "body"
+        },
+        {
+          "id": "h1",
+          "component": "column",
+          "gap": "3xs",
+          "align": "center",
+          "children": [
+            "h1-time",
+            "h1-icon",
+            "h1-temp"
+          ]
+        },
+        {
+          "id": "h2-time",
+          "component": "text",
+          "text": "17:00",
+          "variant": "supporting"
+        },
+        {
+          "id": "h2-icon",
+          "component": "icon",
+          "name": "cloud",
+          "size": "md"
+        },
+        {
+          "id": "h2-temp",
+          "component": "text",
+          "text": "21°",
+          "variant": "body"
+        },
+        {
+          "id": "h2",
+          "component": "column",
+          "gap": "3xs",
+          "align": "center",
+          "children": [
+            "h2-time",
+            "h2-icon",
+            "h2-temp"
+          ]
+        },
+        {
+          "id": "h3-time",
+          "component": "text",
+          "text": "18:00",
+          "variant": "supporting"
+        },
+        {
+          "id": "h3-icon",
+          "component": "icon",
+          "name": "cloud-rain",
+          "size": "md"
+        },
+        {
+          "id": "h3-temp",
+          "component": "text",
+          "text": "19°",
+          "variant": "body"
+        },
+        {
+          "id": "h3",
+          "component": "column",
+          "gap": "3xs",
+          "align": "center",
+          "children": [
+            "h3-time",
+            "h3-icon",
+            "h3-temp"
+          ]
+        },
+        {
+          "id": "h4-time",
+          "component": "text",
+          "text": "19:00",
+          "variant": "supporting"
+        },
+        {
+          "id": "h4-icon",
+          "component": "icon",
+          "name": "cloud-rain",
+          "size": "md"
+        },
+        {
+          "id": "h4-temp",
+          "component": "text",
+          "text": "18°",
+          "variant": "body"
+        },
+        {
+          "id": "h4",
+          "component": "column",
+          "gap": "3xs",
+          "align": "center",
+          "children": [
+            "h4-time",
+            "h4-icon",
+            "h4-temp"
+          ]
+        },
+        {
+          "id": "h5-time",
+          "component": "text",
+          "text": "20:00",
+          "variant": "supporting"
+        },
+        {
+          "id": "h5-icon",
+          "component": "icon",
+          "name": "cloud",
+          "size": "md"
+        },
+        {
+          "id": "h5-temp",
+          "component": "text",
+          "text": "17°",
+          "variant": "body"
+        },
+        {
+          "id": "h5",
+          "component": "column",
+          "gap": "3xs",
+          "align": "center",
+          "children": [
+            "h5-time",
+            "h5-icon",
+            "h5-temp"
+          ]
+        },
+        {
+          "id": "hours",
+          "component": "row",
+          "justify": "between",
+          "align": "end",
+          "wrap": false,
+          "children": [
+            "h0",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "l-icon",
+          "component": "icon",
+          "name": "cloud-sun",
+          "size": "lg",
+          "label": "Partly cloudy"
+        },
+        {
+          "id": "l-temp",
+          "component": "text",
+          "text": "22°",
+          "variant": "figure"
+        },
+        {
+          "id": "l-range",
+          "component": "text",
+          "text": "H 25°  L 14°",
+          "variant": "supporting"
+        },
+        {
+          "id": "now",
+          "component": "row",
+          "gap": "xs",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "l-icon",
+            "l-temp",
+            "l-range"
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Amsterdam",
+          "subtitle": "Partly cloudy",
+          "meta": "5 days",
+          "children": [
+            "now",
+            "days"
+          ]
+        },
+        {
+          "id": "days",
+          "component": "chart",
+          "label": "Five-day forecast, °C",
+          "caption": false,
+          "kind": "range",
+          "unit": "°",
+          "series": "Low to high",
+          "data": [
+            {
+              "label": "Mon",
+              "icon": "cloud-sun",
+              "low": 14,
+              "high": 25,
+              "current": true
+            },
+            {
+              "label": "Tue",
+              "icon": "sun",
+              "low": 13,
+              "high": 26
+            },
+            {
+              "label": "Wed",
+              "icon": "cloud",
+              "low": 15,
+              "high": 23
+            },
+            {
+              "label": "Thu",
+              "icon": "cloud-rain",
+              "low": 12,
+              "high": 19
+            },
+            {
+              "label": "Fri",
+              "icon": "cloud-sun",
+              "low": 11,
+              "high": 21
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

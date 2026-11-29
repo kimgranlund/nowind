@@ -20,6 +20,11 @@
       "description": "The chart's title: what it shows, in a word or two (Revenue).",
       "required": true
     },
+    "caption": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the title (and description) over the chart; false keeps them for screen readers only, for a chart inside a widget whose header already names it."
+    },
     "description": {
       "type": "string",
       "description": "A line under the title, smaller: the period and the unit (By month, thousands of euros). Hidden in a box narrower than the @sm container width, where the title has to say enough."
@@ -71,6 +76,10 @@
           "type": "string",
           "description": "Its full name, for the tooltip (March 2026); the label if left out."
         },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon beside the label; range rows (a day's weather)."
+        },
         "value": {
           "type": "number",
           "description": "Its value; column, line and area. Leave it out for a missing value."
@@ -85,7 +94,7 @@
         },
         "current": {
           "type": "boolean",
-          "description": "This datum is now: today in a forecast, this month in a year. A range row sits on a band with its label in the accent, and the label is marked aria-current=\"date\"."
+          "description": "This datum is now: today in a forecast, this week in a run of weeks. A range row sits on a band with its label in the accent; a column stays solid while the others step back, and its x label takes the accent; the label is marked aria-current=\"date\"."
         },
         "parts": {
           "type": "numbers",
@@ -100,6 +109,14 @@
     "max": {
       "type": "number",
       "description": "The scale's ceiling. Default: the data's high rounded up to a tick."
+    },
+    "reference": {
+      "type": "number",
+      "description": "A value to draw as a dashed line across the plot (an average, a target)."
+    },
+    "referenceLabel": {
+      "type": "string",
+      "description": "What the reference line is, printed after its value (AVG)."
     },
     "prefix": {
       "type": "string",
@@ -141,10 +158,11 @@
       "type": "enum",
       "values": [
         "none",
-        "card"
+        "card",
+        "flush"
       ],
       "default": "none",
-      "description": "none, or card (a bordered surface the plot bleeds to and its corners clip)."
+      "description": "none, card (a bordered surface the plot bleeds to and its corners clip), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one)."
     },
     "children": {
       "type": "children",
@@ -164,11 +182,12 @@
     "variants": {
       "fit": {
         "ratio": "",
-        "fill": "h-full"
+        "fill": "grow min-h-0"
       },
       "frame": {
         "none": "",
-        "card": "rounded-md border border-neutral-6 bg-neutral-1 overflow-hidden"
+        "card": "rounded-md border border-neutral-6 bg-neutral-1 overflow-hidden",
+        "flush": ""
       }
     },
     "children": [
@@ -181,11 +200,16 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "px-md pt-md"
+            "card": "px-md pt-md",
+            "flush": "px-md pt-md"
           },
           "size": {
             "full": "pb-lg",
             "snapshot": "pb-sm"
+          },
+          "caption": {
+            "true": "",
+            "false": "sr-only"
           }
         },
         "children": [
@@ -358,7 +382,7 @@
                 "element": "i",
                 "each": "plot.points",
                 "when": "item.bar",
-                "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner}",
+                "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} {?item.dim:opacity-40:}",
                 "variants": {
                   "tone": {
                     "accent": "bg-accent-1-9",
@@ -585,9 +609,34 @@
             "variants": {
               "frame": {
                 "none": "",
-                "card": "ms-md"
+                "card": "ms-md",
+                "flush": "ms-md"
               }
             }
+          },
+          {
+            "part": "reference",
+            "element": "div",
+            "class": "absolute start-0 end-0 bottom-(--y) h-0 flex items-center border-b border-dashed border-neutral-8 pointer-events-none",
+            "when": "plot.ref",
+            "attrs": {
+              "style": "--y: {plot.refY}%"
+            },
+            "variants": {
+              "frame": {
+                "none": "",
+                "card": "ps-md",
+                "flush": "ps-md"
+              }
+            },
+            "children": [
+              {
+                "part": "reference-pill",
+                "element": "span",
+                "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                "text": "{plot.refText}"
+              }
+            ]
           },
           {
             "part": "axis-float",
@@ -611,7 +660,7 @@
                       {
                         "part": "axis-float-pill",
                         "element": "span",
-                        "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                        "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill}",
                         "text": "{item.label}"
                       }
                     ]
@@ -644,7 +693,7 @@
                   {
                     "part": "axis-pill",
                     "element": "span",
-                    "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                    "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill}",
                     "text": "{item.label}"
                   }
                 ]
@@ -656,7 +705,8 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "pb-xs"
+            "card": "pb-sm",
+            "flush": "pb-sm"
           }
         }
       },
@@ -671,7 +721,8 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "px-md pb-md"
+            "card": "px-md pb-md",
+            "flush": "px-md pb-md"
           }
         },
         "children": [
@@ -688,6 +739,15 @@
                 "text": "{item.label}",
                 "attrs": {
                   "aria-current": "{?item.current:date:}"
+                }
+              },
+              {
+                "part": "row-icon",
+                "element": "i",
+                "class": "icon ph ph-{item.icon} fg-neutral-11",
+                "when": "item.icon",
+                "attrs": {
+                  "aria-hidden": "true"
                 }
               },
               {

@@ -1,0 +1,270 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "dots",
+  "docs": "none",
+  "name": "Dots",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Dots"
+  },
+  "description": "A grid of dots, one per item, each filled (done or past), current (today, now) or empty (to come), in rows of a set number of columns that share the width: the days of a month, the weeks of a year. Optional column headers (the weekdays) sit over the first row.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the dots show, for screen readers (December 2025: today is the 28th)."
+    },
+    "items": {
+      "type": "items",
+      "required": true,
+      "description": "The dots, in reading order.",
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "What the dot stands for (28 December)."
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "filled",
+            "current",
+            "empty"
+          ],
+          "description": "filled (done, past), current (now) or empty (to come)."
+        }
+      }
+    },
+    "columns": {
+      "type": "enum",
+      "values": [
+        "7",
+        "13",
+        "26"
+      ],
+      "default": "7",
+      "description": "7 (the days of a week), 13 (four rows make the weeks of a year) or 26 (two rows of them, for a wide, short space)."
+    },
+    "headers": {
+      "type": "options",
+      "description": "Labels over the columns (M, T, W)."
+    }
+  },
+  "derive": {
+    "grid": "dots"
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col",
+    "attrs": {
+      "role": "img",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "headers",
+        "element": "div",
+        "class": "flex",
+        "when": "headers",
+        "attrs": {
+          "aria-hidden": "true"
+        },
+        "children": [
+          {
+            "part": "header",
+            "element": "span",
+            "each": "grid.headers",
+            "class": "flex-1 min-w-0 text-center text-sm fg-neutral-11",
+            "text": "{item.text}"
+          }
+        ],
+        "variants": {
+          "columns": {
+            "7": "gap-2xs",
+            "13": "gap-3xs",
+            "26": "gap-3xs"
+          }
+        }
+      },
+      {
+        "part": "row",
+        "element": "div",
+        "each": "grid.rows",
+        "class": "flex",
+        "children": [
+          {
+            "part": "dot",
+            "element": "i",
+            "each": "item.cells",
+            "class": "flex-1 min-w-0 aspect-square rounded-full {item.paint}"
+          }
+        ],
+        "variants": {
+          "columns": {
+            "7": "gap-2xs",
+            "13": "gap-3xs",
+            "26": "gap-3xs"
+          }
+        }
+      }
+    ],
+    "variants": {
+      "columns": {
+        "7": "gap-2xs",
+        "13": "gap-3xs",
+        "26": "gap-3xs"
+      }
+    }
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "img named by its label",
+    "name": "The label says what the dots show; the dots themselves are not read.",
+    "keyboard": "None."
+  },
+  "examples": [
+    {
+      "id": "month",
+      "props": {
+        "label": "December 2025: today is the 28th",
+        "headers": [
+          "M",
+          "T",
+          "W",
+          "T",
+          "F",
+          "S",
+          "S"
+        ],
+        "items": [
+          {
+            "label": "1 December",
+            "state": "filled"
+          },
+          {
+            "label": "2 December",
+            "state": "filled"
+          },
+          {
+            "label": "3 December",
+            "state": "filled"
+          },
+          {
+            "label": "4 December",
+            "state": "filled"
+          },
+          {
+            "label": "5 December",
+            "state": "filled"
+          },
+          {
+            "label": "6 December",
+            "state": "filled"
+          },
+          {
+            "label": "7 December",
+            "state": "filled"
+          },
+          {
+            "label": "8 December",
+            "state": "filled"
+          },
+          {
+            "label": "9 December",
+            "state": "filled"
+          },
+          {
+            "label": "10 December",
+            "state": "filled"
+          },
+          {
+            "label": "11 December",
+            "state": "filled"
+          },
+          {
+            "label": "12 December",
+            "state": "filled"
+          },
+          {
+            "label": "13 December",
+            "state": "filled"
+          },
+          {
+            "label": "14 December",
+            "state": "filled"
+          },
+          {
+            "label": "15 December",
+            "state": "filled"
+          },
+          {
+            "label": "16 December",
+            "state": "filled"
+          },
+          {
+            "label": "17 December",
+            "state": "filled"
+          },
+          {
+            "label": "18 December",
+            "state": "filled"
+          },
+          {
+            "label": "19 December",
+            "state": "filled"
+          },
+          {
+            "label": "20 December",
+            "state": "filled"
+          },
+          {
+            "label": "21 December",
+            "state": "filled"
+          },
+          {
+            "label": "22 December",
+            "state": "filled"
+          },
+          {
+            "label": "23 December",
+            "state": "filled"
+          },
+          {
+            "label": "24 December",
+            "state": "filled"
+          },
+          {
+            "label": "25 December",
+            "state": "filled"
+          },
+          {
+            "label": "26 December",
+            "state": "filled"
+          },
+          {
+            "label": "27 December",
+            "state": "filled"
+          },
+          {
+            "label": "28 December",
+            "state": "current"
+          },
+          {
+            "label": "29 December",
+            "state": "empty"
+          },
+          {
+            "label": "30 December",
+            "state": "empty"
+          },
+          {
+            "label": "31 December",
+            "state": "empty"
+          }
+        ]
+      }
+    }
+  ]
+}

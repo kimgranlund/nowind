@@ -9146,6 +9146,13 @@
       "page": "site/docs/classes.html#class-h-mark"
     },
     {
+      "class": "w-mark",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "width: var(--space-3xs)",
+      "page": "site/docs/classes.html#class-w-mark"
+    },
+    {
       "class": "bg-dash",
       "category": "Layout and misc",
       "semantic": false,
@@ -10264,6 +10271,13 @@
       "semantic": false,
       "declares": "aspect-ratio: 16 / 9",
       "page": "site/docs/classes.html#class-aspect-video"
+    },
+    {
+      "class": "aspect-2/1",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "aspect-ratio: 2 / 1",
+      "page": "site/docs/classes.html#class-aspect-2_1"
     },
     {
       "class": "aspect-auto",

@@ -1,0 +1,309 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "metric",
+  "name": "Metric",
+  "since": "unreleased",
+  "description": "One measure over time: this period's figure with its unit, over a column for each period with the current one solid and the rest stepping back; a large widget adds the scale and a dashed reference line (the average).",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "fig-value",
+          "component": "text",
+          "text": "10,276",
+          "variant": "figure"
+        },
+        {
+          "id": "fig",
+          "component": "column",
+          "gap": "none",
+          "padding": "inline",
+          "children": [
+            "fig-value"
+          ]
+        },
+        {
+          "id": "bars",
+          "component": "chart",
+          "label": "Steps a day, weekly average, last 8 weeks",
+          "caption": false,
+          "kind": "column",
+          "size": "snapshot",
+          "fit": "fill",
+          "frame": "flush",
+          "data": [
+            {
+              "label": "1",
+              "value": 8200
+            },
+            {
+              "label": "2",
+              "value": 7600
+            },
+            {
+              "label": "3",
+              "value": 9900
+            },
+            {
+              "label": "4",
+              "value": 10900
+            },
+            {
+              "label": "5",
+              "value": 8800
+            },
+            {
+              "label": "6",
+              "value": 9100
+            },
+            {
+              "label": "7",
+              "value": 10300
+            },
+            {
+              "label": "8",
+              "value": 10276,
+              "current": true
+            }
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Walking",
+          "subtitle": "Avg steps this week",
+          "icon": "person-simple-walk",
+          "body": "bleed",
+          "children": [
+            "fig",
+            "bars"
+          ]
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Walking",
+          "subtitle": "Last 8 weeks",
+          "icon": "person-simple-walk",
+          "body": "bleed",
+          "children": [
+            "split"
+          ]
+        },
+        {
+          "id": "bars",
+          "component": "chart",
+          "label": "Steps a day, weekly average, last 8 weeks",
+          "caption": false,
+          "kind": "column",
+          "size": "snapshot",
+          "fit": "fill",
+          "frame": "flush",
+          "data": [
+            {
+              "label": "1",
+              "value": 8200
+            },
+            {
+              "label": "2",
+              "value": 7600
+            },
+            {
+              "label": "3",
+              "value": 9900
+            },
+            {
+              "label": "4",
+              "value": 10900
+            },
+            {
+              "label": "5",
+              "value": 8800
+            },
+            {
+              "label": "6",
+              "value": 9100
+            },
+            {
+              "label": "7",
+              "value": 10300
+            },
+            {
+              "label": "8",
+              "value": 10276,
+              "current": true
+            }
+          ]
+        },
+        {
+          "id": "chart-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "bars"
+          ]
+        },
+        {
+          "id": "fig-eyebrow",
+          "component": "text",
+          "text": "Avg this week",
+          "variant": "supporting"
+        },
+        {
+          "id": "fig-value",
+          "component": "text",
+          "text": "10,276",
+          "variant": "figure"
+        },
+        {
+          "id": "fig-unit",
+          "component": "text",
+          "text": "steps",
+          "variant": "supporting"
+        },
+        {
+          "id": "fig-figure",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "fig-value",
+            "fig-unit"
+          ]
+        },
+        {
+          "id": "fig",
+          "component": "column",
+          "gap": "none",
+          "padding": "inline",
+          "children": [
+            "fig-eyebrow",
+            "fig-figure"
+          ]
+        },
+        {
+          "id": "split",
+          "component": "row",
+          "gap": "none",
+          "align": "stretch",
+          "wrap": false,
+          "children": [
+            "fig",
+            "chart-col"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "fig-eyebrow",
+          "component": "text",
+          "text": "Avg this week",
+          "variant": "supporting"
+        },
+        {
+          "id": "fig-value",
+          "component": "text",
+          "text": "10,276",
+          "variant": "figure"
+        },
+        {
+          "id": "fig-unit",
+          "component": "text",
+          "text": "steps",
+          "variant": "supporting"
+        },
+        {
+          "id": "fig-figure",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "fig-value",
+            "fig-unit"
+          ]
+        },
+        {
+          "id": "fig",
+          "component": "column",
+          "gap": "none",
+          "padding": "inline",
+          "children": [
+            "fig-eyebrow",
+            "fig-figure"
+          ]
+        },
+        {
+          "id": "bars",
+          "component": "chart",
+          "label": "Steps a day, weekly average, last 8 weeks",
+          "caption": false,
+          "kind": "column",
+          "size": "full",
+          "fit": "fill",
+          "frame": "flush",
+          "data": [
+            {
+              "label": "1",
+              "value": 8200
+            },
+            {
+              "label": "2",
+              "value": 7600
+            },
+            {
+              "label": "3",
+              "value": 9900
+            },
+            {
+              "label": "4",
+              "value": 10900
+            },
+            {
+              "label": "5",
+              "value": 8800
+            },
+            {
+              "label": "6",
+              "value": 9100
+            },
+            {
+              "label": "7",
+              "value": 10300
+            },
+            {
+              "label": "8",
+              "value": 10276,
+              "current": true
+            }
+          ],
+          "reference": 9459,
+          "referenceLabel": "AVG"
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Walking",
+          "subtitle": "Last 8 weeks",
+          "icon": "person-simple-walk",
+          "body": "bleed",
+          "children": [
+            "fig",
+            "bars"
+          ]
+        }
+      ]
+    }
+  }
+}

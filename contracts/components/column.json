@@ -49,10 +49,11 @@
       "type": "enum",
       "values": [
         "none",
-        "md"
+        "md",
+        "inline"
       ],
       "default": "none",
-      "description": "none, or md (the inset of a page region beside a rail)."
+      "description": "none, md (the inset of a page region beside a rail), or inline (the card's padding at the sides only: a widget's figure over a chart that runs to the edges)."
     },
     "container": {
       "type": "boolean",
@@ -86,7 +87,8 @@
       },
       "padding": {
         "none": "",
-        "md": "p-md"
+        "md": "p-md",
+        "inline": "px-md"
       },
       "container": {
         "true": "@container",

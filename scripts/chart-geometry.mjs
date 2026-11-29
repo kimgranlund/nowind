@@ -80,14 +80,14 @@ export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
 const TONES = { accent: "accent-1", success: "success", danger: "danger" };
 export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
 
-export function chart({ kind = "column", data = [], stack = [], tone = "accent", min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2 } = {}) {
+export function chart({ kind = "column", data = [], stack = [], tone = "accent", reference, referenceLabel, min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2 } = {}) {
   const fmt = (v) => format(v, { prefix, unit });
   const range = kind === "range", curve = kind === "line" || kind === "area", stacked = kind === "stacked";
   const bars = kind === "column" || kind === "histogram" || stacked;
   const sum = (d) => (Array.isArray(d.parts) ? d.parts.reduce((a, b) => a + Number(b || 0), 0) : NaN);
   const valueOf = (d) => (stacked ? sum(d) : Number(d.value));
   const known = (d) => (range ? finite(d.low) && finite(d.high) : stacked ? Array.isArray(d.parts) && d.parts.length > 0 : finite(d.value));
-  const values = data.filter(known).flatMap((d) => (range ? [Number(d.low), Number(d.high)] : [valueOf(d)]));
+  const values = data.filter(known).flatMap((d) => (range ? [Number(d.low), Number(d.high)] : [valueOf(d)])).concat(finite(reference) ? [Number(reference)] : []);
   if (!values.length) return { empty: true, ticks: [], values: [], points: [], runs: [], dots: [], bridges: [], legend: [] };
   const s = scale(values, { kind: bars ? "column" : kind, min, max, nice: size !== "snapshot" });
   const n = data.length, slot = 100 / n;
@@ -106,8 +106,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const points = data.map((d, i) => {
     const edge = curve && (i === 0 || i === n - 1);
     const tier = edge ? "none" : i % every === 0 ? "all" : i % half === 0 ? "wide" : "none";
-    const show = tier === "all" ? "flex" : tier === "wide" ? "hidden @md:flex" : "hidden";  // the label's display, by tier
-    const p = { label: d.label, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d) };
+    const show = d.current === true || tier === "all" ? "flex" : tier === "wide" ? "hidden @md:flex" : "hidden";  // by tier; the current one always
+    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d) };
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));
@@ -160,10 +160,29 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   }
   const ticks = s.ticks.filter((t) => !(cardFloor && t.y === 0)).map((t) => ({ ...t, text: fmt(t.value) }));
   // Tick values print between the ends only: the x labels own the bottom edge and the top one would meet the header.
-  const values_ = s.ticks.map((t) => ({ ...t, text: fmt(t.value) })).filter((t) => t.y > 0 && t.y < 100);
+  // With a reference line, its pill is the one value on the plot; the tick values would crowd it.
+  const values_ = finite(reference) ? [] : s.ticks.map((t) => ({ ...t, text: fmt(t.value) })).filter((t) => t.y > 0 && t.y < 100);
+  // A reference line (an average, a target) across the plot, with its value and label in a pill at the start.
+  const ref = finite(reference) && !range ? { y: s.at(Number(reference)), text: `${fmt(Number(reference))}${referenceLabel ? " " + referenceLabel : ""}` } : null;
+  // With a current datum, the others step back, so the eye lands on it.
+  const anyCurrent = points.some((p) => p.current);
+  points.forEach((p) => { p.dim = anyCurrent && !p.current; p.pill = p.current ? "bg-accent-1-3 fg-accent-1-11" : "bg-neutral-3 fg-neutral-11"; });
   const legend = stacked ? stack.map((label, j) => ({ label, paint: parts(tone)[j % 4] })) : [];
-  return { empty: false, cardFloor, curve, legend, values: values_, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
+  return { empty: false, cardFloor, curve, legend, ref: !!ref, refY: ref?.y, refText: ref?.text, values: values_, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
+}
+
+// A dot grid (the days of a month, the weeks of a year) in rows of `columns`, each dot painted by its state: filled
+// (done, past), current (today, now) or empty (to come). A short last row keeps its cells, so the dots stay one size.
+const DOT = { filled: "bg-neutral-12", current: "bg-accent-1-9", empty: "border border-neutral-6" };
+export function dots({ items = [], columns = "7", headers = [] } = {}) {
+  const n = Number(columns) || 7, rows = [];
+  for (let i = 0; i < items.length; i += n) {
+    const cells = items.slice(i, i + n).map((d) => ({ ...d, paint: DOT[d.state] || DOT.empty, shown: true }));
+    while (cells.length < n) cells.push({ paint: "invisible", shown: false });
+    rows.push({ cells });
+  }
+  return { rows, headers: headers.map((h) => ({ text: h })), filled: items.filter((d) => d.state !== "empty").length, total: items.length };
 }
 
 // The derive functions a contract may name: each takes the props and returns one value the templates read.
-export const DERIVE = { chart };
+export const DERIVE = { chart, dots };

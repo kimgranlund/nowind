@@ -5,7 +5,7 @@
 // all the part's base classes) is a combination the recipe can make. Also builds the convenience classes a contract
 // lists, for scripts/components.mjs.
 // Usage: node scripts/contracts.mjs [--check]   (check.mjs runs it with --check; prints findings, exits 1 on any)
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, realpathSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, realpathSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -73,7 +73,7 @@ function sample(contract) {
 // A docs entry whose component has no contract of its own maps to the contracts that draw it.
 const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sortable-table": ["table"], "rich-text": ["text", "code-block"] };
 // Layout and text primitives any pattern may use without naming them.
-const PRIMITIVES = new Set(["column", "row", "grid", "section", "text", "message", "divider", "list", "link", "icon", "image", "popover"]);
+const PRIMITIVES = new Set(["column", "row", "grid", "section", "text", "message", "divider", "list", "link", "icon", "image", "popover", "widget", "dots", "event"]);
 
 // A block's tree (contracts/blocks/{slug}.json) may embed a pattern: a node {id, pattern, set, drop} stands for that
 // pattern's tree, its root taking the node's id and every other node the id prefixed with it (hero-f1). set changes a
@@ -131,10 +131,10 @@ export function loadPatterns(root = defaultRoot) {
 export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, patterns = {}) {
   const errors = [];
   const dir = join(root, "contracts", kind);
-  const docsFile = kind === "blocks" ? "scripts/block_docs.py" : "scripts/pattern_docs.py";
+  const docsFile = { blocks: "scripts/block_docs.py", widgets: "scripts/widget_docs.py" }[kind] || "scripts/pattern_docs.py";
   let files = [];
   try { files = readdirSync(dir).filter((n) => n.endsWith(".json")).sort(); } catch { return errors; }
-  const schema = JSON.parse(readFileSync(join(root, "contracts", "schema", `${kind === "blocks" ? "block" : "pattern"}.schema.json`), "utf8"));
+  const schema = JSON.parse(readFileSync(join(root, "contracts", "schema", `${{ blocks: "block", widgets: "widget" }[kind] || "pattern"}.schema.json`), "utf8"));
   let catalog = null;
   try { catalog = JSON.parse(readFileSync(join(root, "contracts", "a2ui.catalog.json"), "utf8")); } catch { errors.push("contracts/a2ui.catalog.json: missing. Fix: node scripts/a2ui.mjs"); }
   for (const name of files) {
@@ -148,44 +148,54 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
     const docs = docsByslug[item.id];
     if (!docs) { errors.push(`${file}: no entry ${item.id} in ${docsFile}.`); continue; }
     if (docs.since !== item.since) errors.push(`${file}: since is ${item.since}, but its docs entry says ${docs.since}. Fix: make them match.`);
-    let tree = item.tree, data = item.data || {};
-    const own = item.tree.filter((n) => !n.pattern);
-    if (kind === "blocks") {
-      const embedded = new Set(item.tree.filter((n) => n.pattern).map((n) => n.pattern));
-      for (const slug of docs.patterns || []) if (!embedded.has(slug)) errors.push(`${file}: its docs entry names the pattern ${slug}, which the tree doesn't embed. Fix: embed it, or drop it from patterns in ${docsFile}.`);
-      for (const slug of embedded) if (!(docs.patterns || []).includes(slug)) errors.push(`${file}: the tree embeds ${slug}, which its docs entry doesn't name. Fix: add it to patterns in ${docsFile}, or drop it.`);
-      const x = expandBlock(item, patterns);
-      for (const problem of x.problems) errors.push(`${file}: ${problem}.`);
-      if (x.problems.length) continue;
-      tree = x.tree; data = x.data;
-    }
-    const nodes = new Map(tree.map((n) => [n.id, n]));
-    if (!nodes.has("root")) { errors.push(`${file}: no node has id root.`); continue; }
-    const unknown = tree.filter((n) => !byId[n.component]);
-    for (const n of unknown) errors.push(`${file}: node ${n.id} is a ${n.component}, which has no contract.`);
-    if (unknown.length) continue;
-    // Reachable from root, with no cycle.
-    const seen = new Set();
-    const walk = (id, trail) => {
-      if (trail.includes(id)) { errors.push(`${file}: node ${id} holds itself (${[...trail, id].join(" → ")}).`); return; }
-      if (seen.has(id) || !nodes.has(id)) return;
-      seen.add(id);
-      for (const c of childIds(nodes.get(id))) walk(c, [...trail, id]);
-    };
-    walk("root", []);
-    for (const id of nodes.keys()) if (!seen.has(id)) errors.push(`${file}: node ${id} isn't reached from root. Fix: make it a child, or drop it.`);
-    // The A2UI surface check, on the tree as the agent would send it.
-    if (catalog) {
-      const components = tree.map(({ component, ...rest }) => ({ ...rest, component: byId[component].a2ui?.name || component }));
-      for (const problem of checkSurface({ surfaceId: item.id, components, data }, catalog)) errors.push(`${file}: ${problem.replace(/\.$/, "")}.`);
+    // A widget is one tree per size; a pattern or block is one tree.
+    const units = kind === "widgets" ? Object.entries(item.sizes).map(([size, u]) => ({ label: ` ${size}`, size, tree: u.tree })) : [{ label: "", tree: item.tree }];
+    const usedAll = new Set(), ownAll = new Set();
+    for (const unit of units) {
+      let tree = unit.tree, data = item.data || {};
+      const at = `${file}${unit.label}`;
+      const own = tree.filter((n) => !n.pattern);
+      if (kind === "blocks") {
+        const embedded = new Set(item.tree.filter((n) => n.pattern).map((n) => n.pattern));
+        for (const slug of docs.patterns || []) if (!embedded.has(slug)) errors.push(`${file}: its docs entry names the pattern ${slug}, which the tree doesn't embed. Fix: embed it, or drop it from patterns in ${docsFile}.`);
+        for (const slug of embedded) if (!(docs.patterns || []).includes(slug)) errors.push(`${file}: the tree embeds ${slug}, which its docs entry doesn't name. Fix: add it to patterns in ${docsFile}, or drop it.`);
+        const x = expandBlock(item, patterns);
+        for (const problem of x.problems) errors.push(`${file}: ${problem}.`);
+        if (x.problems.length) continue;
+        tree = x.tree; data = x.data;
+      }
+      const nodes = new Map(tree.map((n) => [n.id, n]));
+      if (!nodes.has("root")) { errors.push(`${at}: no node has id root.`); continue; }
+      if (kind === "widgets" && (nodes.get("root").component !== "widget" || (nodes.get("root").size || "small") !== unit.size))
+        errors.push(`${at}: its root is a ${nodes.get("root").component}${nodes.get("root").size ? ` of size ${nodes.get("root").size}` : ""}. Fix: make root a widget with size ${unit.size}.`);
+      const unknown = tree.filter((n) => !byId[n.component]);
+      for (const n of unknown) errors.push(`${at}: node ${n.id} is a ${n.component}, which has no contract.`);
+      if (unknown.length) continue;
+      // Reachable from root, with no cycle.
+      const seen = new Set();
+      const walk = (id, trail) => {
+        if (trail.includes(id)) { errors.push(`${at}: node ${id} holds itself (${[...trail, id].join(" → ")}).`); return; }
+        if (seen.has(id) || !nodes.has(id)) return;
+        seen.add(id);
+        for (const c of childIds(nodes.get(id))) walk(c, [...trail, id]);
+      };
+      walk("root", []);
+      for (const id of nodes.keys()) if (!seen.has(id)) errors.push(`${at}: node ${id} isn't reached from root. Fix: make it a child, or drop it.`);
+      // The A2UI surface check, on the tree as the agent would send it.
+      if (catalog) {
+        const components = tree.map(({ component, ...rest }) => ({ ...rest, component: byId[component].a2ui?.name || component }));
+        for (const problem of checkSurface({ surfaceId: item.id, components, data }, catalog)) errors.push(`${at}: ${problem.replace(/\.$/, "")}.`);
+      }
+      for (const n of kind === "blocks" ? tree : own) usedAll.add(n.component);
+      for (const n of own) ownAll.add(n.component);
+      const tag = { blocks: "block", widgets: "widget" }[kind] || "pattern";
+      try { fixtures.push(`<div data-${tag}="${item.id}${unit.size ? "-" + unit.size : ""}">${renderTree(tree, byId, { prefix: `${tag.slice(0, 2)}-${item.id}-${unit.size ? unit.size + "-" : ""}`, data })}</div>`); }
+      catch (e) { errors.push(`${at}: doesn't render (${e.message}).`); }
     }
     // The components it uses match the ones its docs entry names.
-    const used = new Set(kind === "blocks" ? tree.map((n) => n.component) : own.map((n) => n.component));
-    for (const slug of docs.components) if (!(DRAWN_BY[slug] || [slug]).some((c) => used.has(c))) errors.push(`${file}: its docs entry names ${slug}, which the tree doesn't use.`);
+    for (const slug of docs.components) if (!(DRAWN_BY[slug] || [slug]).some((c) => usedAll.has(c))) errors.push(`${file}: its docs entry names ${slug}, which the tree doesn't use.`);
     const named = new Set(docs.components.flatMap((slug) => DRAWN_BY[slug] || [slug]));
-    for (const c of new Set(own.map((n) => n.component))) if (!named.has(c) && !PRIMITIVES.has(c)) errors.push(`${file}: the tree uses ${c}, which its docs entry doesn't name. Fix: add it to components in ${docsFile}, or drop it.`);
-    try { fixtures.push(`<div data-${kind === "blocks" ? "block" : "pattern"}="${item.id}">${renderTree(tree, byId, { prefix: `${kind === "blocks" ? "bk" : "pt"}-${item.id}-`, data })}</div>`); }
-    catch (e) { errors.push(`${file}: doesn't render (${e.message}).`); }
+    for (const c of ownAll) if (!named.has(c) && !PRIMITIVES.has(c) && c !== "widget") errors.push(`${file}: the tree uses ${c}, which its docs entry doesn't name. Fix: add it to components in ${docsFile}, or drop it.`);
   }
   return errors;
 }
@@ -196,7 +206,7 @@ export function checkContracts(root = defaultRoot) {
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
   const registry = Object.fromEntries(readdirSync(schemaDir).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(schemaDir, n), "utf8"))]));
   const dumped = JSON.parse(execFileSync("python3", ["-c",
-    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;from block_docs import BLOCKS;print(json.dumps({'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS],'patternDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in PATTERNS},'blockDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[]),'patterns':x.get('patterns',[])} for x in BLOCKS}}))"],
+    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;from block_docs import BLOCKS;from widget_docs import WIDGETS;print(json.dumps({'widgetDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in WIDGETS},'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS],'patternDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in PATTERNS},'blockDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[]),'patterns':x.get('patterns',[])} for x in BLOCKS}}))"],
     { cwd: root, encoding: "utf8" }));
   const docs = dumped.docs, slugs = new Set([...Object.keys(docs), ...dumped.patterns]);
   const byId = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
@@ -319,6 +329,7 @@ export function checkContracts(root = defaultRoot) {
   }
   errors.push(...checkTrees(root, "patterns", byId, dumped.patternDocs, registry, fixtures));
   errors.push(...checkTrees(root, "blocks", byId, dumped.blockDocs, registry, fixtures, loadPatterns(root)));
+  errors.push(...checkTrees(root, "widgets", byId, dumped.widgetDocs, registry, fixtures));
   if (dontPages.some((x) => x.d.rule)) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-donts-"));
     try {
@@ -348,6 +359,13 @@ export function docsExtras(root = defaultRoot) {
   const all = loadContracts(root);
   const byId = Object.fromEntries(all.map(({ contract }) => [contract.id, contract]));
   const out = {};
+  // Each widget drawn at each size, for its docs page: the markup comes from the trees, never written twice.
+  const widgetDir = join(root, "contracts", "widgets");
+  out._widgets = {};
+  for (const name of existsSync(widgetDir) ? readdirSync(widgetDir).filter((n) => n.endsWith(".json")).sort() : []) {
+    const w = JSON.parse(readFileSync(join(widgetDir, name), "utf8"));
+    out._widgets[w.id] = Object.fromEntries(Object.entries(w.sizes).map(([size, u]) => [size, renderTree(u.tree, byId, { prefix: `doc-${w.id}-${size}-`, data: w.data || {} })]));
+  }
   for (const { contract } of all) {
     const slug = contract.docs || contract.id;
     if (slug === "none") continue;
@@ -362,11 +380,11 @@ export function docsExtras(root = defaultRoot) {
 // Run as a script (compared by real path: a temporary copy may sit behind a symlink, /var → /private/var on macOS).
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain && process.argv.includes("--docs-extras")) {
-  process.stdout.write(JSON.stringify(docsExtras()));
-  process.exit(0);
+  // Exit once the write has drained: a pipe takes 64 KB at a time, and exiting early would cut the JSON short.
+  process.stdout.write(JSON.stringify(docsExtras()), () => process.exit(0));
 }
 
-if (isMain) {
+if (isMain && !process.argv.includes("--docs-extras")) {
   const errors = checkContracts();
   for (const e of errors) console.log(`ERROR ${e}`);
   console.log(`contracts: ${loadContracts().length} contract(s), ${errors.length} error(s)`);

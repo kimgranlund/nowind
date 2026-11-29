@@ -20,10 +20,11 @@
       "values": [
         "title",
         "body",
-        "supporting"
+        "supporting",
+        "figure"
       ],
       "default": "body",
-      "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter)."
+      "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures."
     }
   },
   "root": {
@@ -33,7 +34,8 @@
       "variant": {
         "title": "text-lg font-semibold",
         "body": "text-base",
-        "supporting": "text-sm fg-neutral-11"
+        "supporting": "text-sm fg-neutral-11",
+        "figure": "text-3xl font-display font-extrabold tracking-tight tabular-nums"
       }
     },
     "text": "{text}",
