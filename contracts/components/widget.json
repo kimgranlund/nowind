@@ -144,11 +144,23 @@
       {
         "part": "body",
         "element": "div",
-        "class": "flex flex-col grow min-h-0 {?title&header:pt-sm:pt-md}",
+        "class": "flex flex-col grow min-h-0",
         "slot": "children",
         "variants": {
           "body": {
             "inset": "gap-sm px-md pb-md",
+            "bleed": ""
+          },
+          "body|title&header": {
+            "inset": "pt-sm",
+            "bleed": "pt-sm"
+          },
+          "body|!header": {
+            "inset": "pt-md",
+            "bleed": ""
+          },
+          "body|!title": {
+            "inset": "pt-md",
             "bleed": ""
           }
         }

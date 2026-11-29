@@ -43,17 +43,18 @@
     "grow": {
       "type": "boolean",
       "default": false,
-      "description": "Take the room left in a Row (the page beside an app shell’s sidebar), shrinking before it wraps."
+      "description": "Take the room left in a Row or a Column (the page beside an app shell's sidebar, a widget's photo), shrinking before it wraps or overflows."
     },
     "padding": {
       "type": "enum",
       "values": [
         "none",
         "md",
-        "inline"
+        "inline",
+        "below"
       ],
       "default": "none",
-      "description": "none, md (the inset of a page region beside a rail), or inline (the card's padding at the sides only: a widget's figure over a chart that runs to the edges)."
+      "description": "none, md (the inset of a page region beside a rail), or inline (the card's padding at the sides only: a widget's figure over a chart that runs to the edges). below: the card's padding at the sides and bottom and a smaller step on top (the text under a widget's photo)."
     },
     "container": {
       "type": "boolean",
@@ -82,13 +83,14 @@
         "end": "items-end"
       },
       "grow": {
-        "true": "grow basis-0 min-w-0",
+        "true": "grow basis-0 min-w-0 min-h-0",
         "false": ""
       },
       "padding": {
         "none": "",
         "md": "p-md",
-        "inline": "px-md"
+        "inline": "px-md",
+        "below": "px-md pt-sm pb-md"
       },
       "container": {
         "true": "@container",

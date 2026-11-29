@@ -36,10 +36,13 @@
         "feature",
         "header",
         "avatar",
-        "icon"
+        "icon",
+        "fill",
+        "square",
+        "tile"
       ],
       "default": "feature",
-      "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square."
+      "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square. fill (takes the size its box gives it: a widget's photo) or square (a square tile in a grid: a gallery). tile (fills its box with the inner corner: a photo inside a widget's padding)."
     }
   },
   "root": {
@@ -58,7 +61,10 @@
         "feature": "w-full aspect-video rounded-md",
         "header": "w-full aspect-video",
         "avatar": "size-control shrink-0 rounded-full",
-        "icon": "size-nested shrink-0"
+        "icon": "size-nested shrink-0",
+        "fill": "w-full h-full min-h-0",
+        "square": "w-full aspect-square rounded-sm",
+        "tile": "w-full grow basis-0 min-h-0 rounded-sm"
       }
     },
     "attrs": {

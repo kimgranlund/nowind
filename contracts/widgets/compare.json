@@ -1,0 +1,270 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "compare",
+  "name": "A or B",
+  "since": "unreleased",
+  "description": "Two options side by side to choose between: a segmented control in a small widget, both options with their figure and a Choose button split by vs in a medium one, and the facts that tell them apart under them in a large one.",
+  "data": {
+    "billing": "Yearly"
+  },
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Plan",
+          "subtitle": "Billed yearly",
+          "children": [
+            "pick",
+            "pick-price"
+          ]
+        },
+        {
+          "id": "pick",
+          "component": "segmented",
+          "label": "Billing",
+          "options": [
+            "Month",
+            "Year"
+          ],
+          "value": {
+            "path": "/billing"
+          }
+        },
+        {
+          "id": "pick-price",
+          "component": "text",
+          "text": "€120 a year",
+          "variant": "supporting"
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Monthly or yearly",
+          "header": false,
+          "children": [
+            "sides"
+          ]
+        },
+        {
+          "id": "or",
+          "component": "divider",
+          "axis": "vertical",
+          "label": "vs"
+        },
+        {
+          "id": "a-name",
+          "component": "text",
+          "text": "Monthly",
+          "variant": "title"
+        },
+        {
+          "id": "a-price",
+          "component": "text",
+          "text": "€12",
+          "variant": "figure"
+        },
+        {
+          "id": "a-pick",
+          "component": "button",
+          "label": "Choose",
+          "tone": "secondary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "option": "Monthly"
+            }
+          }
+        },
+        {
+          "id": "a",
+          "component": "column",
+          "gap": "2xs",
+          "grow": true,
+          "align": "start",
+          "children": [
+            "a-name",
+            "a-price",
+            "a-pick"
+          ]
+        },
+        {
+          "id": "b-name",
+          "component": "text",
+          "text": "Yearly",
+          "variant": "title"
+        },
+        {
+          "id": "b-price",
+          "component": "text",
+          "text": "€120",
+          "variant": "figure"
+        },
+        {
+          "id": "b-pick",
+          "component": "button",
+          "label": "Choose",
+          "tone": "primary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "option": "Yearly"
+            }
+          }
+        },
+        {
+          "id": "b",
+          "component": "column",
+          "gap": "2xs",
+          "grow": true,
+          "align": "start",
+          "children": [
+            "b-name",
+            "b-price",
+            "b-pick"
+          ]
+        },
+        {
+          "id": "sides",
+          "component": "row",
+          "gap": "md",
+          "align": "stretch",
+          "wrap": false,
+          "children": [
+            "a",
+            "or",
+            "b"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Monthly or yearly",
+          "subtitle": "Pick a plan",
+          "children": [
+            "sides",
+            "facts"
+          ]
+        },
+        {
+          "id": "or",
+          "component": "divider",
+          "axis": "vertical",
+          "label": "vs"
+        },
+        {
+          "id": "a-name",
+          "component": "text",
+          "text": "Monthly",
+          "variant": "title"
+        },
+        {
+          "id": "a-price",
+          "component": "text",
+          "text": "€12",
+          "variant": "figure"
+        },
+        {
+          "id": "a-pick",
+          "component": "button",
+          "label": "Choose",
+          "tone": "secondary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "option": "Monthly"
+            }
+          }
+        },
+        {
+          "id": "a",
+          "component": "column",
+          "gap": "2xs",
+          "grow": true,
+          "align": "start",
+          "children": [
+            "a-name",
+            "a-price",
+            "a-pick"
+          ]
+        },
+        {
+          "id": "b-name",
+          "component": "text",
+          "text": "Yearly",
+          "variant": "title"
+        },
+        {
+          "id": "b-price",
+          "component": "text",
+          "text": "€120",
+          "variant": "figure"
+        },
+        {
+          "id": "b-pick",
+          "component": "button",
+          "label": "Choose",
+          "tone": "primary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "option": "Yearly"
+            }
+          }
+        },
+        {
+          "id": "b",
+          "component": "column",
+          "gap": "2xs",
+          "grow": true,
+          "align": "start",
+          "children": [
+            "b-name",
+            "b-price",
+            "b-pick"
+          ]
+        },
+        {
+          "id": "sides",
+          "component": "row",
+          "gap": "md",
+          "align": "stretch",
+          "wrap": false,
+          "children": [
+            "a",
+            "or",
+            "b"
+          ]
+        },
+        {
+          "id": "facts",
+          "component": "description-list",
+          "items": [
+            {
+              "term": "A year costs",
+              "value": "€144 or €120",
+              "figures": true
+            },
+            {
+              "term": "Commitment",
+              "value": "A month or a year"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -38,18 +38,18 @@
       ],
       "default": "sm",
       "description": "The space between children."
+    },
+    "responsive": {
+      "type": "boolean",
+      "default": true,
+      "description": "Step up to the columns at the viewport breakpoints (one on a phone); false keeps the columns at every width, for a grid inside a widget."
     }
   },
   "root": {
     "part": "root",
     "element": "div",
-    "class": "grid grid-cols-1",
+    "class": "grid",
     "variants": {
-      "columns": {
-        "2": "sm:grid-cols-2",
-        "3": "sm:grid-cols-2 lg:grid-cols-3",
-        "4": "sm:grid-cols-2 lg:grid-cols-4"
-      },
       "gap": {
         "none": "gap-0",
         "3xs": "gap-3xs",
@@ -58,6 +58,20 @@
         "sm": "gap-sm",
         "md": "gap-md",
         "lg": "gap-lg"
+      },
+      "columns|responsive": {
+        "2": "sm:grid-cols-2",
+        "3": "sm:grid-cols-2 lg:grid-cols-3",
+        "4": "sm:grid-cols-2 lg:grid-cols-4"
+      },
+      "columns|!responsive": {
+        "2": "grid-cols-2",
+        "3": "grid-cols-3",
+        "4": "grid-cols-4"
+      },
+      "responsive": {
+        "true": "grid-cols-1",
+        "false": ""
       }
     },
     "slot": "children"

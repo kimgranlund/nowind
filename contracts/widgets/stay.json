@@ -1,0 +1,273 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "stay",
+  "name": "Accommodation",
+  "since": "unreleased",
+  "description": "A place to stay: its photo, name and nightly price in a small widget; beside the photo, where it is and its rating in a medium one; under a wide photo, with its dates, what it has and Reserve, in a large one.",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "img",
+          "component": "image",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+          "alt": "A white house over the bay",
+          "fit": "cover",
+          "variant": "fill"
+        },
+        {
+          "id": "img-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "img"
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Casa do Mar",
+          "header": false,
+          "body": "bleed",
+          "children": [
+            "img-col",
+            "info"
+          ]
+        },
+        {
+          "id": "info",
+          "component": "column",
+          "gap": "none",
+          "padding": "below",
+          "children": [
+            "name",
+            "price"
+          ]
+        },
+        {
+          "id": "name",
+          "component": "text",
+          "text": "Casa do Mar",
+          "variant": "body"
+        },
+        {
+          "id": "price",
+          "component": "text",
+          "text": "€140 a night",
+          "variant": "supporting"
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Casa do Mar",
+          "header": false,
+          "body": "bleed",
+          "children": [
+            "split"
+          ]
+        },
+        {
+          "id": "img",
+          "component": "image",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+          "alt": "A white house over the bay",
+          "fit": "cover",
+          "variant": "fill"
+        },
+        {
+          "id": "img-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "img"
+          ]
+        },
+        {
+          "id": "name",
+          "component": "text",
+          "text": "Casa do Mar",
+          "variant": "title"
+        },
+        {
+          "id": "where",
+          "component": "text",
+          "text": "Ericeira, Portugal",
+          "variant": "supporting"
+        },
+        {
+          "id": "rating",
+          "component": "badge",
+          "label": "4.9",
+          "icon": "star",
+          "tone": "neutral"
+        },
+        {
+          "id": "price",
+          "component": "text",
+          "text": "€140 a night",
+          "variant": "body"
+        },
+        {
+          "id": "info",
+          "component": "column",
+          "gap": "2xs",
+          "grow": true,
+          "padding": "md",
+          "align": "start",
+          "children": [
+            "name",
+            "where",
+            "price",
+            "rating"
+          ]
+        },
+        {
+          "id": "split",
+          "component": "row",
+          "gap": "none",
+          "align": "stretch",
+          "wrap": false,
+          "children": [
+            "img-col",
+            "info"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "img",
+          "component": "image",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+          "alt": "A white house over the bay",
+          "fit": "cover",
+          "variant": "fill"
+        },
+        {
+          "id": "img-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "img"
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Casa do Mar",
+          "header": false,
+          "body": "bleed",
+          "children": [
+            "img-col",
+            "info"
+          ]
+        },
+        {
+          "id": "name",
+          "component": "text",
+          "text": "Casa do Mar",
+          "variant": "title"
+        },
+        {
+          "id": "rating",
+          "component": "badge",
+          "label": "4.9",
+          "icon": "star",
+          "tone": "neutral"
+        },
+        {
+          "id": "top",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "name",
+            "rating"
+          ]
+        },
+        {
+          "id": "where",
+          "component": "text",
+          "text": "Ericeira, Portugal · 3–7 June",
+          "variant": "supporting"
+        },
+        {
+          "id": "t1",
+          "component": "tag",
+          "label": "Sea view"
+        },
+        {
+          "id": "t2",
+          "component": "tag",
+          "label": "Two bedrooms"
+        },
+        {
+          "id": "t3",
+          "component": "tag",
+          "label": "Wi-Fi"
+        },
+        {
+          "id": "tags",
+          "component": "row",
+          "gap": "2xs",
+          "children": [
+            "t1",
+            "t2",
+            "t3"
+          ]
+        },
+        {
+          "id": "price",
+          "component": "text",
+          "text": "€560 for 4 nights",
+          "variant": "body"
+        },
+        {
+          "id": "reserve",
+          "component": "button",
+          "label": "Reserve",
+          "tone": "primary",
+          "action": {
+            "name": "reserve",
+            "context": {
+              "stay": "casa-do-mar"
+            }
+          }
+        },
+        {
+          "id": "book",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "price",
+            "reserve"
+          ]
+        },
+        {
+          "id": "info",
+          "component": "column",
+          "gap": "xs",
+          "padding": "below",
+          "children": [
+            "top",
+            "where",
+            "tags",
+            "book"
+          ]
+        }
+      ]
+    }
+  }
+}

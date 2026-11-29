@@ -1024,16 +1024,17 @@
         },
         "grow": {
           "$ref": "#/$defs/DynamicBoolean",
-          "description": "Take the room left in a Row (the page beside an app shell’s sidebar), shrinking before it wraps.",
+          "description": "Take the room left in a Row or a Column (the page beside an app shell's sidebar, a widget's photo), shrinking before it wraps or overflows.",
           "default": false
         },
         "padding": {
           "enum": [
             "none",
             "md",
-            "inline"
+            "inline",
+            "below"
           ],
-          "description": "none, md (the inset of a page region beside a rail), or inline (the card's padding at the sides only: a widget's figure over a chart that runs to the edges).",
+          "description": "none, md (the inset of a page region beside a rail), or inline (the card's padding at the sides only: a widget's figure over a chart that runs to the edges). below: the card's padding at the sides and bottom and a smaller step on top (the text under a widget's photo).",
           "default": "none"
         },
         "container": {
@@ -1737,6 +1738,11 @@
           ],
           "description": "The space between children.",
           "default": "sm"
+        },
+        "responsive": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Step up to the columns at the viewport breakpoints (one on a phone); false keeps the columns at every width, for a grid inside a widget.",
+          "default": true
         }
       },
       "required": [
@@ -1867,9 +1873,12 @@
             "feature",
             "header",
             "avatar",
-            "icon"
+            "icon",
+            "fill",
+            "square",
+            "tile"
           ],
-          "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square.",
+          "description": "feature 16:9 with the card corner; header full width without one; avatar a round control-size picture; icon a nested-size square. fill (takes the size its box gives it: a widget's photo) or square (a square tile in a grid: a gallery). tile (fills its box with the inner corner: a photo inside a widget's padding).",
           "default": "feature"
         }
       },
@@ -8745,6 +8754,596 @@
         }
       }
     },
+    "choice": {
+      "name": "Multiple choice",
+      "description": "A question and its options to pick from: two in a list in a small widget, three as chips in a medium one, and a list with a Vote button in a large one, the answer bound to the data model.",
+      "data": {
+        "answer": "Lisbon"
+      },
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Offsite poll",
+              "header": false,
+              "children": [
+                "q"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "q",
+              "label": "Offsite: which city?",
+              "options": [
+                "Lisbon",
+                "Kyoto"
+              ],
+              "display": "list",
+              "value": {
+                "path": "/answer"
+              },
+              "component": "ChoicePicker"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Poll",
+              "subtitle": "Closes Friday",
+              "meta": "12 votes",
+              "children": [
+                "q"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "q",
+              "label": "Where should the team offsite be?",
+              "options": [
+                "Lisbon",
+                "Copenhagen",
+                "Kyoto"
+              ],
+              "display": "chips",
+              "value": {
+                "path": "/answer"
+              },
+              "component": "ChoicePicker"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Poll",
+              "subtitle": "Closes Friday",
+              "meta": "12 votes",
+              "children": [
+                "q",
+                "send"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "q",
+              "label": "Where should the team offsite be?",
+              "options": [
+                "Lisbon",
+                "Copenhagen",
+                "Kyoto",
+                "Mexico City"
+              ],
+              "display": "list",
+              "value": {
+                "path": "/answer"
+              },
+              "component": "ChoicePicker"
+            },
+            {
+              "id": "send-button",
+              "label": "Vote",
+              "tone": "primary",
+              "action": {
+                "name": "vote",
+                "context": {
+                  "answer": {
+                    "path": "/answer"
+                  }
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "send",
+              "justify": "end",
+              "children": [
+                "send-button"
+              ],
+              "component": "Row"
+            }
+          ]
+        }
+      }
+    },
+    "compare": {
+      "name": "A or B",
+      "description": "Two options side by side to choose between: a segmented control in a small widget, both options with their figure and a Choose button split by vs in a medium one, and the facts that tell them apart under them in a large one.",
+      "data": {
+        "billing": "Yearly"
+      },
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Plan",
+              "subtitle": "Billed yearly",
+              "children": [
+                "pick",
+                "pick-price"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "pick",
+              "label": "Billing",
+              "options": [
+                "Month",
+                "Year"
+              ],
+              "value": {
+                "path": "/billing"
+              },
+              "component": "Segmented"
+            },
+            {
+              "id": "pick-price",
+              "text": "€120 a year",
+              "variant": "supporting",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Monthly or yearly",
+              "header": false,
+              "children": [
+                "sides"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "or",
+              "axis": "vertical",
+              "label": "vs",
+              "component": "Divider"
+            },
+            {
+              "id": "a-name",
+              "text": "Monthly",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "a-price",
+              "text": "€12",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "a-pick",
+              "label": "Choose",
+              "tone": "secondary",
+              "action": {
+                "name": "choose",
+                "context": {
+                  "option": "Monthly"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "a",
+              "gap": "2xs",
+              "grow": true,
+              "align": "start",
+              "children": [
+                "a-name",
+                "a-price",
+                "a-pick"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "b-name",
+              "text": "Yearly",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "b-price",
+              "text": "€120",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "b-pick",
+              "label": "Choose",
+              "tone": "primary",
+              "action": {
+                "name": "choose",
+                "context": {
+                  "option": "Yearly"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "b",
+              "gap": "2xs",
+              "grow": true,
+              "align": "start",
+              "children": [
+                "b-name",
+                "b-price",
+                "b-pick"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "sides",
+              "gap": "md",
+              "align": "stretch",
+              "wrap": false,
+              "children": [
+                "a",
+                "or",
+                "b"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Monthly or yearly",
+              "subtitle": "Pick a plan",
+              "children": [
+                "sides",
+                "facts"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "or",
+              "axis": "vertical",
+              "label": "vs",
+              "component": "Divider"
+            },
+            {
+              "id": "a-name",
+              "text": "Monthly",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "a-price",
+              "text": "€12",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "a-pick",
+              "label": "Choose",
+              "tone": "secondary",
+              "action": {
+                "name": "choose",
+                "context": {
+                  "option": "Monthly"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "a",
+              "gap": "2xs",
+              "grow": true,
+              "align": "start",
+              "children": [
+                "a-name",
+                "a-price",
+                "a-pick"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "b-name",
+              "text": "Yearly",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "b-price",
+              "text": "€120",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "b-pick",
+              "label": "Choose",
+              "tone": "primary",
+              "action": {
+                "name": "choose",
+                "context": {
+                  "option": "Yearly"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "b",
+              "gap": "2xs",
+              "grow": true,
+              "align": "start",
+              "children": [
+                "b-name",
+                "b-price",
+                "b-pick"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "sides",
+              "gap": "md",
+              "align": "stretch",
+              "wrap": false,
+              "children": [
+                "a",
+                "or",
+                "b"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "facts",
+              "items": [
+                {
+                  "term": "A year costs",
+                  "value": "€144 or €120",
+                  "figures": true
+                },
+                {
+                  "term": "Commitment",
+                  "value": "A month or a year"
+                }
+              ],
+              "component": "DescriptionList"
+            }
+          ]
+        }
+      }
+    },
+    "gallery": {
+      "name": "Photo gallery",
+      "description": "An album at a glance: one photo in a small widget, four in a row in a medium one, and six in a grid with a link to the rest in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "alt": "The ridge above the lake at dawn",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "g-name",
+              "text": "Lake trip",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "g-count",
+              "text": "16 photos",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "info",
+              "gap": "none",
+              "padding": "below",
+              "children": [
+                "g-name",
+                "g-count"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Lake trip",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Widget"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Lake trip",
+              "subtitle": "16 photos",
+              "children": [
+                "grid"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "p0",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "alt": "The ridge at dawn",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p1",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a65a'/%3E%3Cstop offset='1' stop-color='%23fbe3c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23fff1d6'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%238a5a44'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%234a3326'/%3E%3C/svg%3E",
+              "alt": "Camp at sunset",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p2",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "The bay",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p3",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "alt": "The meadow",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "grid",
+              "columns": "4",
+              "gap": "xs",
+              "responsive": false,
+              "children": [
+                "p0",
+                "p1",
+                "p2",
+                "p3"
+              ],
+              "component": "Grid"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Lake trip",
+              "subtitle": "12 to 16 June",
+              "meta": "16 photos",
+              "children": [
+                "grid",
+                "more"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "p0",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "alt": "The ridge at dawn",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p1",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a65a'/%3E%3Cstop offset='1' stop-color='%23fbe3c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23fff1d6'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%238a5a44'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%234a3326'/%3E%3C/svg%3E",
+              "alt": "Camp at sunset",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p2",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "The bay",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p3",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "alt": "The meadow",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p4",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9a7e3'/%3E%3Cstop offset='1' stop-color='%23f1e6fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffe9f2'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%237a5c99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%2343305a'/%3E%3C/svg%3E",
+              "alt": "Dusk on the water",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "p5",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "alt": "The trail down",
+              "fit": "cover",
+              "variant": "square",
+              "component": "Image"
+            },
+            {
+              "id": "grid",
+              "columns": "3",
+              "gap": "xs",
+              "responsive": false,
+              "children": [
+                "p0",
+                "p1",
+                "p2",
+                "p3",
+                "p4",
+                "p5"
+              ],
+              "component": "Grid"
+            },
+            {
+              "id": "more",
+              "label": "See all 16",
+              "href": "#",
+              "kind": "standalone",
+              "component": "Link"
+            }
+          ]
+        }
+      }
+    },
     "metric": {
       "name": "Metric",
       "description": "One measure over time: this period's figure with its unit, over a column for each period with the current one solid and the rest stepping back; a large widget adds the scale and a dashed reference line (the average).",
@@ -9046,6 +9645,518 @@
                 "bars"
               ],
               "component": "Widget"
+            }
+          ]
+        }
+      }
+    },
+    "product": {
+      "name": "Product",
+      "description": "Something to buy: its photo, name and price in a small widget; beside the photo, a line about it and Add to bag in a medium one; under a wide photo, with whether it's in stock, in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "alt": "The Fjord daypack in sage",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "info",
+              "gap": "none",
+              "padding": "below",
+              "children": [
+                "name",
+                "price"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Fjord daypack",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "name",
+              "text": "Fjord daypack",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "price",
+              "text": "€89",
+              "variant": "title",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Fjord daypack",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "split"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "info",
+              "gap": "2xs",
+              "grow": true,
+              "padding": "md",
+              "children": [
+                "name",
+                "price",
+                "add"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "name",
+              "text": "Fjord daypack",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "price",
+              "text": "€89",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "add",
+              "label": "Add to bag",
+              "icon": "bag-simple",
+              "tone": "primary",
+              "action": {
+                "name": "add-to-bag",
+                "context": {
+                  "sku": "fjord-sage"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "alt": "The Fjord daypack in sage",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "split",
+              "gap": "none",
+              "align": "stretch",
+              "wrap": false,
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "alt": "The Fjord daypack in sage",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Fjord daypack",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "info",
+              "gap": "xs",
+              "padding": "below",
+              "children": [
+                "top",
+                "note",
+                "buy"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "name",
+              "text": "Fjord daypack",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "stock",
+              "label": "In stock",
+              "tone": "success",
+              "component": "Badge"
+            },
+            {
+              "id": "top",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "name",
+                "stock"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "note",
+              "text": "Recycled canvas, 20 litres, a padded sleeve for a 14-inch laptop.",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "price",
+              "text": "€89",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "add",
+              "label": "Add to bag",
+              "icon": "bag-simple",
+              "tone": "primary",
+              "action": {
+                "name": "add-to-bag",
+                "context": {
+                  "sku": "fjord-sage"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "buy",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "price",
+                "add"
+              ],
+              "component": "Row"
+            }
+          ]
+        }
+      }
+    },
+    "stay": {
+      "name": "Accommodation",
+      "description": "A place to stay: its photo, name and nightly price in a small widget; beside the photo, where it is and its rating in a medium one; under a wide photo, with its dates, what it has and Reserve, in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "A white house over the bay",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Casa do Mar",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "info",
+              "gap": "none",
+              "padding": "below",
+              "children": [
+                "name",
+                "price"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "name",
+              "text": "Casa do Mar",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "price",
+              "text": "€140 a night",
+              "variant": "supporting",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Casa do Mar",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "split"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "A white house over the bay",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "name",
+              "text": "Casa do Mar",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "where",
+              "text": "Ericeira, Portugal",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "rating",
+              "label": "4.9",
+              "icon": "star",
+              "tone": "neutral",
+              "component": "Badge"
+            },
+            {
+              "id": "price",
+              "text": "€140 a night",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "info",
+              "gap": "2xs",
+              "grow": true,
+              "padding": "md",
+              "align": "start",
+              "children": [
+                "name",
+                "where",
+                "price",
+                "rating"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "split",
+              "gap": "none",
+              "align": "stretch",
+              "wrap": false,
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "A white house over the bay",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Casa do Mar",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "name",
+              "text": "Casa do Mar",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "rating",
+              "label": "4.9",
+              "icon": "star",
+              "tone": "neutral",
+              "component": "Badge"
+            },
+            {
+              "id": "top",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "name",
+                "rating"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "where",
+              "text": "Ericeira, Portugal · 3–7 June",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "t1",
+              "label": "Sea view",
+              "component": "Tag"
+            },
+            {
+              "id": "t2",
+              "label": "Two bedrooms",
+              "component": "Tag"
+            },
+            {
+              "id": "t3",
+              "label": "Wi-Fi",
+              "component": "Tag"
+            },
+            {
+              "id": "tags",
+              "gap": "2xs",
+              "children": [
+                "t1",
+                "t2",
+                "t3"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "price",
+              "text": "€560 for 4 nights",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "reserve",
+              "label": "Reserve",
+              "tone": "primary",
+              "action": {
+                "name": "reserve",
+                "context": {
+                  "stay": "casa-do-mar"
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "book",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "price",
+                "reserve"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "info",
+              "gap": "xs",
+              "padding": "below",
+              "children": [
+                "top",
+                "where",
+                "tags",
+                "book"
+              ],
+              "component": "Column"
             }
           ]
         }

@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "choice",
+  "name": "Multiple choice",
+  "since": "unreleased",
+  "description": "A question and its options to pick from: two in a list in a small widget, three as chips in a medium one, and a list with a Vote button in a large one, the answer bound to the data model.",
+  "data": {
+    "answer": "Lisbon"
+  },
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Offsite poll",
+          "header": false,
+          "children": [
+            "q"
+          ]
+        },
+        {
+          "id": "q",
+          "component": "choice-group",
+          "label": "Offsite: which city?",
+          "options": [
+            "Lisbon",
+            "Kyoto"
+          ],
+          "display": "list",
+          "value": {
+            "path": "/answer"
+          }
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Poll",
+          "subtitle": "Closes Friday",
+          "meta": "12 votes",
+          "children": [
+            "q"
+          ]
+        },
+        {
+          "id": "q",
+          "component": "choice-group",
+          "label": "Where should the team offsite be?",
+          "options": [
+            "Lisbon",
+            "Copenhagen",
+            "Kyoto"
+          ],
+          "display": "chips",
+          "value": {
+            "path": "/answer"
+          }
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Poll",
+          "subtitle": "Closes Friday",
+          "meta": "12 votes",
+          "children": [
+            "q",
+            "send"
+          ]
+        },
+        {
+          "id": "q",
+          "component": "choice-group",
+          "label": "Where should the team offsite be?",
+          "options": [
+            "Lisbon",
+            "Copenhagen",
+            "Kyoto",
+            "Mexico City"
+          ],
+          "display": "list",
+          "value": {
+            "path": "/answer"
+          }
+        },
+        {
+          "id": "send-button",
+          "component": "button",
+          "label": "Vote",
+          "tone": "primary",
+          "action": {
+            "name": "vote",
+            "context": {
+              "answer": {
+                "path": "/answer"
+              }
+            }
+          }
+        },
+        {
+          "id": "send",
+          "component": "row",
+          "justify": "end",
+          "children": [
+            "send-button"
+          ]
+        }
+      ]
+    }
+  }
+}
