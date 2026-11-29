@@ -47,10 +47,10 @@ def quote(text, initials, tone, name, role):
 BLOCKS = [
     {
         "slug": "hero", "since": "0.20.0", "name": "Hero", "icon": "ph-flag-banner", "group": "Marketing",
-        "components": ["button", "badge"],
+        "components": ["button"],
         "summary": "The top of a landing page: a kicker, a headline at the display size, one sentence of what it is, and two actions, the primary first. Centred, at a readable measure.",
         "html": f"""<section class="flex flex-col items-center text-center gap-md py-2xl px-md" aria-labelledby="blk-hero-title">
-  <span class="{BADGE} bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>New in 0.20</span></span>
+  <span class="{KICKER}">New in 0.20</span>
   <h2 id="blk-hero-title" class="text-5xl font-display font-extrabold tracking-tight text-balance max-w-text">Design tokens and utilities in one plain CSS file</h2>
   <p class="text-base fg-neutral-11 max-w-text">Link one stylesheet and every class already exists. No build step, in any HTML.</p>
   <div class="flex flex-wrap justify-center gap-xs">
@@ -106,7 +106,7 @@ BLOCKS = [
     },
     {
         "slug": "call-to-action", "since": "0.20.0", "name": "Call to action", "icon": "ph-megaphone-simple", "group": "Marketing",
-        "components": ["button"], "patterns": ["newsletter"],
+        "components": ["button"],
         "summary": "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action.",
         "html": f"""<section class="flex flex-col md:flex-row md:items-end gap-md p-xl rounded-lg bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
   <div class="grow flex flex-col gap-xs">
@@ -120,7 +120,7 @@ BLOCKS = [
     },
     {
         "slug": "pricing-section", "since": "0.20.0", "name": "Pricing section", "icon": "ph-tag-chevron", "group": "Marketing",
-        "components": ["card", "button"], "patterns": ["pricing", "faq"],
+        "components": ["card", "button"], "patterns": ["pricing"],
         "summary": "A centred heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
         "html": f"""<section class="flex flex-col gap-xl py-xl px-md" aria-labelledby="blk-price-title">
   <div class="flex flex-col items-center text-center gap-xs">
@@ -162,7 +162,7 @@ BLOCKS = [
     },
     {
         "slug": "app-shell", "since": "0.20.0", "name": "App shell", "icon": "ph-app-window", "group": "Application",
-        "components": ["navbar", "sidebar-nav", "button"], "patterns": ["page-header"],
+        "components": ["navbar", "sidebar-nav", "button", "avatar"], "patterns": ["page-header"],
         "summary": "The frame of an app: the navbar across the top, the grouped sidebar navigation from <code>md</code> up, with a heading per group and a rule before Settings (below that, the same links in a menu behind a button), and the page in the rest, starting with its header.",
         "html": f"""<div class="flex flex-col border border-neutral-6 bg-neutral-1">
   <header class="flex items-center gap-xs px-xs py-xs border-b border-neutral-6">
@@ -209,7 +209,7 @@ BLOCKS = [
     },
     {
         "slug": "dashboard", "since": "0.20.0", "name": "Dashboard", "icon": "ph-gauge", "group": "Application",
-        "components": ["stat", "table", "badge"], "patterns": ["page-header", "filter-bar"],
+        "components": ["stat", "table", "badge"], "patterns": ["page-header"],
         "summary": "A page header, a row of figures, then the table the figures summarise, with a link to see all of it.",
         "html": f"""<div class="flex flex-col gap-lg">
   <div class="flex flex-wrap items-center gap-sm">

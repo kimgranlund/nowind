@@ -140,8 +140,8 @@ export function createPlaygroundGateway(root) {
         ].filter(Boolean).join("\n")));
       }).join("\n\n");
     } else if (source.projection === "catalog") {
-      // The A2UI catalog in short: each component's description and props on a line or two, then each pattern as the
-      // components and data it opens with, so the whole catalog fits where its JSON Schema would be cut.
+      // The A2UI catalog in short: each component's description and props on a line or two, then each pattern and block as
+      // the components and data it opens with, so the whole catalog fits where its JSON Schema would be cut.
       const shape = (sch) => {
         if (!sch) return "any";
         if (sch.enum) return sch.enum.join("|");
@@ -154,7 +154,8 @@ export function createPlaygroundGateway(root) {
         const c = JSON.parse(t);
         const comps = Object.entries(c.components).map(([name, sch]) => `${name}: ${sch.description}\n  props: ${Object.entries(sch.properties).filter(([k]) => !["id", "component"].includes(k)).map(([k, v]) => `${k}${sch.required.includes(k) ? "" : "?"}: ${shape(v)}`).join("; ")}`);
         const pats = Object.entries(c.patterns || {}).map(([id, p]) => `${p.name} (${id}): ${p.description}\n  data: ${JSON.stringify(p.data)}\n  components: ${JSON.stringify(p.components)}`);
-        return [c.instructions, "# Components", ...comps, "# Patterns", ...pats];
+        const blocks = Object.entries(c.blocks || {}).map(([id, b]) => `${b.name} (${id}): ${b.description}${b.patterns.length ? ` Built from: ${b.patterns.join(", ")}.` : ""}\n  data: ${JSON.stringify(b.data)}\n  components: ${JSON.stringify(b.components)}`);
+        return [c.instructions, "# Components", ...comps, "# Patterns", ...pats, "# Blocks", ...blocks];
       }).join("\n");
     } else if (source.projection === "json") {
       text = texts.map((t, i) => `// ${source.files[i]}\n${JSON.stringify(JSON.parse(t))}`).join("\n\n");

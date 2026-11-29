@@ -67,9 +67,9 @@ function surfaceFor(name, surfaceId = "sample") {
     { updateComponents: { surfaceId, components: [root, ...nodes] } },
   ];
 }
-// A pattern loads as the surface the catalog holds for it: its components and its starting data.
-function patternSurface(id, surfaceId = "sample") {
-  const p = lib.catalog.patterns[id];
+// A pattern or a block loads as the surface the catalog holds for it: its components and its starting data.
+function patternSurface(id, surfaceId = "sample", kind = "patterns") {
+  const p = lib.catalog[kind][id];
   return [
     { createSurface: { surfaceId, catalogId: "nowind" } },
     ...Object.entries(p.data).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${k}`, value } })),
@@ -77,10 +77,10 @@ function patternSurface(id, surfaceId = "sample") {
   ];
 }
 const load = $("[data-load]");
-load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Patterns">${Object.entries(lib.catalog.patterns || {}).map(([id, p]) => `<option value="pattern:${id}">${p.name}</option>`).join("")}</optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().map((n) => `<option value="${n}">${n}</option>`).join("")}</optgroup>`;
+load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Patterns">${Object.entries(lib.catalog.patterns || {}).map(([id, p]) => `<option value="pattern:${id}">${p.name}</option>`).join("")}</optgroup><optgroup label="Blocks">${Object.entries(lib.catalog.blocks || {}).map(([id, b]) => `<option value="block:${id}">${b.name}</option>`).join("")}</optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().map((n) => `<option value="${n}">${n}</option>`).join("")}</optgroup>`;
 load.addEventListener("change", () => {
   if (!load.value) return;
-  editor.value = load.value === "sample" ? sample : JSON.stringify(load.value.startsWith("pattern:") ? patternSurface(load.value.slice(8)) : surfaceFor(load.value), null, 2);
+  editor.value = load.value === "sample" ? sample : JSON.stringify(load.value.startsWith("pattern:") ? patternSurface(load.value.slice(8)) : load.value.startsWith("block:") ? patternSurface(load.value.slice(6), "sample", "blocks") : surfaceFor(load.value), null, 2);
   apply();
   load.value = "";
 });
@@ -90,12 +90,13 @@ $("[data-apply]").addEventListener("click", apply);
 $("[data-reset]").addEventListener("click", () => { editor.value = sample; apply(); });
 apply();
 
-// ?gallery draws every pattern and every catalog component through the runtime, each in its own example frame, so the
+// ?gallery draws every block, every pattern and every catalog component through the runtime, each in its own example frame, so the
 // rendered review (scripts/review.mjs) checks what an agent's surfaces look like; the root's data-gallery says when it
 // is done.
 if (new URLSearchParams(location.search).has("gallery")) {
   document.documentElement.dataset.gallery = "drawing";
   const frames = [
+    ...Object.entries(lib.catalog.blocks || {}).map(([id, b]) => [`block-${id}`, b.name, patternSurface(id, `gb-${id}`, "blocks")]),
     ...Object.entries(lib.catalog.patterns || {}).map(([id, p]) => [`pattern-${id}`, p.name, patternSurface(id, `g-${id}`)]),
     ...Object.keys(lib.catalog.components).sort().map((n) => [`component-${n.toLowerCase()}`, n, surfaceFor(n, `g-${n.toLowerCase()}`)]),
   ];

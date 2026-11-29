@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "app-shell",
+  "name": "App shell",
+  "since": "0.20.0",
+  "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "none",
+      "children": [
+        "bar",
+        "body"
+      ]
+    },
+    {
+      "id": "bar",
+      "component": "navbar",
+      "brand": "Acme",
+      "children": [
+        "alerts",
+        "me"
+      ]
+    },
+    {
+      "id": "alerts",
+      "component": "button",
+      "label": "Notifications",
+      "icon": "bell",
+      "tone": "ghost",
+      "size": "icon",
+      "action": {
+        "name": "notifications"
+      }
+    },
+    {
+      "id": "me",
+      "component": "avatar",
+      "initials": "AL",
+      "name": "Ada Lovelace",
+      "tone": "accent-2"
+    },
+    {
+      "id": "body",
+      "component": "row",
+      "gap": "none",
+      "align": "stretch",
+      "children": [
+        "side",
+        "main"
+      ]
+    },
+    {
+      "id": "side",
+      "component": "sidebar-nav",
+      "label": "Workspace",
+      "frame": "rail",
+      "value": "Home",
+      "items": [
+        {
+          "label": "Home",
+          "href": "#",
+          "icon": "house"
+        },
+        {
+          "label": "Inbox",
+          "href": "#",
+          "icon": "tray"
+        },
+        {
+          "label": "Projects",
+          "href": "#",
+          "icon": "folder-simple"
+        },
+        {
+          "label": "Team",
+          "href": "#",
+          "icon": "users"
+        },
+        {
+          "label": "Settings",
+          "href": "#",
+          "icon": "gear-six"
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "component": "column",
+      "gap": "md",
+      "grow": true,
+      "padding": "md",
+      "children": [
+        "header",
+        "page"
+      ]
+    },
+    {
+      "id": "header",
+      "pattern": "page-header",
+      "set": {
+        "title": {
+          "text": "Home"
+        },
+        "edited": {
+          "text": "3 projects changed today"
+        },
+        "publish": {
+          "label": "New project",
+          "icon": "plus",
+          "action": {
+            "name": "new-project"
+          }
+        }
+      },
+      "drop": [
+        "crumbs",
+        "share",
+        "more"
+      ]
+    },
+    {
+      "id": "page",
+      "component": "text",
+      "text": "The page goes here.",
+      "variant": "supporting"
+    }
+  ]
+}

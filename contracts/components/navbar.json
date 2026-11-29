@@ -30,8 +30,7 @@
     },
     "items": {
       "type": "items",
-      "description": "The main links.",
-      "required": true,
+      "description": "The main links. Optional: a bar with only the brand and its actions (an app shell whose links are in the sidebar) leaves it out.",
       "fields": {
         "label": {
           "type": "string",
@@ -125,7 +124,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "when": "items"
           },
           {
             "part": "brand",
@@ -173,7 +173,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "when": "items"
           },
           {
             "part": "spacer",

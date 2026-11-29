@@ -39,6 +39,20 @@
       ],
       "default": "stretch",
       "description": "How children sit across the column."
+    },
+    "grow": {
+      "type": "boolean",
+      "default": false,
+      "description": "Take the room left in a Row (the page beside an app shell’s sidebar), shrinking before it wraps."
+    },
+    "padding": {
+      "type": "enum",
+      "values": [
+        "none",
+        "md"
+      ],
+      "default": "none",
+      "description": "none, or md (the inset of a page region beside a rail)."
     }
   },
   "root": {
@@ -60,6 +74,14 @@
         "start": "items-start",
         "center": "items-center",
         "end": "items-end"
+      },
+      "grow": {
+        "true": "grow basis-0 min-w-0",
+        "false": ""
+      },
+      "padding": {
+        "none": "",
+        "md": "p-md"
       }
     },
     "slot": "children"

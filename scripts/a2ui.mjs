@@ -8,7 +8,7 @@
 import { writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadContracts } from "./contracts.mjs";
+import { loadContracts, loadPatterns, expandBlock } from "./contracts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ref = (n) => ({ $ref: `#/$defs/${n}` });
@@ -65,16 +65,30 @@ for (const name of existsSync(patternDir) ? readdirSync(patternDir).filter((n) =
   patterns[p.id] = { name: p.name, description: p.description, data: p.data || {}, components: p.tree.map(({ component, ...rest }) => ({ ...rest, component: byIdName(component) })) };
 }
 
+// Blocks (contracts/blocks/*.json): whole sections of a page, with their embedded patterns expanded to the flat list a
+// surface sends, and the patterns each is built from, so an agent drawing a page starts from a block.
+const blockDir = join(root, "contracts", "blocks");
+const blocks = {};
+const allPatterns = loadPatterns(root);
+for (const name of existsSync(blockDir) ? readdirSync(blockDir).filter((n) => n.endsWith(".json")).sort() : []) {
+  const b = JSON.parse(readFileSync(join(blockDir, name), "utf8"));
+  const { tree, data, problems } = expandBlock(b, allPatterns);
+  if (problems.length) throw new Error(`contracts/blocks/${name}: ${problems.join("; ")}`);
+  const built = [...new Set(b.tree.filter((n) => n.pattern).map((n) => n.pattern))];
+  blocks[b.id] = { name: b.name, description: b.description, patterns: built, data, components: tree.map(({ component, ...rest }) => ({ ...rest, component: byIdName(component) })) };
+}
+
 const catalog = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "urn:nowind:a2ui:catalog:v1",
   catalogId: "nowind",
   protocolVersion: "0.9",
   title: "Nowind A2UI catalog",
-  generated: "scripts/a2ui.mjs from contracts/components/*.json and contracts/patterns/*.json",
-  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks: when the task matches one, start from it and change what differs.",
+  generated: "scripts/a2ui.mjs from contracts/components/*.json, contracts/patterns/*.json and contracts/blocks/*.json",
+  instructions: "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them: when the task matches one, start from it and change what differs.",
   components,
   patterns,
+  blocks,
   contracts: files,
   $defs: {
     ComponentId: { type: "string", pattern: "^[A-Za-z0-9_-]+$" },
@@ -95,4 +109,4 @@ const catalog = {
   },
 };
 writeFileSync(join(root, "contracts", "a2ui.catalog.json"), JSON.stringify(catalog, null, 2) + "\n");
-console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components, ${Object.keys(patterns).length} patterns`);
+console.log(`contracts/a2ui.catalog.json  ${Object.keys(components).length} components, ${Object.keys(patterns).length} patterns, ${Object.keys(blocks).length} blocks`);

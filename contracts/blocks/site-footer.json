@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "site-footer",
+  "name": "Site footer",
+  "since": "0.20.0",
+  "description": "The foot of every page: the wordmark and one line, columns of links that stack on a phone, and a last row with the year and the legal links.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "lg",
+      "children": [
+        "columns",
+        "rule",
+        "legal"
+      ]
+    },
+    {
+      "id": "columns",
+      "component": "grid",
+      "columns": "4",
+      "gap": "lg",
+      "children": [
+        "brand",
+        "product",
+        "company",
+        "help"
+      ]
+    },
+    {
+      "id": "brand",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "brand-name",
+        "brand-line"
+      ]
+    },
+    {
+      "id": "brand-name",
+      "component": "link",
+      "label": "Nowind",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "brand-line",
+      "component": "text",
+      "text": "Tokens and utilities in plain CSS."
+    },
+    {
+      "id": "product",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "product-title",
+        "product-links"
+      ]
+    },
+    {
+      "id": "product-title",
+      "component": "text",
+      "text": "Product",
+      "variant": "supporting"
+    },
+    {
+      "id": "product-links",
+      "component": "list",
+      "children": [
+        "product-0",
+        "product-1",
+        "product-2"
+      ]
+    },
+    {
+      "id": "product-0",
+      "component": "link",
+      "label": "Docs",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "product-1",
+      "component": "link",
+      "label": "Components",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "product-2",
+      "component": "link",
+      "label": "Changelog",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "company",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "company-title",
+        "company-links"
+      ]
+    },
+    {
+      "id": "company-title",
+      "component": "text",
+      "text": "Company",
+      "variant": "supporting"
+    },
+    {
+      "id": "company-links",
+      "component": "list",
+      "children": [
+        "company-0",
+        "company-1",
+        "company-2"
+      ]
+    },
+    {
+      "id": "company-0",
+      "component": "link",
+      "label": "About",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "company-1",
+      "component": "link",
+      "label": "Blog",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "company-2",
+      "component": "link",
+      "label": "Careers",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "help",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "help-title",
+        "help-links"
+      ]
+    },
+    {
+      "id": "help-title",
+      "component": "text",
+      "text": "Help",
+      "variant": "supporting"
+    },
+    {
+      "id": "help-links",
+      "component": "list",
+      "children": [
+        "help-0",
+        "help-1",
+        "help-2"
+      ]
+    },
+    {
+      "id": "help-0",
+      "component": "link",
+      "label": "Support",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "help-1",
+      "component": "link",
+      "label": "Status",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "help-2",
+      "component": "link",
+      "label": "Contact",
+      "href": "#",
+      "kind": "standalone"
+    },
+    {
+      "id": "rule",
+      "component": "divider"
+    },
+    {
+      "id": "legal",
+      "component": "row",
+      "justify": "between",
+      "gap": "sm",
+      "children": [
+        "year",
+        "terms"
+      ]
+    },
+    {
+      "id": "year",
+      "component": "text",
+      "text": "© 2027 Nowind",
+      "variant": "supporting"
+    },
+    {
+      "id": "terms",
+      "component": "row",
+      "gap": "md",
+      "children": [
+        "privacy",
+        "terms-link"
+      ]
+    },
+    {
+      "id": "privacy",
+      "component": "link",
+      "label": "Privacy",
+      "href": "#"
+    },
+    {
+      "id": "terms-link",
+      "component": "link",
+      "label": "Terms",
+      "href": "#"
+    }
+  ]
+}

@@ -46,10 +46,11 @@
         "center",
         "start",
         "end",
-        "baseline"
+        "baseline",
+        "stretch"
       ],
       "default": "center",
-      "description": "How children line up across the row."
+      "description": "How children line up across the row. stretch makes each as tall as the row (a sidebar beside a page)."
     }
   },
   "root": {
@@ -76,7 +77,8 @@
         "center": "items-center",
         "start": "items-start",
         "end": "items-end",
-        "baseline": "items-baseline"
+        "baseline": "items-baseline",
+        "stretch": "items-stretch"
       }
     },
     "slot": "children"

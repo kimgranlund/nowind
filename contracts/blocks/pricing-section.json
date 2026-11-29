@@ -1,0 +1,53 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "pricing-section",
+  "name": "Pricing section",
+  "since": "0.20.0",
+  "description": "A heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "section",
+      "kicker": "Pricing",
+      "title": "Pay per seat, cancel any time",
+      "lead": "Every plan has every class. Plans differ in support and sign-in.",
+      "children": [
+        "plans",
+        "more"
+      ]
+    },
+    {
+      "id": "plans",
+      "pattern": "pricing",
+      "set": {
+        "root": {
+          "component": "grid",
+          "columns": "3",
+          "align": null
+        }
+      }
+    },
+    {
+      "id": "more",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "more-text",
+        "more-link"
+      ]
+    },
+    {
+      "id": "more-text",
+      "component": "text",
+      "text": "Need more than 100 seats?"
+    },
+    {
+      "id": "more-link",
+      "component": "link",
+      "label": "Talk to us",
+      "href": "#"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "call-to-action",
+  "name": "Call to action",
+  "since": "0.20.0",
+  "description": "The last section of a landing page, on the brand solid: what to do, why, and the action.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "section",
+      "tone": "accent",
+      "title": "Start with one stylesheet",
+      "lead": "Free and open source. Link it from the CDN and start writing classes.",
+      "children": [
+        "actions"
+      ]
+    },
+    {
+      "id": "actions",
+      "component": "row",
+      "children": [
+        "start"
+      ]
+    },
+    {
+      "id": "start",
+      "component": "button",
+      "label": "Get started",
+      "tone": "soft",
+      "action": {
+        "name": "start"
+      }
+    }
+  ]
+}

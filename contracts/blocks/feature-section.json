@@ -1,0 +1,32 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "feature-section",
+  "name": "Feature section",
+  "since": "0.20.0",
+  "description": "A section heading with a kicker and a lead over the feature grid.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "section",
+      "kicker": "Why Nowind",
+      "title": "Everything a page needs, nothing to install",
+      "lead": "The classes read tokens, so changing a token changes every page.",
+      "children": [
+        "features"
+      ]
+    },
+    {
+      "id": "features",
+      "pattern": "feature-grid",
+      "set": {
+        "root": {
+          "component": "grid",
+          "columns": "3",
+          "gap": "lg",
+          "align": null
+        }
+      }
+    }
+  ]
+}

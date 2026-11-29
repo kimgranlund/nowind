@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "testimonials",
+  "name": "Testimonials",
+  "since": "0.20.0",
+  "description": "Quotes from people who use it, each a card with the quote and who said it, side by side.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "section",
+      "label": "What people say",
+      "children": [
+        "quotes"
+      ]
+    },
+    {
+      "id": "quotes",
+      "component": "grid",
+      "columns": "2",
+      "gap": "md",
+      "children": [
+        "grace",
+        "katherine"
+      ]
+    },
+    {
+      "id": "grace",
+      "component": "card",
+      "body": "“We deleted our build step and nothing broke.”",
+      "elevation": "flat",
+      "children": [
+        "grace-by"
+      ]
+    },
+    {
+      "id": "grace-by",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "grace-avatar",
+        "grace-who"
+      ]
+    },
+    {
+      "id": "grace-avatar",
+      "component": "avatar",
+      "initials": "GH",
+      "name": "Grace Hopper",
+      "tone": "accent-3"
+    },
+    {
+      "id": "grace-who",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "grace-name",
+        "grace-role"
+      ]
+    },
+    {
+      "id": "grace-name",
+      "component": "text",
+      "text": "Grace Hopper"
+    },
+    {
+      "id": "grace-role",
+      "component": "text",
+      "text": "Engineer, Northwind",
+      "variant": "supporting"
+    },
+    {
+      "id": "katherine",
+      "component": "card",
+      "body": "“Our CMS pages finally look like the app.”",
+      "elevation": "flat",
+      "children": [
+        "katherine-by"
+      ]
+    },
+    {
+      "id": "katherine-by",
+      "component": "row",
+      "gap": "sm",
+      "children": [
+        "katherine-avatar",
+        "katherine-who"
+      ]
+    },
+    {
+      "id": "katherine-avatar",
+      "component": "avatar",
+      "initials": "KJ",
+      "name": "Katherine Johnson",
+      "tone": "accent-2"
+    },
+    {
+      "id": "katherine-who",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "katherine-name",
+        "katherine-role"
+      ]
+    },
+    {
+      "id": "katherine-name",
+      "component": "text",
+      "text": "Katherine Johnson"
+    },
+    {
+      "id": "katherine-role",
+      "component": "text",
+      "text": "Design lead, Contoso",
+      "variant": "supporting"
+    }
+  ]
+}

@@ -45,12 +45,21 @@
     "value": {
       "type": "string",
       "description": "The current link's label, bound."
+    },
+    "frame": {
+      "type": "enum",
+      "values": [
+        "card",
+        "rail"
+      ],
+      "default": "card",
+      "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height)."
     }
   },
   "root": {
     "part": "root",
     "element": "nav",
-    "class": "flex flex-col gap-3xs w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6",
+    "class": "flex flex-col gap-3xs p-inset bg-neutral-1",
     "attrs": {
       "aria-label": "{label}"
     },
@@ -93,7 +102,13 @@
           }
         ]
       }
-    ]
+    ],
+    "variants": {
+      "frame": {
+        "card": "w-fit rounded-md border border-neutral-6",
+        "rail": "shrink-0 border-e border-neutral-6"
+      }
+    }
   },
   "states": {
     "current": {

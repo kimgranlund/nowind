@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema/block.schema.json",
+  "schemaVersion": 1,
+  "id": "hero",
+  "name": "Hero",
+  "since": "0.20.0",
+  "description": "The top of a landing page: a kicker, a display headline, one sentence of what it is, and two actions, the primary first, centred.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "section",
+      "size": "display",
+      "align": "center",
+      "gap": "md",
+      "kicker": "New in 0.20",
+      "title": "Design tokens and utilities in one plain CSS file",
+      "lead": "Link one stylesheet and every class already exists. No build step, in any HTML.",
+      "children": [
+        "actions"
+      ]
+    },
+    {
+      "id": "actions",
+      "component": "row",
+      "justify": "center",
+      "gap": "xs",
+      "children": [
+        "start",
+        "docs"
+      ]
+    },
+    {
+      "id": "start",
+      "component": "button",
+      "label": "Get started",
+      "tone": "primary",
+      "action": {
+        "name": "start"
+      }
+    },
+    {
+      "id": "docs",
+      "component": "button",
+      "label": "Read the docs",
+      "icon": "book-open",
+      "action": {
+        "name": "docs"
+      }
+    }
+  ]
+}

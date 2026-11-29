@@ -4,8 +4,8 @@
   "catalogId": "nowind",
   "protocolVersion": "0.9",
   "title": "Nowind A2UI catalog",
-  "generated": "scripts/a2ui.mjs from contracts/components/*.json and contracts/patterns/*.json",
-  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks: when the task matches one, start from it and change what differs.",
+  "generated": "scripts/a2ui.mjs from contracts/components/*.json, contracts/patterns/*.json and contracts/blocks/*.json",
+  "instructions": "Build a surface as a flat list of components, each with a unique id and a component name from this catalog; the one with id root is drawn first, and containers name their children by id. A string or boolean prop is a literal or {\"path\": \"/a/b\"} into the surface's data model; a bound field writes what is entered back to that path. A component with an action sends {name, context} when pressed, with each context value resolved from the data model. Use Card for a self-contained surface, Column and Row to arrange, Text for titles, body and supporting lines, and one primary Button per surface. patterns holds worked surfaces (components and starting data) for common tasks, and blocks whole sections of a page (a hero, a pricing section, an app shell, a dashboard) built from them: when the task matches one, start from it and change what differs.",
   "components": {
     "Accordion": {
       "type": "object",
@@ -563,7 +563,7 @@
         },
         "title": {
           "$ref": "#/$defs/DynamicString",
-          "description": "What the card is."
+          "description": "What the card is. Optional: a quote card leads with its body."
         },
         "kicker": {
           "$ref": "#/$defs/DynamicString",
@@ -591,8 +591,7 @@
       },
       "required": [
         "id",
-        "component",
-        "title"
+        "component"
       ],
       "additionalProperties": false
     },
@@ -839,6 +838,19 @@
           ],
           "description": "How children sit across the column.",
           "default": "stretch"
+        },
+        "grow": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Take the room left in a Row (the page beside an app shell’s sidebar), shrinking before it wraps.",
+          "default": false
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "md"
+          ],
+          "description": "none, or md (the inset of a page region beside a rail).",
+          "default": "none"
         }
       },
       "required": [
@@ -1873,7 +1885,7 @@
               "href"
             ]
           },
-          "description": "The main links."
+          "description": "The main links. Optional: a bar with only the brand and its actions (an app shell whose links are in the sidebar) leaves it out."
         },
         "value": {
           "$ref": "#/$defs/DynamicString",
@@ -1894,8 +1906,7 @@
       "required": [
         "id",
         "component",
-        "brand",
-        "items"
+        "brand"
       ],
       "additionalProperties": false
     },
@@ -2217,9 +2228,10 @@
             "center",
             "start",
             "end",
-            "baseline"
+            "baseline",
+            "stretch"
           ],
-          "description": "How children line up across the row.",
+          "description": "How children line up across the row. stretch makes each as tall as the row (a sidebar beside a page).",
           "default": "center"
         }
       },
@@ -2227,6 +2239,80 @@
         "id",
         "component",
         "children"
+      ],
+      "additionalProperties": false
+    },
+    "Section": {
+      "type": "object",
+      "description": "A page section (a hero, a feature band, a call to action): an optional kicker, heading and lead, then its children, a space step apart, at the section padding. Plain on the page, or on the brand solid for the one action a page ends with. Blocks are built from sections. Without a title, give it a label.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Section"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The components under the heading, in order."
+        },
+        "kicker": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A small uppercase label over the heading."
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The heading (an h2 the section is labelled by)."
+        },
+        "lead": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "One sentence under the heading."
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the section is, for assistive technology, when it has no title."
+        },
+        "size": {
+          "enum": [
+            "heading",
+            "display"
+          ],
+          "description": "heading (text-3xl, a section heading) or display (text-5xl, the hero headline a page opens with).",
+          "default": "heading"
+        },
+        "tone": {
+          "enum": [
+            "plain",
+            "accent"
+          ],
+          "description": "plain (on the page) or accent (on the brand solid, rounded, its text in the solid’s contrast colour).",
+          "default": "plain"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center"
+          ],
+          "description": "start, or center (the heading and the children centred).",
+          "default": "start"
+        },
+        "gap": {
+          "enum": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "description": "The space between the heading and each child.",
+          "default": "lg"
+        }
+      },
+      "required": [
+        "id",
+        "component"
       ],
       "additionalProperties": false
     },
@@ -2354,6 +2440,14 @@
         "value": {
           "$ref": "#/$defs/DynamicString",
           "description": "The current link's label, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "frame": {
+          "enum": [
+            "card",
+            "rail"
+          ],
+          "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height).",
+          "default": "card"
         },
         "action": {
           "$ref": "#/$defs/Action",
@@ -6657,6 +6751,1156 @@
       ]
     }
   },
+  "blocks": {
+    "app-shell": {
+      "name": "App shell",
+      "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header.",
+      "patterns": [
+        "page-header"
+      ],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "none",
+          "children": [
+            "bar",
+            "body"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "bar",
+          "brand": "Acme",
+          "children": [
+            "alerts",
+            "me"
+          ],
+          "component": "Navbar"
+        },
+        {
+          "id": "alerts",
+          "label": "Notifications",
+          "icon": "bell",
+          "tone": "ghost",
+          "size": "icon",
+          "action": {
+            "name": "notifications"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "me",
+          "initials": "AL",
+          "name": "Ada Lovelace",
+          "tone": "accent-2",
+          "component": "Avatar"
+        },
+        {
+          "id": "body",
+          "gap": "none",
+          "align": "stretch",
+          "children": [
+            "side",
+            "main"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "side",
+          "label": "Workspace",
+          "frame": "rail",
+          "value": "Home",
+          "items": [
+            {
+              "label": "Home",
+              "href": "#",
+              "icon": "house"
+            },
+            {
+              "label": "Inbox",
+              "href": "#",
+              "icon": "tray"
+            },
+            {
+              "label": "Projects",
+              "href": "#",
+              "icon": "folder-simple"
+            },
+            {
+              "label": "Team",
+              "href": "#",
+              "icon": "users"
+            },
+            {
+              "label": "Settings",
+              "href": "#",
+              "icon": "gear-six"
+            }
+          ],
+          "component": "SidebarNav"
+        },
+        {
+          "id": "main",
+          "gap": "md",
+          "grow": true,
+          "padding": "md",
+          "children": [
+            "header",
+            "page"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header",
+          "gap": "xs",
+          "children": [
+            "header-bar"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header-bar",
+          "justify": "between",
+          "gap": "md",
+          "children": [
+            "header-heading",
+            "header-actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "header-heading",
+          "gap": "3xs",
+          "children": [
+            "header-title",
+            "header-edited"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header-title",
+          "text": "Home",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "header-edited",
+          "text": "3 projects changed today",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "header-actions",
+          "gap": "xs",
+          "children": [
+            "header-publish"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "header-publish",
+          "label": "New project",
+          "tone": "primary",
+          "action": {
+            "name": "new-project"
+          },
+          "icon": "plus",
+          "component": "Button"
+        },
+        {
+          "id": "page",
+          "text": "The page goes here.",
+          "variant": "supporting",
+          "component": "Text"
+        }
+      ]
+    },
+    "call-to-action": {
+      "name": "Call to action",
+      "description": "The last section of a landing page, on the brand solid: what to do, why, and the action.",
+      "patterns": [],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "tone": "accent",
+          "title": "Start with one stylesheet",
+          "lead": "Free and open source. Link it from the CDN and start writing classes.",
+          "children": [
+            "actions"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "actions",
+          "children": [
+            "start"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "start",
+          "label": "Get started",
+          "tone": "soft",
+          "action": {
+            "name": "start"
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "dashboard": {
+      "name": "Dashboard",
+      "description": "A page header, a row of figures, then the table the figures summarise, with a link to see all of it.",
+      "patterns": [
+        "page-header"
+      ],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "lg",
+          "children": [
+            "header",
+            "figures",
+            "recent"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header",
+          "gap": "xs",
+          "children": [
+            "header-bar"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header-bar",
+          "justify": "between",
+          "gap": "md",
+          "children": [
+            "header-heading",
+            "header-actions"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "header-heading",
+          "gap": "3xs",
+          "children": [
+            "header-title",
+            "header-edited"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "header-title",
+          "text": "Overview",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "header-edited",
+          "text": "March 2027",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "header-actions",
+          "gap": "xs",
+          "children": [
+            "header-publish"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "header-publish",
+          "label": "Export",
+          "tone": "secondary",
+          "action": {
+            "name": "export"
+          },
+          "icon": "download-simple",
+          "component": "Button"
+        },
+        {
+          "id": "figures",
+          "columns": "3",
+          "gap": "md",
+          "children": [
+            "revenue",
+            "invoices",
+            "overdue"
+          ],
+          "component": "Grid"
+        },
+        {
+          "id": "revenue",
+          "label": "Revenue",
+          "value": "€48k",
+          "change": "12%",
+          "trend": "up",
+          "component": "Stat"
+        },
+        {
+          "id": "invoices",
+          "label": "Invoices",
+          "value": "126",
+          "change": "5%",
+          "trend": "up",
+          "component": "Stat"
+        },
+        {
+          "id": "overdue",
+          "label": "Overdue",
+          "value": "4",
+          "change": "2",
+          "trend": "down",
+          "component": "Stat"
+        },
+        {
+          "id": "recent",
+          "gap": "sm",
+          "children": [
+            "recent-head",
+            "recent-table"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "recent-head",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "recent-title",
+            "recent-all"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "recent-title",
+          "text": "Recent invoices",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "recent-all",
+          "label": "See all",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "recent-table",
+          "label": "Recent invoices",
+          "columns": [
+            {
+              "label": "Invoice",
+              "align": "start"
+            },
+            {
+              "label": "Status"
+            },
+            {
+              "label": "Amount",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            [
+              "1042",
+              {
+                "child": "paid"
+              },
+              "€1,200"
+            ],
+            [
+              "1041",
+              {
+                "child": "due"
+              },
+              "€860"
+            ]
+          ],
+          "component": "Table"
+        },
+        {
+          "id": "paid",
+          "label": "Paid",
+          "tone": "success",
+          "component": "Badge"
+        },
+        {
+          "id": "due",
+          "label": "Due",
+          "tone": "warning",
+          "component": "Badge"
+        }
+      ]
+    },
+    "feature-section": {
+      "name": "Feature section",
+      "description": "A section heading with a kicker and a lead over the feature grid.",
+      "patterns": [
+        "feature-grid"
+      ],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "kicker": "Why Nowind",
+          "title": "Everything a page needs, nothing to install",
+          "lead": "The classes read tokens, so changing a token changes every page.",
+          "children": [
+            "features"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "features",
+          "gap": "lg",
+          "children": [
+            "features-f1",
+            "features-f2",
+            "features-f3"
+          ],
+          "columns": "3",
+          "component": "Grid"
+        },
+        {
+          "id": "features-f1",
+          "title": "No build step",
+          "body": "Link one stylesheet; every class is already there.",
+          "elevation": "flat",
+          "children": [
+            "features-f1-icon"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "features-f1-icon",
+          "name": "lightning",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "features-f2",
+          "title": "Light and dark",
+          "body": "Every colour is a pair, so both modes come for free.",
+          "elevation": "flat",
+          "children": [
+            "features-f2-icon"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "features-f2-icon",
+          "name": "circle-half",
+          "size": "lg",
+          "component": "Icon"
+        },
+        {
+          "id": "features-f3",
+          "title": "Fluid type",
+          "body": "Sizes grow with the screen, without a media query.",
+          "elevation": "flat",
+          "children": [
+            "features-f3-icon"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "features-f3-icon",
+          "name": "text-aa",
+          "size": "lg",
+          "component": "Icon"
+        }
+      ]
+    },
+    "hero": {
+      "name": "Hero",
+      "description": "The top of a landing page: a kicker, a display headline, one sentence of what it is, and two actions, the primary first, centred.",
+      "patterns": [],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "size": "display",
+          "align": "center",
+          "gap": "md",
+          "kicker": "New in 0.20",
+          "title": "Design tokens and utilities in one plain CSS file",
+          "lead": "Link one stylesheet and every class already exists. No build step, in any HTML.",
+          "children": [
+            "actions"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "actions",
+          "justify": "center",
+          "gap": "xs",
+          "children": [
+            "start",
+            "docs"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "start",
+          "label": "Get started",
+          "tone": "primary",
+          "action": {
+            "name": "start"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "docs",
+          "label": "Read the docs",
+          "icon": "book-open",
+          "action": {
+            "name": "docs"
+          },
+          "component": "Button"
+        }
+      ]
+    },
+    "pricing-section": {
+      "name": "Pricing section",
+      "description": "A heading and lead over the plans, and a line under them for anything a plan doesn't answer.",
+      "patterns": [
+        "pricing"
+      ],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "kicker": "Pricing",
+          "title": "Pay per seat, cancel any time",
+          "lead": "Every plan has every class. Plans differ in support and sign-in.",
+          "children": [
+            "plans",
+            "more"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "plans",
+          "gap": "md",
+          "children": [
+            "plans-starter",
+            "plans-team",
+            "plans-business"
+          ],
+          "columns": "3",
+          "component": "Grid"
+        },
+        {
+          "id": "plans-starter",
+          "title": "Starter",
+          "body": "For one person trying it out.",
+          "elevation": "flat",
+          "children": [
+            "plans-starter-price",
+            "plans-starter-unit",
+            "plans-starter-items",
+            "plans-starter-choose"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "plans-starter-price",
+          "text": "€0",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "plans-starter-unit",
+          "text": "per seat a month",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "plans-starter-items",
+          "children": [
+            "plans-starter-item-0",
+            "plans-starter-item-1"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "plans-starter-item-0",
+          "text": "3 projects",
+          "component": "Text"
+        },
+        {
+          "id": "plans-starter-item-1",
+          "text": "Community support",
+          "component": "Text"
+        },
+        {
+          "id": "plans-starter-choose",
+          "label": "Choose Starter",
+          "tone": "secondary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": "Starter"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "plans-team",
+          "title": "Team",
+          "body": "For teams shipping every week.",
+          "elevation": "raised",
+          "children": [
+            "plans-team-price",
+            "plans-team-unit",
+            "plans-team-items",
+            "plans-team-choose"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "plans-team-price",
+          "text": "€12",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "plans-team-unit",
+          "text": "per seat a month",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "plans-team-items",
+          "children": [
+            "plans-team-item-0",
+            "plans-team-item-1",
+            "plans-team-item-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "plans-team-item-0",
+          "text": "Unlimited projects",
+          "component": "Text"
+        },
+        {
+          "id": "plans-team-item-1",
+          "text": "Shared libraries",
+          "component": "Text"
+        },
+        {
+          "id": "plans-team-item-2",
+          "text": "Email support",
+          "component": "Text"
+        },
+        {
+          "id": "plans-team-choose",
+          "label": "Choose Team",
+          "tone": "primary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": "Team"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "plans-business",
+          "title": "Business",
+          "body": "For companies with many teams.",
+          "elevation": "flat",
+          "children": [
+            "plans-business-price",
+            "plans-business-unit",
+            "plans-business-items",
+            "plans-business-choose"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "plans-business-price",
+          "text": "€24",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "plans-business-unit",
+          "text": "per seat a month",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "plans-business-items",
+          "children": [
+            "plans-business-item-0",
+            "plans-business-item-1",
+            "plans-business-item-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "plans-business-item-0",
+          "text": "Everything in Team",
+          "component": "Text"
+        },
+        {
+          "id": "plans-business-item-1",
+          "text": "Single sign-on",
+          "component": "Text"
+        },
+        {
+          "id": "plans-business-item-2",
+          "text": "Audit log",
+          "component": "Text"
+        },
+        {
+          "id": "plans-business-choose",
+          "label": "Choose Business",
+          "tone": "secondary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": "Business"
+            }
+          },
+          "component": "Button"
+        },
+        {
+          "id": "more",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "more-text",
+            "more-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "more-text",
+          "text": "Need more than 100 seats?",
+          "component": "Text"
+        },
+        {
+          "id": "more-link",
+          "label": "Talk to us",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "site-footer": {
+      "name": "Site footer",
+      "description": "The foot of every page: the wordmark and one line, columns of links that stack on a phone, and a last row with the year and the legal links.",
+      "patterns": [],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "gap": "lg",
+          "children": [
+            "columns",
+            "rule",
+            "legal"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "columns",
+          "columns": "4",
+          "gap": "lg",
+          "children": [
+            "brand",
+            "product",
+            "company",
+            "help"
+          ],
+          "component": "Grid"
+        },
+        {
+          "id": "brand",
+          "gap": "xs",
+          "children": [
+            "brand-name",
+            "brand-line"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "brand-name",
+          "label": "Nowind",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "brand-line",
+          "text": "Tokens and utilities in plain CSS.",
+          "component": "Text"
+        },
+        {
+          "id": "product",
+          "gap": "xs",
+          "children": [
+            "product-title",
+            "product-links"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "product-title",
+          "text": "Product",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "product-links",
+          "children": [
+            "product-0",
+            "product-1",
+            "product-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "product-0",
+          "label": "Docs",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "product-1",
+          "label": "Components",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "product-2",
+          "label": "Changelog",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "company",
+          "gap": "xs",
+          "children": [
+            "company-title",
+            "company-links"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "company-title",
+          "text": "Company",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "company-links",
+          "children": [
+            "company-0",
+            "company-1",
+            "company-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "company-0",
+          "label": "About",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "company-1",
+          "label": "Blog",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "company-2",
+          "label": "Careers",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "help",
+          "gap": "xs",
+          "children": [
+            "help-title",
+            "help-links"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "help-title",
+          "text": "Help",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "help-links",
+          "children": [
+            "help-0",
+            "help-1",
+            "help-2"
+          ],
+          "component": "List"
+        },
+        {
+          "id": "help-0",
+          "label": "Support",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "help-1",
+          "label": "Status",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "help-2",
+          "label": "Contact",
+          "href": "#",
+          "kind": "standalone",
+          "component": "Link"
+        },
+        {
+          "id": "rule",
+          "component": "Divider"
+        },
+        {
+          "id": "legal",
+          "justify": "between",
+          "gap": "sm",
+          "children": [
+            "year",
+            "terms"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "year",
+          "text": "© 2027 Nowind",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "terms",
+          "gap": "md",
+          "children": [
+            "privacy",
+            "terms-link"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "privacy",
+          "label": "Privacy",
+          "href": "#",
+          "component": "Link"
+        },
+        {
+          "id": "terms-link",
+          "label": "Terms",
+          "href": "#",
+          "component": "Link"
+        }
+      ]
+    },
+    "stats-band": {
+      "name": "Stats band",
+      "description": "Three or four figures in a row, each with what it counts and how it moved.",
+      "patterns": [],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "label": "Key figures",
+          "children": [
+            "figures"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "figures",
+          "columns": "4",
+          "gap": "md",
+          "children": [
+            "teams",
+            "pages",
+            "load",
+            "tickets"
+          ],
+          "component": "Grid"
+        },
+        {
+          "id": "teams",
+          "label": "Active teams",
+          "value": "1,284",
+          "change": "8%",
+          "trend": "up",
+          "component": "Stat"
+        },
+        {
+          "id": "pages",
+          "label": "Pages shipped",
+          "value": "48k",
+          "change": "12%",
+          "trend": "up",
+          "component": "Stat"
+        },
+        {
+          "id": "load",
+          "label": "Median load",
+          "value": "0.9 s",
+          "change": "0.1 s",
+          "trend": "up",
+          "component": "Stat"
+        },
+        {
+          "id": "tickets",
+          "label": "Support tickets",
+          "value": "37",
+          "change": "4%",
+          "trend": "down",
+          "component": "Stat"
+        }
+      ]
+    },
+    "testimonials": {
+      "name": "Testimonials",
+      "description": "Quotes from people who use it, each a card with the quote and who said it, side by side.",
+      "patterns": [],
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "label": "What people say",
+          "children": [
+            "quotes"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "quotes",
+          "columns": "2",
+          "gap": "md",
+          "children": [
+            "grace",
+            "katherine"
+          ],
+          "component": "Grid"
+        },
+        {
+          "id": "grace",
+          "body": "“We deleted our build step and nothing broke.”",
+          "elevation": "flat",
+          "children": [
+            "grace-by"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "grace-by",
+          "gap": "sm",
+          "children": [
+            "grace-avatar",
+            "grace-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "grace-avatar",
+          "initials": "GH",
+          "name": "Grace Hopper",
+          "tone": "accent-3",
+          "component": "Avatar"
+        },
+        {
+          "id": "grace-who",
+          "gap": "3xs",
+          "children": [
+            "grace-name",
+            "grace-role"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "grace-name",
+          "text": "Grace Hopper",
+          "component": "Text"
+        },
+        {
+          "id": "grace-role",
+          "text": "Engineer, Northwind",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "katherine",
+          "body": "“Our CMS pages finally look like the app.”",
+          "elevation": "flat",
+          "children": [
+            "katherine-by"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "katherine-by",
+          "gap": "sm",
+          "children": [
+            "katherine-avatar",
+            "katherine-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "katherine-avatar",
+          "initials": "KJ",
+          "name": "Katherine Johnson",
+          "tone": "accent-2",
+          "component": "Avatar"
+        },
+        {
+          "id": "katherine-who",
+          "gap": "3xs",
+          "children": [
+            "katherine-name",
+            "katherine-role"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "katherine-name",
+          "text": "Katherine Johnson",
+          "component": "Text"
+        },
+        {
+          "id": "katherine-role",
+          "text": "Design lead, Contoso",
+          "variant": "supporting",
+          "component": "Text"
+        }
+      ]
+    }
+  },
   "contracts": {
     "Accordion": "components/accordion.json",
     "ActionMenu": "components/action-menu.json",
@@ -6709,6 +7953,7 @@
     "Progress": "components/progress.json",
     "ResponseActions": "components/response-actions.json",
     "Row": "components/row.json",
+    "Section": "components/section.json",
     "Segmented": "components/segmented.json",
     "Select": "components/select.json",
     "SidebarNav": "components/sidebar-nav.json",
