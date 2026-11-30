@@ -28,6 +28,11 @@
       "type": "boolean",
       "default": true,
       "description": "Show a dot per slide."
+    },
+    "bleed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Run the slides out through the padding of the card or widget it sits in (md), so a slide passing the edge is cut by the container, not by the carousel; the first slide still starts at the padding."
     }
   },
   "root": {
@@ -38,7 +43,7 @@
       {
         "part": "slides",
         "element": "ul",
-        "class": "flex gap-sm overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none list-none p-0",
+        "class": "flex gap-sm overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none list-none",
         "variants": {
           "keys": {
             "true": "scroll-buttons",
@@ -47,6 +52,10 @@
           "dots": {
             "true": "scroll-markers",
             "false": ""
+          },
+          "bleed": {
+            "true": "py-0 -mx-md px-md",
+            "false": "p-0"
           }
         },
         "attrs": {

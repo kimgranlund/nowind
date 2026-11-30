@@ -64,6 +64,7 @@
           "component": "carousel",
           "label": "Lake trip photos",
           "keys": false,
+          "bleed": true,
           "children": [
             "s0",
             "s1",

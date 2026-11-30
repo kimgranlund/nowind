@@ -7222,6 +7222,7 @@
         "Captions over the photos in a small widget; the album's title is enough."
       ],
       "classes": [
+        "-mx-md",
         "@container",
         "aspect-2/1",
         "aspect-square",
@@ -7259,11 +7260,11 @@
         "no-underline",
         "object-cover",
         "overflow-x-auto",
-        "p-0",
         "pb-md",
         "pt-md",
         "pt-sm",
         "px-md",
+        "py-0",
         "relative",
         "rounded-md",
         "rounded-sm",

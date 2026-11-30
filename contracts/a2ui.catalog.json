@@ -625,6 +625,11 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Show a dot per slide.",
           "default": true
+        },
+        "bleed": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Run the slides out through the padding of the card or widget it sits in (md), so a slide passing the edge is cut by the container, not by the carousel; the first slide still starts at the padding.",
+          "default": false
         }
       },
       "required": [
@@ -9599,6 +9604,7 @@
               "id": "swipe",
               "label": "Lake trip photos",
               "keys": false,
+              "bleed": true,
               "children": [
                 "s0",
                 "s1",
