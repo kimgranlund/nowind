@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "product",
   "name": "Product",
-  "since": "unreleased",
+  "since": "0.24.0",
   "description": "Something to buy: its photo, name and price in a small widget; beside the photo, a line about it and Add to bag in a medium one; under a wide photo, with whether it's in stock, in a large one.",
   "sizes": {
     "small": {
@@ -80,8 +80,25 @@
           "grow": true,
           "padding": "md",
           "children": [
+            "details",
+            "buy"
+          ]
+        },
+        {
+          "id": "details",
+          "component": "column",
+          "gap": "xs",
+          "grow": true,
+          "children": [
             "name",
-            "price",
+            "price"
+          ]
+        },
+        {
+          "id": "buy",
+          "component": "row",
+          "justify": "end",
+          "children": [
             "add"
           ]
         },

@@ -3,10 +3,11 @@
   "schemaVersion": 1,
   "id": "compare",
   "name": "A or B",
-  "since": "unreleased",
-  "description": "Two options side by side to choose between: a segmented control and the chosen price in a small widget, both options in two even columns with their price, its period and a Choose button in a medium one, and the facts that tell them apart under them in a large one.",
+  "since": "0.24.0",
+  "description": "Two options side by side to choose between: a segmented control and the chosen price in a small widget, both as option cards, each with its price at its end, in a medium one, and the facts that tell them apart and a Continue button under them in a large one.",
   "data": {
-    "billing": "Year"
+    "billing": "Year",
+    "plan": ""
   },
   "sizes": {
     "small": {
@@ -73,140 +74,32 @@
           "component": "widget",
           "size": "medium",
           "title": "Monthly or yearly",
-          "header": false,
+          "subtitle": "Pick a plan",
           "fill": "end",
           "children": [
-            "sides"
+            "plans"
           ]
         },
         {
-          "id": "a-name",
-          "component": "text",
-          "text": "Monthly",
-          "variant": "title"
-        },
-        {
-          "id": "a-value",
-          "component": "text",
-          "text": "€12",
-          "variant": "figure"
-        },
-        {
-          "id": "a-per",
-          "component": "text",
-          "text": "a month",
-          "variant": "supporting"
-        },
-        {
-          "id": "a-price",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "a-value",
-            "a-per"
-          ]
-        },
-        {
-          "id": "a-note",
-          "component": "text",
-          "text": "Cancel any time",
-          "variant": "supporting"
-        },
-        {
-          "id": "a-pick",
-          "component": "button",
-          "label": "Choose",
-          "tone": "secondary",
-          "action": {
-            "name": "choose",
-            "context": {
-              "option": "Monthly"
+          "id": "plans",
+          "component": "choice-group",
+          "label": "Plan",
+          "display": "cards",
+          "choices": [
+            {
+              "label": "Monthly",
+              "description": "Cancel any time",
+              "meta": "€12 a month"
+            },
+            {
+              "label": "Yearly",
+              "description": "Saves €24",
+              "meta": "€120 a year"
             }
+          ],
+          "value": {
+            "path": "/plan"
           }
-        },
-        {
-          "id": "a",
-          "component": "column",
-          "gap": "2xs",
-          "align": "start",
-          "children": [
-            "a-name",
-            "a-price",
-            "a-note",
-            "a-pick"
-          ]
-        },
-        {
-          "id": "b-name",
-          "component": "text",
-          "text": "Yearly",
-          "variant": "title"
-        },
-        {
-          "id": "b-value",
-          "component": "text",
-          "text": "€120",
-          "variant": "figure"
-        },
-        {
-          "id": "b-per",
-          "component": "text",
-          "text": "a year",
-          "variant": "supporting"
-        },
-        {
-          "id": "b-price",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "b-value",
-            "b-per"
-          ]
-        },
-        {
-          "id": "b-note",
-          "component": "text",
-          "text": "Saves €24",
-          "variant": "supporting"
-        },
-        {
-          "id": "b-pick",
-          "component": "button",
-          "label": "Choose",
-          "tone": "primary",
-          "action": {
-            "name": "choose",
-            "context": {
-              "option": "Yearly"
-            }
-          }
-        },
-        {
-          "id": "b",
-          "component": "column",
-          "gap": "2xs",
-          "align": "start",
-          "children": [
-            "b-name",
-            "b-price",
-            "b-note",
-            "b-pick"
-          ]
-        },
-        {
-          "id": "sides",
-          "component": "grid",
-          "columns": "2",
-          "gap": "md",
-          "responsive": false,
-          "children": [
-            "a",
-            "b"
-          ]
         }
       ]
     },
@@ -219,138 +112,31 @@
           "title": "Monthly or yearly",
           "subtitle": "Pick a plan",
           "children": [
-            "sides",
-            "facts"
+            "plans",
+            "facts",
+            "go"
           ]
         },
         {
-          "id": "a-name",
-          "component": "text",
-          "text": "Monthly",
-          "variant": "title"
-        },
-        {
-          "id": "a-value",
-          "component": "text",
-          "text": "€12",
-          "variant": "figure"
-        },
-        {
-          "id": "a-per",
-          "component": "text",
-          "text": "a month",
-          "variant": "supporting"
-        },
-        {
-          "id": "a-price",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "a-value",
-            "a-per"
-          ]
-        },
-        {
-          "id": "a-note",
-          "component": "text",
-          "text": "Cancel any time",
-          "variant": "supporting"
-        },
-        {
-          "id": "a-pick",
-          "component": "button",
-          "label": "Choose",
-          "tone": "secondary",
-          "action": {
-            "name": "choose",
-            "context": {
-              "option": "Monthly"
+          "id": "plans",
+          "component": "choice-group",
+          "label": "Plan",
+          "display": "cards",
+          "choices": [
+            {
+              "label": "Monthly",
+              "description": "Cancel any time",
+              "meta": "€12 a month"
+            },
+            {
+              "label": "Yearly",
+              "description": "Saves €24",
+              "meta": "€120 a year"
             }
+          ],
+          "value": {
+            "path": "/plan"
           }
-        },
-        {
-          "id": "a",
-          "component": "column",
-          "gap": "2xs",
-          "align": "start",
-          "children": [
-            "a-name",
-            "a-price",
-            "a-note",
-            "a-pick"
-          ]
-        },
-        {
-          "id": "b-name",
-          "component": "text",
-          "text": "Yearly",
-          "variant": "title"
-        },
-        {
-          "id": "b-value",
-          "component": "text",
-          "text": "€120",
-          "variant": "figure"
-        },
-        {
-          "id": "b-per",
-          "component": "text",
-          "text": "a year",
-          "variant": "supporting"
-        },
-        {
-          "id": "b-price",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "b-value",
-            "b-per"
-          ]
-        },
-        {
-          "id": "b-note",
-          "component": "text",
-          "text": "Saves €24",
-          "variant": "supporting"
-        },
-        {
-          "id": "b-pick",
-          "component": "button",
-          "label": "Choose",
-          "tone": "primary",
-          "action": {
-            "name": "choose",
-            "context": {
-              "option": "Yearly"
-            }
-          }
-        },
-        {
-          "id": "b",
-          "component": "column",
-          "gap": "2xs",
-          "align": "start",
-          "children": [
-            "b-name",
-            "b-price",
-            "b-note",
-            "b-pick"
-          ]
-        },
-        {
-          "id": "sides",
-          "component": "grid",
-          "columns": "2",
-          "gap": "md",
-          "responsive": false,
-          "children": [
-            "a",
-            "b"
-          ]
         },
         {
           "id": "facts",
@@ -365,6 +151,28 @@
               "term": "Commitment",
               "value": "A month, or a year"
             }
+          ]
+        },
+        {
+          "id": "go-button",
+          "component": "button",
+          "label": "Continue",
+          "tone": "primary",
+          "action": {
+            "name": "choose",
+            "context": {
+              "plan": {
+                "path": "/plan"
+              }
+            }
+          }
+        },
+        {
+          "id": "go",
+          "component": "row",
+          "justify": "end",
+          "children": [
+            "go-button"
           ]
         }
       ]

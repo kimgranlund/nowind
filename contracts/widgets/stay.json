@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "stay",
   "name": "Accommodation",
-  "since": "unreleased",
+  "since": "0.24.0",
   "description": "A place to stay: its photo, name and nightly price in a small widget; beside the photo, where it is and its rating in a medium one; under a wide photo, with its dates, what it has and Reserve, in a large one.",
   "sizes": {
     "small": {

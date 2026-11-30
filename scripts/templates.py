@@ -763,7 +763,7 @@ SEMANTIC_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|secti
 
 def is_semantic(cat, k):
     """Semantic classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-md, border-warning-7)."""
-    if k in ("icon", "icon-sm", "icon-md", "icon-lg") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|gap-gutter(-half)?|gap-px", k):
+    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|gap-gutter(-half)?|gap-px", k):
         return False  # icon sizes and control lengths are derived from the base size, like the space scale, not roles
     if cat in SEMANTIC_CATS or (cat != "Layout and misc" and SEMANTIC_WORDS.search(k)):
         return True
@@ -1657,7 +1657,7 @@ def lint_examples():
     or in a block of the showcase, except the showcase blocks marked data-semantic-demo."""
     cat = {k: t for t, rows in read_classes() for k, _ in rows}
     props = {k: {d.split(":")[0].strip() for d in v.strip("`").split(";") if ":" in d and not d.strip().startswith("--")} for _, rows in read_classes() for k, v in rows}
-    MODIFIERS = {"icon-sm", "icon-md", "icon-lg"}  # size modifiers meant to override the icon box's glyph size
+    MODIFIERS = {"icon-sm", "icon-md", "icon-lg", "icon-xl"}  # size modifiers meant to override the icon box and its glyph
     variant = re.compile(r"^(hover|active|focus-visible|focus-within|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-open|group-focus-within):")
     def bad(html_, where):
         out = []

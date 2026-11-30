@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "weather",
   "name": "Weather",
-  "since": "unreleased",
+  "since": "0.24.0",
   "description": "The weather where you are: the temperature now as the widget's figure, with today's high and low; the next hours along the bottom of a medium widget; the week ahead as low-to-high bars on a shared scale in a large one, today first with a marker where the temperature is now.",
   "sizes": {
     "small": {

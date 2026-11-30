@@ -3,8 +3,8 @@
   "schemaVersion": 1,
   "id": "metric",
   "name": "Metric",
-  "since": "unreleased",
-  "description": "One measure over time: this period's figure with its unit, over a column for each period with the current one solid and the rest stepping back; a large widget adds the scale and a dashed reference line (the average).",
+  "since": "0.24.0",
+  "description": "One measure over time: the measure as the heading, this period's figure with a note saying what it is, over a column for each period with the current one solid and the rest stepping back; a large widget adds the scale and a dashed reference line (the average).",
   "sizes": {
     "small": {
       "tree": [
@@ -15,21 +15,10 @@
           "variant": "figure"
         },
         {
-          "id": "fig-unit",
+          "id": "fig-note",
           "component": "text",
-          "text": "steps",
+          "text": "Avg this week",
           "variant": "supporting"
-        },
-        {
-          "id": "fig-figure",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "fig-value",
-            "fig-unit"
-          ]
         },
         {
           "id": "fig",
@@ -37,7 +26,8 @@
           "gap": "none",
           "padding": "inline",
           "children": [
-            "fig-figure"
+            "fig-value",
+            "fig-note"
           ]
         },
         {
@@ -97,8 +87,7 @@
           "id": "root",
           "component": "widget",
           "size": "small",
-          "title": "Walking",
-          "subtitle": "Avg this week",
+          "title": "Steps",
           "icon": "person-simple-walk",
           "body": "bleed",
           "children": [
@@ -114,7 +103,7 @@
           "id": "root",
           "component": "widget",
           "size": "medium",
-          "title": "Walking",
+          "title": "Steps",
           "subtitle": "Last 8 weeks",
           "icon": "person-simple-walk",
           "body": "bleed",
@@ -184,42 +173,24 @@
           ]
         },
         {
-          "id": "fig-eyebrow",
-          "component": "text",
-          "text": "Avg this week",
-          "variant": "supporting"
-        },
-        {
           "id": "fig-value",
           "component": "text",
           "text": "10,276",
           "variant": "figure"
         },
         {
-          "id": "fig-unit",
+          "id": "fig-note",
           "component": "text",
-          "text": "steps",
+          "text": "Avg this week",
           "variant": "supporting"
-        },
-        {
-          "id": "fig-figure",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "fig-value",
-            "fig-unit"
-          ]
         },
         {
           "id": "fig",
           "component": "column",
           "gap": "none",
-          "padding": "inline",
           "children": [
-            "fig-eyebrow",
-            "fig-figure"
+            "fig-value",
+            "fig-note"
           ]
         },
         {
@@ -247,33 +218,16 @@
     "large": {
       "tree": [
         {
-          "id": "fig-eyebrow",
-          "component": "text",
-          "text": "Avg this week",
-          "variant": "supporting"
-        },
-        {
           "id": "fig-value",
           "component": "text",
           "text": "10,276",
           "variant": "figure"
         },
         {
-          "id": "fig-unit",
+          "id": "fig-note",
           "component": "text",
-          "text": "steps",
+          "text": "Avg this week",
           "variant": "supporting"
-        },
-        {
-          "id": "fig-figure",
-          "component": "row",
-          "gap": "2xs",
-          "align": "baseline",
-          "wrap": false,
-          "children": [
-            "fig-value",
-            "fig-unit"
-          ]
         },
         {
           "id": "fig",
@@ -281,8 +235,8 @@
           "gap": "none",
           "padding": "inline",
           "children": [
-            "fig-eyebrow",
-            "fig-figure"
+            "fig-value",
+            "fig-note"
           ]
         },
         {
@@ -344,7 +298,7 @@
           "id": "root",
           "component": "widget",
           "size": "large",
-          "title": "Walking",
+          "title": "Steps",
           "subtitle": "Last 8 weeks",
           "icon": "person-simple-walk",
           "body": "bleed",

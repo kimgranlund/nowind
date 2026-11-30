@@ -6470,6 +6470,7 @@
         "h-mark",
         "hidden",
         "icon",
+        "icon-xl",
         "items-baseline",
         "items-center",
         "items-end",
@@ -6513,7 +6514,7 @@
         "w-0",
         "w-1/5"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": []
     },
@@ -6522,13 +6523,13 @@
       "name": "Metric",
       "group": "Everyday",
       "page": "site/docs/w-metric.html",
-      "summary": "One measure over time: this period's figure with its unit, over a column for each period with the current one solid and a dashed average line.",
+      "summary": "One measure over time: the measure as the heading (Steps), this period's figure with a note under it, over a column for each period with the current one solid and a dashed average line.",
       "components": [
         "chart"
       ],
       "use": [
         "Mark the current period (current), so it stays solid while the others step back.",
-        "Say what the figure is (Avg this week) and print its unit beside it."
+        "Name the measure in the heading (Steps), so the figure needs no unit, and say what the figure is in a note under it (Avg this week)."
       ],
       "avoid": [
         "More than about twelve periods in a small widget; the columns turn to slivers.",
@@ -6575,7 +6576,6 @@
         "font-medium",
         "font-semibold",
         "gap-0",
-        "gap-2xs",
         "gap-3xs",
         "gap-md",
         "gap-sm",
@@ -6589,6 +6589,7 @@
         "h-full",
         "hidden",
         "icon",
+        "icon-xl",
         "interest-delay-0",
         "items-baseline",
         "items-center",
@@ -6643,7 +6644,7 @@
         "whitespace-nowrap",
         "z-10"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": []
     },
@@ -6691,7 +6692,6 @@
         "grid-cols-1",
         "grow",
         "invisible",
-        "items-baseline",
         "items-center",
         "items-end",
         "items-start",
@@ -6723,7 +6723,7 @@
         "truncate",
         "w-mark"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": []
     },
@@ -6766,11 +6766,9 @@
         "gap-3xs",
         "gap-md",
         "gap-sm",
-        "gap-xs",
         "grid",
         "grid-cols-1",
         "grow",
-        "items-baseline",
         "items-center",
         "items-end",
         "items-start",
@@ -6797,7 +6795,7 @@
         "tracking-tight",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": []
     },
@@ -6853,7 +6851,6 @@
         "has-checked:border-accent-1-8",
         "has-checked:fg-accent-1-11",
         "inline-flex",
-        "items-baseline",
         "items-center",
         "justify-between",
         "justify-center",
@@ -6885,7 +6882,7 @@
         "transition",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": [
         "badge",
@@ -6898,14 +6895,15 @@
       "name": "A or B",
       "group": "Deciding",
       "page": "site/docs/w-compare.html",
-      "summary": "Two options side by side: a segmented control in a small widget, both options in even columns with their price, its period and a Choose button in a medium one, and the facts that tell them apart in a large one.",
+      "summary": "Two options side by side: a segmented control in a small widget, both as option cards with their price at the end in a medium one, and the facts that tell them apart and Continue in a large one.",
       "components": [
         "segmented",
+        "choice-group",
         "button",
         "description-list"
       ],
       "use": [
-        "Give the option you recommend the primary button, and the other a secondary one.",
+        "Show both as option cards (a choice group, display cards), each with its price at its end, so one tap picks and the choice stays visible.",
         "Put the figure people compare (a price) in the same place on both sides, with its period (a month, a year) beside it."
       ],
       "avoid": [
@@ -6924,6 +6922,7 @@
         "border",
         "border-0",
         "border-2",
+        "border-neutral-5",
         "border-neutral-6",
         "border-transparent",
         "clip-rounded-md",
@@ -6931,7 +6930,6 @@
         "cursor-pointer",
         "fg-accent-1-contrast",
         "fg-neutral-11",
-        "fg-neutral-12",
         "flex",
         "flex-col",
         "flex-nowrap",
@@ -6939,6 +6937,7 @@
         "font-display",
         "font-extrabold",
         "font-medium",
+        "font-mono",
         "font-semibold",
         "gap-2xs",
         "gap-md",
@@ -6948,15 +6947,16 @@
         "gap-y-xs",
         "grid",
         "grid-cols-1",
-        "grid-cols-2",
         "grow",
         "h-control",
         "h-full",
+        "has-checked:bg-accent-1-3",
+        "has-checked:border-accent-1-7",
         "hover:bg-neutral-4",
+        "hover:border-neutral-7",
         "inline-flex",
         "items-baseline",
         "items-center",
-        "items-start",
         "justify-between",
         "justify-center",
         "justify-end",
@@ -6964,6 +6964,9 @@
         "max-w-form",
         "min-h-0",
         "min-w-0",
+        "p-0",
+        "p-sm",
+        "pb-2xs",
         "pb-md",
         "pressed:bg-white",
         "pressed:fg-black",
@@ -6976,10 +6979,10 @@
         "rounded-inner",
         "rounded-md",
         "rounded-sm",
+        "shrink-0",
         "sm:col-span-2",
         "sm:grid-cols-2",
         "sm:grid-cols-3",
-        "sr-only",
         "state",
         "tabular-nums",
         "text-3xl",
@@ -6989,12 +6992,11 @@
         "tracking-tight",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": [
         "btn",
         "btn-primary",
-        "btn-secondary",
         "segment",
         "segmented"
       ]
@@ -7039,6 +7041,7 @@
         "flex",
         "flex-col",
         "flex-nowrap",
+        "flex-wrap",
         "font-display",
         "font-extrabold",
         "font-medium",
@@ -7059,6 +7062,7 @@
         "items-stretch",
         "justify-between",
         "justify-center",
+        "justify-end",
         "lg:grid-cols-3",
         "min-h-0",
         "min-w-0",
@@ -7085,7 +7089,7 @@
         "tracking-tight",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": [
         "badge",
@@ -7184,7 +7188,7 @@
         "tracking-tight",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": [
         "badge",
@@ -7198,9 +7202,10 @@
       "name": "Photo gallery",
       "group": "Shopping and travel",
       "page": "site/docs/w-gallery.html",
-      "summary": "An album at a glance: one photo, four in a row, or six in a grid with a link to the rest.",
+      "summary": "An album at a glance: the photos to swipe through (a carousel in CSS, no script), four in a row, or six in a grid with a link to the rest.",
       "components": [
-        "image"
+        "image",
+        "carousel"
       ],
       "use": [
         "Say how many photos there are, so people know what they're opening.",
@@ -7213,7 +7218,8 @@
         "@container",
         "aspect-2/1",
         "aspect-square",
-        "basis-0",
+        "aspect-video",
+        "basis-3/4",
         "bg-neutral-1",
         "block",
         "border",
@@ -7225,7 +7231,6 @@
         "flex-col",
         "font-medium",
         "font-semibold",
-        "gap-0",
         "gap-gutter-half",
         "gap-md",
         "gap-sm",
@@ -7235,18 +7240,19 @@
         "grid-cols-3",
         "grid-cols-4",
         "grow",
-        "h-full",
         "hover:fg-accent-1-12",
         "inline-flex",
-        "items-baseline",
         "items-center",
         "justify-between",
         "justify-end",
         "lg:grid-cols-3",
+        "list-none",
         "min-h-0",
         "min-w-0",
         "no-underline",
         "object-cover",
+        "overflow-x-auto",
+        "p-0",
         "pb-md",
         "pt-md",
         "pt-sm",
@@ -7254,10 +7260,15 @@
         "relative",
         "rounded-md",
         "rounded-sm",
+        "scroll-markers",
+        "scroll-smooth",
+        "scrollbar-none",
         "shrink-0",
         "sm:col-span-2",
         "sm:grid-cols-2",
-        "sr-only",
+        "snap-center",
+        "snap-mandatory",
+        "snap-x",
         "tabular-nums",
         "text-base",
         "text-lg",
@@ -7265,7 +7276,7 @@
         "truncate",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": []
     }

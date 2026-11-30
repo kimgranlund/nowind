@@ -90,18 +90,18 @@
       {
         "part": "header",
         "element": "header",
-        "class": "flex items-baseline justify-between gap-sm px-md pt-md",
+        "class": "flex items-center justify-between gap-sm px-md pt-md",
         "when": "title&header",
         "children": [
           {
             "part": "heading",
             "element": "div",
-            "class": "flex items-baseline gap-xs min-w-0",
+            "class": "flex items-center gap-sm min-w-0",
             "children": [
               {
                 "part": "header-icon",
                 "element": "i",
-                "class": "icon ph ph-{icon} fg-accent-1-11",
+                "class": "icon icon-xl ph ph-{icon} fg-accent-1-11",
                 "when": "icon",
                 "attrs": {
                   "aria-hidden": "true"

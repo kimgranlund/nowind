@@ -125,9 +125,9 @@
     {
       "class": "icon-xl",
       "category": "Controls and icons",
-      "semantic": true,
+      "semantic": false,
       "declares": "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))",
-      "page": "site/docs/semantic.html#class-icon-xl"
+      "page": "site/docs/classes.html#class-icon-xl"
     },
     {
       "class": "mark-sm",

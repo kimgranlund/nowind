@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Option cards:** Choice picker takes `display="cards"` and `choices` (each a label, a line under it and a figure at its end): each option a bordered card that tints when chosen. A or B now shows its two plans this way, with Continue in a large widget.
+- **Widgets, after a second review:** a header icon is three times its size (`icon-xl`, now a regular class the examples may use beside `icon`) and centres on the title and subtitle; the metric names its measure in the heading (Steps) with the figure and a note under it, and its medium figure lines up with the header; the medium product puts Add to bag at its footer's end; the small photo gallery is a carousel to swipe through, in CSS.
+- **Fix: releases stamp blocks and widgets.** `release.mjs` now replaces `"since": "unreleased"` in `contracts/blocks/`, `contracts/widgets/` and `scripts/widget_docs.py` too; 0.24.0's widgets are stamped by hand.
+
 ## 0.24.0 (2026-11-29)
 
 - **Fix: a radio group with nothing chosen no longer looks chosen.** Such radios match `:indeterminate`, and the reset and defaults painted every indeterminate check solid; now only an indeterminate checkbox takes the fill.
