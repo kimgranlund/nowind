@@ -82,7 +82,7 @@
         },
         "value": {
           "type": "number",
-          "description": "Its value; column, line and area. Leave it out for a missing value."
+          "description": "Its value; column, line and area. Leave it out for a missing value. In a range row it is where the value is now (today's temperature), marked on the bar."
         },
         "low": {
           "type": "number",
@@ -775,6 +775,22 @@
                     "attrs": {
                       "style": "--lo: {item.lo}%; --span: {item.span}%"
                     }
+                  },
+                  {
+                    "part": "now",
+                    "element": "span",
+                    "class": "absolute start-(--x) top-0 bottom-0 w-0 flex items-center justify-center",
+                    "when": "item.marked",
+                    "attrs": {
+                      "style": "--x: {item.now}%"
+                    },
+                    "children": [
+                      {
+                        "part": "now-mark",
+                        "element": "i",
+                        "class": "shrink-0 p-3xs rounded-full bg-neutral-12 border-2 border-neutral-1"
+                      }
+                    ]
                   }
                 ]
               },

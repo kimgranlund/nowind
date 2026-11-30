@@ -5,9 +5,9 @@ scripts/contracts.mjs at each size, so the markup is never written twice."""
 WIDGETS = [
     {
         "slug": "weather", "since": "unreleased", "name": "Weather", "icon": "ph-cloud-sun", "group": "Everyday",
-        "summary": "The condition and temperature now, the next hours across a medium widget, and the days ahead as low-to-high bars in a large one.",
+        "summary": "The temperature now as the figure, the next hours along a medium widget, and the week ahead as low-to-high bars in a large one, with a marker where today's temperature is now.",
         "components": ["icon", "chart"],
-        "use": ["Lead with the temperature as a figure; the condition and place sit in the header.", "Mark today in the days ahead (current), so the eye starts there."],
+        "use": ["Lead with the temperature as the widget's figure (hero); the place and condition sit in the header, the same at every size.", "Mark today in the days ahead (current), so the eye starts there."],
         "avoid": ["More than six hours across a medium widget; the figures crowd.", "Colour as the only sign of rain: the icon says it too."],
     },
     {
@@ -19,14 +19,14 @@ WIDGETS = [
     },
     {
         "slug": "calendar", "since": "unreleased", "name": "Calendar", "icon": "ph-calendar-dots", "group": "Everyday",
-        "summary": "Today's date at a glance, today's events with their times, and the month as a dot grid with today in the accent.",
+        "summary": "Today's date at a glance, today's events with their times, and the month as numbered dots, the days gone quiet and today in the accent.",
         "components": [],
         "use": ["Give each event its calendar's tone, so work and personal read apart.", "Mark today as current in the month, so the eye lands on it."],
-        "avoid": ["More events than fit a medium widget; say how many in the header (4 events) and show the next ones.", "Day numbers in the dots; the grid reads as a shape, and the label says the date."],
+        "avoid": ["More events than fit a medium widget; say how many in the header (4 events) and show the next ones.", "Painting the days gone louder than the days to come; the past is the quiet part."],
     },
     {
         "slug": "year-progress", "since": "unreleased", "name": "Year progress", "icon": "ph-circles-four", "group": "Everyday",
-        "summary": "How far through the year you are: the share as a figure in a small widget, and a dot for each week, the weeks gone filled and this one in the accent, in medium and large ones.",
+        "summary": "How far through the year you are: the share as the figure over a dot for each week, the weeks gone filled and this one in the accent.",
         "components": [],
         "use": ["Count something with a clear end: the weeks of a year, the days of a sprint, the steps of a plan.", "Print the share as well; the dots give the shape, the number the reading."],
         "avoid": ["More than about sixty dots in a small widget; they turn to specks."],
@@ -40,9 +40,9 @@ WIDGETS = [
     },
     {
         "slug": "compare", "since": "unreleased", "name": "A or B", "icon": "ph-arrows-left-right", "group": "Deciding",
-        "summary": "Two options side by side: a segmented control in a small widget, both options with their figure and a Choose button in a medium one, and the facts that tell them apart in a large one.",
+        "summary": "Two options side by side: a segmented control in a small widget, both options in even columns with their price, its period and a Choose button in a medium one, and the facts that tell them apart in a large one.",
         "components": ["segmented", "button", "description-list"],
-        "use": ["Give the option you recommend the primary button, and the other a secondary one.", "Put the figure people compare (a price) in the same place on both sides."],
+        "use": ["Give the option you recommend the primary button, and the other a secondary one.", "Put the figure people compare (a price) in the same place on both sides, with its period (a month, a year) beside it."],
         "avoid": ["More than two options; use Multiple choice or a pricing pattern.", "Facts that are the same on both sides; list only what tells them apart."],
     },
     {

@@ -22,7 +22,7 @@
       "fields": {
         "label": {
           "type": "string",
-          "description": "What the dot stands for (28 December)."
+          "description": "What the dot stands for (15 June)."
         },
         "state": {
           "type": "enum",
@@ -32,6 +32,10 @@
             "empty"
           ],
           "description": "filled (done, past), current (now) or empty (to come)."
+        },
+        "text": {
+          "type": "string",
+          "description": "A short mark inside the dot (the day number), for a grid read date by date; leave it out where the shape says it all (the weeks of a year)."
         }
       }
     },
@@ -95,9 +99,10 @@
         "children": [
           {
             "part": "dot",
-            "element": "i",
+            "element": "span",
             "each": "item.cells",
-            "class": "flex-1 min-w-0 aspect-square rounded-full {item.paint}"
+            "class": "flex flex-1 min-w-0 aspect-square items-center justify-center rounded-full {?item.text:text-sm font-medium:} tabular-nums {item.paint}",
+            "text": "{item.text}"
           }
         ],
         "variants": {

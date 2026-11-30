@@ -1942,7 +1942,7 @@
   }
   :where(input[type="checkbox"]:indeterminate)::before { clip-path: inset(40% 10%); transform: scale(1); }
   :where(input[type="radio"])::before { inline-size: calc(var(--_mark) * 0.4); block-size: calc(var(--_mark) * 0.4); border-radius: 50%; }
-  :where(input[type="checkbox"], input[type="radio"]):is(:checked, :indeterminate) { background: var(--solid-accent-1); border-color: var(--solid-accent-1); }
+  :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--solid-accent-1); border-color: var(--solid-accent-1); }
   :where(input[type="checkbox"], input[type="radio"]):checked::before { transform: scale(1); }
 
   :where(input[type="checkbox"][role="switch"]) {
@@ -2047,7 +2047,7 @@
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select):focus-visible { outline: 2px solid Highlight; outline-offset: 0; }
     :where([aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) { outline: 2px solid Highlight; outline-offset: -2px; }
     :where(input[type="checkbox"], input[type="radio"]) { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
-    :where(input[type="checkbox"], input[type="radio"]):is(:checked, :indeterminate) { border-color: Highlight; background: Highlight; }
+    :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { border-color: Highlight; background: Highlight; }
     :where(input[type="checkbox"], input[type="radio"])::before { background: HighlightText; }
     :where(input[type="checkbox"][role="switch"])::before { background: CanvasText; }
     :where(input[type="checkbox"][role="switch"]):checked::before { background: HighlightText; }
@@ -2088,7 +2088,7 @@
   @media (hover: hover) { :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea):where(:not(:disabled)):hover { border-color: var(--field-border-hover, var(--border)); } }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea):user-invalid { border-color: var(--field-border-invalid, var(--border-danger)); }
   :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { --_mark: var(--check-size, var(--mark-md)); }
-  @media (forced-colors: none) { :where(input[type="checkbox"], input[type="radio"]):is(:checked, :indeterminate) { background: var(--check-accent, var(--solid-accent-1)); border-color: var(--check-accent, var(--solid-accent-1)); } }
+  @media (forced-colors: none) { :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--check-accent, var(--solid-accent-1)); border-color: var(--check-accent, var(--solid-accent-1)); } }
   :where(a:not([class])) { color: var(--link-color, var(--fg-accent-1-weak)); text-underline-offset: var(--link-underline-offset, 0.15em); }
   @media (hover: hover) { :where(a:not([class])):hover { color: var(--link-color-hover, var(--fg-accent-1)); } }
   :where(label:not(:has(input[type="checkbox"], input[type="radio"])):not(:is(input[type="checkbox"], input[type="radio"]) + label)) { display: block; font-size: var(--label-size, var(--text-sm)); line-height: var(--text-sm--line-height); font-weight: var(--label-weight, var(--font-weight-semibold)); }

@@ -21,10 +21,11 @@
         "title",
         "body",
         "supporting",
-        "figure"
+        "figure",
+        "hero"
       ],
       "default": "body",
-      "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures."
+      "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures. hero is the one figure a widget leads with (the temperature, the date), at the display size."
     }
   },
   "root": {
@@ -35,7 +36,8 @@
         "title": "text-lg font-semibold",
         "body": "text-base",
         "supporting": "text-sm fg-neutral-11",
-        "figure": "text-3xl font-display font-extrabold tracking-tight tabular-nums"
+        "figure": "text-3xl font-display font-extrabold tracking-tight tabular-nums",
+        "hero": "text-5xl font-display font-extrabold tracking-tight tabular-nums leading-none"
       }
     },
     "text": "{text}",

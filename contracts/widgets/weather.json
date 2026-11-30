@@ -4,57 +4,42 @@
   "id": "weather",
   "name": "Weather",
   "since": "unreleased",
-  "description": "The weather where you are: the condition and temperature now, with today's high and low; the next hours across a medium widget; the days ahead as low-to-high bars on a shared scale in a large one, today first.",
+  "description": "The weather where you are: the temperature now as the widget's figure, with today's high and low; the next hours along the bottom of a medium widget; the week ahead as low-to-high bars on a shared scale in a large one, today first with a marker where the temperature is now.",
   "sizes": {
     "small": {
       "tree": [
-        {
-          "id": "now-icon",
-          "component": "icon",
-          "name": "cloud-sun",
-          "size": "md",
-          "label": "Partly cloudy"
-        },
-        {
-          "id": "now-temp",
-          "component": "text",
-          "text": "22°",
-          "variant": "figure"
-        },
-        {
-          "id": "now-figure",
-          "component": "row",
-          "gap": "xs",
-          "align": "center",
-          "children": [
-            "now-icon",
-            "now-temp"
-          ]
-        },
-        {
-          "id": "now-range",
-          "component": "text",
-          "text": "H 25°  L 14°",
-          "variant": "supporting"
-        },
-        {
-          "id": "now",
-          "component": "column",
-          "gap": "3xs",
-          "children": [
-            "now-figure",
-            "now-range"
-          ]
-        },
         {
           "id": "root",
           "component": "widget",
           "size": "small",
           "title": "Amsterdam",
           "subtitle": "Partly cloudy",
+          "icon": "cloud-sun",
+          "fill": "end",
           "children": [
-            "now"
+            "reading"
           ]
+        },
+        {
+          "id": "reading",
+          "component": "column",
+          "gap": "2xs",
+          "children": [
+            "now",
+            "range"
+          ]
+        },
+        {
+          "id": "now",
+          "component": "text",
+          "text": "22°",
+          "variant": "hero"
+        },
+        {
+          "id": "range",
+          "component": "text",
+          "text": "H 25°  L 14°",
+          "variant": "supporting"
         }
       ]
     },
@@ -65,66 +50,12 @@
           "component": "widget",
           "size": "medium",
           "title": "Amsterdam",
-          "header": false,
+          "subtitle": "Partly cloudy",
+          "icon": "cloud-sun",
+          "meta": "H 25°  L 14°",
+          "fill": "end",
           "children": [
-            "top",
             "hours"
-          ]
-        },
-        {
-          "id": "m-icon",
-          "component": "icon",
-          "name": "cloud-sun",
-          "size": "md",
-          "label": "Partly cloudy"
-        },
-        {
-          "id": "m-temp",
-          "component": "text",
-          "text": "22°",
-          "variant": "figure"
-        },
-        {
-          "id": "m-now",
-          "component": "row",
-          "gap": "xs",
-          "align": "center",
-          "wrap": false,
-          "children": [
-            "m-icon",
-            "m-temp"
-          ]
-        },
-        {
-          "id": "m-place",
-          "component": "text",
-          "text": "Amsterdam",
-          "variant": "title"
-        },
-        {
-          "id": "m-condition",
-          "component": "text",
-          "text": "Partly cloudy",
-          "variant": "supporting"
-        },
-        {
-          "id": "m-where",
-          "component": "column",
-          "gap": "none",
-          "align": "end",
-          "children": [
-            "m-place",
-            "m-condition"
-          ]
-        },
-        {
-          "id": "top",
-          "component": "row",
-          "justify": "between",
-          "align": "start",
-          "children": [
-            "m-now",
-            "m-where"
           ]
         },
         {
@@ -143,7 +74,7 @@
           "id": "h0-temp",
           "component": "text",
           "text": "22°",
-          "variant": "body"
+          "variant": "title"
         },
         {
           "id": "h0",
@@ -321,17 +252,10 @@
     "large": {
       "tree": [
         {
-          "id": "l-icon",
-          "component": "icon",
-          "name": "cloud-sun",
-          "size": "md",
-          "label": "Partly cloudy"
-        },
-        {
           "id": "l-temp",
           "component": "text",
           "text": "22°",
-          "variant": "figure"
+          "variant": "hero"
         },
         {
           "id": "l-range",
@@ -346,7 +270,6 @@
           "align": "baseline",
           "wrap": false,
           "children": [
-            "l-icon",
             "l-temp",
             "l-range"
           ]
@@ -357,7 +280,8 @@
           "size": "large",
           "title": "Amsterdam",
           "subtitle": "Partly cloudy",
-          "meta": "5 days",
+          "icon": "cloud-sun",
+          "meta": "7 days",
           "children": [
             "now",
             "days"
@@ -366,18 +290,20 @@
         {
           "id": "days",
           "component": "chart",
-          "label": "Five-day forecast, °C",
+          "label": "Seven-day forecast, °C",
           "caption": false,
           "kind": "range",
           "unit": "°",
           "series": "Low to high",
+          "frame": "none",
           "data": [
             {
               "label": "Mon",
               "icon": "cloud-sun",
               "low": 14,
               "high": 25,
-              "current": true
+              "current": true,
+              "value": 22
             },
             {
               "label": "Tue",
@@ -402,6 +328,18 @@
               "icon": "cloud-sun",
               "low": 11,
               "high": 21
+            },
+            {
+              "label": "Sat",
+              "icon": "sun",
+              "low": 13,
+              "high": 24
+            },
+            {
+              "label": "Sun",
+              "icon": "sun",
+              "low": 15,
+              "high": 27
             }
           ]
         }

@@ -15,12 +15,29 @@
           "variant": "figure"
         },
         {
+          "id": "fig-unit",
+          "component": "text",
+          "text": "steps",
+          "variant": "supporting"
+        },
+        {
+          "id": "fig-figure",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "fig-value",
+            "fig-unit"
+          ]
+        },
+        {
           "id": "fig",
           "component": "column",
           "gap": "none",
           "padding": "inline",
           "children": [
-            "fig-value"
+            "fig-figure"
           ]
         },
         {
@@ -34,35 +51,43 @@
           "frame": "flush",
           "data": [
             {
-              "label": "1",
+              "label": "W18",
+              "title": "Week 18",
               "value": 8200
             },
             {
-              "label": "2",
+              "label": "W19",
+              "title": "Week 19",
               "value": 7600
             },
             {
-              "label": "3",
+              "label": "W20",
+              "title": "Week 20",
               "value": 9900
             },
             {
-              "label": "4",
+              "label": "W21",
+              "title": "Week 21",
               "value": 10900
             },
             {
-              "label": "5",
+              "label": "W22",
+              "title": "Week 22",
               "value": 8800
             },
             {
-              "label": "6",
+              "label": "W23",
+              "title": "Week 23",
               "value": 9100
             },
             {
-              "label": "7",
+              "label": "W24",
+              "title": "Week 24",
               "value": 10300
             },
             {
-              "label": "8",
+              "label": "W25",
+              "title": "Week 25",
               "value": 10276,
               "current": true
             }
@@ -73,7 +98,7 @@
           "component": "widget",
           "size": "small",
           "title": "Walking",
-          "subtitle": "Avg steps this week",
+          "subtitle": "Avg this week",
           "icon": "person-simple-walk",
           "body": "bleed",
           "children": [
@@ -108,35 +133,43 @@
           "frame": "flush",
           "data": [
             {
-              "label": "1",
+              "label": "W18",
+              "title": "Week 18",
               "value": 8200
             },
             {
-              "label": "2",
+              "label": "W19",
+              "title": "Week 19",
               "value": 7600
             },
             {
-              "label": "3",
+              "label": "W20",
+              "title": "Week 20",
               "value": 9900
             },
             {
-              "label": "4",
+              "label": "W21",
+              "title": "Week 21",
               "value": 10900
             },
             {
-              "label": "5",
+              "label": "W22",
+              "title": "Week 22",
               "value": 8800
             },
             {
-              "label": "6",
+              "label": "W23",
+              "title": "Week 23",
               "value": 9100
             },
             {
-              "label": "7",
+              "label": "W24",
+              "title": "Week 24",
               "value": 10300
             },
             {
-              "label": "8",
+              "label": "W25",
+              "title": "Week 25",
               "value": 10276,
               "current": true
             }
@@ -190,13 +223,22 @@
           ]
         },
         {
+          "id": "fig-col",
+          "component": "column",
+          "padding": "below",
+          "children": [
+            "fig"
+          ]
+        },
+        {
           "id": "split",
           "component": "row",
           "gap": "none",
           "align": "stretch",
           "wrap": false,
+          "grow": true,
           "children": [
-            "fig",
+            "fig-col",
             "chart-col"
           ]
         }
@@ -254,35 +296,43 @@
           "frame": "flush",
           "data": [
             {
-              "label": "1",
+              "label": "W18",
+              "title": "Week 18",
               "value": 8200
             },
             {
-              "label": "2",
+              "label": "W19",
+              "title": "Week 19",
               "value": 7600
             },
             {
-              "label": "3",
+              "label": "W20",
+              "title": "Week 20",
               "value": 9900
             },
             {
-              "label": "4",
+              "label": "W21",
+              "title": "Week 21",
               "value": 10900
             },
             {
-              "label": "5",
+              "label": "W22",
+              "title": "Week 22",
               "value": 8800
             },
             {
-              "label": "6",
+              "label": "W23",
+              "title": "Week 23",
               "value": 9100
             },
             {
-              "label": "7",
+              "label": "W24",
+              "title": "Week 24",
               "value": 10300
             },
             {
-              "label": "8",
+              "label": "W25",
+              "title": "Week 25",
               "value": 10276,
               "current": true
             }

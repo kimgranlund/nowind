@@ -114,7 +114,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));
-      return { ...p, lo, span: r(hi - lo), low: fmt(Number(d.low)), high: fmt(Number(d.high)), text: `${fmt(Number(d.low))} to ${fmt(Number(d.high))}` };
+      const now = finite(d.value) ? s.at(Number(d.value)) : null;  // a marker where the value is now (the temperature today)
+      return { ...p, lo, span: r(hi - lo), now, marked: now !== null, low: fmt(Number(d.low)), high: fmt(Number(d.high)), text: `${fmt(Number(d.low))} to ${fmt(Number(d.high))}${now !== null ? `, now ${fmt(Number(d.value))}` : ""}` };
     }
     const v = valueOf(d), y = s.at(v);
     const q = { ...p, y, top: r(100 - y), y0: r(Math.min(y, zero)), h: r(Math.abs(y - zero)), neg: v < 0, text: fmt(v), bar: bars && !stacked, stack: stacked };
@@ -174,13 +175,13 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
 }
 
 // A dot grid (the days of a month, the weeks of a year) in rows of `columns`, each dot painted by its state: filled
-// (done, past), current (today, now) or empty (to come). A short last row keeps its cells, so the dots stay one size.
-const DOT = { filled: "bg-neutral-12", current: "bg-accent-1-9", empty: "border border-neutral-6" };
+// (done, past: the neutral solid, quieter than the text so the past doesn't shout), current (today, now) or empty (to come). A short last row keeps its cells, so the dots stay one size.
+const DOT = { filled: "bg-neutral-5 fg-neutral-11", current: "bg-accent-1-9 fg-accent-1-contrast", empty: "border border-neutral-6" };
 export function dots({ items = [], columns = "7", headers = [] } = {}) {
   const n = Number(columns) || 7, rows = [];
   for (let i = 0; i < items.length; i += n) {
-    const cells = items.slice(i, i + n).map((d) => ({ ...d, paint: DOT[d.state] || DOT.empty, shown: true }));
-    while (cells.length < n) cells.push({ paint: "invisible", shown: false });
+    const cells = items.slice(i, i + n).map((d) => ({ ...d, text: d.text ?? "", paint: DOT[d.state] || DOT.empty, shown: true }));
+    while (cells.length < n) cells.push({ text: "", paint: "invisible", shown: false });
     rows.push({ cells });
   }
   return { rows, headers: headers.map((h) => ({ text: h })), filled: items.filter((d) => d.state === "filled" || d.state === "current").length, total: items.length };

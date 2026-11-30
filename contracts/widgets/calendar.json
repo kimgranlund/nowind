@@ -4,7 +4,7 @@
   "id": "calendar",
   "name": "Calendar",
   "since": "unreleased",
-  "description": "The day and what's in it: today's date at a glance in a small widget, today's events with their times in a medium one, and the month as a dot grid, past days filled and today in the accent, in a large one.",
+  "description": "The day and what's in it: today's date at a glance in a small widget, today's events with their times in a medium one, and the month in a large one, a numbered dot for each day, the days gone quiet and today in the accent.",
   "sizes": {
     "small": {
       "tree": [
@@ -12,7 +12,7 @@
           "id": "root",
           "component": "widget",
           "size": "small",
-          "title": "Sunday 28 December 2025",
+          "title": "Monday 15 June 2026",
           "header": false,
           "children": [
             "c-day",
@@ -23,19 +23,19 @@
         {
           "id": "c-day",
           "component": "text",
-          "text": "Sunday",
-          "variant": "supporting"
+          "text": "Monday",
+          "variant": "title"
         },
         {
           "id": "c-date",
           "component": "text",
-          "text": "28",
-          "variant": "figure"
+          "text": "15",
+          "variant": "hero"
         },
         {
           "id": "c-month",
           "component": "text",
-          "text": "December 2025",
+          "text": "June 2026",
           "variant": "supporting"
         }
       ]
@@ -47,10 +47,13 @@
           "component": "widget",
           "size": "medium",
           "title": "Today",
-          "meta": "2 events",
+          "subtitle": "Monday 15 June",
+          "meta": "3 events",
+          "fill": "start",
           "children": [
             "e1",
-            "e2"
+            "e2",
+            "e3"
           ]
         },
         {
@@ -63,6 +66,14 @@
         },
         {
           "id": "e2",
+          "component": "event",
+          "title": "Team lunch",
+          "detail": "Work",
+          "start": "12:30",
+          "end": "13:30"
+        },
+        {
+          "id": "e3",
           "component": "event",
           "title": "Dental appointment",
           "detail": "Personal",
@@ -78,9 +89,10 @@
           "id": "root",
           "component": "widget",
           "size": "large",
-          "title": "December",
-          "subtitle": "2025",
-          "meta": "Sun 28",
+          "title": "June",
+          "subtitle": "2026",
+          "meta": "Mon 15",
+          "fill": "end",
           "children": [
             "month"
           ]
@@ -88,7 +100,7 @@
         {
           "id": "month",
           "component": "dots",
-          "label": "December 2025: today is Sunday the 28th",
+          "label": "June 2026: today is Monday the 15th",
           "headers": [
             "M",
             "T",
@@ -100,127 +112,153 @@
           ],
           "items": [
             {
-              "label": "1 December",
+              "label": "1 June",
+              "text": "1",
               "state": "filled"
             },
             {
-              "label": "2 December",
+              "label": "2 June",
+              "text": "2",
               "state": "filled"
             },
             {
-              "label": "3 December",
+              "label": "3 June",
+              "text": "3",
               "state": "filled"
             },
             {
-              "label": "4 December",
+              "label": "4 June",
+              "text": "4",
               "state": "filled"
             },
             {
-              "label": "5 December",
+              "label": "5 June",
+              "text": "5",
               "state": "filled"
             },
             {
-              "label": "6 December",
+              "label": "6 June",
+              "text": "6",
               "state": "filled"
             },
             {
-              "label": "7 December",
+              "label": "7 June",
+              "text": "7",
               "state": "filled"
             },
             {
-              "label": "8 December",
+              "label": "8 June",
+              "text": "8",
               "state": "filled"
             },
             {
-              "label": "9 December",
+              "label": "9 June",
+              "text": "9",
               "state": "filled"
             },
             {
-              "label": "10 December",
+              "label": "10 June",
+              "text": "10",
               "state": "filled"
             },
             {
-              "label": "11 December",
+              "label": "11 June",
+              "text": "11",
               "state": "filled"
             },
             {
-              "label": "12 December",
+              "label": "12 June",
+              "text": "12",
               "state": "filled"
             },
             {
-              "label": "13 December",
+              "label": "13 June",
+              "text": "13",
               "state": "filled"
             },
             {
-              "label": "14 December",
+              "label": "14 June",
+              "text": "14",
               "state": "filled"
             },
             {
-              "label": "15 December",
-              "state": "filled"
-            },
-            {
-              "label": "16 December",
-              "state": "filled"
-            },
-            {
-              "label": "17 December",
-              "state": "filled"
-            },
-            {
-              "label": "18 December",
-              "state": "filled"
-            },
-            {
-              "label": "19 December",
-              "state": "filled"
-            },
-            {
-              "label": "20 December",
-              "state": "filled"
-            },
-            {
-              "label": "21 December",
-              "state": "filled"
-            },
-            {
-              "label": "22 December",
-              "state": "filled"
-            },
-            {
-              "label": "23 December",
-              "state": "filled"
-            },
-            {
-              "label": "24 December",
-              "state": "filled"
-            },
-            {
-              "label": "25 December",
-              "state": "filled"
-            },
-            {
-              "label": "26 December",
-              "state": "filled"
-            },
-            {
-              "label": "27 December",
-              "state": "filled"
-            },
-            {
-              "label": "28 December",
+              "label": "15 June",
+              "text": "15",
               "state": "current"
             },
             {
-              "label": "29 December",
+              "label": "16 June",
+              "text": "16",
               "state": "empty"
             },
             {
-              "label": "30 December",
+              "label": "17 June",
+              "text": "17",
               "state": "empty"
             },
             {
-              "label": "31 December",
+              "label": "18 June",
+              "text": "18",
+              "state": "empty"
+            },
+            {
+              "label": "19 June",
+              "text": "19",
+              "state": "empty"
+            },
+            {
+              "label": "20 June",
+              "text": "20",
+              "state": "empty"
+            },
+            {
+              "label": "21 June",
+              "text": "21",
+              "state": "empty"
+            },
+            {
+              "label": "22 June",
+              "text": "22",
+              "state": "empty"
+            },
+            {
+              "label": "23 June",
+              "text": "23",
+              "state": "empty"
+            },
+            {
+              "label": "24 June",
+              "text": "24",
+              "state": "empty"
+            },
+            {
+              "label": "25 June",
+              "text": "25",
+              "state": "empty"
+            },
+            {
+              "label": "26 June",
+              "text": "26",
+              "state": "empty"
+            },
+            {
+              "label": "27 June",
+              "text": "27",
+              "state": "empty"
+            },
+            {
+              "label": "28 June",
+              "text": "28",
+              "state": "empty"
+            },
+            {
+              "label": "29 June",
+              "text": "29",
+              "state": "empty"
+            },
+            {
+              "label": "30 June",
+              "text": "30",
               "state": "empty"
             }
           ]

@@ -716,7 +716,7 @@
               },
               "value": {
                 "type": "number",
-                "description": "Its value; column, line and area. Leave it out for a missing value."
+                "description": "Its value; column, line and area. Leave it out for a missing value. In a range row it is where the value is now (today's temperature), marked on the bar."
               },
               "low": {
                 "type": "number",
@@ -1494,7 +1494,7 @@
             "properties": {
               "label": {
                 "type": "string",
-                "description": "What the dot stands for (28 December)."
+                "description": "What the dot stands for (15 June)."
               },
               "state": {
                 "enum": [
@@ -1503,6 +1503,10 @@
                   "empty"
                 ],
                 "description": "filled (done, past), current (now) or empty (to come)."
+              },
+              "text": {
+                "type": "string",
+                "description": "A short mark inside the dot (the day number), for a grid read date by date; leave it out where the shape says it all (the weeks of a year)."
               }
             },
             "required": []
@@ -2553,6 +2557,11 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Wrap onto more lines when the row runs out of width; false keeps one line (a widget's hours), its children shrinking instead.",
           "default": true
+        },
+        "grow": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Take the height left in a column (a widget's body), so its children can stretch to it.",
+          "default": false
         }
       },
       "required": [
@@ -3270,9 +3279,10 @@
             "title",
             "body",
             "supporting",
-            "figure"
+            "figure",
+            "hero"
           ],
-          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures.",
+          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures. hero is the one figure a widget leads with (the temperature, the date), at the display size.",
           "default": "body"
         }
       },
@@ -3688,6 +3698,15 @@
           ],
           "description": "inset (the body sits at the card's padding) or bleed (it runs to the edges, for a chart).",
           "default": "inset"
+        },
+        "fill": {
+          "enum": [
+            "between",
+            "start",
+            "end"
+          ],
+          "description": "How the body's parts share its height: between (the first at the top, the last at the bottom, the rest spread between: a figure over a chart), start (stacked from the top: a list) or end (stacked at the bottom, under the header: a figure, a row of hours).",
+          "default": "between"
         },
         "children": {
           "type": "array",
@@ -8528,7 +8547,7 @@
   "widgets": {
     "calendar": {
       "name": "Calendar",
-      "description": "The day and what's in it: today's date at a glance in a small widget, today's events with their times in a medium one, and the month as a dot grid, past days filled and today in the accent, in a large one.",
+      "description": "The day and what's in it: today's date at a glance in a small widget, today's events with their times in a medium one, and the month in a large one, a numbered dot for each day, the days gone quiet and today in the accent.",
       "data": {},
       "sizes": {
         "small": {
@@ -8536,7 +8555,7 @@
             {
               "id": "root",
               "size": "small",
-              "title": "Sunday 28 December 2025",
+              "title": "Monday 15 June 2026",
               "header": false,
               "children": [
                 "c-day",
@@ -8547,19 +8566,19 @@
             },
             {
               "id": "c-day",
-              "text": "Sunday",
-              "variant": "supporting",
+              "text": "Monday",
+              "variant": "title",
               "component": "Text"
             },
             {
               "id": "c-date",
-              "text": "28",
-              "variant": "figure",
+              "text": "15",
+              "variant": "hero",
               "component": "Text"
             },
             {
               "id": "c-month",
-              "text": "December 2025",
+              "text": "June 2026",
               "variant": "supporting",
               "component": "Text"
             }
@@ -8571,10 +8590,13 @@
               "id": "root",
               "size": "medium",
               "title": "Today",
-              "meta": "2 events",
+              "subtitle": "Monday 15 June",
+              "meta": "3 events",
+              "fill": "start",
               "children": [
                 "e1",
-                "e2"
+                "e2",
+                "e3"
               ],
               "component": "Widget"
             },
@@ -8588,6 +8610,14 @@
             },
             {
               "id": "e2",
+              "title": "Team lunch",
+              "detail": "Work",
+              "start": "12:30",
+              "end": "13:30",
+              "component": "Event"
+            },
+            {
+              "id": "e3",
               "title": "Dental appointment",
               "detail": "Personal",
               "start": "14:00",
@@ -8602,9 +8632,10 @@
             {
               "id": "root",
               "size": "large",
-              "title": "December",
-              "subtitle": "2025",
-              "meta": "Sun 28",
+              "title": "June",
+              "subtitle": "2026",
+              "meta": "Mon 15",
+              "fill": "end",
               "children": [
                 "month"
               ],
@@ -8612,7 +8643,7 @@
             },
             {
               "id": "month",
-              "label": "December 2025: today is Sunday the 28th",
+              "label": "June 2026: today is Monday the 15th",
               "headers": [
                 "M",
                 "T",
@@ -8624,127 +8655,153 @@
               ],
               "items": [
                 {
-                  "label": "1 December",
+                  "label": "1 June",
+                  "text": "1",
                   "state": "filled"
                 },
                 {
-                  "label": "2 December",
+                  "label": "2 June",
+                  "text": "2",
                   "state": "filled"
                 },
                 {
-                  "label": "3 December",
+                  "label": "3 June",
+                  "text": "3",
                   "state": "filled"
                 },
                 {
-                  "label": "4 December",
+                  "label": "4 June",
+                  "text": "4",
                   "state": "filled"
                 },
                 {
-                  "label": "5 December",
+                  "label": "5 June",
+                  "text": "5",
                   "state": "filled"
                 },
                 {
-                  "label": "6 December",
+                  "label": "6 June",
+                  "text": "6",
                   "state": "filled"
                 },
                 {
-                  "label": "7 December",
+                  "label": "7 June",
+                  "text": "7",
                   "state": "filled"
                 },
                 {
-                  "label": "8 December",
+                  "label": "8 June",
+                  "text": "8",
                   "state": "filled"
                 },
                 {
-                  "label": "9 December",
+                  "label": "9 June",
+                  "text": "9",
                   "state": "filled"
                 },
                 {
-                  "label": "10 December",
+                  "label": "10 June",
+                  "text": "10",
                   "state": "filled"
                 },
                 {
-                  "label": "11 December",
+                  "label": "11 June",
+                  "text": "11",
                   "state": "filled"
                 },
                 {
-                  "label": "12 December",
+                  "label": "12 June",
+                  "text": "12",
                   "state": "filled"
                 },
                 {
-                  "label": "13 December",
+                  "label": "13 June",
+                  "text": "13",
                   "state": "filled"
                 },
                 {
-                  "label": "14 December",
+                  "label": "14 June",
+                  "text": "14",
                   "state": "filled"
                 },
                 {
-                  "label": "15 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "16 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "17 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "18 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "19 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "20 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "21 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "22 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "23 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "24 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "25 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "26 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "27 December",
-                  "state": "filled"
-                },
-                {
-                  "label": "28 December",
+                  "label": "15 June",
+                  "text": "15",
                   "state": "current"
                 },
                 {
-                  "label": "29 December",
+                  "label": "16 June",
+                  "text": "16",
                   "state": "empty"
                 },
                 {
-                  "label": "30 December",
+                  "label": "17 June",
+                  "text": "17",
                   "state": "empty"
                 },
                 {
-                  "label": "31 December",
+                  "label": "18 June",
+                  "text": "18",
+                  "state": "empty"
+                },
+                {
+                  "label": "19 June",
+                  "text": "19",
+                  "state": "empty"
+                },
+                {
+                  "label": "20 June",
+                  "text": "20",
+                  "state": "empty"
+                },
+                {
+                  "label": "21 June",
+                  "text": "21",
+                  "state": "empty"
+                },
+                {
+                  "label": "22 June",
+                  "text": "22",
+                  "state": "empty"
+                },
+                {
+                  "label": "23 June",
+                  "text": "23",
+                  "state": "empty"
+                },
+                {
+                  "label": "24 June",
+                  "text": "24",
+                  "state": "empty"
+                },
+                {
+                  "label": "25 June",
+                  "text": "25",
+                  "state": "empty"
+                },
+                {
+                  "label": "26 June",
+                  "text": "26",
+                  "state": "empty"
+                },
+                {
+                  "label": "27 June",
+                  "text": "27",
+                  "state": "empty"
+                },
+                {
+                  "label": "28 June",
+                  "text": "28",
+                  "state": "empty"
+                },
+                {
+                  "label": "29 June",
+                  "text": "29",
+                  "state": "empty"
+                },
+                {
+                  "label": "30 June",
+                  "text": "30",
                   "state": "empty"
                 }
               ],
@@ -8758,7 +8815,7 @@
       "name": "Multiple choice",
       "description": "A question and its options to pick from: two in a list in a small widget, three as chips in a medium one, and a list with a Vote button in a large one, the answer bound to the data model.",
       "data": {
-        "answer": "Lisbon"
+        "answer": ""
       },
       "sizes": {
         "small": {
@@ -8766,8 +8823,8 @@
             {
               "id": "root",
               "size": "small",
-              "title": "Offsite poll",
-              "header": false,
+              "title": "Poll",
+              "meta": "12 votes",
               "children": [
                 "q"
               ],
@@ -8797,7 +8854,8 @@
               "subtitle": "Closes Friday",
               "meta": "12 votes",
               "children": [
-                "q"
+                "q",
+                "send"
               ],
               "component": "Widget"
             },
@@ -8814,6 +8872,28 @@
                 "path": "/answer"
               },
               "component": "ChoicePicker"
+            },
+            {
+              "id": "send-button",
+              "label": "Vote",
+              "tone": "primary",
+              "action": {
+                "name": "vote",
+                "context": {
+                  "answer": {
+                    "path": "/answer"
+                  }
+                }
+              },
+              "component": "Button"
+            },
+            {
+              "id": "send",
+              "justify": "end",
+              "children": [
+                "send-button"
+              ],
+              "component": "Row"
             }
           ]
         },
@@ -8874,9 +8954,9 @@
     },
     "compare": {
       "name": "A or B",
-      "description": "Two options side by side to choose between: a segmented control in a small widget, both options with their figure and a Choose button split by vs in a medium one, and the facts that tell them apart under them in a large one.",
+      "description": "Two options side by side to choose between: a segmented control and the chosen price in a small widget, both options in two even columns with their price, its period and a Choose button in a medium one, and the facts that tell them apart under them in a large one.",
       "data": {
-        "billing": "Yearly"
+        "billing": "Year"
       },
       "sizes": {
         "small": {
@@ -8885,7 +8965,7 @@
               "id": "root",
               "size": "small",
               "title": "Plan",
-              "subtitle": "Billed yearly",
+              "subtitle": "Yearly saves €24",
               "children": [
                 "pick-row",
                 "pick-price"
@@ -8912,10 +8992,27 @@
               "component": "Segmented"
             },
             {
-              "id": "pick-price",
-              "text": "€120 a year",
+              "id": "pick-value",
+              "text": "€120",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "pick-per",
+              "text": "a year",
               "variant": "supporting",
               "component": "Text"
+            },
+            {
+              "id": "pick-price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "pick-value",
+                "pick-per"
+              ],
+              "component": "Row"
             }
           ]
         },
@@ -8926,16 +9023,11 @@
               "size": "medium",
               "title": "Monthly or yearly",
               "header": false,
+              "fill": "end",
               "children": [
                 "sides"
               ],
               "component": "Widget"
-            },
-            {
-              "id": "or",
-              "axis": "vertical",
-              "label": "vs",
-              "component": "Divider"
             },
             {
               "id": "a-name",
@@ -8944,9 +9036,32 @@
               "component": "Text"
             },
             {
-              "id": "a-price",
+              "id": "a-value",
               "text": "€12",
               "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "a-per",
+              "text": "a month",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "a-price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "a-value",
+                "a-per"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "a-note",
+              "text": "Cancel any time",
+              "variant": "supporting",
               "component": "Text"
             },
             {
@@ -8964,11 +9079,11 @@
             {
               "id": "a",
               "gap": "2xs",
-              "grow": true,
               "align": "start",
               "children": [
                 "a-name",
                 "a-price",
+                "a-note",
                 "a-pick"
               ],
               "component": "Column"
@@ -8980,9 +9095,32 @@
               "component": "Text"
             },
             {
-              "id": "b-price",
+              "id": "b-value",
               "text": "€120",
               "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "b-per",
+              "text": "a year",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "b-price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "b-value",
+                "b-per"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "b-note",
+              "text": "Saves €24",
+              "variant": "supporting",
               "component": "Text"
             },
             {
@@ -9000,26 +9138,25 @@
             {
               "id": "b",
               "gap": "2xs",
-              "grow": true,
               "align": "start",
               "children": [
                 "b-name",
                 "b-price",
+                "b-note",
                 "b-pick"
               ],
               "component": "Column"
             },
             {
               "id": "sides",
+              "columns": "2",
               "gap": "md",
-              "align": "stretch",
-              "wrap": false,
+              "responsive": false,
               "children": [
                 "a",
-                "or",
                 "b"
               ],
-              "component": "Row"
+              "component": "Grid"
             }
           ]
         },
@@ -9037,21 +9174,38 @@
               "component": "Widget"
             },
             {
-              "id": "or",
-              "axis": "vertical",
-              "label": "vs",
-              "component": "Divider"
-            },
-            {
               "id": "a-name",
               "text": "Monthly",
               "variant": "title",
               "component": "Text"
             },
             {
-              "id": "a-price",
+              "id": "a-value",
               "text": "€12",
               "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "a-per",
+              "text": "a month",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "a-price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "a-value",
+                "a-per"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "a-note",
+              "text": "Cancel any time",
+              "variant": "supporting",
               "component": "Text"
             },
             {
@@ -9069,11 +9223,11 @@
             {
               "id": "a",
               "gap": "2xs",
-              "grow": true,
               "align": "start",
               "children": [
                 "a-name",
                 "a-price",
+                "a-note",
                 "a-pick"
               ],
               "component": "Column"
@@ -9085,9 +9239,32 @@
               "component": "Text"
             },
             {
-              "id": "b-price",
+              "id": "b-value",
               "text": "€120",
               "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "b-per",
+              "text": "a year",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "b-price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "b-value",
+                "b-per"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "b-note",
+              "text": "Saves €24",
+              "variant": "supporting",
               "component": "Text"
             },
             {
@@ -9105,38 +9282,37 @@
             {
               "id": "b",
               "gap": "2xs",
-              "grow": true,
               "align": "start",
               "children": [
                 "b-name",
                 "b-price",
+                "b-note",
                 "b-pick"
               ],
               "component": "Column"
             },
             {
               "id": "sides",
+              "columns": "2",
               "gap": "md",
-              "align": "stretch",
-              "wrap": false,
+              "responsive": false,
               "children": [
                 "a",
-                "or",
                 "b"
               ],
-              "component": "Row"
+              "component": "Grid"
             },
             {
               "id": "facts",
               "items": [
                 {
-                  "term": "A year costs",
-                  "value": "€144 or €120",
+                  "term": "Over a year",
+                  "value": "€144 monthly, €120 yearly",
                   "figures": true
                 },
                 {
                   "term": "Commitment",
-                  "value": "A month or a year"
+                  "value": "A month, or a year"
                 }
               ],
               "component": "DescriptionList"
@@ -9154,7 +9330,7 @@
           "components": [
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
               "alt": "The ridge above the lake at dawn",
               "fit": "cover",
               "variant": "fill",
@@ -9210,7 +9386,9 @@
               "id": "root",
               "size": "medium",
               "title": "Lake trip",
-              "subtitle": "16 photos",
+              "subtitle": "5 to 9 June",
+              "meta": "16 photos",
+              "fill": "end",
               "children": [
                 "grid"
               ],
@@ -9218,7 +9396,7 @@
             },
             {
               "id": "p0",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
               "alt": "The ridge at dawn",
               "fit": "cover",
               "variant": "square",
@@ -9226,7 +9404,7 @@
             },
             {
               "id": "p1",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a65a'/%3E%3Cstop offset='1' stop-color='%23fbe3c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23fff1d6'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%238a5a44'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%234a3326'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a65a'/%3E%3Cstop offset='1' stop-color='%23fbe3c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23fff1d6'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%238a5a44'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%234a3326'/%3E%3C/svg%3E",
               "alt": "Camp at sunset",
               "fit": "cover",
               "variant": "square",
@@ -9234,7 +9412,7 @@
             },
             {
               "id": "p2",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
               "alt": "The bay",
               "fit": "cover",
               "variant": "square",
@@ -9242,7 +9420,7 @@
             },
             {
               "id": "p3",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
               "alt": "The meadow",
               "fit": "cover",
               "variant": "square",
@@ -9269,7 +9447,7 @@
               "id": "root",
               "size": "large",
               "title": "Lake trip",
-              "subtitle": "12 to 16 June",
+              "subtitle": "5 to 9 June",
               "meta": "16 photos",
               "children": [
                 "grid",
@@ -9279,7 +9457,7 @@
             },
             {
               "id": "p0",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
               "alt": "The ridge at dawn",
               "fit": "cover",
               "variant": "square",
@@ -9287,7 +9465,7 @@
             },
             {
               "id": "p1",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a65a'/%3E%3Cstop offset='1' stop-color='%23fbe3c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23fff1d6'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%238a5a44'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%234a3326'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a65a'/%3E%3Cstop offset='1' stop-color='%23fbe3c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23fff1d6'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%238a5a44'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%234a3326'/%3E%3C/svg%3E",
               "alt": "Camp at sunset",
               "fit": "cover",
               "variant": "square",
@@ -9295,7 +9473,7 @@
             },
             {
               "id": "p2",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
               "alt": "The bay",
               "fit": "cover",
               "variant": "square",
@@ -9303,7 +9481,7 @@
             },
             {
               "id": "p3",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
               "alt": "The meadow",
               "fit": "cover",
               "variant": "square",
@@ -9311,7 +9489,7 @@
             },
             {
               "id": "p4",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9a7e3'/%3E%3Cstop offset='1' stop-color='%23f1e6fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffe9f2'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%237a5c99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%2343305a'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c9a7e3'/%3E%3Cstop offset='1' stop-color='%23f1e6fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffe9f2'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%237a5c99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%2343305a'/%3E%3C/svg%3E",
               "alt": "Dusk on the water",
               "fit": "cover",
               "variant": "square",
@@ -9319,7 +9497,7 @@
             },
             {
               "id": "p5",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237fb3e6'/%3E%3Cstop offset='1' stop-color='%23d9ecf7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235b7a99'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f4a3a'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%232b3a67'/%3E%3Cstop offset='1' stop-color='%23f29e6d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd0a1'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%2345466b'/%3E%3Crect y='62' width='160' height='28' fill='%233b4f80'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231d2238'/%3E%3C/svg%3E",
               "alt": "The trail down",
               "fit": "cover",
               "variant": "square",
@@ -9365,11 +9543,28 @@
               "component": "Text"
             },
             {
+              "id": "fig-unit",
+              "text": "steps",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "fig-figure",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "fig-value",
+                "fig-unit"
+              ],
+              "component": "Row"
+            },
+            {
               "id": "fig",
               "gap": "none",
               "padding": "inline",
               "children": [
-                "fig-value"
+                "fig-figure"
               ],
               "component": "Column"
             },
@@ -9383,35 +9578,43 @@
               "frame": "flush",
               "data": [
                 {
-                  "label": "1",
+                  "label": "W18",
+                  "title": "Week 18",
                   "value": 8200
                 },
                 {
-                  "label": "2",
+                  "label": "W19",
+                  "title": "Week 19",
                   "value": 7600
                 },
                 {
-                  "label": "3",
+                  "label": "W20",
+                  "title": "Week 20",
                   "value": 9900
                 },
                 {
-                  "label": "4",
+                  "label": "W21",
+                  "title": "Week 21",
                   "value": 10900
                 },
                 {
-                  "label": "5",
+                  "label": "W22",
+                  "title": "Week 22",
                   "value": 8800
                 },
                 {
-                  "label": "6",
+                  "label": "W23",
+                  "title": "Week 23",
                   "value": 9100
                 },
                 {
-                  "label": "7",
+                  "label": "W24",
+                  "title": "Week 24",
                   "value": 10300
                 },
                 {
-                  "label": "8",
+                  "label": "W25",
+                  "title": "Week 25",
                   "value": 10276,
                   "current": true
                 }
@@ -9422,7 +9625,7 @@
               "id": "root",
               "size": "small",
               "title": "Walking",
-              "subtitle": "Avg steps this week",
+              "subtitle": "Avg this week",
               "icon": "person-simple-walk",
               "body": "bleed",
               "children": [
@@ -9457,35 +9660,43 @@
               "frame": "flush",
               "data": [
                 {
-                  "label": "1",
+                  "label": "W18",
+                  "title": "Week 18",
                   "value": 8200
                 },
                 {
-                  "label": "2",
+                  "label": "W19",
+                  "title": "Week 19",
                   "value": 7600
                 },
                 {
-                  "label": "3",
+                  "label": "W20",
+                  "title": "Week 20",
                   "value": 9900
                 },
                 {
-                  "label": "4",
+                  "label": "W21",
+                  "title": "Week 21",
                   "value": 10900
                 },
                 {
-                  "label": "5",
+                  "label": "W22",
+                  "title": "Week 22",
                   "value": 8800
                 },
                 {
-                  "label": "6",
+                  "label": "W23",
+                  "title": "Week 23",
                   "value": 9100
                 },
                 {
-                  "label": "7",
+                  "label": "W24",
+                  "title": "Week 24",
                   "value": 10300
                 },
                 {
-                  "label": "8",
+                  "label": "W25",
+                  "title": "Week 25",
                   "value": 10276,
                   "current": true
                 }
@@ -9540,12 +9751,21 @@
               "component": "Column"
             },
             {
+              "id": "fig-col",
+              "padding": "below",
+              "children": [
+                "fig"
+              ],
+              "component": "Column"
+            },
+            {
               "id": "split",
               "gap": "none",
               "align": "stretch",
               "wrap": false,
+              "grow": true,
               "children": [
-                "fig",
+                "fig-col",
                 "chart-col"
               ],
               "component": "Row"
@@ -9603,35 +9823,43 @@
               "frame": "flush",
               "data": [
                 {
-                  "label": "1",
+                  "label": "W18",
+                  "title": "Week 18",
                   "value": 8200
                 },
                 {
-                  "label": "2",
+                  "label": "W19",
+                  "title": "Week 19",
                   "value": 7600
                 },
                 {
-                  "label": "3",
+                  "label": "W20",
+                  "title": "Week 20",
                   "value": 9900
                 },
                 {
-                  "label": "4",
+                  "label": "W21",
+                  "title": "Week 21",
                   "value": 10900
                 },
                 {
-                  "label": "5",
+                  "label": "W22",
+                  "title": "Week 22",
                   "value": 8800
                 },
                 {
-                  "label": "6",
+                  "label": "W23",
+                  "title": "Week 23",
                   "value": 9100
                 },
                 {
-                  "label": "7",
+                  "label": "W24",
+                  "title": "Week 24",
                   "value": 10300
                 },
                 {
-                  "label": "8",
+                  "label": "W25",
+                  "title": "Week 25",
                   "value": 10276,
                   "current": true
                 }
@@ -9666,7 +9894,7 @@
           "components": [
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='160' height='90' fill='%23dfe8e1'/%3E%3Cellipse cx='80' cy='84' rx='30' ry='4' fill='%23c3d0c6'/%3E%3Cpath d='M62 26 Q62 12 80 12 Q98 12 98 26' fill='none' stroke='%234f6b5b' stroke-width='3'/%3E%3Crect x='56' y='22' width='48' height='60' rx='12' fill='%237d9a86'/%3E%3Cpath d='M56 40 Q80 48 104 40 V34 Q104 22 92 22 H68 Q56 22 56 34Z' fill='%236a8673'/%3E%3Crect x='66' y='56' width='28' height='18' rx='5' fill='%236a8673'/%3E%3Crect x='76' y='44' width='8' height='3' rx='1.5' fill='%233e5547'/%3E%3C/svg%3E",
               "alt": "The Fjord daypack in sage",
               "fit": "cover",
               "variant": "fill",
@@ -9711,7 +9939,7 @@
             {
               "id": "price",
               "text": "€89",
-              "variant": "title",
+              "variant": "figure",
               "component": "Text"
             }
           ]
@@ -9731,7 +9959,7 @@
             },
             {
               "id": "info",
-              "gap": "2xs",
+              "gap": "xs",
               "grow": true,
               "padding": "md",
               "children": [
@@ -9768,7 +9996,7 @@
             },
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='160' height='90' fill='%23dfe8e1'/%3E%3Cellipse cx='80' cy='84' rx='30' ry='4' fill='%23c3d0c6'/%3E%3Cpath d='M62 26 Q62 12 80 12 Q98 12 98 26' fill='none' stroke='%234f6b5b' stroke-width='3'/%3E%3Crect x='56' y='22' width='48' height='60' rx='12' fill='%237d9a86'/%3E%3Cpath d='M56 40 Q80 48 104 40 V34 Q104 22 92 22 H68 Q56 22 56 34Z' fill='%236a8673'/%3E%3Crect x='66' y='56' width='28' height='18' rx='5' fill='%236a8673'/%3E%3Crect x='76' y='44' width='8' height='3' rx='1.5' fill='%233e5547'/%3E%3C/svg%3E",
               "alt": "The Fjord daypack in sage",
               "fit": "cover",
               "variant": "fill",
@@ -9787,6 +10015,7 @@
               "gap": "none",
               "align": "stretch",
               "wrap": false,
+              "grow": true,
               "children": [
                 "img-col",
                 "info"
@@ -9799,7 +10028,7 @@
           "components": [
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239fd3c7'/%3E%3Cstop offset='1' stop-color='%23e6f4ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%235f8f7f'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%232f5245'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='160' height='90' fill='%23dfe8e1'/%3E%3Cellipse cx='80' cy='84' rx='30' ry='4' fill='%23c3d0c6'/%3E%3Cpath d='M62 26 Q62 12 80 12 Q98 12 98 26' fill='none' stroke='%234f6b5b' stroke-width='3'/%3E%3Crect x='56' y='22' width='48' height='60' rx='12' fill='%237d9a86'/%3E%3Cpath d='M56 40 Q80 48 104 40 V34 Q104 22 92 22 H68 Q56 22 56 34Z' fill='%236a8673'/%3E%3Crect x='66' y='56' width='28' height='18' rx='5' fill='%236a8673'/%3E%3Crect x='76' y='44' width='8' height='3' rx='1.5' fill='%233e5547'/%3E%3C/svg%3E",
               "alt": "The Fjord daypack in sage",
               "fit": "cover",
               "variant": "fill",
@@ -9908,7 +10137,7 @@
           "components": [
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
               "alt": "A white house over the bay",
               "fit": "cover",
               "variant": "fill",
@@ -9951,10 +10180,27 @@
               "component": "Text"
             },
             {
-              "id": "price",
-              "text": "€140 a night",
+              "id": "p-value",
+              "text": "€140",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "p-per",
+              "text": "a night",
               "variant": "supporting",
               "component": "Text"
+            },
+            {
+              "id": "price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "p-value",
+                "p-per"
+              ],
+              "component": "Row"
             }
           ]
         },
@@ -9973,7 +10219,7 @@
             },
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
               "alt": "A white house over the bay",
               "fit": "cover",
               "variant": "fill",
@@ -10001,16 +10247,32 @@
             },
             {
               "id": "rating",
-              "label": "4.9",
-              "icon": "star",
+              "label": "★ 4.9",
               "tone": "neutral",
               "component": "Badge"
             },
             {
-              "id": "price",
-              "text": "€140 a night",
-              "variant": "body",
+              "id": "p-value",
+              "text": "€140",
+              "variant": "figure",
               "component": "Text"
+            },
+            {
+              "id": "p-per",
+              "text": "a night",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "p-value",
+                "p-per"
+              ],
+              "component": "Row"
             },
             {
               "id": "info",
@@ -10031,6 +10293,7 @@
               "gap": "none",
               "align": "stretch",
               "wrap": false,
+              "grow": true,
               "children": [
                 "img-col",
                 "info"
@@ -10043,7 +10306,7 @@
           "components": [
             {
               "id": "img",
-              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='118' cy='26' r='11' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
               "alt": "A white house over the bay",
               "fit": "cover",
               "variant": "fill",
@@ -10077,8 +10340,7 @@
             },
             {
               "id": "rating",
-              "label": "4.9",
-              "icon": "star",
+              "label": "★ 4.9",
               "tone": "neutral",
               "component": "Badge"
             },
@@ -10095,7 +10357,7 @@
             },
             {
               "id": "where",
-              "text": "Ericeira, Portugal · 3–7 June",
+              "text": "Ericeira, Portugal · 19–23 June",
               "variant": "supporting",
               "component": "Text"
             },
@@ -10125,10 +10387,27 @@
               "component": "Row"
             },
             {
-              "id": "price",
-              "text": "€560 for 4 nights",
-              "variant": "body",
+              "id": "p-value",
+              "text": "€560",
+              "variant": "figure",
               "component": "Text"
+            },
+            {
+              "id": "p-per",
+              "text": "for 4 nights",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "price",
+              "gap": "2xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "p-value",
+                "p-per"
+              ],
+              "component": "Row"
             },
             {
               "id": "reserve",
@@ -10171,58 +10450,43 @@
     },
     "weather": {
       "name": "Weather",
-      "description": "The weather where you are: the condition and temperature now, with today's high and low; the next hours across a medium widget; the days ahead as low-to-high bars on a shared scale in a large one, today first.",
+      "description": "The weather where you are: the temperature now as the widget's figure, with today's high and low; the next hours along the bottom of a medium widget; the week ahead as low-to-high bars on a shared scale in a large one, today first with a marker where the temperature is now.",
       "data": {},
       "sizes": {
         "small": {
           "components": [
             {
-              "id": "now-icon",
-              "name": "cloud-sun",
-              "size": "md",
-              "label": "Partly cloudy",
-              "component": "Icon"
-            },
-            {
-              "id": "now-temp",
-              "text": "22°",
-              "variant": "figure",
-              "component": "Text"
-            },
-            {
-              "id": "now-figure",
-              "gap": "xs",
-              "align": "center",
-              "children": [
-                "now-icon",
-                "now-temp"
-              ],
-              "component": "Row"
-            },
-            {
-              "id": "now-range",
-              "text": "H 25°  L 14°",
-              "variant": "supporting",
-              "component": "Text"
-            },
-            {
-              "id": "now",
-              "gap": "3xs",
-              "children": [
-                "now-figure",
-                "now-range"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "root",
               "size": "small",
               "title": "Amsterdam",
               "subtitle": "Partly cloudy",
+              "icon": "cloud-sun",
+              "fill": "end",
               "children": [
-                "now"
+                "reading"
               ],
               "component": "Widget"
+            },
+            {
+              "id": "reading",
+              "gap": "2xs",
+              "children": [
+                "now",
+                "range"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "now",
+              "text": "22°",
+              "variant": "hero",
+              "component": "Text"
+            },
+            {
+              "id": "range",
+              "text": "H 25°  L 14°",
+              "variant": "supporting",
+              "component": "Text"
             }
           ]
         },
@@ -10232,68 +10496,14 @@
               "id": "root",
               "size": "medium",
               "title": "Amsterdam",
-              "header": false,
+              "subtitle": "Partly cloudy",
+              "icon": "cloud-sun",
+              "meta": "H 25°  L 14°",
+              "fill": "end",
               "children": [
-                "top",
                 "hours"
               ],
               "component": "Widget"
-            },
-            {
-              "id": "m-icon",
-              "name": "cloud-sun",
-              "size": "md",
-              "label": "Partly cloudy",
-              "component": "Icon"
-            },
-            {
-              "id": "m-temp",
-              "text": "22°",
-              "variant": "figure",
-              "component": "Text"
-            },
-            {
-              "id": "m-now",
-              "gap": "xs",
-              "align": "center",
-              "wrap": false,
-              "children": [
-                "m-icon",
-                "m-temp"
-              ],
-              "component": "Row"
-            },
-            {
-              "id": "m-place",
-              "text": "Amsterdam",
-              "variant": "title",
-              "component": "Text"
-            },
-            {
-              "id": "m-condition",
-              "text": "Partly cloudy",
-              "variant": "supporting",
-              "component": "Text"
-            },
-            {
-              "id": "m-where",
-              "gap": "none",
-              "align": "end",
-              "children": [
-                "m-place",
-                "m-condition"
-              ],
-              "component": "Column"
-            },
-            {
-              "id": "top",
-              "justify": "between",
-              "align": "start",
-              "children": [
-                "m-now",
-                "m-where"
-              ],
-              "component": "Row"
             },
             {
               "id": "h0-time",
@@ -10310,7 +10520,7 @@
             {
               "id": "h0-temp",
               "text": "22°",
-              "variant": "body",
+              "variant": "title",
               "component": "Text"
             },
             {
@@ -10489,16 +10699,9 @@
         "large": {
           "components": [
             {
-              "id": "l-icon",
-              "name": "cloud-sun",
-              "size": "md",
-              "label": "Partly cloudy",
-              "component": "Icon"
-            },
-            {
               "id": "l-temp",
               "text": "22°",
-              "variant": "figure",
+              "variant": "hero",
               "component": "Text"
             },
             {
@@ -10513,7 +10716,6 @@
               "align": "baseline",
               "wrap": false,
               "children": [
-                "l-icon",
                 "l-temp",
                 "l-range"
               ],
@@ -10524,7 +10726,8 @@
               "size": "large",
               "title": "Amsterdam",
               "subtitle": "Partly cloudy",
-              "meta": "5 days",
+              "icon": "cloud-sun",
+              "meta": "7 days",
               "children": [
                 "now",
                 "days"
@@ -10533,18 +10736,20 @@
             },
             {
               "id": "days",
-              "label": "Five-day forecast, °C",
+              "label": "Seven-day forecast, °C",
               "caption": false,
               "kind": "range",
               "unit": "°",
               "series": "Low to high",
+              "frame": "none",
               "data": [
                 {
                   "label": "Mon",
                   "icon": "cloud-sun",
                   "low": 14,
                   "high": 25,
-                  "current": true
+                  "current": true,
+                  "value": 22
                 },
                 {
                   "label": "Tue",
@@ -10569,6 +10774,18 @@
                   "icon": "cloud-sun",
                   "low": 11,
                   "high": 21
+                },
+                {
+                  "label": "Sat",
+                  "icon": "sun",
+                  "low": 13,
+                  "high": 24
+                },
+                {
+                  "label": "Sun",
+                  "icon": "sun",
+                  "low": 15,
+                  "high": 27
                 }
               ],
               "component": "Chart"
@@ -10579,7 +10796,7 @@
     },
     "year-progress": {
       "name": "Year progress",
-      "description": "How far through the year (or any run of periods) you are: a dot for each week, the weeks gone filled and this one in the accent, with the share as a note or, in a large widget, a figure.",
+      "description": "How far through the year (or any run of periods) you are: the share as the widget's figure over a dot for each week, the weeks gone filled and this one in the accent.",
       "data": {},
       "sizes": {
         "small": {
@@ -10587,45 +10804,24 @@
             {
               "id": "root",
               "size": "small",
-              "title": "Year",
-              "subtitle": "2026",
+              "title": "2026",
+              "subtitle": "Week 25 of 52",
               "children": [
                 "y-figure",
-                "y-note"
-              ],
-              "component": "Widget"
-            },
-            {
-              "id": "y-figure",
-              "text": "31%",
-              "variant": "figure",
-              "component": "Text"
-            },
-            {
-              "id": "y-note",
-              "text": "Week 17 of 52",
-              "variant": "supporting",
-              "component": "Text"
-            }
-          ]
-        },
-        "medium": {
-          "components": [
-            {
-              "id": "root",
-              "size": "medium",
-              "title": "Year",
-              "subtitle": "Week 17 of 52",
-              "meta": "31%",
-              "children": [
                 "y-dots"
               ],
               "component": "Widget"
             },
             {
+              "id": "y-figure",
+              "text": "46%",
+              "variant": "hero",
+              "component": "Text"
+            },
+            {
               "id": "y-dots",
-              "label": "The year is 31% through: week 17 of 52",
-              "columns": "26",
+              "label": "The year is 46% through: week 25 of 52",
+              "columns": "13",
               "items": [
                 {
                   "label": "Week 1",
@@ -10693,39 +10889,39 @@
                 },
                 {
                   "label": "Week 17",
-                  "state": "current"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 18",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 19",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 20",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 21",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 22",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 23",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 24",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 25",
-                  "state": "empty"
+                  "state": "current"
                 },
                 {
                   "label": "Week 26",
@@ -10840,35 +11036,36 @@
             }
           ]
         },
-        "large": {
+        "medium": {
           "components": [
             {
               "id": "root",
-              "size": "large",
-              "title": "Year",
-              "subtitle": "2026",
+              "size": "medium",
+              "title": "2026",
+              "subtitle": "Week 25 of 52",
+              "fill": "end",
               "children": [
-                "y-figure",
-                "y-note",
-                "y-dots"
+                "y-split"
               ],
               "component": "Widget"
             },
             {
               "id": "y-figure",
-              "text": "31%",
-              "variant": "figure",
+              "text": "46%",
+              "variant": "hero",
               "component": "Text"
             },
             {
-              "id": "y-note",
-              "text": "Week 17 of 52",
-              "variant": "supporting",
-              "component": "Text"
+              "id": "y-dots-col",
+              "grow": true,
+              "children": [
+                "y-dots"
+              ],
+              "component": "Column"
             },
             {
               "id": "y-dots",
-              "label": "The year is 31% through: week 17 of 52",
+              "label": "The year is 46% through: week 25 of 52",
               "columns": "13",
               "items": [
                 {
@@ -10937,39 +11134,302 @@
                 },
                 {
                   "label": "Week 17",
-                  "state": "current"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 18",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 19",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 20",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 21",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 22",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 23",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 24",
-                  "state": "empty"
+                  "state": "filled"
                 },
                 {
                   "label": "Week 25",
+                  "state": "current"
+                },
+                {
+                  "label": "Week 26",
                   "state": "empty"
+                },
+                {
+                  "label": "Week 27",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 28",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 29",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 30",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 31",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 32",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 33",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 34",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 35",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 36",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 37",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 38",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 39",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 40",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 41",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 42",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 43",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 44",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 45",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 46",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 47",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 48",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 49",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 50",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 51",
+                  "state": "empty"
+                },
+                {
+                  "label": "Week 52",
+                  "state": "empty"
+                }
+              ],
+              "component": "Dots"
+            },
+            {
+              "id": "y-split",
+              "gap": "md",
+              "align": "end",
+              "wrap": false,
+              "children": [
+                "y-figure",
+                "y-dots-col"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "2026",
+              "subtitle": "The year so far",
+              "children": [
+                "y-top",
+                "y-dots"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "y-figure",
+              "text": "46%",
+              "variant": "hero",
+              "component": "Text"
+            },
+            {
+              "id": "y-note",
+              "text": "Week 25 of 52",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "y-top",
+              "gap": "2xs",
+              "children": [
+                "y-figure",
+                "y-note"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "y-dots",
+              "label": "The year is 46% through: week 25 of 52",
+              "columns": "13",
+              "items": [
+                {
+                  "label": "Week 1",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 2",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 3",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 4",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 5",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 6",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 7",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 8",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 9",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 10",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 11",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 12",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 13",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 14",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 15",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 16",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 17",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 18",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 19",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 20",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 21",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 22",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 23",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 24",
+                  "state": "filled"
+                },
+                {
+                  "label": "Week 25",
+                  "state": "current"
                 },
                 {
                   "label": "Week 26",

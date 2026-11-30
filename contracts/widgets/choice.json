@@ -6,7 +6,7 @@
   "since": "unreleased",
   "description": "A question and its options to pick from: two in a list in a small widget, three as chips in a medium one, and a list with a Vote button in a large one, the answer bound to the data model.",
   "data": {
-    "answer": "Lisbon"
+    "answer": ""
   },
   "sizes": {
     "small": {
@@ -15,8 +15,8 @@
           "id": "root",
           "component": "widget",
           "size": "small",
-          "title": "Offsite poll",
-          "header": false,
+          "title": "Poll",
+          "meta": "12 votes",
           "children": [
             "q"
           ]
@@ -46,7 +46,8 @@
           "subtitle": "Closes Friday",
           "meta": "12 votes",
           "children": [
-            "q"
+            "q",
+            "send"
           ]
         },
         {
@@ -62,6 +63,28 @@
           "value": {
             "path": "/answer"
           }
+        },
+        {
+          "id": "send-button",
+          "component": "button",
+          "label": "Vote",
+          "tone": "primary",
+          "action": {
+            "name": "vote",
+            "context": {
+              "answer": {
+                "path": "/answer"
+              }
+            }
+          }
+        },
+        {
+          "id": "send",
+          "component": "row",
+          "justify": "end",
+          "children": [
+            "send-button"
+          ]
         }
       ]
     },

@@ -4,7 +4,7 @@
   "id": "year-progress",
   "name": "Year progress",
   "since": "unreleased",
-  "description": "How far through the year (or any run of periods) you are: a dot for each week, the weeks gone filled and this one in the accent, with the share as a note or, in a large widget, a figure.",
+  "description": "How far through the year (or any run of periods) you are: the share as the widget's figure over a dot for each week, the weeks gone filled and this one in the accent.",
   "sizes": {
     "small": {
       "tree": [
@@ -12,45 +12,24 @@
           "id": "root",
           "component": "widget",
           "size": "small",
-          "title": "Year",
-          "subtitle": "2026",
+          "title": "2026",
+          "subtitle": "Week 25 of 52",
           "children": [
             "y-figure",
-            "y-note"
+            "y-dots"
           ]
         },
         {
           "id": "y-figure",
           "component": "text",
-          "text": "31%",
-          "variant": "figure"
-        },
-        {
-          "id": "y-note",
-          "component": "text",
-          "text": "Week 17 of 52",
-          "variant": "supporting"
-        }
-      ]
-    },
-    "medium": {
-      "tree": [
-        {
-          "id": "root",
-          "component": "widget",
-          "size": "medium",
-          "title": "Year",
-          "subtitle": "Week 17 of 52",
-          "meta": "31%",
-          "children": [
-            "y-dots"
-          ]
+          "text": "46%",
+          "variant": "hero"
         },
         {
           "id": "y-dots",
           "component": "dots",
-          "label": "The year is 31% through: week 17 of 52",
-          "columns": "26",
+          "label": "The year is 46% through: week 25 of 52",
+          "columns": "13",
           "items": [
             {
               "label": "Week 1",
@@ -118,39 +97,39 @@
             },
             {
               "label": "Week 17",
-              "state": "current"
+              "state": "filled"
             },
             {
               "label": "Week 18",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 19",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 20",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 21",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 22",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 23",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 24",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 25",
-              "state": "empty"
+              "state": "current"
             },
             {
               "label": "Week 26",
@@ -264,36 +243,37 @@
         }
       ]
     },
-    "large": {
+    "medium": {
       "tree": [
         {
           "id": "root",
           "component": "widget",
-          "size": "large",
-          "title": "Year",
-          "subtitle": "2026",
+          "size": "medium",
+          "title": "2026",
+          "subtitle": "Week 25 of 52",
+          "fill": "end",
           "children": [
-            "y-figure",
-            "y-note",
-            "y-dots"
+            "y-split"
           ]
         },
         {
           "id": "y-figure",
           "component": "text",
-          "text": "31%",
-          "variant": "figure"
+          "text": "46%",
+          "variant": "hero"
         },
         {
-          "id": "y-note",
-          "component": "text",
-          "text": "Week 17 of 52",
-          "variant": "supporting"
+          "id": "y-dots-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "y-dots"
+          ]
         },
         {
           "id": "y-dots",
           "component": "dots",
-          "label": "The year is 31% through: week 17 of 52",
+          "label": "The year is 46% through: week 25 of 52",
           "columns": "13",
           "items": [
             {
@@ -362,39 +342,302 @@
             },
             {
               "label": "Week 17",
-              "state": "current"
+              "state": "filled"
             },
             {
               "label": "Week 18",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 19",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 20",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 21",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 22",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 23",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 24",
-              "state": "empty"
+              "state": "filled"
             },
             {
               "label": "Week 25",
+              "state": "current"
+            },
+            {
+              "label": "Week 26",
               "state": "empty"
+            },
+            {
+              "label": "Week 27",
+              "state": "empty"
+            },
+            {
+              "label": "Week 28",
+              "state": "empty"
+            },
+            {
+              "label": "Week 29",
+              "state": "empty"
+            },
+            {
+              "label": "Week 30",
+              "state": "empty"
+            },
+            {
+              "label": "Week 31",
+              "state": "empty"
+            },
+            {
+              "label": "Week 32",
+              "state": "empty"
+            },
+            {
+              "label": "Week 33",
+              "state": "empty"
+            },
+            {
+              "label": "Week 34",
+              "state": "empty"
+            },
+            {
+              "label": "Week 35",
+              "state": "empty"
+            },
+            {
+              "label": "Week 36",
+              "state": "empty"
+            },
+            {
+              "label": "Week 37",
+              "state": "empty"
+            },
+            {
+              "label": "Week 38",
+              "state": "empty"
+            },
+            {
+              "label": "Week 39",
+              "state": "empty"
+            },
+            {
+              "label": "Week 40",
+              "state": "empty"
+            },
+            {
+              "label": "Week 41",
+              "state": "empty"
+            },
+            {
+              "label": "Week 42",
+              "state": "empty"
+            },
+            {
+              "label": "Week 43",
+              "state": "empty"
+            },
+            {
+              "label": "Week 44",
+              "state": "empty"
+            },
+            {
+              "label": "Week 45",
+              "state": "empty"
+            },
+            {
+              "label": "Week 46",
+              "state": "empty"
+            },
+            {
+              "label": "Week 47",
+              "state": "empty"
+            },
+            {
+              "label": "Week 48",
+              "state": "empty"
+            },
+            {
+              "label": "Week 49",
+              "state": "empty"
+            },
+            {
+              "label": "Week 50",
+              "state": "empty"
+            },
+            {
+              "label": "Week 51",
+              "state": "empty"
+            },
+            {
+              "label": "Week 52",
+              "state": "empty"
+            }
+          ]
+        },
+        {
+          "id": "y-split",
+          "component": "row",
+          "gap": "md",
+          "align": "end",
+          "wrap": false,
+          "children": [
+            "y-figure",
+            "y-dots-col"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "2026",
+          "subtitle": "The year so far",
+          "children": [
+            "y-top",
+            "y-dots"
+          ]
+        },
+        {
+          "id": "y-figure",
+          "component": "text",
+          "text": "46%",
+          "variant": "hero"
+        },
+        {
+          "id": "y-note",
+          "component": "text",
+          "text": "Week 25 of 52",
+          "variant": "supporting"
+        },
+        {
+          "id": "y-top",
+          "component": "column",
+          "gap": "2xs",
+          "children": [
+            "y-figure",
+            "y-note"
+          ]
+        },
+        {
+          "id": "y-dots",
+          "component": "dots",
+          "label": "The year is 46% through: week 25 of 52",
+          "columns": "13",
+          "items": [
+            {
+              "label": "Week 1",
+              "state": "filled"
+            },
+            {
+              "label": "Week 2",
+              "state": "filled"
+            },
+            {
+              "label": "Week 3",
+              "state": "filled"
+            },
+            {
+              "label": "Week 4",
+              "state": "filled"
+            },
+            {
+              "label": "Week 5",
+              "state": "filled"
+            },
+            {
+              "label": "Week 6",
+              "state": "filled"
+            },
+            {
+              "label": "Week 7",
+              "state": "filled"
+            },
+            {
+              "label": "Week 8",
+              "state": "filled"
+            },
+            {
+              "label": "Week 9",
+              "state": "filled"
+            },
+            {
+              "label": "Week 10",
+              "state": "filled"
+            },
+            {
+              "label": "Week 11",
+              "state": "filled"
+            },
+            {
+              "label": "Week 12",
+              "state": "filled"
+            },
+            {
+              "label": "Week 13",
+              "state": "filled"
+            },
+            {
+              "label": "Week 14",
+              "state": "filled"
+            },
+            {
+              "label": "Week 15",
+              "state": "filled"
+            },
+            {
+              "label": "Week 16",
+              "state": "filled"
+            },
+            {
+              "label": "Week 17",
+              "state": "filled"
+            },
+            {
+              "label": "Week 18",
+              "state": "filled"
+            },
+            {
+              "label": "Week 19",
+              "state": "filled"
+            },
+            {
+              "label": "Week 20",
+              "state": "filled"
+            },
+            {
+              "label": "Week 21",
+              "state": "filled"
+            },
+            {
+              "label": "Week 22",
+              "state": "filled"
+            },
+            {
+              "label": "Week 23",
+              "state": "filled"
+            },
+            {
+              "label": "Week 24",
+              "state": "filled"
+            },
+            {
+              "label": "Week 25",
+              "state": "current"
             },
             {
               "label": "Week 26",

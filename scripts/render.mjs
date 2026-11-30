@@ -159,7 +159,22 @@ export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
       if (p.type === "children" && props[k]) props[k] = props[k].map((c) => draw(c, new Set(trail).add(id)));
       if ((p.type === "rows" || p.type === "items") && props[k]) props[k] = withChildren(props[k], (c) => draw(c, new Set(trail).add(id)));
     }
-    return render(contract, props);
+    return markChosen(contract, props, render(contract, props));
   };
   return draw(byId.has("root") ? "root" : nodes[0].id);
+}
+
+// As the runtime marks the chosen option of a bound component (a2ui.bind: pressed, selected or current), so does a drawn
+// tree: the option whose data-value is the prop's value takes the mark, so a widget drawn for the docs shows its choice.
+const MARKS = { pressed: ["aria-pressed", "true"], selected: ["aria-selected", "true"], current: ["aria-current", "page"] };
+function markChosen(contract, props, html) {
+  for (const [prop, dom] of Object.entries(contract.a2ui?.bind || {})) {
+    const value = props[prop];
+    if (!MARKS[dom] || value === undefined || value === null || value === "") continue;
+    const [attr, on] = MARKS[dom], esc = String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const pattern = esc.replace(/[.*+?^$(){}|[\]\\]/g, (c) => "\\" + c);
+    html = html.replace(new RegExp(`<[^>]*\\sdata-value="${pattern}"[^>]*>`), (tag) =>
+      new RegExp(`\\s${attr}="[^"]*"`).test(tag) ? tag.replace(new RegExp(`(\\s${attr}=")[^"]*"`), `$1${on}"`) : tag.replace(/>$/, ` ${attr}="${on}">`));
+  }
+  return html;
 }

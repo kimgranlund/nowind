@@ -4,9 +4,9 @@
   "id": "compare",
   "name": "A or B",
   "since": "unreleased",
-  "description": "Two options side by side to choose between: a segmented control in a small widget, both options with their figure and a Choose button split by vs in a medium one, and the facts that tell them apart under them in a large one.",
+  "description": "Two options side by side to choose between: a segmented control and the chosen price in a small widget, both options in two even columns with their price, its period and a Choose button in a medium one, and the facts that tell them apart under them in a large one.",
   "data": {
-    "billing": "Yearly"
+    "billing": "Year"
   },
   "sizes": {
     "small": {
@@ -16,7 +16,7 @@
           "component": "widget",
           "size": "small",
           "title": "Plan",
-          "subtitle": "Billed yearly",
+          "subtitle": "Yearly saves €24",
           "children": [
             "pick-row",
             "pick-price"
@@ -42,10 +42,27 @@
           }
         },
         {
-          "id": "pick-price",
+          "id": "pick-value",
           "component": "text",
-          "text": "€120 a year",
+          "text": "€120",
+          "variant": "figure"
+        },
+        {
+          "id": "pick-per",
+          "component": "text",
+          "text": "a year",
           "variant": "supporting"
+        },
+        {
+          "id": "pick-price",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "pick-value",
+            "pick-per"
+          ]
         }
       ]
     },
@@ -57,15 +74,10 @@
           "size": "medium",
           "title": "Monthly or yearly",
           "header": false,
+          "fill": "end",
           "children": [
             "sides"
           ]
-        },
-        {
-          "id": "or",
-          "component": "divider",
-          "axis": "vertical",
-          "label": "vs"
         },
         {
           "id": "a-name",
@@ -74,10 +86,33 @@
           "variant": "title"
         },
         {
-          "id": "a-price",
+          "id": "a-value",
           "component": "text",
           "text": "€12",
           "variant": "figure"
+        },
+        {
+          "id": "a-per",
+          "component": "text",
+          "text": "a month",
+          "variant": "supporting"
+        },
+        {
+          "id": "a-price",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "a-value",
+            "a-per"
+          ]
+        },
+        {
+          "id": "a-note",
+          "component": "text",
+          "text": "Cancel any time",
+          "variant": "supporting"
         },
         {
           "id": "a-pick",
@@ -95,11 +130,11 @@
           "id": "a",
           "component": "column",
           "gap": "2xs",
-          "grow": true,
           "align": "start",
           "children": [
             "a-name",
             "a-price",
+            "a-note",
             "a-pick"
           ]
         },
@@ -110,10 +145,33 @@
           "variant": "title"
         },
         {
-          "id": "b-price",
+          "id": "b-value",
           "component": "text",
           "text": "€120",
           "variant": "figure"
+        },
+        {
+          "id": "b-per",
+          "component": "text",
+          "text": "a year",
+          "variant": "supporting"
+        },
+        {
+          "id": "b-price",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "b-value",
+            "b-per"
+          ]
+        },
+        {
+          "id": "b-note",
+          "component": "text",
+          "text": "Saves €24",
+          "variant": "supporting"
         },
         {
           "id": "b-pick",
@@ -131,23 +189,22 @@
           "id": "b",
           "component": "column",
           "gap": "2xs",
-          "grow": true,
           "align": "start",
           "children": [
             "b-name",
             "b-price",
+            "b-note",
             "b-pick"
           ]
         },
         {
           "id": "sides",
-          "component": "row",
+          "component": "grid",
+          "columns": "2",
           "gap": "md",
-          "align": "stretch",
-          "wrap": false,
+          "responsive": false,
           "children": [
             "a",
-            "or",
             "b"
           ]
         }
@@ -167,22 +224,39 @@
           ]
         },
         {
-          "id": "or",
-          "component": "divider",
-          "axis": "vertical",
-          "label": "vs"
-        },
-        {
           "id": "a-name",
           "component": "text",
           "text": "Monthly",
           "variant": "title"
         },
         {
-          "id": "a-price",
+          "id": "a-value",
           "component": "text",
           "text": "€12",
           "variant": "figure"
+        },
+        {
+          "id": "a-per",
+          "component": "text",
+          "text": "a month",
+          "variant": "supporting"
+        },
+        {
+          "id": "a-price",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "a-value",
+            "a-per"
+          ]
+        },
+        {
+          "id": "a-note",
+          "component": "text",
+          "text": "Cancel any time",
+          "variant": "supporting"
         },
         {
           "id": "a-pick",
@@ -200,11 +274,11 @@
           "id": "a",
           "component": "column",
           "gap": "2xs",
-          "grow": true,
           "align": "start",
           "children": [
             "a-name",
             "a-price",
+            "a-note",
             "a-pick"
           ]
         },
@@ -215,10 +289,33 @@
           "variant": "title"
         },
         {
-          "id": "b-price",
+          "id": "b-value",
           "component": "text",
           "text": "€120",
           "variant": "figure"
+        },
+        {
+          "id": "b-per",
+          "component": "text",
+          "text": "a year",
+          "variant": "supporting"
+        },
+        {
+          "id": "b-price",
+          "component": "row",
+          "gap": "2xs",
+          "align": "baseline",
+          "wrap": false,
+          "children": [
+            "b-value",
+            "b-per"
+          ]
+        },
+        {
+          "id": "b-note",
+          "component": "text",
+          "text": "Saves €24",
+          "variant": "supporting"
         },
         {
           "id": "b-pick",
@@ -236,23 +333,22 @@
           "id": "b",
           "component": "column",
           "gap": "2xs",
-          "grow": true,
           "align": "start",
           "children": [
             "b-name",
             "b-price",
+            "b-note",
             "b-pick"
           ]
         },
         {
           "id": "sides",
-          "component": "row",
+          "component": "grid",
+          "columns": "2",
           "gap": "md",
-          "align": "stretch",
-          "wrap": false,
+          "responsive": false,
           "children": [
             "a",
-            "or",
             "b"
           ]
         },
@@ -261,13 +357,13 @@
           "component": "description-list",
           "items": [
             {
-              "term": "A year costs",
-              "value": "€144 or €120",
+              "term": "Over a year",
+              "value": "€144 monthly, €120 yearly",
               "figures": true
             },
             {
               "term": "Commitment",
-              "value": "A month or a year"
+              "value": "A month, or a year"
             }
           ]
         }

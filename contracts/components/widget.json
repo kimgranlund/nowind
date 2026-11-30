@@ -56,6 +56,16 @@
       "default": "inset",
       "description": "inset (the body sits at the card's padding) or bleed (it runs to the edges, for a chart)."
     },
+    "fill": {
+      "type": "enum",
+      "values": [
+        "between",
+        "start",
+        "end"
+      ],
+      "default": "between",
+      "description": "How the body's parts share its height: between (the first at the top, the last at the bottom, the rest spread between: a figure over a chart), start (stacked from the top: a list) or end (stacked at the bottom, under the header: a figure, a row of hours)."
+    },
     "children": {
       "type": "children",
       "description": "The body, top to bottom."
@@ -162,6 +172,11 @@
           "body|!title": {
             "inset": "pt-md",
             "bleed": ""
+          },
+          "fill": {
+            "between": "justify-between",
+            "start": "",
+            "end": "justify-end"
           }
         }
       }

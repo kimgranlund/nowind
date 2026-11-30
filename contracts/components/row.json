@@ -56,6 +56,11 @@
       "type": "boolean",
       "default": true,
       "description": "Wrap onto more lines when the row runs out of width; false keeps one line (a widget's hours), its children shrinking instead."
+    },
+    "grow": {
+      "type": "boolean",
+      "default": false,
+      "description": "Take the height left in a column (a widget's body), so its children can stretch to it."
     }
   },
   "root": {
@@ -88,6 +93,10 @@
       "wrap": {
         "true": "flex-wrap",
         "false": "flex-nowrap min-w-0"
+      },
+      "grow": {
+        "true": "grow basis-0 min-h-0",
+        "false": ""
       }
     },
     "slot": "children"
