@@ -805,11 +805,11 @@ COMPONENTS = [
     {
         "slug": "date-range", "since": "0.8.0", "name": "Date range", "icon": "ph-calendar-blank", "group": "Forms",
         "summary": "Two native date fields grouped as one, with their own labels.",
-        "html": f"""<fieldset class="flex flex-col gap-2xs border-0 p-0 max-w-form">
-  <legend class="text-sm font-medium mb-2xs">Stay</legend>
+        "html": f"""<fieldset class="flex flex-col gap-2xs border-0 p-0">
+  <legend class="text-sm font-semibold pb-sm">Stay</legend>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
-    <div class="flex flex-col gap-2xs"><label for="doc-from" class="text-sm fg-neutral-11">Check in</label><input id="doc-from" type="date" class="{FIELD}" value="2027-03-01"></div>
-    <div class="flex flex-col gap-2xs"><label for="doc-to" class="text-sm fg-neutral-11">Check out</label><input id="doc-to" type="date" class="{FIELD}" value="2027-03-05"></div>
+    <div class="flex flex-col gap-2xs"><label for="doc-from" class="text-sm font-normal fg-neutral-11">Check in</label><input id="doc-from" type="date" class="{FIELD}" value="2027-03-01"></div>
+    <div class="flex flex-col gap-2xs"><label for="doc-to" class="text-sm font-normal fg-neutral-11">Check out</label><input id="doc-to" type="date" class="{FIELD}" value="2027-03-05"></div>
   </div>
 </fieldset>""",
         "use": ["Native date inputs: they bring the platform's picker and keyboard support."],

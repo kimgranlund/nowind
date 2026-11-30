@@ -21,7 +21,7 @@
     "group": 108,
     "responsive": 945,
     "container": 336,
-    "bytes": 279955
+    "bytes": 281132
   },
   "naming": "property-value, as Prewind and Tailwind: p-md, gap-lg, bg-solid-accent-1. Colour classes take the token name without --; text-color roles are the token name alone (fg-weak, fg-accent-1).",
   "variants": {

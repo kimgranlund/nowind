@@ -51,7 +51,7 @@
       {
         "part": "legend",
         "element": "legend",
-        "class": "text-sm font-semibold pb-2xs",
+        "class": "text-sm font-semibold pb-sm",
         "text": "{label}"
       },
       {
@@ -67,7 +67,7 @@
               {
                 "part": "from-label",
                 "element": "label",
-                "class": "text-sm fg-neutral-11",
+                "class": "text-sm font-normal fg-neutral-11",
                 "attrs": {
                   "for": "{id}-from"
                 },
@@ -95,7 +95,7 @@
               {
                 "part": "to-label",
                 "element": "label",
-                "class": "text-sm fg-neutral-11",
+                "class": "text-sm font-normal fg-neutral-11",
                 "attrs": {
                   "for": "{id}-to"
                 },

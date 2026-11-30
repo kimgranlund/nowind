@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Date and time fields end in a cell:** an input that is a control (`h-control px-control`, `h-nested px-nested`) and a date, time, month or week takes no end padding, and its picker key becomes the end cell, a square as tall as the inside of the field with the glyph centred, as a trailing icon does (in engines that draw the key as `::-webkit-calendar-picker-indicator`; elsewhere the padding stays). Date range's labels are regular weight under a semibold legend, the legend sits a row gap above them, and its docs example no longer stops short at `max-w-form`.
+
 - **Six more widgets:** **Stocks** (the price and the day's change as a signed badge over the day's area chart, the change in money beside it, then the scale, a dashed line at the open and the open, high and low), **To-do** (today's tasks as check boxes bound to the data model, the header counting what's done, Add a task in a large widget), **World clock** (the time here as the figure, then two or six cities with their offset), **Now playing** (the cover, the song and artist, how far through it is, and previous, pause and next), **Inbox** (the unread count, then the latest messages with who sent them) and **News** (the top story with its photo, then two more, each with its source and how long ago it ran).
 
 - **Option cards:** Choice picker takes `display="cards"` and `choices` (each a label, a line under it and a figure at its end): each option a bordered card that tints when chosen. A or B now shows its two plans this way, with Continue in a large widget.

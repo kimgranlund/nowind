@@ -947,6 +947,10 @@ for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-paddi
   out.push(`  .${cls}:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }`);
   // A date or time input ends in the browser's picker key, an icon-sized box: the edge takes the icon padding, as at a trailing icon.
   out.push(`  .${cls}:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(${pad}); }`);
+  // A date or time input that is itself a control ends in its picker key as a cell: a square as tall as its inside, the
+  // glyph centred, no padding beside it. Only where the engine draws the key as a pseudo-element; elsewhere the padding stays.
+  const picker = `${box}:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])`;
+  out.push(`  @supports selector(::-webkit-calendar-picker-indicator) { input.${cls}:where(${picker}) { padding-inline-end: 0; } input.${cls}:where(${picker})::-webkit-calendar-picker-indicator { inline-size: calc(var(${height}) - 2 * var(--border-width)); block-size: calc(var(${height}) - 2 * var(--border-width)); padding: calc((var(${height}) - 2 * var(--border-width) - var(--icon-md)) / 2); } }`);
 }
 // ---- Materials (after massimo-v4): a region's material paints the reliefs inside it. The nearest material wins:
 // each block is an @scope that stops at a nested material region. Flat is the default and paints nothing but casts.
