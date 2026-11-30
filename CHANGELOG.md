@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Composer insets:** the chips, the text and the actions row sit at the composer's own padding (`p-sm`), with no `px-xs` on top, so the sides match the top and a chip's pill nests in the corner. A context chip's info popover sits before its label, so the remove key is the chip's last child and meets its end as a cell, as the leading key does.
+- **Composer insets:** the chips, the text and the actions row sit at the composer's own padding (`p-sm`), with no `px-xs` on top, so the sides match the top. New `rounded-outer`, the reverse of `rounded-inner`: a container that holds pills or small controls (`h-nested`) at its padding takes its padding, its border and half their height, so their ends follow its corners at every size; the composer uses it. A context chip's info popover sits before its label, so the remove key is the chip's last child and meets its end as a cell, as the leading key does.
 
 - **App shell in three columns:** the sidebar holds the brand at its top, the navigation and the signed-in user at its foot; the page has its own bar (the breadcrumb, the page's actions and notifications) and the shell's footer; a side panel holds a copilot chat or other content. The bars line up across the columns, as do the user row and the footer. Narrower than `@lg` of the shell the sidebar folds into a menu in the bar; narrower than `@2xl` the panel hides. New catalog primitive **Region** (a bar, footer, sidebar or panel: a rule on one side, bar padding, a width and when it shows); Action menu takes an `icon`; Sidebar navigation takes `frame="flush"`; container variants now reach `@xl` and `@2xl`, as documented.
 

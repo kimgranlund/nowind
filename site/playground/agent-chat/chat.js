@@ -96,7 +96,7 @@
   const composer = () => {
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
-    slot.innerHTML = `<form data-form class="flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
+    slot.innerHTML = `<form data-form class="flex flex-col gap-xs p-sm rounded-outer border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-2xs" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-0 py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">

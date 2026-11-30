@@ -45,7 +45,7 @@
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "class": "flex flex-col gap-xs p-sm rounded-outer border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"

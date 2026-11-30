@@ -132,7 +132,7 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
                f'    <button class="{round_} bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text"{" hidden" if empty else ""}><i class="icon ph-bold ph-arrow-up"></i></button>')
     off = " disabled" if running else ""
     tail = "\n" + COMPOSER_SCRIPT if script and not running else ""
-    return f"""<form class="flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
+    return f"""<form class="flex flex-col gap-xs p-sm rounded-outer border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
   <textarea id="{ident}" rows="2" class="px-0 py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"{off}>{value}</textarea>
   <div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">
     <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon ph ph-plus"></i></button>
