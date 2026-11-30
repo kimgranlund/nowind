@@ -99,7 +99,7 @@
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
-      <div class="flex flex-wrap items-center gap-0 ps-control pe-inset pb-inset" role="toolbar" aria-label="Message actions">
+      <div class="flex flex-wrap items-center gap-0 px-inset pb-inset" role="toolbar" aria-label="Message actions">
         <span data-mode role="status"></span>
         <span class="grow"></span>
         ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
@@ -254,13 +254,13 @@
     }
   }
 
-  // Live or Replay, as a badge at the start of the composer's toolbar (drawn again whenever the composer is).
+  // Live or Replay, as a control-height status pill at the start of the composer's toolbar, held at the inset like the keys (drawn again whenever the composer is).
   const paintMode = () => {
     const modeBadge = slot.querySelector("[data-mode]");
     if (!modeBadge) return;
-    if (!mode) { modeBadge.className = "inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
+    if (!mode) { modeBadge.className = "inline-flex items-center h-control px-control rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
     const live = mode === "live";
-    modeBadge.className = `inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
+    modeBadge.className = `inline-flex items-center h-control px-control rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
     modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
   };
   const setMode = (m, message) => {
