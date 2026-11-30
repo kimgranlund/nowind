@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Composer model menu:** the model is a quiet pill button that names the choice and opens a list of options (`role="listbox"`), each its label at the start and a check at the end, under a plain heading; the A2UI runtime binds it with `selected`, moves the check and renames the button. The agent chat playground shows the model and its thinking level on one button, with both lists in its menu.
+- **Composer model menu:** the model is a quiet pill button that names the choice and opens a list of options (`role="listbox"`), each its label at the start and a check at the end, under a plain heading; the A2UI runtime binds it with `selected`, moves the check and renames the button. The agent chat playground shows the model and its thinking level on one button (Sonnet 5.5 Medium); its menu lists the models and sets thinking with a stepped slider. Its Live or Replay status is a small badge just before that button.
 
 - **Draggable floating chat:** the Floating agent session's title bar moves the panel by pointer, and a grip at its start moves it with the arrow keys (Shift for bigger steps); Home puts it back by its launcher. The place is held in `--x` and `--y`, read by `start-(--x) top-(--y)`. New utilities `inset-auto` and `touch-auto`, `touch-none`, `touch-pan-x`, `touch-pan-y` (Tailwind v4 names).
 

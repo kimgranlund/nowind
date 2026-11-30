@@ -103,15 +103,17 @@
       <div data-chips class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-0 px-inset pb-inset" role="toolbar" aria-label="Message actions">
-        <span data-mode role="status"></span>
         <span class="grow"></span>
+        <span data-mode role="status"></span>
         ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>
         <div id="pg-pick" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
           <div class="flex flex-col">
             <span class="${HEAD}" id="pg-pick-model">Model</span>
             <div class="flex flex-col" role="listbox" aria-labelledby="pg-pick-model" data-list="model"></div>
-            <span class="${HEAD}" id="pg-pick-thinking" data-thinking-head>Thinking</span>
-            <div class="flex flex-col" role="listbox" aria-labelledby="pg-pick-thinking" data-list="thinking"></div>
+            <div class="flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-6" data-thinking>
+              <div class="flex justify-between text-sm font-medium"><label for="pg-level">Thinking</label><span class="fg-accent-1-11" data-level-name></span></div>
+              <input id="pg-level" type="range" min="0" step="1" class="w-full" data-level>
+            </div>
           </div>
         </div>` : ""}
         <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon icon-lg ph ph-microphone"></i></button>
@@ -123,6 +125,7 @@
     paintMode();
     // One trigger names the model and its thinking level; its popover lists both, each a listbox of options.
     let chosen = { model: model?.value, thinking: session.composer.thinking };
+    const short = (t) => (t?.label || "").replace(/^Thinking:\s*/i, "");  // the level's own word (Off, Low…)
     const paintPick = () => {
       const trigger = form.querySelector("[data-pick]");
       if (!trigger) return;
@@ -132,14 +135,23 @@
       const level = levels.find((t) => t.value === chosen.thinking);
       const opts = (list, key) => list.map((o) => `<button type="button" role="option" data-key="${key}" data-value="${esc(o.value)}" aria-selected="${o.value === chosen[key]}" class="${OPTION}"><span>${esc(o.label)}</span><i class="icon ph ph-check${o.value === chosen[key] ? "" : " invisible"}" aria-hidden="true"></i></button>`).join("");
       form.querySelector('[data-list="model"]').innerHTML = opts(models, "model");
-      form.querySelector('[data-list="thinking"]').innerHTML = opts(levels, "thinking");
-      form.querySelector('[data-list="thinking"]').hidden = form.querySelector("[data-thinking-head]").hidden = levels.length < 2;
-      trigger.innerHTML = `<span>${esc(m.label)}${levels.length > 1 && level ? ` <span class="fg-neutral-11">${esc(level.label)}</span>` : ""}</span>`;
+      const slider = form.querySelector("[data-level]");
+      form.querySelector("[data-thinking]").hidden = levels.length < 2;
+      slider.max = Math.max(0, levels.length - 1);
+      slider.value = Math.max(0, levels.indexOf(level));
+      slider.setAttribute("aria-valuetext", short(level));
+      form.querySelector("[data-level-name]").textContent = short(level);
+      trigger.innerHTML = `<span>${esc(m.label)}${levels.length > 1 && level ? ` <span class="fg-neutral-11">${esc(short(level))}</span>` : ""}</span>`;
     };
     form.querySelector("#pg-pick")?.addEventListener("click", (e) => {
       const o = e.target.closest('[role="option"]');
       if (!o) return;
       chosen[o.dataset.key] = o.dataset.value;
+      paintPick();
+    });
+    form.querySelector("[data-level]")?.addEventListener("input", (e) => {
+      const m = models.find((x) => x.value === chosen.model) || models[0];
+      chosen.thinking = (m.thinkingOptions || [])[Number(e.target.value)]?.value;
       paintPick();
     });
     paintPick();
@@ -278,13 +290,13 @@
     }
   }
 
-  // Live or Replay, as a control-height status pill at the start of the composer's toolbar, held at the inset like the keys (drawn again whenever the composer is).
+  // Live or Replay, as a small badge just before the model button (drawn again whenever the composer is).
   const paintMode = () => {
     const modeBadge = slot.querySelector("[data-mode]");
     if (!modeBadge) return;
-    if (!mode) { modeBadge.className = "inline-flex items-center h-control px-control rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
+    if (!mode) { modeBadge.className = "inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
     const live = mode === "live";
-    modeBadge.className = `inline-flex items-center h-control px-control rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
+    modeBadge.className = `inline-flex items-center gap-gutter-half h-nested px-nested rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
     modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
   };
   const setMode = (m, message) => {
