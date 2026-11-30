@@ -188,4 +188,9 @@ export function dots({ items = [], columns = "7", headers = [] } = {}) {
 }
 
 // The derive functions a contract may name: each takes the props and returns one value the templates read.
-export const DERIVE = { chart, dots };
+// A stepped slider over a list of named levels (a composer's thinking): the last step and the chosen level's step.
+export function steps({ levels = [], level } = {}) {
+  return { max: Math.max(0, levels.length - 1), index: Math.max(0, levels.indexOf(level)) };
+}
+
+export const DERIVE = { chart, dots, steps };

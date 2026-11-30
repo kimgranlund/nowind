@@ -8,7 +8,8 @@
     "name": "Composer",
     "bind": {
       "value": "value",
-      "model": "selected"
+      "model": "selected",
+      "level": "level"
     }
   },
   "behaviour": "composer",
@@ -49,6 +50,14 @@
       ],
       "default": "box",
       "description": "box (a bordered box, rounded-lg: its border, the inset and half a control's height, so the round keys at its foot, held at the inset, follow its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
+    },
+    "levels": {
+      "type": "options",
+      "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too and its menu sets it with a stepped slider."
+    },
+    "level": {
+      "type": "string",
+      "description": "The chosen thinking level, bound."
     }
   },
   "root": {
@@ -161,6 +170,16 @@
                   "data-chosen": "true"
                 },
                 "text": "Model"
+              },
+              {
+                "part": "model-level",
+                "element": "span",
+                "class": "ms-2xs fg-neutral-11",
+                "when": "levels&level",
+                "attrs": {
+                  "data-chosen-level": "true"
+                },
+                "text": "{level}"
               }
             ]
           },
@@ -186,7 +205,7 @@
               {
                 "part": "models-list",
                 "element": "div",
-                "class": "flex flex-col",
+                "class": "flex flex-col gap-inset",
                 "attrs": {
                   "role": "listbox",
                   "aria-labelledby": "{id}-models-head"
@@ -230,6 +249,53 @@
                         }
                       }
                     ]
+                  }
+                ]
+              },
+              {
+                "part": "thinking",
+                "element": "div",
+                "class": "flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-6",
+                "when": "levels",
+                "children": [
+                  {
+                    "part": "thinking-head",
+                    "element": "div",
+                    "class": "flex justify-between gap-sm text-sm font-medium",
+                    "children": [
+                      {
+                        "part": "thinking-label",
+                        "element": "label",
+                        "attrs": {
+                          "for": "{id}-level"
+                        },
+                        "text": "Thinking"
+                      },
+                      {
+                        "part": "thinking-value",
+                        "element": "span",
+                        "class": "fg-accent-1-11",
+                        "attrs": {
+                          "data-level-name": "true"
+                        },
+                        "text": "{level}"
+                      }
+                    ]
+                  },
+                  {
+                    "part": "thinking-input",
+                    "element": "input",
+                    "class": "w-full",
+                    "attrs": {
+                      "id": "{id}-level",
+                      "type": "range",
+                      "min": "0",
+                      "max": "{step.max}",
+                      "step": "1",
+                      "value": "{step.index}",
+                      "aria-valuetext": "{level}",
+                      "data-bind": "level"
+                    }
                   }
                 ]
               }
@@ -318,6 +384,27 @@
         ],
         "model": "Balanced model"
       }
+    },
+    {
+      "id": "thinking",
+      "props": {
+        "id": "cx-composer-thinking",
+        "models": [
+          "Balanced model",
+          "Fast model"
+        ],
+        "model": "Balanced model",
+        "levels": [
+          "Off",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "level": "Medium"
+      }
     }
-  ]
+  ],
+  "derive": {
+    "step": "steps"
+  }
 }

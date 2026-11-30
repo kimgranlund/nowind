@@ -1155,7 +1155,6 @@
   .rounded-xl { border-radius: var(--radius-xl); --_nest: max(0px, calc(var(--radius-xl) - var(--_inset) - var(--_bw))); }
   .rounded-full { border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); }
   .rounded-inner { border-radius: var(--_nest, var(--radius-sm)); }
-  .rounded-outer { border-radius: calc(var(--_inset) + var(--_bw) + var(--nested-height) / 2); --_nest: max(0px, calc(calc(var(--_inset) + var(--_bw) + var(--nested-height) / 2) - var(--_inset) - var(--_bw))); }
   .rounded-s-none { border-start-start-radius: 0px; border-end-start-radius: 0px; }
   .rounded-e-none { border-start-end-radius: 0px; border-end-end-radius: 0px; }
   .rounded-s-xs { border-start-start-radius: var(--radius-xs); border-end-start-radius: var(--radius-xs); }
@@ -1401,6 +1400,7 @@
   .py-inset { padding-block: var(--inset); }
   .pt-inset { padding-top: var(--inset); }
   .pb-inset { padding-bottom: var(--inset); }
+  .gap-inset { gap: var(--inset); }
   .ps-inset { padding-inline-start: var(--inset); }
   .pe-inset { padding-inline-end: var(--inset); }
   .gap-field { gap: var(--field-gap); }
@@ -1491,7 +1491,7 @@
   @keyframes nw-pulse { 50% { opacity: 0.5; } }
   .cursor-text:has(> .select-base) { anchor-name: --nw-field; anchor-scope: --nw-field; }
   .cursor-text > .select-base::picker(select) { position-anchor: --nw-field; }
-  .select-base::picker(select) { appearance: base-select; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }
+  .select-base::picker(select) { appearance: base-select; display: flex; flex-direction: column; gap: var(--inset); position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }
   .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--control-height); padding-inline: var(--control-icon-padding) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--radius-sm); }
   .select-base option::checkmark { content: ""; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }
   .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }
@@ -2651,6 +2651,7 @@
     .sm\:p-inset { padding: var(--inset); --_inset: var(--inset); }
     .sm\:px-inset { padding-inline: var(--inset); }
     .sm\:py-inset { padding-block: var(--inset); }
+    .sm\:gap-inset { gap: var(--inset); }
     .sm\:gap-field { gap: var(--field-gap); }
     .sm\:gap-row { gap: var(--row-gap); }
     .sm\:gap-group { gap: var(--group-gap); }
@@ -2842,6 +2843,7 @@
     .md\:p-inset { padding: var(--inset); --_inset: var(--inset); }
     .md\:px-inset { padding-inline: var(--inset); }
     .md\:py-inset { padding-block: var(--inset); }
+    .md\:gap-inset { gap: var(--inset); }
     .md\:gap-field { gap: var(--field-gap); }
     .md\:gap-row { gap: var(--row-gap); }
     .md\:gap-group { gap: var(--group-gap); }
@@ -3033,6 +3035,7 @@
     .lg\:p-inset { padding: var(--inset); --_inset: var(--inset); }
     .lg\:px-inset { padding-inline: var(--inset); }
     .lg\:py-inset { padding-block: var(--inset); }
+    .lg\:gap-inset { gap: var(--inset); }
     .lg\:gap-field { gap: var(--field-gap); }
     .lg\:gap-row { gap: var(--row-gap); }
     .lg\:gap-group { gap: var(--group-gap); }
@@ -3224,6 +3227,7 @@
     .xl\:p-inset { padding: var(--inset); --_inset: var(--inset); }
     .xl\:px-inset { padding-inline: var(--inset); }
     .xl\:py-inset { padding-block: var(--inset); }
+    .xl\:gap-inset { gap: var(--inset); }
     .xl\:gap-field { gap: var(--field-gap); }
     .xl\:gap-row { gap: var(--row-gap); }
     .xl\:gap-group { gap: var(--group-gap); }
@@ -3415,6 +3419,7 @@
     .\32 xl\:p-inset { padding: var(--inset); --_inset: var(--inset); }
     .\32 xl\:px-inset { padding-inline: var(--inset); }
     .\32 xl\:py-inset { padding-block: var(--inset); }
+    .\32 xl\:gap-inset { gap: var(--inset); }
     .\32 xl\:gap-field { gap: var(--field-gap); }
     .\32 xl\:gap-row { gap: var(--row-gap); }
     .\32 xl\:gap-group { gap: var(--group-gap); }
@@ -3534,6 +3539,7 @@
     .\@sm\:basis-auto { flex-basis: auto; }
     .\@sm\:basis-0 { flex-basis: 0%; }
     .\@sm\:gap-gutter { gap: var(--gutter); }
+    .\@sm\:gap-inset { gap: var(--inset); }
     .\@sm\:gap-field { gap: var(--field-gap); }
     .\@sm\:gap-row { gap: var(--row-gap); }
     .\@sm\:gap-group { gap: var(--group-gap); }
@@ -3648,6 +3654,7 @@
     .\@md\:basis-auto { flex-basis: auto; }
     .\@md\:basis-0 { flex-basis: 0%; }
     .\@md\:gap-gutter { gap: var(--gutter); }
+    .\@md\:gap-inset { gap: var(--inset); }
     .\@md\:gap-field { gap: var(--field-gap); }
     .\@md\:gap-row { gap: var(--row-gap); }
     .\@md\:gap-group { gap: var(--group-gap); }
@@ -3762,6 +3769,7 @@
     .\@lg\:basis-auto { flex-basis: auto; }
     .\@lg\:basis-0 { flex-basis: 0%; }
     .\@lg\:gap-gutter { gap: var(--gutter); }
+    .\@lg\:gap-inset { gap: var(--inset); }
     .\@lg\:gap-field { gap: var(--field-gap); }
     .\@lg\:gap-row { gap: var(--row-gap); }
     .\@lg\:gap-group { gap: var(--group-gap); }
@@ -3876,6 +3884,7 @@
     .\@xl\:basis-auto { flex-basis: auto; }
     .\@xl\:basis-0 { flex-basis: 0%; }
     .\@xl\:gap-gutter { gap: var(--gutter); }
+    .\@xl\:gap-inset { gap: var(--inset); }
     .\@xl\:gap-field { gap: var(--field-gap); }
     .\@xl\:gap-row { gap: var(--row-gap); }
     .\@xl\:gap-group { gap: var(--group-gap); }
@@ -3990,6 +3999,7 @@
     .\@2xl\:basis-auto { flex-basis: auto; }
     .\@2xl\:basis-0 { flex-basis: 0%; }
     .\@2xl\:gap-gutter { gap: var(--gutter); }
+    .\@2xl\:gap-inset { gap: var(--inset); }
     .\@2xl\:gap-field { gap: var(--field-gap); }
     .\@2xl\:gap-row { gap: var(--row-gap); }
     .\@2xl\:gap-group { gap: var(--group-gap); }

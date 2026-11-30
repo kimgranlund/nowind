@@ -220,9 +220,6 @@ nest("rounded-lg", "var(--radius-lg)");
 nest("rounded-xl", "var(--radius-xl)");
 nest("rounded-full", "9999px");
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
-// rounded-outer is the other way round: a container that holds pills and small controls (h-nested) against its padding takes
-// its padding, its border and half their height, so their ends run parallel to its corners.
-nest("rounded-outer", "calc(var(--_inset) + var(--_bw) + var(--nested-height) / 2)");
 for (const [n, r] of [["none", "0px"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
   add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
   add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}`);
@@ -383,6 +380,7 @@ for (const [lv, v] of Object.entries(LEVEL_PAD)) {
   add(`pb-${lv}`, `padding-bottom: ${v}`);
 }
 // The inset also pads one inline side: a row whose start is text (padded ps-control) and whose end is a round key held at the inset.
+add("gap-inset", "gap: var(--inset)");
 add("ps-inset", "padding-inline-start: var(--inset)");
 add("pe-inset", "padding-inline-end: var(--inset)");
 add("gap-field", "gap: var(--field-gap)");
@@ -855,7 +853,7 @@ out.push("  @keyframes nw-spin { to { rotate: 360deg; } }");
 out.push("  @keyframes nw-pulse { 50% { opacity: 0.5; } }");
 out.push("  .cursor-text:has(> .select-base) { anchor-name: --nw-field; anchor-scope: --nw-field; }");
 out.push("  .cursor-text > .select-base::picker(select) { position-anchor: --nw-field; }");
-out.push("  .select-base::picker(select) { appearance: base-select; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }");
+out.push("  .select-base::picker(select) { appearance: base-select; display: flex; flex-direction: column; gap: var(--inset); position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }");
 out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--control-height); padding-inline: var(--control-icon-padding) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--radius-sm); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
@@ -1126,7 +1124,7 @@ const manifest = {
     smoothing: "antialiased (the body default), subpixel-antialiased",
     leading: "leading-none, tight, snug, normal, relaxed. Beside a text-{size} class on the same element a leading-* class wins whatever the order, as in Tailwind v4: it sets --_leading (registered not to inherit), which the size reads before its own line height.",
     tracking: "tracking-tight, normal, wide, widest",
-    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full. One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. rounded-outer is the reverse, for a container that holds pills and small controls (h-nested) at its padding: its padding plus its border plus half their height. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
+    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full. One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",

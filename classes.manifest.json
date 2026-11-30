@@ -4897,13 +4897,6 @@
       "page": "site/docs/classes.html#class-rounded-inner"
     },
     {
-      "class": "rounded-outer",
-      "category": "Borders, radius, shadow",
-      "semantic": false,
-      "declares": "border-radius: calc(var(--_inset) + var(--_bw) + var(--nested-height) / 2); --_nest: max(0px, calc(calc(var(--_inset) + var(--_bw) + var(--nested-height) / 2) - var(--_inset) - var(--_bw)))",
-      "page": "site/docs/classes.html#class-rounded-outer"
-    },
-    {
       "class": "rounded-s-none",
       "category": "Borders, radius, shadow",
       "semantic": false,
@@ -7695,6 +7688,13 @@
       "semantic": false,
       "declares": "padding-bottom: var(--inset)",
       "page": "site/docs/classes.html#class-pb-inset"
+    },
+    {
+      "class": "gap-inset",
+      "category": "Spacing",
+      "semantic": false,
+      "declares": "gap: var(--inset)",
+      "page": "site/docs/classes.html#class-gap-inset"
     },
     {
       "class": "ps-inset",

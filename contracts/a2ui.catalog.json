@@ -1236,6 +1236,18 @@
           "description": "box (a bordered box, rounded-lg: its border, the inset and half a control's height, so the round keys at its foot, held at the inset, follow its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat).",
           "default": "box"
         },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too and its menu sets it with a stepped slider."
+        },
+        "level": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The chosen thinking level, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
         "action": {
           "$ref": "#/$defs/Action",
           "description": "Sent when it is pressed."

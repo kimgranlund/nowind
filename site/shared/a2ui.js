@@ -202,7 +202,12 @@ export class Surface {
       if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom) || MARKS[dom]) continue;
       if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
       let value;
-      if (dom === "group") {
+      if (dom === "level") {  // a stepped slider over named levels: the step names the level
+        const levels = [].concat(this.resolve(node.levels) ?? []);
+        value = levels[Number(e.target.value)] ?? "";
+        for (const l of wrap.querySelectorAll("[data-chosen-level], [data-level-name]")) l.textContent = value;
+        e.target.setAttribute("aria-valuetext", value);
+      } else if (dom === "group") {
         const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
         value = contract.props.multiple && this.resolve(node.multiple) ? checked : checked[0] ?? "";
       } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : (e.target.dataset.bind ? e.target : this.#field(wrap.dataset.a2uiNode, prop))[dom];

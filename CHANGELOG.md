@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- **Composer model menu:** the model is a quiet pill button that names the choice and opens a list of options (`role="listbox"`), each its label at the start and a check at the end, under a plain heading; the A2UI runtime binds it with `selected`, moves the check and renames the button. The agent chat playground shows the model and its thinking level on one button (Sonnet 5.5 Medium); its menu lists the models and sets thinking with a stepped slider. Its Live or Replay status is a small badge just before that button.
+- **Menus space their options:** every menu and listbox, and the customizable select's picker, puts the inset between its options (new `gap-inset`), so a hovered option and the chosen one never merge. The playground's Add context is a small button that opens a menu of sources.
+
+- **Composer model menu:** the model is a quiet pill button that names the choice and opens a list of options (`role="listbox"`), each its label at the start and a check at the end, under a plain heading; the A2UI runtime binds it with `selected`, moves the check and renames the button. Composer also takes `levels` and a bound `level` (thinking: Off, Low, Medium, High): the button names the level beside the model, and its menu sets it with a stepped slider, bound as `level` and computed by a new `steps` derive. The agent chat playground shows the model and its thinking level on one button (Sonnet 5.5 Medium); its menu lists the models and sets thinking with a stepped slider. Its Live or Replay status is a small badge just before that button.
 
 - **Draggable floating chat:** the Floating agent session's title bar moves the panel by pointer, and a grip at its start moves it with the arrow keys (Shift for bigger steps); Home puts it back by its launcher. The place is held in `--x` and `--y`, read by `start-(--x) top-(--y)`. New utilities `inset-auto` and `touch-auto`, `touch-none`, `touch-pan-x`, `touch-pan-y` (Tailwind v4 names).
 
@@ -12,7 +14,7 @@
 
 - **Widget header baselines:** a header with a note (12 unread) lines the title and the note up on one baseline, the icon centred beside them; without a note it centres as before.
 
-- **Composer insets:** the chips, the text and the actions row sit at the composer's own padding (`p-sm`), with no `px-xs` on top, so the sides match the top. New `rounded-outer`, the reverse of `rounded-inner`: a container that holds pills or small controls (`h-nested`) at its padding takes its padding, its border and half their height, so their ends follow its corners at every size; the composer uses it. A context chip's info popover sits before its label, so the remove key is the chip's last child and meets its end as a cell, as the leading key does.
+- **Composer insets:** the chips, the text and the actions row sit at the composer's own padding (`p-sm`), with no `px-xs` on top, so the sides match the top. A context chip's info popover sits before its label, so the remove key is the chip's last child and meets its end as a cell, as the leading key does.
 
 - **App shell in three columns:** the sidebar holds the brand at its top, the navigation and the signed-in user at its foot; the page has its own bar (the breadcrumb, the page's actions and notifications) and the shell's footer; a side panel holds a copilot chat or other content. The bars line up across the columns, as do the user row and the footer. Narrower than `@lg` of the shell the sidebar folds into a menu in the bar; narrower than `@2xl` the panel hides. New catalog primitive **Region** (a bar, footer, sidebar or panel: a rule on one side, bar padding, a width and when it shows); Action menu takes an `icon`; Sidebar navigation takes `frame="flush"`; container variants now reach `@xl` and `@2xl`, as documented.
 

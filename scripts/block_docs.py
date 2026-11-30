@@ -237,7 +237,7 @@ BLOCKS = [
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" id="blk-shell-account" popover>
-<div class="flex flex-col" role="menu" aria-label="Account">
+<div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
 <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Profile">
 <i class="icon ph ph-user">
@@ -276,7 +276,7 @@ BLOCKS = [
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" id="blk-shell-menu" popover>
-<div class="flex flex-col" role="menu" aria-label="Menu">
+<div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
 <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Home">
 <i class="icon ph ph-house">

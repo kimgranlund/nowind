@@ -88,7 +88,7 @@
           {
             "part": "list",
             "element": "div",
-            "class": "flex flex-col",
+            "class": "flex flex-col gap-inset",
             "attrs": {
               "role": "menu",
               "aria-label": "{label}"

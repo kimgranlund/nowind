@@ -95,7 +95,7 @@
           {
             "part": "list",
             "element": "div",
-            "class": "flex flex-col",
+            "class": "flex flex-col gap-inset",
             "attrs": {
               "role": "listbox",
               "aria-label": "{label}"

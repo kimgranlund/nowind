@@ -147,7 +147,7 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
     <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span data-chosen>Balanced model</span></button>
     <div id="{ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
       <span class="block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11" id="{ident}-models-head">Model</span>
-      <div class="flex flex-col" role="listbox" aria-labelledby="{ident}-models-head">
+      <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="{ident}-models-head">
         <button class="flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer" type="button" role="option" data-value="Balanced model" aria-selected="true"><span>Balanced model</span><i class="icon ph ph-check" data-check aria-hidden="true"></i></button>
         <button class="flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer" type="button" role="option" data-value="Fast model" aria-selected="false"><span>Fast model</span><i class="icon ph ph-check invisible" data-check aria-hidden="true"></i></button>
       </div>
@@ -632,7 +632,7 @@ COMPONENTS = [
         "html": f"""<div class="group inline-block">
 <button class="{BTN_SECONDARY}" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending"></i><span>Sort</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
 <div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
-  <div class="flex flex-col" role="listbox" aria-label="Sort by">
+  <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
     <a href="#" class="{MENU_ITEM}" role="option" aria-selected="true"><i class="icon ph ph-clock"></i><span class="grow">Last edited</span></a>
     <a href="#" class="{MENU_ITEM}" role="option" aria-selected="false"><i class="icon ph ph-text-aa"></i><span class="grow">Name</span></a>
   </div>
@@ -1324,7 +1324,7 @@ COMPONENTS = [
         "summary": "The menu a right-click opens, at the pointer: the same items as an action menu, each with its shortcut. The area is focusable, so Shift+F10 or the menu key opens it too, at the area's centre.",
         "html": """<div tabindex="0" data-context-menu="doc-context" class="flex items-center justify-center p-xl rounded-md border-2 border-dashed border-neutral-6 text-center select-none" aria-label="Design canvas, right-click for actions"><p class="text-base fg-neutral-11">Right-click here, or focus it and press Shift+F10.</p></div>
 <div id="doc-context" popover class="w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
-  <div class="flex flex-col" role="menu" aria-label="Canvas actions">
+  <div class="flex flex-col gap-inset" role="menu" aria-label="Canvas actions">
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" role="menuitem"><i class="icon ph ph-scissors"></i><span class="grow text-start">Cut</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌘X</span></button>
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Copy</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌘C</span></button>
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" role="menuitem"><i class="icon ph ph-clipboard-text"></i><span class="grow text-start">Paste</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌘V</span></button>
@@ -1366,7 +1366,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "html": f"""<div class="inline-block">
 <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" popovertarget="doc-actions" aria-label="Actions for Q3 report"><i class="icon ph-bold ph-dots-three-vertical"></i></button>
 <div id="doc-actions" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
-  <div class="flex flex-col" role="menu" aria-label="Actions for Q3 report">
+  <div class="flex flex-col gap-inset" role="menu" aria-label="Actions for Q3 report">
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-pencil-simple"></i><span class="grow text-start">Rename</span></button>
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Duplicate</span></button>
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-share-network"></i><span class="grow text-start">Share</span></button>
@@ -1440,7 +1440,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
   <div class="flex items-center gap-gutter px-md py-xs border-b border-neutral-6">
     <i class="icon ph ph-magnifying-glass fg-neutral-11"></i><input class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0" role="combobox" aria-expanded="true" aria-controls="doc-cmd-results" aria-label="Search commands" placeholder="Search commands" value="new">
   </div>
-  <ul id="doc-cmd-results" role="listbox" class="flex flex-col p-inset list-none">
+  <ul id="doc-cmd-results" role="listbox" class="flex flex-col gap-inset p-inset list-none">
     <li role="presentation" class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Create</li>
     <li role="option" aria-selected="true" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-file-plus"></i><span class="grow">New document</span></li>
     <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"><i class="icon ph ph-folder-plus"></i><span class="grow">New folder</span></li>
@@ -1489,7 +1489,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
   <button class="inline-flex items-center justify-center h-control px-control rounded-s-sm rounded-e-xs state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk"></i><span>Save</span></button>
   <button class="inline-flex items-center justify-center size-control shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast cursor-pointer" popovertarget="doc-save-menu" aria-haspopup="menu" aria-label="More save options"><i class="icon icon-sm ph-bold ph-caret-down"></i></button>
   <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
-    <div class="flex flex-col" role="menu" aria-label="More save options">
+    <div class="flex flex-col gap-inset" role="menu" aria-label="More save options">
       <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Save as copy</span></button>
       <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-file-arrow-down"></i><span class="grow text-start">Save and download</span></button>
     </div>

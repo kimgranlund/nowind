@@ -94,7 +94,7 @@
       {
         "part": "results",
         "element": "ul",
-        "class": "flex flex-col p-inset list-none",
+        "class": "flex flex-col p-inset list-none gap-inset",
         "attrs": {
           "id": "{id}-results",
           "role": "listbox"

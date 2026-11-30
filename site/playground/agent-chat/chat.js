@@ -11,7 +11,6 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   const ROUND = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer";
-  const QUIET = "select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer";
   const TRIGGER = "inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
   const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer";
   const HEAD = "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11";
@@ -109,7 +108,7 @@
         <div id="pg-pick" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
           <div class="flex flex-col">
             <span class="${HEAD}" id="pg-pick-model">Model</span>
-            <div class="flex flex-col" role="listbox" aria-labelledby="pg-pick-model" data-list="model"></div>
+            <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="pg-pick-model" data-list="model"></div>
             <div class="flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-6" data-thinking>
               <div class="flex justify-between text-sm font-medium"><label for="pg-level">Thinking</label><span class="fg-accent-1-11" data-level-name></span></div>
               <input id="pg-level" type="range" min="0" step="1" class="w-full" data-level>
@@ -186,10 +185,13 @@
       </span>`;
     }).join("");
     const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
-    if (avail.length) box.insertAdjacentHTML("beforeend", `<select data-add class="${QUIET.replace("h-control", "h-nested").replace("px-control", "px-nested")} text-sm" aria-label="Add context"><option value="">Add context</option>${avail.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("")}</select>`);
+    if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-nested px-nested rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph ph-plus" aria-hidden="true"></i><span>Add context</span></button>
+      <div id="pg-add" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
+        <div class="flex flex-col gap-inset" role="menu" aria-label="Add context">${avail.map((s) => `<button type="button" role="menuitem" data-source="${esc(s.id)}" class="${OPTION.replace("justify-between ", "")}"><i class="icon ph ${ICON[s.type] || "ph-file"}" aria-hidden="true"></i><span>${esc(s.label)}</span></button>`).join("")}</div>
+      </div>`);
     box.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => { attached = attached.filter((x) => x !== b.dataset.remove); chips(); }));
-    box.querySelector("[data-add]")?.addEventListener("change", (e) => { if (e.target.value) { attached.push(e.target.value); chips(); } });
-    box.querySelectorAll("[popover]").forEach((p) => p.addEventListener("toggle", async (e) => {
+    box.querySelector("#pg-add")?.addEventListener("click", (e) => { const b = e.target.closest("[data-source]"); if (b) { attached.push(b.dataset.source); chips(); } });
+    box.querySelectorAll('[popover][id^="ctx-"]').forEach((p) => p.addEventListener("toggle", async (e) => {
       if (e.newState !== "open" || mode !== "live") return;
       const out = p.querySelector("[data-size]");
       if (out.textContent) return;
