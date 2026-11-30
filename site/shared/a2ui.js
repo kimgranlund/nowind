@@ -206,6 +206,7 @@ export class Surface {
         const levels = [].concat(this.resolve(node.levels) ?? []);
         value = levels[Number(e.target.value)] ?? "";
         for (const l of wrap.querySelectorAll("[data-chosen-level], [data-level-name]")) l.textContent = value;
+        for (const l of wrap.querySelectorAll("[data-chosen-level]")) l.hidden = Number(e.target.value) === 0;  // the first level (Off) goes unnamed
         e.target.setAttribute("aria-valuetext", value);
       } else if (dom === "group") {
         const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);

@@ -86,6 +86,21 @@ export function checkSurface(input, catalog) {
   if (!ids.has("root")) problems.push("no component has id root");
   for (const c of input.components) for (const child of childIds(c)) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
   if (input.data !== undefined && (typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
+  // A chart that is a widget's body runs to the widget's edges under the widget's own header: it takes no caption of
+  // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
+  // large widget the full size, so its axis labels show. A range chart is rows, and sits in the inset like a list.
+  const byId = new Map(input.components.map((c) => [c.id, c]));
+  for (const w of input.components.filter((c) => /^widget$/i.test(c.component))) {
+    for (const id of childIds(w)) {
+      const c = byId.get(id);
+      if (!c || !/^chart$/i.test(c.component)) continue;
+      if (c.caption !== false) problems.push(`${c.id}: a chart in a widget takes caption: false; the widget's title names it`);
+      if (c.kind === "range") continue;  // a range chart is rows of text, laid in the widget's inset like any list
+      if (c.frame !== "flush") problems.push(`${c.id}: a chart in a widget takes frame: "flush", so its labels step in to the widget's padding`);
+      if (w.body !== "bleed") problems.push(`${w.id}: a widget whose body is a chart takes body: "bleed", so the chart runs to its edges`);
+      if (w.size === "large" && c.size !== "full") problems.push(`${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
+    }
+  }
   // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.
   const paths = [];
   const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) paths.push(v.path); else Object.values(v).forEach(walk); } };

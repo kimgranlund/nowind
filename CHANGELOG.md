@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Agent-drawn widgets:** the gateway's surface check now holds a chart that is a widget's body to the widget recipe (no caption of its own, the flush frame, a bleeding body, and the full size in a large widget so its axis labels show), sending the problems back to the model; a range chart, which is rows, is exempt. The Widget catalog entry says the same. The agent chat lays surfaces on a two-column grid, so a small widget takes one cell; it renders a lead line followed by a list as a paragraph and a list; and the model button leaves the first thinking level (Off) unnamed, in the playground, the Composer contract and the runtime.
+
 - **Menus space their options:** every menu and listbox, and the customizable select's picker, puts the inset between its options (new `gap-inset`), so a hovered option and the chosen one never merge. The playground's Add context is a small button that opens a menu of sources.
 
 - **Composer model menu:** the model is a quiet pill button that names the choice and opens a list of options (`role="listbox"`), each its label at the start and a check at the end, under a plain heading; the A2UI runtime binds it with `selected`, moves the check and renames the button. Composer also takes `levels` and a bound `level` (thinking: Off, Low, Medium, High): the button names the level beside the model, and its menu sets it with a stepped slider, bound as `level` and computed by a new `steps` derive. The agent chat playground shows the model and its thinking level on one button (Sonnet 5.5 Medium); its menu lists the models and sets thinking with a stepped slider. Its Live or Replay status is a small badge just before that button.

@@ -30,11 +30,18 @@
       const prose = parts[i];
       for (const block of prose.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean)) {
         const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code class="text-mono-sm">$1</code>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-        const lines = block.split("\n");
-        if (lines.every((l) => /^\s*[-*] /.test(l))) out.push(`<ul class="flex flex-col gap-3xs ps-md list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
-        else if (lines.every((l) => /^\s*\d+\. /.test(l))) out.push(`<ol class="flex flex-col gap-3xs ps-md list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
-        else if (/^#{1,4} /.test(block)) out.push(`<p class="text-base font-semibold">${inline(block.replace(/^#+ /, ""))}</p>`);
-        else out.push(`<p class="text-base">${inline(block).replace(/\n/g, "<br>")}</p>`);
+        // A block may hold a lead line and a list under it: each run of list lines is a list, the rest a paragraph.
+        const runs = [];
+        for (const line of block.split("\n")) {
+          const kind = /^\s*[-*] /.test(line) ? "ul" : /^\s*\d+\. /.test(line) ? "ol" : "p";
+          if (runs.at(-1)?.kind === kind) runs.at(-1).lines.push(line); else runs.push({ kind, lines: [line] });
+        }
+        for (const { kind, lines } of runs) {
+          if (kind === "ul") out.push(`<ul class="flex flex-col gap-3xs ps-md list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
+          else if (kind === "ol") out.push(`<ol class="flex flex-col gap-3xs ps-md list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
+          else if (/^#{1,4} /.test(lines[0]) && lines.length === 1) out.push(`<p class="text-base font-semibold">${inline(lines[0].replace(/^#+ /, ""))}</p>`);
+          else out.push(`<p class="text-base">${inline(lines.join("\n")).replace(/\n/g, "<br>")}</p>`);
+        }
       }
       if (parts[i + 2] !== undefined) {
         out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-6 overflow-hidden"><figcaption class="flex items-center justify-between gap-sm ps-md pe-xs py-3xs border-b border-neutral-6"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="p-md overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
@@ -57,7 +64,7 @@
     feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-sm">
       ${session.presentation === "agent" ? '<ol data-steps role="list" aria-label="Steps" class="flex flex-col list-none p-0"></ol>' : ""}
       <div data-text class="flex flex-col gap-xs max-w-text"></div>
-      <div data-surfaces class="flex flex-col gap-sm max-w-form" hidden></div>
+      <div data-surfaces class="grid grid-cols-2 gap-sm max-w-form" hidden></div>
       <div data-actions class="flex flex-wrap items-center gap-3xs" hidden>
         <button type="button" data-copy-answer class="${GHOST}" aria-label="Copy answer"><i class="icon ph ph-copy"></i></button>
         <span data-meta class="ps-xs text-sm fg-neutral-11 tabular-nums"></span>
@@ -83,7 +90,10 @@
         box.hidden = false;
         // A surface drawn again replaces the earlier drawing, so its derived ids (a dialog's, a tab's) stay unique on the page.
         for (const old of feed.querySelectorAll(`[data-surface="${CSS.escape(e.surfaceId)}"]`)) old.remove();
-        box.insertAdjacentHTML("beforeend", `<div data-surface="${esc(e.surfaceId)}"></div>`);
+        // Surfaces sit on a two-column grid, as widgets do on a home screen: a small widget takes one cell, the rest the row.
+        const root = e.messages.find((m) => m.updateComponents)?.updateComponents.components.find((c) => c.id === "root");
+        const cell = /^widget$/i.test(root?.component || "") && (root.size || "small") === "small" ? "col-span-1" : "col-span-2";
+        box.insertAdjacentHTML("beforeend", `<div data-surface="${esc(e.surfaceId)}" class="${cell} min-w-0"></div>`);
         const target = box.lastElementChild;
         const { lib, Surface } = await a2ui();
         const surface = new Surface(target, lib, { onAction: (a) => act(a, e.surfaceId), onError: (errs) => this.error(errs.join(" ")) });
@@ -140,7 +150,7 @@
       slider.value = Math.max(0, levels.indexOf(level));
       slider.setAttribute("aria-valuetext", short(level));
       form.querySelector("[data-level-name]").textContent = short(level);
-      trigger.innerHTML = `<span>${esc(m.label)}${levels.length > 1 && level ? ` <span class="fg-neutral-11">${esc(short(level))}</span>` : ""}</span>`;
+      trigger.innerHTML = `<span>${esc(m.label)}${levels.length > 1 && levels.indexOf(level) > 0 ? ` <span class="fg-neutral-11">${esc(short(level))}</span>` : ""}</span>`;
     };
     form.querySelector("#pg-pick")?.addEventListener("click", (e) => {
       const o = e.target.closest('[role="option"]');

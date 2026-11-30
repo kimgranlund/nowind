@@ -53,7 +53,7 @@
     },
     "levels": {
       "type": "options",
-      "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too and its menu sets it with a stepped slider."
+      "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too (not the first, which means none: Off) and its menu sets it with a stepped slider."
     },
     "level": {
       "type": "string",
@@ -175,9 +175,20 @@
                 "part": "model-level",
                 "element": "span",
                 "class": "ms-2xs fg-neutral-11",
-                "when": "levels&level",
+                "when": "levels&level&step.index>0",
                 "attrs": {
                   "data-chosen-level": "true"
+                },
+                "text": "{level}"
+              },
+              {
+                "part": "model-level-off",
+                "element": "span",
+                "class": "ms-2xs fg-neutral-11",
+                "when": "levels&level&step.index<1",
+                "attrs": {
+                  "data-chosen-level": "true",
+                  "hidden": true
                 },
                 "text": "{level}"
               }

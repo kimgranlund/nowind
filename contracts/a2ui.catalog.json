@@ -1242,7 +1242,7 @@
             "type": "string"
           },
           "minItems": 1,
-          "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too and its menu sets it with a stepped slider."
+          "description": "Thinking levels, least first (Off, Low, Medium, High): with two or more, the model button names the level too (not the first, which means none: Off) and its menu sets it with a stepped slider."
         },
         "level": {
           "$ref": "#/$defs/DynamicString",
@@ -3798,7 +3798,7 @@
     },
     "Widget": {
       "type": "object",
-      "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (its minimum: in a box too narrow for its content it grows taller rather than cut the content off) (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (a title and a smaller subtitle, then a note and an icon at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
+      "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (its minimum: in a box too narrow for its content it grows taller rather than cut the content off) (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (a title and a smaller subtitle, then a note and an icon at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart. A chart as its body takes body bleed, and the chart caption false (the widget's title names it), frame flush, and size snapshot, or full in a large widget so its axis labels show.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"

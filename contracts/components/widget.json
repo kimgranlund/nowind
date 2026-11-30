@@ -8,7 +8,7 @@
   "a2ui": {
     "name": "Widget"
   },
-  "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (its minimum: in a box too narrow for its content it grows taller rather than cut the content off) (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (a title and a smaller subtitle, then a note and an icon at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart.",
+  "description": "The frame of a home-screen style widget: a rounded surface at a fixed shape (its minimum: in a box too narrow for its content it grows taller rather than cut the content off) (small and large square, medium twice as wide as tall) that fills the width its layout gives it, with an optional header (a title and a smaller subtitle, then a note and an icon at the end) over its body. The body is inset at the card's padding, or bleeds to the edges for a chart. A chart as its body takes body bleed, and the chart caption false (the widget's title names it), frame flush, and size snapshot, or full in a large widget so its axis labels show.",
   "props": {
     "id": {
       "type": "id",
