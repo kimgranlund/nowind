@@ -5559,7 +5559,8 @@
       ],
       "use": [
         "A popover opened by popovertarget: it closes on Escape and outside clicks, with no script.",
-        "Keep the draft when the panel closes."
+        "Keep the draft when the panel closes.",
+        "Its title bar is the handle: drag it to move the panel, or focus the grip at its start and use the arrow keys (Shift for bigger steps); Home puts the panel back by its launcher. The script stores the place in --x and --y, read by start-(--x) top-(--y) with inset-auto, in place of the anchor class."
       ],
       "avoid": [
         "Covering the page's own primary action with the launcher."
@@ -5573,6 +5574,7 @@
         "border-0",
         "border-neutral-6",
         "border-transparent",
+        "cursor-grab",
         "cursor-pointer",
         "disabled:fg-neutral-11",
         "fg-accent-1-contrast",
@@ -5600,7 +5602,6 @@
         "outline-0",
         "p-inset",
         "p-sm",
-        "ps-control",
         "px-0",
         "px-control",
         "px-sm",
@@ -5612,14 +5613,17 @@
         "rounded-md",
         "rounded-sm",
         "select-base",
+        "select-none",
         "self-end",
         "shadow-lg",
         "shadow-xl",
         "shrink-0",
         "size-control",
+        "sr-only",
         "state",
         "text-base",
         "text-lg",
+        "touch-none",
         "transition",
         "w-fit",
         "w-full"

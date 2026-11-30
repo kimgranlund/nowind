@@ -8901,6 +8901,13 @@
       "page": "site/docs/classes.html#class-inset-0"
     },
     {
+      "class": "inset-auto",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "inset: auto",
+      "page": "site/docs/classes.html#class-inset-auto"
+    },
+    {
       "class": "@container",
       "category": "Layout and misc",
       "semantic": false,
@@ -10271,6 +10278,34 @@
       "semantic": false,
       "declares": "user-select: auto",
       "page": "site/docs/classes.html#class-select-auto"
+    },
+    {
+      "class": "touch-auto",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "touch-action: auto",
+      "page": "site/docs/classes.html#class-touch-auto"
+    },
+    {
+      "class": "touch-none",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "touch-action: none",
+      "page": "site/docs/classes.html#class-touch-none"
+    },
+    {
+      "class": "touch-pan-x",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "touch-action: pan-x",
+      "page": "site/docs/classes.html#class-touch-pan-x"
+    },
+    {
+      "class": "touch-pan-y",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "touch-action: pan-y",
+      "page": "site/docs/classes.html#class-touch-pan-y"
     },
     {
       "class": "visible",

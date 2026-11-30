@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Draggable floating chat:** the Floating agent session's title bar moves the panel by pointer, and a grip at its start moves it with the arrow keys (Shift for bigger steps); Home puts it back by its launcher. The place is held in `--x` and `--y`, read by `start-(--x) top-(--y)`. New utilities `inset-auto` and `touch-auto`, `touch-none`, `touch-pan-x`, `touch-pan-y` (Tailwind v4 names).
+
 - **Composer in a panel:** Composer takes `nested`: inside a panel padded at the inset (`p-inset rounded-md`, the floating agent session's popover) it takes `rounded-sm`, one corner step down, so it is never rounder than the panel around it; elsewhere it keeps `rounded-outer`.
 
 - **Widget header baselines:** a header with a note (12 unread) lines the title and the note up on one baseline, the icon centred beside them; without a note it centres as before.

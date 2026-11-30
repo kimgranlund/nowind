@@ -84,6 +84,7 @@ add("shrink", "flex-shrink: 1");
 add("shrink-0", "flex-shrink: 0");
 for (const p of ["static", "relative", "absolute", "fixed", "sticky"]) add(p, `position: ${p}`);
 add("inset-0", "inset: 0");
+add("inset-auto", "inset: auto");
 add("@container", "container-type: inline-size");
 for (const p of ["top", "right", "bottom", "left"]) {
   add(`${p}-0`, `${p}: 0`);
@@ -423,6 +424,7 @@ add("mark-sm", "--_mark: var(--mark-sm)");
 add("mark-md", "--_mark: var(--mark-md)");
 add("mark-lg", "--_mark: var(--mark-lg)");
 for (const s of ["none", "text", "all", "auto"]) add(`select-${s}`, `user-select: ${s}`);
+for (const t of ["auto", "none", "pan-x", "pan-y"]) add(`touch-${t}`, `touch-action: ${t}`);
 for (const a of ["baseline", "top", "middle", "bottom", "text-top", "text-bottom"]) add(`align-${a}`, `vertical-align: ${a}`);
 add("visible", "visibility: visible");
 add("invisible", "visibility: hidden");

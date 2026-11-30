@@ -162,6 +162,44 @@ def connection(icon, tone, name, connected):
     </li>"""
 
 
+DRAG_SCRIPT = """<script>
+document.querySelectorAll("[data-drag]:not([data-drag-ready])").forEach((handle) => {
+  handle.dataset.dragReady = "";
+  const panel = document.getElementById(handle.dataset.drag);
+  const anchor = [...panel.classList].find((c) => c.startsWith("anchor-"));
+  const moved = ["inset-auto", "start-(--x)", "top-(--y)", "m-0"];
+  const place = (x, y) => {
+    const r = panel.getBoundingClientRect();
+    panel.style.setProperty("--x", `${Math.round(Math.min(Math.max(0, x), innerWidth - r.width))}px`);
+    panel.style.setProperty("--y", `${Math.round(Math.min(Math.max(0, y), innerHeight - r.height))}px`);
+    if (anchor) panel.classList.remove(anchor);
+    panel.classList.add(...moved);
+  };
+  const reset = () => { panel.classList.remove(...moved); if (anchor) panel.classList.add(anchor); };
+  let grab = null;
+  const key = handle.querySelector("[data-drag-key]") || handle;
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("button:not([data-drag-key])")) return;
+    const r = panel.getBoundingClientRect();
+    grab = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.replace("cursor-grab", "cursor-grabbing");
+    e.preventDefault();
+  });
+  handle.addEventListener("pointermove", (e) => { if (grab) place(e.clientX - grab.dx, e.clientY - grab.dy); });
+  const drop = () => { grab = null; handle.classList.replace("cursor-grabbing", "cursor-grab"); };
+  handle.addEventListener("pointerup", drop);
+  handle.addEventListener("pointercancel", drop);
+  key.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 64 : 16, r = panel.getBoundingClientRect();
+    const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (by) { e.preventDefault(); place(r.left + by[0], r.top + by[1]); }
+    else if (e.key === "Home") { e.preventDefault(); reset(); }
+  });
+});
+</script>"""
+
+
 PATTERNS = [
     {
         "slug": "sign-in", "since": "0.20.0", "name": "Sign in", "icon": "ph-sign-in", "group": "Account",
@@ -623,8 +661,10 @@ PATTERNS = [
   <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots"></i></button>
   <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-xl">
     <div class="flex flex-col gap-xs">
-      <div class="flex items-center gap-3xs ps-control" role="toolbar" aria-label="Chat actions">
+      <div class="flex items-center gap-3xs cursor-grab touch-none select-none" role="toolbar" aria-label="Chat actions" data-drag="pat-float">
+        <button class="{GHOST_ICON.replace("cursor-pointer", "cursor-grab")} touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical"></i></button>
         <span class="grow text-lg font-semibold">Chat</span>
+        <span id="pat-float-move-help" class="sr-only">Drag the title bar, or use the arrow keys here; Home puts the chat back.</span>
         <button class="{GHOST_ICON}" aria-label="Open as a page"><i class="icon ph ph-arrows-out-simple"></i></button>
         <button class="{GHOST_ICON}" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus"></i></button>
       </div>
@@ -635,8 +675,9 @@ PATTERNS = [
       {composer(chips=False, ident="pat-float-composer", nested=True)}
     </div>
   </div>
-</div>""",
-        "use": ["A <code>popover</code> opened by <code>popovertarget</code>: it closes on Escape and outside clicks, with no script.", "Keep the draft when the panel closes."],
+</div>
+{DRAG_SCRIPT}""",
+        "use": ["A <code>popover</code> opened by <code>popovertarget</code>: it closes on Escape and outside clicks, with no script.", "Keep the draft when the panel closes.", "Its title bar is the handle: drag it to move the panel, or focus the grip at its start and use the arrow keys (Shift for bigger steps); Home puts the panel back by its launcher. The script stores the place in <code>--x</code> and <code>--y</code>, read by <code>start-(--x) top-(--y)</code> with <code>inset-auto</code>, in place of the anchor class."],
         "avoid": ["Covering the page's own primary action with the launcher."],
     },
     {

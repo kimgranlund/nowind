@@ -1260,7 +1260,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-315 classes.
+320 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1367,6 +1367,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fixed` | `position: fixed` |
 | `.sticky` | `position: sticky` |
 | `.inset-0` | `inset: 0` |
+| `.inset-auto` | `inset: auto` |
 | `.@container` | `container-type: inline-size` |
 | `.top-0` | `top: 0` |
 | `.top-full` | `top: 100%` |
@@ -1563,6 +1564,10 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.select-text` | `user-select: text` |
 | `.select-all` | `user-select: all` |
 | `.select-auto` | `user-select: auto` |
+| `.touch-auto` | `touch-action: auto` |
+| `.touch-none` | `touch-action: none` |
+| `.touch-pan-x` | `touch-action: pan-x` |
+| `.touch-pan-y` | `touch-action: pan-y` |
 | `.visible` | `visibility: visible` |
 | `.invisible` | `visibility: hidden` |
 | `.aspect-square` | `aspect-ratio: 1 / 1` |
