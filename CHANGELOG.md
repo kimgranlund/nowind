@@ -4,7 +4,7 @@
 
 - **Draggable floating chat:** the Floating agent session's title bar moves the panel by pointer, and a grip at its start moves it with the arrow keys (Shift for bigger steps); Home puts it back by its launcher. The place is held in `--x` and `--y`, read by `start-(--x) top-(--y)`. New utilities `inset-auto` and `touch-auto`, `touch-none`, `touch-pan-x`, `touch-pan-y` (Tailwind v4 names).
 
-- **Composer in a panel:** Composer takes `frame`: `box` (bordered, `rounded-outer`) or `flush`, no box: a rule above it and its text at the control padding, for a composer at the foot of a panel that already frames it. The floating agent session's chat and the app shell's copilot panel use `flush`. The text area has no block padding of its own, so the text sits as far from the top as from the side.
+- **Composer geometry:** the composer has no padding of its own; its rows do. The text (and any chips) starts half a control's height in from the edge (`px-control`, with `py-sm` above and below the text), and the row of round keys sits at the inset (`px-inset pb-inset`). A boxed composer takes `rounded-lg`, which is its border, the inset and half a control's height, so the round keys at its foot follow its corners. Composer takes `frame`: `box`, or `flush` (no box, a rule above it) for a composer at the foot of a panel that already frames it; the floating agent session's chat and the app shell's copilot panel use `flush`.
 
 - **Widget header baselines:** a header with a note (12 unread) lines the title and the note up on one baseline, the icon centred beside them; without a note it centres as before.
 

@@ -48,13 +48,13 @@
         "flush"
       ],
       "default": "box",
-      "description": "box (a bordered box with rounded-outer corners, so its chips' ends follow them) or flush (no box: a rule above it, its text at the control padding, for a composer at the foot of a panel that already frames it, such as a floating chat)."
+      "description": "box (a bordered box, rounded-lg: its border, the inset and half a control's height, so the round keys at its foot, held at the inset, follow its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
     }
   },
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col gap-xs border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "class": "flex flex-col border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"
@@ -63,7 +63,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-2xs",
+        "class": "flex flex-wrap items-center gap-2xs px-control pt-sm",
         "when": "chips",
         "attrs": {
           "role": "toolbar",
@@ -93,7 +93,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "p-0 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "class": "px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "2",
@@ -105,7 +105,7 @@
       {
         "part": "actions",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-3xs",
+        "class": "flex flex-wrap items-center gap-3xs px-inset pb-inset",
         "attrs": {
           "role": "toolbar",
           "aria-label": "Message actions"
@@ -196,8 +196,8 @@
     ],
     "variants": {
       "frame": {
-        "box": "p-sm border rounded-outer",
-        "flush": "px-control py-sm border-t"
+        "box": "border rounded-lg",
+        "flush": "border-t"
       }
     }
   },

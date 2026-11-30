@@ -1233,7 +1233,7 @@
             "box",
             "flush"
           ],
-          "description": "box (a bordered box with rounded-outer corners, so its chips' ends follow them) or flush (no box: a rule above it, its text at the control padding, for a composer at the foot of a panel that already frames it, such as a floating chat).",
+          "description": "box (a bordered box, rounded-lg: its border, the inset and half a control's height, so the round keys at its foot, held at the inset, follow its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat).",
           "default": "box"
         },
         "action": {
