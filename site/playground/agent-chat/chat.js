@@ -99,7 +99,7 @@
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
-      <div class="flex flex-wrap items-center gap-3xs ps-control pe-inset pb-inset" role="toolbar" aria-label="Message actions">
+      <div class="flex flex-wrap items-center gap-0 ps-control pe-inset pb-inset" role="toolbar" aria-label="Message actions">
         <span data-mode role="status"></span>
         <span class="grow"></span>
         ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>

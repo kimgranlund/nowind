@@ -1991,6 +1991,8 @@
 [".py-inset", "docs/classes.html#class-py-inset", "Class", "padding-block: var(--inset)"],
 [".pt-inset", "docs/classes.html#class-pt-inset", "Class", "padding-top: var(--inset)"],
 [".pb-inset", "docs/classes.html#class-pb-inset", "Class", "padding-bottom: var(--inset)"],
+[".ps-inset", "docs/classes.html#class-ps-inset", "Class", "padding-inline-start: var(--inset)"],
+[".pe-inset", "docs/classes.html#class-pe-inset", "Class", "padding-inline-end: var(--inset)"],
 [".text-left", "docs/classes.html#class-text-left", "Class", "text-align: left"],
 [".text-center", "docs/classes.html#class-text-center", "Class", "text-align: center"],
 [".text-right", "docs/classes.html#class-text-right", "Class", "text-align: right"],

@@ -1401,6 +1401,8 @@
   .py-inset { padding-block: var(--inset); }
   .pt-inset { padding-top: var(--inset); }
   .pb-inset { padding-bottom: var(--inset); }
+  .ps-inset { padding-inline-start: var(--inset); }
+  .pe-inset { padding-inline-end: var(--inset); }
   .gap-field { gap: var(--field-gap); }
   .gap-row { gap: var(--row-gap); }
   .gap-group { gap: var(--group-gap); }
@@ -1567,7 +1569,6 @@
   .px-control:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--control-icon-padding); }
   .px-control:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .px-control:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--control-icon-padding); }
-  @supports (appearance: base-select) { select.px-control:where(.h-control.select-base) { padding-inline-end: 0; } select.px-control:where(.h-control.select-base)::picker-icon { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); } }
   @supports selector(::-webkit-calendar-picker-indicator) { input.px-control:where(.h-control:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; } input.px-control:where(.h-control:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); padding: calc((var(--control-height) - 2 * var(--border-width) - var(--icon-md)) / 2); } }
   .px-nested:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: var(--nested-icon-padding); }
   .px-nested:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: var(--nested-icon-padding); }
@@ -1582,7 +1583,6 @@
   .px-nested:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }
   .px-nested:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .px-nested:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--nested-icon-padding); }
-  @supports (appearance: base-select) { select.px-nested:where(:is(.h-nested, .h-full).select-base) { padding-inline-end: 0; } select.px-nested:where(:is(.h-nested, .h-full).select-base)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); } }
   @supports selector(::-webkit-calendar-picker-indicator) { input.px-nested:where(:is(.h-nested, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; } input.px-nested:where(:is(.h-nested, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); padding: calc((var(--nested-height) - 2 * var(--border-width) - var(--icon-md)) / 2); } }
   @scope (.material-physical) to (.material-flat, .material-frosted, .material-glass, .material-outline) {
     .relief-raised, :scope.relief-raised { background-image: linear-gradient(var(--paint-face-top), transparent, transparent, var(--paint-face-bottom)); border-color: var(--paint-bevel-top) transparent var(--paint-bevel-bottom); background-origin: border-box; box-shadow: 0 0 0 0.5px var(--paint-bevel-ring), var(--shadow-sm); }

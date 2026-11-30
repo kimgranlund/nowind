@@ -7697,6 +7697,20 @@
       "page": "site/docs/classes.html#class-pb-inset"
     },
     {
+      "class": "ps-inset",
+      "category": "Spacing",
+      "semantic": false,
+      "declares": "padding-inline-start: var(--inset)",
+      "page": "site/docs/classes.html#class-ps-inset"
+    },
+    {
+      "class": "pe-inset",
+      "category": "Spacing",
+      "semantic": false,
+      "declares": "padding-inline-end: var(--inset)",
+      "page": "site/docs/classes.html#class-pe-inset"
+    },
+    {
       "class": "text-left",
       "category": "Typography",
       "semantic": false,

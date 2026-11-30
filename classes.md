@@ -839,7 +839,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Spacing
 
-338 classes.
+340 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1181,6 +1181,8 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.py-inset` | `padding-block: var(--inset)` |
 | `.pt-inset` | `padding-top: var(--inset)` |
 | `.pb-inset` | `padding-bottom: var(--inset)` |
+| `.ps-inset` | `padding-inline-start: var(--inset)` |
+| `.pe-inset` | `padding-inline-end: var(--inset)` |
 
 ## Typography
 

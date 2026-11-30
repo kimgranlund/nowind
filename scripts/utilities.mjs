@@ -382,6 +382,9 @@ for (const [lv, v] of Object.entries(LEVEL_PAD)) {
   add(`pt-${lv}`, `padding-top: ${v}`);
   add(`pb-${lv}`, `padding-bottom: ${v}`);
 }
+// The inset also pads one inline side: a row whose start is text (padded ps-control) and whose end is a round key held at the inset.
+add("ps-inset", "padding-inline-start: var(--inset)");
+add("pe-inset", "padding-inline-end: var(--inset)");
 add("gap-field", "gap: var(--field-gap)");
 add("gap-row", "gap: var(--row-gap)");
 add("gap-group", "gap: var(--group-gap)");
@@ -955,9 +958,6 @@ for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-paddi
   // A date or time input that is itself a control ends in its picker key as a cell: a square as tall as its inside, the
   // glyph centred, no padding beside it. Only where the engine draws the key as a pseudo-element; elsewhere the padding stays.
   const picker = `${box}:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])`;
-  // A customizable select that is itself a control ends in its caret as a cell, the same way: no end padding, the caret a
-  // square as tall as its inside. Only where the engine draws base-select; a native select keeps its padding and arrow.
-  out.push(`  @supports (appearance: base-select) { select.${cls}:where(${box}.select-base) { padding-inline-end: 0; } select.${cls}:where(${box}.select-base)::picker-icon { inline-size: calc(var(${height}) - 2 * var(--border-width)); block-size: calc(var(${height}) - 2 * var(--border-width)); } }`);
   out.push(`  @supports selector(::-webkit-calendar-picker-indicator) { input.${cls}:where(${picker}) { padding-inline-end: 0; } input.${cls}:where(${picker})::-webkit-calendar-picker-indicator { inline-size: calc(var(${height}) - 2 * var(--border-width)); block-size: calc(var(${height}) - 2 * var(--border-width)); padding: calc((var(${height}) - 2 * var(--border-width) - var(--icon-md)) / 2); } }`);
 }
 // ---- Materials (after massimo-v4): a region's material paints the reliefs inside it. The nearest material wins:

@@ -44,10 +44,6 @@
   .btn:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--control-icon-padding); }
   .btn:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .btn:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--control-icon-padding); }
-  @supports (appearance: base-select) {
-    select.px-control:where(.btn.select-base), select.btn:where(.btn.select-base) { padding-inline-end: 0; }
-    select.px-control:where(.btn.select-base)::picker-icon, select.btn:where(.btn.select-base)::picker-icon { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); }
-  }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-control:where(.btn:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])), input.btn:where(.btn:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-control:where(.btn:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator, input.btn:where(.btn:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); padding: calc((var(--control-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
@@ -83,10 +79,6 @@
   .btn-sm:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }
   .btn-sm:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .btn-sm:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--nested-icon-padding); }
-  @supports (appearance: base-select) {
-    select.px-nested:where(:is(.btn-sm, .h-full).select-base), select.btn-sm:where(:is(.btn-sm, .h-full).select-base) { padding-inline-end: 0; }
-    select.px-nested:where(:is(.btn-sm, .h-full).select-base)::picker-icon, select.btn-sm:where(:is(.btn-sm, .h-full).select-base)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }
-  }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-nested:where(:is(.btn-sm, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])), input.btn-sm:where(:is(.btn-sm, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-nested:where(:is(.btn-sm, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator, input.btn-sm:where(:is(.btn-sm, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); padding: calc((var(--nested-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
@@ -120,10 +112,6 @@
   .field:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--control-icon-padding); }
   .field:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .field:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--control-icon-padding); }
-  @supports (appearance: base-select) {
-    select.px-control:where(.field.select-base), select.field:where(.field.select-base) { padding-inline-end: 0; }
-    select.px-control:where(.field.select-base)::picker-icon, select.field:where(.field.select-base)::picker-icon { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); }
-  }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-control:where(.field:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])), input.field:where(.field:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-control:where(.field:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator, input.field:where(.field:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); padding: calc((var(--control-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
@@ -150,10 +138,6 @@
   .badge:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }
   .badge:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .badge:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--nested-icon-padding); }
-  @supports (appearance: base-select) {
-    select.px-nested:where(:is(.badge, .h-full).select-base), select.badge:where(:is(.badge, .h-full).select-base) { padding-inline-end: 0; }
-    select.px-nested:where(:is(.badge, .h-full).select-base)::picker-icon, select.badge:where(:is(.badge, .h-full).select-base)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }
-  }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-nested:where(:is(.badge, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])), input.badge:where(:is(.badge, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-nested:where(:is(.badge, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator, input.badge:where(:is(.badge, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); padding: calc((var(--nested-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
@@ -173,10 +157,6 @@
   .px-control:where(.segmented:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child))))) { column-gap: 0; }
   .px-control:where(.segmented:not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:first-child { margin-inline-end: calc(-1 * var(--gutter)); }
   .px-control:where(.segmented:not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:last-child { margin-inline-start: calc(-1 * var(--gutter)); }
-  @supports (appearance: base-select) {
-    select.px-control:where(.segmented.select-base) { padding-inline-end: 0; }
-    select.px-control:where(.segmented.select-base)::picker-icon { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); }
-  }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-control:where(.segmented:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-control:where(.segmented:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); padding: calc((var(--control-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
@@ -206,10 +186,6 @@
   .segment:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }
   .segment:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .segment:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--nested-icon-padding); }
-  @supports (appearance: base-select) {
-    select.px-nested:where(:is(.h-nested, .segment).select-base), select.segment:where(:is(.h-nested, .segment).select-base) { padding-inline-end: 0; }
-    select.px-nested:where(:is(.h-nested, .segment).select-base)::picker-icon, select.segment:where(:is(.h-nested, .segment).select-base)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }
-  }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-nested:where(:is(.h-nested, .segment):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])), input.segment:where(:is(.h-nested, .segment):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-nested:where(:is(.h-nested, .segment):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator, input.segment:where(:is(.h-nested, .segment):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); padding: calc((var(--nested-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
