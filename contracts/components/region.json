@@ -4,7 +4,7 @@
   "id": "region",
   "docs": "none",
   "name": "Region",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "A layout primitive for the parts of an app shell: a bar, a footer, a sidebar or a side panel. A row or a column with a rule on one side, bar padding so every bar of controls is one height, a width, and when it shows by the nearest container.",
   "a2ui": {
     "name": "Region"

@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "now-playing",
   "name": "Now playing",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "What's playing: the cover with the song and artist in a small widget; beside the cover, how far through it is and previous, pause and next in a medium one; under a large cover, with the mix it's from, in a large one.",
   "sizes": {
     "small": {

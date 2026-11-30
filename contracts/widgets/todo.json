@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "todo",
   "name": "To-do",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "Today's tasks, each a check box bound to the data model: the first three in a small widget, all six in two columns in a medium one, and the list with Add a task in a large one; the header counts what's done.",
   "data": {
     "t0": true,

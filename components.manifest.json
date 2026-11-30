@@ -7523,7 +7523,7 @@
         "whitespace-nowrap",
         "z-10"
       ],
-      "since": "unreleased",
+      "since": "0.25.0",
       "scripted": false,
       "convenience": [
         "badge",
@@ -7603,7 +7603,7 @@
         "text-sm",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.25.0",
       "scripted": false,
       "convenience": [
         "btn",
@@ -7681,7 +7681,7 @@
         "tracking-tight",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.25.0",
       "scripted": false,
       "convenience": []
     },
@@ -7769,7 +7769,7 @@
         "truncate",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.25.0",
       "scripted": false,
       "convenience": [
         "btn-ghost",
@@ -7864,7 +7864,7 @@
         "tracking-tight",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.25.0",
       "scripted": false,
       "convenience": []
     },
@@ -7939,7 +7939,7 @@
         "truncate",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.25.0",
       "scripted": false,
       "convenience": []
     }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.25.0 (2026-11-30)
+
 - **Agent-drawn widgets:** the gateway's surface check now holds a chart that is a widget's body to the widget recipe (no caption of its own, the flush frame, a bleeding body, and the full size in a large widget so its axis labels show), sending the problems back to the model; a range chart, which is rows, is exempt. The Widget catalog entry says the same. The agent chat lays surfaces on a two-column grid, so a small widget takes one cell; it renders a lead line followed by a list as a paragraph and a list; and the model button leaves the first thinking level (Off) unnamed, in the playground, the Composer contract and the runtime. The gateway's catalog context now lists the widgets too, each with its tree at every size, so the agent can name and draw them.
 
 - **Menus space their options:** every menu and listbox, and the customizable select's picker while it is open, puts the inset between its options (new `gap-inset`), so a hovered option and the chosen one never merge. The playground's Add context is a small button that opens a menu of sources.

@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "clock",
   "name": "World clock",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "The time where you are and elsewhere: the time here as the figure with its zone in a small widget, two side by side with their offset in a medium one, and six cities down the side in a large one.",
   "sizes": {
     "small": {

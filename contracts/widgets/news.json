@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "news",
   "name": "News",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "The headlines: the top story under its photo in a small widget, beside it in a medium one, and over two more stories in a large one, each with its source and how long ago it ran.",
   "sizes": {
     "small": {

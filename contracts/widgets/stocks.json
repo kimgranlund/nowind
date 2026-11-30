@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "stocks",
   "name": "Stocks",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the change in money beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
   "sizes": {
     "small": {

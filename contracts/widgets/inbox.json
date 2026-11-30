@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "inbox",
   "name": "Inbox",
-  "since": "unreleased",
+  "since": "0.25.0",
   "description": "Mail waiting: how many are unread as the figure in a small widget, the latest two with who sent them in a medium one, and the latest four with a link to the inbox in a large one.",
   "sizes": {
     "small": {
