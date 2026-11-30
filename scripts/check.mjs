@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy forty-four ways and confirm each check fails
+//   node scripts/check.mjs --self-test  break a copy forty-five ways and confirm each check fails
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { validate } from "./schema.mjs";
 import { checkContracts } from "./contracts.mjs";
 
+const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => {
@@ -104,9 +105,9 @@ function check(root) {
     const text = readFileSync(file, "utf8");
     JSON.parse(text);
     // A token followed by "-{", "-N" or a placeholder is a pattern, a flag followed by a number is a CLI option, and a
-    // name in parentheses is a data property a class reads (h-(--h)), which the markup sets, not the theme.
-    for (const m of text.matchAll(/(?<![\w}(-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
-      if (COMPANIONS.has(m[0].slice(2))) continue;
+    // data property a class reads (h-(--h)) is set by the markup, not the theme (DATA_PROPS in scripts/utilities.mjs).
+    for (const m of text.matchAll(/(?<![\w}-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
+      if (COMPANIONS.has(m[0].slice(2)) || DATA_PROPS.has(m[0])) continue;
       if (!defined.has(m[0])) errors.push(`${rel(file)}: names ${m[0]}, which no CSS file defines. Fix: update the manifest in the same change as the CSS.`);
     }
   }
@@ -296,6 +297,7 @@ if (process.argv.includes("--self-test")) {
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
     ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
     ["pattern tree using a component its docs entry doesn't name", "contracts/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
+    ["manifest naming a missing token inside var()", "theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
     ["widget tree whose root is the wrong size", "contracts/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
     ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs"', '"flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6"'), "card: gap gap-2xs"],
     ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('style="--x: ', 'style="left: 2px; --x: '), "style sets left"],

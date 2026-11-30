@@ -16,8 +16,9 @@ export function niceStep(span, count = 4) {
 
 // A value as printed: grouped digits, at most one decimal, a true minus, the prefix and unit beside it.
 export function format(v, { prefix = "", unit = "" } = {}) {
-  const n = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(Math.abs(v));
-  return `${v < 0 ? "−" : ""}${prefix}${n}${unit}`;
+  const rounded = Math.round(v * 10) / 10;  // the sign follows the printed digits, so -0.04 prints 0, not −0
+  const n = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(Math.abs(rounded));
+  return `${rounded < 0 ? "−" : ""}${prefix}${n}${unit}`;
 }
 
 // The domain: min and max given, else from the data. Columns and areas show magnitude, so they include zero, as in
@@ -94,8 +95,9 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
   const cardFloor = size === "full" && !range && s.min === 0;
   // Labels: about three in a narrow box, about six from the @md container width up. A curve's end labels sit on the
-  // box's edges, so they go.
-  const every = Math.max(1, Math.ceil(n / 3)), half = Math.max(1, Math.ceil(n / 6));
+  // box's edges, so they go, and the tiers spread over its inner points.
+  const inner = curve ? Math.max(1, n - 2) : n;
+  const every = Math.max(1, Math.ceil(inner / 3)), half = Math.max(1, Math.ceil(inner / 6));
   // Bars share the width evenly. Columns and stacked columns keep one gap, 0.7 of a bar, between bars and at both
   // edges, so the spacing reads the same everywhere; a histogram's bins sit flush to the edges with a narrow gap, so
   // the distribution reads as one shape.
@@ -105,7 +107,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const xOf = (i) => r(curve ? (n === 1 ? 50 : (i / (n - 1)) * 100) : bars ? colX(i) + cw / 2 : (i + 0.5) * slot);
   const points = data.map((d, i) => {
     const edge = curve && (i === 0 || i === n - 1);
-    const tier = edge ? "none" : i % every === 0 ? "all" : i % half === 0 ? "wide" : "none";
+    const k = curve ? i - 1 : i;  // a curve counts its tiers from the first inner point, since its end labels go
+    const tier = edge ? "none" : k % every === 0 ? "all" : k % half === 0 ? "wide" : "none";
     const show = d.current === true || tier === "all" ? "flex" : tier === "wide" ? "hidden @md:flex" : "hidden";  // by tier; the current one always
     const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d) };
     if (!p.known) return { ...p, text: "No data" };
@@ -129,8 +132,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     const lo = i === 0 ? 0 : (points[i - 1].cx + p.cx) / 2;  // the strip runs halfway to each neighbour
     const hi = i === n - 1 ? 100 : (points[i + 1].cx + p.cx) / 2;
     p.hx = r(lo); p.hw = r(hi - lo); p.tx = r(((p.cx - lo) / (hi - lo || 1)) * 100);
-    const tip = Math.max(p.y, Math.min(zero, p.y));  // a column's tooltip hangs from its value end
-    p.ty = r(tip);
+    p.ty = r(p.neg ? zero : p.y);  // the tooltip opens above its anchor: a point's value, or a negative column's top (zero)
   });
   const runs = [], dots = [], bridges = [];
   if (curve) {
@@ -181,7 +183,7 @@ export function dots({ items = [], columns = "7", headers = [] } = {}) {
     while (cells.length < n) cells.push({ paint: "invisible", shown: false });
     rows.push({ cells });
   }
-  return { rows, headers: headers.map((h) => ({ text: h })), filled: items.filter((d) => d.state !== "empty").length, total: items.length };
+  return { rows, headers: headers.map((h) => ({ text: h })), filled: items.filter((d) => d.state === "filled" || d.state === "current").length, total: items.length };
 }
 
 // The derive functions a contract may name: each takes the props and returns one value the templates read.
