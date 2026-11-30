@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.24.0 (2026-11-29)
+
 - **Fix: a radio group with nothing chosen no longer looks chosen.** Such radios match `:indeterminate`, and the reset and defaults painted every indeterminate check solid; now only an indeterminate checkbox takes the fill.
 - **Widgets, revised after a visual review:** every widget shares one today (Monday 15 June 2026); the body's parts share its height (`fill`: between, start or end), so content sits at the bottom of a widget, not stranded at the top; the lead figure takes the display size (`text` variant `hero`, text-5xl; the size contract allows it for a widget's one figure); the weather widget keeps its place in the header at every size, shows the week ahead and marks where today's temperature is now on its bar (a range datum's `value`); the calendar numbers its days (a dot's `text`) and paints the days gone quietly (all dots: past `bg-neutral-5`); year progress leads with its share over the weeks at every size; A or B prints each price with its period and what yearly saves, in two even columns; the medium product and accommodation photos fill their half (`row` takes `grow`); the product shows a daypack, the rating a filled star, and the gallery keeps the sun in every square tile.
 - **Drawn trees mark their choice:** a tree drawn outside the runtime (the docs, the review fixtures) marks the option a bound value chooses (`aria-pressed`, `aria-selected` or `aria-current`), as the runtime does, so a segmented control shows its chosen segment.

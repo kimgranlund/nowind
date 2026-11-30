@@ -4,7 +4,7 @@
   "id": "dots",
   "docs": "none",
   "name": "Dots",
-  "since": "unreleased",
+  "since": "0.24.0",
   "a2ui": {
     "name": "Dots"
   },

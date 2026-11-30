@@ -2986,7 +2986,7 @@
         "whitespace-nowrap",
         "z-10"
       ],
-      "since": "unreleased",
+      "since": "0.24.0",
       "scripted": false,
       "convenience": [
         "segment",

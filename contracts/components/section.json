@@ -4,7 +4,7 @@
   "id": "section",
   "docs": "none",
   "name": "Section",
-  "since": "unreleased",
+  "since": "0.24.0",
   "description": "A page section (a hero, a feature band, a call to action): an optional kicker, heading and lead, then its children, a space step apart, at the section padding. Plain on the page, or on the brand solid for the one action a page ends with. Blocks are built from sections. Without a title, give it a label.",
   "a2ui": {
     "name": "Section"

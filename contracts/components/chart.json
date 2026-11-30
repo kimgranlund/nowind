@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "chart",
   "name": "Chart",
-  "since": "unreleased",
+  "since": "0.24.0",
   "a2ui": {
     "name": "Chart"
   },
