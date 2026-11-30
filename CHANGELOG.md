@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Composer chrome isn't selectable:** the Composer's chips row and keys row take `select-none`, so dragging across them selects nothing; the text you type, and a context chip's description, stay selectable.
 - **Review fixes after 0.25.0:** the agent chat's catalog context fits its `maxChars` again, so the agent sees the widgets (the catalog source had been cut before them), and `check.mjs` now fails when an attached context source is cut; the Composer's thinking slider updates the model button when its level is a literal rather than a bound value; the model button names the level even when none is set, and the slider shows only with two levels or more; a chart that leaves its size unset counts as full size in a large widget; the playground's model and Add context buttons wait while an answer runs, and a keyboard pick in the model list keeps its focus. The 0.25.0 notes below now match the code.
 - **Docs and checks after fresh-agent trials:** the README lists the Tailwind names Nowind leaves out (`place-*`, `space-x-*`, `divide-*`, `ring-*` and others) with what to use instead, says the linter runs from a clone of the repository, and says when a card takes an accent border; AGENTS.md says a new type role needs no size-contract entry. The linter no longer notes that a button with `h-control` takes the default height (`h-control` sets the minimum height). The gateway holds every chart under a widget to the widget recipe, not only one that is the widget's direct child.
 

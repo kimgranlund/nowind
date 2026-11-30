@@ -129,7 +129,7 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
 
 def composer(running=False, chips=True, ident="doc-composer", value="", script=True, flush=False):
     chip = """
-  <div class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md" role="toolbar" aria-label="Message context"><span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium"><i class="icon icon-sm ph ph-file-text"></i><span>Release notes</span></span></div>""" if chips else ""
+  <div class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md select-none" role="toolbar" aria-label="Message context"><span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium"><i class="icon icon-sm ph ph-file-text"></i><span>Release notes</span></span></div>""" if chips else ""
     round_ = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer"
     empty = not value
     if running:
@@ -141,7 +141,7 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
     tail = "\n" + COMPOSER_SCRIPT if script and not running else ""
     return f"""<form class="flex flex-col {"border-t" if flush else "border rounded-lg"} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
   <textarea id="{ident}" rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"{off}>{value}</textarea>
-  <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset" role="toolbar" aria-label="Message actions">
+  <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
     <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
     <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span data-chosen>Balanced model</span></button>

@@ -72,7 +72,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-3xs ps-control pe-control pt-md",
+        "class": "flex flex-wrap items-center gap-3xs ps-control pe-control pt-md select-none",
         "when": "chips",
         "attrs": {
           "role": "toolbar",
@@ -114,7 +114,7 @@
       {
         "part": "actions",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-3xs px-inset pb-inset",
+        "class": "flex flex-wrap items-center gap-3xs px-inset pb-inset select-none",
         "attrs": {
           "role": "toolbar",
           "aria-label": "Message actions"
