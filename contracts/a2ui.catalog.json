@@ -90,6 +90,12 @@
           },
           "description": "The actions, in order."
         },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The trigger's icon (list for a menu of links).",
+          "default": "dots-three-vertical"
+        },
         "action": {
           "$ref": "#/$defs/Action",
           "description": "Sent when it is pressed."
@@ -2498,6 +2504,96 @@
       ],
       "additionalProperties": false
     },
+    "Region": {
+      "type": "object",
+      "description": "A layout primitive for the parts of an app shell: a bar, a footer, a sidebar or a side panel. A row or a column with a rule on one side, bar padding so every bar of controls is one height, a width, and when it shows by the nearest container.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Region"
+        },
+        "direction": {
+          "enum": [
+            "row",
+            "column"
+          ],
+          "description": "row (a bar or footer: children side by side, centred) or column (a sidebar or panel: children stacked).",
+          "default": "row"
+        },
+        "gap": {
+          "enum": [
+            "none",
+            "xs",
+            "sm",
+            "md"
+          ],
+          "description": "The space between children.",
+          "default": "none"
+        },
+        "justify": {
+          "enum": [
+            "start",
+            "between"
+          ],
+          "description": "start, or between (the first group at the start and the last at the end: a bar's place and its actions).",
+          "default": "start"
+        },
+        "padding": {
+          "enum": [
+            "none",
+            "bar",
+            "md"
+          ],
+          "description": "none, bar (px-xs py-xs: every bar and footer of controls one height) or md (a page region's inset).",
+          "default": "none"
+        },
+        "rule": {
+          "enum": [
+            "none",
+            "top",
+            "bottom",
+            "start",
+            "end"
+          ],
+          "description": "A rule on one side (border-neutral-6), where one region meets the next.",
+          "default": "none"
+        },
+        "width": {
+          "enum": [
+            "auto",
+            "rail",
+            "panel",
+            "grow"
+          ],
+          "description": "auto, rail (as wide as its content, never squeezed: a sidebar), panel (a third of the shell: a copilot chat or other side content) or grow (takes the rest: the page).",
+          "default": "auto"
+        },
+        "show": {
+          "enum": [
+            "always",
+            "wide",
+            "wider",
+            "narrow"
+          ],
+          "description": "When it shows, by the nearest container: always, wide (from @lg: a sidebar), wider (from @2xl: a side panel) or narrow (below @lg: the menu that holds the sidebar's links).",
+          "default": "always"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What it holds, in order."
+        }
+      },
+      "required": [
+        "id",
+        "component"
+      ],
+      "additionalProperties": false
+    },
     "ResponseActions": {
       "type": "object",
       "description": "The row under a generated answer: copy, helpful and not helpful as pressed toggles, retry, the version switcher, then a quiet line of when and how long.",
@@ -2802,9 +2898,10 @@
         "frame": {
           "enum": [
             "card",
-            "rail"
+            "rail",
+            "flush"
           ],
-          "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height).",
+          "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height). flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar with its brand above and its user below).",
           "default": "card"
         },
         "collapse": {
@@ -7191,7 +7288,7 @@
   "blocks": {
     "app-shell": {
       "name": "App shell",
-      "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header. Narrower than lg the sidebar folds into the navbar's menu.",
+      "description": "The frame of an app in three columns. The sidebar: the brand and workspace at its top, the navigation, and the signed-in user at its foot. The page: a bar with the breadcrumb, the page's actions and notifications, the page itself starting with its header, and the shell's footer. A side panel for a copilot chat or other content. Narrower than lg of the shell the sidebar folds into a menu in the bar, and narrower than 2xl the side panel hides.",
       "patterns": [
         "page-header"
       ],
@@ -7200,79 +7297,63 @@
         {
           "id": "root",
           "gap": "none",
-          "children": [
-            "bar",
-            "body"
-          ],
           "container": true,
+          "children": [
+            "shell"
+          ],
           "component": "Column"
         },
         {
-          "id": "bar",
-          "brand": "Acme",
-          "children": [
-            "alerts",
-            "me"
-          ],
-          "links": "menu",
-          "value": "Home",
-          "items": [
-            {
-              "label": "Home",
-              "href": "#"
-            },
-            {
-              "label": "Inbox",
-              "href": "#"
-            },
-            {
-              "label": "Projects",
-              "href": "#"
-            },
-            {
-              "label": "Team",
-              "href": "#"
-            },
-            {
-              "label": "Settings",
-              "href": "#"
-            }
-          ],
-          "component": "Navbar"
-        },
-        {
-          "id": "alerts",
-          "label": "Notifications",
-          "icon": "bell",
-          "tone": "ghost",
-          "size": "icon",
-          "action": {
-            "name": "notifications"
-          },
-          "component": "Button"
-        },
-        {
-          "id": "me",
-          "initials": "AL",
-          "name": "Ada Lovelace",
-          "tone": "accent-2",
-          "component": "Avatar"
-        },
-        {
-          "id": "body",
+          "id": "shell",
           "gap": "none",
           "align": "stretch",
+          "wrap": false,
           "children": [
             "side",
-            "main"
+            "centre",
+            "panel"
           ],
           "component": "Row"
         },
         {
           "id": "side",
+          "width": "rail",
+          "rule": "end",
+          "show": "wide",
+          "children": [
+            "brand-bar",
+            "nav",
+            "me-bar"
+          ],
+          "direction": "column",
+          "component": "Region"
+        },
+        {
+          "id": "brand-bar",
+          "gap": "xs",
+          "padding": "bar",
+          "rule": "bottom",
+          "children": [
+            "brand"
+          ],
+          "direction": "row",
+          "component": "Region"
+        },
+        {
+          "id": "brand",
+          "label": "Acme",
+          "icon": "wind",
+          "tone": "ghost",
+          "action": {
+            "name": "switch-workspace"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "nav",
           "label": "Workspace",
-          "frame": "rail",
-          "value": "Home",
+          "frame": "flush",
+          "value": "Projects",
           "items": [
             {
               "label": "Home",
@@ -7282,7 +7363,8 @@
             {
               "label": "Inbox",
               "href": "#",
-              "icon": "tray"
+              "icon": "tray",
+              "count": 3
             },
             {
               "label": "Projects",
@@ -7300,19 +7382,177 @@
               "icon": "gear-six"
             }
           ],
-          "collapse": true,
           "component": "SidebarNav"
+        },
+        {
+          "id": "me-bar",
+          "gap": "xs",
+          "padding": "bar",
+          "rule": "top",
+          "children": [
+            "me",
+            "me-name",
+            "account"
+          ],
+          "direction": "row",
+          "component": "Region"
+        },
+        {
+          "id": "me",
+          "initials": "AL",
+          "name": "Ada Lovelace",
+          "tone": "accent-2",
+          "component": "Avatar"
+        },
+        {
+          "id": "me-name",
+          "text": "Ada Lovelace",
+          "variant": "body",
+          "component": "Text"
+        },
+        {
+          "id": "account",
+          "label": "Account",
+          "options": [
+            {
+              "label": "Profile",
+              "icon": "user"
+            },
+            {
+              "label": "Settings",
+              "icon": "gear-six"
+            },
+            {
+              "label": "Sign out",
+              "icon": "sign-out",
+              "group": true
+            }
+          ],
+          "component": "ActionMenu"
+        },
+        {
+          "id": "centre",
+          "children": [
+            "bar",
+            "main",
+            "foot"
+          ],
+          "direction": "column",
+          "width": "grow",
+          "component": "Region"
+        },
+        {
+          "id": "bar",
+          "gap": "xs",
+          "padding": "bar",
+          "rule": "bottom",
+          "justify": "between",
+          "children": [
+            "where",
+            "bar-actions"
+          ],
+          "direction": "row",
+          "component": "Region"
+        },
+        {
+          "id": "where",
+          "gap": "xs",
+          "children": [
+            "menu-wrap",
+            "crumbs"
+          ],
+          "wrap": false,
+          "grow": true,
+          "component": "Row"
+        },
+        {
+          "id": "menu-wrap",
+          "show": "narrow",
+          "children": [
+            "menu"
+          ],
+          "component": "Region"
+        },
+        {
+          "id": "menu",
+          "label": "Menu",
+          "icon": "list",
+          "options": [
+            {
+              "label": "Home",
+              "icon": "house"
+            },
+            {
+              "label": "Inbox",
+              "icon": "tray"
+            },
+            {
+              "label": "Projects",
+              "icon": "folder-simple"
+            },
+            {
+              "label": "Team",
+              "icon": "users"
+            },
+            {
+              "label": "Settings",
+              "icon": "gear-six"
+            }
+          ],
+          "component": "ActionMenu"
+        },
+        {
+          "id": "crumbs",
+          "items": [
+            {
+              "label": "Projects",
+              "href": "#"
+            }
+          ],
+          "current": "Nowind",
+          "component": "Breadcrumbs"
+        },
+        {
+          "id": "bar-actions",
+          "gap": "xs",
+          "children": [
+            "share",
+            "alerts"
+          ],
+          "wrap": false,
+          "component": "Row"
+        },
+        {
+          "id": "share",
+          "label": "Share",
+          "icon": "share-network",
+          "action": {
+            "name": "share"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "alerts",
+          "label": "Notifications",
+          "icon": "bell",
+          "tone": "ghost",
+          "size": "icon",
+          "action": {
+            "name": "notifications"
+          },
+          "component": "Button"
         },
         {
           "id": "main",
           "gap": "md",
-          "grow": true,
           "padding": "md",
           "children": [
             "header",
             "page"
           ],
-          "component": "Column"
+          "direction": "column",
+          "width": "grow",
+          "component": "Region"
         },
         {
           "id": "header",
@@ -7343,13 +7583,13 @@
         },
         {
           "id": "header-title",
-          "text": "Home",
+          "text": "Release notes",
           "variant": "title",
           "component": "Text"
         },
         {
           "id": "header-edited",
-          "text": "3 projects changed today",
+          "text": "Edited 2 hours ago by Ada Lovelace",
           "variant": "supporting",
           "component": "Text"
         },
@@ -7363,19 +7603,132 @@
         },
         {
           "id": "header-publish",
-          "label": "New project",
+          "label": "Publish",
           "tone": "primary",
           "action": {
-            "name": "new-project"
+            "name": "publish"
           },
-          "icon": "plus",
           "component": "Button"
         },
         {
           "id": "page",
-          "text": "The page goes here.",
+          "text": "The page goes here: its header, its body and its footer.",
           "variant": "supporting",
           "component": "Text"
+        },
+        {
+          "id": "foot",
+          "gap": "xs",
+          "padding": "bar",
+          "rule": "top",
+          "justify": "between",
+          "children": [
+            "legal",
+            "help"
+          ],
+          "direction": "row",
+          "component": "Region"
+        },
+        {
+          "id": "legal",
+          "text": "© 2027 Acme",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "help",
+          "label": "Help",
+          "icon": "question",
+          "tone": "ghost",
+          "action": {
+            "name": "help"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "panel",
+          "width": "panel",
+          "rule": "start",
+          "show": "wider",
+          "children": [
+            "panel-bar",
+            "chat",
+            "ask-bar"
+          ],
+          "direction": "column",
+          "component": "Region"
+        },
+        {
+          "id": "panel-bar",
+          "gap": "xs",
+          "padding": "bar",
+          "rule": "bottom",
+          "justify": "between",
+          "children": [
+            "panel-title",
+            "close"
+          ],
+          "direction": "row",
+          "component": "Region"
+        },
+        {
+          "id": "panel-title",
+          "label": "Copilot",
+          "icon": "sparkle",
+          "tone": "ghost",
+          "action": {
+            "name": "copilot"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "close",
+          "label": "Close copilot",
+          "icon": "x",
+          "tone": "ghost",
+          "size": "icon",
+          "action": {
+            "name": "close-panel"
+          },
+          "component": "Button"
+        },
+        {
+          "id": "chat",
+          "gap": "sm",
+          "grow": true,
+          "padding": "md",
+          "children": [
+            "q",
+            "a"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "q",
+          "from": "user",
+          "text": "What changed since 0.24?",
+          "component": "Message"
+        },
+        {
+          "id": "a",
+          "from": "agent",
+          "text": "Six widgets, option cards, and date fields that end in a picker cell.",
+          "component": "Message"
+        },
+        {
+          "id": "ask-bar",
+          "padding": "bar",
+          "rule": "top",
+          "children": [
+            "ask"
+          ],
+          "direction": "column",
+          "component": "Region"
+        },
+        {
+          "id": "ask",
+          "placeholder": "Ask the copilot",
+          "component": "Composer"
         }
       ]
     },
@@ -13460,6 +13813,7 @@
     "PopoverCard": "components/popover-card.json",
     "Popover": "components/popover.json",
     "Progress": "components/progress.json",
+    "Region": "components/region.json",
     "ResponseActions": "components/response-actions.json",
     "Row": "components/row.json",
     "Section": "components/section.json",

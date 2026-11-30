@@ -186,50 +186,232 @@ BLOCKS = [
     },
     {
         "slug": "app-shell", "since": "0.20.0", "name": "App shell", "icon": "ph-app-window", "group": "Application",
-        "components": ["navbar", "sidebar-nav", "button", "avatar"], "patterns": ["page-header"],
-        "summary": "The frame of an app: the navbar across the top, the grouped sidebar navigation from <code>md</code> up, with a heading per group and a rule before Settings (below that, the same links in a menu behind a button), and the page in the rest, starting with its header.",
-        "html": f"""<div class="flex flex-col border border-neutral-6 bg-neutral-1">
-  <header class="flex items-center gap-xs px-xs py-xs border-b border-neutral-6">
-    <div class="md:hidden">
-      <button class="{GHOST_ICON}" popovertarget="blk-shell-menu" aria-label="Menu"><i class="icon ph ph-list"></i></button>
-      <div id="blk-shell-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
-        <nav aria-label="Workspace" class="flex flex-col gap-3xs">
-          {nav_item("ph-house", "Home", True)}
-          {nav_item("ph-tray", "Inbox")}
-          {nav_item("ph-folder-simple", "Projects")}
-          {nav_item("ph-users", "Team")}
-          <hr class="border-0 border-t border-neutral-6">
-          {nav_item("ph-gear-six", "Settings")}
-        </nav>
-      </div>
-    </div>
-    <a href="#" class="inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Acme</span></a>
-    <span class="grow"></span>
-    <button class="{GHOST_ICON}" aria-label="Notifications"><i class="icon ph ph-bell"></i></button>
-    <span class="{AVATAR} bg-accent-2-9 fg-accent-2-contrast">AL</span>
-  </header>
-  <div class="flex">
-    <nav aria-label="Workspace" class="hidden md:flex flex-col gap-3xs p-inset border-e border-neutral-6">
-      <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-      {nav_item("ph-house", "Home", True)}
-      {nav_item("ph-tray", "Inbox")}
-      <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
-      {nav_item("ph-folder-simple", "Projects")}
-      {nav_item("ph-users", "Team")}
-      <hr class="border-0 border-t border-neutral-6">
-      {nav_item("ph-gear-six", "Settings")}
-    </nav>
-    <main class="grow min-w-0 flex flex-col gap-md p-md">
-      <div class="flex flex-wrap items-center gap-sm">
-        <div class="grow min-w-0 flex flex-col gap-3xs"><h2 class="text-lg font-semibold">Home</h2><span class="{HELP}">3 projects changed today</span></div>
-        <button class="{BTN_PRIMARY}"><i class="icon ph ph-plus"></i><span>New project</span></button>
-      </div>
-      <div class="flex flex-col items-center justify-center text-center gap-xs p-xl rounded-md border-2 border-dashed"><p class="text-base fg-neutral-11">The page goes here.</p></div>
-    </main>
-  </div>
+        "components": ["sidebar-nav", "breadcrumbs", "button", "avatar", "action-menu", "composer"], "patterns": ["page-header"],
+        "summary": "The frame of an app in three columns: the sidebar (the brand at its top, the navigation, the signed-in user at its foot), the page (a bar with the breadcrumb, the page's actions and notifications, the page itself, and the shell's footer) and a side panel for a copilot chat or other content.",
+        "html": """<div class="border border-neutral-6 bg-neutral-1">
+<div class="flex flex-col gap-0 @container">
+<div class="flex gap-0 items-stretch flex-nowrap min-w-0">
+<div class="flex-col gap-0 border-e border-neutral-6 shrink-0 hidden @lg:flex">
+<div class="flex-row items-center gap-xs px-xs py-xs border-b border-neutral-6 flex">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
+<i class="icon ph ph-wind">
+</i>
+<span>Acme</span>
+</button>
+</div>
+<nav class="flex-col gap-3xs p-inset bg-neutral-1 grow flex" aria-label="Workspace">
+<span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Home" aria-current="false">
+<i class="icon ph ph-house">
+</i>
+<span class="grow">Home</span>
+</a>
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Inbox" aria-current="false">
+<i class="icon ph ph-tray">
+</i>
+<span class="grow">Inbox</span>
+<span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums">3</span>
+</a>
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Projects" aria-current="page">
+<i class="icon ph ph-folder-simple">
+</i>
+<span class="grow">Projects</span>
+</a>
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Team" aria-current="false">
+<i class="icon ph ph-users">
+</i>
+<span class="grow">Team</span>
+</a>
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Settings" aria-current="false">
+<i class="icon ph ph-gear-six">
+</i>
+<span class="grow">Settings</span>
+</a>
+</nav>
+<div class="flex-row items-center gap-xs px-xs py-xs border-t border-neutral-6 flex">
+<span class="inline-flex items-center justify-center size-control shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium bg-accent-2-9 fg-accent-2-contrast" title="Ada Lovelace">AL</span>
+<span class="block text-base">Ada Lovelace</span>
+<div class="inline-block">
+<button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-account" aria-label="Account">
+<i class="icon ph-bold ph-dots-three-vertical">
+</i>
+</button>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" id="blk-shell-account" popover>
+<div class="flex flex-col" role="menu" aria-label="Account">
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Profile">
+<i class="icon ph ph-user">
+</i>
+<span class="grow text-start">Profile</span>
+</button>
+</div>
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Settings">
+<i class="icon ph ph-gear-six">
+</i>
+<span class="grow text-start">Settings</span>
+</button>
+</div>
+<div class="contents" role="none">
+<div class="my-3xs border-t border-neutral-6" role="separator">
+</div>
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Sign out">
+<i class="icon ph ph-sign-out">
+</i>
+<span class="grow text-start">Sign out</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex-col gap-0 grow basis-0 min-w-0 min-h-0 flex">
+<div class="flex-row items-center gap-xs justify-between px-xs py-xs border-b border-neutral-6 flex">
+<div class="flex gap-xs items-center flex-nowrap min-w-0 grow basis-0 min-h-0">
+<div class="flex-row items-center gap-0 flex @lg:hidden">
+<div class="inline-block">
+<button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-menu" aria-label="Menu">
+<i class="icon ph-bold ph-list">
+</i>
+</button>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" id="blk-shell-menu" popover>
+<div class="flex flex-col" role="menu" aria-label="Menu">
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Home">
+<i class="icon ph ph-house">
+</i>
+<span class="grow text-start">Home</span>
+</button>
+</div>
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Inbox">
+<i class="icon ph ph-tray">
+</i>
+<span class="grow text-start">Inbox</span>
+</button>
+</div>
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Projects">
+<i class="icon ph ph-folder-simple">
+</i>
+<span class="grow text-start">Projects</span>
+</button>
+</div>
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Team">
+<i class="icon ph ph-users">
+</i>
+<span class="grow text-start">Team</span>
+</button>
+</div>
+<div class="contents" role="none">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Settings">
+<i class="icon ph ph-gear-six">
+</i>
+<span class="grow text-start">Settings</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<nav aria-label="Breadcrumb">
+<ol class="flex flex-wrap items-center gap-3xs text-base fg-neutral-11" role="list">
+<li class="inline-flex items-center gap-3xs">
+<a class="fg-neutral-11 hover:fg-neutral-12 no-underline" href="#" data-value="Projects">Projects</a>
+<i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true">
+</i>
+</li>
+<li class="fg-neutral-12" aria-current="page">Nowind</li>
+</ol>
+</nav>
+</div>
+<div class="flex gap-xs items-center flex-nowrap min-w-0">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base" type="button">
+<i class="icon ph ph-share-network">
+</i>
+<span>Share</span>
+</button>
+<button class="inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12" type="button" aria-label="Notifications">
+<i class="icon ph ph-bell">
+</i>
+</button>
+</div>
+</div>
+<div class="flex-col gap-md p-md grow basis-0 min-w-0 min-h-0 flex">
+<div class="flex flex-col gap-xs">
+<div class="flex gap-md justify-between items-center flex-wrap">
+<div class="flex flex-col gap-3xs">
+<span class="block text-lg font-semibold">Release notes</span>
+<span class="block text-sm fg-neutral-11">Edited 2 hours ago by Ada Lovelace</span>
+</div>
+<div class="flex gap-xs items-center flex-wrap">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-accent-1-9 fg-accent-1-contrast text-base" type="button">
+<span>Publish</span>
+</button>
+</div>
+</div>
+</div>
+<span class="block text-sm fg-neutral-11">The page goes here: its header, its body and its footer.</span>
+</div>
+<div class="flex-row items-center gap-xs justify-between px-xs py-xs border-t border-neutral-6 flex">
+<span class="block text-sm fg-neutral-11">© 2027 Acme</span>
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
+<i class="icon ph ph-question">
+</i>
+<span>Help</span>
+</button>
+</div>
+</div>
+<div class="flex-col gap-0 border-s border-neutral-6 w-1/3 shrink-0 min-w-0 hidden @2xl:flex">
+<div class="flex-row items-center gap-xs justify-between px-xs py-xs border-b border-neutral-6 flex">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
+<i class="icon ph ph-sparkle">
+</i>
+<span>Copilot</span>
+</button>
+<button class="inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12" type="button" aria-label="Close copilot">
+<i class="icon ph ph-x">
+</i>
+</button>
+</div>
+<div class="flex flex-col gap-sm grow basis-0 min-w-0 min-h-0 p-md">
+<div class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You">
+<p class="text-base fg-accent-1-contrast">What changed since 0.24?</p>
+</div>
+<div role="article" aria-label="Agent">
+<p class="text-base">Six widgets, option cards, and date fields that end in a picker cell.</p>
+</div>
+</div>
+<div class="flex-col gap-0 px-xs py-xs border-t border-neutral-6 flex">
+<form class="flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message">
+<textarea class="px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" id="blk-shell-ask" rows="2" aria-label="Message" placeholder="Ask the copilot" data-bind="value">
+</textarea>
+<div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">
+<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Attach" data-action="attach">
+<i class="icon ph ph-plus">
+</i>
+</button>
+<span class="grow">
+</span>
+<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Dictate" data-when="empty" data-action="dictate">
+<i class="icon ph ph-microphone">
+</i>
+</button>
+<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text" data-action="send" hidden>
+<i class="icon ph-bold ph-arrow-up">
+</i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
 </div>""",
-        "use": ["In a real app give the bar <code>h-header</code> and the sidebar <code>w-sidebar</code>, the shell's own lengths.", "Below <code>md</code> move the sidebar's links into a menu in the bar."],
-        "avoid": ["A second sidebar on the other side; put that detail in a drawer."],
+        "use": ["Keep the sidebar's brand bar, the page's bar and the panel's bar one height (padding bar on each), and the user's row one height with the shell's footer, so the rules line up across the columns.", "In a real app give the sidebar <code>w-sidebar</code>; narrower than <code>@lg</code> of the shell its links move to the menu in the bar.", "Use the side panel for a copilot chat or other content about the page; narrower than <code>@2xl</code> it hides."],
+        "avoid": ["The page title repeated as the breadcrumb's last step right above it.", "Navigation in the side panel; the sidebar holds the links."],
     },
     {
         "slug": "dashboard", "since": "0.20.0", "name": "Dashboard", "icon": "ph-gauge", "group": "Application",

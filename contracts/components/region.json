@@ -1,0 +1,156 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "region",
+  "docs": "none",
+  "name": "Region",
+  "since": "unreleased",
+  "description": "A layout primitive for the parts of an app shell: a bar, a footer, a sidebar or a side panel. A row or a column with a rule on one side, bar padding so every bar of controls is one height, a width, and when it shows by the nearest container.",
+  "a2ui": {
+    "name": "Region"
+  },
+  "props": {
+    "direction": {
+      "type": "enum",
+      "values": [
+        "row",
+        "column"
+      ],
+      "default": "row",
+      "description": "row (a bar or footer: children side by side, centred) or column (a sidebar or panel: children stacked)."
+    },
+    "gap": {
+      "type": "enum",
+      "values": [
+        "none",
+        "xs",
+        "sm",
+        "md"
+      ],
+      "default": "none",
+      "description": "The space between children."
+    },
+    "justify": {
+      "type": "enum",
+      "values": [
+        "start",
+        "between"
+      ],
+      "default": "start",
+      "description": "start, or between (the first group at the start and the last at the end: a bar's place and its actions)."
+    },
+    "padding": {
+      "type": "enum",
+      "values": [
+        "none",
+        "bar",
+        "md"
+      ],
+      "default": "none",
+      "description": "none, bar (px-xs py-xs: every bar and footer of controls one height) or md (a page region's inset)."
+    },
+    "rule": {
+      "type": "enum",
+      "values": [
+        "none",
+        "top",
+        "bottom",
+        "start",
+        "end"
+      ],
+      "default": "none",
+      "description": "A rule on one side (border-neutral-6), where one region meets the next."
+    },
+    "width": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "rail",
+        "panel",
+        "grow"
+      ],
+      "default": "auto",
+      "description": "auto, rail (as wide as its content, never squeezed: a sidebar), panel (a third of the shell: a copilot chat or other side content) or grow (takes the rest: the page)."
+    },
+    "show": {
+      "type": "enum",
+      "values": [
+        "always",
+        "wide",
+        "wider",
+        "narrow"
+      ],
+      "default": "always",
+      "description": "When it shows, by the nearest container: always, wide (from @lg: a sidebar), wider (from @2xl: a side panel) or narrow (below @lg: the menu that holds the sidebar's links)."
+    },
+    "children": {
+      "type": "children",
+      "description": "What it holds, in order."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "variants": {
+      "direction": {
+        "row": "flex-row items-center",
+        "column": "flex-col"
+      },
+      "gap": {
+        "none": "gap-0",
+        "xs": "gap-xs",
+        "sm": "gap-sm",
+        "md": "gap-md"
+      },
+      "justify": {
+        "start": "",
+        "between": "justify-between"
+      },
+      "padding": {
+        "none": "",
+        "bar": "px-xs py-xs",
+        "md": "p-md"
+      },
+      "rule": {
+        "none": "",
+        "top": "border-t border-neutral-6",
+        "bottom": "border-b border-neutral-6",
+        "start": "border-s border-neutral-6",
+        "end": "border-e border-neutral-6"
+      },
+      "width": {
+        "auto": "",
+        "rail": "shrink-0",
+        "panel": "w-1/3 shrink-0 min-w-0",
+        "grow": "grow basis-0 min-w-0 min-h-0"
+      },
+      "show": {
+        "always": "flex",
+        "wide": "hidden @lg:flex",
+        "wider": "hidden @2xl:flex",
+        "narrow": "flex @lg:hidden"
+      }
+    },
+    "slot": "children"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none",
+    "name": "None: it only arranges."
+  },
+  "examples": [
+    {
+      "id": "bar",
+      "props": {
+        "padding": "bar",
+        "rule": "bottom",
+        "justify": "between",
+        "children": [
+          "<p class=\"text-base\">Place</p>",
+          "<p class=\"text-base\">Actions</p>"
+        ]
+      }
+    }
+  ]
+}

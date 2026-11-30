@@ -50,10 +50,11 @@
       "type": "enum",
       "values": [
         "card",
-        "rail"
+        "rail",
+        "flush"
       ],
       "default": "card",
-      "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height)."
+      "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height). flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar with its brand above and its user below)."
     },
     "collapse": {
       "type": "boolean",
@@ -111,7 +112,8 @@
     "variants": {
       "frame": {
         "card": "w-fit rounded-md border border-neutral-6",
-        "rail": "shrink-0 border-e border-neutral-6"
+        "rail": "shrink-0 border-e border-neutral-6",
+        "flush": "grow"
       },
       "collapse": {
         "true": "hidden @lg:flex",

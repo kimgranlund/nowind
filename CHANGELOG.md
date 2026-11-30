@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **App shell in three columns:** the sidebar holds the brand at its top, the navigation and the signed-in user at its foot; the page has its own bar (the breadcrumb, the page's actions and notifications) and the shell's footer; a side panel holds a copilot chat or other content. The bars line up across the columns, as do the user row and the footer. Narrower than `@lg` of the shell the sidebar folds into a menu in the bar; narrower than `@2xl` the panel hides. New catalog primitive **Region** (a bar, footer, sidebar or panel: a rule on one side, bar padding, a width and when it shows); Action menu takes an `icon`; Sidebar navigation takes `frame="flush"`; container variants now reach `@xl` and `@2xl`, as documented.
+
 - **Carousel bleed:** Carousel takes `bleed`, which runs its slides out through the card's padding (`-mx-md px-md`), so a slide passing the edge is cut by the card, not by the carousel, while the first still starts at the padding. The small Photo gallery uses it.
 
 - **Date and time fields end in a cell:** an input that is a control (`h-control px-control`, `h-nested px-nested`) and a date, time, month or week takes no end padding, and its picker key becomes the end cell, a square as tall as the inside of the field with the glyph centred, as a trailing icon does (in engines that draw the key as `::-webkit-calendar-picker-indicator`; elsewhere the padding stays). Date range's labels are regular weight under a semibold legend, the legend sits a row gap above them, and its docs example no longer stops short at `max-w-form`.

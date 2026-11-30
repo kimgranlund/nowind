@@ -47,6 +47,11 @@
           "description": "Starts a new group, after a rule."
         }
       }
+    },
+    "icon": {
+      "type": "icon",
+      "default": "dots-three-vertical",
+      "description": "The trigger's icon (list for a menu of links)."
     }
   },
   "root": {
@@ -67,7 +72,7 @@
           {
             "part": "trigger-icon",
             "element": "i",
-            "class": "icon ph-bold ph-dots-three-vertical"
+            "class": "icon ph-bold ph-{icon}"
           }
         ]
       },

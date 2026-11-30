@@ -4,85 +4,69 @@
   "id": "app-shell",
   "name": "App shell",
   "since": "0.20.0",
-  "description": "The frame of an app: the navbar across the top, the sidebar navigation down the side, and the page in the rest, starting with its header. Narrower than lg the sidebar folds into the navbar's menu.",
+  "description": "The frame of an app in three columns. The sidebar: the brand and workspace at its top, the navigation, and the signed-in user at its foot. The page: a bar with the breadcrumb, the page's actions and notifications, the page itself starting with its header, and the shell's footer. A side panel for a copilot chat or other content. Narrower than lg of the shell the sidebar folds into a menu in the bar, and narrower than 2xl the side panel hides.",
   "tree": [
     {
       "id": "root",
       "component": "column",
       "gap": "none",
+      "container": true,
       "children": [
-        "bar",
-        "body"
-      ],
-      "container": true
-    },
-    {
-      "id": "bar",
-      "component": "navbar",
-      "brand": "Acme",
-      "children": [
-        "alerts",
-        "me"
-      ],
-      "links": "menu",
-      "value": "Home",
-      "items": [
-        {
-          "label": "Home",
-          "href": "#"
-        },
-        {
-          "label": "Inbox",
-          "href": "#"
-        },
-        {
-          "label": "Projects",
-          "href": "#"
-        },
-        {
-          "label": "Team",
-          "href": "#"
-        },
-        {
-          "label": "Settings",
-          "href": "#"
-        }
+        "shell"
       ]
     },
     {
-      "id": "alerts",
-      "component": "button",
-      "label": "Notifications",
-      "icon": "bell",
-      "tone": "ghost",
-      "size": "icon",
-      "action": {
-        "name": "notifications"
-      }
-    },
-    {
-      "id": "me",
-      "component": "avatar",
-      "initials": "AL",
-      "name": "Ada Lovelace",
-      "tone": "accent-2"
-    },
-    {
-      "id": "body",
+      "id": "shell",
       "component": "row",
       "gap": "none",
       "align": "stretch",
+      "wrap": false,
       "children": [
         "side",
-        "main"
+        "centre",
+        "panel"
       ]
     },
     {
       "id": "side",
+      "component": "region",
+      "width": "rail",
+      "rule": "end",
+      "show": "wide",
+      "children": [
+        "brand-bar",
+        "nav",
+        "me-bar"
+      ],
+      "direction": "column"
+    },
+    {
+      "id": "brand-bar",
+      "component": "region",
+      "gap": "xs",
+      "padding": "bar",
+      "rule": "bottom",
+      "children": [
+        "brand"
+      ],
+      "direction": "row"
+    },
+    {
+      "id": "brand",
+      "component": "button",
+      "label": "Acme",
+      "icon": "wind",
+      "tone": "ghost",
+      "action": {
+        "name": "switch-workspace"
+      }
+    },
+    {
+      "id": "nav",
       "component": "sidebar-nav",
       "label": "Workspace",
-      "frame": "rail",
-      "value": "Home",
+      "frame": "flush",
+      "value": "Projects",
       "items": [
         {
           "label": "Home",
@@ -92,7 +76,8 @@
         {
           "label": "Inbox",
           "href": "#",
-          "icon": "tray"
+          "icon": "tray",
+          "count": 3
         },
         {
           "label": "Projects",
@@ -109,35 +94,192 @@
           "href": "#",
           "icon": "gear-six"
         }
+      ]
+    },
+    {
+      "id": "me-bar",
+      "component": "region",
+      "gap": "xs",
+      "padding": "bar",
+      "rule": "top",
+      "children": [
+        "me",
+        "me-name",
+        "account"
       ],
-      "collapse": true
+      "direction": "row"
+    },
+    {
+      "id": "me",
+      "component": "avatar",
+      "initials": "AL",
+      "name": "Ada Lovelace",
+      "tone": "accent-2"
+    },
+    {
+      "id": "me-name",
+      "component": "text",
+      "text": "Ada Lovelace",
+      "variant": "body"
+    },
+    {
+      "id": "account",
+      "component": "action-menu",
+      "label": "Account",
+      "options": [
+        {
+          "label": "Profile",
+          "icon": "user"
+        },
+        {
+          "label": "Settings",
+          "icon": "gear-six"
+        },
+        {
+          "label": "Sign out",
+          "icon": "sign-out",
+          "group": true
+        }
+      ]
+    },
+    {
+      "id": "centre",
+      "component": "region",
+      "children": [
+        "bar",
+        "main",
+        "foot"
+      ],
+      "direction": "column",
+      "width": "grow"
+    },
+    {
+      "id": "bar",
+      "component": "region",
+      "gap": "xs",
+      "padding": "bar",
+      "rule": "bottom",
+      "justify": "between",
+      "children": [
+        "where",
+        "bar-actions"
+      ],
+      "direction": "row"
+    },
+    {
+      "id": "where",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "menu-wrap",
+        "crumbs"
+      ],
+      "wrap": false,
+      "grow": true
+    },
+    {
+      "id": "menu-wrap",
+      "component": "region",
+      "show": "narrow",
+      "children": [
+        "menu"
+      ]
+    },
+    {
+      "id": "menu",
+      "component": "action-menu",
+      "label": "Menu",
+      "icon": "list",
+      "options": [
+        {
+          "label": "Home",
+          "icon": "house"
+        },
+        {
+          "label": "Inbox",
+          "icon": "tray"
+        },
+        {
+          "label": "Projects",
+          "icon": "folder-simple"
+        },
+        {
+          "label": "Team",
+          "icon": "users"
+        },
+        {
+          "label": "Settings",
+          "icon": "gear-six"
+        }
+      ]
+    },
+    {
+      "id": "crumbs",
+      "component": "breadcrumbs",
+      "items": [
+        {
+          "label": "Projects",
+          "href": "#"
+        }
+      ],
+      "current": "Nowind"
+    },
+    {
+      "id": "bar-actions",
+      "component": "row",
+      "gap": "xs",
+      "children": [
+        "share",
+        "alerts"
+      ],
+      "wrap": false
+    },
+    {
+      "id": "share",
+      "component": "button",
+      "label": "Share",
+      "icon": "share-network",
+      "action": {
+        "name": "share"
+      }
+    },
+    {
+      "id": "alerts",
+      "component": "button",
+      "label": "Notifications",
+      "icon": "bell",
+      "tone": "ghost",
+      "size": "icon",
+      "action": {
+        "name": "notifications"
+      }
     },
     {
       "id": "main",
-      "component": "column",
+      "component": "region",
       "gap": "md",
-      "grow": true,
       "padding": "md",
       "children": [
         "header",
         "page"
-      ]
+      ],
+      "direction": "column",
+      "width": "grow"
     },
     {
       "id": "header",
       "pattern": "page-header",
       "set": {
         "title": {
-          "text": "Home"
+          "text": "Release notes"
         },
         "edited": {
-          "text": "3 projects changed today"
+          "text": "Edited 2 hours ago by Ada Lovelace"
         },
         "publish": {
-          "label": "New project",
-          "icon": "plus",
+          "label": "Publish",
           "action": {
-            "name": "new-project"
+            "name": "publish"
           }
         }
       },
@@ -150,8 +292,122 @@
     {
       "id": "page",
       "component": "text",
-      "text": "The page goes here.",
+      "text": "The page goes here: its header, its body and its footer.",
       "variant": "supporting"
+    },
+    {
+      "id": "foot",
+      "component": "region",
+      "gap": "xs",
+      "padding": "bar",
+      "rule": "top",
+      "justify": "between",
+      "children": [
+        "legal",
+        "help"
+      ],
+      "direction": "row"
+    },
+    {
+      "id": "legal",
+      "component": "text",
+      "text": "© 2027 Acme",
+      "variant": "supporting"
+    },
+    {
+      "id": "help",
+      "component": "button",
+      "label": "Help",
+      "icon": "question",
+      "tone": "ghost",
+      "action": {
+        "name": "help"
+      }
+    },
+    {
+      "id": "panel",
+      "component": "region",
+      "width": "panel",
+      "rule": "start",
+      "show": "wider",
+      "children": [
+        "panel-bar",
+        "chat",
+        "ask-bar"
+      ],
+      "direction": "column"
+    },
+    {
+      "id": "panel-bar",
+      "component": "region",
+      "gap": "xs",
+      "padding": "bar",
+      "rule": "bottom",
+      "justify": "between",
+      "children": [
+        "panel-title",
+        "close"
+      ],
+      "direction": "row"
+    },
+    {
+      "id": "panel-title",
+      "component": "button",
+      "label": "Copilot",
+      "icon": "sparkle",
+      "tone": "ghost",
+      "action": {
+        "name": "copilot"
+      }
+    },
+    {
+      "id": "close",
+      "component": "button",
+      "label": "Close copilot",
+      "icon": "x",
+      "tone": "ghost",
+      "size": "icon",
+      "action": {
+        "name": "close-panel"
+      }
+    },
+    {
+      "id": "chat",
+      "component": "column",
+      "gap": "sm",
+      "grow": true,
+      "padding": "md",
+      "children": [
+        "q",
+        "a"
+      ]
+    },
+    {
+      "id": "q",
+      "component": "message",
+      "from": "user",
+      "text": "What changed since 0.24?"
+    },
+    {
+      "id": "a",
+      "component": "message",
+      "from": "agent",
+      "text": "Six widgets, option cards, and date fields that end in a picker cell."
+    },
+    {
+      "id": "ask-bar",
+      "component": "region",
+      "padding": "bar",
+      "rule": "top",
+      "children": [
+        "ask"
+      ],
+      "direction": "column"
+    },
+    {
+      "id": "ask",
+      "component": "composer",
+      "placeholder": "Ask the copilot"
     }
   ]
 }

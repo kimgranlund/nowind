@@ -472,7 +472,7 @@ const LAYOUT = [...D.keys()].filter((c) => /^(block|inline-block|inline|flex|inl
 const CQ_LAYOUT = LAYOUT.filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|grid-cols-|col-span-|basis-|gap-|items-|justify-|text-(start|center|end)$)/.test(c));
 const geometryCss = read("theme/theme.geometry.css");
 const BREAKPOINTS = [...geometryCss.matchAll(/--breakpoint-([\w]+):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
-const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
+const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
 
 // Element defaults, in their own layer after the reset: buttons, fields, checks, sliders, links, labels and table cells
 // get styled defaults. Every value reads a token with a fallback (var(--button-radius, var(--radius-sm))): the
