@@ -63,7 +63,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-2xs ps-control pe-control pt-sm",
+        "class": "flex flex-wrap items-center gap-3xs ps-control pe-control pt-md",
         "when": "chips",
         "attrs": {
           "role": "toolbar",

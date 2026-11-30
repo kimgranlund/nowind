@@ -122,7 +122,7 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
 
 def composer(running=False, chips=True, ident="doc-composer", value="", script=True, flush=False):
     chip = """
-  <div class="flex flex-wrap items-center gap-2xs ps-control pe-control pt-sm" role="toolbar" aria-label="Message context"><span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium"><i class="icon icon-sm ph ph-file-text"></i><span>Release notes</span></span></div>""" if chips else ""
+  <div class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md" role="toolbar" aria-label="Message context"><span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium"><i class="icon icon-sm ph ph-file-text"></i><span>Release notes</span></span></div>""" if chips else ""
     round_ = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer"
     empty = not value
     if running:

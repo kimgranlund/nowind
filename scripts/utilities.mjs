@@ -852,7 +852,7 @@ out.push("  @keyframes nw-spin { to { rotate: 360deg; } }");
 out.push("  @keyframes nw-pulse { 50% { opacity: 0.5; } }");
 out.push("  .cursor-text:has(> .select-base) { anchor-name: --nw-field; anchor-scope: --nw-field; }");
 out.push("  .cursor-text > .select-base::picker(select) { position-anchor: --nw-field; }");
-out.push("  .select-base::picker(select) { appearance: base-select; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }");
+out.push("  .select-base::picker(select) { appearance: base-select; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }");
 out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--control-height); padding-inline: var(--control-icon-padding) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--radius-sm); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
@@ -955,6 +955,9 @@ for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-paddi
   // A date or time input that is itself a control ends in its picker key as a cell: a square as tall as its inside, the
   // glyph centred, no padding beside it. Only where the engine draws the key as a pseudo-element; elsewhere the padding stays.
   const picker = `${box}:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])`;
+  // A customizable select that is itself a control ends in its caret as a cell, the same way: no end padding, the caret a
+  // square as tall as its inside. Only where the engine draws base-select; a native select keeps its padding and arrow.
+  out.push(`  @supports (appearance: base-select) { select.${cls}:where(${box}.select-base) { padding-inline-end: 0; } select.${cls}:where(${box}.select-base)::picker-icon { inline-size: calc(var(${height}) - 2 * var(--border-width)); block-size: calc(var(${height}) - 2 * var(--border-width)); } }`);
   out.push(`  @supports selector(::-webkit-calendar-picker-indicator) { input.${cls}:where(${picker}) { padding-inline-end: 0; } input.${cls}:where(${picker})::-webkit-calendar-picker-indicator { inline-size: calc(var(${height}) - 2 * var(--border-width)); block-size: calc(var(${height}) - 2 * var(--border-width)); padding: calc((var(${height}) - 2 * var(--border-width) - var(--icon-md)) / 2); } }`);
 }
 // ---- Materials (after massimo-v4): a region's material paints the reliefs inside it. The nearest material wins:
