@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Docs and checks after fresh-agent trials:** the README lists the Tailwind names Nowind leaves out (`place-*`, `space-x-*`, `divide-*`, `ring-*` and others) with what to use instead, says the linter runs from a clone of the repository, and says when a card takes an accent border; AGENTS.md says a new type role needs no size-contract entry. The linter no longer notes that a button with `h-control` takes the default height (`h-control` sets the minimum height). The gateway holds every chart under a widget to the widget recipe, not only one that is the widget's direct child.
+
 ## 0.25.0 (2026-11-30)
 
 - **Agent-drawn widgets:** the gateway's surface check now holds a chart that is a widget's body to the widget recipe (no caption of its own, the flush frame, a bleeding body, and the full size in a large widget so its axis labels show), sending the problems back to the model; a range chart, which is rows, is exempt. The Widget catalog entry says the same. The agent chat lays surfaces on a two-column grid, so a small widget takes one cell; it renders a lead line followed by a list as a paragraph and a list; and the model button leaves the first thinking level (Off) unnamed, in the playground, the Composer contract and the runtime. The gateway's catalog context now lists the widgets too, each with its tree at every size, so the agent can name and draw them.

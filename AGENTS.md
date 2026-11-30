@@ -169,6 +169,8 @@ A pattern is the same: an entry in `PATTERNS` in `scripts/pattern_docs.py`, with
 2. Add the role to `roles` in [`theme/theme.type-roles.manifest.json`](theme/theme.type-roles.manifest.json).
 3. Run `node scripts/utilities.mjs`, `node scripts/bundle.mjs` and `node scripts/check.mjs`. The generator finds any `--{role}--font-family` and writes `text-{role}`.
 
+A role needs no entry in the size contract (`sizeContract`): the contract holds examples to sizes (`text-sm`, `text-lg`), and a role class is semantic, so examples don't use it. Check first that the role isn't already there (`roles` in the manifest).
+
 ## Changing faces, weights, tracking or leading
 
 These live in the CSS template inside `scripts/utopia.mjs`, not in `theme/theme.typography.css`, which that script overwrites. Edit the template, then run all four scripts in order.

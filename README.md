@@ -202,6 +202,7 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 - **A `dark:` variant.** Every color switches by itself.
 - **`bg-opacity-*`.** Use the alpha steps: `bg-accent-1-a3`.
 - **Margins and colors at breakpoints.** Breakpoint and container variants cover layout only.
+- **Some Tailwind names.** No `place-*` (use `flex items-center justify-center` or `grid` with `items-center justify-items-center`), `space-x-*` (use `gap-*`), `divide-*` (give each item its own `border-t`), `ring-*` (use `border` and `focus-visible:` border colours), `line-clamp-*` (use `truncate` for one line), `order-*`, `translate-*`, `scale-*`, `size-full` (use `w-full h-full`) or `inset-x-*`. The linter below names any class the bundle doesn't define.
 
 ## Reference
 
@@ -253,7 +254,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 
 | Pattern | Classes |
 |---|---|
-| Card | `p-md rounded-md border border-neutral-6 bg-neutral-1`; children with corners take `rounded-inner` |
+| Card | `p-md rounded-md border border-neutral-6 bg-neutral-1`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-6` |
 | Segmented control | Group `<div role="group">` with `inline-flex h-control rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black font-medium`. Small controls (`h-nested`, `px-nested`, `size-nested`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
 | Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium` with the initials; `size-nested` for a small one |
 | Badge | `inline-flex items-center h-nested px-nested rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; an icon in it is `icon icon-sm` |
@@ -342,6 +343,8 @@ Nowind's own examples are held to a set of contracts: one size for each kind of 
 ```bash
 python3 scripts/templates.py --lint-file page.html
 ```
+
+The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the convenience classes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-control">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use semantic classes and physical sides.
 

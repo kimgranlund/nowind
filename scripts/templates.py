@@ -1956,7 +1956,7 @@ def default_notes(srcs):
     """Notes, not failures: a button or field styled partly with utilities takes the element defaults (the defaults
     layer) for every part of its box its classes leave unset. Name those parts, so an author sees what they inherit."""
     props = {k: {d.split(":")[0].strip() for d in v.strip("`").split(";") if ":" in d and not d.strip().startswith("--")} for _, rows in read_classes() for k, v in rows}
-    BOX = {"height": ("height", "block-size"), "padding": ("padding", "padding-inline", "padding-left", "padding-right", "padding-inline-start", "padding-inline-end"),
+    BOX = {"height": ("height", "block-size", "min-height", "min-block-size"), "padding": ("padding", "padding-inline", "padding-left", "padding-right", "padding-inline-start", "padding-inline-end"),
            "fill": ("background-color", "background"), "border": ("border-width", "border-color", "border"), "corner": ("border-radius",)}
     WANT = {"button": ["height", "padding", "fill", "border", "corner"], "field": ["height", "padding", "fill", "border", "corner"]}
     out = []

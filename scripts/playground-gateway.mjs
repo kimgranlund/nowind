@@ -90,9 +90,10 @@ export function checkSurface(input, catalog) {
   // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
   // large widget the full size, so its axis labels show. A range chart is rows, and sits in the inset like a list.
   const byId = new Map(input.components.map((c) => [c.id, c]));
+  // The chart may sit anywhere under the widget (in a Column with its figure): walk the widget's whole subtree.
+  const under = (w) => { const out = [], seen = new Set(); const go = (id) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); out.push(c); childIds(c).forEach(go); }; childIds(w).forEach(go); return out; };
   for (const w of input.components.filter((c) => /^widget$/i.test(c.component))) {
-    for (const id of childIds(w)) {
-      const c = byId.get(id);
+    for (const c of under(w)) {
       if (!c || !/^chart$/i.test(c.component)) continue;
       if (c.caption !== false) problems.push(`${c.id}: a chart in a widget takes caption: false; the widget's title names it`);
       if (c.kind === "range") continue;  // a range chart is rows of text, laid in the widget's inset like any list
