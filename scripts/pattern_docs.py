@@ -664,10 +664,10 @@ PATTERNS = [
       <div class="flex items-center gap-3xs cursor-grab touch-none select-none" role="toolbar" aria-label="Chat actions" data-drag="pat-float">
         <button class="{GHOST_ICON.replace("cursor-pointer", "cursor-grab")} touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical"></i></button>
         <span class="grow text-lg font-semibold">Chat</span>
-        <span id="pat-float-move-help" class="sr-only">Drag the title bar, or use the arrow keys here; Home puts the chat back.</span>
         <button class="{GHOST_ICON}" aria-label="Open as a page"><i class="icon ph ph-arrows-out-simple"></i></button>
         <button class="{GHOST_ICON}" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus"></i></button>
       </div>
+      <span id="pat-float-move-help" class="sr-only">Drag the title bar, or use the arrow keys here; Home puts the chat back.</span>
       <div class="flex flex-col gap-sm px-control" role="log" aria-label="Chat messages">
         <div class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
         <p class="text-base" role="article" aria-label="Agent">The component index, the site map and nine new pattern pages.</p>
