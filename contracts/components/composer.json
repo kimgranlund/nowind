@@ -54,7 +54,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-2xs px-xs",
+        "class": "flex flex-wrap items-center gap-2xs",
         "when": "chips",
         "attrs": {
           "role": "toolbar",
@@ -84,7 +84,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "class": "px-0 py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "2",

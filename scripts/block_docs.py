@@ -386,7 +386,7 @@ BLOCKS = [
 </div>
 <div class="flex-col gap-0 px-xs py-xs border-t border-neutral-6 flex">
 <form class="flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message">
-<textarea class="px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" id="blk-shell-ask" rows="2" aria-label="Message" placeholder="Ask the copilot" data-bind="value">
+<textarea class="px-0 py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" id="blk-shell-ask" rows="2" aria-label="Message" placeholder="Ask the copilot" data-bind="value">
 </textarea>
 <div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">
 <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Attach" data-action="attach">

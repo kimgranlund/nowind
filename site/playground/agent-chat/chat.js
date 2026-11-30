@@ -97,9 +97,9 @@
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
     slot.innerHTML = `<form data-form class="flex flex-col gap-xs p-sm rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
-      <div data-chips class="flex flex-wrap items-center gap-2xs px-xs" role="toolbar" aria-label="Context"></div>
-      <textarea data-input rows="2" class="px-xs py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
-      <div class="flex flex-wrap items-center gap-3xs px-xs" role="toolbar" aria-label="Message actions">
+      <div data-chips class="flex flex-wrap items-center gap-2xs" role="toolbar" aria-label="Context"></div>
+      <textarea data-input rows="2" class="px-0 py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
+      <div class="flex flex-wrap items-center gap-3xs" role="toolbar" aria-label="Message actions">
         <span data-mode role="status"></span>
         <span class="grow"></span>
         ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
@@ -142,11 +142,11 @@
       const s = contextFile.sources.find((x) => x.id === id);
       return `<span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium">
         <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
-        <span>${esc(s.label)}</span>
-        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
         <div id="ctx-${esc(id)}" popover class="anchor-bottom w-full max-w-form p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
           <div class="flex flex-col gap-xs"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-mono-sm">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
         </div>
+        <span>${esc(s.label)}</span>
+        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
       </span>`;
     }).join("");
     const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
