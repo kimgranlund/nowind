@@ -8,7 +8,7 @@
     "name": "Composer",
     "bind": {
       "value": "value",
-      "model": "value"
+      "model": "selected"
     }
   },
   "behaviour": "composer",
@@ -135,22 +135,103 @@
           },
           {
             "part": "model",
-            "element": "select",
-            "class": "select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
+            "element": "button",
+            "class": "inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer",
             "when": "models",
             "attrs": {
-              "aria-label": "Model",
-              "data-bind": "model"
+              "type": "button",
+              "popovertarget": "{id}-models",
+              "aria-haspopup": "listbox"
             },
             "children": [
               {
-                "part": "option",
-                "element": "option",
-                "each": "models",
+                "part": "model-label",
+                "element": "span",
+                "when": "model",
                 "attrs": {
-                  "selected": "{?item=@model:selected:}"
+                  "data-chosen": "true"
                 },
-                "text": "{item}"
+                "text": "{model}"
+              },
+              {
+                "part": "model-empty",
+                "element": "span",
+                "when": "!model",
+                "attrs": {
+                  "data-chosen": "true"
+                },
+                "text": "Model"
+              }
+            ]
+          },
+          {
+            "part": "models-popover",
+            "element": "div",
+            "class": "anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+            "when": "models",
+            "attrs": {
+              "id": "{id}-models",
+              "popover": true
+            },
+            "children": [
+              {
+                "part": "models-head",
+                "element": "span",
+                "class": "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11",
+                "attrs": {
+                  "id": "{id}-models-head"
+                },
+                "text": "Model"
+              },
+              {
+                "part": "models-list",
+                "element": "div",
+                "class": "flex flex-col",
+                "attrs": {
+                  "role": "listbox",
+                  "aria-labelledby": "{id}-models-head"
+                },
+                "children": [
+                  {
+                    "part": "option",
+                    "element": "button",
+                    "each": "models",
+                    "class": "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer",
+                    "attrs": {
+                      "type": "button",
+                      "role": "option",
+                      "data-value": "{item}",
+                      "aria-selected": "{?item=@model:true:false}"
+                    },
+                    "children": [
+                      {
+                        "part": "option-label",
+                        "element": "span",
+                        "text": "{item}"
+                      },
+                      {
+                        "part": "option-check",
+                        "element": "i",
+                        "class": "icon ph ph-check",
+                        "when": "item=@model",
+                        "attrs": {
+                          "data-check": "true",
+                          "aria-hidden": "true"
+                        }
+                      },
+                      {
+                        "part": "option-blank",
+                        "element": "i",
+                        "class": "icon ph ph-check invisible",
+                        "when": "item!=@model",
+                        "attrs": {
+                          "data-check": "true",
+                          "aria-hidden": "true"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },

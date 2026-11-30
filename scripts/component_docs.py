@@ -115,6 +115,13 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
   text.addEventListener("input", sync);
   form.addEventListener("submit", (e) => { e.preventDefault(); text.value = ""; sync(); text.focus(); });
   text.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && text.value.trim()) { e.preventDefault(); form.requestSubmit(send); } });
+  form.addEventListener("click", (e) => {
+    const opt = e.target.closest('[role="option"]');
+    if (!opt) return;
+    for (const o of opt.parentElement.querySelectorAll('[role="option"]')) { o.setAttribute("aria-selected", o === opt); o.querySelector("[data-check]")?.classList.toggle("invisible", o !== opt); }
+    form.querySelector("[data-chosen]").textContent = opt.dataset.value;
+    opt.closest("[popover]").hidePopover();
+  });
   sync();
 });
 </script>"""
@@ -137,7 +144,14 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
   <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset" role="toolbar" aria-label="Message actions">
     <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
-    <select class="select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" aria-label="Model"{off}><option>Balanced model</option><option>Fast model</option></select>
+    <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span data-chosen>Balanced model</span></button>
+    <div id="{ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
+      <span class="block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11" id="{ident}-models-head">Model</span>
+      <div class="flex flex-col" role="listbox" aria-labelledby="{ident}-models-head">
+        <button class="flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer" type="button" role="option" data-value="Balanced model" aria-selected="true"><span>Balanced model</span><i class="icon ph ph-check" data-check aria-hidden="true"></i></button>
+        <button class="flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer" type="button" role="option" data-value="Fast model" aria-selected="false"><span>Fast model</span><i class="icon ph ph-check invisible" data-check aria-hidden="true"></i></button>
+      </div>
+    </div>
     {end}
   </div>
 </form>{tail}"""

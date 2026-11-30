@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Composer model menu:** the model is a quiet pill button that names the choice and opens a list of options (`role="listbox"`), each its label at the start and a check at the end, under a plain heading; the A2UI runtime binds it with `selected`, moves the check and renames the button. The agent chat playground shows the model and its thinking level on one button, with both lists in its menu.
+
 - **Draggable floating chat:** the Floating agent session's title bar moves the panel by pointer, and a grip at its start moves it with the arrow keys (Shift for bigger steps); Home puts it back by its launcher. The place is held in `--x` and `--y`, read by `start-(--x) top-(--y)`. New utilities `inset-auto` and `touch-auto`, `touch-none`, `touch-pan-x`, `touch-pan-y` (Tailwind v4 names).
 
 - **Composer geometry:** the composer has no padding of its own; its rows do. The text (and any chips) starts half a control's height in from the edge (`px-control`, with `py-sm` above and below the text), and the row of round keys sits at the inset (`px-inset pb-inset`), each glyph at `icon-lg`. A chips row pads with `ps-control pe-control pt-md` and `gap-3xs`, its chips starting at the text's edge and clear of the corner; a status at the start of the keys row (the playground's Live) takes `ps-control` the same way.

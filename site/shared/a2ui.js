@@ -322,7 +322,8 @@ export class Surface {
     }
     if (hit.matches("a")) e.preventDefault();  // a link option chooses in place; the action, if any, tells the agent
     if (isPath(node[prop])) { setAt(this.data, node[prop].path, b.dataset.value); this.onData(this.data); } else node[prop] = b.dataset.value;
-    for (const o of options) mark(o, dom, o === b);
+    for (const o of options) { mark(o, dom, o === b); o.querySelector("[data-check]")?.classList.toggle("invisible", o !== b); }
+    for (const l of wrap.querySelectorAll("[data-chosen]")) l.textContent = b.dataset.value;  // a trigger that names the choice
     hit.closest("[popover]")?.hidePopover();
   }
 

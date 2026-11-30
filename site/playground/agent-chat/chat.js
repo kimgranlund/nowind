@@ -12,6 +12,9 @@
 
   const ROUND = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer";
   const QUIET = "select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer";
+  const TRIGGER = "inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
+  const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer";
+  const HEAD = "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const TONE = { running: ["bg-accent-1-3 fg-accent-1-11", "ph-circle-notch animate-spin"], done: ["bg-success-3 fg-success-11", "ph-check"], failed: ["bg-danger-3 fg-danger-11", "ph-x"] };
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
@@ -102,8 +105,15 @@
       <div class="flex flex-wrap items-center gap-0 px-inset pb-inset" role="toolbar" aria-label="Message actions">
         <span data-mode role="status"></span>
         <span class="grow"></span>
-        ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
-        <select data-thinking class="${QUIET}" aria-label="Thinking"></select>` : ""}
+        ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>
+        <div id="pg-pick" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
+          <div class="flex flex-col">
+            <span class="${HEAD}" id="pg-pick-model">Model</span>
+            <div class="flex flex-col" role="listbox" aria-labelledby="pg-pick-model" data-list="model"></div>
+            <span class="${HEAD}" id="pg-pick-thinking" data-thinking-head>Thinking</span>
+            <div class="flex flex-col" role="listbox" aria-labelledby="pg-pick-thinking" data-list="thinking"></div>
+          </div>
+        </div>` : ""}
         <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon icon-lg ph ph-microphone"></i></button>
         <button type="submit" data-when="text" class="${ROUND} bg-accent-1-9 fg-accent-1-contrast" aria-label="Send" hidden><i class="icon icon-lg ph-bold ph-arrow-up"></i></button>
         <button type="button" data-stop class="${ROUND} bg-neutral-12 fg-neutral-1" aria-label="Stop" hidden><i class="icon icon-lg ph-bold ph-stop"></i></button>
@@ -111,15 +121,29 @@
     </form>`;
     const form = slot.querySelector("[data-form]"), input = form.querySelector("[data-input]");
     paintMode();
-    const thinkingFor = () => {
-      const sel = form.querySelector("[data-thinking]");
-      if (!sel) return;
-      const m = models.find((x) => x.value === form.querySelector("[data-model]").value);
-      sel.innerHTML = m.thinkingOptions.map((t) => `<option value="${esc(t.value)}"${t.value === session.composer.thinking ? " selected" : ""}>${esc(t.label)}</option>`).join("");
-      sel.hidden = m.thinkingOptions.length < 2;
+    // One trigger names the model and its thinking level; its popover lists both, each a listbox of options.
+    let chosen = { model: model?.value, thinking: session.composer.thinking };
+    const paintPick = () => {
+      const trigger = form.querySelector("[data-pick]");
+      if (!trigger) return;
+      const m = models.find((x) => x.value === chosen.model) || models[0];
+      const levels = m.thinkingOptions || [];
+      if (!levels.some((t) => t.value === chosen.thinking)) chosen.thinking = levels[0]?.value;
+      const level = levels.find((t) => t.value === chosen.thinking);
+      const opts = (list, key) => list.map((o) => `<button type="button" role="option" data-key="${key}" data-value="${esc(o.value)}" aria-selected="${o.value === chosen[key]}" class="${OPTION}"><span>${esc(o.label)}</span><i class="icon ph ph-check${o.value === chosen[key] ? "" : " invisible"}" aria-hidden="true"></i></button>`).join("");
+      form.querySelector('[data-list="model"]').innerHTML = opts(models, "model");
+      form.querySelector('[data-list="thinking"]').innerHTML = opts(levels, "thinking");
+      form.querySelector('[data-list="thinking"]').hidden = form.querySelector("[data-thinking-head]").hidden = levels.length < 2;
+      trigger.innerHTML = `<span>${esc(m.label)}${levels.length > 1 && level ? ` <span class="fg-neutral-11">${esc(level.label)}</span>` : ""}</span>`;
     };
-    form.querySelector("[data-model]")?.addEventListener("change", thinkingFor);
-    thinkingFor();
+    form.querySelector("#pg-pick")?.addEventListener("click", (e) => {
+      const o = e.target.closest('[role="option"]');
+      if (!o) return;
+      chosen[o.dataset.key] = o.dataset.value;
+      paintPick();
+    });
+    paintPick();
+    form.chosen = chosen;
     const sync = () => {
       const empty = !input.value.trim();
       form.querySelector("[data-when=empty]").hidden = !empty || !!busy;
@@ -212,7 +236,7 @@
     const form = slot.querySelector("[data-form]");
     const res = await fetch(`/api/playground/${session.id}/chat`, {
       method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
-      body: JSON.stringify({ model: form.querySelector("[data-model]").value, thinking: form.querySelector("[data-thinking]").value, messages: history, context: { sources: attached } }),
+      body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, messages: history, context: { sources: attached } }),
     });
     if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); throw new Error(j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
     await stream(res.body, view, ctrl);
