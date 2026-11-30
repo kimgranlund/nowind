@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Six more widgets:** **Stocks** (the price and the day's change as a signed badge over the day's area chart, the change in money beside it, then the scale, a dashed line at the open and the open, high and low), **To-do** (today's tasks as check boxes bound to the data model, the header counting what's done, Add a task in a large widget), **World clock** (the time here as the figure, then two or six cities with their offset), **Now playing** (the cover, the song and artist, how far through it is, and previous, pause and next), **Inbox** (the unread count, then the latest messages with who sent them) and **News** (the top story with its photo, then two more, each with its source and how long ago it ran).
+
 - **Option cards:** Choice picker takes `display="cards"` and `choices` (each a label, a line under it and a figure at its end): each option a bordered card that tints when chosen. A or B now shows its two plans this way, with Continue in a large widget.
 - **Widgets, after a second review:** a header icon is three times its size (`icon-xl`, now a regular class the examples may use beside `icon`) and centres on the title and subtitle; the metric names its measure in the heading (Steps) with the figure and a note under it, and its medium figure lines up with the header; the medium product puts Add to bag at its footer's end; the small photo gallery is a carousel to swipe through, in CSS.
 - **Fix: releases stamp blocks and widgets.** `release.mjs` now replaces `"since": "unreleased"` in `contracts/blocks/`, `contracts/widgets/` and `scripts/widget_docs.py` too; 0.24.0's widgets are stamped by hand.

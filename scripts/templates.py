@@ -1355,7 +1355,7 @@ def type_audit():
     text-* class, else the nearest ancestor's, else text-base) must be the kind's size. Returns (findings, unclassified)."""
     VOID = {"input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"}
     WANT = {"inline": set(), "navigation": {"base"}, "control": {"base"}, "code cell": {"xl"}, "option label": {"base"}, "cell": {"base"}, "header": {"sm"}, "label": {"sm"}, "supporting": {"sm"}, "link": {"base", "sm"},
-            "body": {"base"}, "title": {"lg"}, "section heading": {"3xl"}, "byline": {"base"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"3xl", "5xl"}}
+            "body": {"base"}, "title": {"lg"}, "section heading": {"3xl"}, "byline": {"base"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"3xl"}, "widget figure": {"3xl", "5xl"}}
 
     class Node:
         def __init__(self, tag, attrs, parent):
@@ -1387,6 +1387,7 @@ def type_audit():
         if "sr-only" in n.toks: return None  # visually hidden: no size to check
         if n.tag == "input" and "aspect-square" in n.toks: return "code cell"  # one digit of a one-time code, read at a glance
         if "font-display" in n.toks and n.tag in ("h1", "h2") and n.attrs.get("id") and any(a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "display headline"  # a hero's headline
+        if "font-display" in n.toks and any(a.tag == "section" and "@container" in a.toks and "clip-rounded-md" in a.toks for a in n.ancestors()): return "widget figure"  # a widget may lead with its one figure at the display size
         if "font-display" in n.toks: return "figure"
         if "uppercase" in n.toks: return "kicker"
         if is_control(n):

@@ -1,0 +1,243 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "todo",
+  "name": "To-do",
+  "since": "unreleased",
+  "description": "Today's tasks, each a check box bound to the data model: the first three in a small widget, all six in two columns in a medium one, and the list with Add a task in a large one; the header counts what's done.",
+  "data": {
+    "t0": true,
+    "t1": true,
+    "t2": false,
+    "t3": false,
+    "t4": false,
+    "t5": false
+  },
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Today",
+          "meta": "2 of 6",
+          "icon": "check-square",
+          "fill": "start",
+          "children": [
+            "list"
+          ]
+        },
+        {
+          "id": "t0",
+          "component": "checkbox",
+          "label": "Book the train to Utrecht",
+          "checked": {
+            "path": "/t0"
+          }
+        },
+        {
+          "id": "t1",
+          "component": "checkbox",
+          "label": "Send the June invoice",
+          "checked": {
+            "path": "/t1"
+          }
+        },
+        {
+          "id": "t2",
+          "component": "checkbox",
+          "label": "Call the plumber",
+          "checked": {
+            "path": "/t2"
+          }
+        },
+        {
+          "id": "list",
+          "component": "column",
+          "gap": "xs",
+          "children": [
+            "t0",
+            "t1",
+            "t2"
+          ]
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Today",
+          "meta": "2 of 6",
+          "icon": "check-square",
+          "fill": "start",
+          "children": [
+            "grid"
+          ]
+        },
+        {
+          "id": "t0",
+          "component": "checkbox",
+          "label": "Book the train to Utrecht",
+          "checked": {
+            "path": "/t0"
+          }
+        },
+        {
+          "id": "t1",
+          "component": "checkbox",
+          "label": "Send the June invoice",
+          "checked": {
+            "path": "/t1"
+          }
+        },
+        {
+          "id": "t2",
+          "component": "checkbox",
+          "label": "Call the plumber",
+          "checked": {
+            "path": "/t2"
+          }
+        },
+        {
+          "id": "t3",
+          "component": "checkbox",
+          "label": "Pick up the dry cleaning",
+          "checked": {
+            "path": "/t3"
+          }
+        },
+        {
+          "id": "t4",
+          "component": "checkbox",
+          "label": "Water the plants",
+          "checked": {
+            "path": "/t4"
+          }
+        },
+        {
+          "id": "t5",
+          "component": "checkbox",
+          "label": "Draft the offsite agenda",
+          "checked": {
+            "path": "/t5"
+          }
+        },
+        {
+          "id": "grid",
+          "component": "grid",
+          "columns": "2",
+          "gap": "xs",
+          "responsive": false,
+          "children": [
+            "t0",
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Today",
+          "subtitle": "Monday 15 June",
+          "meta": "2 of 6",
+          "icon": "check-square",
+          "children": [
+            "list",
+            "add-row"
+          ]
+        },
+        {
+          "id": "t0",
+          "component": "checkbox",
+          "label": "Book the train to Utrecht",
+          "checked": {
+            "path": "/t0"
+          }
+        },
+        {
+          "id": "t1",
+          "component": "checkbox",
+          "label": "Send the June invoice",
+          "checked": {
+            "path": "/t1"
+          }
+        },
+        {
+          "id": "t2",
+          "component": "checkbox",
+          "label": "Call the plumber",
+          "checked": {
+            "path": "/t2"
+          }
+        },
+        {
+          "id": "t3",
+          "component": "checkbox",
+          "label": "Pick up the dry cleaning",
+          "checked": {
+            "path": "/t3"
+          }
+        },
+        {
+          "id": "t4",
+          "component": "checkbox",
+          "label": "Water the plants",
+          "checked": {
+            "path": "/t4"
+          }
+        },
+        {
+          "id": "t5",
+          "component": "checkbox",
+          "label": "Draft the offsite agenda",
+          "checked": {
+            "path": "/t5"
+          }
+        },
+        {
+          "id": "list",
+          "component": "column",
+          "gap": "sm",
+          "children": [
+            "t0",
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5"
+          ]
+        },
+        {
+          "id": "add",
+          "component": "button",
+          "label": "Add a task",
+          "icon": "plus",
+          "tone": "soft",
+          "action": {
+            "name": "add-task"
+          }
+        },
+        {
+          "id": "add-row",
+          "component": "row",
+          "justify": "start",
+          "children": [
+            "add"
+          ]
+        }
+      ]
+    }
+  }
+}

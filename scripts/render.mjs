@@ -168,13 +168,22 @@ export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
 // tree: the option whose data-value is the prop's value takes the mark, so a widget drawn for the docs shows its choice.
 const MARKS = { pressed: ["aria-pressed", "true"], selected: ["aria-selected", "true"], current: ["aria-current", "page"] };
 function markChosen(contract, props, html) {
+  // Children rendered into a slot are already-drawn markup; their options are theirs, so a match inside one is skipped.
+  const kids = Object.entries(contract.props || {}).filter(([, p]) => p.type === "children").flatMap(([k]) => [].concat(props[k] || []))
+    .filter((c) => typeof c === "string" && c).map((c) => { const at = html.indexOf(c); return at < 0 ? null : [at, at + c.length]; }).filter(Boolean);
   for (const [prop, dom] of Object.entries(contract.a2ui?.bind || {})) {
     const value = props[prop];
     if (!MARKS[dom] || value === undefined || value === null || value === "") continue;
-    const [attr, on] = MARKS[dom], esc = String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    const pattern = esc.replace(/[.*+?^$(){}|[\]\\]/g, (c) => "\\" + c);
-    html = html.replace(new RegExp(`<[^>]*\\sdata-value="${pattern}"[^>]*>`), (tag) =>
-      new RegExp(`\\s${attr}="[^"]*"`).test(tag) ? tag.replace(new RegExp(`(\\s${attr}=")[^"]*"`), `$1${on}"`) : tag.replace(/>$/, ` ${attr}="${on}">`));
+    const [attr, on] = MARKS[dom];
+    const pattern = esc(value).replace(/[.*+?^$(){}|[\]\\]/g, (c) => "\\" + c);
+    const re = new RegExp(`<[^>]*\\sdata-value="${pattern}"[^>]*>`, "g");
+    let m;
+    while ((m = re.exec(html))) {
+      if (kids.some(([a, b]) => m.index >= a && m.index < b)) continue;
+      const tag = m[0], marked = new RegExp(`\\s${attr}="[^"]*"`).test(tag) ? tag.replace(new RegExp(`(\\s${attr}=")[^"]*"`), `$1${on}"`) : tag.replace(/>$/, ` ${attr}="${on}">`);
+      html = html.slice(0, m.index) + marked + html.slice(m.index + tag.length);
+      break;
+    }
   }
   return html;
 }

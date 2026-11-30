@@ -114,7 +114,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));
-      const now = finite(d.value) ? s.at(Number(d.value)) : null;  // a marker where the value is now (the temperature today)
+      const now = finite(d.value) ? Math.min(100, Math.max(0, s.at(Number(d.value)))) : null;  // a marker where the value is now (the temperature today)
       return { ...p, lo, span: r(hi - lo), now, marked: now !== null, low: fmt(Number(d.low)), high: fmt(Number(d.high)), text: `${fmt(Number(d.low))} to ${fmt(Number(d.high))}${now !== null ? `, now ${fmt(Number(d.value))}` : ""}` };
     }
     const v = valueOf(d), y = s.at(v);

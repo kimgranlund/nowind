@@ -1,0 +1,441 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "inbox",
+  "name": "Inbox",
+  "since": "unreleased",
+  "description": "Mail waiting: how many are unread as the figure in a small widget, the latest two with who sent them in a medium one, and the latest four with a link to the inbox in a large one.",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Inbox",
+          "icon": "tray",
+          "fill": "end",
+          "children": [
+            "reading"
+          ]
+        },
+        {
+          "id": "reading",
+          "component": "column",
+          "gap": "2xs",
+          "children": [
+            "count",
+            "unread"
+          ]
+        },
+        {
+          "id": "count",
+          "component": "text",
+          "text": "12",
+          "variant": "hero"
+        },
+        {
+          "id": "unread",
+          "component": "text",
+          "text": "Unread, 3 from today",
+          "variant": "supporting"
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Inbox",
+          "meta": "12 unread",
+          "icon": "tray",
+          "fill": "end",
+          "children": [
+            "list"
+          ]
+        },
+        {
+          "id": "m0-av",
+          "component": "avatar",
+          "initials": "AK",
+          "name": "Anna Kowalski",
+          "tone": "accent-1"
+        },
+        {
+          "id": "m0-from",
+          "component": "text",
+          "text": "Anna Kowalski",
+          "variant": "body"
+        },
+        {
+          "id": "m0-subject",
+          "component": "text",
+          "text": "Offsite: Lisbon or Kyoto?",
+          "variant": "supporting"
+        },
+        {
+          "id": "m0-lines",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "m0-from",
+            "m0-subject"
+          ]
+        },
+        {
+          "id": "m0-time",
+          "component": "text",
+          "text": "14:05",
+          "variant": "supporting"
+        },
+        {
+          "id": "m0-main",
+          "component": "row",
+          "gap": "sm",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m0-av",
+            "m0-lines"
+          ]
+        },
+        {
+          "id": "m0",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m0-main",
+            "m0-time"
+          ]
+        },
+        {
+          "id": "m1-av",
+          "component": "avatar",
+          "initials": "RB",
+          "name": "Ravi Bhatt",
+          "tone": "accent-2"
+        },
+        {
+          "id": "m1-from",
+          "component": "text",
+          "text": "Ravi Bhatt",
+          "variant": "body"
+        },
+        {
+          "id": "m1-subject",
+          "component": "text",
+          "text": "June invoice attached",
+          "variant": "supporting"
+        },
+        {
+          "id": "m1-lines",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "m1-from",
+            "m1-subject"
+          ]
+        },
+        {
+          "id": "m1-time",
+          "component": "text",
+          "text": "12:40",
+          "variant": "supporting"
+        },
+        {
+          "id": "m1-main",
+          "component": "row",
+          "gap": "sm",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m1-av",
+            "m1-lines"
+          ]
+        },
+        {
+          "id": "m1",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m1-main",
+            "m1-time"
+          ]
+        },
+        {
+          "id": "list",
+          "component": "column",
+          "gap": "sm",
+          "children": [
+            "m0",
+            "m1"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Inbox",
+          "meta": "12 unread",
+          "icon": "tray",
+          "children": [
+            "list",
+            "more"
+          ]
+        },
+        {
+          "id": "m0-av",
+          "component": "avatar",
+          "initials": "AK",
+          "name": "Anna Kowalski",
+          "tone": "accent-1"
+        },
+        {
+          "id": "m0-from",
+          "component": "text",
+          "text": "Anna Kowalski",
+          "variant": "body"
+        },
+        {
+          "id": "m0-subject",
+          "component": "text",
+          "text": "Offsite: Lisbon or Kyoto?",
+          "variant": "supporting"
+        },
+        {
+          "id": "m0-lines",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "m0-from",
+            "m0-subject"
+          ]
+        },
+        {
+          "id": "m0-time",
+          "component": "text",
+          "text": "14:05",
+          "variant": "supporting"
+        },
+        {
+          "id": "m0-main",
+          "component": "row",
+          "gap": "sm",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m0-av",
+            "m0-lines"
+          ]
+        },
+        {
+          "id": "m0",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m0-main",
+            "m0-time"
+          ]
+        },
+        {
+          "id": "m1-av",
+          "component": "avatar",
+          "initials": "RB",
+          "name": "Ravi Bhatt",
+          "tone": "accent-2"
+        },
+        {
+          "id": "m1-from",
+          "component": "text",
+          "text": "Ravi Bhatt",
+          "variant": "body"
+        },
+        {
+          "id": "m1-subject",
+          "component": "text",
+          "text": "June invoice attached",
+          "variant": "supporting"
+        },
+        {
+          "id": "m1-lines",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "m1-from",
+            "m1-subject"
+          ]
+        },
+        {
+          "id": "m1-time",
+          "component": "text",
+          "text": "12:40",
+          "variant": "supporting"
+        },
+        {
+          "id": "m1-main",
+          "component": "row",
+          "gap": "sm",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m1-av",
+            "m1-lines"
+          ]
+        },
+        {
+          "id": "m1",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m1-main",
+            "m1-time"
+          ]
+        },
+        {
+          "id": "m2-av",
+          "component": "avatar",
+          "initials": "ML",
+          "name": "Mei Lin",
+          "tone": "accent-3"
+        },
+        {
+          "id": "m2-from",
+          "component": "text",
+          "text": "Mei Lin",
+          "variant": "body"
+        },
+        {
+          "id": "m2-subject",
+          "component": "text",
+          "text": "Draft agenda for Thursday",
+          "variant": "supporting"
+        },
+        {
+          "id": "m2-lines",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "m2-from",
+            "m2-subject"
+          ]
+        },
+        {
+          "id": "m2-time",
+          "component": "text",
+          "text": "11:18",
+          "variant": "supporting"
+        },
+        {
+          "id": "m2-main",
+          "component": "row",
+          "gap": "sm",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m2-av",
+            "m2-lines"
+          ]
+        },
+        {
+          "id": "m2",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m2-main",
+            "m2-time"
+          ]
+        },
+        {
+          "id": "m3-av",
+          "component": "avatar",
+          "initials": "TO",
+          "name": "Tomás Ortega",
+          "tone": "neutral"
+        },
+        {
+          "id": "m3-from",
+          "component": "text",
+          "text": "Tomás Ortega",
+          "variant": "body"
+        },
+        {
+          "id": "m3-subject",
+          "component": "text",
+          "text": "Train times to Utrecht",
+          "variant": "supporting"
+        },
+        {
+          "id": "m3-lines",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "m3-from",
+            "m3-subject"
+          ]
+        },
+        {
+          "id": "m3-time",
+          "component": "text",
+          "text": "09:52",
+          "variant": "supporting"
+        },
+        {
+          "id": "m3-main",
+          "component": "row",
+          "gap": "sm",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "m3-av",
+            "m3-lines"
+          ]
+        },
+        {
+          "id": "m3",
+          "component": "row",
+          "justify": "between",
+          "align": "start",
+          "wrap": false,
+          "children": [
+            "m3-main",
+            "m3-time"
+          ]
+        },
+        {
+          "id": "list",
+          "component": "column",
+          "gap": "sm",
+          "children": [
+            "m0",
+            "m1",
+            "m2",
+            "m3"
+          ]
+        },
+        {
+          "id": "more",
+          "component": "link",
+          "label": "Open the inbox",
+          "href": "#",
+          "kind": "standalone"
+        }
+      ]
+    }
+  }
+}

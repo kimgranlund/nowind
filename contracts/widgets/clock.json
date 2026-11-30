@@ -1,0 +1,387 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "clock",
+  "name": "World clock",
+  "since": "unreleased",
+  "description": "The time where you are and elsewhere: the time here as the figure with its zone in a small widget, two side by side with their offset in a medium one, and six cities down the side in a large one.",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Amsterdam",
+          "subtitle": "Monday 15 June",
+          "icon": "clock",
+          "fill": "end",
+          "children": [
+            "reading"
+          ]
+        },
+        {
+          "id": "reading",
+          "component": "column",
+          "gap": "2xs",
+          "children": [
+            "now",
+            "zone"
+          ]
+        },
+        {
+          "id": "now",
+          "component": "text",
+          "text": "14:32",
+          "variant": "hero"
+        },
+        {
+          "id": "zone",
+          "component": "text",
+          "text": "Central European Summer Time",
+          "variant": "supporting"
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "World clock",
+          "subtitle": "Monday 15 June",
+          "icon": "globe-hemisphere-west",
+          "fill": "end",
+          "children": [
+            "grid"
+          ]
+        },
+        {
+          "id": "c0-city",
+          "component": "text",
+          "text": "Amsterdam",
+          "variant": "supporting"
+        },
+        {
+          "id": "c0-time",
+          "component": "text",
+          "text": "14:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c0-off",
+          "component": "text",
+          "text": "Here",
+          "variant": "supporting"
+        },
+        {
+          "id": "c0",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c0-city",
+            "c0-time",
+            "c0-off"
+          ]
+        },
+        {
+          "id": "c1-city",
+          "component": "text",
+          "text": "New York",
+          "variant": "supporting"
+        },
+        {
+          "id": "c1-time",
+          "component": "text",
+          "text": "08:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c1-off",
+          "component": "text",
+          "text": "−6 h",
+          "variant": "supporting"
+        },
+        {
+          "id": "c1",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c1-city",
+            "c1-time",
+            "c1-off"
+          ]
+        },
+        {
+          "id": "grid",
+          "component": "grid",
+          "columns": "2",
+          "gap": "sm",
+          "responsive": false,
+          "children": [
+            "c0",
+            "c1"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "World clock",
+          "subtitle": "Monday 15 June",
+          "icon": "globe-hemisphere-west",
+          "fill": "start",
+          "children": [
+            "list"
+          ]
+        },
+        {
+          "id": "c0-city",
+          "component": "text",
+          "text": "Amsterdam",
+          "variant": "title"
+        },
+        {
+          "id": "c0-off",
+          "component": "text",
+          "text": "Here",
+          "variant": "supporting"
+        },
+        {
+          "id": "c0-names",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c0-city",
+            "c0-off"
+          ]
+        },
+        {
+          "id": "c0-time",
+          "component": "text",
+          "text": "14:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c0",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "c0-names",
+            "c0-time"
+          ]
+        },
+        {
+          "id": "c1-city",
+          "component": "text",
+          "text": "New York",
+          "variant": "body"
+        },
+        {
+          "id": "c1-off",
+          "component": "text",
+          "text": "−6 h",
+          "variant": "supporting"
+        },
+        {
+          "id": "c1-names",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c1-city",
+            "c1-off"
+          ]
+        },
+        {
+          "id": "c1-time",
+          "component": "text",
+          "text": "08:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c1",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "c1-names",
+            "c1-time"
+          ]
+        },
+        {
+          "id": "c2-city",
+          "component": "text",
+          "text": "Tokyo",
+          "variant": "body"
+        },
+        {
+          "id": "c2-off",
+          "component": "text",
+          "text": "+7 h",
+          "variant": "supporting"
+        },
+        {
+          "id": "c2-names",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c2-city",
+            "c2-off"
+          ]
+        },
+        {
+          "id": "c2-time",
+          "component": "text",
+          "text": "21:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c2",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "c2-names",
+            "c2-time"
+          ]
+        },
+        {
+          "id": "c3-city",
+          "component": "text",
+          "text": "Sydney",
+          "variant": "body"
+        },
+        {
+          "id": "c3-off",
+          "component": "text",
+          "text": "+8 h",
+          "variant": "supporting"
+        },
+        {
+          "id": "c3-names",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c3-city",
+            "c3-off"
+          ]
+        },
+        {
+          "id": "c3-time",
+          "component": "text",
+          "text": "22:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c3",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "c3-names",
+            "c3-time"
+          ]
+        },
+        {
+          "id": "c4-city",
+          "component": "text",
+          "text": "London",
+          "variant": "body"
+        },
+        {
+          "id": "c4-off",
+          "component": "text",
+          "text": "−1 h",
+          "variant": "supporting"
+        },
+        {
+          "id": "c4-names",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c4-city",
+            "c4-off"
+          ]
+        },
+        {
+          "id": "c4-time",
+          "component": "text",
+          "text": "13:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c4",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "c4-names",
+            "c4-time"
+          ]
+        },
+        {
+          "id": "c5-city",
+          "component": "text",
+          "text": "San Francisco",
+          "variant": "body"
+        },
+        {
+          "id": "c5-off",
+          "component": "text",
+          "text": "−9 h",
+          "variant": "supporting"
+        },
+        {
+          "id": "c5-names",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "c5-city",
+            "c5-off"
+          ]
+        },
+        {
+          "id": "c5-time",
+          "component": "text",
+          "text": "05:32",
+          "variant": "figure"
+        },
+        {
+          "id": "c5",
+          "component": "row",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "c5-names",
+            "c5-time"
+          ]
+        },
+        {
+          "id": "list",
+          "component": "column",
+          "gap": "sm",
+          "children": [
+            "c0",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -8976,6 +8976,390 @@
         }
       }
     },
+    "clock": {
+      "name": "World clock",
+      "description": "The time where you are and elsewhere: the time here as the figure with its zone in a small widget, two side by side with their offset in a medium one, and six cities down the side in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Amsterdam",
+              "subtitle": "Monday 15 June",
+              "icon": "clock",
+              "fill": "end",
+              "children": [
+                "reading"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "reading",
+              "gap": "2xs",
+              "children": [
+                "now",
+                "zone"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "now",
+              "text": "14:32",
+              "variant": "hero",
+              "component": "Text"
+            },
+            {
+              "id": "zone",
+              "text": "Central European Summer Time",
+              "variant": "supporting",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "World clock",
+              "subtitle": "Monday 15 June",
+              "icon": "globe-hemisphere-west",
+              "fill": "end",
+              "children": [
+                "grid"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "c0-city",
+              "text": "Amsterdam",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c0-time",
+              "text": "14:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c0-off",
+              "text": "Here",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c0",
+              "gap": "none",
+              "children": [
+                "c0-city",
+                "c0-time",
+                "c0-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c1-city",
+              "text": "New York",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c1-time",
+              "text": "08:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c1-off",
+              "text": "−6 h",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c1",
+              "gap": "none",
+              "children": [
+                "c1-city",
+                "c1-time",
+                "c1-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "grid",
+              "columns": "2",
+              "gap": "sm",
+              "responsive": false,
+              "children": [
+                "c0",
+                "c1"
+              ],
+              "component": "Grid"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "World clock",
+              "subtitle": "Monday 15 June",
+              "icon": "globe-hemisphere-west",
+              "fill": "start",
+              "children": [
+                "list"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "c0-city",
+              "text": "Amsterdam",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "c0-off",
+              "text": "Here",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c0-names",
+              "gap": "none",
+              "children": [
+                "c0-city",
+                "c0-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c0-time",
+              "text": "14:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c0",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "c0-names",
+                "c0-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "c1-city",
+              "text": "New York",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "c1-off",
+              "text": "−6 h",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c1-names",
+              "gap": "none",
+              "children": [
+                "c1-city",
+                "c1-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c1-time",
+              "text": "08:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c1",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "c1-names",
+                "c1-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "c2-city",
+              "text": "Tokyo",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "c2-off",
+              "text": "+7 h",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c2-names",
+              "gap": "none",
+              "children": [
+                "c2-city",
+                "c2-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c2-time",
+              "text": "21:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c2",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "c2-names",
+                "c2-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "c3-city",
+              "text": "Sydney",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "c3-off",
+              "text": "+8 h",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c3-names",
+              "gap": "none",
+              "children": [
+                "c3-city",
+                "c3-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c3-time",
+              "text": "22:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c3",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "c3-names",
+                "c3-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "c4-city",
+              "text": "London",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "c4-off",
+              "text": "−1 h",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c4-names",
+              "gap": "none",
+              "children": [
+                "c4-city",
+                "c4-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c4-time",
+              "text": "13:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c4",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "c4-names",
+                "c4-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "c5-city",
+              "text": "San Francisco",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "c5-off",
+              "text": "−9 h",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "c5-names",
+              "gap": "none",
+              "children": [
+                "c5-city",
+                "c5-off"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "c5-time",
+              "text": "05:32",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "c5",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "c5-names",
+                "c5-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "list",
+              "gap": "sm",
+              "children": [
+                "c0",
+                "c1",
+                "c2",
+                "c3",
+                "c4",
+                "c5"
+              ],
+              "component": "Column"
+            }
+          ]
+        }
+      }
+    },
     "compare": {
       "name": "A or B",
       "description": "Two options side by side to choose between: a segmented control and the chosen price in a small widget, both as option cards, each with its price at its end, in a medium one, and the facts that tell them apart and a Continue button under them in a large one.",
@@ -9375,6 +9759,444 @@
         }
       }
     },
+    "inbox": {
+      "name": "Inbox",
+      "description": "Mail waiting: how many are unread as the figure in a small widget, the latest two with who sent them in a medium one, and the latest four with a link to the inbox in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Inbox",
+              "icon": "tray",
+              "fill": "end",
+              "children": [
+                "reading"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "reading",
+              "gap": "2xs",
+              "children": [
+                "count",
+                "unread"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "count",
+              "text": "12",
+              "variant": "hero",
+              "component": "Text"
+            },
+            {
+              "id": "unread",
+              "text": "Unread, 3 from today",
+              "variant": "supporting",
+              "component": "Text"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Inbox",
+              "meta": "12 unread",
+              "icon": "tray",
+              "fill": "end",
+              "children": [
+                "list"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "m0-av",
+              "initials": "AK",
+              "name": "Anna Kowalski",
+              "tone": "accent-1",
+              "component": "Avatar"
+            },
+            {
+              "id": "m0-from",
+              "text": "Anna Kowalski",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "m0-subject",
+              "text": "Offsite: Lisbon or Kyoto?",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m0-lines",
+              "gap": "none",
+              "children": [
+                "m0-from",
+                "m0-subject"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "m0-time",
+              "text": "14:05",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m0-main",
+              "gap": "sm",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m0-av",
+                "m0-lines"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m0",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m0-main",
+                "m0-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m1-av",
+              "initials": "RB",
+              "name": "Ravi Bhatt",
+              "tone": "accent-2",
+              "component": "Avatar"
+            },
+            {
+              "id": "m1-from",
+              "text": "Ravi Bhatt",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "m1-subject",
+              "text": "June invoice attached",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m1-lines",
+              "gap": "none",
+              "children": [
+                "m1-from",
+                "m1-subject"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "m1-time",
+              "text": "12:40",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m1-main",
+              "gap": "sm",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m1-av",
+                "m1-lines"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m1",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m1-main",
+                "m1-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "list",
+              "gap": "sm",
+              "children": [
+                "m0",
+                "m1"
+              ],
+              "component": "Column"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Inbox",
+              "meta": "12 unread",
+              "icon": "tray",
+              "children": [
+                "list",
+                "more"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "m0-av",
+              "initials": "AK",
+              "name": "Anna Kowalski",
+              "tone": "accent-1",
+              "component": "Avatar"
+            },
+            {
+              "id": "m0-from",
+              "text": "Anna Kowalski",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "m0-subject",
+              "text": "Offsite: Lisbon or Kyoto?",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m0-lines",
+              "gap": "none",
+              "children": [
+                "m0-from",
+                "m0-subject"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "m0-time",
+              "text": "14:05",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m0-main",
+              "gap": "sm",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m0-av",
+                "m0-lines"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m0",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m0-main",
+                "m0-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m1-av",
+              "initials": "RB",
+              "name": "Ravi Bhatt",
+              "tone": "accent-2",
+              "component": "Avatar"
+            },
+            {
+              "id": "m1-from",
+              "text": "Ravi Bhatt",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "m1-subject",
+              "text": "June invoice attached",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m1-lines",
+              "gap": "none",
+              "children": [
+                "m1-from",
+                "m1-subject"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "m1-time",
+              "text": "12:40",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m1-main",
+              "gap": "sm",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m1-av",
+                "m1-lines"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m1",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m1-main",
+                "m1-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m2-av",
+              "initials": "ML",
+              "name": "Mei Lin",
+              "tone": "accent-3",
+              "component": "Avatar"
+            },
+            {
+              "id": "m2-from",
+              "text": "Mei Lin",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "m2-subject",
+              "text": "Draft agenda for Thursday",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m2-lines",
+              "gap": "none",
+              "children": [
+                "m2-from",
+                "m2-subject"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "m2-time",
+              "text": "11:18",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m2-main",
+              "gap": "sm",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m2-av",
+                "m2-lines"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m2",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m2-main",
+                "m2-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m3-av",
+              "initials": "TO",
+              "name": "Tomás Ortega",
+              "tone": "neutral",
+              "component": "Avatar"
+            },
+            {
+              "id": "m3-from",
+              "text": "Tomás Ortega",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "m3-subject",
+              "text": "Train times to Utrecht",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m3-lines",
+              "gap": "none",
+              "children": [
+                "m3-from",
+                "m3-subject"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "m3-time",
+              "text": "09:52",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "m3-main",
+              "gap": "sm",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "m3-av",
+                "m3-lines"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "m3",
+              "justify": "between",
+              "align": "start",
+              "wrap": false,
+              "children": [
+                "m3-main",
+                "m3-time"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "list",
+              "gap": "sm",
+              "children": [
+                "m0",
+                "m1",
+                "m2",
+                "m3"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "more",
+              "label": "Open the inbox",
+              "href": "#",
+              "kind": "standalone",
+              "component": "Link"
+            }
+          ]
+        }
+      }
+    },
     "metric": {
       "name": "Metric",
       "description": "One measure over time: the measure as the heading, this period's figure with a note saying what it is, over a column for each period with the current one solid and the rest stepping back; a large widget adds the scale and a dashed reference line (the average).",
@@ -9680,6 +10502,548 @@
                 "bars"
               ],
               "component": "Widget"
+            }
+          ]
+        }
+      }
+    },
+    "news": {
+      "name": "News",
+      "description": "The headlines: the top story under its photo in a small widget, beside it in a medium one, and over two more stories in a large one, each with its source and how long ago it ran.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "Electric ferries at the quay",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "n0-src",
+              "text": "Harbour Times · 42 min ago",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "n0-head",
+              "text": "Ferry fares fall as the new electric boats enter service",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "n0",
+              "gap": "2xs",
+              "children": [
+                "n0-src",
+                "n0-head"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "info",
+              "padding": "below",
+              "children": [
+                "n0"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Top story",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Widget"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Top story",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "split"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "Electric ferries at the quay",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "n0-src",
+              "text": "Harbour Times · 42 min ago",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "n0-head",
+              "text": "Ferry fares fall as the new electric boats enter service",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "n0",
+              "gap": "2xs",
+              "children": [
+                "n0-src",
+                "n0-head"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "info",
+              "grow": true,
+              "padding": "md",
+              "children": [
+                "n0"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "split",
+              "gap": "none",
+              "align": "stretch",
+              "wrap": false,
+              "grow": true,
+              "children": [
+                "img-col",
+                "info"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "n0-src",
+              "text": "Harbour Times · 42 min ago",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "n0-head",
+              "text": "Ferry fares fall as the new electric boats enter service",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "n0",
+              "gap": "2xs",
+              "children": [
+                "n0-src",
+                "n0-head"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Top stories",
+              "icon": "newspaper",
+              "children": [
+                "img-col",
+                "n0",
+                "rest"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "lead-img",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234c6fa8'/%3E%3Cstop offset='1' stop-color='%23a9c4e6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23s%29'/%3E%3Ccircle cx='96' cy='26' r='10' fill='%23ffd36e'/%3E%3Cpath d='M0 62 L38 34 L70 58 L104 30 L160 64 V90 H0Z' fill='%233d5a80'/%3E%3Crect y='62' width='160' height='28' fill='%232c5d8a'/%3E%3Cpath d='M0 74 Q40 60 80 72 T160 70 V90 H0Z' fill='%231e3346'/%3E%3C/svg%3E",
+              "alt": "Electric ferries at the quay",
+              "fit": "cover",
+              "variant": "tile",
+              "component": "Image"
+            },
+            {
+              "id": "img-col",
+              "grow": true,
+              "children": [
+                "lead-img"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "n1-src",
+              "text": "Northern Post · 1 h ago",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "n1-head",
+              "text": "City council backs a car-free canal ring on Sundays",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "n1",
+              "gap": "2xs",
+              "children": [
+                "n1-src",
+                "n1-head"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "n2-src",
+              "text": "Harbour Times · 2 h ago",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "n2-head",
+              "text": "The lake trail reopens after a winter of repairs",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "n2",
+              "gap": "2xs",
+              "children": [
+                "n2-src",
+                "n2-head"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "rest",
+              "gap": "sm",
+              "children": [
+                "n1",
+                "n2"
+              ],
+              "component": "Column"
+            }
+          ]
+        }
+      }
+    },
+    "now-playing": {
+      "name": "Now playing",
+      "description": "What's playing: the cover with the song and artist in a small widget; beside the cover, how far through it is and previous, pause and next in a medium one; under a large cover, with the mix it's from, in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "art",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a2f6b'/%3E%3Cstop offset='1' stop-color='%23e0607e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23a%29'/%3E%3Ccircle cx='80' cy='45' r='26' fill='none' stroke='%23ffd9b8' stroke-width='2'/%3E%3Ccircle cx='80' cy='45' r='16' fill='none' stroke='%23ffd9b8' stroke-width='2' opacity='.7'/%3E%3Ccircle cx='80' cy='45' r='6' fill='%23ffd9b8'/%3E%3C/svg%3E",
+              "alt": "Low Tide Lights, the album cover",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "art-col",
+              "grow": true,
+              "children": [
+                "art"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "track-song",
+              "text": "Low Tide Lights",
+              "variant": "body",
+              "component": "Text"
+            },
+            {
+              "id": "track-artist",
+              "text": "Marisol Vane",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "track",
+              "gap": "none",
+              "children": [
+                "track-song",
+                "track-artist"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "info",
+              "padding": "below",
+              "children": [
+                "track"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Now playing",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "art-col",
+                "info"
+              ],
+              "component": "Widget"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Now playing",
+              "header": false,
+              "body": "bleed",
+              "children": [
+                "split"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "art",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a2f6b'/%3E%3Cstop offset='1' stop-color='%23e0607e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23a%29'/%3E%3Ccircle cx='80' cy='45' r='26' fill='none' stroke='%23ffd9b8' stroke-width='2'/%3E%3Ccircle cx='80' cy='45' r='16' fill='none' stroke='%23ffd9b8' stroke-width='2' opacity='.7'/%3E%3Ccircle cx='80' cy='45' r='6' fill='%23ffd9b8'/%3E%3C/svg%3E",
+              "alt": "Low Tide Lights, the album cover",
+              "fit": "cover",
+              "variant": "fill",
+              "component": "Image"
+            },
+            {
+              "id": "art-col",
+              "grow": true,
+              "children": [
+                "art"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "time",
+              "label": "Played",
+              "value": 95,
+              "max": 242,
+              "text": "1:35 of 4:02",
+              "component": "Progress"
+            },
+            {
+              "id": "keys-prev",
+              "label": "Previous",
+              "icon": "skip-back",
+              "tone": "ghost",
+              "shape": "round",
+              "component": "IconButton"
+            },
+            {
+              "id": "keys-play",
+              "label": "Pause",
+              "icon": "pause",
+              "tone": "primary",
+              "shape": "round",
+              "component": "IconButton"
+            },
+            {
+              "id": "keys-next",
+              "label": "Next",
+              "icon": "skip-forward",
+              "tone": "ghost",
+              "shape": "round",
+              "component": "IconButton"
+            },
+            {
+              "id": "keys",
+              "gap": "sm",
+              "justify": "between",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "keys-prev",
+                "keys-play",
+                "keys-next"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "info",
+              "gap": "sm",
+              "grow": true,
+              "padding": "md",
+              "children": [
+                "top",
+                "time",
+                "keys"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "track-song",
+              "text": "Low Tide Lights",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "track-artist",
+              "text": "Marisol Vane",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "track",
+              "gap": "none",
+              "children": [
+                "track-song",
+                "track-artist"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "top",
+              "grow": true,
+              "children": [
+                "track"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "split",
+              "gap": "none",
+              "align": "stretch",
+              "wrap": false,
+              "grow": true,
+              "children": [
+                "art-col",
+                "info"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "track-song",
+              "text": "Low Tide Lights",
+              "variant": "title",
+              "component": "Text"
+            },
+            {
+              "id": "track-artist",
+              "text": "Marisol Vane",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "track",
+              "gap": "none",
+              "children": [
+                "track-song",
+                "track-artist"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Now playing",
+              "subtitle": "From Harbour Mix",
+              "icon": "music-notes",
+              "children": [
+                "art-col",
+                "track",
+                "time",
+                "keys"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "art",
+              "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a2f6b'/%3E%3Cstop offset='1' stop-color='%23e0607e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23a%29'/%3E%3Ccircle cx='80' cy='45' r='26' fill='none' stroke='%23ffd9b8' stroke-width='2'/%3E%3Ccircle cx='80' cy='45' r='16' fill='none' stroke='%23ffd9b8' stroke-width='2' opacity='.7'/%3E%3Ccircle cx='80' cy='45' r='6' fill='%23ffd9b8'/%3E%3C/svg%3E",
+              "alt": "Low Tide Lights, the album cover",
+              "fit": "cover",
+              "variant": "tile",
+              "component": "Image"
+            },
+            {
+              "id": "art-col",
+              "grow": true,
+              "children": [
+                "art"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "time",
+              "label": "Played",
+              "value": 95,
+              "max": 242,
+              "text": "1:35 of 4:02",
+              "component": "Progress"
+            },
+            {
+              "id": "keys-prev",
+              "label": "Previous",
+              "icon": "skip-back",
+              "tone": "ghost",
+              "shape": "round",
+              "component": "IconButton"
+            },
+            {
+              "id": "keys-play",
+              "label": "Pause",
+              "icon": "pause",
+              "tone": "primary",
+              "shape": "round",
+              "component": "IconButton"
+            },
+            {
+              "id": "keys-next",
+              "label": "Next",
+              "icon": "skip-forward",
+              "tone": "ghost",
+              "shape": "round",
+              "component": "IconButton"
+            },
+            {
+              "id": "keys",
+              "gap": "sm",
+              "justify": "center",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "keys-prev",
+                "keys-play",
+                "keys-next"
+              ],
+              "component": "Row"
             }
           ]
         }
@@ -10260,6 +11624,679 @@
                 "book"
               ],
               "component": "Column"
+            }
+          ]
+        }
+      }
+    },
+    "stocks": {
+      "name": "Stocks",
+      "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the change in money beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
+      "data": {},
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "line",
+              "label": "Northwind Energy share price today, US dollars",
+              "caption": false,
+              "kind": "area",
+              "tone": "success",
+              "prefix": "$",
+              "min": 200,
+              "max": 214,
+              "size": "snapshot",
+              "fit": "fill",
+              "frame": "flush",
+              "data": [
+                {
+                  "label": "9:00",
+                  "value": 204.1
+                },
+                {
+                  "label": "9:30",
+                  "value": 205.3
+                },
+                {
+                  "label": "10:00",
+                  "value": 203.8
+                },
+                {
+                  "label": "10:30",
+                  "value": 206.2
+                },
+                {
+                  "label": "11:00",
+                  "value": 207
+                },
+                {
+                  "label": "11:30",
+                  "value": 206.4
+                },
+                {
+                  "label": "12:00",
+                  "value": 208.1
+                },
+                {
+                  "label": "12:30",
+                  "value": 207.6
+                },
+                {
+                  "label": "13:00",
+                  "value": 209.3
+                },
+                {
+                  "label": "13:30",
+                  "value": 210.2
+                },
+                {
+                  "label": "14:00",
+                  "value": 209.4
+                },
+                {
+                  "label": "14:30",
+                  "value": 211
+                },
+                {
+                  "label": "15:00",
+                  "value": 210.6
+                },
+                {
+                  "label": "15:30",
+                  "value": 212.4,
+                  "current": true
+                }
+              ],
+              "component": "Chart"
+            },
+            {
+              "id": "root",
+              "size": "small",
+              "title": "NWE",
+              "subtitle": "Northwind Energy",
+              "icon": "chart-line-up",
+              "body": "bleed",
+              "children": [
+                "fig-pad",
+                "line"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "fig-value",
+              "text": "$212.40",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "fig-change",
+              "label": "+1.8%",
+              "tone": "success",
+              "icon": "arrow-up-right",
+              "component": "Badge"
+            },
+            {
+              "id": "fig",
+              "gap": "xs",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "fig-value",
+                "fig-change"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "fig-pad",
+              "padding": "inline",
+              "children": [
+                "fig"
+              ],
+              "component": "Column"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "NWE",
+              "subtitle": "Northwind Energy",
+              "icon": "chart-line-up",
+              "meta": "Today",
+              "body": "bleed",
+              "children": [
+                "split"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "fig-value",
+              "text": "$212.40",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "fig-change",
+              "label": "+1.8%",
+              "tone": "success",
+              "icon": "arrow-up-right",
+              "component": "Badge"
+            },
+            {
+              "id": "fig",
+              "gap": "xs",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "fig-value",
+                "fig-change"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "fig-col",
+              "gap": "2xs",
+              "padding": "below",
+              "children": [
+                "fig",
+                "fig-note"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "fig-note",
+              "text": "Up $3.76 since the open",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "line",
+              "label": "Northwind Energy share price today, US dollars",
+              "caption": false,
+              "kind": "area",
+              "tone": "success",
+              "prefix": "$",
+              "min": 200,
+              "max": 214,
+              "size": "snapshot",
+              "fit": "fill",
+              "frame": "flush",
+              "data": [
+                {
+                  "label": "9:00",
+                  "value": 204.1
+                },
+                {
+                  "label": "9:30",
+                  "value": 205.3
+                },
+                {
+                  "label": "10:00",
+                  "value": 203.8
+                },
+                {
+                  "label": "10:30",
+                  "value": 206.2
+                },
+                {
+                  "label": "11:00",
+                  "value": 207
+                },
+                {
+                  "label": "11:30",
+                  "value": 206.4
+                },
+                {
+                  "label": "12:00",
+                  "value": 208.1
+                },
+                {
+                  "label": "12:30",
+                  "value": 207.6
+                },
+                {
+                  "label": "13:00",
+                  "value": 209.3
+                },
+                {
+                  "label": "13:30",
+                  "value": 210.2
+                },
+                {
+                  "label": "14:00",
+                  "value": 209.4
+                },
+                {
+                  "label": "14:30",
+                  "value": 211
+                },
+                {
+                  "label": "15:00",
+                  "value": 210.6
+                },
+                {
+                  "label": "15:30",
+                  "value": 212.4,
+                  "current": true
+                }
+              ],
+              "component": "Chart"
+            },
+            {
+              "id": "chart-col",
+              "grow": true,
+              "children": [
+                "line"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "split",
+              "gap": "none",
+              "align": "stretch",
+              "wrap": false,
+              "grow": true,
+              "children": [
+                "fig-col",
+                "chart-col"
+              ],
+              "component": "Row"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "line",
+              "label": "Northwind Energy share price today, US dollars",
+              "caption": false,
+              "kind": "area",
+              "tone": "success",
+              "prefix": "$",
+              "min": 200,
+              "max": 214,
+              "size": "full",
+              "fit": "fill",
+              "frame": "flush",
+              "data": [
+                {
+                  "label": "9:00",
+                  "value": 204.1
+                },
+                {
+                  "label": "9:30",
+                  "value": 205.3
+                },
+                {
+                  "label": "10:00",
+                  "value": 203.8
+                },
+                {
+                  "label": "10:30",
+                  "value": 206.2
+                },
+                {
+                  "label": "11:00",
+                  "value": 207
+                },
+                {
+                  "label": "11:30",
+                  "value": 206.4
+                },
+                {
+                  "label": "12:00",
+                  "value": 208.1
+                },
+                {
+                  "label": "12:30",
+                  "value": 207.6
+                },
+                {
+                  "label": "13:00",
+                  "value": 209.3
+                },
+                {
+                  "label": "13:30",
+                  "value": 210.2
+                },
+                {
+                  "label": "14:00",
+                  "value": 209.4
+                },
+                {
+                  "label": "14:30",
+                  "value": 211
+                },
+                {
+                  "label": "15:00",
+                  "value": 210.6
+                },
+                {
+                  "label": "15:30",
+                  "value": 212.4,
+                  "current": true
+                }
+              ],
+              "reference": 208.64,
+              "referenceLabel": "OPEN",
+              "component": "Chart"
+            },
+            {
+              "id": "root",
+              "size": "large",
+              "title": "NWE",
+              "subtitle": "Northwind Energy",
+              "icon": "chart-line-up",
+              "meta": "Today",
+              "body": "bleed",
+              "children": [
+                "fig-pad",
+                "line",
+                "facts-pad"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "fig-value",
+              "text": "$212.40",
+              "variant": "figure",
+              "component": "Text"
+            },
+            {
+              "id": "fig-change",
+              "label": "+1.8%",
+              "tone": "success",
+              "icon": "arrow-up-right",
+              "component": "Badge"
+            },
+            {
+              "id": "fig",
+              "gap": "xs",
+              "align": "center",
+              "wrap": false,
+              "children": [
+                "fig-value",
+                "fig-change"
+              ],
+              "component": "Row"
+            },
+            {
+              "id": "fig-pad",
+              "padding": "inline",
+              "children": [
+                "fig"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "facts",
+              "items": [
+                {
+                  "term": "Open",
+                  "value": "$208.64",
+                  "figures": true
+                },
+                {
+                  "term": "High",
+                  "value": "$212.90",
+                  "figures": true
+                },
+                {
+                  "term": "Low",
+                  "value": "$203.52",
+                  "figures": true
+                }
+              ],
+              "component": "DescriptionList"
+            },
+            {
+              "id": "facts-pad",
+              "padding": "below",
+              "children": [
+                "facts"
+              ],
+              "component": "Column"
+            }
+          ]
+        }
+      }
+    },
+    "todo": {
+      "name": "To-do",
+      "description": "Today's tasks, each a check box bound to the data model: the first three in a small widget, all six in two columns in a medium one, and the list with Add a task in a large one; the header counts what's done.",
+      "data": {
+        "t0": true,
+        "t1": true,
+        "t2": false,
+        "t3": false,
+        "t4": false,
+        "t5": false
+      },
+      "sizes": {
+        "small": {
+          "components": [
+            {
+              "id": "root",
+              "size": "small",
+              "title": "Today",
+              "meta": "2 of 6",
+              "icon": "check-square",
+              "fill": "start",
+              "children": [
+                "list"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "t0",
+              "label": "Book the train to Utrecht",
+              "checked": {
+                "path": "/t0"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t1",
+              "label": "Send the June invoice",
+              "checked": {
+                "path": "/t1"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t2",
+              "label": "Call the plumber",
+              "checked": {
+                "path": "/t2"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "list",
+              "gap": "xs",
+              "children": [
+                "t0",
+                "t1",
+                "t2"
+              ],
+              "component": "Column"
+            }
+          ]
+        },
+        "medium": {
+          "components": [
+            {
+              "id": "root",
+              "size": "medium",
+              "title": "Today",
+              "meta": "2 of 6",
+              "icon": "check-square",
+              "fill": "start",
+              "children": [
+                "grid"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "t0",
+              "label": "Book the train to Utrecht",
+              "checked": {
+                "path": "/t0"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t1",
+              "label": "Send the June invoice",
+              "checked": {
+                "path": "/t1"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t2",
+              "label": "Call the plumber",
+              "checked": {
+                "path": "/t2"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t3",
+              "label": "Pick up the dry cleaning",
+              "checked": {
+                "path": "/t3"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t4",
+              "label": "Water the plants",
+              "checked": {
+                "path": "/t4"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t5",
+              "label": "Draft the offsite agenda",
+              "checked": {
+                "path": "/t5"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "grid",
+              "columns": "2",
+              "gap": "xs",
+              "responsive": false,
+              "children": [
+                "t0",
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5"
+              ],
+              "component": "Grid"
+            }
+          ]
+        },
+        "large": {
+          "components": [
+            {
+              "id": "root",
+              "size": "large",
+              "title": "Today",
+              "subtitle": "Monday 15 June",
+              "meta": "2 of 6",
+              "icon": "check-square",
+              "children": [
+                "list",
+                "add-row"
+              ],
+              "component": "Widget"
+            },
+            {
+              "id": "t0",
+              "label": "Book the train to Utrecht",
+              "checked": {
+                "path": "/t0"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t1",
+              "label": "Send the June invoice",
+              "checked": {
+                "path": "/t1"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t2",
+              "label": "Call the plumber",
+              "checked": {
+                "path": "/t2"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t3",
+              "label": "Pick up the dry cleaning",
+              "checked": {
+                "path": "/t3"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t4",
+              "label": "Water the plants",
+              "checked": {
+                "path": "/t4"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "t5",
+              "label": "Draft the offsite agenda",
+              "checked": {
+                "path": "/t5"
+              },
+              "component": "CheckBox"
+            },
+            {
+              "id": "list",
+              "gap": "sm",
+              "children": [
+                "t0",
+                "t1",
+                "t2",
+                "t3",
+                "t4",
+                "t5"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "add",
+              "label": "Add a task",
+              "icon": "plus",
+              "tone": "soft",
+              "action": {
+                "name": "add-task"
+              },
+              "component": "Button"
+            },
+            {
+              "id": "add-row",
+              "justify": "start",
+              "children": [
+                "add"
+              ],
+              "component": "Row"
             }
           ]
         }

@@ -1,0 +1,437 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "stocks",
+  "name": "Stocks",
+  "since": "unreleased",
+  "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the change in money beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "line",
+          "component": "chart",
+          "label": "Northwind Energy share price today, US dollars",
+          "caption": false,
+          "kind": "area",
+          "tone": "success",
+          "prefix": "$",
+          "min": 200,
+          "max": 214,
+          "size": "snapshot",
+          "fit": "fill",
+          "frame": "flush",
+          "data": [
+            {
+              "label": "9:00",
+              "value": 204.1
+            },
+            {
+              "label": "9:30",
+              "value": 205.3
+            },
+            {
+              "label": "10:00",
+              "value": 203.8
+            },
+            {
+              "label": "10:30",
+              "value": 206.2
+            },
+            {
+              "label": "11:00",
+              "value": 207.0
+            },
+            {
+              "label": "11:30",
+              "value": 206.4
+            },
+            {
+              "label": "12:00",
+              "value": 208.1
+            },
+            {
+              "label": "12:30",
+              "value": 207.6
+            },
+            {
+              "label": "13:00",
+              "value": 209.3
+            },
+            {
+              "label": "13:30",
+              "value": 210.2
+            },
+            {
+              "label": "14:00",
+              "value": 209.4
+            },
+            {
+              "label": "14:30",
+              "value": 211.0
+            },
+            {
+              "label": "15:00",
+              "value": 210.6
+            },
+            {
+              "label": "15:30",
+              "value": 212.4,
+              "current": true
+            }
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "NWE",
+          "subtitle": "Northwind Energy",
+          "icon": "chart-line-up",
+          "body": "bleed",
+          "children": [
+            "fig-pad",
+            "line"
+          ]
+        },
+        {
+          "id": "fig-value",
+          "component": "text",
+          "text": "$212.40",
+          "variant": "figure"
+        },
+        {
+          "id": "fig-change",
+          "component": "badge",
+          "label": "+1.8%",
+          "tone": "success",
+          "icon": "arrow-up-right"
+        },
+        {
+          "id": "fig",
+          "component": "row",
+          "gap": "xs",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "fig-value",
+            "fig-change"
+          ]
+        },
+        {
+          "id": "fig-pad",
+          "component": "column",
+          "padding": "inline",
+          "children": [
+            "fig"
+          ]
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "NWE",
+          "subtitle": "Northwind Energy",
+          "icon": "chart-line-up",
+          "meta": "Today",
+          "body": "bleed",
+          "children": [
+            "split"
+          ]
+        },
+        {
+          "id": "fig-value",
+          "component": "text",
+          "text": "$212.40",
+          "variant": "figure"
+        },
+        {
+          "id": "fig-change",
+          "component": "badge",
+          "label": "+1.8%",
+          "tone": "success",
+          "icon": "arrow-up-right"
+        },
+        {
+          "id": "fig",
+          "component": "row",
+          "gap": "xs",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "fig-value",
+            "fig-change"
+          ]
+        },
+        {
+          "id": "fig-col",
+          "component": "column",
+          "gap": "2xs",
+          "padding": "below",
+          "children": [
+            "fig",
+            "fig-note"
+          ]
+        },
+        {
+          "id": "fig-note",
+          "component": "text",
+          "text": "Up $3.76 since the open",
+          "variant": "supporting"
+        },
+        {
+          "id": "line",
+          "component": "chart",
+          "label": "Northwind Energy share price today, US dollars",
+          "caption": false,
+          "kind": "area",
+          "tone": "success",
+          "prefix": "$",
+          "min": 200,
+          "max": 214,
+          "size": "snapshot",
+          "fit": "fill",
+          "frame": "flush",
+          "data": [
+            {
+              "label": "9:00",
+              "value": 204.1
+            },
+            {
+              "label": "9:30",
+              "value": 205.3
+            },
+            {
+              "label": "10:00",
+              "value": 203.8
+            },
+            {
+              "label": "10:30",
+              "value": 206.2
+            },
+            {
+              "label": "11:00",
+              "value": 207.0
+            },
+            {
+              "label": "11:30",
+              "value": 206.4
+            },
+            {
+              "label": "12:00",
+              "value": 208.1
+            },
+            {
+              "label": "12:30",
+              "value": 207.6
+            },
+            {
+              "label": "13:00",
+              "value": 209.3
+            },
+            {
+              "label": "13:30",
+              "value": 210.2
+            },
+            {
+              "label": "14:00",
+              "value": 209.4
+            },
+            {
+              "label": "14:30",
+              "value": 211.0
+            },
+            {
+              "label": "15:00",
+              "value": 210.6
+            },
+            {
+              "label": "15:30",
+              "value": 212.4,
+              "current": true
+            }
+          ]
+        },
+        {
+          "id": "chart-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "line"
+          ]
+        },
+        {
+          "id": "split",
+          "component": "row",
+          "gap": "none",
+          "align": "stretch",
+          "wrap": false,
+          "grow": true,
+          "children": [
+            "fig-col",
+            "chart-col"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "line",
+          "component": "chart",
+          "label": "Northwind Energy share price today, US dollars",
+          "caption": false,
+          "kind": "area",
+          "tone": "success",
+          "prefix": "$",
+          "min": 200,
+          "max": 214,
+          "size": "full",
+          "fit": "fill",
+          "frame": "flush",
+          "data": [
+            {
+              "label": "9:00",
+              "value": 204.1
+            },
+            {
+              "label": "9:30",
+              "value": 205.3
+            },
+            {
+              "label": "10:00",
+              "value": 203.8
+            },
+            {
+              "label": "10:30",
+              "value": 206.2
+            },
+            {
+              "label": "11:00",
+              "value": 207.0
+            },
+            {
+              "label": "11:30",
+              "value": 206.4
+            },
+            {
+              "label": "12:00",
+              "value": 208.1
+            },
+            {
+              "label": "12:30",
+              "value": 207.6
+            },
+            {
+              "label": "13:00",
+              "value": 209.3
+            },
+            {
+              "label": "13:30",
+              "value": 210.2
+            },
+            {
+              "label": "14:00",
+              "value": 209.4
+            },
+            {
+              "label": "14:30",
+              "value": 211.0
+            },
+            {
+              "label": "15:00",
+              "value": 210.6
+            },
+            {
+              "label": "15:30",
+              "value": 212.4,
+              "current": true
+            }
+          ],
+          "reference": 208.64,
+          "referenceLabel": "OPEN"
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "NWE",
+          "subtitle": "Northwind Energy",
+          "icon": "chart-line-up",
+          "meta": "Today",
+          "body": "bleed",
+          "children": [
+            "fig-pad",
+            "line",
+            "facts-pad"
+          ]
+        },
+        {
+          "id": "fig-value",
+          "component": "text",
+          "text": "$212.40",
+          "variant": "figure"
+        },
+        {
+          "id": "fig-change",
+          "component": "badge",
+          "label": "+1.8%",
+          "tone": "success",
+          "icon": "arrow-up-right"
+        },
+        {
+          "id": "fig",
+          "component": "row",
+          "gap": "xs",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "fig-value",
+            "fig-change"
+          ]
+        },
+        {
+          "id": "fig-pad",
+          "component": "column",
+          "padding": "inline",
+          "children": [
+            "fig"
+          ]
+        },
+        {
+          "id": "facts",
+          "component": "description-list",
+          "items": [
+            {
+              "term": "Open",
+              "value": "$208.64",
+              "figures": true
+            },
+            {
+              "term": "High",
+              "value": "$212.90",
+              "figures": true
+            },
+            {
+              "term": "Low",
+              "value": "$203.52",
+              "figures": true
+            }
+          ]
+        },
+        {
+          "id": "facts-pad",
+          "component": "column",
+          "padding": "below",
+          "children": [
+            "facts"
+          ]
+        }
+      ]
+    }
+  }
+}

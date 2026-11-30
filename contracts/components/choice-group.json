@@ -163,7 +163,7 @@
               {
                 "part": "card-meta",
                 "element": "span",
-                "class": "shrink-0 text-sm font-mono tabular-nums fg-neutral-11",
+                "class": "text-sm font-mono tabular-nums fg-neutral-11 text-end",
                 "when": "item.meta",
                 "text": "{item.meta}"
               }

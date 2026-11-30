@@ -1,0 +1,300 @@
+{
+  "$schema": "../schema/widget.schema.json",
+  "schemaVersion": 1,
+  "id": "now-playing",
+  "name": "Now playing",
+  "since": "unreleased",
+  "description": "What's playing: the cover with the song and artist in a small widget; beside the cover, how far through it is and previous, pause and next in a medium one; under a large cover, with the mix it's from, in a large one.",
+  "sizes": {
+    "small": {
+      "tree": [
+        {
+          "id": "art",
+          "component": "image",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a2f6b'/%3E%3Cstop offset='1' stop-color='%23e0607e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23a%29'/%3E%3Ccircle cx='80' cy='45' r='26' fill='none' stroke='%23ffd9b8' stroke-width='2'/%3E%3Ccircle cx='80' cy='45' r='16' fill='none' stroke='%23ffd9b8' stroke-width='2' opacity='.7'/%3E%3Ccircle cx='80' cy='45' r='6' fill='%23ffd9b8'/%3E%3C/svg%3E",
+          "alt": "Low Tide Lights, the album cover",
+          "fit": "cover",
+          "variant": "fill"
+        },
+        {
+          "id": "art-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "art"
+          ]
+        },
+        {
+          "id": "track-song",
+          "component": "text",
+          "text": "Low Tide Lights",
+          "variant": "body"
+        },
+        {
+          "id": "track-artist",
+          "component": "text",
+          "text": "Marisol Vane",
+          "variant": "supporting"
+        },
+        {
+          "id": "track",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "track-song",
+            "track-artist"
+          ]
+        },
+        {
+          "id": "info",
+          "component": "column",
+          "padding": "below",
+          "children": [
+            "track"
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "small",
+          "title": "Now playing",
+          "header": false,
+          "body": "bleed",
+          "children": [
+            "art-col",
+            "info"
+          ]
+        }
+      ]
+    },
+    "medium": {
+      "tree": [
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "medium",
+          "title": "Now playing",
+          "header": false,
+          "body": "bleed",
+          "children": [
+            "split"
+          ]
+        },
+        {
+          "id": "art",
+          "component": "image",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a2f6b'/%3E%3Cstop offset='1' stop-color='%23e0607e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23a%29'/%3E%3Ccircle cx='80' cy='45' r='26' fill='none' stroke='%23ffd9b8' stroke-width='2'/%3E%3Ccircle cx='80' cy='45' r='16' fill='none' stroke='%23ffd9b8' stroke-width='2' opacity='.7'/%3E%3Ccircle cx='80' cy='45' r='6' fill='%23ffd9b8'/%3E%3C/svg%3E",
+          "alt": "Low Tide Lights, the album cover",
+          "fit": "cover",
+          "variant": "fill"
+        },
+        {
+          "id": "art-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "art"
+          ]
+        },
+        {
+          "id": "time",
+          "component": "progress",
+          "label": "Played",
+          "value": 95,
+          "max": 242,
+          "text": "1:35 of 4:02"
+        },
+        {
+          "id": "keys-prev",
+          "component": "icon-button",
+          "label": "Previous",
+          "icon": "skip-back",
+          "tone": "ghost",
+          "shape": "round"
+        },
+        {
+          "id": "keys-play",
+          "component": "icon-button",
+          "label": "Pause",
+          "icon": "pause",
+          "tone": "primary",
+          "shape": "round"
+        },
+        {
+          "id": "keys-next",
+          "component": "icon-button",
+          "label": "Next",
+          "icon": "skip-forward",
+          "tone": "ghost",
+          "shape": "round"
+        },
+        {
+          "id": "keys",
+          "component": "row",
+          "gap": "sm",
+          "justify": "between",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "keys-prev",
+            "keys-play",
+            "keys-next"
+          ]
+        },
+        {
+          "id": "info",
+          "component": "column",
+          "gap": "sm",
+          "grow": true,
+          "padding": "md",
+          "children": [
+            "top",
+            "time",
+            "keys"
+          ]
+        },
+        {
+          "id": "track-song",
+          "component": "text",
+          "text": "Low Tide Lights",
+          "variant": "title"
+        },
+        {
+          "id": "track-artist",
+          "component": "text",
+          "text": "Marisol Vane",
+          "variant": "supporting"
+        },
+        {
+          "id": "track",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "track-song",
+            "track-artist"
+          ]
+        },
+        {
+          "id": "top",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "track"
+          ]
+        },
+        {
+          "id": "split",
+          "component": "row",
+          "gap": "none",
+          "align": "stretch",
+          "wrap": false,
+          "grow": true,
+          "children": [
+            "art-col",
+            "info"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "tree": [
+        {
+          "id": "track-song",
+          "component": "text",
+          "text": "Low Tide Lights",
+          "variant": "title"
+        },
+        {
+          "id": "track-artist",
+          "component": "text",
+          "text": "Marisol Vane",
+          "variant": "supporting"
+        },
+        {
+          "id": "track",
+          "component": "column",
+          "gap": "none",
+          "children": [
+            "track-song",
+            "track-artist"
+          ]
+        },
+        {
+          "id": "root",
+          "component": "widget",
+          "size": "large",
+          "title": "Now playing",
+          "subtitle": "From Harbour Mix",
+          "icon": "music-notes",
+          "children": [
+            "art-col",
+            "track",
+            "time",
+            "keys"
+          ]
+        },
+        {
+          "id": "art",
+          "component": "image",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a2f6b'/%3E%3Cstop offset='1' stop-color='%23e0607e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='160' height='90' fill='url%28%23a%29'/%3E%3Ccircle cx='80' cy='45' r='26' fill='none' stroke='%23ffd9b8' stroke-width='2'/%3E%3Ccircle cx='80' cy='45' r='16' fill='none' stroke='%23ffd9b8' stroke-width='2' opacity='.7'/%3E%3Ccircle cx='80' cy='45' r='6' fill='%23ffd9b8'/%3E%3C/svg%3E",
+          "alt": "Low Tide Lights, the album cover",
+          "fit": "cover",
+          "variant": "tile"
+        },
+        {
+          "id": "art-col",
+          "component": "column",
+          "grow": true,
+          "children": [
+            "art"
+          ]
+        },
+        {
+          "id": "time",
+          "component": "progress",
+          "label": "Played",
+          "value": 95,
+          "max": 242,
+          "text": "1:35 of 4:02"
+        },
+        {
+          "id": "keys-prev",
+          "component": "icon-button",
+          "label": "Previous",
+          "icon": "skip-back",
+          "tone": "ghost",
+          "shape": "round"
+        },
+        {
+          "id": "keys-play",
+          "component": "icon-button",
+          "label": "Pause",
+          "icon": "pause",
+          "tone": "primary",
+          "shape": "round"
+        },
+        {
+          "id": "keys-next",
+          "component": "icon-button",
+          "label": "Next",
+          "icon": "skip-forward",
+          "tone": "ghost",
+          "shape": "round"
+        },
+        {
+          "id": "keys",
+          "component": "row",
+          "gap": "sm",
+          "justify": "center",
+          "align": "center",
+          "wrap": false,
+          "children": [
+            "keys-prev",
+            "keys-play",
+            "keys-next"
+          ]
+        }
+      ]
+    }
+  }
+}
