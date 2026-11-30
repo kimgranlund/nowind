@@ -41,16 +41,20 @@
       "type": "string",
       "description": "The chosen model, bound."
     },
-    "nested": {
-      "type": "boolean",
-      "default": false,
-      "description": "Inside a rounded panel padded at the inset (a popover's p-inset rounded-md): the composer takes the next corner down, rounded-sm, so it is never rounder than the panel around it. Otherwise rounded-outer, so its chips' ends follow its corners."
+    "frame": {
+      "type": "enum",
+      "values": [
+        "box",
+        "flush"
+      ],
+      "default": "box",
+      "description": "box (a bordered box with rounded-outer corners, so its chips' ends follow them) or flush (no box: a rule above it, its text at the control padding, for a composer at the foot of a panel that already frames it, such as a floating chat)."
     }
   },
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col gap-xs p-sm border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "class": "flex flex-col gap-xs border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"
@@ -89,7 +93,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-0 py-2xs border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "class": "p-0 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "2",
@@ -191,9 +195,9 @@
       }
     ],
     "variants": {
-      "nested": {
-        "true": "rounded-sm",
-        "false": "rounded-outer"
+      "frame": {
+        "box": "p-sm border rounded-outer",
+        "flush": "px-control py-sm border-t"
       }
     }
   },

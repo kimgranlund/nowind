@@ -333,7 +333,7 @@
       "children": [
         "panel-bar",
         "chat",
-        "ask-bar"
+        "ask"
       ],
       "direction": "column"
     },
@@ -395,19 +395,10 @@
       "text": "Six widgets, option cards, and date fields that end in a picker cell."
     },
     {
-      "id": "ask-bar",
-      "component": "region",
-      "padding": "bar",
-      "rule": "top",
-      "children": [
-        "ask"
-      ],
-      "direction": "column"
-    },
-    {
       "id": "ask",
       "component": "composer",
-      "placeholder": "Ask the copilot"
+      "placeholder": "Ask the copilot",
+      "frame": "flush"
     }
   ]
 }

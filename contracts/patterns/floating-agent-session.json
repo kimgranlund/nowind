@@ -81,7 +81,7 @@
           }
         }
       },
-      "nested": true
+      "frame": "flush"
     },
     {
       "id": "page",

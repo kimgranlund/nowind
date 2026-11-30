@@ -1228,10 +1228,13 @@
           "$ref": "#/$defs/DynamicString",
           "description": "The chosen model, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
         },
-        "nested": {
-          "$ref": "#/$defs/DynamicBoolean",
-          "description": "Inside a rounded panel padded at the inset (a popover's p-inset rounded-md): the composer takes the next corner down, rounded-sm, so it is never rounder than the panel around it. Otherwise rounded-outer, so its chips' ends follow its corners.",
-          "default": false
+        "frame": {
+          "enum": [
+            "box",
+            "flush"
+          ],
+          "description": "box (a bordered box with rounded-outer corners, so its chips' ends follow them) or flush (no box: a rule above it, its text at the control padding, for a composer at the foot of a panel that already frames it, such as a floating chat).",
+          "default": "box"
         },
         "action": {
           "$ref": "#/$defs/Action",
@@ -5224,7 +5227,7 @@
               }
             }
           },
-          "nested": true,
+          "frame": "flush",
           "component": "Composer"
         },
         {
@@ -7659,7 +7662,7 @@
           "children": [
             "panel-bar",
             "chat",
-            "ask-bar"
+            "ask"
           ],
           "direction": "column",
           "component": "Region"
@@ -7722,18 +7725,9 @@
           "component": "Message"
         },
         {
-          "id": "ask-bar",
-          "padding": "bar",
-          "rule": "top",
-          "children": [
-            "ask"
-          ],
-          "direction": "column",
-          "component": "Region"
-        },
-        {
           "id": "ask",
           "placeholder": "Ask the copilot",
+          "frame": "flush",
           "component": "Composer"
         }
       ]
