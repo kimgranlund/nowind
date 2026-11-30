@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Composer in a panel:** Composer takes `nested`: inside a panel padded at the inset (`p-inset rounded-md`, the floating agent session's popover) it takes `rounded-sm`, one corner step down, so it is never rounder than the panel around it; elsewhere it keeps `rounded-outer`.
+
 - **Widget header baselines:** a header with a note (12 unread) lines the title and the note up on one baseline, the icon centred beside them; without a note it centres as before.
 
 - **Composer insets:** the chips, the text and the actions row sit at the composer's own padding (`p-sm`), with no `px-xs` on top, so the sides match the top. New `rounded-outer`, the reverse of `rounded-inner`: a container that holds pills or small controls (`h-nested`) at its padding takes its padding, its border and half their height, so their ends follow its corners at every size; the composer uses it. A context chip's info popover sits before its label, so the remove key is the chip's last child and meets its end as a cell, as the leading key does.

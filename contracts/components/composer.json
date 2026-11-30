@@ -40,12 +40,17 @@
     "model": {
       "type": "string",
       "description": "The chosen model, bound."
+    },
+    "nested": {
+      "type": "boolean",
+      "default": false,
+      "description": "Inside a rounded panel padded at the inset (a popover's p-inset rounded-md): the composer takes the next corner down, rounded-sm, so it is never rounder than the panel around it. Otherwise rounded-outer, so its chips' ends follow its corners."
     }
   },
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col gap-xs p-sm rounded-outer border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "class": "flex flex-col gap-xs p-sm border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"
@@ -184,7 +189,13 @@
           }
         ]
       }
-    ]
+    ],
+    "variants": {
+      "nested": {
+        "true": "rounded-sm",
+        "false": "rounded-outer"
+      }
+    }
   },
   "states": {
     "focus": {

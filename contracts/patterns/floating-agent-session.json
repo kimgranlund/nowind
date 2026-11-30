@@ -80,7 +80,8 @@
             "path": "/message"
           }
         }
-      }
+      },
+      "nested": true
     },
     {
       "id": "page",

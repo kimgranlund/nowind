@@ -632,7 +632,7 @@ PATTERNS = [
         <div class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
         <p class="text-base" role="article" aria-label="Agent">The component index, the site map and nine new pattern pages.</p>
       </div>
-      {composer(chips=False, ident="pat-float-composer")}
+      {composer(chips=False, ident="pat-float-composer", nested=True)}
     </div>
   </div>
 </div>""",

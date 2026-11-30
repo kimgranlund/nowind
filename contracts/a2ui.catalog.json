@@ -1228,6 +1228,11 @@
           "$ref": "#/$defs/DynamicString",
           "description": "The chosen model, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
         },
+        "nested": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Inside a rounded panel padded at the inset (a popover's p-inset rounded-md): the composer takes the next corner down, rounded-sm, so it is never rounder than the panel around it. Otherwise rounded-outer, so its chips' ends follow its corners.",
+          "default": false
+        },
         "action": {
           "$ref": "#/$defs/Action",
           "description": "Sent when it is pressed."
@@ -5219,6 +5224,7 @@
               }
             }
           },
+          "nested": true,
           "component": "Composer"
         },
         {
