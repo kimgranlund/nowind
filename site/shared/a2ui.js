@@ -199,17 +199,20 @@ export class Surface {
     let changed = false;
     const contract = this.contracts[node.component];
     for (const [prop, dom] of Object.entries(bind)) {
-      if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom) || MARKS[dom]) continue;
-      if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
-      let value;
-      if (dom === "level") {  // a stepped slider over named levels: the step names the level
+      if (dom === "level") {  // a stepped slider over named levels: the step names the level, bound or not
         if (e.target.dataset.bind !== prop) continue;  // only the slider moves the level, not typing in the text area
         const levels = [].concat(this.resolve(node.levels) ?? []);
-        value = levels[Number(e.target.value)] ?? "";
+        const value = levels[Number(e.target.value)] ?? "";
         for (const l of wrap.querySelectorAll("[data-chosen-level], [data-level-name]")) l.textContent = value;
         for (const l of wrap.querySelectorAll("[data-chosen-level]")) l.hidden = Number(e.target.value) === 0;  // the first level (Off) goes unnamed
         e.target.setAttribute("aria-valuetext", value);
-      } else if (dom === "group") {
+        if (isPath(node[prop])) { setAt(this.data, node[prop].path, value); changed = true; }
+        continue;
+      }
+      if (!isPath(node[prop]) || ["tags", "code", "day"].includes(dom) || MARKS[dom]) continue;
+      if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
+      let value;
+      if (dom === "group") {
         const checked = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
         value = contract.props.multiple && this.resolve(node.multiple) ? checked : checked[0] ?? "";
       } else value = contract.props[prop]?.type === "number" ? Number(e.target[dom]) : (e.target.dataset.bind ? e.target : this.#field(wrap.dataset.a2uiNode, prop))[dom];

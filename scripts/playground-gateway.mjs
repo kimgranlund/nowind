@@ -99,7 +99,7 @@ export function checkSurface(input, catalog) {
       if (c.kind === "range") continue;  // a range chart is rows of text, laid in the widget's inset like any list
       if (c.frame !== "flush") problems.push(`${c.id}: a chart in a widget takes frame: "flush", so its labels step in to the widget's padding`);
       if (w.body !== "bleed") problems.push(`${w.id}: a widget whose body is a chart takes body: "bleed", so the chart runs to its edges`);
-      if (w.size === "large" && c.size !== "full") problems.push(`${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
+      if (w.size === "large" && (c.size ?? "full") !== "full") problems.push(`${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
     }
   }
   // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.

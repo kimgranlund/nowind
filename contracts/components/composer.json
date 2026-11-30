@@ -175,7 +175,7 @@
                 "part": "model-level",
                 "element": "span",
                 "class": "ms-2xs fg-neutral-11",
-                "when": "levels&level&step.index>0",
+                "when": "levels&step.index>0",
                 "attrs": {
                   "data-chosen-level": "true"
                 },
@@ -185,7 +185,7 @@
                 "part": "model-level-off",
                 "element": "span",
                 "class": "ms-2xs fg-neutral-11",
-                "when": "levels&level&step.index<1",
+                "when": "levels&step.index<1",
                 "attrs": {
                   "data-chosen-level": "true",
                   "hidden": true
@@ -267,7 +267,7 @@
                 "part": "thinking",
                 "element": "div",
                 "class": "flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-6",
-                "when": "levels",
+                "when": "levels&step.max>0",
                 "children": [
                   {
                     "part": "thinking-head",

@@ -214,6 +214,15 @@ function check(root) {
       if (context) {
         for (const sid of session.context?.sources ?? []) if (!context.sources?.some((x) => x.id === sid)) errors.push(`${where}/session.json: context source ${sid} isn't in the context file. Fix: use one of ${context.sources?.map((x) => x.id).join(", ")}.`);
         for (const src of context.sources ?? []) for (const f of src.files ?? []) if (!existsSync(join(root, f))) errors.push(`${where}: context source ${src.id} reads ${f}, which doesn't exist.`);
+        // Every attached source fits its maxChars: a cut source loses its end (the catalog's widgets come last).
+        const probe = `import { createPlaygroundGateway } from ${JSON.stringify(join(root, "scripts", "playground-gateway.mjs"))};
+const h = createPlaygroundGateway(${JSON.stringify(root)}), cut = [];
+for (const s of ${JSON.stringify(session.context?.sources ?? [])}) await h({ method: "GET", url: "/api/playground/${id}/context?source=" + s, headers: { host: "x" } }, { writeHead() {}, setHeader() {}, end(b) { const j = JSON.parse(b); if (j.cut) cut.push(s); } });
+console.log(cut.join(" "));`;
+        try {
+          const cut = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+          for (const s of cut ? cut.split(" ") : []) errors.push(`${where}: context source ${s} is longer than its maxChars, so the agent never sees its end. Fix: raise maxChars in ${session.connection.context} or shorten its projection in scripts/playground-gateway.mjs.`);
+        } catch (e) { errors.push(`${where}: the gateway couldn't project the context (${e.message.split("\n")[0]}).`); }
       }
       const replay = join(dir, session.connection?.replay ?? "replay.jsonl");
       if (!existsSync(replay)) errors.push(`${where}: no replay at ${session.connection?.replay}. Fix: record one, so the demo works where no gateway answers.`);
@@ -293,6 +302,7 @@ if (process.argv.includes("--self-test")) {
     ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
     ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
     ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
+    ["playground context source cut at its maxChars", "site/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 170000', '"maxChars": 90000'), "longer than its maxChars"],
     ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
     ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],

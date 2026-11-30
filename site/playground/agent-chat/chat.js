@@ -143,7 +143,13 @@
       if (!levels.some((t) => t.value === chosen.thinking)) chosen.thinking = levels[0]?.value;
       const level = levels.find((t) => t.value === chosen.thinking);
       const opts = (list, key) => list.map((o) => `<button type="button" role="option" data-key="${key}" data-value="${esc(o.value)}" aria-selected="${o.value === chosen[key]}" class="${OPTION}"><span>${esc(o.label)}</span><i class="icon ph ph-check${o.value === chosen[key] ? "" : " invisible"}" aria-hidden="true"></i></button>`).join("");
-      form.querySelector('[data-list="model"]').innerHTML = opts(models, "model");
+      const list = form.querySelector('[data-list="model"]');
+      if (!list.children.length) list.innerHTML = opts(models, "model");
+      else for (const o of list.querySelectorAll('[role="option"]')) {  // in place, so a keyboard pick keeps its focus
+        const on = o.dataset.value === chosen.model;
+        o.setAttribute("aria-selected", on);
+        o.querySelector(".ph-check").classList.toggle("invisible", !on);
+      }
       const slider = form.querySelector("[data-level]");
       form.querySelector("[data-thinking]").hidden = levels.length < 2;
       slider.max = Math.max(0, levels.length - 1);
@@ -242,7 +248,9 @@
     const ctrl = new AbortController();
     busy = ctrl;
     const form = slot.querySelector("[data-form]");
-    form.querySelectorAll("select").forEach((s) => (s.disabled = true));
+    const held = form.querySelectorAll("select, [data-pick], [data-add], [data-level]");  // the composer's own controls wait for the answer
+    form.querySelectorAll("[popover]").forEach((p) => p.matches(":popover-open") && p.hidePopover());
+    held.forEach((s) => (s.disabled = true));
     try {
       if (mode === "live") await live(text, view, ctrl);
       else await play(view, ctrl);
@@ -250,7 +258,7 @@
       if (!ctrl.signal.aborted) view.error(String(e.message || e));
     } finally {
       busy = null;
-      form.querySelectorAll("select").forEach((s) => (s.disabled = false));
+      held.forEach((s) => (s.disabled = false));
       if (mode === "replay") prefill();
     }
   }

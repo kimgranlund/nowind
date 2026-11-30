@@ -52,8 +52,8 @@
         "contracts/a2ui.catalog.json"
       ],
       "projection": "catalog",
-      "maxChars": 90000,
-      "instructions": "Nowind's A2UI catalog: the components the render_ui tool can draw, each with its props in short (? marks an optional prop; text, bool and number may also be {\"path\"} bindings), then the patterns: worked surfaces for common tasks, and the blocks: whole sections of a page built from them. When a request matches a pattern or a block, start from its components and data and change what differs. While this is attached you can answer with an interactive surface: call render_ui with a surfaceId, a flat list of components (root first; containers name children by id) and starting data that {\"path\"} props bind to. Give every Button an action with a name and the context it should send. When the user presses a button, its action comes back as their next message."
+      "maxChars": 170000,
+      "instructions": "Nowind's A2UI catalog: the components the render_ui tool can draw, each with its props in short (? marks an optional prop; text, bool and number may also be {\"path\"} bindings), then the patterns: worked surfaces for common tasks, the blocks: whole sections of a page built from them, and the widgets: glanceable cards with one tree per size. When a request matches a pattern or a block, start from its components and data and change what differs. While this is attached you can answer with an interactive surface: call render_ui with a surfaceId, a flat list of components (root first; containers name children by id) and starting data that {\"path\"} props bind to. Give every Button an action with a name and the context it should send. When the user presses a button, its action comes back as their next message."
     }
   ]
 }
