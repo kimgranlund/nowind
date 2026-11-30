@@ -63,7 +63,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-2xs px-control pt-sm",
+        "class": "flex flex-wrap items-center gap-2xs ps-control pe-control pt-sm",
         "when": "chips",
         "attrs": {
           "role": "toolbar",
@@ -124,7 +124,7 @@
               {
                 "part": "attach-icon",
                 "element": "i",
-                "class": "icon ph ph-plus"
+                "class": "icon icon-lg ph ph-plus"
               }
             ]
           },
@@ -168,7 +168,7 @@
               {
                 "part": "dictate-icon",
                 "element": "i",
-                "class": "icon ph ph-microphone"
+                "class": "icon icon-lg ph ph-microphone"
               }
             ]
           },
@@ -187,7 +187,7 @@
               {
                 "part": "send-icon",
                 "element": "i",
-                "class": "icon ph-bold ph-arrow-up"
+                "class": "icon icon-lg ph-bold ph-arrow-up"
               }
             ]
           }

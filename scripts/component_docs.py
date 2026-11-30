@@ -122,20 +122,20 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
 
 def composer(running=False, chips=True, ident="doc-composer", value="", script=True, flush=False):
     chip = """
-  <div class="flex flex-wrap items-center gap-2xs px-control pt-sm" role="toolbar" aria-label="Message context"><span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium"><i class="icon icon-sm ph ph-file-text"></i><span>Release notes</span></span></div>""" if chips else ""
+  <div class="flex flex-wrap items-center gap-2xs ps-control pe-control pt-sm" role="toolbar" aria-label="Message context"><span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium"><i class="icon icon-sm ph ph-file-text"></i><span>Release notes</span></span></div>""" if chips else ""
     round_ = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer"
     empty = not value
     if running:
-        end = f'<button class="{round_} bg-neutral-12 fg-neutral-1" type="button" aria-label="Stop"><i class="icon ph-bold ph-stop"></i></button>'
+        end = f'<button class="{round_} bg-neutral-12 fg-neutral-1" type="button" aria-label="Stop"><i class="icon icon-lg ph-bold ph-stop"></i></button>'
     else:
-        end = (f'<button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Dictate" data-when="empty"{"" if empty else " hidden"}><i class="icon ph ph-microphone"></i></button>\n'
-               f'    <button class="{round_} bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text"{" hidden" if empty else ""}><i class="icon ph-bold ph-arrow-up"></i></button>')
+        end = (f'<button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Dictate" data-when="empty"{"" if empty else " hidden"}><i class="icon icon-lg ph ph-microphone"></i></button>\n'
+               f'    <button class="{round_} bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text"{" hidden" if empty else ""}><i class="icon icon-lg ph-bold ph-arrow-up"></i></button>')
     off = " disabled" if running else ""
     tail = "\n" + COMPOSER_SCRIPT if script and not running else ""
     return f"""<form class="flex flex-col {"border-t" if flush else "border rounded-lg"} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
   <textarea id="{ident}" rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"{off}>{value}</textarea>
   <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset" role="toolbar" aria-label="Message actions">
-    <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon ph ph-plus"></i></button>
+    <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
     <select class="select-base w-fit shrink-0 h-control px-control rounded-full border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" aria-label="Model"{off}><option>Balanced model</option><option>Fast model</option></select>
     {end}

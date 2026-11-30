@@ -97,16 +97,16 @@
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
-      <div data-chips class="flex flex-wrap items-center gap-2xs px-control pt-sm" role="toolbar" aria-label="Context"></div>
+      <div data-chips class="flex flex-wrap items-center gap-2xs ps-control pe-control pt-sm" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset" role="toolbar" aria-label="Message actions">
         <span data-mode role="status"></span>
         <span class="grow"></span>
         ${models.length ? `<select data-model class="${QUIET}" aria-label="Model">${models.map((m) => `<option value="${esc(m.value)}"${m === model ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
         <select data-thinking class="${QUIET}" aria-label="Thinking"></select>` : ""}
-        <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon ph ph-microphone"></i></button>
-        <button type="submit" data-when="text" class="${ROUND} bg-accent-1-9 fg-accent-1-contrast" aria-label="Send" hidden><i class="icon ph-bold ph-arrow-up"></i></button>
-        <button type="button" data-stop class="${ROUND} bg-neutral-12 fg-neutral-1" aria-label="Stop" hidden><i class="icon ph-bold ph-stop"></i></button>
+        <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon icon-lg ph ph-microphone"></i></button>
+        <button type="submit" data-when="text" class="${ROUND} bg-accent-1-9 fg-accent-1-contrast" aria-label="Send" hidden><i class="icon icon-lg ph-bold ph-arrow-up"></i></button>
+        <button type="button" data-stop class="${ROUND} bg-neutral-12 fg-neutral-1" aria-label="Stop" hidden><i class="icon icon-lg ph-bold ph-stop"></i></button>
       </div>
     </form>`;
     const form = slot.querySelector("[data-form]"), input = form.querySelector("[data-input]");

@@ -389,17 +389,17 @@ BLOCKS = [
 </textarea>
 <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset" role="toolbar" aria-label="Message actions">
 <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Attach" data-action="attach">
-<i class="icon ph ph-plus">
+<i class="icon icon-lg ph ph-plus">
 </i>
 </button>
 <span class="grow">
 </span>
 <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Dictate" data-when="empty" data-action="dictate">
-<i class="icon ph ph-microphone">
+<i class="icon icon-lg ph ph-microphone">
 </i>
 </button>
 <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text" data-action="send" hidden>
-<i class="icon ph-bold ph-arrow-up">
+<i class="icon icon-lg ph-bold ph-arrow-up">
 </i>
 </button>
 </div>
