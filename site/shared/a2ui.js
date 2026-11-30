@@ -203,6 +203,7 @@ export class Surface {
       if (e.target.dataset.bind && e.target.dataset.bind !== prop) continue;  // a date range: only the field that changed
       let value;
       if (dom === "level") {  // a stepped slider over named levels: the step names the level
+        if (e.target.dataset.bind !== prop) continue;  // only the slider moves the level, not typing in the text area
         const levels = [].concat(this.resolve(node.levels) ?? []);
         value = levels[Number(e.target.value)] ?? "";
         for (const l of wrap.querySelectorAll("[data-chosen-level], [data-level-name]")) l.textContent = value;

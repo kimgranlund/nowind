@@ -33,13 +33,13 @@
         // A block may hold a lead line and a list under it: each run of list lines is a list, the rest a paragraph.
         const runs = [];
         for (const line of block.split("\n")) {
-          const kind = /^\s*[-*] /.test(line) ? "ul" : /^\s*\d+\. /.test(line) ? "ol" : "p";
-          if (runs.at(-1)?.kind === kind) runs.at(-1).lines.push(line); else runs.push({ kind, lines: [line] });
+          const kind = /^\s*[-*] /.test(line) ? "ul" : /^\s*\d+\. /.test(line) ? "ol" : /^#{1,4} /.test(line) ? "h" : "p";
+          if (runs.at(-1)?.kind === kind && kind !== "h") runs.at(-1).lines.push(line); else runs.push({ kind, lines: [line] });
         }
         for (const { kind, lines } of runs) {
           if (kind === "ul") out.push(`<ul class="flex flex-col gap-3xs ps-md list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
           else if (kind === "ol") out.push(`<ol class="flex flex-col gap-3xs ps-md list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
-          else if (/^#{1,4} /.test(lines[0]) && lines.length === 1) out.push(`<p class="text-base font-semibold">${inline(lines[0].replace(/^#+ /, ""))}</p>`);
+          else if (kind === "h") out.push(`<p class="text-base font-semibold">${inline(lines[0].replace(/^#+ /, ""))}</p>`);
           else out.push(`<p class="text-base">${inline(lines.join("\n")).replace(/\n/g, "<br>")}</p>`);
         }
       }
@@ -64,7 +64,7 @@
     feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-sm">
       ${session.presentation === "agent" ? '<ol data-steps role="list" aria-label="Steps" class="flex flex-col list-none p-0"></ol>' : ""}
       <div data-text class="flex flex-col gap-xs max-w-text"></div>
-      <div data-surfaces class="grid grid-cols-2 gap-sm max-w-form" hidden></div>
+      <div data-surfaces class="grid grid-cols-2 gap-sm w-full max-w-form" hidden></div>
       <div data-actions class="flex flex-wrap items-center gap-3xs" hidden>
         <button type="button" data-copy-answer class="${GHOST}" aria-label="Copy answer"><i class="icon ph ph-copy"></i></button>
         <span data-meta class="ps-xs text-sm fg-neutral-11 tabular-nums"></span>

@@ -170,7 +170,8 @@ export function createPlaygroundGateway(root) {
         const comps = Object.entries(c.components).map(([name, sch]) => `${name}: ${sch.description}\n  props: ${Object.entries(sch.properties).filter(([k]) => !["id", "component"].includes(k)).map(([k, v]) => `${k}${sch.required.includes(k) ? "" : "?"}: ${shape(v)}`).join("; ")}`);
         const pats = Object.entries(c.patterns || {}).map(([id, p]) => `${p.name} (${id}): ${p.description}\n  data: ${JSON.stringify(p.data)}\n  components: ${JSON.stringify(p.components)}`);
         const blocks = Object.entries(c.blocks || {}).map(([id, b]) => `${b.name} (${id}): ${b.description}${b.patterns.length ? ` Built from: ${b.patterns.join(", ")}.` : ""}\n  data: ${JSON.stringify(b.data)}\n  components: ${JSON.stringify(b.components)}`);
-        return [c.instructions, "# Components", ...comps, "# Patterns", ...pats, "# Blocks", ...blocks];
+        const widgets = Object.entries(c.widgets || {}).map(([id, w]) => `${w.name} (${id}): ${w.description}\n  data: ${JSON.stringify(w.data)}${Object.entries(w.sizes).map(([size, u]) => `\n  ${size}: ${JSON.stringify(u.components)}`).join("")}`);
+        return [c.instructions, "# Components", ...comps, "# Patterns", ...pats, "# Blocks", ...blocks, "# Widgets (one surface per size; draw the size asked for)", ...widgets];
       }).join("\n");
     } else if (source.projection === "json") {
       text = texts.map((t, i) => `// ${source.files[i]}\n${JSON.stringify(JSON.parse(t))}`).join("\n\n");

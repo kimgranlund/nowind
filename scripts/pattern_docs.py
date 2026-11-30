@@ -170,7 +170,8 @@ document.querySelectorAll("[data-drag]:not([data-drag-ready])").forEach((handle)
   const moved = ["inset-auto", "start-(--x)", "top-(--y)", "m-0"];
   const place = (x, y) => {
     const r = panel.getBoundingClientRect();
-    panel.style.setProperty("--x", `${Math.round(Math.min(Math.max(0, x), innerWidth - r.width))}px`);
+    const left = Math.min(Math.max(0, x), innerWidth - r.width);  // the start edge: the left in a left-to-right page, the right otherwise
+    panel.style.setProperty("--x", `${Math.round(getComputedStyle(panel).direction === "rtl" ? innerWidth - left - r.width : left)}px`);
     panel.style.setProperty("--y", `${Math.round(Math.min(Math.max(0, y), innerHeight - r.height))}px`);
     if (anchor) panel.classList.remove(anchor);
     panel.classList.add(...moved);
