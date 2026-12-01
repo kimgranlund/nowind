@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.26.1 (2026-12-01)
+
 - **Traces, one way everywhere:** the Agent session pattern folds its trace under one line, as the agent chat does, in its docs and its tree. The A2UI demo's Load menu and its gallery offer every example a contract has, not only its first (Trace · Rolled up, the Chart kinds, Section · Band and the rest), so the review checks them as an agent would draw them. A step that takes under a tenth of a second reads in milliseconds (12 ms), not 0.0 s. The Composer's model button spaces the thinking level with its own gap (`gap-gutter`), not a margin on the level, which the wider gallery caught; the agent chat's model button is built the same way, the level in a span of its own.
 
 ## 0.26.0 (2026-11-30)
