@@ -2,26 +2,27 @@
 // Universal theme review: loads every site page in headless Chromium across a matrix and collects what each domain's
 // rendered audit finds. No dependencies: it drives the browser over the DevTools protocol with Node's own WebSocket.
 //
-// Usage: node scripts/review.mjs [domain] [--pages a,b] [--widths 375,768] [--roots 12,16] [--quick] [--strict]
+// Usage: node scripts/review.mjs [domain] [--pages a,b] [--widths 375,768] [--roots 12,16] [--quick] [--strict] [--jobs n]
 //        node scripts/review.mjs all         the release gate: every domain with --strict (fail on any finding), then the self-test
 //        node scripts/review.mjs --self-test   break the showcase twenty-two ways and confirm the layout, paint, behaviour and vocabulary checks catch each
 //   domain  form (type, geometry, layout; the default), paint (colour by step in light and dark) behaviour (hover,
 //           press, focus, on, disabled, targets and motion, forced per element over the DevTools protocol) or vocabulary
 //           (each convenience class renders as its utility stack, in every state); one width and root
 //   --quick one width (1280) and one root (16)
+//   --jobs  tabs that load pages at once, each in its own browser context (default: a third of the cores, at most 6)
 // Writes review/<domain>.json (every finding with its page, width and root) and review/<domain>.md (grouped by rule,
 // each finding once with the contexts it appears in). The review folder is not committed.
 // The browser: $NOWIND_CHROME, else the newest Chromium headless shell in Playwright's cache.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { availableParallelism, homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def; };
-const VALUE_FLAGS = ["--pages", "--widths", "--roots"];
+const VALUE_FLAGS = ["--pages", "--widths", "--roots", "--jobs"];
 const domain = args.find((a, i) => !a.startsWith("--") && !VALUE_FLAGS.includes(args[i - 1])) || "form";
 const DOMAINS = {
   form: { audits: ["type", "geometry", "layout"], globals: { type: "nowindRunTypeAudit", geometry: "nowindRunGeometryAudit", layout: "nowindRunLayoutAudit" } },
@@ -325,16 +326,23 @@ async function main() {
   const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; waiting.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
   const once = (method, sessionId) => new Promise((res) => { const l = (m) => { if (m.method === method && m.sessionId === sessionId) { listeners.splice(listeners.indexOf(l), 1); res(m.params); } }; listeners.push(l); });
 
+  // A tab in a browser context of its own, so its stored root size never reaches another tab.
+  const openTab = async () => {
+    const { browserContextId } = await send("Target.createBrowserContext");
+    const { targetId } = await send("Target.createTarget", { url: "about:blank", browserContextId });
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    await send("Page.enable", {}, sessionId);
+    await send("Runtime.enable", {}, sessionId);
+    return sessionId;
+  };
+  const sessionId = await openTab();
   // Navigate and wait for load, at most 15 seconds, so a page that never finishes loading cannot hang the run.
-  const go = async (url) => {
+  const go = async (url, sessionId_ = sessionId) => {
+    const sessionId = sessionId_;
     const loaded = once("Page.loadEventFired", sessionId); await send("Page.navigate", { url }, sessionId); await Promise.race([loaded, new Promise((r) => setTimeout(r, 15000))]);
     // A page that draws after load (the A2UI gallery) says so on the root; wait for it, at most 10s.
     await send("Runtime.evaluate", { expression: `(async () => { for (let i = 0; i < 100 && document.documentElement.dataset.gallery !== "ready" && (document.documentElement.dataset.gallery || /[?&]gallery/.test(location.search)); i++) await new Promise((r) => setTimeout(r, 100)); return 1; })()`, awaitPromise: true }, sessionId);
   };
-  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
-  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
-  await send("Page.enable", {}, sessionId);
-  await send("Runtime.enable", {}, sessionId);
   if (args.includes("--self-test")) {
     // Break the showcase twenty-two ways (one in the A2UI gallery) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
@@ -393,33 +401,48 @@ async function main() {
   const findings = [];
   const total = pages.length * widths.length * roots.length;
   let done = 0;
-  for (const rootSize of roots) {
-    const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.setItem("nowind-root-size","${rootSize}");localStorage.removeItem("nowind-tier");localStorage.removeItem("nowind-color-mode")}catch(e){}` }, sessionId);
-    for (const width of widths) {
-      await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 }, sessionId);
-      for (const page of pages) {
-        await go(`${BASE}/${page}${page.includes("?") ? "&" : "?"}audit=${audits.join(",")}`);
-        if (DOMAINS[domain].custom) {
-          for (const f of await (domain === "vocabulary" ? vocabularyPage : behaviourPage)(send, sessionId)) findings.push({ domain, audit: domain, page, width, root: rootSize, ...f });
-          done++;
-          if (process.stdout.isTTY) process.stdout.write(`\rreview ${domain}: ${done}/${total}`);
-          continue;
-        }
-        const expr = `(async () => { for (let i = 0; i < 100 && !(document.readyState === "complete" && ${JSON.stringify(Object.values(globals))}.every((g) => typeof window[g] === "function")); i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]} ? window.${globals[a]}() : [{ rule: \"missing\", where: \"page\", detail: \"${globals[a]} is not defined\" }];`).join(" ")} return JSON.stringify(out); })()`;
-        let { result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, sessionId);
-        if (!exceptionDetails && /"rule":"missing"/.test(result.value)) {
-          // A page that loaded too slowly to run site.js gets one more try before its audits count as missing.
-          await go(`${BASE}/${page}${page.includes("?") ? "&" : "?"}audit=${audits.join(",")}`);
-          ({ result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, sessionId));
-        }
-        if (exceptionDetails) findings.push({ domain, audit: "harness", rule: "error", page, width, root: rootSize, where: "page", detail: exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text });
-        else for (const [audit, list] of Object.entries(JSON.parse(result.value))) for (const f of list || []) findings.push({ domain, audit, page, width, root: rootSize, ...f });
-        done++;
-        if (process.stdout.isTTY) process.stdout.write(`\rreview ${domain}: ${done}/${total}`);
-      }
+  // Every page at every width and root, shared out among the tabs; findings keep the matrix's order.
+  const jobs = roots.flatMap((rootSize) => widths.flatMap((width) => pages.map((page) => ({ rootSize, width, page }))));
+  const results = [];
+  const audit = async (s, { rootSize, width, page }) => {
+    const out = [];
+    const url = `${BASE}/${page}${page.includes("?") ? "&" : "?"}audit=${audits.join(",")}`;
+    await go(url, s);
+    if (DOMAINS[domain].custom) {
+      for (const f of await (domain === "vocabulary" ? vocabularyPage : behaviourPage)(send, s)) out.push({ domain, audit: domain, page, width, root: rootSize, ...f });
+      return out;
     }
-    await send("Page.removeScriptToEvaluateOnNewDocument", { identifier }, sessionId);
-  }
+    const expr = `(async () => { for (let i = 0; i < 100 && !(document.readyState === "complete" && ${JSON.stringify(Object.values(globals))}.every((g) => typeof window[g] === "function")); i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]} ? window.${globals[a]}() : [{ rule: \"missing\", where: \"page\", detail: \"${globals[a]} is not defined\" }];`).join(" ")} return JSON.stringify(out); })()`;
+    let { result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, s);
+    if (!exceptionDetails && /"rule":"missing"/.test(result.value)) {
+      // A page that loaded too slowly to run site.js gets one more try before its audits count as missing.
+      await go(url, s);
+      ({ result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, s));
+    }
+    if (exceptionDetails) out.push({ domain, audit: "harness", rule: "error", page, width, root: rootSize, where: "page", detail: exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text });
+    else for (const [a, list] of Object.entries(JSON.parse(result.value))) for (const f of list || []) out.push({ domain, audit: a, page, width, root: rootSize, ...f });
+    return out;
+  };
+  let next = 0;
+  const worker = async (s) => {
+    let rootNow = null, script = null;
+    while (next < jobs.length) {
+      const i = next++, job = jobs[i];
+      if (job.rootSize !== rootNow) {
+        if (script) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: script }, s);
+        ({ identifier: script } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.setItem("nowind-root-size","${job.rootSize}");localStorage.removeItem("nowind-tier");localStorage.removeItem("nowind-color-mode")}catch(e){}` }, s));
+        rootNow = job.rootSize;
+      }
+      await send("Emulation.setDeviceMetricsOverride", { width: job.width, height: 900, deviceScaleFactor: 1, mobile: job.width < 768 }, s);
+      results[i] = await audit(s, job);
+      done++;
+      if (process.stdout.isTTY) process.stdout.write(`\rreview ${domain}: ${done}/${total}`);
+    }
+  };
+  const width_ = Math.max(1, Math.min(jobs.length, Number(opt("jobs", String(Math.min(6, Math.max(1, Math.floor(availableParallelism() / 3))))))));
+  const tabs = [sessionId, ...(await Promise.all(Array.from({ length: width_ - 1 }, openTab)))];
+  await Promise.all(tabs.map(worker));
+  findings.push(...results.flat());
   if (process.stdout.isTTY) process.stdout.write("\n");
   ws.close();
 
