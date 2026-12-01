@@ -388,7 +388,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
         // A truncated label in a control is trimmed to its cap height and bleeds by --truncate-bleed (the reset), so its clip
         // keeps descenders and accents while the line box stays taller: only its width counts.
-        const bled = c.textOverflow === "ellipsis" && px(c.paddingTop) > 0 && px(c.marginTop) < 0;
+        const bled = c.textOverflow === "ellipsis" && e.parentElement?.matches(".h-control, .h-nested, .size-control, .size-nested") && px(c.paddingTop) > 0 && px(c.marginTop) < 0;
         if ((!bled && e.scrollHeight > e.clientHeight + 1) || (e.scrollWidth > e.clientWidth + 1 && c.textOverflow !== "ellipsis")) out.push({ rule: "clipping", where: where(e), detail: `content ${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight}` });
       }
       // Heights: full-size controls side by side.

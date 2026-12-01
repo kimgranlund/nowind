@@ -196,7 +196,8 @@ export function steps({ levels = [], level } = {}) {
 // A trace's roll-up: failed if any step failed, running while one runs, waiting when none has started, else done.
 export function trace({ items = [] } = {}) {
   const s = items.map((i) => i.state);
-  return { state: s.includes("failed") ? "failed" : s.includes("running") ? "running" : s.length && s.every((x) => x === "waiting") ? "waiting" : "done" };
+  return { state: s.includes("failed") ? "failed" : s.includes("running") ? "running" : s.every((x) => x === "waiting") ? "waiting" : "done" };
 }
+trace.values = { state: ["done", "running", "waiting", "failed"] };  // what the contracts check holds a variant on roll.state to
 
 export const DERIVE = { chart, dots, steps, trace };

@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { validate } from "./schema.mjs";
 import { render, renderTree, parts, holds, childIds } from "./render.mjs";
 import { checkSurface } from "./playground-gateway.mjs";
+import { DERIVE } from "./chart-geometry.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -233,7 +234,7 @@ export function checkContracts(root = defaultRoot) {
     const overDerived = parts(contract.root).some((x) => derivedNames.includes((x.each || "").split(".")[0]));
     const known = (n) => {
       const [head, rest] = n.split(".");
-      if (derivedNames.includes(head)) return { type: "derived" };  // computed before rendering (derive)
+      if (derivedNames.includes(head)) return { type: "derived", values: DERIVE[contract.derive[head]]?.values?.[rest] };  // computed before rendering (derive); a function may name a field's values
       if (rest === undefined) return props[n] || REPEAT[n];
       if (head === "item" && overDerived && !fields[rest]) return { type: "derived", field: true, required: true };  // a field of a derived list
       if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
@@ -246,7 +247,7 @@ export function checkContracts(root = defaultRoot) {
         for (const t of (cond || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
         const p = known(prop);
         if (!p) { errors.push(`${file}: part ${part.part} has variants for ${prop}, which isn't a prop.`); continue; }
-        if (p.type === "derived") continue;  // a derived value's set is the function's, not a prop's: nothing to hold it to
+        if (p.type === "derived" && !p.values) continue;  // a derived field whose function names no values: nothing to hold it to
         const want = [...(p.type === "boolean" ? ["false", "true"] : p.values || []), ...(p.field && !p.required ? ["undefined"] : [])];  // an optional field may be left out
         for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
         for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);

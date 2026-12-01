@@ -303,6 +303,7 @@ if (process.argv.includes("--self-test")) {
     ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
     ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
     ["playground context source cut at its maxChars", "site/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 170000', '"maxChars": 90000'), "longer than its maxChars"],
+    ["variant on a derived value its function doesn't make", "contracts/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
     ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
     ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
     ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],

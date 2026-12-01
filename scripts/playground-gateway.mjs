@@ -265,7 +265,7 @@ export function createPlaygroundGateway(root) {
         const secs = (t) => `${((Date.now() - t) / 1000).toFixed(1)} s`;
         // Each step says what it did (label), its time, a phrase for the trace's one-line summary (brief) and, behind
         // the row, what it read, produced or found (detail, one fact a line).
-        if (sources.length) send({ type: "step", id: "context", label: cuts.length ? `Read the context; ${cuts.join(", ")} cut to fit` : `Read ${n(sources.length, "context source")}`, status: cuts.length ? "failed" : "done", time: secs(started), brief: `read ${n(sources.length, "source")}`, detail: read.join("\n") });
+        if (sources.length) send({ type: "step", id: "context", label: `Read ${n(sources.length, "context source")}${cuts.length ? `; ${cuts.join(", ")} cut to fit` : ""}`, status: "done", time: secs(started), brief: `read ${n(sources.length, "source")}`, detail: read.join("\n") });
         blocks[blocks.length - 1].cache_control = { type: "ephemeral" };
         // The A2UI tool is offered while the session's catalog source is attached: the agent can then draw surfaces.
         const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;

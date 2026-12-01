@@ -75,7 +75,13 @@
     const paint = async () => {
       const box = el.querySelector("[data-trace]");
       if (!box || !steps.size) return;
-      const [{ lib }, { render }] = await Promise.all([a2ui(), import(new URL("../../../scripts/render.mjs", here))]);
+      let lib, render;
+      try { [{ lib }, { render }] = await Promise.all([a2ui(), import(new URL("../../../scripts/render.mjs", here))]); } catch (e) {
+        // Without the catalog the trace still says where the turn stands, as plain text.
+        box.hidden = false; box.className = "ps-control text-base fg-neutral-11"; box.textContent = [...steps.values()].at(-1).label;
+        console.warn("trace: the catalog didn't load", e);
+        return;
+      }
       const all = [...steps.values()], running = total === null && all.find((s) => s.status === "running");
       const briefs = all.filter((s) => s.status !== "running").map((s) => s.brief).filter(Boolean).join(", ");
       const items = all.map((s) => ({
@@ -243,14 +249,9 @@
     input.dispatchEvent(new Event("input"));
   };
 
+  // One load of the runtime and catalog, shared by every caller that asks while it is still loading.
   let a2uiLib = null;
-  const a2ui = async () => {
-    if (!a2uiLib) {
-      const mod = await import(new URL("../../shared/a2ui.js", here));
-      a2uiLib = { lib: await mod.loadCatalog(), Surface: mod.Surface };
-    }
-    return a2uiLib;
-  };
+  const a2ui = () => (a2uiLib ||= import(new URL("../../shared/a2ui.js", here)).then(async (mod) => ({ lib: await mod.loadCatalog(), Surface: mod.Surface })).catch((e) => { a2uiLib = null; throw e; }));
 
   // A pressed button on a surface: the action becomes the next user turn, as A2UI hosts do.
   function act(a, surfaceId) {
