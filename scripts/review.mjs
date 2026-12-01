@@ -9,7 +9,8 @@
 //           press, focus, on, disabled, targets and motion, forced per element over the DevTools protocol) or vocabulary
 //           (each convenience class renders as its utility stack, in every state); one width and root
 //   --quick one width (1280) and one root (16)
-//   --jobs  tabs that load pages at once, each in its own browser context (default: a third of the cores, at most 6)
+//   --jobs  tabs that load pages at once, each in its own browser context (default: a third of the cores, at most 6); the
+//           slowest pages start first, by the times the last run saved in review/timings.json
 // Writes review/<domain>.json (every finding with its page, width and root) and review/<domain>.md (grouped by rule,
 // each finding once with the contexts it appears in). The review folder is not committed.
 // The browser: $NOWIND_CHROME, else the newest Chromium headless shell in Playwright's cache.
@@ -187,13 +188,14 @@ async function behaviourPage(send, sessionId) {
     }
     if (!nodeId) continue;
     const boxId = e.boxed ? boxIds[i] : null, hoverId = boxId || nodeId, snap = () => ev(`__nwSnap(${i}, ${boxId ? "true" : "false"})`);
-    const rest = await snap();
-    await force(hoverId, ["hover"]); const hover = await snap();
-    await force(hoverId, ["hover", "active"]); const press = await snap();
-    await force(hoverId, []);
-    await force(nodeId, ["focus", "focus-visible"]); if (boxId) await force(boxId, ["focus-within"]);
-    const focused = await snap(), ring = JSON.parse(await ev(`__nwRing(${i})`));
-    await force(nodeId, []); if (boxId) await force(boxId, []);
+    // One element's states, sent together: a session runs its commands in the order sent, so each snapshot still reads
+    // the state forced just before it, without a round trip between them.
+    const sent = [snap(), force(hoverId, ["hover"]), snap(), force(hoverId, ["hover", "active"]), snap(), force(hoverId, []), force(nodeId, ["focus", "focus-visible"])];
+    if (boxId) sent.push(force(boxId, ["focus-within"]));
+    sent.push(snap(), ev(`__nwRing(${i})`), force(nodeId, []));
+    if (boxId) sent.push(force(boxId, []));
+    const got = await Promise.all(sent);
+    const [rest, , hover, , press] = got, at = boxId ? 8 : 7, focused = got[at], ring = JSON.parse(got[at + 1]);
     snaps[i] = { rest, hover };
     if (e.disabled) { if (hover !== rest) out.push({ rule: "disabled", where: e.where, detail: "changes on hover while disabled" }); continue; }
     // A pointer-only reveal (an interest invoker out of the tab order: a chart's datum strip) answers hover with its
@@ -424,18 +426,26 @@ async function main() {
     else for (const [a, list] of Object.entries(JSON.parse(result.value))) for (const f of list || []) out.push({ domain, audit: a, page, width, root: rootSize, ...f });
     return out;
   };
+  // The slowest jobs start first, by the times the last run on this machine saved, so no tab is left with a long page
+  // at the end (the A2UI gallery takes most of a minute in behaviour); a job with no saved time counts as the slowest.
+  const timingsFile = join(root, "review", "timings.json"), key = ({ rootSize, width, page }) => `${domain}|${page}|${width}|${rootSize}`;
+  let timings = {};
+  try { timings = JSON.parse(readFileSync(timingsFile, "utf8")); } catch {}
+  const order = jobs.map((_, i) => i).sort((a, b) => (timings[key(jobs[b])] ?? Infinity) - (timings[key(jobs[a])] ?? Infinity) || a - b);
   let next = 0;
   const worker = async (s) => {
     let rootNow = null, script = null;
-    while (next < jobs.length) {
-      const i = next++, job = jobs[i];
+    while (next < order.length) {
+      const i = order[next++], job = jobs[i];
       if (job.rootSize !== rootNow) {
         if (script) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: script }, s);
         ({ identifier: script } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.setItem("nowind-root-size","${job.rootSize}");localStorage.removeItem("nowind-tier");localStorage.removeItem("nowind-color-mode")}catch(e){}` }, s));
         rootNow = job.rootSize;
       }
       await send("Emulation.setDeviceMetricsOverride", { width: job.width, height: 900, deviceScaleFactor: 1, mobile: job.width < 768 }, s);
+      const t0 = Date.now();
       results[i] = await audit(s, job);
+      timings[key(job)] = Date.now() - t0;
       done++;
       if (process.stdout.isTTY) process.stdout.write(`\rreview ${domain}: ${done}/${total}`);
     }
@@ -445,6 +455,7 @@ async function main() {
   const width_ = Math.min(jobs.length, Number(asked));
   const tabs = [sessionId, ...(await Promise.all(Array.from({ length: width_ - 1 }, openTab)))];
   await Promise.all(tabs.map(worker));
+  mkdirSync(dirname(timingsFile), { recursive: true }); writeFileSync(timingsFile, JSON.stringify(timings) + "\n");
   findings.push(...results.flat());
   if (process.stdout.isTTY) process.stdout.write("\n");
   ws.close();
