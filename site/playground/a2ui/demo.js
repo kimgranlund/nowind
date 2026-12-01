@@ -31,8 +31,8 @@ function apply() {
 }
 
 // The menu: the sample form, the patterns, then every component in the catalog, and each further example a contract
-// has (Trace · Rolled up). A component loads as a surface built from its contract's first example, or the one named: bound props read and write /sample, a component that takes children gets a few, and one
-// with an action sends press.
+// has (Trace · Rolled up). A component loads as a surface built from its contract's first example, or the one named:
+// bound props read and write /sample, a component that takes children gets a few, and one with an action sends press.
 const SLIDES = ["Colour", "Geometry", "Contracts"];
 const PICTURE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3C/svg%3E";
 function surfaceFor(name, surfaceId = "sample", example) {

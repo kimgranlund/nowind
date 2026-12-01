@@ -1,6 +1,8 @@
 """Component docs data for scripts/templates.py: one entry per component, each a single HTML snippet that is both
 rendered live and shown as code, with when to use it and when not to. Utility classes only."""
 
+from html import escape
+
 BTN = "inline-flex items-center justify-center h-control px-control rounded-sm"
 BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"
 BTN_SECONDARY = f"{BTN} state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"
@@ -108,6 +110,7 @@ TRACE = "\n".join([
 
 def trace_rolled(summary, time, steps, open_=False):
     """A trace whose steps fold under one line: the summary, its done mark, the whole turn's time, and the steps behind it."""
+    summary, time = escape(summary), escape(time)
     return "\n".join([
         '<div class="flex flex-col">',
         f'<details class="group"{" open" if open_ else ""}>',
