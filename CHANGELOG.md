@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **World clock, large:** each city and its time are set in the display face a size down (a new `figure-sm` Text variant), and its offset sits in grey just before the time, on one line (the first city, the one here, has none); Seattle stands in for San Francisco, so every city fits on one line on a phone.
+
 ## 0.26.2 (2026-12-01)
 
 - **Agent chat, checked live:** a surface's step counts a component kind that repeats (TextField ×2), so its names add up to its total, and a step that takes under a millisecond says so, not 0 ms.

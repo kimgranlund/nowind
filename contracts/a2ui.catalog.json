@@ -3426,9 +3426,10 @@
             "body",
             "supporting",
             "figure",
+            "figure-sm",
             "hero"
           ],
-          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures. hero is the one figure a widget leads with (the temperature, the date), at the display size.",
+          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures; figure-sm is the same a size down, for a list of figures with their names (a large world clock). hero is the one figure a widget leads with (the temperature, the date), at the display size.",
           "default": "body"
         }
       },
@@ -9365,7 +9366,7 @@
     },
     "clock": {
       "name": "World clock",
-      "description": "The time where you are and elsewhere: the time here as the figure with its zone in a small widget, two side by side with their offset in a medium one, and six cities down the side in a large one.",
+      "description": "The time where you are and elsewhere: the time here as the figure with its zone in a small widget, two side by side with their offset in a medium one, and six cities in a large one, each city in the face and size of its time with its offset quiet before it.",
       "data": {},
       "sizes": {
         "small": {
@@ -9505,37 +9506,22 @@
             {
               "id": "c0-city",
               "text": "Amsterdam",
-              "variant": "title",
+              "variant": "figure-sm",
               "component": "Text"
-            },
-            {
-              "id": "c0-off",
-              "text": "Here",
-              "variant": "supporting",
-              "component": "Text"
-            },
-            {
-              "id": "c0-names",
-              "gap": "none",
-              "children": [
-                "c0-city",
-                "c0-off"
-              ],
-              "component": "Column"
             },
             {
               "id": "c0-time",
               "text": "14:32",
-              "variant": "figure",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
               "id": "c0",
               "justify": "between",
-              "align": "center",
+              "align": "baseline",
               "wrap": false,
               "children": [
-                "c0-names",
+                "c0-city",
                 "c0-time"
               ],
               "component": "Row"
@@ -9543,190 +9529,200 @@
             {
               "id": "c1-city",
               "text": "New York",
-              "variant": "body",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
               "id": "c1-off",
-              "text": "−6 h",
+              "text": "−6 h",
               "variant": "supporting",
               "component": "Text"
             },
             {
-              "id": "c1-names",
-              "gap": "none",
-              "children": [
-                "c1-city",
-                "c1-off"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "c1-time",
               "text": "08:32",
-              "variant": "figure",
+              "variant": "figure-sm",
               "component": "Text"
+            },
+            {
+              "id": "c1-at",
+              "gap": "xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "c1-off",
+                "c1-time"
+              ],
+              "component": "Row"
             },
             {
               "id": "c1",
               "justify": "between",
-              "align": "center",
+              "align": "baseline",
               "wrap": false,
               "children": [
-                "c1-names",
-                "c1-time"
+                "c1-city",
+                "c1-at"
               ],
               "component": "Row"
             },
             {
               "id": "c2-city",
               "text": "Tokyo",
-              "variant": "body",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
               "id": "c2-off",
-              "text": "+7 h",
+              "text": "+7 h",
               "variant": "supporting",
               "component": "Text"
             },
             {
-              "id": "c2-names",
-              "gap": "none",
-              "children": [
-                "c2-city",
-                "c2-off"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "c2-time",
               "text": "21:32",
-              "variant": "figure",
+              "variant": "figure-sm",
               "component": "Text"
+            },
+            {
+              "id": "c2-at",
+              "gap": "xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "c2-off",
+                "c2-time"
+              ],
+              "component": "Row"
             },
             {
               "id": "c2",
               "justify": "between",
-              "align": "center",
+              "align": "baseline",
               "wrap": false,
               "children": [
-                "c2-names",
-                "c2-time"
+                "c2-city",
+                "c2-at"
               ],
               "component": "Row"
             },
             {
               "id": "c3-city",
               "text": "Sydney",
-              "variant": "body",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
               "id": "c3-off",
-              "text": "+8 h",
+              "text": "+8 h",
               "variant": "supporting",
               "component": "Text"
             },
             {
-              "id": "c3-names",
-              "gap": "none",
-              "children": [
-                "c3-city",
-                "c3-off"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "c3-time",
               "text": "22:32",
-              "variant": "figure",
+              "variant": "figure-sm",
               "component": "Text"
+            },
+            {
+              "id": "c3-at",
+              "gap": "xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "c3-off",
+                "c3-time"
+              ],
+              "component": "Row"
             },
             {
               "id": "c3",
               "justify": "between",
-              "align": "center",
+              "align": "baseline",
               "wrap": false,
               "children": [
-                "c3-names",
-                "c3-time"
+                "c3-city",
+                "c3-at"
               ],
               "component": "Row"
             },
             {
               "id": "c4-city",
               "text": "London",
-              "variant": "body",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
               "id": "c4-off",
-              "text": "−1 h",
+              "text": "−1 h",
               "variant": "supporting",
               "component": "Text"
             },
             {
-              "id": "c4-names",
-              "gap": "none",
-              "children": [
-                "c4-city",
-                "c4-off"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "c4-time",
               "text": "13:32",
-              "variant": "figure",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
-              "id": "c4",
-              "justify": "between",
-              "align": "center",
+              "id": "c4-at",
+              "gap": "xs",
+              "align": "baseline",
               "wrap": false,
               "children": [
-                "c4-names",
+                "c4-off",
                 "c4-time"
               ],
               "component": "Row"
             },
             {
+              "id": "c4",
+              "justify": "between",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "c4-city",
+                "c4-at"
+              ],
+              "component": "Row"
+            },
+            {
               "id": "c5-city",
-              "text": "San Francisco",
-              "variant": "body",
+              "text": "Seattle",
+              "variant": "figure-sm",
               "component": "Text"
             },
             {
               "id": "c5-off",
-              "text": "−9 h",
+              "text": "−9 h",
               "variant": "supporting",
               "component": "Text"
             },
             {
-              "id": "c5-names",
-              "gap": "none",
-              "children": [
-                "c5-city",
-                "c5-off"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "c5-time",
               "text": "05:32",
-              "variant": "figure",
+              "variant": "figure-sm",
               "component": "Text"
+            },
+            {
+              "id": "c5-at",
+              "gap": "xs",
+              "align": "baseline",
+              "wrap": false,
+              "children": [
+                "c5-off",
+                "c5-time"
+              ],
+              "component": "Row"
             },
             {
               "id": "c5",
               "justify": "between",
-              "align": "center",
+              "align": "baseline",
               "wrap": false,
               "children": [
-                "c5-names",
-                "c5-time"
+                "c5-city",
+                "c5-at"
               ],
               "component": "Row"
             },

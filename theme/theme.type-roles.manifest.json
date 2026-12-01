@@ -480,7 +480,7 @@
       {
         "kind": "figure",
         "identify": "price or metric",
-        "size": "text-3xl font-display font-extrabold tracking-tight tabular-nums; the one figure a widget leads with (its temperature, its date) text-5xl, the display size, with leading-none",
+        "size": "text-3xl font-display font-extrabold tracking-tight tabular-nums; a figure in a list of figures with their names (a large world clock), and the names beside it, text-2xl; the one figure a widget leads with (its temperature, its date) text-5xl, the display size, with leading-none",
         "icon": "none",
         "status": "decided",
         "current": "6 text-3xl"
