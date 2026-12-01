@@ -85,11 +85,11 @@ def trace_step(status, label, note="", detail="", open_=False, first=False, last
     after = rule(status)
     seg = lambda on, cls: f'<span class="grow{" " + cls if on else ""}" aria-hidden="true"></span>'
     body = f"""
-      <div class="flex flex-col gap-3xs px-control pb-xs"><p class="text-base fg-neutral-11 whitespace-pre-line">{detail}</p></div>""" if detail else ""
-    return f"""  <li class="flex gap-3xs">
-    <div class="flex flex-col items-center shrink-0"><span class="flex flex-col items-center h-control">{seg(not first, rule(prev))}<span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full {tone}"><i class="icon icon-sm ph-bold {icon}{spin}"></i></span>{seg(not last, after)}</span>{seg(not last, after)}</div>
-    <details class="group grow min-w-0"{" open" if open_ else ""}>
-      <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="{label}, {words[status] or "done"}"><span class="grow min-w-0">{label}</span><span class="text-sm {ink} tabular-nums whitespace-nowrap">{words[status]}</span><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90" aria-hidden="true"></i></summary>{body}
+      <div class="flex items-center h-control px-control py-3xs border border-transparent"><span class="icon" aria-hidden="true"></span><p class="text-base fg-neutral-11 whitespace-pre-line">{detail}</p></div>""" if detail else ""
+    return f"""  <li class="relative">
+    <div class="absolute top-0 bottom-0 start-0 min-w-control flex flex-col items-center" aria-hidden="true"><span class="flex flex-col items-center h-control">{seg(not first, rule(prev))}<span class="size-nested shrink-0"></span>{seg(not last, after)}</span>{seg(not last, after)}</div>
+    <details class="group"{" open" if open_ else ""}>
+      <summary class="relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="{label}, {words[status] or "done"}"><span class="icon" aria-hidden="true"><span class="inline-flex items-center justify-center size-nested rounded-full {tone}"><i class="icon icon-sm ph-bold {icon}{spin}"></i></span></span><span class="grow min-w-0">{label}</span><span class="text-sm {ink} tabular-nums whitespace-nowrap">{words[status]}</span><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90" aria-hidden="true"></i></summary>{body}
     </details>
   </li>"""
 
