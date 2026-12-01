@@ -11,7 +11,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   const ROUND = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer";
-  const TRIGGER = "inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
+  const TRIGGER = "inline-flex items-center gap-gutter h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
   const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer";
   const HEAD = "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
@@ -181,7 +181,9 @@
       slider.value = Math.max(0, levels.indexOf(level));
       slider.setAttribute("aria-valuetext", short(level));
       form.querySelector("[data-level-name]").textContent = short(level);
-      trigger.innerHTML = `<span>${esc(m.label)}${levels.length > 1 && levels.indexOf(level) > 0 ? ` <span class="fg-neutral-11">${esc(short(level))}</span>` : ""}</span>`;
+      // As the Composer contract draws it: the model, then the level in its own span, spaced by the button's gap; the first
+      // level (Off) goes unnamed.
+      trigger.innerHTML = `<span>${esc(m.label)}</span>${levels.length > 1 && levels.indexOf(level) > 0 ? `<span class="fg-neutral-11">${esc(short(level))}</span>` : ""}`;
     };
     form.querySelector("#pg-pick")?.addEventListener("click", (e) => {
       const o = e.target.closest('[role="option"]');
