@@ -52,11 +52,17 @@
           "title": "Amsterdam",
           "subtitle": "Partly cloudy",
           "icon": "cloud-sun",
-          "meta": "H 25°  L 14°",
           "fill": "end",
           "children": [
+            "range",
             "hours"
           ]
+        },
+        {
+          "id": "range",
+          "component": "text",
+          "text": "H 25° L 14°",
+          "variant": "supporting"
         },
         {
           "id": "h0-time",
@@ -204,35 +210,6 @@
           ]
         },
         {
-          "id": "h5-time",
-          "component": "text",
-          "text": "20:00",
-          "variant": "supporting"
-        },
-        {
-          "id": "h5-icon",
-          "component": "icon",
-          "name": "cloud",
-          "size": "md"
-        },
-        {
-          "id": "h5-temp",
-          "component": "text",
-          "text": "17°",
-          "variant": "body"
-        },
-        {
-          "id": "h5",
-          "component": "column",
-          "gap": "3xs",
-          "align": "center",
-          "children": [
-            "h5-time",
-            "h5-icon",
-            "h5-temp"
-          ]
-        },
-        {
           "id": "hours",
           "component": "row",
           "gap": "xs",
@@ -243,9 +220,9 @@
             "h1",
             "h2",
             "h3",
-            "h4",
-            "h5"
-          ]
+            "h4"
+          ],
+          "wrap": false
         }
       ]
     },

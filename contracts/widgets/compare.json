@@ -89,12 +89,12 @@
             {
               "label": "Monthly",
               "description": "Cancel any time",
-              "meta": "€12 a month"
+              "meta": "€12/mo"
             },
             {
               "label": "Yearly",
-              "description": "Saves €24",
-              "meta": "€120 a year"
+              "description": "Saves €24",
+              "meta": "€120/yr"
             }
           ],
           "value": {
@@ -126,12 +126,12 @@
             {
               "label": "Monthly",
               "description": "Cancel any time",
-              "meta": "€12 a month"
+              "meta": "€12/mo"
             },
             {
               "label": "Yearly",
-              "description": "Saves €24",
-              "meta": "€120 a year"
+              "description": "Saves €24",
+              "meta": "€120/yr"
             }
           ],
           "value": {

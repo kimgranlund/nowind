@@ -77,12 +77,12 @@
           "id": "info",
           "component": "column",
           "gap": "xs",
-          "grow": true,
           "padding": "md",
           "children": [
             "details",
             "buy"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "details",
@@ -138,10 +138,10 @@
         {
           "id": "img-col",
           "component": "column",
-          "grow": true,
           "children": [
             "img"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "split",
@@ -153,7 +153,8 @@
           "children": [
             "img-col",
             "info"
-          ]
+          ],
+          "stack": true
         }
       ]
     },

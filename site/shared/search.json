@@ -247,7 +247,7 @@
 ["Product", "docs/w-product.html", "Widget", "Something to buy: its photo, name and price, with a line about it and Add to bag as the widget grows."],
 ["Accommodation", "docs/w-stay.html", "Widget", "A place to stay: its photo, name and nightly price, with where it is and its rating, then its dates, what it has and Reserve as the widget grows."],
 ["Photo gallery", "docs/w-gallery.html", "Widget", "An album at a glance: the photos to swipe through (a carousel in CSS, no script), four in a row, or six in a grid with a link to the rest."],
-["Stocks", "docs/w-stocks.html", "Widget", "A share at a glance: its price and the day's change over the day's area chart, the change in money beside it, and the open, high and low with a line at the open as the widget grows."],
+["Stocks", "docs/w-stocks.html", "Widget", "A share at a glance: its price and the day's change over the day's area chart, and the open, high and low with a line at the open as the widget grows."],
 ["To-do", "docs/w-todo.html", "Widget", "Today's tasks as check boxes bound to the data model: three, then six in two columns, then the list with Add a task, the header counting what's done."],
 ["World clock", "docs/w-clock.html", "Widget", "The time here as the figure with its zone, two side by side, or six down the side, each with its offset from here."],
 ["Now playing", "docs/w-now-playing.html", "Widget", "What's playing: the cover with the song and artist, then how far through it is with previous, pause and next, beside the cover or under it."],

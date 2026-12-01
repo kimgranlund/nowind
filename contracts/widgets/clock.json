@@ -161,7 +161,8 @@
           "children": [
             "c0-city",
             "c0-time"
-          ]
+          ],
+          "gap": "xs"
         },
         {
           "id": "c1-city",
@@ -184,7 +185,7 @@
         {
           "id": "c1-at",
           "component": "row",
-          "gap": "xs",
+          "gap": "2xs",
           "align": "baseline",
           "wrap": false,
           "children": [
@@ -201,7 +202,8 @@
           "children": [
             "c1-city",
             "c1-at"
-          ]
+          ],
+          "gap": "xs"
         },
         {
           "id": "c2-city",
@@ -224,7 +226,7 @@
         {
           "id": "c2-at",
           "component": "row",
-          "gap": "xs",
+          "gap": "2xs",
           "align": "baseline",
           "wrap": false,
           "children": [
@@ -241,7 +243,8 @@
           "children": [
             "c2-city",
             "c2-at"
-          ]
+          ],
+          "gap": "xs"
         },
         {
           "id": "c3-city",
@@ -264,7 +267,7 @@
         {
           "id": "c3-at",
           "component": "row",
-          "gap": "xs",
+          "gap": "2xs",
           "align": "baseline",
           "wrap": false,
           "children": [
@@ -281,7 +284,8 @@
           "children": [
             "c3-city",
             "c3-at"
-          ]
+          ],
+          "gap": "xs"
         },
         {
           "id": "c4-city",
@@ -304,7 +308,7 @@
         {
           "id": "c4-at",
           "component": "row",
-          "gap": "xs",
+          "gap": "2xs",
           "align": "baseline",
           "wrap": false,
           "children": [
@@ -321,7 +325,8 @@
           "children": [
             "c4-city",
             "c4-at"
-          ]
+          ],
+          "gap": "xs"
         },
         {
           "id": "c5-city",
@@ -344,7 +349,7 @@
         {
           "id": "c5-at",
           "component": "row",
-          "gap": "xs",
+          "gap": "2xs",
           "align": "baseline",
           "wrap": false,
           "children": [
@@ -361,7 +366,8 @@
           "children": [
             "c5-city",
             "c5-at"
-          ]
+          ],
+          "gap": "xs"
         },
         {
           "id": "list",

@@ -60,6 +60,11 @@
       "type": "boolean",
       "default": false,
       "description": "Make the column a size container, so the parts inside answer to its width (an app shell's root, where the sidebar folds into the navbar's menu)."
+    },
+    "stack": {
+      "type": "boolean",
+      "default": false,
+      "description": "In a Row that stacks (stack): take its own height while stacked and an equal share of the row from 384px up."
     }
   },
   "root": {
@@ -82,10 +87,6 @@
         "center": "items-center",
         "end": "items-end"
       },
-      "grow": {
-        "true": "grow basis-0 min-w-0 min-h-0",
-        "false": ""
-      },
       "padding": {
         "none": "",
         "md": "p-md",
@@ -94,6 +95,14 @@
       },
       "container": {
         "true": "@container",
+        "false": ""
+      },
+      "grow|!stack": {
+        "true": "grow basis-0 min-w-0 min-h-0",
+        "false": ""
+      },
+      "stack": {
+        "true": "min-w-0 flex-none @sm:flex-1",
         "false": ""
       }
     },

@@ -4,7 +4,7 @@
   "id": "stocks",
   "name": "Stocks",
   "since": "0.25.0",
-  "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the change in money beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
+  "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the two beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
   "sizes": {
     "small": {
       "tree": [
@@ -110,9 +110,9 @@
         {
           "id": "fig",
           "component": "row",
-          "gap": "xs",
+          "gap": "2xs",
           "align": "center",
-          "wrap": false,
+          "wrap": true,
           "children": [
             "fig-value",
             "fig-change"
@@ -137,7 +137,6 @@
           "title": "NWE",
           "subtitle": "Northwind Energy",
           "icon": "chart-line-up",
-          "meta": "Today",
           "body": "bleed",
           "children": [
             "split"
@@ -152,36 +151,20 @@
         {
           "id": "fig-change",
           "component": "badge",
-          "label": "+1.8%",
+          "label": "+1.8% today",
           "tone": "success",
           "icon": "arrow-up-right"
         },
         {
-          "id": "fig",
-          "component": "row",
+          "id": "fig-col",
+          "component": "column",
           "gap": "xs",
-          "align": "center",
-          "wrap": false,
+          "padding": "below",
           "children": [
             "fig-value",
             "fig-change"
-          ]
-        },
-        {
-          "id": "fig-col",
-          "component": "column",
-          "gap": "2xs",
-          "padding": "below",
-          "children": [
-            "fig",
-            "fig-note"
-          ]
-        },
-        {
-          "id": "fig-note",
-          "component": "text",
-          "text": "Up $3.76 since the open",
-          "variant": "supporting"
+          ],
+          "align": "start"
         },
         {
           "id": "line",
@@ -291,7 +274,7 @@
           "min": 200,
           "max": 214,
           "size": "full",
-          "fit": "fill",
+          "fit": "ratio",
           "frame": "flush",
           "data": [
             {
@@ -362,7 +345,6 @@
           "title": "NWE",
           "subtitle": "Northwind Energy",
           "icon": "chart-line-up",
-          "meta": "Today",
           "body": "bleed",
           "children": [
             "fig-pad",
@@ -403,24 +385,75 @@
           ]
         },
         {
+          "id": "open-term",
+          "component": "text",
+          "text": "Open",
+          "variant": "supporting"
+        },
+        {
+          "id": "open-value",
+          "component": "text",
+          "text": "$208.64"
+        },
+        {
+          "id": "open",
+          "component": "column",
+          "gap": "3xs",
+          "children": [
+            "open-term",
+            "open-value"
+          ]
+        },
+        {
+          "id": "high-term",
+          "component": "text",
+          "text": "High",
+          "variant": "supporting"
+        },
+        {
+          "id": "high-value",
+          "component": "text",
+          "text": "$212.90"
+        },
+        {
+          "id": "high",
+          "component": "column",
+          "gap": "3xs",
+          "children": [
+            "high-term",
+            "high-value"
+          ]
+        },
+        {
+          "id": "low-term",
+          "component": "text",
+          "text": "Low",
+          "variant": "supporting"
+        },
+        {
+          "id": "low-value",
+          "component": "text",
+          "text": "$203.52"
+        },
+        {
+          "id": "low",
+          "component": "column",
+          "gap": "3xs",
+          "children": [
+            "low-term",
+            "low-value"
+          ]
+        },
+        {
           "id": "facts",
-          "component": "description-list",
-          "items": [
-            {
-              "term": "Open",
-              "value": "$208.64",
-              "figures": true
-            },
-            {
-              "term": "High",
-              "value": "$212.90",
-              "figures": true
-            },
-            {
-              "term": "Low",
-              "value": "$203.52",
-              "figures": true
-            }
+          "component": "grid",
+          "columns": "3",
+          "gap": "xs",
+          "responsive": false,
+          "children": [
+            "open",
+            "high",
+            "low"
           ]
         },
         {

@@ -8,7 +8,7 @@ WIDGETS = [
         "summary": "The temperature now as the figure, the next hours along a medium widget, and the week ahead as low-to-high bars in a large one, with a marker where today's temperature is now.",
         "components": ["icon", "chart"],
         "use": ["Lead with the temperature as the widget's figure (hero); the place and condition sit in the header, the same at every size.", "Mark today in the days ahead (current), so the eye starts there."],
-        "avoid": ["More than six hours across a medium widget; the figures crowd.", "Colour as the only sign of rain: the icon says it too."],
+        "avoid": ["More than five hours across a medium widget; on a phone the rest would crowd or wrap.", "Colour as the only sign of rain: the icon says it too."],
     },
     {
         "slug": "metric", "since": "0.24.0", "name": "Metric", "icon": "ph-chart-bar", "group": "Everyday",
@@ -68,8 +68,8 @@ WIDGETS = [
     },
     {
         "slug": "stocks", "since": "0.25.0", "name": "Stocks", "icon": "ph-chart-line-up", "group": "Everyday",
-        "summary": "A share at a glance: its price and the day's change over the day's area chart, the change in money beside it, and the open, high and low with a line at the open as the widget grows.",
-        "components": ["chart", "badge", "description-list"],
+        "summary": "A share at a glance: its price and the day's change over the day's area chart, and the open, high and low with a line at the open as the widget grows.",
+        "components": ["chart", "badge"],
         "use": ["Print the change as a signed percentage in a badge whose tone and arrow say the direction, so colour is not the only sign.", "Draw the day as an area in the change's tone, ending on the current price."],
         "avoid": ["More than one share in a small widget; a watchlist needs the large size.", "A scale on the small chart; the figure is the reading, the shape is the trend."],
     },

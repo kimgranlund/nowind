@@ -61,6 +61,11 @@
       "type": "boolean",
       "default": false,
       "description": "Take the height left in a column (a widget's body), so its children can stretch to it."
+    },
+    "stack": {
+      "type": "boolean",
+      "default": false,
+      "description": "One above the other in a narrow container (under 384px), such as a widget on a phone, and side by side from there up. Give the columns in it stack too."
     }
   },
   "root": {
@@ -94,8 +99,16 @@
         "true": "flex-wrap",
         "false": "flex-nowrap min-w-0"
       },
-      "grow": {
+      "stack": {
+        "true": "flex-col @sm:flex-row",
+        "false": ""
+      },
+      "grow|!stack": {
         "true": "grow basis-0 min-h-0",
+        "false": ""
+      },
+      "grow|stack": {
+        "true": "grow",
         "false": ""
       }
     },

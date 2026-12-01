@@ -91,10 +91,10 @@
         {
           "id": "art-col",
           "component": "column",
-          "grow": true,
           "children": [
             "art"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "time",
@@ -145,13 +145,13 @@
           "id": "info",
           "component": "column",
           "gap": "sm",
-          "grow": true,
           "padding": "md",
           "children": [
             "top",
             "time",
             "keys"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "track-song",
@@ -192,7 +192,8 @@
           "children": [
             "art-col",
             "info"
-          ]
+          ],
+          "stack": true
         }
       ]
     },

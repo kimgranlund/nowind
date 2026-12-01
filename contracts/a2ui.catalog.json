@@ -1076,6 +1076,11 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Make the column a size container, so the parts inside answer to its width (an app shell's root, where the sidebar folds into the navbar's menu).",
           "default": false
+        },
+        "stack": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "In a Row that stacks (stack): take its own height while stacked and an equal share of the row from 384px up.",
+          "default": false
         }
       },
       "required": [
@@ -1802,6 +1807,11 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Step up to the columns at the viewport breakpoints (one on a phone); false keeps the columns at every width, for a grid inside a widget.",
           "default": true
+        },
+        "stack": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "With responsive false: one column in a narrow container (under 384px), such as a widget on a phone, and the columns from there up.",
+          "default": false
         }
       },
       "required": [
@@ -2706,6 +2716,11 @@
         "grow": {
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Take the height left in a column (a widget's body), so its children can stretch to it.",
+          "default": false
+        },
+        "stack": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "One above the other in a narrow container (under 384px), such as a widget on a phone, and side by side from there up. Give the columns in it stack too.",
           "default": false
         }
       },
@@ -9524,6 +9539,7 @@
                 "c0-city",
                 "c0-time"
               ],
+              "gap": "xs",
               "component": "Row"
             },
             {
@@ -9546,7 +9562,7 @@
             },
             {
               "id": "c1-at",
-              "gap": "xs",
+              "gap": "2xs",
               "align": "baseline",
               "wrap": false,
               "children": [
@@ -9564,6 +9580,7 @@
                 "c1-city",
                 "c1-at"
               ],
+              "gap": "xs",
               "component": "Row"
             },
             {
@@ -9586,7 +9603,7 @@
             },
             {
               "id": "c2-at",
-              "gap": "xs",
+              "gap": "2xs",
               "align": "baseline",
               "wrap": false,
               "children": [
@@ -9604,6 +9621,7 @@
                 "c2-city",
                 "c2-at"
               ],
+              "gap": "xs",
               "component": "Row"
             },
             {
@@ -9626,7 +9644,7 @@
             },
             {
               "id": "c3-at",
-              "gap": "xs",
+              "gap": "2xs",
               "align": "baseline",
               "wrap": false,
               "children": [
@@ -9644,6 +9662,7 @@
                 "c3-city",
                 "c3-at"
               ],
+              "gap": "xs",
               "component": "Row"
             },
             {
@@ -9666,7 +9685,7 @@
             },
             {
               "id": "c4-at",
-              "gap": "xs",
+              "gap": "2xs",
               "align": "baseline",
               "wrap": false,
               "children": [
@@ -9684,6 +9703,7 @@
                 "c4-city",
                 "c4-at"
               ],
+              "gap": "xs",
               "component": "Row"
             },
             {
@@ -9706,7 +9726,7 @@
             },
             {
               "id": "c5-at",
-              "gap": "xs",
+              "gap": "2xs",
               "align": "baseline",
               "wrap": false,
               "children": [
@@ -9724,6 +9744,7 @@
                 "c5-city",
                 "c5-at"
               ],
+              "gap": "xs",
               "component": "Row"
             },
             {
@@ -9829,12 +9850,12 @@
                 {
                   "label": "Monthly",
                   "description": "Cancel any time",
-                  "meta": "€12 a month"
+                  "meta": "€12/mo"
                 },
                 {
                   "label": "Yearly",
-                  "description": "Saves €24",
-                  "meta": "€120 a year"
+                  "description": "Saves €24",
+                  "meta": "€120/yr"
                 }
               ],
               "value": {
@@ -9866,12 +9887,12 @@
                 {
                   "label": "Monthly",
                   "description": "Cancel any time",
-                  "meta": "€12 a month"
+                  "meta": "€12/mo"
                 },
                 {
                   "label": "Yearly",
-                  "description": "Saves €24",
-                  "meta": "€120 a year"
+                  "description": "Saves €24",
+                  "meta": "€120/yr"
                 }
               ],
               "value": {
@@ -10980,10 +11001,10 @@
             },
             {
               "id": "img-col",
-              "grow": true,
               "children": [
                 "img"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11009,11 +11030,11 @@
             },
             {
               "id": "info",
-              "grow": true,
               "padding": "md",
               "children": [
                 "n0"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11026,6 +11047,7 @@
                 "img-col",
                 "info"
               ],
+              "stack": true,
               "component": "Row"
             }
           ]
@@ -11225,10 +11247,10 @@
             },
             {
               "id": "art-col",
-              "grow": true,
               "children": [
                 "art"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11279,13 +11301,13 @@
             {
               "id": "info",
               "gap": "sm",
-              "grow": true,
               "padding": "md",
               "children": [
                 "top",
                 "time",
                 "keys"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11327,6 +11349,7 @@
                 "art-col",
                 "info"
               ],
+              "stack": true,
               "component": "Row"
             }
           ]
@@ -11508,12 +11531,12 @@
             {
               "id": "info",
               "gap": "xs",
-              "grow": true,
               "padding": "md",
               "children": [
                 "details",
                 "buy"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11569,10 +11592,10 @@
             },
             {
               "id": "img-col",
-              "grow": true,
               "children": [
                 "img"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11585,6 +11608,7 @@
                 "img-col",
                 "info"
               ],
+              "stack": true,
               "component": "Row"
             }
           ]
@@ -11792,10 +11816,10 @@
             },
             {
               "id": "img-col",
-              "grow": true,
               "children": [
                 "img"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11824,7 +11848,7 @@
             },
             {
               "id": "p-per",
-              "text": "a night",
+              "text": "a night",
               "variant": "supporting",
               "component": "Text"
             },
@@ -11842,7 +11866,6 @@
             {
               "id": "info",
               "gap": "2xs",
-              "grow": true,
               "padding": "md",
               "align": "start",
               "children": [
@@ -11851,6 +11874,7 @@
                 "price",
                 "rating"
               ],
+              "stack": true,
               "component": "Column"
             },
             {
@@ -11863,6 +11887,7 @@
                 "img-col",
                 "info"
               ],
+              "stack": true,
               "component": "Row"
             }
           ]
@@ -11959,7 +11984,7 @@
             },
             {
               "id": "p-per",
-              "text": "for 4 nights",
+              "text": "for 4 nights",
               "variant": "supporting",
               "component": "Text"
             },
@@ -11990,7 +12015,7 @@
               "id": "book",
               "justify": "between",
               "align": "center",
-              "wrap": false,
+              "wrap": true,
               "children": [
                 "price",
                 "reserve"
@@ -12015,7 +12040,7 @@
     },
     "stocks": {
       "name": "Stocks",
-      "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the change in money beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
+      "description": "A share at a glance: its price and the day's change as a badge over the day's area chart in a small widget; the two beside the chart in a medium one; the chart with its scale, a dashed line at the open, and the open, high and low in a large one.",
       "data": {},
       "sizes": {
         "small": {
@@ -12121,9 +12146,9 @@
             },
             {
               "id": "fig",
-              "gap": "xs",
+              "gap": "2xs",
               "align": "center",
-              "wrap": false,
+              "wrap": true,
               "children": [
                 "fig-value",
                 "fig-change"
@@ -12148,7 +12173,6 @@
               "title": "NWE",
               "subtitle": "Northwind Energy",
               "icon": "chart-line-up",
-              "meta": "Today",
               "body": "bleed",
               "children": [
                 "split"
@@ -12163,37 +12187,21 @@
             },
             {
               "id": "fig-change",
-              "label": "+1.8%",
+              "label": "+1.8% today",
               "tone": "success",
               "icon": "arrow-up-right",
               "component": "Badge"
             },
             {
-              "id": "fig",
+              "id": "fig-col",
               "gap": "xs",
-              "align": "center",
-              "wrap": false,
+              "padding": "below",
               "children": [
                 "fig-value",
                 "fig-change"
               ],
-              "component": "Row"
-            },
-            {
-              "id": "fig-col",
-              "gap": "2xs",
-              "padding": "below",
-              "children": [
-                "fig",
-                "fig-note"
-              ],
+              "align": "start",
               "component": "Column"
-            },
-            {
-              "id": "fig-note",
-              "text": "Up $3.76 since the open",
-              "variant": "supporting",
-              "component": "Text"
             },
             {
               "id": "line",
@@ -12302,7 +12310,7 @@
               "min": 200,
               "max": 214,
               "size": "full",
-              "fit": "fill",
+              "fit": "ratio",
               "frame": "flush",
               "data": [
                 {
@@ -12373,7 +12381,6 @@
               "title": "NWE",
               "subtitle": "Northwind Energy",
               "icon": "chart-line-up",
-              "meta": "Today",
               "body": "bleed",
               "children": [
                 "fig-pad",
@@ -12415,25 +12422,76 @@
               "component": "Column"
             },
             {
-              "id": "facts",
-              "items": [
-                {
-                  "term": "Open",
-                  "value": "$208.64",
-                  "figures": true
-                },
-                {
-                  "term": "High",
-                  "value": "$212.90",
-                  "figures": true
-                },
-                {
-                  "term": "Low",
-                  "value": "$203.52",
-                  "figures": true
-                }
+              "id": "open-term",
+              "text": "Open",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "open-value",
+              "text": "$208.64",
+              "component": "Text"
+            },
+            {
+              "id": "open",
+              "gap": "3xs",
+              "children": [
+                "open-term",
+                "open-value"
               ],
-              "component": "DescriptionList"
+              "component": "Column"
+            },
+            {
+              "id": "high-term",
+              "text": "High",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "high-value",
+              "text": "$212.90",
+              "component": "Text"
+            },
+            {
+              "id": "high",
+              "gap": "3xs",
+              "children": [
+                "high-term",
+                "high-value"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "low-term",
+              "text": "Low",
+              "variant": "supporting",
+              "component": "Text"
+            },
+            {
+              "id": "low-value",
+              "text": "$203.52",
+              "component": "Text"
+            },
+            {
+              "id": "low",
+              "gap": "3xs",
+              "children": [
+                "low-term",
+                "low-value"
+              ],
+              "component": "Column"
+            },
+            {
+              "id": "facts",
+              "columns": "3",
+              "gap": "xs",
+              "responsive": false,
+              "children": [
+                "open",
+                "high",
+                "low"
+              ],
+              "component": "Grid"
             },
             {
               "id": "facts-pad",
@@ -12584,6 +12642,7 @@
                 "t4",
                 "t5"
               ],
+              "stack": true,
               "component": "Grid"
             }
           ]
@@ -12736,12 +12795,18 @@
               "title": "Amsterdam",
               "subtitle": "Partly cloudy",
               "icon": "cloud-sun",
-              "meta": "H 25°  L 14°",
               "fill": "end",
               "children": [
+                "range",
                 "hours"
               ],
               "component": "Widget"
+            },
+            {
+              "id": "range",
+              "text": "H 25° L 14°",
+              "variant": "supporting",
+              "component": "Text"
             },
             {
               "id": "h0-time",
@@ -12889,35 +12954,6 @@
               "component": "Column"
             },
             {
-              "id": "h5-time",
-              "text": "20:00",
-              "variant": "supporting",
-              "component": "Text"
-            },
-            {
-              "id": "h5-icon",
-              "name": "cloud",
-              "size": "md",
-              "component": "Icon"
-            },
-            {
-              "id": "h5-temp",
-              "text": "17°",
-              "variant": "body",
-              "component": "Text"
-            },
-            {
-              "id": "h5",
-              "gap": "3xs",
-              "align": "center",
-              "children": [
-                "h5-time",
-                "h5-icon",
-                "h5-temp"
-              ],
-              "component": "Column"
-            },
-            {
               "id": "hours",
               "gap": "xs",
               "justify": "between",
@@ -12927,9 +12963,9 @@
                 "h1",
                 "h2",
                 "h3",
-                "h4",
-                "h5"
+                "h4"
               ],
+              "wrap": false,
               "component": "Row"
             }
           ]

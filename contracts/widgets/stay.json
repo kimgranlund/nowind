@@ -101,10 +101,10 @@
         {
           "id": "img-col",
           "component": "column",
-          "grow": true,
           "children": [
             "img"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "name",
@@ -133,7 +133,7 @@
         {
           "id": "p-per",
           "component": "text",
-          "text": "a night",
+          "text": "a night",
           "variant": "supporting"
         },
         {
@@ -151,7 +151,6 @@
           "id": "info",
           "component": "column",
           "gap": "2xs",
-          "grow": true,
           "padding": "md",
           "align": "start",
           "children": [
@@ -159,7 +158,8 @@
             "where",
             "price",
             "rating"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "split",
@@ -171,7 +171,8 @@
           "children": [
             "img-col",
             "info"
-          ]
+          ],
+          "stack": true
         }
       ]
     },
@@ -268,7 +269,7 @@
         {
           "id": "p-per",
           "component": "text",
-          "text": "for 4 nights",
+          "text": "for 4 nights",
           "variant": "supporting"
         },
         {
@@ -299,7 +300,7 @@
           "component": "row",
           "justify": "between",
           "align": "center",
-          "wrap": false,
+          "wrap": true,
           "children": [
             "price",
             "reserve"

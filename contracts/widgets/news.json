@@ -91,10 +91,10 @@
         {
           "id": "img-col",
           "component": "column",
-          "grow": true,
           "children": [
             "img"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "n0-src",
@@ -120,11 +120,11 @@
         {
           "id": "info",
           "component": "column",
-          "grow": true,
           "padding": "md",
           "children": [
             "n0"
-          ]
+          ],
+          "stack": true
         },
         {
           "id": "split",
@@ -136,7 +136,8 @@
           "children": [
             "img-col",
             "info"
-          ]
+          ],
+          "stack": true
         }
       ]
     },
