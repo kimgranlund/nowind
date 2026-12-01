@@ -80,7 +80,7 @@
       {
         "part": "box",
         "element": "div",
-        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
         "variants": {
           "inheritSize": {
             "false": "text-base",

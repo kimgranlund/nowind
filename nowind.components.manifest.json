@@ -15,7 +15,7 @@
     },
     {
       "class": "btn-secondary",
-      "recipe": "border-transparent bg-neutral-a2 fg-neutral-12",
+      "recipe": "border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11",
       "use": "The secondary tone for btn, btn-sm or icon-btn."
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       "class": "btn-ghost",
-      "recipe": "border-transparent bg-transparent fg-neutral-12",
+      "recipe": "border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11",
       "use": "The ghost tone for btn, btn-sm or icon-btn."
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "class": "field",
-      "recipe": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition text-base",
+      "recipe": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition text-base",
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
     },
     {
@@ -95,7 +95,7 @@
     },
     {
       "class": "segment",
-      "recipe": "inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer",
+      "recipe": "inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
       "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
     }
   ]

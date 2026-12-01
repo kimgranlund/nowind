@@ -43,7 +43,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11",
         "attrs": {
           "type": "button",
           "commandfor": "{id}",
@@ -94,7 +94,7 @@
                   {
                     "part": "close",
                     "element": "button",
-                    "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+                    "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
                     "attrs": {
                       "type": "button",
                       "commandfor": "{id}",

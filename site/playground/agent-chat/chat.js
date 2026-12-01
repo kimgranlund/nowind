@@ -12,7 +12,7 @@
 
   const ROUND = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer";
   const TRIGGER = "inline-flex items-center gap-gutter h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
-  const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer";
+  const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast text-base text-start cursor-pointer";
   const HEAD = "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
@@ -133,7 +133,7 @@
   const composer = () => {
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
-    slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
+    slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-6 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md select-none" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-0 px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
@@ -219,16 +219,16 @@
     box.innerHTML = attached.map((id) => {
       const s = contextFile.sources.find((x) => x.id === id);
       return `<span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium">
-        <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
+        <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
         <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-md select-text rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
           <div class="flex flex-col gap-xs"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-mono-sm">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
         </div>
         <span>${esc(s.label)}</span>
-        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
+        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
       </span>`;
     }).join("");
     const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
-    if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-nested px-nested rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph ph-plus" aria-hidden="true"></i><span>Add context</span></button>
+    if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-nested px-nested rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph ph-plus" aria-hidden="true"></i><span>Add context</span></button>
       <div id="pg-add" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
         <div class="flex flex-col gap-inset" role="menu" aria-label="Add context">${avail.map((s) => `<button type="button" role="menuitem" data-source="${esc(s.id)}" class="${OPTION.replace("justify-between ", "")}"><i class="icon ph ${ICON[s.type] || "ph-file"}" aria-hidden="true"></i><span>${esc(s.label)}</span></button>`).join("")}</div>
       </div>`);
@@ -352,7 +352,7 @@
     feed.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-sm text-center max-w-text">
       <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
       <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
-      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2xs">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-nested px-nested rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer"><span>${esc(s)}</span></button>`).join("")}</div>` : ""}
+      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2xs">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-nested px-nested rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer hover:fg-accent-1-11"><span>${esc(s)}</span></button>`).join("")}</div>` : ""}
     </div>`;
     feed.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => { const i = slot.querySelector("[data-input]"); i.value = b.textContent.trim(); i.dispatchEvent(new Event("input")); i.focus(); }));
   };

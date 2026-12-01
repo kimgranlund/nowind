@@ -122,7 +122,8 @@
           "inline-flex",
           "shrink-0",
           "border-transparent",
-          "bg-neutral-a2"
+          "bg-neutral-a2",
+          "hover:fg-accent-1-11"
         ],
         "add": [
           "rounded-full",
@@ -132,7 +133,7 @@
         ]
       },
       "states": {
-        "hover": "bg-neutral-3",
+        "hover": "bg-accent-1-4 fg-accent-1-11 border-accent-1-7",
         "disabled": "opacity-0"
       },
       "glyph": {
@@ -159,7 +160,8 @@
           "inline-flex",
           "shrink-0",
           "border-transparent",
-          "bg-neutral-a2"
+          "bg-neutral-a2",
+          "hover:fg-accent-1-11"
         ],
         "add": [
           "rounded-full",
@@ -169,7 +171,7 @@
         ]
       },
       "states": {
-        "hover": "bg-neutral-3",
+        "hover": "bg-accent-1-4 fg-accent-1-11 border-accent-1-7",
         "disabled": "opacity-0"
       },
       "glyph": {
@@ -186,7 +188,7 @@
       "selector": " > *::scroll-marker",
       "class": "rounded-full bg-neutral-6 cursor-pointer",
       "states": {
-        "hover": "bg-neutral-8",
+        "hover": "bg-neutral-11",
         "current": "bg-accent-1-9"
       }
     }

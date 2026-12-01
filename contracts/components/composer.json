@@ -63,7 +63,7 @@
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "class": "flex flex-col border-neutral-6 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"
@@ -123,7 +123,7 @@
           {
             "part": "attach",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Attach",
@@ -145,7 +145,7 @@
           {
             "part": "model",
             "element": "button",
-            "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
+            "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer",
             "when": "models",
             "attrs": {
               "type": "button",
@@ -226,7 +226,7 @@
                     "part": "option",
                     "element": "button",
                     "each": "models",
-                    "class": "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer",
+                    "class": "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
                     "attrs": {
                       "type": "button",
                       "role": "option",
@@ -315,7 +315,7 @@
           {
             "part": "dictate",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Dictate",

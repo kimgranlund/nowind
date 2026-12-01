@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy forty-nine ways, several at once, and confirm each check fails;
+//   node scripts/check.mjs --self-test  break a copy fifty ways, several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
@@ -336,7 +336,7 @@ const BREAKS = [
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>'), "sits beside full-size controls"],
   ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-nested )px-nested( rounded-full border)/, "$1px-2xs$2"), "badge: padding px-2xs"],
   ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-md rounded-md bg-neutral-1 border border-neutral-6', '<div class="p-md rounded-sm bg-neutral-1 border border-neutral-6'), "card: corner rounded-sm"],
-  ["class that doesn't exist", "site/components.html", (s) => s.replace("hover:bg-neutral-4 pressed:bg-white", "hover:bg-neutral-4 pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
+  ["class that doesn't exist", "site/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
   ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-nested', '<button class="inline-flex items-center h-full px-nested'), "pressed: variants without aria-pressed"],
   ["palette step off its job", "site/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>'), "fg-neutral-5"],
   ["text on a solid off its contrast token", "site/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12"), "on-solid: fg-neutral-12"],
@@ -351,6 +351,7 @@ const BREAKS = [
   ["page CSS reusing a Nowind class", "site/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
   ["text trigger off the geometry contract", "scripts/component_docs.py", (s) => s.replace('TEXT_TRIGGER = "inline-flex items-center gap-gutter-half', 'TEXT_TRIGGER = "inline-flex items-center gap-sm'), "text trigger: gap gap-sm"],
   ["site text trigger without its corner", "site/specimen.html", (s) => s.replace("h-control px-0 rounded-xs border-0", "h-control px-0 rounded-sm border-0"), "lacks rounded-xs"],
+  ["quiet text inside a chosen row", "site/components.html", (s) => s.replace('<i class="icon ph ph-file-plus"></i><span class="grow">New document', '<i class="icon ph ph-file-plus"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 

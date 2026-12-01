@@ -255,7 +255,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Pattern | Classes |
 |---|---|
 | Card | `p-md rounded-md border border-neutral-6 bg-neutral-1`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-6` |
-| Segmented control | Group `<div role="group">` with `inline-flex h-control rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black font-medium`. Small controls (`h-nested`, `px-nested`, `size-nested`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
+| Segmented control | Group `<div role="group">` with `inline-flex h-control rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium`. Small controls (`h-nested`, `px-nested`, `size-nested`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
 | Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium` with the initials; `size-nested` for a small one |
 | Badge | `inline-flex items-center h-nested px-nested rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; an icon in it is `icon icon-sm` |
 | Alert | One line: `flex items-center gap-gutter py-xs ps-xs pe-sm rounded-md border border-info-6 bg-info-3`, icon `fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail `text-sm fg-info-11` |
@@ -352,7 +352,7 @@ It reads the page's classes only (no browser). It treats each button, field, lab
 
 | Prefix | Covers | Example |
 |---|---|---|
-| `hover:` | Colour roles, the control steps of neutral, accent-1 and danger, opacity, cursor (only on devices that can hover). For hover and press tints use `state`; keep `hover:bg-*` for an element whose pressed or selected state changes its fill | `hover:bg-neutral-4` |
+| `hover:` | Colour roles, the control steps of neutral, accent-1 and danger, opacity, cursor (only on devices that can hover). For hover and press tints use `state` with `hover:fg-accent-1-11`; `hover:underline` for text links; keep `hover:bg-*` for an element whose pressed or selected state changes its fill | `hover:fg-accent-1-11` |
 | `active:`, `focus-visible:`, `focus-within:` | Colors; borders for focus | `focus-within:border-accent-1-8` |
 | `selected:`, `current:`, `pressed:`, `expanded:`, `open:`, `has-checked:` | Colors, and `shadow-xs`/`-sm`/`-none` to lift a chosen item | `pressed:bg-white pressed:fg-black` |
 | `invalid:`, `has-invalid:`, `disabled:` | Colors; opacity and cursor for disabled | `has-invalid:border-danger-7` |
@@ -378,7 +378,7 @@ Most changes are a token or two, set after the stylesheet in `:root` (or on any 
   --border-width: 1.5px;         /* every border and ring */
   --text-base: 16px;             /* a fixed base instead of the fluid 14-18px; every length follows */
   --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
-  --state-hover: 0.08;           /* how strongly hover tints (also --state-active, --state-selected) */
+  --state-hover: 0.2;            /* how strongly hover tints (also --state-active, --state-selected) */
   --motion-duration: 120ms;      /* how fast states change */
 }
 ```

@@ -107,8 +107,8 @@
             "variants": {
               "item.kind": {
                 "heading": "ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11",
-                "option": "flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition",
-                "undefined": "flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-neutral-3 selected:bg-accent-1-3 selected:fg-accent-1-11 cursor-pointer transition"
+                "option": "flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
+                "undefined": "flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
               }
             },
             "attrs": {

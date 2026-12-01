@@ -133,7 +133,7 @@
                             "false": ""
                           },
                           "sortable|item.label!=@sort": {
-                            "true": "fg-neutral-11 hover:fg-neutral-12",
+                            "true": "fg-neutral-11 hover:fg-accent-1-11",
                             "false": ""
                           }
                         },

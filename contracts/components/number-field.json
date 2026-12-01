@@ -62,12 +62,12 @@
       {
         "part": "box",
         "element": "div",
-        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition w-fit",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition w-fit",
         "children": [
           {
             "part": "down",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer",
+            "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer",
             "attrs": {
               "type": "button",
               "data-step": "down",
@@ -98,7 +98,7 @@
           {
             "part": "up",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer",
+            "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer",
             "attrs": {
               "type": "button",
               "data-step": "up",

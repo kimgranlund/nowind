@@ -81,8 +81,8 @@
           },
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",
-            "secondary": "bg-neutral-a2 fg-neutral-12",
-            "ghost": "bg-transparent fg-neutral-11"
+            "secondary": "bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11",
+            "ghost": "bg-transparent fg-neutral-11 hover:fg-accent-1-11"
           },
           "shape": {
             "square": "rounded-sm",

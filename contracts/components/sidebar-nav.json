@@ -80,7 +80,7 @@
         "part": "link",
         "element": "a",
         "each": "items",
-        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
         "attrs": {
           "href": "{item.href}",
           "data-value": "{item.label}",

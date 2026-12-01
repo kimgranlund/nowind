@@ -55,7 +55,7 @@
       {
         "part": "select",
         "element": "select",
-        "class": "select-base h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+        "class": "select-base h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
         "attrs": {
           "id": "{id}",
           "disabled": "{disabled}"

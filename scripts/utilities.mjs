@@ -165,6 +165,13 @@ add("text-pretty", "text-wrap: pretty");
 const PALETTES = [...new Set(paletteProps.map((p) => p.match(/^--([a-z]+(?:-\d)?)-1$/)).filter(Boolean).map((m) => m[1]))];
 const step = (c) => PALETTES.some((p) => new RegExp(`^${p}-\\d+$`).test(c));
 const alphaStep = (c) => PALETTES.some((p) => new RegExp(`^${p}-a\\d+$`).test(c));
+// The state layer's wash follows the text: black under a solid's label, so hover darkens the fill and the label keeps its
+// edge; a palette's step 9 under its own text, so the tint is that colour, not a grey; the text colour itself otherwise.
+const washOf = (c) => {
+  if (contrastStep(c) || /^on-solid(-|$)/.test(c)) return "; --_wash: var(--neutral-contrast-black)";
+  const p = PALETTES.find((x) => x !== "neutral" && (c === `${x}-11` || c === `fg-${x}-weak`));
+  return p ? `; --_wash: var(--${p}-9)` : "";
+};
 const contrastStep = (c) => PALETTES.some((p) => c === `${p}-contrast`);
 const forText = (c) => step(c) || contrastStep(c) || /^(fg|on-solid)(-|$)/.test(c);
 const forBg = (c) => step(c) || alphaStep(c) || /^(bg|component|solid|scrim)(-|$)/.test(c) || /-(surface|indicator|track)$/.test(c);
@@ -176,14 +183,14 @@ const isRoleToken = (c) => !step(c) && !alphaStep(c) && !/^shadow/.test(c) && !/
 const ROLE_CLASSES = new Set();
 const colorAdd = (name, c, decl) => { add(name, decl); if (isRoleToken(c)) ROLE_CLASSES.add(name); };
 for (const c of COLORS) {
-  if (forText(c)) colorAdd(/^fg(-|$)/.test(c) ? c : `fg-${c}`, c, `color: var(--${c})`);
+  if (forText(c)) colorAdd(/^fg(-|$)/.test(c) ? c : `fg-${c}`, c, `color: var(--${c})${washOf(c)}`);
   if (forBg(c)) colorAdd(/^bg(-|$)/.test(c) ? c : `bg-${c}`, c, `background-color: var(--${c})`);
   if (forBorder(c)) colorAdd(c === "border" ? "border-default" : /^border-/.test(c) ? c : `border-${c}`, c, `border-color: var(--${c})`);
 }
 add("fg-inherit", "color: inherit");
 add("fg-current", "color: currentColor");
 // White and black that stay put in both modes (the neutral contrast ends), for a face that must not invert.
-for (const [n, t] of [["white", "--neutral-contrast-white"], ["black", "--neutral-contrast-black"]]) { add(`fg-${n}`, `color: var(${t})`); add(`bg-${n}`, `background-color: var(${t})`); }
+for (const [n, t] of [["white", "--neutral-contrast-white"], ["black", "--neutral-contrast-black"]]) { add(`fg-${n}`, `color: var(${t})${n === "white" ? "; --_wash: var(--neutral-contrast-black)" : ""}`); add(`bg-${n}`, `background-color: var(${t})`); }
 add("bg-transparent", "background-color: transparent");
 add("border-transparent", "border-color: transparent");
 for (let o = 0; o <= 100; o += 10) add(`opacity-${o}`, `opacity: ${o / 100}`);
@@ -495,7 +502,7 @@ const DEFAULT_TOKENS = [
   ["button-radius", "var(--radius-sm)", "Button corner"],
   ["button-border", "transparent", "Button border colour (the width is the border width)"],
   ["button-bg", "var(--neutral-a2)", "Button fill"],
-  ["button-bg-hover", "var(--neutral-a3)", "Button fill on hover"],
+  ["button-bg-hover", "var(--accent-1-5)", "Button fill on hover"],
   ["button-bg-active", "var(--neutral-a4)", "Button fill while pressed"],
   ["button-fg", "var(--fg)", "Button text"],
   ["button-weight", "var(--font-weight-medium)", "Button text weight"],
@@ -509,7 +516,7 @@ const DEFAULT_TOKENS = [
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--bg)", "Field fill"],
   ["field-border", "var(--border-weak)", "Field border colour"],
-  ["field-border-hover", "var(--border)", "Field border colour on hover"],
+  ["field-border-hover", "var(--accent-1-7)", "Field border colour on hover"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
   ["check-accent", "var(--solid-accent-1)", "Checked fill of a checkbox or radio"],
@@ -597,7 +604,7 @@ const DEFAULTS_CSS = [
   `:where([role="group"]:not([class]):has(> button[aria-pressed])) { display: inline-flex; align-items: center; min-block-size: var(--control-height); border: 2px solid transparent; border-radius: var(--radius-sm); background-color: ${DT["segment-bg"]}; }`,
   `:where([role="group"]:not([class])) > :where(button[aria-pressed]) { align-self: stretch; min-block-size: 0; padding-inline: var(--nested-padding); border: 0; border-radius: max(0px, calc(var(--radius-sm) - 2px)); background-color: transparent; color: var(--fg-weak); }`,
   `:where([role="group"]:not([class])) > :where(button[aria-pressed="true"]) { background-color: ${DT["segment-pressed-bg"]}; color: ${DT["segment-pressed-fg"]}; }`,
-  `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--neutral-a3); } }`,
+  `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--accent-1-5); } }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="danger"] { --_tone-solid: var(--danger-9); --_tone-solid-hover: var(--danger-10); --_tone-on: var(--danger-contrast); --_tone-soft: var(--danger-3); --_tone-border: var(--danger-6); }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="accent"] { --_tone-solid: var(--accent-1-9); --_tone-solid-hover: var(--accent-1-10); --_tone-on: var(--accent-1-contrast); --_tone-soft: var(--accent-1-3); --_tone-border: var(--accent-1-6); }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="success"] { --_tone-solid: var(--success-9); --_tone-solid-hover: var(--success-10); --_tone-on: var(--success-contrast); --_tone-soft: var(--success-3); --_tone-border: var(--success-6); }`,
@@ -684,7 +691,7 @@ const reset = `@layer reset {
   }
   :where(input[type="checkbox"]) { border-radius: calc(var(--mark-corner) * var(--_mark)); }
   :where(input[type="radio"]) { border-radius: 50%; }
-  :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--border-strong); }
+  :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--accent-1-9); }
   :where(input[type="checkbox"], input[type="radio"])::before {
     content: "";
     background: var(--on-solid-accent-1);
@@ -833,6 +840,7 @@ const reset = `@layer reset {
 
 const out = [];
 out.push("@layer reset, defaults, styles, components, nowind;\n");
+out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
 out.push(reset);
 out.push(`\n@layer defaults {\n${DEFAULTS_CSS}\n}\n`);
@@ -844,7 +852,7 @@ for (const [c, d] of D) out.push(rule(c, d));
 // --state-* opacity for each state, so one class gives any element, in any palette, hover, focus, selected and
 // pressed states. position: relative sits in :where() so a position class still wins.
 out.push(`  :where(.state) { position: relative; }`);
-out.push(`  .state::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-color: currentColor; opacity: 0; pointer-events: none; transition-property: opacity; ${T}; }`);
+out.push(`  .state::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --_wash: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; ${T}; }`);
 out.push(`  @media (hover: hover) { .state:hover::after { opacity: var(--state-hover); } }`);
 out.push(`  .state:focus-visible::after { opacity: var(--state-focus); }`);
 out.push(`  .state:is([aria-selected="true"], [aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), :has(:checked))::after { opacity: var(--state-selected); }`);
@@ -1022,7 +1030,8 @@ for (const m of MATERIALS) {
 out.push(...materialCss);
 
 out.push("  @media (hover: hover) {");
-for (const c of HOVER) out.push(`    .${esc(`hover:${c}`)}:hover { ${D.get(c)}; }`);
+// A disabled element never hovers; :where() keeps the rule as specific as before.
+for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:hover:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
 out.push("  }");
 
 // ---- State variants (Tailwind v4 names). Like hover, they change color only, plus opacity and cursor for disabled.
@@ -1146,7 +1155,7 @@ const manifest = {
     select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is rounded-md padded by the inset, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (control height, rounded-sm, a Phosphor check on the selected one) nest concentrically, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in.",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
-    state: "state: a state layer. An ::after wash of currentColor under the content, at --state-hover (0.12), --state-focus (0.14), --state-selected (0.16, also pressed, expanded, current and a checked child) and --state-active (0.2); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
+    state: "state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette's step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
     icons: "icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, and icon-xl (the box and glyph at three times, for a feature mark in size-feature): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
     sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, h-control",
   },

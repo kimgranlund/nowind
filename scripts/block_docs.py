@@ -8,7 +8,7 @@ from pattern_docs import tier, HELP, BADGE, AVATAR
 KICKER = "text-xs font-mono uppercase tracking-widest fg-accent-1-11"
 HEADLINE = "text-3xl font-display font-extrabold tracking-tight"
 LINK = "fg-neutral-11 hover:fg-neutral-12 no-underline"
-NAV_LINK = "flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11"
+NAV_LINK = "flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"
 
 
 def stat(label, value, delta, up=True):
@@ -139,7 +139,7 @@ BLOCKS = [
 {tier("Team", "€12", "For teams shipping every week.", ["Unlimited projects", "Shared libraries", "Email support"], True)}
 {tier("Business", "€24", "For companies with many teams.", ["Everything in Team", "Single sign-on", "Audit log"], False)}
   </div>
-  <p class="text-base fg-neutral-11 text-center">Need more than 100 seats? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12">Talk to us</a>.</p>
+  <p class="text-base fg-neutral-11 text-center">Need more than 100 seats? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12 hover:underline">Talk to us</a>.</p>
 <section class="flex flex-col gap-md max-w-form w-full self-center" aria-labelledby="blk-price-faq">
   <h3 id="blk-price-faq" class="text-lg font-semibold">Questions</h3>
   <div class="flex flex-col">
@@ -156,7 +156,7 @@ BLOCKS = [
     <p class="text-base fg-neutral-11 pb-sm">Set the palette tokens in your own stylesheet; every class follows.</p>
   </details>
   </div>
-  <p class="text-base fg-neutral-11">Something else? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12">Ask us</a>.</p>
+  <p class="text-base fg-neutral-11">Something else? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12 hover:underline">Ask us</a>.</p>
 </section>
 </section>""",
         "use": ["Prices in the reader's currency, with what the price is per."],
@@ -169,7 +169,7 @@ BLOCKS = [
         "html": f"""<footer class="flex flex-col gap-xl pt-xl px-md border-t border-neutral-6">
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
     <div class="flex flex-col gap-xs">
-      <a href="#" class="inline-flex items-center gap-gutter no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Nowind</span></a>
+      <a href="#" class="inline-flex items-center gap-gutter no-underline fg-neutral-12 hover:fg-accent-1-11 hover:underline text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Nowind</span></a>
       <p class="text-base fg-neutral-11">Tokens and utilities in plain CSS.</p>
     </div>
 {footer_col("Product", ["Docs", "Components", "Changelog"])}
@@ -193,7 +193,7 @@ BLOCKS = [
 <div class="flex gap-0 items-stretch flex-nowrap min-w-0">
 <div class="flex-col gap-0 border-e border-neutral-6 shrink-0 hidden @lg:flex">
 <div class="flex-row items-center gap-xs px-xs py-xs border-b border-neutral-6 flex">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
 <i class="icon ph ph-wind">
 </i>
 <span>Acme</span>
@@ -201,28 +201,28 @@ BLOCKS = [
 </div>
 <nav class="flex-col gap-3xs p-inset bg-neutral-1 grow flex" aria-label="Workspace">
 <span class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Home" aria-current="false">
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Home" aria-current="false">
 <i class="icon ph ph-house">
 </i>
 <span class="grow">Home</span>
 </a>
-<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Inbox" aria-current="false">
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Inbox" aria-current="false">
 <i class="icon ph ph-tray">
 </i>
 <span class="grow">Inbox</span>
 <span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums">3</span>
 </a>
-<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Projects" aria-current="page">
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Projects" aria-current="page">
 <i class="icon ph ph-folder-simple">
 </i>
 <span class="grow">Projects</span>
 </a>
-<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Team" aria-current="false">
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Team" aria-current="false">
 <i class="icon ph ph-users">
 </i>
 <span class="grow">Team</span>
 </a>
-<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-3 current:bg-accent-1-3 current:fg-accent-1-11" href="#" data-value="Settings" aria-current="false">
+<a class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Settings" aria-current="false">
 <i class="icon ph ph-gear-six">
 </i>
 <span class="grow">Settings</span>
@@ -232,21 +232,21 @@ BLOCKS = [
 <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium bg-accent-2-9 fg-accent-2-contrast" title="Ada Lovelace">AL</span>
 <span class="block text-base">Ada Lovelace</span>
 <div class="inline-block">
-<button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-account" aria-label="Account">
+<button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" type="button" popovertarget="blk-shell-account" aria-label="Account">
 <i class="icon ph-bold ph-dots-three-vertical">
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" id="blk-shell-account" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Profile">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Profile">
 <i class="icon ph ph-user">
 </i>
 <span class="grow text-start">Profile</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Settings">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Settings">
 <i class="icon ph ph-gear-six">
 </i>
 <span class="grow text-start">Settings</span>
@@ -254,7 +254,7 @@ BLOCKS = [
 </div>
 <div class="contents" role="none">
 <div class="py-3xs" role="separator"><div class="border-t border-neutral-6"></div></div>
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Sign out">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Sign out">
 <i class="icon ph ph-sign-out">
 </i>
 <span class="grow text-start">Sign out</span>
@@ -270,42 +270,42 @@ BLOCKS = [
 <div class="flex gap-xs items-center flex-nowrap min-w-0 grow basis-0 min-h-0">
 <div class="flex-row items-center gap-0 flex @lg:hidden">
 <div class="inline-block">
-<button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-menu" aria-label="Menu">
+<button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" type="button" popovertarget="blk-shell-menu" aria-label="Menu">
 <i class="icon ph-bold ph-list">
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg" id="blk-shell-menu" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Home">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Home">
 <i class="icon ph ph-house">
 </i>
 <span class="grow text-start">Home</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Inbox">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Inbox">
 <i class="icon ph ph-tray">
 </i>
 <span class="grow text-start">Inbox</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Projects">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Projects">
 <i class="icon ph ph-folder-simple">
 </i>
 <span class="grow text-start">Projects</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Team">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Team">
 <i class="icon ph ph-users">
 </i>
 <span class="grow text-start">Team</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Settings">
+<button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Settings">
 <i class="icon ph ph-gear-six">
 </i>
 <span class="grow text-start">Settings</span>
@@ -318,7 +318,7 @@ BLOCKS = [
 <nav aria-label="Breadcrumb">
 <ol class="flex flex-wrap items-center gap-3xs text-base fg-neutral-11" role="list">
 <li class="inline-flex items-center gap-3xs">
-<a class="fg-neutral-11 hover:fg-neutral-12 no-underline" href="#" data-value="Projects">Projects</a>
+<a class="fg-neutral-11 hover:fg-accent-1-11 hover:underline no-underline" href="#" data-value="Projects">Projects</a>
 <i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true">
 </i>
 </li>
@@ -327,12 +327,12 @@ BLOCKS = [
 </nav>
 </div>
 <div class="flex gap-xs items-center flex-nowrap min-w-0">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
 <i class="icon ph ph-share-network">
 </i>
 <span>Share</span>
 </button>
-<button class="inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12" type="button" aria-label="Notifications">
+<button class="inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11" type="button" aria-label="Notifications">
 <i class="icon ph ph-bell">
 </i>
 </button>
@@ -356,7 +356,7 @@ BLOCKS = [
 </div>
 <div class="flex-row items-center gap-xs justify-between px-xs py-xs border-t border-neutral-6 flex">
 <span class="block text-sm fg-neutral-11">© 2027 Acme</span>
-<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
 <i class="icon ph ph-question">
 </i>
 <span>Help</span>
@@ -365,12 +365,12 @@ BLOCKS = [
 </div>
 <div class="flex-col gap-0 border-s border-neutral-6 w-1/3 shrink-0 min-w-0 hidden @2xl:flex">
 <div class="flex-row items-center gap-xs justify-between px-xs py-xs border-b border-neutral-6 flex">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-control px-control rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
 <i class="icon ph ph-sparkle">
 </i>
 <span>Copilot</span>
 </button>
-<button class="inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12" type="button" aria-label="Close copilot">
+<button class="inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11" type="button" aria-label="Close copilot">
 <i class="icon ph ph-x">
 </i>
 </button>
@@ -383,17 +383,17 @@ BLOCKS = [
 <p class="text-base">Six widgets, option cards, and date fields that end in a picker cell.</p>
 </div>
 </div>
-<form class="flex flex-col border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition border-t" role="group" aria-label="Message">
+<form class="flex flex-col border-neutral-6 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition border-t" role="group" aria-label="Message">
 <textarea class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" id="blk-shell-ask" rows="2" aria-label="Message" placeholder="Ask the copilot" data-bind="value">
 </textarea>
 <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset" role="toolbar" aria-label="Message actions">
-<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Attach" data-action="attach">
+<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Attach" data-action="attach">
 <i class="icon icon-lg ph ph-plus">
 </i>
 </button>
 <span class="grow">
 </span>
-<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11" type="button" aria-label="Dictate" data-when="empty" data-action="dictate">
+<button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Dictate" data-when="empty" data-action="dictate">
 <i class="icon icon-lg ph ph-microphone">
 </i>
 </button>
@@ -425,14 +425,14 @@ BLOCKS = [
 {stat("Overdue", "4", "2", up=False)}
   </div>
   <section class="flex flex-col gap-sm" aria-labelledby="blk-dash-recent">
-    <div class="flex items-center justify-between gap-sm"><h3 id="blk-dash-recent" class="text-lg font-semibold">Recent invoices</h3><a href="#" class="text-sm fg-accent-1-11 hover:fg-accent-1-12">See all</a></div>
+    <div class="flex items-center justify-between gap-sm"><h3 id="blk-dash-recent" class="text-lg font-semibold">Recent invoices</h3><a href="#" class="text-sm fg-accent-1-11 hover:fg-accent-1-12 hover:underline">See all</a></div>
     <div class="flex flex-col gap-sm">
       <div class="flex flex-wrap items-center gap-sm">
-        <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+        <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
         <div class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
-          <button aria-pressed="true" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>All</span></button>
-          <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>Open</span></button>
-          <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer"><span>Paid</span></button>
+          <button aria-pressed="true" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>All</span></button>
+          <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Open</span></button>
+          <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Paid</span></button>
         </div>
       </div>
       <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>

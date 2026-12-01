@@ -71,7 +71,7 @@
         "variants": {
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",
-            "secondary": "bg-neutral-a2 fg-neutral-12"
+            "secondary": "bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11"
           }
         },
         "attrs": {
@@ -99,7 +99,7 @@
         "variants": {
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",
-            "secondary": "bg-neutral-a2 fg-neutral-12"
+            "secondary": "bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11"
           }
         },
         "attrs": {
@@ -138,7 +138,7 @@
                 "part": "option",
                 "element": "button",
                 "each": "options",
-                "class": "flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12",
+                "class": "flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11",
                 "attrs": {
                   "type": "button",
                   "role": "menuitem",

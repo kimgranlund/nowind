@@ -56,7 +56,7 @@
               {
                 "part": "link",
                 "element": "a",
-                "class": "fg-neutral-11 hover:fg-neutral-12 no-underline",
+                "class": "fg-neutral-11 hover:fg-accent-1-11 hover:underline no-underline",
                 "attrs": {
                   "href": "{item.href}",
                   "data-value": "{item.label}"

@@ -486,13 +486,13 @@
   },
   "stateLayer": {
     "tokens": {
-      "--state-hover": 0.12,
-      "--state-focus": 0.14,
-      "--state-selected": 0.16,
-      "--state-active": 0.2
+      "--state-hover": 0.3,
+      "--state-focus": 0.3,
+      "--state-selected": 0.2,
+      "--state-active": 0.46
     },
     "use": "Opacity of the .state layer, a wash of currentColor over the element under its content. Selected also covers pressed, expanded, current and a checked child. Disabled shows none.",
-    "derivation": "After Material's state layers, raised by about half again (hover 8% → 12%) because the 8% wash read as too subtle on Nowind's light surfaces."
+    "derivation": "After Material's state layers, then raised well past them (hover 30%, press 46%) so every hover and press is unmistakable. The wash is black on a solid and a palette's step 9 under its step 11 text."
   },
   "paintContract": {
     "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds, 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node scripts/review.mjs paint runs the rendered pass over every page in light and dark.",

@@ -58,7 +58,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-control py-xs rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-1 text-base w-full",
+        "class": "px-control py-xs rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "{rows}",

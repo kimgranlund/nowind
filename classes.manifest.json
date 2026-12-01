@@ -1043,7 +1043,7 @@
       "class": "fg-accent-1-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-1-11)",
+      "declares": "color: var(--accent-1-11); --_wash: var(--accent-1-9)",
       "page": "site/docs/classes.html#class-fg-accent-1-11"
     },
     {
@@ -1057,7 +1057,7 @@
       "class": "fg-accent-1-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-1-contrast)",
+      "declares": "color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-accent-1-contrast"
     },
     {
@@ -1134,7 +1134,7 @@
       "class": "fg-accent-2-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-2-11)",
+      "declares": "color: var(--accent-2-11); --_wash: var(--accent-2-9)",
       "page": "site/docs/classes.html#class-fg-accent-2-11"
     },
     {
@@ -1148,7 +1148,7 @@
       "class": "fg-accent-2-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-2-contrast)",
+      "declares": "color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-accent-2-contrast"
     },
     {
@@ -1225,7 +1225,7 @@
       "class": "fg-accent-3-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-3-11)",
+      "declares": "color: var(--accent-3-11); --_wash: var(--accent-3-9)",
       "page": "site/docs/classes.html#class-fg-accent-3-11"
     },
     {
@@ -1239,7 +1239,7 @@
       "class": "fg-accent-3-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-3-contrast)",
+      "declares": "color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-accent-3-contrast"
     },
     {
@@ -1316,7 +1316,7 @@
       "class": "fg-accent-4-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-4-11)",
+      "declares": "color: var(--accent-4-11); --_wash: var(--accent-4-9)",
       "page": "site/docs/classes.html#class-fg-accent-4-11"
     },
     {
@@ -1330,7 +1330,7 @@
       "class": "fg-accent-4-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--accent-4-contrast)",
+      "declares": "color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-accent-4-contrast"
     },
     {
@@ -1407,7 +1407,7 @@
       "class": "fg-danger-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--danger-11)",
+      "declares": "color: var(--danger-11); --_wash: var(--danger-9)",
       "page": "site/docs/classes.html#class-fg-danger-11"
     },
     {
@@ -1421,7 +1421,7 @@
       "class": "fg-danger-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--danger-contrast)",
+      "declares": "color: var(--danger-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-danger-contrast"
     },
     {
@@ -1498,7 +1498,7 @@
       "class": "fg-info-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--info-11)",
+      "declares": "color: var(--info-11); --_wash: var(--info-9)",
       "page": "site/docs/classes.html#class-fg-info-11"
     },
     {
@@ -1512,7 +1512,7 @@
       "class": "fg-info-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--info-contrast)",
+      "declares": "color: var(--info-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-info-contrast"
     },
     {
@@ -1603,7 +1603,7 @@
       "class": "fg-neutral-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--neutral-contrast)",
+      "declares": "color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-neutral-contrast"
     },
     {
@@ -1680,7 +1680,7 @@
       "class": "fg-success-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--success-11)",
+      "declares": "color: var(--success-11); --_wash: var(--success-9)",
       "page": "site/docs/classes.html#class-fg-success-11"
     },
     {
@@ -1694,7 +1694,7 @@
       "class": "fg-success-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--success-contrast)",
+      "declares": "color: var(--success-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-success-contrast"
     },
     {
@@ -1771,7 +1771,7 @@
       "class": "fg-warning-11",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--warning-11)",
+      "declares": "color: var(--warning-11); --_wash: var(--warning-9)",
       "page": "site/docs/classes.html#class-fg-warning-11"
     },
     {
@@ -1785,7 +1785,7 @@
       "class": "fg-warning-contrast",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--warning-contrast)",
+      "declares": "color: var(--warning-contrast); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-warning-contrast"
     },
     {
@@ -1806,7 +1806,7 @@
       "class": "fg-on-solid",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--on-solid)",
+      "declares": "color: var(--on-solid); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/semantic.html#class-fg-on-solid"
     },
     {
@@ -1841,14 +1841,14 @@
       "class": "fg-on-solid-accent-1",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--on-solid-accent-1)",
+      "declares": "color: var(--on-solid-accent-1); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/semantic.html#class-fg-on-solid-accent-1"
     },
     {
       "class": "fg-accent-1-weak",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--fg-accent-1-weak)",
+      "declares": "color: var(--fg-accent-1-weak); --_wash: var(--accent-1-9)",
       "page": "site/docs/semantic.html#class-fg-accent-1-weak"
     },
     {
@@ -1862,14 +1862,14 @@
       "class": "fg-on-solid-danger",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--on-solid-danger)",
+      "declares": "color: var(--on-solid-danger); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/semantic.html#class-fg-on-solid-danger"
     },
     {
       "class": "fg-danger-weak",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--fg-danger-weak)",
+      "declares": "color: var(--fg-danger-weak); --_wash: var(--danger-9)",
       "page": "site/docs/semantic.html#class-fg-danger-weak"
     },
     {
@@ -1883,14 +1883,14 @@
       "class": "fg-on-solid-warning",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--on-solid-warning)",
+      "declares": "color: var(--on-solid-warning); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/semantic.html#class-fg-on-solid-warning"
     },
     {
       "class": "fg-warning-weak",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--fg-warning-weak)",
+      "declares": "color: var(--fg-warning-weak); --_wash: var(--warning-9)",
       "page": "site/docs/semantic.html#class-fg-warning-weak"
     },
     {
@@ -1904,14 +1904,14 @@
       "class": "fg-on-solid-success",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--on-solid-success)",
+      "declares": "color: var(--on-solid-success); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/semantic.html#class-fg-on-solid-success"
     },
     {
       "class": "fg-success-weak",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--fg-success-weak)",
+      "declares": "color: var(--fg-success-weak); --_wash: var(--success-9)",
       "page": "site/docs/semantic.html#class-fg-success-weak"
     },
     {
@@ -1925,14 +1925,14 @@
       "class": "fg-on-solid-info",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--on-solid-info)",
+      "declares": "color: var(--on-solid-info); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/semantic.html#class-fg-on-solid-info"
     },
     {
       "class": "fg-info-weak",
       "category": "Text color",
       "semantic": true,
-      "declares": "color: var(--fg-info-weak)",
+      "declares": "color: var(--fg-info-weak); --_wash: var(--info-9)",
       "page": "site/docs/semantic.html#class-fg-info-weak"
     },
     {
@@ -1960,7 +1960,7 @@
       "class": "fg-white",
       "category": "Text color",
       "semantic": false,
-      "declares": "color: var(--neutral-contrast-white)",
+      "declares": "color: var(--neutral-contrast-white); --_wash: var(--neutral-contrast-black)",
       "page": "site/docs/classes.html#class-fg-white"
     },
     {

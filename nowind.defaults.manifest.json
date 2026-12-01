@@ -35,7 +35,7 @@
     },
     {
       "token": "--button-bg-hover",
-      "fallback": "var(--neutral-a3)",
+      "fallback": "var(--accent-1-5)",
       "use": "Button fill on hover"
     },
     {
@@ -105,7 +105,7 @@
     },
     {
       "token": "--field-border-hover",
-      "fallback": "var(--border)",
+      "fallback": "var(--accent-1-7)",
       "use": "Field border colour on hover"
     },
     {

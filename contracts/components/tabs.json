@@ -44,7 +44,7 @@
             "part": "tab",
             "element": "button",
             "each": "tabs",
-            "class": "inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-neutral-12 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none",
+            "class": "inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none",
             "attrs": {
               "type": "button",
               "role": "tab",

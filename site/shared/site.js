@@ -23,7 +23,7 @@
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent bg-transparent state fg-weak cursor-pointer"><i class="icon ph ph-x"></i></button>
       </div>
       <div class="shrink-0 px-md pb-xs border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-nested rounded-inner border-0 state bg-transparent pressed:bg-solid-accent-1 fg-neutral-11 hover:fg-accent-1-weak pressed:fg-on-solid-accent-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-xs py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-md shrink-0 px-md py-xs border-t text-sm fg-weak">
@@ -52,11 +52,11 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-gutter h-control px-control rounded-sm no-underline fg hover:bg-component-weak selected:bg-component">
-        <i class="icon ph ${KINDS[r[2]]} fg-weak"></i>
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-gutter h-control px-control rounded-sm no-underline fg hover:bg-component-accent-1 hover:fg-accent-1-weak selected:bg-solid-accent-1 selected:fg-on-solid-accent-1">
+        <i class="icon ph ${KINDS[r[2]]} opacity-70"></i>
         <span class="grow shrink-0 max-w-full truncate ${r[2] === "Class" ? "text-mono-sm" : "text-body-md"}">${esc(r[0])}</span>
-        ${sub ? `<span class="min-w-0 truncate text-sm fg-weak">${esc(sub)}</span>` : ""}
-        <i class="icon icon-sm ph ph-arrow-elbow-down-left fg-weak ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
+        ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
+        <i class="icon icon-sm ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
       </a></li>`;
 
   function render() {

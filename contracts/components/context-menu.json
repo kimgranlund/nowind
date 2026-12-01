@@ -136,9 +136,9 @@
                     "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                     "variants": {
                       "item.tone": {
-                        "neutral": "fg-neutral-12",
+                        "neutral": "fg-neutral-12 hover:fg-accent-1-11",
                         "danger": "fg-danger-11",
-                        "undefined": "fg-neutral-12"
+                        "undefined": "fg-neutral-12 hover:fg-accent-1-11"
                       }
                     },
                     "attrs": {

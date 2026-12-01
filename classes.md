@@ -202,9 +202,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-accent-1-8` | `color: var(--accent-1-8)` |
 | `.fg-accent-1-9` | `color: var(--accent-1-9)` |
 | `.fg-accent-1-10` | `color: var(--accent-1-10)` |
-| `.fg-accent-1-11` | `color: var(--accent-1-11)` |
+| `.fg-accent-1-11` | `color: var(--accent-1-11); --_wash: var(--accent-1-9)` |
 | `.fg-accent-1-12` | `color: var(--accent-1-12)` |
-| `.fg-accent-1-contrast` | `color: var(--accent-1-contrast)` |
+| `.fg-accent-1-contrast` | `color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-accent-2-1` | `color: var(--accent-2-1)` |
 | `.fg-accent-2-2` | `color: var(--accent-2-2)` |
 | `.fg-accent-2-3` | `color: var(--accent-2-3)` |
@@ -215,9 +215,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-accent-2-8` | `color: var(--accent-2-8)` |
 | `.fg-accent-2-9` | `color: var(--accent-2-9)` |
 | `.fg-accent-2-10` | `color: var(--accent-2-10)` |
-| `.fg-accent-2-11` | `color: var(--accent-2-11)` |
+| `.fg-accent-2-11` | `color: var(--accent-2-11); --_wash: var(--accent-2-9)` |
 | `.fg-accent-2-12` | `color: var(--accent-2-12)` |
-| `.fg-accent-2-contrast` | `color: var(--accent-2-contrast)` |
+| `.fg-accent-2-contrast` | `color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-accent-3-1` | `color: var(--accent-3-1)` |
 | `.fg-accent-3-2` | `color: var(--accent-3-2)` |
 | `.fg-accent-3-3` | `color: var(--accent-3-3)` |
@@ -228,9 +228,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-accent-3-8` | `color: var(--accent-3-8)` |
 | `.fg-accent-3-9` | `color: var(--accent-3-9)` |
 | `.fg-accent-3-10` | `color: var(--accent-3-10)` |
-| `.fg-accent-3-11` | `color: var(--accent-3-11)` |
+| `.fg-accent-3-11` | `color: var(--accent-3-11); --_wash: var(--accent-3-9)` |
 | `.fg-accent-3-12` | `color: var(--accent-3-12)` |
-| `.fg-accent-3-contrast` | `color: var(--accent-3-contrast)` |
+| `.fg-accent-3-contrast` | `color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-accent-4-1` | `color: var(--accent-4-1)` |
 | `.fg-accent-4-2` | `color: var(--accent-4-2)` |
 | `.fg-accent-4-3` | `color: var(--accent-4-3)` |
@@ -241,9 +241,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-accent-4-8` | `color: var(--accent-4-8)` |
 | `.fg-accent-4-9` | `color: var(--accent-4-9)` |
 | `.fg-accent-4-10` | `color: var(--accent-4-10)` |
-| `.fg-accent-4-11` | `color: var(--accent-4-11)` |
+| `.fg-accent-4-11` | `color: var(--accent-4-11); --_wash: var(--accent-4-9)` |
 | `.fg-accent-4-12` | `color: var(--accent-4-12)` |
-| `.fg-accent-4-contrast` | `color: var(--accent-4-contrast)` |
+| `.fg-accent-4-contrast` | `color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-danger-1` | `color: var(--danger-1)` |
 | `.fg-danger-2` | `color: var(--danger-2)` |
 | `.fg-danger-3` | `color: var(--danger-3)` |
@@ -254,9 +254,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-danger-8` | `color: var(--danger-8)` |
 | `.fg-danger-9` | `color: var(--danger-9)` |
 | `.fg-danger-10` | `color: var(--danger-10)` |
-| `.fg-danger-11` | `color: var(--danger-11)` |
+| `.fg-danger-11` | `color: var(--danger-11); --_wash: var(--danger-9)` |
 | `.fg-danger-12` | `color: var(--danger-12)` |
-| `.fg-danger-contrast` | `color: var(--danger-contrast)` |
+| `.fg-danger-contrast` | `color: var(--danger-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-info-1` | `color: var(--info-1)` |
 | `.fg-info-2` | `color: var(--info-2)` |
 | `.fg-info-3` | `color: var(--info-3)` |
@@ -267,9 +267,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-info-8` | `color: var(--info-8)` |
 | `.fg-info-9` | `color: var(--info-9)` |
 | `.fg-info-10` | `color: var(--info-10)` |
-| `.fg-info-11` | `color: var(--info-11)` |
+| `.fg-info-11` | `color: var(--info-11); --_wash: var(--info-9)` |
 | `.fg-info-12` | `color: var(--info-12)` |
-| `.fg-info-contrast` | `color: var(--info-contrast)` |
+| `.fg-info-contrast` | `color: var(--info-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-neutral-1` | `color: var(--neutral-1)` |
 | `.fg-neutral-2` | `color: var(--neutral-2)` |
 | `.fg-neutral-3` | `color: var(--neutral-3)` |
@@ -282,7 +282,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-neutral-10` | `color: var(--neutral-10)` |
 | `.fg-neutral-11` | `color: var(--neutral-11)` |
 | `.fg-neutral-12` | `color: var(--neutral-12)` |
-| `.fg-neutral-contrast` | `color: var(--neutral-contrast)` |
+| `.fg-neutral-contrast` | `color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-success-1` | `color: var(--success-1)` |
 | `.fg-success-2` | `color: var(--success-2)` |
 | `.fg-success-3` | `color: var(--success-3)` |
@@ -293,9 +293,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-success-8` | `color: var(--success-8)` |
 | `.fg-success-9` | `color: var(--success-9)` |
 | `.fg-success-10` | `color: var(--success-10)` |
-| `.fg-success-11` | `color: var(--success-11)` |
+| `.fg-success-11` | `color: var(--success-11); --_wash: var(--success-9)` |
 | `.fg-success-12` | `color: var(--success-12)` |
-| `.fg-success-contrast` | `color: var(--success-contrast)` |
+| `.fg-success-contrast` | `color: var(--success-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-warning-1` | `color: var(--warning-1)` |
 | `.fg-warning-2` | `color: var(--warning-2)` |
 | `.fg-warning-3` | `color: var(--warning-3)` |
@@ -306,34 +306,34 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.fg-warning-8` | `color: var(--warning-8)` |
 | `.fg-warning-9` | `color: var(--warning-9)` |
 | `.fg-warning-10` | `color: var(--warning-10)` |
-| `.fg-warning-11` | `color: var(--warning-11)` |
+| `.fg-warning-11` | `color: var(--warning-11); --_wash: var(--warning-9)` |
 | `.fg-warning-12` | `color: var(--warning-12)` |
-| `.fg-warning-contrast` | `color: var(--warning-contrast)` |
+| `.fg-warning-contrast` | `color: var(--warning-contrast); --_wash: var(--neutral-contrast-black)` |
 | `.fg-inverse` | `color: var(--fg-inverse)` |
 | `.fg-inverse-weak` | `color: var(--fg-inverse-weak)` |
-| `.fg-on-solid` | `color: var(--on-solid)` |
+| `.fg-on-solid` | `color: var(--on-solid); --_wash: var(--neutral-contrast-black)` |
 | `.fg-subtle` | `color: var(--fg-subtle)` |
 | `.fg-weak` | `color: var(--fg-weak)` |
 | `.fg` | `color: var(--fg)` |
 | `.fg-strong` | `color: var(--fg-strong)` |
-| `.fg-on-solid-accent-1` | `color: var(--on-solid-accent-1)` |
-| `.fg-accent-1-weak` | `color: var(--fg-accent-1-weak)` |
+| `.fg-on-solid-accent-1` | `color: var(--on-solid-accent-1); --_wash: var(--neutral-contrast-black)` |
+| `.fg-accent-1-weak` | `color: var(--fg-accent-1-weak); --_wash: var(--accent-1-9)` |
 | `.fg-accent-1` | `color: var(--fg-accent-1)` |
-| `.fg-on-solid-danger` | `color: var(--on-solid-danger)` |
-| `.fg-danger-weak` | `color: var(--fg-danger-weak)` |
+| `.fg-on-solid-danger` | `color: var(--on-solid-danger); --_wash: var(--neutral-contrast-black)` |
+| `.fg-danger-weak` | `color: var(--fg-danger-weak); --_wash: var(--danger-9)` |
 | `.fg-danger` | `color: var(--fg-danger)` |
-| `.fg-on-solid-warning` | `color: var(--on-solid-warning)` |
-| `.fg-warning-weak` | `color: var(--fg-warning-weak)` |
+| `.fg-on-solid-warning` | `color: var(--on-solid-warning); --_wash: var(--neutral-contrast-black)` |
+| `.fg-warning-weak` | `color: var(--fg-warning-weak); --_wash: var(--warning-9)` |
 | `.fg-warning` | `color: var(--fg-warning)` |
-| `.fg-on-solid-success` | `color: var(--on-solid-success)` |
-| `.fg-success-weak` | `color: var(--fg-success-weak)` |
+| `.fg-on-solid-success` | `color: var(--on-solid-success); --_wash: var(--neutral-contrast-black)` |
+| `.fg-success-weak` | `color: var(--fg-success-weak); --_wash: var(--success-9)` |
 | `.fg-success` | `color: var(--fg-success)` |
-| `.fg-on-solid-info` | `color: var(--on-solid-info)` |
-| `.fg-info-weak` | `color: var(--fg-info-weak)` |
+| `.fg-on-solid-info` | `color: var(--on-solid-info); --_wash: var(--neutral-contrast-black)` |
+| `.fg-info-weak` | `color: var(--fg-info-weak); --_wash: var(--info-9)` |
 | `.fg-info` | `color: var(--fg-info)` |
 | `.fg-inherit` | `color: inherit` |
 | `.fg-current` | `color: currentColor` |
-| `.fg-white` | `color: var(--neutral-contrast-white)` |
+| `.fg-white` | `color: var(--neutral-contrast-white); --_wash: var(--neutral-contrast-black)` |
 | `.fg-black` | `color: var(--neutral-contrast-black)` |
 
 ## Background color

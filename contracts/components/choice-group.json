@@ -95,7 +95,7 @@
             "variants": {
               "display": {
                 "list": "inline-flex items-center gap-xs text-base cursor-pointer",
-                "chips": "inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-3 fg-neutral-12 has-checked:fg-accent-1-11 text-sm font-medium cursor-pointer transition",
+                "chips": "inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-9 fg-neutral-12 has-checked:fg-accent-1-contrast text-sm font-medium cursor-pointer transition hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11",
                 "cards": ""
               }
             },
@@ -129,7 +129,7 @@
             "element": "label",
             "each": "choices",
             "when": "display=cards",
-            "class": "flex items-center gap-sm p-sm rounded-sm border border-neutral-5 hover:border-neutral-7 has-checked:border-accent-1-7 has-checked:bg-accent-1-3 cursor-pointer",
+            "class": "flex items-center gap-sm p-sm rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4 cursor-pointer",
             "children": [
               {
                 "part": "card-input",

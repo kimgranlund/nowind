@@ -147,7 +147,7 @@ const BEHAVIOUR_SETUP = `(() => {
     const inText = e.tagName === "A" && [...e.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const box = e.matches("input, select, textarea") && e.parentElement.closest(".cursor-text, .field");
     const field = e.matches("input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset]), select, textarea");
-    return { where: where(e), w: r.width, h: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2, rect: [r.left, r.top, r.right, r.bottom], boxed: !!box, field,
+    return { where: where(e), w: r.width, h: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2, rect: [r.left, r.top, r.right, r.bottom], boxed: !!box, field, bare: field && !box && c.borderBottomWidth === "0px",
       label: !!e.closest("label") && e.matches("input[type=checkbox], input[type=radio]"), reveal: e.hasAttribute("interestfor") && e.getAttribute("tabindex") === "-1", disabled: e.matches(":disabled, [aria-disabled=true]"), on: ON(e), state: e.classList.contains("state"), inText,
       sig: e.tagName + "|" + [...e.classList].filter((k) => !/^(pressed|selected|current|expanded|open):/.test(k)).sort().join(" "),
       prop: c.transitionProperty, dur: c.transitionDuration, ease: c.transitionTimingFunction };
@@ -155,6 +155,18 @@ const BEHAVIOUR_SETUP = `(() => {
   const still = document.createElement("style"); still.id = "nwb-still"; still.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }"; document.head.append(still);
   window.__nwSnap = (i, box) => { const e = document.querySelector(box ? '[data-nwbox~="' + i + '"]' : '[data-nwb="' + i + '"]'), c = getComputedStyle(e), a = getComputedStyle(e, "::after"), b = getComputedStyle(e, "::before");
     return JSON.stringify([c.backgroundColor, c.color, c.outlineStyle + " " + c.outlineWidth + " " + c.outlineColor, c.borderTopColor, c.borderBottomColor, c.borderInlineStartColor, c.boxShadow, c.opacity, c.textDecorationLine, c.textDecorationColor, c.filter, c.transform, a.backgroundColor, a.opacity, b.backgroundColor, b.opacity]); };
+  // What a state paints: the fill (the element's own over the surface behind it, with the state layer's wash on top), the
+  // text, the border, and an underline, as OKLab, so the review can say how far hover moves it.
+  const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgba = (str) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = "rgba(0,0,0,0)"; cv.fillStyle = str; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (t, u) => [0, 1, 2].map((k) => t[k] * t[3] + u[k] * (1 - t[3])).concat(1);
+  const lab = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; const [R, G, B] = [f(r), f(g), f(b)]; const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+  window.__nwPaint = (i, box) => { const e = document.querySelector(box ? '[data-nwbox~="' + i + '"]' : '[data-nwb="' + i + '"]'), c = getComputedStyle(e), a = getComputedStyle(e, "::after");
+    const chain = []; for (let p = e; p; p = p.parentElement) { const f = rgba(getComputedStyle(p).backgroundColor); if (f[3]) chain.unshift(f); }
+    let fill = [255, 255, 255, 1]; for (const f of chain) fill = over(f, fill);
+    if (a.content !== "none" && +a.opacity) { const w = rgba(a.backgroundColor); w[3] *= +a.opacity; fill = over(w, fill); }
+    const edge = parseFloat(c.borderBottomWidth) > 0 ? over(rgba(c.borderBottomColor), fill) : fill;
+    return JSON.stringify({ fill: lab(fill), text: lab(over(rgba(c.color), fill)), border: lab(edge), underline: c.textDecorationLine.includes("underline"), shadow: c.boxShadow + c.transform + c.opacity }); };
   window.__nwRing = (i) => { const e = document.querySelector('[data-nwb="' + i + '"]'), c = getComputedStyle(e); return JSON.stringify({ outline: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0, shadow: c.boxShadow }); };
   return JSON.stringify({ info, durs: [...durs], eases: [...eases] });
 })()`;
@@ -225,6 +237,10 @@ async function eachOverlay(ev, page, what) {
   return out;
 }
 
+// How far hover moves an element: the furthest of its fill, text and border, in OKLab. An underline, a shadow, a move or a
+// fade counts as enough by itself.
+const HOVER_MIN = 0.08, strengths = [];
+const strength = (a, b) => (a.underline !== b.underline || a.shadow !== b.shadow ? 1 : Math.max(...["fill", "text", "border"].map((k) => Math.hypot(...a[k].map((v, n) => v - b[k][n])))));
 async function behaviourPage(send, sessionId) {
   const out = [];
   await send("DOM.enable", {}, sessionId);
@@ -256,18 +272,24 @@ async function behaviourPage(send, sessionId) {
     const boxId = e.boxed ? boxIds[i] : null, hoverId = boxId || nodeId, snap = () => ev(`__nwSnap(${i}, ${boxId ? "true" : "false"})`);
     // One element's states, sent together: a session runs its commands in the order sent, so each snapshot still reads
     // the state forced just before it, without a round trip between them.
-    const sent = [snap(), force(hoverId, ["hover"]), snap(), force(hoverId, ["hover", "active"]), snap(), force(hoverId, []), force(nodeId, ["focus", "focus-visible"])];
+    const paint = () => ev(`__nwPaint(${i}, ${boxId ? "true" : "false"})`);
+    const sent = [snap(), paint(), force(hoverId, ["hover"]), snap(), paint(), force(hoverId, ["hover", "active"]), snap(), force(hoverId, []), force(nodeId, ["focus", "focus-visible"])];
     if (boxId) sent.push(force(boxId, ["focus-within"]));
     sent.push(snap(), ev(`__nwRing(${i})`), force(nodeId, []));
     if (boxId) sent.push(force(boxId, []));
     const got = await Promise.all(sent);
-    const [rest, , hover, , press] = got, at = boxId ? 8 : 7, focused = got[at], ring = JSON.parse(got[at + 1]);
+    const [rest, restPaint, , hover, hoverPaint, , press] = got.map((x, k) => (k === 1 || k === 4 ? JSON.parse(x) : x)), at = boxId ? 10 : 9, focused = got[at], ring = JSON.parse(got[at + 1]);
     snaps[i] = { rest, hover };
     if (e.disabled) { if (hover !== rest) out.push({ rule: "disabled", where: e.where, detail: "changes on hover while disabled" }); continue; }
     // A pointer-only reveal (an interest invoker out of the tab order: a chart's datum strip) answers hover with its
     // target, a tooltip in the top layer, and its data is also in the chart's table, so hover and target don't apply.
     if (e.reveal) continue;
     if (!e.on && !e.field && hover === rest && !e.inText && !e.label) out.push({ rule: "hover", where: e.where, detail: "no visible change on hover" });
+    else if (!e.on && !e.inText && !e.label && !e.bare && hover !== rest) {
+      const by = strength(restPaint, hoverPaint);
+      if (process.env.NW_STRENGTH) strengths.push({ where: e.where, by });
+      if (by < HOVER_MIN) out.push({ rule: "hover-strength", where: e.where, detail: `hover moves it ${by.toFixed(3)} (at least ${HOVER_MIN} in OKLab: a fill, a text or border colour, or an underline)` });
+    }
     if (!e.on && e.state && press === hover) out.push({ rule: "press", where: e.where, detail: "press looks the same as hover" });
     const ringed = ring.outline || /\d/.test(ring.shadow);
     if (e.field ? focused === rest && !ringed : !ringed) out.push({ rule: "focus", where: e.where, detail: e.field ? "no change on focus" : "no ring on focus-visible" });
@@ -414,7 +436,7 @@ async function main() {
   };
   const evIn = (s) => async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   if (args.includes("--self-test")) {
-    // Break the showcase twenty-six ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
+    // Break the showcase twenty-seven ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await go(`${BASE}/site/components.html?audit=layout,paint`);
     const res = {};
@@ -426,9 +448,10 @@ async function main() {
     const host = `document.querySelector("#data .p-md.rounded-md")`;
     const BREAKS = {
       hover: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>No hover</span></button>')`,
+      "hover-strength": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3 hover:bg-neutral-4"><span>Weak</span></button>')`,
       press: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3 state"><span>Press</span></button><style id="nwt2">#nwt:active::after{opacity:var(--state-hover)!important}</style>')`,
       focus: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border state bg-neutral-3 outline-none"><span>No ring</span></button><style id="nwt2">#nwt:focus-visible{outline:none!important}</style>')`,
-      disabled: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" disabled class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3 hover:bg-neutral-5"><span>Disabled</span></button>')`,
+      disabled: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" disabled class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>Disabled</span></button><style id="nwt2">#nwt:hover{background-color:var(--neutral-5)!important}</style>')`,
       "on-vs-hover": `${host}.insertAdjacentHTML("beforeend", '<div id="nwt"><button aria-pressed="true" class="inline-flex items-center h-control px-control border-0 bg-transparent hover:bg-neutral-4 pressed:bg-neutral-4"><span>A</span></button><button aria-pressed="false" class="inline-flex items-center h-control px-control border-0 bg-transparent hover:bg-neutral-4 pressed:bg-neutral-4"><span>B</span></button></div>')`,
       target: `${host}.insertAdjacentHTML("beforeend", '<div id="nwt" class="flex"><button class="state bg-neutral-3" style="width:12px;height:12px;padding:0" aria-label="a"></button><button class="state bg-neutral-3" style="width:12px;height:12px;padding:0" aria-label="b"></button></div>')`,
       "motion-tokens": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border state bg-neutral-3"><span>Slow</span></button><style id="nwt2">#nwt{transition-duration:333ms!important}</style>')`,
@@ -555,6 +578,7 @@ async function main() {
   findings.push(...results.flat());
   if (process.stdout.isTTY) process.stdout.write("\n");
   ws.close();
+  if (process.env.NW_STRENGTH) writeFileSync(process.env.NW_STRENGTH, JSON.stringify(strengths));
 
   const dir = join(root, "review"); mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${domain}.json`), JSON.stringify({ domain, pages, widths, roots, findings }, null, 1) + "\n");

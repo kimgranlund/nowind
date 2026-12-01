@@ -152,7 +152,7 @@
                   {
                     "part": "summary",
                     "element": "summary",
-                    "class": "relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
+                    "class": "relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                     "attrs": {
                       "aria-label": "{item.label}, {item.status}"
                     },
@@ -265,7 +265,7 @@
           {
             "part": "roll-summary",
             "element": "summary",
-            "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
+            "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "aria-label": "{summary}{?time:, :}{time}"
             },
@@ -436,7 +436,7 @@
                       {
                         "part": "summary",
                         "element": "summary",
-                        "class": "relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
+                        "class": "relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                         "attrs": {
                           "aria-label": "{item.label}, {item.status}"
                         },

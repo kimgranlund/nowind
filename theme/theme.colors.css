@@ -231,8 +231,8 @@
   --fg-info: var(--info-12);
   --fg-info-strong: light-dark(var(--info-contrast-black), var(--info-contrast-white));
 
-  --state-hover: 0.12;
-  --state-focus: 0.14;
-  --state-selected: 0.16;
-  --state-active: 0.2;
+  --state-hover: 0.3;
+  --state-focus: 0.3;
+  --state-selected: 0.2;
+  --state-active: 0.46;
 }

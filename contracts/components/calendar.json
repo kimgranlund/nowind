@@ -53,7 +53,7 @@
           {
             "part": "previous",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "data-month": "-1",
@@ -76,7 +76,7 @@
           {
             "part": "next",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer",
+            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "data-month": "1",
@@ -156,7 +156,7 @@
             "part": "day",
             "element": "button",
             "each": "days",
-            "class": "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer",
+            "class": "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "data-day": "{item}",

@@ -52,7 +52,7 @@
   "root": {
     "part": "root",
     "element": "button",
-    "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
+    "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer",
     "attrs": {
       "type": "button",
       "popovertarget": "{controls}",

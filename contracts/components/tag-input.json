@@ -50,7 +50,7 @@
       {
         "part": "box",
         "element": "div",
-        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition",
+        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition",
         "children": [
           {
             "part": "tag",
@@ -66,7 +66,7 @@
               {
                 "part": "remove",
                 "element": "button",
-                "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer",
+                "class": "inline-flex items-center justify-center size-nested gap-gutter-half rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
                 "attrs": {
                   "type": "button",
                   "data-remove": "{item}",
