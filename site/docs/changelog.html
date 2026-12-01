@@ -18,7 +18,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-inverse fg-inverse">
   <div class="flex items-center gap-lg h-header px-grid">
-    <a href="../index.html" class="inline-flex items-center gap-gutter-half no-underline fg-inverse hover:fg-inverse-weak transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-subtitle">Nowind</span><span class="text-kicker fg-inverse-weak">0.26.1</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-gutter-half no-underline fg-inverse hover:fg-inverse-weak transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-subtitle">Nowind</span><span class="text-kicker fg-inverse-weak">0.26.2</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-lg"><a href="docs-home.html" aria-current="true" class="inline-flex items-center h-header border-b-2 border-accent-1 no-underline fg-inverse text-title-sm">Docs</a><a href="components-index.html" class="inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse text-title-sm transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse text-title-sm transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse text-title-sm transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse text-title-sm transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse text-title-sm transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse text-title-sm transition-colors">Playground</a></nav>
     <button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-nested ms-auto rounded-xs border border-transparent bg-transparent fg-inverse-weak hover:fg-inverse cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested no-underline fg-inverse-weak hover:fg-inverse transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a>
@@ -68,14 +68,24 @@
             <figcaption class="flex items-center justify-between gap-row px-surface py-2xs border-b border-weak">
               <span class="text-mono-sm fg-weak truncate">index.html</span><span class="text-mono-sm uppercase tracking-widest fg-subtle">HTML</span>
             </figcaption>
-            <pre class="p-surface overflow-x-auto whitespace-pre text-mono-sm"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.26.1/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="p-surface overflow-x-auto whitespace-pre text-mono-sm"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.26.2/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-26-2" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-subtitle">0.26.2</h2>
+              <time datetime="2026-12-01" class="text-caption fg-weak">2026-12-01</time>
+              <span class="inline-flex items-center w-fit h-nested px-nested rounded-full border border-transparent bg-solid-accent-1 fg-on-solid-accent-1 text-label"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <ul role="list" class="flex flex-col gap-group">
+                <li class="flex flex-col gap-3xs max-w-text"><span class="text-label fg-weak">Agent chat, checked live</span><p class="text-body-md break-words">A surface's step counts a component kind that repeats (TextField ×2), so its names add up to its total, and a step that takes under a millisecond says so, not 0 ms.</p></li>
+                <li class="flex flex-col gap-3xs max-w-text"><span class="text-label fg-weak">Faster check self-test</span><p class="text-body-md break-words"><code class="whitespace-normal"><span class="whitespace-nowrap">node</span> <span class="whitespace-nowrap">scripts/</span><span class="whitespace-nowrap">check.mjs</span> <span class="whitespace-nowrap">--self-test</span></code> runs its breaks several at once (about 1¾ minutes, from 9½), and skips itself when no file in the repository has changed since it last passed on this machine; <code class="whitespace-nowrap">--force</code> runs it anyway, and a release always does. <code class="whitespace-normal"><span class="whitespace-nowrap">node</span> <span class="whitespace-nowrap">scripts/</span><span class="whitespace-nowrap">review.mjs</span></code> loads its pages in several tabs at once (<code class="whitespace-nowrap">--jobs n</code>; each tab in its own browser context), so <code class="whitespace-normal"><span class="whitespace-nowrap">review</span> <span class="whitespace-nowrap">all</span></code> takes about 4½ minutes, from 14; the findings are the same, in the same order.</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-26-1" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><h2 class="text-subtitle">0.26.1</h2>
-              <time datetime="2026-12-01" class="text-caption fg-weak">2026-12-01</time>
-              <span class="inline-flex items-center w-fit h-nested px-nested rounded-full border border-transparent bg-solid-accent-1 fg-on-solid-accent-1 text-label"><span>Latest</span></span></div>
+              <time datetime="2026-12-01" class="text-caption fg-weak">2026-12-01</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
           <ul role="list" class="flex flex-col gap-group">
                 <li class="flex flex-col gap-3xs max-w-text"><span class="text-label fg-weak">Traces, one way everywhere</span><p class="text-body-md break-words">The Agent session pattern folds its trace under one line, as the agent chat does, in its docs and its tree. The A2UI demo's Load menu and its gallery offer every example a contract has, not only its first (Trace · Rolled up, the Chart kinds, Section · Band and the rest), so the review checks them as an agent would draw them. A step that takes under a tenth of a second reads in milliseconds (12 ms), not 0.0 s. The Composer's model button spaces the thinking level with its own gap (<code>gap-gutter</code>), not a margin on the level, which the wider gallery caught; the agent chat's model button is built the same way, the level in a span of its own.</p></li>
@@ -665,7 +675,7 @@
   </div>
 </main>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-field px-grid py-surface border-t-2 border-strong text-caption fg-weak">
-  <span>Nowind 0.26.1. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.26.2. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-row">
     <a href="changelog.html" class="no-underline fg-weak hover:fg transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-weak hover:fg transition-colors">About these templates</a>
