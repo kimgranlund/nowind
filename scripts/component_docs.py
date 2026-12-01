@@ -1076,7 +1076,7 @@ COMPONENTS = [
         "slug": "drawer", "since": "0.20.0", "name": "Drawer", "icon": "ph-sidebar", "group": "Overlays",
         "summary": "A modal <code>&lt;dialog&gt;</code> that sits against the end edge, opened with <code>command</code>. For filters and settings that work on the page behind it.",
         "html": f"""<button class="{BTN_SECONDARY}" commandfor="doc-drawer" command="show-modal"><i class="icon ph ph-funnel"></i><span>Filters</span></button>
-<dialog id="doc-drawer" class="ms-auto me-xs my-xs p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-title">
+<dialog id="doc-drawer" class="ms-auto me-xs my-xs p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-auto" aria-labelledby="doc-drawer-title">
   <div class="flex flex-col gap-md">
     <div class="flex items-center justify-between gap-sm">
       <h3 id="doc-drawer-title" class="text-lg font-semibold">Filters</h3>
@@ -1096,7 +1096,7 @@ COMPONENTS = [
             {"id": "start", "label": "From the start edge",
              "summary": "<code>me-auto ms-xs</code> instead of <code>ms-auto me-xs</code>: navigation and outlines open from the side they belong to.",
              "html": f"""<button class="{BTN_SECONDARY}" commandfor="doc-drawer-start" command="show-modal"><i class="icon ph ph-list"></i><span>Navigation</span></button>
-<dialog id="doc-drawer-start" class="me-auto ms-xs my-xs p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-start-title">
+<dialog id="doc-drawer-start" class="me-auto ms-xs my-xs p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-auto" aria-labelledby="doc-drawer-start-title">
   <div class="flex flex-col gap-md">
     <div class="flex items-center justify-between gap-sm">
       <h3 id="doc-drawer-start-title" class="text-lg font-semibold">Navigation</h3>
@@ -1381,7 +1381,7 @@ COMPONENTS = [
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" role="menuitem"><i class="icon ph ph-scissors"></i><span class="grow text-start">Cut</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌘X</span></button>
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Copy</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌘C</span></button>
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" role="menuitem"><i class="icon ph ph-clipboard-text"></i><span class="grow text-start">Paste</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌘V</span></button>
-    <div class="my-3xs border-t border-neutral-6" role="separator"></div>
+    <div class="py-3xs" role="separator"><div class="border-t border-neutral-6"></div></div>
     <button class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-danger-11" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span><span class="ps-md text-sm fg-neutral-11 font-mono">⌫</span></button>
   </div>
 </div>
@@ -1423,7 +1423,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-pencil-simple"></i><span class="grow text-start">Rename</span></button>
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Duplicate</span></button>
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-share-network"></i><span class="grow text-start">Share</span></button>
-    <div class="my-3xs border-t border-neutral-6" role="separator"></div>
+    <div class="py-3xs" role="separator"><div class="border-t border-neutral-6"></div></div>
     <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent fg-danger-11 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span></button>
   </div>
 </div>

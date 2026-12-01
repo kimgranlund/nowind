@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Reviewed open:** `node scripts/review.mjs` opens every dialog and popover and audits it. It found, and this fixes, a drawer that ran past the edge of a phone's screen, menu dividers spaced by a margin on top of the gap, and the agent chat's context popovers squeezed into a narrow column.
+
+- **Stricter check self-test:** every break names the error it should cause, so another error can't pass it. Four breaks had been passed by a different rule's error, and two of those never tested their own rule.
+
 - **Site map:** it fills the viewport, with an X to close it. The sections stay on screen (a strip on a phone, a rail from 640px) while one section's pages change beside them; it opens on the page you are on, and nothing in it is smaller than the body text. New utilities: `max-w-none`, `max-h-none` and `overscroll-contain`.
 
 - **Widgets on a phone:** medium Now playing, Accommodation, Product and News put the photo above the text in a narrow container (under 384px), where a side-by-side split left a button over the photo and keys cut off; medium To-do drops to one column. Row, Column and Grid take a `stack` prop for this. A or B prints its prices as €12/mo and €120/yr, medium Weather moves its high and low out of the header and shows five hours, and large Accommodation keeps its price on one line, with Reserve below it when there's no room beside. Stocks shows its whole chart on a phone (a large widget's chart had collapsed), with the open, high and low in one row and the day's change under the price, and large World clock keeps New York on one line.

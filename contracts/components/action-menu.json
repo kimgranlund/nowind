@@ -106,11 +106,18 @@
                   {
                     "part": "separator",
                     "element": "div",
-                    "class": "my-3xs border-t border-neutral-6",
+                    "class": "py-3xs",
                     "when": "item.group",
                     "attrs": {
                       "role": "separator"
-                    }
+                    },
+                    "children": [
+                      {
+                        "part": "separator-line",
+                        "element": "div",
+                        "class": "border-t border-neutral-6"
+                      }
+                    ]
                   },
                   {
                     "part": "action",

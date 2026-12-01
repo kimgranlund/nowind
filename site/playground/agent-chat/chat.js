@@ -220,7 +220,7 @@
       const s = contextFile.sources.find((x) => x.id === id);
       return `<span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium">
         <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
-        <div id="ctx-${esc(id)}" popover class="anchor-bottom w-full max-w-form p-md select-text rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
+        <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-md select-text rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
           <div class="flex flex-col gap-xs"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-mono-sm">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
         </div>
         <span>${esc(s.label)}</span>

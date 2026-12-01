@@ -131,7 +131,7 @@ const BEHAVIOUR_SETUP = `(() => {
   const visible = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== "none" && c.visibility !== "hidden" && r.width > 0 && r.height > 0 && !e.closest("dialog:not([open]), [popover]:not(:popover-open), [hidden], template, .sr-only, [data-page-css] ~ *"); };
   if (document.querySelector("style[data-page-css]")) return JSON.stringify({ info: [], durs: [], eases: [] });
   document.querySelectorAll("[data-nwb], [data-nwbox]").forEach((e) => { e.removeAttribute("data-nwb"); e.removeAttribute("data-nwbox"); });
-  const els = [...document.querySelectorAll(SEL)].filter(visible).filter((e) => !e.closest("[data-semantic-demo]") && !(e.tagName === "BUTTON" && e.parentElement.closest("select")) && !(e.tagName === "INPUT" && /^(range|color|file|hidden)$/.test(e.type)));
+  const els = window.nowindQuery(SEL).filter(visible).filter((e) => !e.closest("[data-semantic-demo]") && !(e.tagName === "BUTTON" && e.parentElement.closest("select")) && !(e.matches("li[role=option]") && e.querySelector("a[href]")) && !(e.tagName === "INPUT" && /^(range|color|file|hidden)$/.test(e.type)));
   els.forEach((e, i) => { e.setAttribute("data-nwb", i); const box = e.matches("input, select, textarea") && e.parentElement.closest(".cursor-text, .field"); if (box) box.setAttribute("data-nwbox", ((box.getAttribute("data-nwbox") || "") + " " + i).trim()); });
   const probe = document.createElement("div"); document.body.append(probe);
   const durs = new Set(["0s"]), eases = new Set();
@@ -158,6 +158,72 @@ const BEHAVIOUR_SETUP = `(() => {
   window.__nwRing = (i) => { const e = document.querySelector('[data-nwb="' + i + '"]'), c = getComputedStyle(e); return JSON.stringify({ outline: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0, shadow: c.boxShadow }); };
   return JSON.stringify({ info, durs: [...durs], eases: [...eases] });
 })()`;
+
+// Overlays: the page's closed dialogs and popovers, which no audit sees until they open. Defines window.__nwo: steps(chrome)
+// lists them, a tabbed one once per tab; open(i) opens one (and any it sits in) as its invoker would and narrows the audits
+// to it; close() puts the page back. The shell's own (the site map, the settings, search: outside main) are the same on
+// every page, so chrome is true on CHROME_PAGES only.
+const CHROME_PAGES = ["site/docs/docs-home.html", "site/components.html"];
+const OVERLAYS = `(() => {
+  if (window.__nwo) return 1;
+  const OVER = "dialog, [popover]", shut = (e) => e.matches("dialog") ? !e.open : !e.matches(":popover-open");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const list = [];
+  const invoker = (e) => e.id && document.querySelector('[popovertarget="' + e.id + '"], [commandfor="' + e.id + '"], [interestfor="' + e.id + '"]');
+  const show = async (e) => {
+    const up = e.parentElement && e.parentElement.closest(OVER);
+    if (up && shut(up)) await show(up);
+    if (!shut(e)) return;
+    const by = invoker(e);
+    if (by) by.scrollIntoView({ block: "center", behavior: "instant" });
+    if (e.matches('[aria-label="Search Nowind"]')) { document.querySelector("[data-search-open]").click(); await wait(400); }
+    else if (e.matches("dialog")) e.showModal();
+    else e.showPopover(by ? { source: by } : {});
+  };
+  window.__nwo = {
+    steps(chrome) {
+      list.length = 0;
+      for (const e of document.querySelectorAll(OVER)) {
+        if (e.closest("[data-page-css] ~ *, template") || (!e.closest("main") && !chrome) || !shut(e)) continue;
+        const name = e.id || e.getAttribute("aria-label") || e.tagName.toLowerCase();
+        const tabs = [...e.querySelectorAll("[role=tab]")].filter((t) => t.closest(OVER) === e);
+        if (tabs.length) tabs.forEach((t) => list.push({ e, tab: t, name: name + " / " + t.textContent.trim() }));
+        else list.push({ e, name });
+      }
+      return JSON.stringify(list.map((x) => x.name));
+    },
+    async open(i) {
+      const { e, tab } = list[i];
+      await show(e);
+      if (tab) tab.click();
+      document.activeElement?.blur?.();  // opening focuses a control, whose focus look would pass for its look at rest
+      await wait(40);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      window.nowindWithin = e;
+      return !shut(e);
+    },
+    close() {
+      window.nowindWithin = null;
+      for (const e of [...document.querySelectorAll(OVER)].reverse()) if (!shut(e)) { if (e.matches("dialog")) e.close(); else e.hidePopover(); }
+      scrollTo({ top: 0, behavior: "instant" });
+      return 1;
+    },
+  };
+  return 1;
+})()`;
+// Runs what on each overlay of the page, open, and returns its findings named by the overlay. An overlay that won't open is a finding.
+async function eachOverlay(ev, page, what) {
+  const out = [];
+  await ev(OVERLAYS);
+  const names = JSON.parse(await ev(`__nwo.steps(${CHROME_PAGES.includes(page)})`));
+  for (let i = 0; i < names.length; i++) {
+    const open = await ev(`__nwo.open(${i}).catch((e) => String(e))`);
+    if (open === true) for (const f of await what()) out.push({ ...f, where: `open ${names[i]}: ${f.where}` });
+    else out.push({ rule: "overlay-opens", where: `open ${names[i]}`, detail: open === false ? "stays closed" : open });
+    await ev("__nwo.close()");
+  }
+  return out;
+}
 
 async function behaviourPage(send, sessionId) {
   const out = [];
@@ -346,8 +412,9 @@ async function main() {
     // A page that draws after load (the A2UI gallery) says so on the root; wait for it, at most 10s.
     await send("Runtime.evaluate", { expression: `(async () => { for (let i = 0; i < 100 && document.documentElement.dataset.gallery !== "ready" && (document.documentElement.dataset.gallery || /[?&]gallery/.test(location.search)); i++) await new Promise((r) => setTimeout(r, 100)); return 1; })()`, awaitPromise: true }, sessionId);
   };
+  const evIn = (s) => async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   if (args.includes("--self-test")) {
-    // Break the showcase twenty-two ways (one in the A2UI gallery) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
+    // Break the showcase twenty-six ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await go(`${BASE}/site/components.html?audit=layout,paint`);
     const res = {};
@@ -394,6 +461,27 @@ async function main() {
       await ev(`document.getElementById("nwt")?.remove(); document.getElementById("nwt2")?.remove(); 1`);
       res[rule] = got ? "caught" : "missed";
     }
+    {
+      // Overlays: a break inside a closed dialog, or one that won't open, is caught by the layout and behaviour checks.
+      await go(`${BASE}/site/components.html?audit=layout`);
+      await ev(READY);
+      const layout = async () => await eachOverlay(evIn(sessionId), "site/utilities.html", async () => JSON.parse(await ev("JSON.stringify(window.nowindRunLayoutAudit())")));
+      const press = async () => await eachOverlay(evIn(sessionId), "site/utilities.html", () => behaviourPage(send, sessionId));
+      const dlg = `document.getElementById("confirm-dialog")`;
+      const OVER_BREAKS = {
+        "overlay-text-overflow": [layout, "text-overflow", `${dlg}.insertAdjacentHTML("beforeend", '<p id="nwt" style="width:60px;white-space:nowrap">This text will not wrap here</p>')`],
+        "overlay-overflow": [layout, "overlay-overflow", `${dlg}.style.cssText = "width:3000px;max-width:none"`],
+        "overlay-opens": [layout, "overlay-opens", `${dlg}.showModal = () => {}`],
+        "overlay-hover": [press, "hover", `${dlg}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>No hover</span></button>')`],
+      };
+      for (const [name, [run, rule, js]] of Object.entries(OVER_BREAKS)) {
+        const seen = async () => (await run()).filter((f) => f.rule === rule && f.where.startsWith("open confirm-dialog")).length;
+        if (await seen()) { res[name] = "already reported before the break"; continue; }
+        await ev(`${js}; 1`);
+        res[name] = (await seen()) ? "caught" : "missed";
+        await ev(`document.getElementById("nwt")?.remove(); ${dlg}.style.cssText = ""; delete ${dlg}.showModal; 1`);
+      }
+    }
     ws.close();
     for (const [rule, v] of Object.entries(res)) console.log(`${v === "caught" ? "PASS" : "FAIL"}  self-test "${rule}" ${v}`);
     const bad = Object.values(res).some((v) => v !== "caught");
@@ -412,7 +500,9 @@ async function main() {
     const url = `${BASE}/${page}${page.includes("?") ? "&" : "?"}audit=${audits.join(",")}`;
     await go(url, s);
     if (DOMAINS[domain].custom) {
-      for (const f of await (domain === "vocabulary" ? vocabularyPage : behaviourPage)(send, s)) out.push({ domain, audit: domain, page, width, root: rootSize, ...f });
+      const put = (list) => { for (const f of list) out.push({ domain, audit: domain, page, width, root: rootSize, ...f }); };
+      if (domain === "vocabulary") put(await vocabularyPage(send, s));
+      else { put(await behaviourPage(send, s)); put(await eachOverlay(evIn(s), page, () => behaviourPage(send, s))); }
       return out;
     }
     const expr = `(async () => { for (let i = 0; i < 100 && !(document.readyState === "complete" && ${JSON.stringify(Object.values(globals))}.every((g) => typeof window[g] === "function")); i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]} ? window.${globals[a]}() : [{ rule: \"missing\", where: \"page\", detail: \"${globals[a]} is not defined\" }];`).join(" ")} return JSON.stringify(out); })()`;
@@ -423,7 +513,13 @@ async function main() {
       ({ result, exceptionDetails } = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, s));
     }
     if (exceptionDetails) out.push({ domain, audit: "harness", rule: "error", page, width, root: rootSize, where: "page", detail: exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text });
-    else for (const [a, list] of Object.entries(JSON.parse(result.value))) for (const f of list || []) out.push({ domain, audit: a, page, width, root: rootSize, ...f });
+    else {
+      const put = (a, list) => { for (const f of list || []) out.push({ domain, audit: a, page, width, root: rootSize, ...f }); };
+      for (const [a, list] of Object.entries(JSON.parse(result.value))) put(a, list);
+      const ev = evIn(s);
+      const over = await eachOverlay(ev, page, async () => Object.entries(JSON.parse(await ev(`(() => { const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]}();`).join(" ")} return JSON.stringify(out); })()`))).flatMap(([a, list]) => list.map((f) => ({ ...f, audit: a }))));
+      for (const f of over) if (f.rule !== "page-overflow") put(f.audit || "layout", [f]);
+    }
     return out;
   };
   // The slowest jobs start first, by the times the last run on this machine saved, so no tab is left with a long page

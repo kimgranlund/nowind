@@ -749,6 +749,11 @@
         "status": "decided"
       },
       {
+        "id": "overlay-overflow",
+        "rule": "An open dialog or popover stays inside the viewport and doesn't scroll sideways. Measured on each one review.mjs opens.",
+        "status": "decided"
+      },
+      {
         "id": "text-overflow",
         "rule": "Text stays inside its box: long words and URLs wrap, or the box scrolls (overflow-x-auto) or truncates (truncate).",
         "status": "decided"

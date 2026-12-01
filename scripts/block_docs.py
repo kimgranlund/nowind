@@ -253,8 +253,7 @@ BLOCKS = [
 </button>
 </div>
 <div class="contents" role="none">
-<div class="my-3xs border-t border-neutral-6" role="separator">
-</div>
+<div class="py-3xs" role="separator"><div class="border-t border-neutral-6"></div></div>
 <button class="flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Sign out">
 <i class="icon ph ph-sign-out">
 </i>

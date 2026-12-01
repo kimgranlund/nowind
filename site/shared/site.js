@@ -294,6 +294,9 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
 
 // Audits: ?audit= takes one name or a comma list (type, geometry, layout); "form" runs all three.
 window.nowindAudits = () => (new URLSearchParams(location.search).get("audit") || "").split(",").flatMap((a) => a === "form" ? ["type", "geometry", "layout"] : [a]);
+// What an audit looks at: the whole page, or only one element of it (the overlay review.mjs has just opened).
+window.nowindWithin = null;
+window.nowindQuery = (selector) => [...document.querySelectorAll(selector)].filter((e) => !window.nowindWithin || window.nowindWithin.contains(e));
 // A page whose own stylesheet carries data-page-css (the specimen) is outside Nowind's class rules: the audits check only its page overflow.
 window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 
@@ -319,7 +322,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const inScope0 = frames.length ? (el) => !!el.closest("[data-example]") : (el) => scope.some((s) => s.contains(el)) && !el.closest("[data-semantic-demo]");
     const inScope = (el) => inScope0(el) && !el.closest(".scope");
     // 1. Rows
-    for (const row of document.querySelectorAll("main *")) {
+    for (const row of window.nowindQuery("main *")) {
       if (!inScope(row)) continue;
       const cs = getComputedStyle(row);
       if (!cs.display.includes("flex") || cs.flexDirection !== "row" || cs.alignItems === "baseline" || isControl(row) || row.closest("button, a, summary, [role=option], [role=menuitem]")) continue;
@@ -328,7 +331,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if (kids.length > 1 && sizes.length > 1) out.push({ rule: "row", where: where(row), detail: kids.map((k) => `${px(k).toFixed(1)}px “${k.textContent.trim().slice(0, 16)}”`).join(" | ") });
     }
     // 2. Order within a surface
-    const surfaces = [...document.querySelectorAll("main dialog, main [role=dialog], main [role=status], main [role=alert], main article, main .rounded-md.border, main .rounded-lg")].filter((e) => inScope(e) && !e.matches("[data-example]"));
+    const surfaces = [...window.nowindQuery("main dialog, main [role=dialog], main [role=status], main [role=alert], main article, main .rounded-md.border, main .rounded-lg")].filter((e) => inScope(e) && !e.matches("[data-example]"));
     for (const s of surfaces) {
       const title = s.querySelector("h1, h2, h3, h4, .font-semibold");
       const body = [...s.querySelectorAll("p")].find((p) => !p.closest("button"));
@@ -339,7 +342,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       for (const m of muted) if (body && m !== body && px(m) > px(body)) out.push({ rule: "order", where: where(m), detail: `supporting ${px(m).toFixed(1)}px > body ${px(body).toFixed(1)}px` });
     }
     // 3. Icons pair with the text beside them
-    for (const i of document.querySelectorAll("main .icon")) {
+    for (const i of window.nowindQuery("main .icon")) {
       if (!inScope(i) || i.matches(".caret, [class*=ph-caret-]")) continue;
       const host = i.closest("button, a, summary, [role=option], [role=menuitem]");
       if (host && host.matches(".h-nested, .size-nested, .h-full, .btn-sm, .segment") && i.matches(".icon-sm")) continue;
@@ -380,7 +383,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().slice(0, 24)}”`; };
     const radius = (e) => { const r = R(e); return Math.min(px(cs(e).borderTopLeftRadius), r.width / 2, r.height / 2); };
     const painted = (e) => { const c = cs(e); return (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || (["Top", "Right", "Bottom", "Left"].every((sd) => px(c[`border${sd}Width`]) > 0) && c.borderTopColor !== "rgba(0, 0, 0, 0)"); };
-    const all = [...document.querySelectorAll("main *")].filter((e) => inScope(e) && cs(e).display !== "none" && R(e).width > 0);
+    const all = window.nowindQuery("main *").filter((e) => inScope(e) && cs(e).display !== "none" && R(e).width > 0);
     for (const e of all) {
       const c = cs(e), r = R(e);
       // Nesting: e tucked into the corner of its nearest painted, rounded ancestor.
@@ -475,7 +478,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       const wide = [...document.querySelectorAll("body *")].filter((e) => visible(e) && R(e).right > vw + 1 && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], [class*=overflow-hidden], dialog:not([open]), [popover]:not(:popover-open)")).sort((a, b) => R(b).right - R(a).right);
       out.push({ rule: "page-overflow", where: wide[0] ? where(wide[0]) : "document", detail: `page ${sw}px wide in a ${vw}px viewport` });
     }
-    const all = window.nowindOwnCSS() ? [] : [...document.querySelectorAll("body *")].filter((e) => !skip(e) && visible(e));
+    // overlay-overflow: an open dialog or popover stays inside the viewport and doesn't scroll sideways.
+    if (window.nowindWithin) {
+      const o = window.nowindWithin, b = R(o);
+      if (b.left < -1 || b.right > vw + 1) out.push({ rule: "overlay-overflow", where: where(o), detail: `${b.left.toFixed(0)} to ${b.right.toFixed(0)}px in a ${vw}px viewport` });
+      else if (o.scrollWidth > o.clientWidth + 1) out.push({ rule: "overlay-overflow", where: where(o), detail: `content ${o.scrollWidth}px wide in a ${o.clientWidth}px overlay` });
+    }
+    const all = window.nowindOwnCSS() ? [] : window.nowindQuery("body *").filter((e) => !skip(e) && visible(e));
     for (const e of all) {
       const c = cs(e), r = R(e);
       // text-overflow: own text spilling past its box, where the box neither scrolls nor truncates.
@@ -633,7 +642,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const inScope = (el) => frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-semantic-demo]");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().replace(/\s+/g, " ").slice(0, 24)}”`; };
     const chroma = ([r, g, b]) => { const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; const [R, G, B] = [lin(r), lin(g), lin(b)]; const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), s2 = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B); const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s2, Bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s2; return Math.hypot(A, Bb); };
-    const parts = [...document.querySelectorAll("main *")].filter((e) => inScope(e) && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
+    const parts = window.nowindQuery("main *").filter((e) => inScope(e) && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
     const measure = (mode) => {
       root.dataset.colorMode = mode;
       const probe = document.createElement("div"); document.body.append(probe);
