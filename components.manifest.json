@@ -3502,13 +3502,15 @@
       "summary": "What an agent did, one step to a row: a round mark for its state (done, running, waiting, failed), its name, its time or status, and the detail behind a <details>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come.",
       "use": [
         "Each row's aria-label joins the name and the state, so it reads as one.",
-        "Open the running step, closed the rest."
+        "Open the running step, closed the rest.",
+        "Roll a finished turn up to one line, and put one fact on each line of a step's detail."
       ],
       "avoid": [
         "The trace instead of the answer; it explains how, the answer says what."
       ],
       "examples": [
-        "example"
+        "example",
+        "rolled"
       ],
       "classes": [
         "absolute",
@@ -3546,6 +3548,10 @@
         "min-w-0",
         "min-w-control",
         "p-0",
+        "pb-0",
+        "pe-0",
+        "ps-0",
+        "pt-3xs",
         "px-control",
         "py-3xs",
         "relative",
@@ -3560,6 +3566,7 @@
         "text-sm",
         "top-0",
         "transition",
+        "truncate",
         "whitespace-nowrap",
         "whitespace-pre-line"
       ],

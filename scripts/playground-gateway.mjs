@@ -314,9 +314,10 @@ export function createPlaygroundGateway(root) {
           if (!pending) break;
           const results = [];
           for (const call of calls) {
+            const checked = Date.now();
             const problems = call.name === "render_ui" ? checkSurface(call.input, ui) : [`no tool ${call.name}`];
             if (problems.length) {
-              send({ type: "step", id: `ui-${call.id}`, label: `${call.input?.surfaceId || "The surface"} failed the catalog check`, status: "failed", time: "", brief: `${n(problems.length, "problem")} to fix`, detail: problems.slice(0, 12).join("\n") });
+              send({ type: "step", id: `ui-${call.id}`, label: `${call.input?.surfaceId || "The surface"} failed the catalog check`, status: "failed", time: secs(checked), brief: `${n(problems.length, "problem")} to fix`, detail: problems.slice(0, 12).join("\n") });
               results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call render_ui again:\n- ${problems.slice(0, 12).join("\n- ")}` });
             } else {
               surfaces++;
@@ -324,7 +325,7 @@ export function createPlaygroundGateway(root) {
               const bound = [];
               const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) bound.push(v.path); else Object.values(v).forEach(walk); } };
               call.input.components.forEach(walk);
-              send({ type: "step", id: `ui-${call.id}`, label: `Drew ${call.input.surfaceId}`, status: "done", time: "", brief: `drew ${call.input.surfaceId}`, detail: [
+              send({ type: "step", id: `ui-${call.id}`, label: `Drew ${call.input.surfaceId}`, status: "done", time: secs(checked), brief: `drew ${call.input.surfaceId}`, detail: [
                 `${n(call.input.components.length, "component")}: ${kinds.join(", ")}`,
                 bound.length ? `Binds ${[...new Set(bound)].join(", ")}` : "Binds no data",
                 "Passed the catalog check",

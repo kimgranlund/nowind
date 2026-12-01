@@ -257,7 +257,7 @@
       {
         "part": "roll-details",
         "element": "details",
-        "class": "group grow min-w-0",
+        "class": "group",
         "attrs": {
           "open": "{?roll.state=failed:open:}"
         },

@@ -106,6 +106,19 @@ TRACE = "\n".join([
 ])
 
 
+TRACE_ROLLED = "\n".join([
+    '<div class="flex flex-col">',
+    '<details class="group">',
+    '  <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="Read 4 sources, wrote 64 words, drew settings-row, 8.7 s"><span class="icon" aria-hidden="true"><span class="inline-flex items-center justify-center size-nested rounded-full bg-success-3 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i></span></span><span class="grow min-w-0 truncate">Read 4 sources, wrote 64 words, drew settings-row</span><span class="text-sm tabular-nums whitespace-nowrap fg-neutral-11">8.7 s</span><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90" aria-hidden="true"></i></summary>',
+    '<ol class="flex flex-col list-none ps-0 pe-0 pb-0 pt-3xs" role="list" aria-label="Agent trace">',
+    trace_step("done", "Read 4 context sources", "0.1 s", "Class registry: 85,429 characters\nComponent registry: 84,401 characters", first=True),
+    trace_step("done", "Wrote 64 words, then planned settings-row", "3.7 s", "Sonnet 5.5, thinking off\nRead 102,340 tokens of input, 98% from the cache\nStopped to draw a surface"),
+    trace_step("done", "Drew settings-row", "0.0 s", "3 components: Column, Text, CheckBox\nBinds /mentions\nPassed the catalog check", last=True),
+    "</ol>",
+    "</details>",
+    "</div>",
+])
+
 COMPOSER_SCRIPT = """<script>
 document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach((form) => {
   form.dataset.composerReady = "";
@@ -1577,7 +1590,12 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "slug": "trace", "since": "0.20.0", "name": "Trace", "icon": "ph-path", "group": "Agent",
         "summary": "What an agent did, one step to a row: a round mark for its state (done, running, waiting, failed), its name, its time or status, and the detail behind a <code>&lt;details&gt;</code>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come.",
         "html": TRACE,
-        "use": ["Each row's <code>aria-label</code> joins the name and the state, so it reads as one.", "Open the running step, closed the rest."],
+        "examples": [
+            {"id": "rolled", "label": "Rolled up",
+             "summary": "With a summary, the steps fold under one line: its mark is the trace's state, its text what the turn did, its time the whole turn's. It opens by itself when a step failed.",
+             "html": TRACE_ROLLED},
+        ],
+        "use": ["Each row's <code>aria-label</code> joins the name and the state, so it reads as one.", "Open the running step, closed the rest.", "Roll a finished turn up to one line, and put one fact on each line of a step's detail."],
         "avoid": ["The trace instead of the answer; it explains how, the answer says what."],
     },
     {

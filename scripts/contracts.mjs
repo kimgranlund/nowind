@@ -322,7 +322,7 @@ export function checkContracts(root = defaultRoot) {
         const cls = m[2].split(/\s+/).filter(Boolean);
         const candidates = checked.filter(({ part, base }) => part.element === m[1] && base.every((c) => cls.includes(c))).sort((a, b) => b.base.length - a.base.length);
         if (!candidates.some(({ part }) => part.variants)) continue;
-        if (candidates.some(({ part }) => !part.variants && base(part).length === cls.filter((c) => !LAYOUT.test(c)).length)) continue;
+        if (candidates.some(({ part }) => !part.variants && (base(part).length === cls.filter((c) => !LAYOUT.test(c)).length || cls.every((c) => base(part).includes(c))))) continue;  // a plain part makes the element: its classes, layout aside, or all of them
         const verdicts = candidates.filter(({ part }) => part.variants).map(({ part }) => [part, judge(part, cls)]);
         if (verdicts.some(([, v]) => !v)) continue;
         const [part, why] = verdicts[0];
