@@ -246,6 +246,7 @@ export function checkContracts(root = defaultRoot) {
         for (const t of (cond || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
         const p = known(prop);
         if (!p) { errors.push(`${file}: part ${part.part} has variants for ${prop}, which isn't a prop.`); continue; }
+        if (p.type === "derived") continue;  // a derived value's set is the function's, not a prop's: nothing to hold it to
         const want = [...(p.type === "boolean" ? ["false", "true"] : p.values || []), ...(p.field && !p.required ? ["undefined"] : [])];  // an optional field may be left out
         for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
         for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);

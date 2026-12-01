@@ -63,7 +63,8 @@
         "enum": [
           "chart",
           "dots",
-          "steps"
+          "steps",
+          "trace"
         ]
       }
     },

@@ -3555,7 +3555,8 @@
         "text-base",
         "text-sm",
         "transition",
-        "whitespace-nowrap"
+        "whitespace-nowrap",
+        "whitespace-pre-line"
       ],
       "since": "0.20.0",
       "scripted": false,

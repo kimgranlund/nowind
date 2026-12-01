@@ -3613,7 +3613,7 @@
     },
     "Trace": {
       "type": "object",
-      "description": "What an agent did, one step to a row: a round mark for its state, its name, its time or status, and the detail behind a <details>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come. Not for when the events are finished history with no state or detail: use Timeline.",
+      "description": "What an agent did, one step to a row: a round mark for its state, its name, its time or status, and the detail behind a <details>, one fact a line. A rule joins each mark to the next: solid after a finished step, dashed after one still to come. With a summary the steps fold under one line, its mark the trace's state (failed if any step failed, running while one runs), its time at the end; it opens by itself when a step failed. Not for when the events are finished history with no state or detail: use Timeline.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -3647,7 +3647,7 @@
               },
               "detail": {
                 "type": "string",
-                "description": "What it found or did, behind the row."
+                "description": "What it found or did, behind the row; one fact a line."
               }
             },
             "required": [
@@ -3657,6 +3657,14 @@
             ]
           },
           "description": "The steps, in order."
+        },
+        "summary": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A one-line roll-up of the whole trace (Read 4 sources, drew settings-row). When set, the steps fold under it, behind a <details>: collapsed it reads as one line, open it shows every step."
+        },
+        "time": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The whole trace's time, at the end of the roll-up (8.7 s), or a word while it runs."
         }
       },
       "required": [

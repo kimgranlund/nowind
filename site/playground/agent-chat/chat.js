@@ -15,7 +15,6 @@
   const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer";
   const HEAD = "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
-  const TONE = { running: ["bg-accent-1-3 fg-accent-1-11", "ph-circle-notch animate-spin"], done: ["bg-success-3 fg-success-11", "ph-check"], failed: ["bg-danger-3 fg-danger-11", "ph-x"] };
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
 
   let session, contextFile, config = null, mode = null, replay = [], turn = 0;
@@ -50,11 +49,6 @@
     return out.join("");
   };
 
-  const step = (s) => {
-    const [tone, icon] = TONE[s.status] || TONE.done;
-    return `<li data-step="${esc(s.id)}" class="flex items-center gap-gutter h-control px-control text-base fg-neutral-12"><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full ${tone}"><i class="icon icon-sm ph-bold ${icon}"></i></span><span class="grow min-w-0 truncate">${esc(s.label)}</span>${s.detail ? `<span class="text-sm fg-neutral-11 tabular-nums whitespace-nowrap">${esc(s.detail)}</span>` : ""}</li>`;
-  };
-
   const userBubble = (text) => {
     feed.querySelector("[data-empty]")?.remove();
     feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
@@ -62,7 +56,7 @@
 
   const agentTurn = () => {
     feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-sm">
-      ${session.presentation === "agent" ? '<ol data-steps role="list" aria-label="Steps" class="flex flex-col list-none p-0"></ol>' : ""}
+      ${session.presentation === "agent" ? '<div data-trace hidden></div>' : ""}
       <div data-text class="flex flex-col gap-xs max-w-text"></div>
       <div data-surfaces class="grid grid-cols-2 gap-sm w-full max-w-form" hidden></div>
       <div data-actions class="flex flex-wrap items-center gap-3xs" hidden>
@@ -73,18 +67,43 @@
     const el = feed.lastElementChild;
     let text = "";
     const notes = [];
+    // The trace, drawn by the Trace contract: one line that rolls the steps up (the running step's name while it runs,
+    // then what the turn did and its time), the steps behind it, each with its facts. A disclosure the reader opened or
+    // closed stays that way as the trace redraws.
+    const steps = new Map(), opened = new Map();
+    let total = null;
+    const paint = async () => {
+      const box = el.querySelector("[data-trace]");
+      if (!box || !steps.size) return;
+      const [{ lib }, { render }] = await Promise.all([a2ui(), import(new URL("../../../scripts/render.mjs", here))]);
+      const all = [...steps.values()], running = total === null && all.find((s) => s.status === "running");
+      const briefs = all.filter((s) => s.status !== "running").map((s) => s.brief).filter(Boolean).join(", ");
+      const items = all.map((s) => ({
+        label: s.label,
+        state: s.status === "running" || s.status === "failed" ? s.status : "done",
+        status: s.status === "running" ? "Running" : s.time || (s.status === "failed" ? "Failed" : "Done"),
+        ...(s.detail ? { detail: s.detail } : {}),
+      }));
+      const summary = running ? running.label : briefs ? briefs[0].toUpperCase() + briefs.slice(1) : "Done";
+      const time = total !== null ? `${total.toFixed(1)} s` : running ? "Running" : "";
+      box.innerHTML = render(lib.contracts.Trace, { summary, time, items });
+      box.hidden = false;
+      box.querySelectorAll("details").forEach((d, i) => {
+        if (opened.has(i)) d.open = opened.get(i);
+        d.querySelector("summary").addEventListener("click", () => opened.set(i, !d.open));
+      });
+    };
     return {
       el,
-      step(s) {
-        const list = el.querySelector("[data-steps]");
-        if (!list) return;
-        const old = list.querySelector(`[data-step="${CSS.escape(s.id)}"]`);
-        if (old) old.outerHTML = step(s); else list.insertAdjacentHTML("beforeend", step(s));
-      },
+      step(s) { steps.set(s.id, s); paint(); },
+      finish(duration) { total = duration ?? 0; paint(); },
       delta(t) { text += t; el.querySelector("[data-text]").innerHTML = md(text); feed.scrollTop = feed.scrollHeight; },
       get prose() { return text; },
       done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; a.hidden = !text; },
-      error(message) { el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-gutter py-xs ps-xs pe-sm rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
+      error(message) {
+        for (const s of steps.values()) if (s.status === "running") steps.set(s.id, { ...s, status: "failed", label: `${s.label} stopped`, brief: "stopped" });
+        paint();
+        el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-gutter py-xs ps-xs pe-sm rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
       async ui(e) {
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;
@@ -295,7 +314,7 @@
     if (e.type === "step") view.step(e);
     else if (e.type === "delta") view.delta(e.text);
     else if (e.type === "ui") view.ui(e);
-    else if (e.type === "complete") view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
+    else if (e.type === "complete") view.finish(e.duration), view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
     else if (e.type === "error") view.error(e.message);
   };
 

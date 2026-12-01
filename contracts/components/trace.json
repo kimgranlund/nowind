@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Trace"
   },
-  "description": "What an agent did, one step to a row: a round mark for its state, its name, its time or status, and the detail behind a <details>. A rule joins each mark to the next: solid after a finished step, dashed after one still to come.",
+  "description": "What an agent did, one step to a row: a round mark for its state, its name, its time or status, and the detail behind a <details>, one fact a line. A rule joins each mark to the next: solid after a finished step, dashed after one still to come. With a summary the steps fold under one line, its mark the trace's state (failed if any step failed, running while one runs), its time at the end; it opens by itself when a step failed.",
   "props": {
     "items": {
       "type": "items",
@@ -37,83 +37,114 @@
         },
         "detail": {
           "type": "string",
-          "description": "What it found or did, behind the row."
+          "description": "What it found or did, behind the row; one fact a line."
         }
       }
+    },
+    "summary": {
+      "type": "string",
+      "description": "A one-line roll-up of the whole trace (Read 4 sources, drew settings-row). When set, the steps fold under it, behind a <details>: collapsed it reads as one line, open it shows every step."
+    },
+    "time": {
+      "type": "string",
+      "description": "The whole trace's time, at the end of the roll-up (8.7 s), or a word while it runs."
     }
   },
   "root": {
     "part": "root",
-    "element": "ol",
-    "class": "flex flex-col list-none p-0",
-    "attrs": {
-      "role": "list",
-      "aria-label": "Agent trace"
-    },
+    "element": "div",
+    "class": "flex flex-col",
     "children": [
       {
-        "part": "step",
-        "element": "li",
-        "each": "items",
-        "class": "flex gap-3xs",
+        "part": "steps",
+        "element": "ol",
+        "class": "flex flex-col list-none p-0",
+        "attrs": {
+          "role": "list",
+          "aria-label": "Agent trace"
+        },
         "children": [
           {
-            "part": "track",
-            "element": "div",
-            "class": "flex flex-col items-center shrink-0",
+            "part": "step",
+            "element": "li",
+            "each": "items",
+            "class": "flex gap-3xs",
             "children": [
               {
-                "part": "mark-row",
-                "element": "span",
-                "class": "flex flex-col items-center h-control",
+                "part": "track",
+                "element": "div",
+                "class": "flex flex-col items-center shrink-0",
                 "children": [
                   {
-                    "part": "above",
+                    "part": "mark-row",
                     "element": "span",
-                    "class": "grow",
-                    "attrs": {
-                      "aria-hidden": "true"
-                    },
-                    "variants": {
-                      "prev.state": {
-                        "done": "border-s border-neutral-7",
-                        "running": "border-s border-dashed border-neutral-6",
-                        "waiting": "border-s border-dashed border-neutral-6",
-                        "failed": "border-s border-dashed border-neutral-6",
-                        "undefined": ""
-                      }
-                    }
-                  },
-                  {
-                    "part": "mark",
-                    "element": "span",
-                    "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
-                    "variants": {
-                      "item.state": {
-                        "done": "bg-success-3 fg-success-11",
-                        "running": "bg-accent-1-3 fg-accent-1-11",
-                        "waiting": "bg-neutral-3 fg-neutral-11",
-                        "failed": "bg-danger-3 fg-danger-11"
-                      }
-                    },
+                    "class": "flex flex-col items-center h-control",
                     "children": [
                       {
-                        "part": "mark-icon",
-                        "element": "i",
-                        "class": "icon icon-sm ph-bold",
+                        "part": "above",
+                        "element": "span",
+                        "class": "grow",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        },
+                        "variants": {
+                          "prev.state": {
+                            "done": "border-s border-neutral-7",
+                            "running": "border-s border-dashed border-neutral-6",
+                            "waiting": "border-s border-dashed border-neutral-6",
+                            "failed": "border-s border-dashed border-neutral-6",
+                            "undefined": ""
+                          }
+                        }
+                      },
+                      {
+                        "part": "mark",
+                        "element": "span",
+                        "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
                         "variants": {
                           "item.state": {
-                            "done": "ph-check",
-                            "running": "ph-circle-notch animate-spin",
-                            "waiting": "ph-dots-three",
-                            "failed": "ph-x"
+                            "done": "bg-success-3 fg-success-11",
+                            "running": "bg-accent-1-3 fg-accent-1-11",
+                            "waiting": "bg-neutral-3 fg-neutral-11",
+                            "failed": "bg-danger-3 fg-danger-11"
+                          }
+                        },
+                        "children": [
+                          {
+                            "part": "mark-icon",
+                            "element": "i",
+                            "class": "icon icon-sm ph-bold",
+                            "variants": {
+                              "item.state": {
+                                "done": "ph-check",
+                                "running": "ph-circle-notch animate-spin",
+                                "waiting": "ph-dots-three",
+                                "failed": "ph-x"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "part": "below",
+                        "element": "span",
+                        "class": "grow",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        },
+                        "variants": {
+                          "item.state|!last": {
+                            "done": "border-s border-neutral-7",
+                            "running": "border-s border-dashed border-neutral-6",
+                            "waiting": "border-s border-dashed border-neutral-6",
+                            "failed": "border-s border-dashed border-neutral-6"
                           }
                         }
                       }
                     ]
                   },
                   {
-                    "part": "below",
+                    "part": "rest",
                     "element": "span",
                     "class": "grow",
                     "attrs": {
@@ -131,61 +162,152 @@
                 ]
               },
               {
-                "part": "rest",
-                "element": "span",
-                "class": "grow",
+                "part": "details",
+                "element": "details",
+                "class": "group grow min-w-0",
                 "attrs": {
-                  "aria-hidden": "true"
+                  "open": "{?item.state=running:open:}"
                 },
-                "variants": {
-                  "item.state|!last": {
-                    "done": "border-s border-neutral-7",
-                    "running": "border-s border-dashed border-neutral-6",
-                    "waiting": "border-s border-dashed border-neutral-6",
-                    "failed": "border-s border-dashed border-neutral-6"
+                "children": [
+                  {
+                    "part": "summary",
+                    "element": "summary",
+                    "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
+                    "attrs": {
+                      "aria-label": "{item.label}, {item.status}"
+                    },
+                    "children": [
+                      {
+                        "part": "label",
+                        "element": "span",
+                        "class": "grow min-w-0",
+                        "text": "{item.label}"
+                      },
+                      {
+                        "part": "status",
+                        "element": "span",
+                        "class": "text-sm tabular-nums whitespace-nowrap",
+                        "variants": {
+                          "item.state": {
+                            "done": "fg-neutral-11",
+                            "running": "fg-neutral-11",
+                            "waiting": "fg-neutral-11",
+                            "failed": "fg-danger-11"
+                          }
+                        },
+                        "text": "{item.status}"
+                      },
+                      {
+                        "part": "caret",
+                        "element": "i",
+                        "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "detail",
+                    "element": "div",
+                    "class": "flex flex-col gap-3xs px-control pb-xs",
+                    "when": "item.detail",
+                    "children": [
+                      {
+                        "part": "detail-text",
+                        "element": "p",
+                        "class": "text-base fg-neutral-11 whitespace-pre-line",
+                        "text": "{item.detail}"
+                      }
+                    ]
                   }
-                }
+                ]
+              }
+            ]
+          }
+        ],
+        "when": "!summary"
+      },
+      {
+        "part": "roll",
+        "element": "div",
+        "class": "flex gap-3xs",
+        "when": "summary",
+        "children": [
+          {
+            "part": "roll-track",
+            "element": "span",
+            "class": "flex items-center self-start h-control shrink-0",
+            "children": [
+              {
+                "part": "roll-mark",
+                "element": "span",
+                "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
+                "variants": {
+                  "roll.state": {
+                    "done": "bg-success-3 fg-success-11",
+                    "running": "bg-accent-1-3 fg-accent-1-11",
+                    "waiting": "bg-neutral-3 fg-neutral-11",
+                    "failed": "bg-danger-3 fg-danger-11"
+                  }
+                },
+                "children": [
+                  {
+                    "part": "roll-icon",
+                    "element": "i",
+                    "class": "icon icon-sm ph-bold",
+                    "variants": {
+                      "roll.state": {
+                        "done": "ph-check",
+                        "running": "ph-circle-notch animate-spin",
+                        "waiting": "ph-dots-three",
+                        "failed": "ph-x"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           },
           {
-            "part": "details",
+            "part": "roll-details",
             "element": "details",
             "class": "group grow min-w-0",
             "attrs": {
-              "open": "{?item.state=running:open:}"
+              "open": "{?roll.state=failed:open:}"
             },
             "children": [
               {
-                "part": "summary",
+                "part": "roll-summary",
                 "element": "summary",
                 "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
                 "attrs": {
-                  "aria-label": "{item.label}, {item.status}"
+                  "aria-label": "{summary}{?time:, :}{time}"
                 },
                 "children": [
                   {
-                    "part": "label",
+                    "part": "roll-label",
                     "element": "span",
-                    "class": "grow min-w-0",
-                    "text": "{item.label}"
+                    "class": "grow min-w-0 truncate",
+                    "text": "{summary}"
                   },
                   {
-                    "part": "status",
+                    "part": "roll-time",
                     "element": "span",
                     "class": "text-sm tabular-nums whitespace-nowrap",
                     "variants": {
-                      "item.state": {
+                      "roll.state": {
                         "done": "fg-neutral-11",
                         "running": "fg-neutral-11",
                         "waiting": "fg-neutral-11",
                         "failed": "fg-danger-11"
                       }
                     },
-                    "text": "{item.status}"
+                    "text": "{time}",
+                    "when": "time"
                   },
                   {
-                    "part": "caret",
+                    "part": "roll-caret",
                     "element": "i",
                     "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
                     "attrs": {
@@ -195,16 +317,174 @@
                 ]
               },
               {
-                "part": "detail",
-                "element": "div",
-                "class": "flex flex-col gap-3xs px-control pb-xs",
-                "when": "item.detail",
+                "part": "folded-steps",
+                "element": "ol",
+                "class": "flex flex-col list-none ps-0 pe-0 pb-0 pt-3xs",
+                "attrs": {
+                  "role": "list",
+                  "aria-label": "Agent trace"
+                },
                 "children": [
                   {
-                    "part": "detail-text",
-                    "element": "p",
-                    "class": "text-base fg-neutral-11",
-                    "text": "{item.detail}"
+                    "part": "step",
+                    "element": "li",
+                    "each": "items",
+                    "class": "flex gap-3xs",
+                    "children": [
+                      {
+                        "part": "track",
+                        "element": "div",
+                        "class": "flex flex-col items-center shrink-0",
+                        "children": [
+                          {
+                            "part": "mark-row",
+                            "element": "span",
+                            "class": "flex flex-col items-center h-control",
+                            "children": [
+                              {
+                                "part": "above",
+                                "element": "span",
+                                "class": "grow",
+                                "attrs": {
+                                  "aria-hidden": "true"
+                                },
+                                "variants": {
+                                  "prev.state": {
+                                    "done": "border-s border-neutral-7",
+                                    "running": "border-s border-dashed border-neutral-6",
+                                    "waiting": "border-s border-dashed border-neutral-6",
+                                    "failed": "border-s border-dashed border-neutral-6",
+                                    "undefined": ""
+                                  }
+                                }
+                              },
+                              {
+                                "part": "mark",
+                                "element": "span",
+                                "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
+                                "variants": {
+                                  "item.state": {
+                                    "done": "bg-success-3 fg-success-11",
+                                    "running": "bg-accent-1-3 fg-accent-1-11",
+                                    "waiting": "bg-neutral-3 fg-neutral-11",
+                                    "failed": "bg-danger-3 fg-danger-11"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "part": "mark-icon",
+                                    "element": "i",
+                                    "class": "icon icon-sm ph-bold",
+                                    "variants": {
+                                      "item.state": {
+                                        "done": "ph-check",
+                                        "running": "ph-circle-notch animate-spin",
+                                        "waiting": "ph-dots-three",
+                                        "failed": "ph-x"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "part": "below",
+                                "element": "span",
+                                "class": "grow",
+                                "attrs": {
+                                  "aria-hidden": "true"
+                                },
+                                "variants": {
+                                  "item.state|!last": {
+                                    "done": "border-s border-neutral-7",
+                                    "running": "border-s border-dashed border-neutral-6",
+                                    "waiting": "border-s border-dashed border-neutral-6",
+                                    "failed": "border-s border-dashed border-neutral-6"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "part": "rest",
+                            "element": "span",
+                            "class": "grow",
+                            "attrs": {
+                              "aria-hidden": "true"
+                            },
+                            "variants": {
+                              "item.state|!last": {
+                                "done": "border-s border-neutral-7",
+                                "running": "border-s border-dashed border-neutral-6",
+                                "waiting": "border-s border-dashed border-neutral-6",
+                                "failed": "border-s border-dashed border-neutral-6"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "part": "details",
+                        "element": "details",
+                        "class": "group grow min-w-0",
+                        "attrs": {
+                          "open": "{?item.state=running:open:}"
+                        },
+                        "children": [
+                          {
+                            "part": "summary",
+                            "element": "summary",
+                            "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
+                            "attrs": {
+                              "aria-label": "{item.label}, {item.status}"
+                            },
+                            "children": [
+                              {
+                                "part": "label",
+                                "element": "span",
+                                "class": "grow min-w-0",
+                                "text": "{item.label}"
+                              },
+                              {
+                                "part": "status",
+                                "element": "span",
+                                "class": "text-sm tabular-nums whitespace-nowrap",
+                                "variants": {
+                                  "item.state": {
+                                    "done": "fg-neutral-11",
+                                    "running": "fg-neutral-11",
+                                    "waiting": "fg-neutral-11",
+                                    "failed": "fg-danger-11"
+                                  }
+                                },
+                                "text": "{item.status}"
+                              },
+                              {
+                                "part": "caret",
+                                "element": "i",
+                                "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+                                "attrs": {
+                                  "aria-hidden": "true"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "part": "detail",
+                            "element": "div",
+                            "class": "flex flex-col gap-3xs px-control pb-xs",
+                            "when": "item.detail",
+                            "children": [
+                              {
+                                "part": "detail-text",
+                                "element": "p",
+                                "class": "text-base fg-neutral-11 whitespace-pre-line",
+                                "text": "{item.detail}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -217,6 +497,9 @@
   "states": {
     "open": {
       "trigger": "[open] on a step's details"
+    },
+    "rolled": {
+      "trigger": "[open] on the roll-up's details"
     }
   },
   "events": {},
@@ -261,6 +544,36 @@
           }
         ]
       }
+    },
+    {
+      "id": "rolled",
+      "props": {
+        "summary": "Read 4 sources, wrote 64 words, drew settings-row",
+        "time": "8.7 s",
+        "items": [
+          {
+            "label": "Read 4 context sources",
+            "state": "done",
+            "status": "0.1 s",
+            "detail": "Class registry: 85,429 characters\nComponent registry: 84,401 characters"
+          },
+          {
+            "label": "Wrote 64 words, then planned settings-row",
+            "state": "done",
+            "status": "3.7 s",
+            "detail": "Sonnet 5.5, thinking off\nRead 102,340 tokens of input, 98% from the cache\nStopped to draw a surface"
+          },
+          {
+            "label": "Drew settings-row",
+            "state": "done",
+            "status": "0.0 s",
+            "detail": "3 components: Column, Text, CheckBox\nBinds /mentions\nPassed the catalog check"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "derive": {
+    "roll": "trace"
+  }
 }

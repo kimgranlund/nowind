@@ -3,6 +3,8 @@
 // The key stays here: it comes from the environment variable the gateway file names, or from .env at the repository
 // root. The browser sends only a model, a thinking level, the messages and context source ids; the gateway builds the
 // system prompt from the context file and streams the answer back as JSON lines: {type: "step" | "delta" | "ui" | "complete" | "error"}.
+// A step is {id, label, status: running|done|failed, time, brief, detail}: what it did, how long it took, a phrase for the
+// trace's one-line summary, and the facts behind its row, one a line.
 // When the session's A2UI catalog source is attached, the agent gets a render_ui tool: each call is checked against the
 // catalog (problems go back to the model to fix, up to maxRounds), and a surface that passes is streamed as {type: "ui"}.
 import { readFile } from "node:fs/promises";
@@ -17,7 +19,7 @@ const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 // blocks (thinking with its signature, text, tool calls with their parsed input) so a tool round can send them back.
 async function readTurn(body, onText, onError) {
   const blocks = [];
-  let buffer = "", tokens = 0, stop = null;
+  let buffer = "", tokens = 0, stop = null, usage = {};
   const decoder = new TextDecoder();
   for await (const chunk of body) {
     buffer += decoder.decode(chunk, { stream: true });
@@ -28,7 +30,8 @@ async function readTurn(body, onText, onError) {
       if (!line.startsWith("data:")) continue;
       let ev;
       try { ev = JSON.parse(line.slice(5)); } catch { continue; }
-      if (ev.type === "content_block_start") blocks[ev.index] = { ...ev.content_block, _json: "" };
+      if (ev.type === "message_start") usage = ev.message?.usage || {};
+      else if (ev.type === "content_block_start") blocks[ev.index] = { ...ev.content_block, _json: "" };
       else if (ev.type === "content_block_delta") {
         const b = blocks[ev.index], d = ev.delta;
         if (d.type === "text_delta") { b.text = (b.text || "") + d.text; onText(d.text); }
@@ -43,7 +46,7 @@ async function readTurn(body, onText, onError) {
     if (b.type === "tool_use") { try { b.input = JSON.parse(_json || "{}"); } catch { b.input = {}; } }
     return b;
   });
-  return { content, tokens, stop };
+  return { content, tokens, stop, usage };
 }
 
 const catalogs = new Map();
@@ -251,12 +254,18 @@ export function createPlaygroundGateway(root) {
       res.on("close", () => ac.abort("closed"));
       try {
         const blocks = [{ type: "text", text: context.preamble }];
+        const read = [], cuts = [];
         for (const s of sources) {
           const { text, cut } = await project(s);
           blocks.push({ type: "text", text: `# Context: ${s.label}\n\n${text}` });
-          // Reading context is quiet; a source shows as a step only when something went wrong with it.
-          if (cut) send({ type: "step", id: `context-${s.id}`, label: `${s.label} was cut to fit`, status: "failed", detail: `${s.maxChars.toLocaleString("en")} characters` });
+          read.push(`${s.label}: ${text.length.toLocaleString("en")} characters${cut ? `, cut at ${s.maxChars.toLocaleString("en")}` : ""}`);
+          if (cut) cuts.push(s.label);
         }
+        const n = (k, one, many = `${one}s`) => `${k.toLocaleString("en")} ${k === 1 ? one : many}`;
+        const secs = (t) => `${((Date.now() - t) / 1000).toFixed(1)} s`;
+        // Each step says what it did (label), its time, a phrase for the trace's one-line summary (brief) and, behind
+        // the row, what it read, produced or found (detail, one fact a line).
+        if (sources.length) send({ type: "step", id: "context", label: cuts.length ? `Read the context; ${cuts.join(", ")} cut to fit` : `Read ${n(sources.length, "context source")}`, status: cuts.length ? "failed" : "done", time: secs(started), brief: `read ${n(sources.length, "source")}`, detail: read.join("\n") });
         blocks[blocks.length - 1].cache_control = { type: "ephemeral" };
         // The A2UI tool is offered while the session's catalog source is attached: the agent can then draw surfaces.
         const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;
@@ -265,9 +274,9 @@ export function createPlaygroundGateway(root) {
         let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, failed = false, pending = false;
         for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
           // Step copy: what is happening while it runs, what happened when done; the model sits in the detail column.
-          const doing = round === 0 ? (thinking.value === "off" ? "Writing an answer" : "Thinking") : (lastFailed ? "Fixing the surface" : "Following up");
-          const did = round === 0 ? "Answered" : (lastFailed ? "Fixed the surface" : "Followed up");
-          send({ type: "step", id: `model-${round}`, label: doing, status: "running", detail: model.label });
+          const doing = lastFailed ? "Fixing the surface" : round > 0 ? "Writing the follow-up" : thinking.value === "off" ? "Writing the reply" : "Thinking";
+          const roundStarted = Date.now();
+          send({ type: "step", id: `model-${round}`, label: doing, status: "running", time: "", brief: doing.toLowerCase() });
           const request = { ...p.request, ...thinking.request, model: model.upstreamModel, system: blocks, messages: convo, ...(tools ? { tools } : {}) };
           const upstream = await fetch(p.endpoint, {
             method: "POST", signal: ac.signal,
@@ -278,7 +287,7 @@ export function createPlaygroundGateway(root) {
             const detail = await upstream.text();
             let message = `${upstream.status} from the provider`;
             try { message = JSON.parse(detail).error?.message || message; } catch {}
-            send({ type: "step", id: `model-${round}`, label: `${model.label} didn't answer`, status: "failed", detail: `${upstream.status}` });
+            send({ type: "step", id: `model-${round}`, label: `${model.label} didn't answer`, status: "failed", time: secs(roundStarted), brief: "no answer", detail: `${upstream.status} from the provider: ${message}` });
             send({ type: "error", message });
             failed = true;
             break;
@@ -286,19 +295,40 @@ export function createPlaygroundGateway(root) {
           let first = true;
           const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; }, (m) => send({ type: "error", message: m }));
           tokens += turn.tokens;
-          send({ type: "step", id: `model-${round}`, label: did, status: "done", detail: `${model.label} · ${((Date.now() - started) / 1000).toFixed(1)} s` });
           const calls = turn.content.filter((b) => b.type === "tool_use");
+          // The step is named by what the round produced: words, a surface to draw, or both.
+          const words = turn.content.filter((b) => b.type === "text").map((b) => b.text).join(" ").split(/\s+/).filter(Boolean).length;
+          const thought = turn.content.filter((b) => b.type === "thinking").map((b) => b.thinking).join(" ").split(/\s+/).filter(Boolean).length;
+          const drew = calls.filter((c) => c.name === "render_ui").map((c) => c.input?.surfaceId).filter(Boolean);
+          const wrote = words ? (round > 0 && !lastFailed ? `Followed up in ${n(words, "word")}` : `Wrote ${n(words, "word")}`) : "";
+          const planned = drew.length ? (lastFailed ? `revised ${drew.join(", ")}` : `planned ${drew.join(", ")}`) : "";
+          const did = [wrote, planned].filter(Boolean).join(", then ") || "Finished without text";
+          const u = turn.usage || {}, cached = u.cache_read_input_tokens || 0, input = (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0);
+          send({ type: "step", id: `model-${round}`, label: did[0].toUpperCase() + did.slice(1), status: "done", time: secs(roundStarted), brief: wrote.toLowerCase(), detail: [
+            `${model.label}, thinking ${thinking.label.replace(/^Thinking:\s*/i, "").toLowerCase()}${thought ? `: thought ${n(thought, "word")} first` : ""}`,
+            input ? `Read ${n(input, "token")} of input${cached ? `, ${Math.round((cached / input) * 100)}% from the cache` : ""}` : "",
+            `Wrote ${n(turn.tokens, "token")}`,
+            { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: "Stopped at the token limit" }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
+          ].filter(Boolean).join("\n") });
           pending = turn.stop === "tool_use" && calls.length > 0;
           if (!pending) break;
           const results = [];
           for (const call of calls) {
             const problems = call.name === "render_ui" ? checkSurface(call.input, ui) : [`no tool ${call.name}`];
             if (problems.length) {
-              send({ type: "step", id: `ui-${call.id}`, label: "The surface needs fixes", status: "failed", detail: `${problems.length} problem${problems.length > 1 ? "s" : ""} with the catalog` });
+              send({ type: "step", id: `ui-${call.id}`, label: `${call.input?.surfaceId || "The surface"} failed the catalog check`, status: "failed", time: "", brief: `${n(problems.length, "problem")} to fix`, detail: problems.slice(0, 12).join("\n") });
               results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call render_ui again:\n- ${problems.slice(0, 12).join("\n- ")}` });
             } else {
               surfaces++;
-              send({ type: "step", id: `ui-${call.id}`, label: "Drew a surface", status: "done", detail: `${call.input.surfaceId} · ${call.input.components.length} parts` });
+              const kinds = [...new Set(call.input.components.map((c) => c.component))];
+              const bound = [];
+              const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) bound.push(v.path); else Object.values(v).forEach(walk); } };
+              call.input.components.forEach(walk);
+              send({ type: "step", id: `ui-${call.id}`, label: `Drew ${call.input.surfaceId}`, status: "done", time: "", brief: `drew ${call.input.surfaceId}`, detail: [
+                `${n(call.input.components.length, "component")}: ${kinds.join(", ")}`,
+                bound.length ? `Binds ${[...new Set(bound)].join(", ")}` : "Binds no data",
+                "Passed the catalog check",
+              ].join("\n") });
               send({ type: "ui", surfaceId: call.input.surfaceId, messages: toMessages(call.input) });
               results.push({ type: "tool_result", tool_use_id: call.id, content: `Drew surface ${call.input.surfaceId}. The user sees it now; when they press a button its action comes back as their next message.` });
             }

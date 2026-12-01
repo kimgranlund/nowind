@@ -1061,11 +1061,13 @@ const GROUP_CLASSES = [...D.keys()].filter((c) => /^opacity-|^(visible|invisible
 const GROUP_VARIANTS = [
   ["group-hover", ".group:hover ", true],
   ["group-focus-within", ".group:focus-within ", false],
-  ["group-open", ".group:is([open], :popover-open, [aria-expanded=\"true\"], :has(> :popover-open)) ", false],
+  // A closed details.group between the child and an open group holds it: nested disclosures (a trace's steps inside its
+  // summary) each turn their own caret.
+  ["group-open", ".group:is([open], :popover-open, [aria-expanded=\"true\"], :has(> :popover-open)) ", false, ":not(details.group:not([open]) *)"],
 ];
-for (const [prefix, pre, hoverOnly] of GROUP_VARIANTS) {
+for (const [prefix, pre, hoverOnly, post = ""] of GROUP_VARIANTS) {
   if (hoverOnly) out.push("  @media (hover: hover) {");
-  for (const c of GROUP_CLASSES) out.push(`  ${hoverOnly ? "  " : ""}${pre}.${esc(`${prefix}:${c}`)} { ${D.get(c)}; }`);
+  for (const c of GROUP_CLASSES) out.push(`  ${hoverOnly ? "  " : ""}${pre}.${esc(`${prefix}:${c}`)}${post} { ${D.get(c)}; }`);
   if (hoverOnly) out.push("  }");
 }
 for (const [bp, w] of BREAKPOINTS) {
@@ -1109,7 +1111,7 @@ const manifest = {
     breakpoints: Object.fromEntries(BREAKPOINTS.map(([b, w]) => [b, `${w}px`])),
     responsive: "sm:, md:, lg:, xl:, 2xl: (read from the --breakpoint-* tokens) apply to layout: display, grid columns and spans, flex direction, wrap, basis, justify, align, text alignment, widths, inline and all-side padding and gaps. Margins, colours, type, position, heights and overflow have no breakpoint variants.",
     container: "@sm:, @md:, @lg: (384, 448 and 512px, read from the --container-* tokens) apply a component's layout classes (display, flex direction and wrap, grid columns and spans, basis, gaps, alignment, text alignment) when the nearest ancestor with @container (container-type: inline-size) is at least that wide, so a component lays itself out by its own width rather than the viewport's.",
-    groups: "group on a parent; group-hover:, group-focus-within: and group-open: on a child, for opacity, visibility, rotation and the fg roles. group-open matches an open details or popover, aria-expanded=\"true\", or a group holding an open popover, so a caret with transition group-open:rotate-180 turns when its disclosure or menu opens.",
+    groups: "group on a parent; group-hover:, group-focus-within: and group-open: on a child, for opacity, visibility, rotation and the fg roles. group-open matches an open details or popover, aria-expanded=\"true\", or a group holding an open popover (unless a closed details.group sits between, so nested disclosures turn their own carets), so a caret with transition group-open:rotate-180 turns when its disclosure or menu opens.",
     states: "active:, focus-visible:, focus-within: (a field wrapper whose input has focus), selected: (aria-selected=\"true\"), current: (aria-current), pressed: (aria-pressed=\"true\"), expanded: (aria-expanded=\"true\"), open: (details, popovers), invalid: (aria-invalid=\"true\" or :user-invalid), has-invalid: (a wrapper holding an invalid input), has-checked: (a wrapper holding a checked radio or checkbox, such as a choice card) and disabled: (also aria-disabled). Colors only (plus opacity and cursor for disabled), for the neutral and accent roles and the raw steps of neutral, accent-1 to accent-4 and danger; invalid: and has-invalid: for neutral and danger.",
     none: "No group- or dark: variants. Dark mode comes from the theme's light-dark() tokens.",
   },

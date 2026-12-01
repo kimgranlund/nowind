@@ -193,4 +193,10 @@ export function steps({ levels = [], level } = {}) {
   return { max: Math.max(0, levels.length - 1), index: Math.max(0, levels.indexOf(level)) };
 }
 
-export const DERIVE = { chart, dots, steps };
+// A trace's roll-up: failed if any step failed, running while one runs, waiting when none has started, else done.
+export function trace({ items = [] } = {}) {
+  const s = items.map((i) => i.state);
+  return { state: s.includes("failed") ? "failed" : s.includes("running") ? "running" : s.length && s.every((x) => x === "waiting") ? "waiting" : "done" };
+}
+
+export const DERIVE = { chart, dots, steps, trace };

@@ -85,7 +85,7 @@ def trace_step(status, label, note="", detail="", open_=False, first=False, last
     after = rule(status)
     seg = lambda on, cls: f'<span class="grow{" " + cls if on else ""}" aria-hidden="true"></span>'
     body = f"""
-      <div class="flex flex-col gap-3xs px-control pb-xs"><p class="text-base fg-neutral-11">{detail}</p></div>""" if detail else ""
+      <div class="flex flex-col gap-3xs px-control pb-xs"><p class="text-base fg-neutral-11 whitespace-pre-line">{detail}</p></div>""" if detail else ""
     return f"""  <li class="flex gap-3xs">
     <div class="flex flex-col items-center shrink-0"><span class="flex flex-col items-center h-control">{seg(not first, rule(prev))}<span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full {tone}"><i class="icon icon-sm ph-bold {icon}{spin}"></i></span>{seg(not last, after)}</span>{seg(not last, after)}</div>
     <details class="group grow min-w-0"{" open" if open_ else ""}>
@@ -95,12 +95,14 @@ def trace_step(status, label, note="", detail="", open_=False, first=False, last
 
 
 TRACE = "\n".join([
+    '<div class="flex flex-col">',
     '<ol class="flex flex-col list-none p-0" role="list" aria-label="Agent trace">',
     trace_step("done", "Read configuration", "0.2 s", "Found nowind.config.json and three page templates.", first=True),
     trace_step("running", "Build assets", detail="Bundling 34 stylesheets into dist/nowind.min.css.", open_=True),
     trace_step("pending", "Review output", prev="running"),
     trace_step("failed", "Validate content", detail="One example is missing a label.", last=True, prev="pending"),
     "</ol>",
+    "</div>",
 ])
 
 
