@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Agent chat, checked live:** a surface's step counts a component kind that repeats (TextField ×2), so its names add up to its total, and a step that takes under a millisecond says so, not 0 ms.
+
 - **Faster check self-test:** `node scripts/check.mjs --self-test` runs its breaks several at once (about 1¾ minutes, from 9½), and skips itself when nothing it depends on (the scripts, the contracts, the theme, `AGENTS.md`, the files its breaks change) has changed since it last passed on this machine; `--force` runs it anyway, and a release always does. `node scripts/review.mjs` loads its pages in several tabs at once (`--jobs n`; each tab in its own browser context), so `review all` takes about 4½ minutes, from 14; the findings are the same, in the same order.
 
 ## 0.26.1 (2026-12-01)

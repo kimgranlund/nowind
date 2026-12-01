@@ -262,8 +262,9 @@ export function createPlaygroundGateway(root) {
           if (cut) cuts.push(s.label);
         }
         const n = (k, one, many = `${one}s`) => `${k.toLocaleString("en")} ${k === 1 ? one : many}`;
-        // A time under a tenth of a second reads in milliseconds, so a quick step says it ran (12 ms), not 0.0 s.
-        const secs = (t) => { const ms = Date.now() - t; return ms < 100 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`; };
+        // A time under a tenth of a second reads in milliseconds, so a quick step says it ran (12 ms), not 0.0 s; under a
+        // millisecond it says so, not 0 ms.
+        const secs = (t) => { const ms = Date.now() - t; return ms < 1 ? "under 1 ms" : ms < 100 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`; };
         // Each step says what it did (label), its time, a phrase for the trace's one-line summary (brief) and, behind
         // the row, what it read, produced or found (detail, one fact a line).
         if (sources.length) send({ type: "step", id: "context", label: `Read ${n(sources.length, "context source")}${cuts.length ? `; ${cuts.join(", ")} cut to fit` : ""}`, status: "done", time: secs(started), brief: `read ${n(sources.length, "source")}`, detail: read.join("\n") });
@@ -322,7 +323,9 @@ export function createPlaygroundGateway(root) {
               results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call render_ui again:\n- ${problems.slice(0, 12).join("\n- ")}` });
             } else {
               surfaces++;
-              const kinds = [...new Set(call.input.components.map((c) => c.component))];
+              // Each kind once, with its count when it repeats (TextField ×2), so the names add up to the total.
+              const counts = call.input.components.reduce((m, c) => m.set(c.component, (m.get(c.component) || 0) + 1), new Map());
+              const kinds = [...counts].map(([k, c]) => (c > 1 ? `${k} ×${c}` : k));
               const bound = [];
               const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) bound.push(v.path); else Object.values(v).forEach(walk); } };
               call.input.components.forEach(walk);
