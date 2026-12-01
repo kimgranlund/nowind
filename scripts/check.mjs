@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy forty-five ways and confirm each check fails
+//   node scripts/check.mjs --self-test  break a copy forty-seven ways, several at once, and confirm each check fails;
+//                                       skipped when no script and no file a break changes has changed since it last
+//                                       passed on this machine
+//   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
-import { tmpdir } from "node:os";
-import { execFileSync } from "node:child_process";
+import { tmpdir, availableParallelism } from "node:os";
+import { execFileSync, execFile } from "node:child_process";
 import { validate } from "./schema.mjs";
 import { checkContracts } from "./contracts.mjs";
 
@@ -292,79 +296,112 @@ console.log(cut.join(" "));`;
   return errors;
 }
 
-if (process.argv.includes("--self-test")) {
-  const breaks = [
-    ["semantic class in an example", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bp-md\b/, "$1p-surface")],
-    ["control without a border", "site/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-control\b[^"]*?)\bborder\b/, "$1border-0")],
-    ["comment in theme CSS", "theme/theme.colors.css", (s) => s.replace(":root {", ":root {\n  /* note */")],
-    ["color-mix()", "theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);")],
-    ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
-    ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
-    ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
-    ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
-    ["playground context source cut at its maxChars", "site/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 170000', '"maxChars": 90000'), "longer than its maxChars"],
-    ["variant on a derived value its function doesn't make", "contracts/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
-    ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
-    ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
-    ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
-    ["pattern tree using a component its docs entry doesn't name", "contracts/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
-    ["manifest naming a missing token inside var()", "theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
-    ["widget tree whose root is the wrong size", "contracts/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
-    ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs"', '"flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6"'), "card: gap gap-2xs"],
-    ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('style="--x: ', 'style="left: 2px; --x: '), "style sets left"],
-    ["block tree embedding a pattern its docs entry doesn't name", "contracts/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
-    ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
-    ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
-    ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
-    ["pseudo part drawn by a class the contract doesn't render", "contracts/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
-    ["contract off the shared schema", "contracts/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
-    ["don't its rule doesn't flag", "contracts/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
-    ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
-    ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
-    ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
-    ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
-    ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],
-    ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>')],
-    ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-nested )px-nested( rounded-full border)/, "$1px-2xs$2")],
-    ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-md rounded-md bg-neutral-1 border border-neutral-6', '<div class="p-md rounded-sm bg-neutral-1 border border-neutral-6')],
-    ["class that doesn't exist", "site/components.html", (s) => s.replace("hover:bg-neutral-4 pressed:bg-white", "hover:bg-neutral-4 pressed:bg-neutral-13")],
-    ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-nested', '<button class="inline-flex items-center h-full px-nested')],
-    ["palette step off its job", "site/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>')],
-    ["text on a solid off its contrast token", "site/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12")],
-    ["table header off the size contract", "site/components.html", (s) => s.replace('<th class="text-start h-control px-control text-sm font-medium', '<th class="text-start h-control px-control font-medium')],
-    ["text off the size contract", "site/components.html", (s) => s.replace('<li class="flex items-center gap-xs text-base">', '<li class="flex items-center gap-xs text-sm">')],
-    ["field box sized by padding", "site/components.html", (s) => s.replace(/<div class="flex items-center gap-gutter h-control px-control rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-xs ps-xs pe-sm gap-gutter rounded-sm border bg-neutral-1">$1')],
-    ["two classes set one property", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bh-control\b/, "$1h-control h-full")],
-    ["oval round marker", "site/components.html", (s) => s.replace(/size-nested shrink-0 rounded-full border-2/, "p-3xs rounded-full border-2")],
-    ["control gap from the space scale", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?h-control px-control )/, "$1gap-xs ")],
-    ["control sized by padding", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?<button class="[^"]*?)\bh-control px-control\b/, "$1py-xs px-sm")],
-    ["text padding at an icon edge", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bps-xs pe-sm\b/, "$1px-sm")],
-    ["page CSS reusing a Nowind class", "site/specimen.html", (s) => s.replace(".spec-grid {", ".grid {")],
-    ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4")],
-  ];
-  let ok = true;
-  for (const [name, file, mutate, expect] of breaks) {
-    const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
-    try {
-      cpSync(repo, tmp, { recursive: true, filter: (p) => !p.includes(`${join(repo, ".git")}`) });
-      const target = join(tmp, file);
-      const before = existsSync(target) ? readFileSync(target, "utf8") : "";
-      const after = mutate(before);
-      if (after === before) { console.log(`FAIL  self-test "${name}": the mutation did not apply`); ok = false; continue; }
-      writeFileSync(target, after);
-      const errors = check(tmp);
-      const hit = expect ? errors.find((e) => e.includes(expect)) : errors[0];
-      if (hit) console.log(`PASS  self-test "${name}" is caught: ${hit}`);
-      else { console.log(`FAIL  self-test "${name}" was not caught`); ok = false; }
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
-    }
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+const BREAKS = [
+  ["semantic class in an example", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bp-md\b/, "$1p-surface")],
+  ["control without a border", "site/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-control\b[^"]*?)\bborder\b/, "$1border-0")],
+  ["comment in theme CSS", "theme/theme.colors.css", (s) => s.replace(":root {", ":root {\n  /* note */")],
+  ["color-mix()", "theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);")],
+  ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
+  ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
+  ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
+  ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
+  ["playground context source cut at its maxChars", "site/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 170000', '"maxChars": 90000'), "longer than its maxChars"],
+  ["variant on a derived value its function doesn't make", "contracts/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
+  ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
+  ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"', 'BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"'), "which the recipe doesn't make"],
+  ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
+  ["pattern tree using a component its docs entry doesn't name", "contracts/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
+  ["manifest naming a missing token inside var()", "theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
+  ["widget tree whose root is the wrong size", "contracts/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
+  ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs"', '"flex flex-col gap-2xs p-md rounded-md bg-neutral-1 border border-neutral-6"'), "card: gap gap-2xs"],
+  ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('style="--x: ', 'style="left: 2px; --x: '), "style sets left"],
+  ["block tree embedding a pattern its docs entry doesn't name", "contracts/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
+  ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
+  ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
+  ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
+  ["pseudo part drawn by a class the contract doesn't render", "contracts/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
+  ["contract off the shared schema", "contracts/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
+  ["don't its rule doesn't flag", "contracts/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
+  ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
+  ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
+  ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"')],
+  ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n"],
+  ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n"],
+  ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>')],
+  ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-nested )px-nested( rounded-full border)/, "$1px-2xs$2")],
+  ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-md rounded-md bg-neutral-1 border border-neutral-6', '<div class="p-md rounded-sm bg-neutral-1 border border-neutral-6')],
+  ["class that doesn't exist", "site/components.html", (s) => s.replace("hover:bg-neutral-4 pressed:bg-white", "hover:bg-neutral-4 pressed:bg-neutral-13")],
+  ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-nested', '<button class="inline-flex items-center h-full px-nested')],
+  ["palette step off its job", "site/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>')],
+  ["text on a solid off its contrast token", "site/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12")],
+  ["table header off the size contract", "site/components.html", (s) => s.replace('<th class="text-start h-control px-control text-sm font-medium', '<th class="text-start h-control px-control font-medium')],
+  ["text off the size contract", "site/components.html", (s) => s.replace('<li class="flex items-center gap-xs text-base">', '<li class="flex items-center gap-xs text-sm">')],
+  ["field box sized by padding", "site/components.html", (s) => s.replace(/<div class="flex items-center gap-gutter h-control px-control rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-xs ps-xs pe-sm gap-gutter rounded-sm border bg-neutral-1">$1')],
+  ["two classes set one property", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bh-control\b/, "$1h-control h-full")],
+  ["oval round marker", "site/components.html", (s) => s.replace(/size-nested shrink-0 rounded-full border-2/, "p-3xs rounded-full border-2")],
+  ["control gap from the space scale", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?h-control px-control )/, "$1gap-xs ")],
+  ["control sized by padding", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?<button class="[^"]*?)\bh-control px-control\b/, "$1py-xs px-sm")],
+  ["text padding at an icon edge", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bps-xs pe-sm\b/, "$1px-sm")],
+  ["page CSS reusing a Nowind class", "site/specimen.html", (s) => s.replace(".spec-grid {", ".grid {")],
+  ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4")],
+];
+
+// One break in a copy of the repository: whether check() caught it, and the line that says so.
+function runBreak([name, file, mutate, expect]) {
+  const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
+  try {
+    cpSync(repo, tmp, { recursive: true, filter: (p) => !p.includes(`${join(repo, ".git")}`) });
+    const target = join(tmp, file);
+    const before = existsSync(target) ? readFileSync(target, "utf8") : "";
+    const after = mutate(before);
+    if (after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation did not apply` };
+    writeFileSync(target, after);
+    const errors = check(tmp);
+    const hit = expect ? errors.find((e) => e.includes(expect)) : errors[0];
+    return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught` };
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
   }
-  console.log(ok ? "self-test: every break was caught" : "self-test: a break was missed");
-  process.exit(ok ? 0 : 1);
 }
 
-const errors = check(repo);
-for (const e of errors) console.log(`ERROR ${e}`);
-console.log(`check: ${errors.length} error(s)`);
-process.exit(errors.length ? 1 : 0);
+const single = process.argv.indexOf("--self-test-break");
+if (single > -1) {
+  // A worker the self-test starts: one break, by its index.
+  const r = runBreak(BREAKS[Number(process.argv[single + 1])]);
+  console.log(r.line);
+  process.exitCode = r.ok ? 0 : 1;
+} else if (process.argv.includes("--self-test")) {
+  // The pass is keyed on every script (the checks and what they run), AGENTS.md and every file a break changes; a key
+  // that passed before on this machine is skipped, unless --force.
+  const keyed = [...walk(join(repo, "scripts")).filter((p) => /\.(mjs|py)$/.test(p)), join(repo, "AGENTS.md"), ...BREAKS.map((b) => join(repo, b[1]))];
+  const hash = createHash("sha256");
+  for (const f of [...new Set(keyed)].sort()) hash.update(`${relative(repo, f)}\0`).update(existsSync(f) ? readFileSync(f) : "").update("\0");
+  const stamp = join(tmpdir(), `nowind-selftest-${hash.digest("hex").slice(0, 20)}.ok`);
+  if (!process.argv.includes("--force") && existsSync(stamp)) {
+    console.log("self-test: skipped, nothing it depends on changed since it last passed (--force runs it)");
+  } else {
+    // Each break runs in its own process, several at once.
+    const width = Math.max(1, Math.min(8, availableParallelism() - 2));
+    const results = [];
+    let next = 0;
+    const worker = async () => {
+      while (next < BREAKS.length) {
+        const i = next++;
+        results[i] = await new Promise((done) => execFile(process.execPath, [fileURLToPath(import.meta.url), "--self-test-break", String(i)], { maxBuffer: 1 << 26 }, (err, stdout, stderr) =>
+          done({ ok: !err, line: stdout.trim() || `FAIL  self-test "${BREAKS[i][0]}": ${String(stderr || err?.message).trim().split("\n")[0]}` })));
+      }
+    };
+    await Promise.all(Array.from({ length: width }, worker));
+    for (const r of results) console.log(r.line);
+    const ok = results.every((r) => r.ok);
+    if (ok) writeFileSync(stamp, "");
+    console.log(ok ? "self-test: every break was caught" : "self-test: a break was missed");
+    process.exitCode = ok ? 0 : 1;
+  }
+} else {
+  const errors = check(repo);
+  for (const e of errors) console.log(`ERROR ${e}`);
+  console.log(`check: ${errors.length} error(s)`);
+  process.exitCode = errors.length ? 1 : 0;
+}

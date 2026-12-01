@@ -69,7 +69,7 @@ try {
   run("components", process.execPath, ["scripts/components.mjs"]);
   run("templates", "python3", ["scripts/templates.py"]);
   run("check", process.execPath, ["scripts/check.mjs"]);
-  run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test"]);
+  run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test", "--force"]);
   run("review all", process.execPath, ["scripts/review.mjs", "all"]);
 } catch (e) {
   restore();
