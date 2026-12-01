@@ -8,6 +8,8 @@
 
 - **Faster layout audit:** `?audit=layout` measures the card padding once per value instead of once per element, so the changelog page audits in 31 ms, not 7 s; `node scripts/review.mjs form` takes 18 seconds, from 3 minutes, and `review all` about 2½ minutes, from 4½, with the same findings. The behaviour check sends each element's forced states in one batch and starts the slowest pages first, by the times the last run saved (`review/timings.json`, not committed), so it takes 45 seconds, from 70; `review all` now takes about 1¾ minutes.
 
+- **Chart labels:** x labels count from the current point, in one even step at each width, so none overlaps it (Metric's W24 and W25 on a phone); a current label at a line or area's end leans inward, so the edge no longer cuts it off (Stocks' 15:30).
+
 ## 0.26.2 (2026-12-01)
 
 - **Agent chat, checked live:** a surface's step counts a component kind that repeats (TextField ×2), so its names add up to its total, and a step that takes under a millisecond says so, not 0 ms.

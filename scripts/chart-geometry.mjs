@@ -95,7 +95,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
   const cardFloor = size === "full" && !range && s.min === 0;
   // Labels: about three in a narrow box, about six from the @md container width up. A curve's end labels sit on the
-  // box's edges, so they go, and the tiers spread over its inner points.
+  // box's edges, so they go, and the tiers spread over its inner points. The current label always shows: the tiers count
+  // from it, so no label sits closer to it than to the next, and at a curve's end it leans inward, off the edge.
   const inner = curve ? Math.max(1, n - 2) : n;
   const every = Math.max(1, Math.ceil(inner / 3)), half = Math.max(1, Math.ceil(inner / 6));
   // Bars share the width evenly. Columns and stacked columns keep one gap, 0.7 of a bar, between bars and at both
@@ -105,12 +106,16 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const cw = 100 / (n + ratio * (n - 1 + 2 * edge)), cg = cw * ratio;
   const colX = (i) => edge * cg + i * (cw + cg);
   const xOf = (i) => r(curve ? (n === 1 ? 50 : (i / (n - 1)) * 100) : bars ? colX(i) + cw / 2 : (i + 0.5) * slot);
+  const at = data.findIndex((d) => d.current === true);
+  const from = at >= 0 ? at : curve ? 1 : 0;  // without a current point a curve counts from its first inner point
+  const leans = curve && (at === 0 || at === n - 1);
   const points = data.map((d, i) => {
     const edge = curve && (i === 0 || i === n - 1);
-    const k = curve ? i - 1 : i;  // a curve counts its tiers from the first inner point, since its end labels go
-    const tier = edge ? "none" : k % every === 0 ? "all" : k % half === 0 ? "wide" : "none";
-    const show = d.current === true || tier === "all" ? "flex" : tier === "wide" ? "hidden @md:flex" : "hidden";  // by tier; the current one always
-    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d) };
+    const k = Math.abs(i - from);
+    // Each width keeps one even step. A current label leaning off a curve's end reaches over its neighbour's place in the closer, wide step.
+    const narrow = !edge && k % every === 0, wide = !edge && k % half === 0 && !(leans && k <= half);
+    const show = d.current === true || (narrow && wide) ? "flex" : wide ? "hidden @md:flex" : narrow ? "flex @md:hidden" : "hidden";
+    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: edge && n > 1 ? (i ? "justify-end" : "justify-start") : "justify-center", nudge: edge && n > 1 ? (i ? "me-2xs" : "ms-2xs") : "" };
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));

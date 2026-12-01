@@ -652,7 +652,7 @@
                     "part": "axis-float-label",
                     "element": "span",
                     "each": "plot.points",
-                    "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center justify-center {item.show}",
+                    "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center {item.lean} {item.show}",
                     "attrs": {
                       "style": "--x: {item.cx}%"
                     },
@@ -660,7 +660,7 @@
                       {
                         "part": "axis-float-pill",
                         "element": "span",
-                        "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill}",
+                        "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
                         "text": "{item.label}"
                       }
                     ]
@@ -685,7 +685,7 @@
                 "part": "axis-label",
                 "element": "span",
                 "each": "plot.points",
-                "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center justify-center {item.show}",
+                "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center {item.lean} {item.show}",
                 "attrs": {
                   "style": "--x: {item.cx}%"
                 },
@@ -693,7 +693,7 @@
                   {
                     "part": "axis-pill",
                     "element": "span",
-                    "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill}",
+                    "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
                     "text": "{item.label}"
                   }
                 ]
