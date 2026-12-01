@@ -321,10 +321,11 @@ async function main() {
   ws.addEventListener("message", (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.id && waiting.has(msg.id)) { const { res, rej } = waiting.get(msg.id); waiting.delete(msg.id); msg.error ? rej(new Error(msg.error.message)) : res(msg.result); }
-    else listeners.forEach((l) => l(msg));
+    else [...listeners].forEach((l) => l(msg));
   });
   const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; waiting.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
-  const once = (method, sessionId) => new Promise((res) => { const l = (m) => { if (m.method === method && m.sessionId === sessionId) { listeners.splice(listeners.indexOf(l), 1); res(m.params); } }; listeners.push(l); });
+  // An event listener; a timeout removes it, so a stale one never takes the tab's next event.
+  const once = (method, sessionId, ms) => new Promise((res) => { const drop = () => { const k = listeners.indexOf(l); if (k > -1) listeners.splice(k, 1); }; const l = (m) => { if (m.method === method && m.sessionId === sessionId) { drop(); res(m.params); } }; listeners.push(l); if (ms) setTimeout(() => { drop(); res(null); }, ms); });
 
   // A tab in a browser context of its own, so its stored root size never reaches another tab.
   const openTab = async () => {
@@ -339,7 +340,7 @@ async function main() {
   // Navigate and wait for load, at most 15 seconds, so a page that never finishes loading cannot hang the run.
   const go = async (url, sessionId_ = sessionId) => {
     const sessionId = sessionId_;
-    const loaded = once("Page.loadEventFired", sessionId); await send("Page.navigate", { url }, sessionId); await Promise.race([loaded, new Promise((r) => setTimeout(r, 15000))]);
+    const loaded = once("Page.loadEventFired", sessionId, 15000); await send("Page.navigate", { url }, sessionId); await loaded;
     // A page that draws after load (the A2UI gallery) says so on the root; wait for it, at most 10s.
     await send("Runtime.evaluate", { expression: `(async () => { for (let i = 0; i < 100 && document.documentElement.dataset.gallery !== "ready" && (document.documentElement.dataset.gallery || /[?&]gallery/.test(location.search)); i++) await new Promise((r) => setTimeout(r, 100)); return 1; })()`, awaitPromise: true }, sessionId);
   };
@@ -439,7 +440,9 @@ async function main() {
       if (process.stdout.isTTY) process.stdout.write(`\rreview ${domain}: ${done}/${total}`);
     }
   };
-  const width_ = Math.max(1, Math.min(jobs.length, Number(opt("jobs", String(Math.min(6, Math.max(1, Math.floor(availableParallelism() / 3))))))));
+  const asked = opt("jobs", String(Math.min(6, Math.max(1, Math.floor(availableParallelism() / 3)))));
+  if (!/^[1-9]\d*$/.test(asked || "")) { console.error(`review: --jobs takes a positive whole number, not ${asked}`); process.exit(2); }
+  const width_ = Math.min(jobs.length, Number(asked));
   const tabs = [sessionId, ...(await Promise.all(Array.from({ length: width_ - 1 }, openTab)))];
   await Promise.all(tabs.map(worker));
   findings.push(...results.flat());

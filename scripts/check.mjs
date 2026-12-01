@@ -2,8 +2,8 @@
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
 //   node scripts/check.mjs --self-test  break a copy forty-seven ways, several at once, and confirm each check fails;
-//                                       skipped when no script and no file a break changes has changed since it last
-//                                       passed on this machine
+//                                       skipped when no file in the repository has changed since it last passed on
+//                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -372,9 +372,10 @@ if (single > -1) {
   console.log(r.line);
   process.exitCode = r.ok ? 0 : 1;
 } else if (process.argv.includes("--self-test")) {
-  // The pass is keyed on every script (the checks and what they run), the contracts, the theme, AGENTS.md and every file
-  // a break changes. A key that passed before on this machine is skipped, unless --force.
-  const keyed = [...walk(join(repo, "scripts")).filter((p) => /\.(mjs|py)$/.test(p)), ...walk(join(repo, "contracts")), ...walk(join(repo, "theme")), join(repo, "AGENTS.md"), ...BREAKS.map((b) => join(repo, b[1]))];
+  // The pass is keyed on every file the checks can read (all but git's, the review's output and local settings) and
+  // every file a break changes. A key that passed before on this machine is skipped, unless --force.
+  const skip = new Set([".git", "node_modules", "review", ".claude", ".env", ".DS_Store"]);
+  const keyed = [...readdirSync(repo).filter((n) => !skip.has(n)).flatMap((n) => (statSync(join(repo, n)).isDirectory() ? walk(join(repo, n)) : [join(repo, n)])).filter((p) => !p.endsWith(".DS_Store")), ...BREAKS.map((b) => join(repo, b[1]))];
   const hash = createHash("sha256");
   for (const f of [...new Set(keyed)].sort()) hash.update(`${relative(repo, f)}\0`).update(existsSync(f) ? readFileSync(f) : "").update("\0");
   const stamp = join(tmpdir(), `nowind-selftest-${hash.digest("hex").slice(0, 20)}.ok`);
