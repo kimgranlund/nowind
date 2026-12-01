@@ -2,7 +2,7 @@
 (sign in, change a setting, filter a list). Same shape as component_docs.py, plus "components": the component slugs it
 is built from, linked from its page. Utility classes only."""
 
-from component_docs import BTN, BTN_PRIMARY, BTN_SECONDARY, BOX, BARE, CARD, GHOST_ICON, response_actions, trace_step, composer, otp
+from component_docs import BTN, BTN_PRIMARY, BTN_SECONDARY, BOX, BARE, CARD, GHOST_ICON, response_actions, trace_step, trace_rolled, composer, otp
 
 LABEL = "text-sm font-medium"
 HELP = "text-sm fg-neutral-11"
@@ -639,9 +639,7 @@ PATTERNS = [
   <div class="flex flex-col gap-md" role="log" aria-label="Release review messages">
     <div class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">What changed in this release?</p></div>
     <div class="flex flex-col gap-sm" role="article" aria-label="Agent">
-      <ol class="flex flex-col list-none p-0" role="list" aria-label="Agent trace">
-{trace_step("done", "Read the changelog", "0.4 s", first=True, last=True)}
-      </ol>
+{trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done", "Read the changelog", "0.4 s", "CHANGELOG.md: 14,210 characters", first=True), trace_step("done", "Wrote 24 words", "1.7 s", "Sonnet 5.5, thinking off\nStopped at the end of its answer", last=True)])}
       <div class="flex flex-col gap-xs max-w-text">
         <p class="text-base">The release updates component guidance and examples:</p>
         <ul class="flex flex-col gap-3xs ps-md list-disc text-base"><li>Five new components, from Trace to Composer.</li><li>Patterns as a section of their own.</li></ul>

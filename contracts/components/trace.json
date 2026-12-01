@@ -602,7 +602,7 @@
           {
             "label": "Read 4 context sources",
             "state": "done",
-            "status": "0.1 s",
+            "status": "38 ms",
             "detail": "Class registry: 85,429 characters\nComponent registry: 84,401 characters"
           },
           {
@@ -614,7 +614,7 @@
           {
             "label": "Drew settings-row",
             "state": "done",
-            "status": "0.0 s",
+            "status": "12 ms",
             "detail": "3 components: Column, Text, CheckBox\nBinds /mentions\nPassed the catalog check"
           }
         ]

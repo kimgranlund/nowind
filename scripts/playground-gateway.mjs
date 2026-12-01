@@ -262,7 +262,8 @@ export function createPlaygroundGateway(root) {
           if (cut) cuts.push(s.label);
         }
         const n = (k, one, many = `${one}s`) => `${k.toLocaleString("en")} ${k === 1 ? one : many}`;
-        const secs = (t) => `${((Date.now() - t) / 1000).toFixed(1)} s`;
+        // A time under a tenth of a second reads in milliseconds, so a quick step says it ran (12 ms), not 0.0 s.
+        const secs = (t) => { const ms = Date.now() - t; return ms < 100 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`; };
         // Each step says what it did (label), its time, a phrase for the trace's one-line summary (brief) and, behind
         // the row, what it read, produced or found (detail, one fact a line).
         if (sources.length) send({ type: "step", id: "context", label: `Read ${n(sources.length, "context source")}${cuts.length ? `; ${cuts.join(", ")} cut to fit` : ""}`, status: "done", time: secs(started), brief: `read ${n(sources.length, "source")}`, detail: read.join("\n") });

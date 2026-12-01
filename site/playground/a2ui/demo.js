@@ -30,14 +30,14 @@ function apply() {
   errorsBox.innerHTML = problems.map((p) => `<p class="text-sm fg-danger">${esc(p)}</p>`).join("");
 }
 
-// The menu: the sample form, the patterns, then every component in the catalog. A component loads as a surface built from its
-// contract's first example: bound props read and write /sample, a component that takes children gets a few, and one
+// The menu: the sample form, the patterns, then every component in the catalog, and each further example a contract
+// has (Trace · Rolled up). A component loads as a surface built from its contract's first example, or the one named: bound props read and write /sample, a component that takes children gets a few, and one
 // with an action sends press.
 const SLIDES = ["Colour", "Geometry", "Contracts"];
 const PICTURE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect width='160' height='90' fill='%233b82f6'/%3E%3Cpath d='M0 70 50 35l30 25 25-15 55 45H0z' fill='%231e3a8a'/%3E%3C/svg%3E";
-function surfaceFor(name, surfaceId = "sample") {
+function surfaceFor(name, surfaceId = "sample", example) {
   const contract = lib.contracts[name], schema = lib.catalog.components[name];
-  const ex = structuredClone(contract.examples[0]?.props || {});
+  const ex = structuredClone((contract.examples.find((e) => e.id === example) || contract.examples[0])?.props || {});
   const nodes = [], data = {};
   const root = { id: "root", component: name };
   for (const [k, p] of Object.entries(contract.props)) {
@@ -76,11 +76,14 @@ function patternSurface(id, surfaceId = "sample", kind = "patterns") {
     { updateComponents: { surfaceId, components: p.components } },
   ];
 }
+// A contract's examples after its first, each a surface of its own; its id names it (rolled → Rolled).
+const more = (n) => (lib.contracts[n].examples || []).slice(1);
+const label = (id) => id[0].toUpperCase() + id.slice(1).replace(/-/g, " ");
 const load = $("[data-load]");
-load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Patterns">${Object.entries(lib.catalog.patterns || {}).map(([id, p]) => `<option value="pattern:${id}">${p.name}</option>`).join("")}</optgroup><optgroup label="Blocks">${Object.entries(lib.catalog.blocks || {}).map(([id, b]) => `<option value="block:${id}">${b.name}</option>`).join("")}</optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().map((n) => `<option value="${n}">${n}</option>`).join("")}</optgroup>`;
+load.innerHTML = `<option value="">Load…</option><optgroup label="Samples"><option value="sample">Contact form</option></optgroup><optgroup label="Patterns">${Object.entries(lib.catalog.patterns || {}).map(([id, p]) => `<option value="pattern:${id}">${p.name}</option>`).join("")}</optgroup><optgroup label="Blocks">${Object.entries(lib.catalog.blocks || {}).map(([id, b]) => `<option value="block:${id}">${b.name}</option>`).join("")}</optgroup><optgroup label="Catalog">${Object.keys(lib.catalog.components).sort().flatMap((n) => [`<option value="${n}">${n}</option>`, ...more(n).map((e) => `<option value="${n}#${e.id}">${n} · ${label(e.id)}</option>`)]).join("")}</optgroup>`;
 load.addEventListener("change", () => {
   if (!load.value) return;
-  editor.value = load.value === "sample" ? sample : JSON.stringify(load.value.startsWith("pattern:") ? patternSurface(load.value.slice(8)) : load.value.startsWith("block:") ? patternSurface(load.value.slice(6), "sample", "blocks") : surfaceFor(load.value), null, 2);
+  editor.value = load.value === "sample" ? sample : JSON.stringify(load.value.startsWith("pattern:") ? patternSurface(load.value.slice(8)) : load.value.startsWith("block:") ? patternSurface(load.value.slice(6), "sample", "blocks") : surfaceFor(...load.value.split("#").flatMap((x, i) => (i ? ["sample", x] : [x]))), null, 2);
   apply();
   load.value = "";
 });
@@ -98,7 +101,8 @@ if (new URLSearchParams(location.search).has("gallery")) {
   const frames = [
     ...Object.entries(lib.catalog.blocks || {}).map(([id, b]) => [`block-${id}`, b.name, patternSurface(id, `gb-${id}`, "blocks")]),
     ...Object.entries(lib.catalog.patterns || {}).map(([id, p]) => [`pattern-${id}`, p.name, patternSurface(id, `g-${id}`)]),
-    ...Object.keys(lib.catalog.components).sort().map((n) => [`component-${n.toLowerCase()}`, n, surfaceFor(n, `g-${n.toLowerCase()}`)]),
+    ...Object.keys(lib.catalog.components).sort().flatMap((n) => [[`component-${n.toLowerCase()}`, n, surfaceFor(n, `g-${n.toLowerCase()}`)],
+      ...more(n).map((e) => [`component-${n.toLowerCase()}-${e.id}`, `${n} · ${label(e.id)}`, surfaceFor(n, `g-${n.toLowerCase()}-${e.id}`, e.id)])]),
   ];
   const section = document.createElement("section");
   section.setAttribute("aria-labelledby", "a2ui-gallery-title");

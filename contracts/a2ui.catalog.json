@@ -4046,9 +4046,18 @@
             {
               "label": "Read the changelog",
               "state": "done",
-              "status": "0.4 s"
+              "status": "0.4 s",
+              "detail": "CHANGELOG.md: 14,210 characters"
+            },
+            {
+              "label": "Wrote 24 words",
+              "state": "done",
+              "status": "1.7 s",
+              "detail": "Sonnet 5.5, thinking off\nStopped at the end of its answer"
             }
           ],
+          "summary": "Read the changelog, wrote 24 words",
+          "time": "2.1 s",
           "component": "Trace"
         },
         {

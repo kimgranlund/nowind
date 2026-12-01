@@ -106,17 +106,24 @@ TRACE = "\n".join([
 ])
 
 
-TRACE_ROLLED = "\n".join([
-    '<div class="flex flex-col">',
-    '<details class="group">',
-    '  <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="Read 4 sources, wrote 64 words, drew settings-row, 8.7 s"><span class="icon" aria-hidden="true"><span class="inline-flex items-center justify-center size-nested rounded-full bg-success-3 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i></span></span><span class="grow min-w-0 truncate">Read 4 sources, wrote 64 words, drew settings-row</span><span class="text-sm tabular-nums whitespace-nowrap fg-neutral-11">8.7 s</span><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90" aria-hidden="true"></i></summary>',
-    '<ol class="flex flex-col list-none ps-0 pe-0 pb-0 pt-3xs" role="list" aria-label="Agent trace">',
-    trace_step("done", "Read 4 context sources", "0.1 s", "Class registry: 85,429 characters\nComponent registry: 84,401 characters", first=True),
+def trace_rolled(summary, time, steps, open_=False):
+    """A trace whose steps fold under one line: the summary, its done mark, the whole turn's time, and the steps behind it."""
+    return "\n".join([
+        '<div class="flex flex-col">',
+        f'<details class="group"{" open" if open_ else ""}>',
+        f'  <summary class="flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="{summary}, {time}"><span class="icon" aria-hidden="true"><span class="inline-flex items-center justify-center size-nested rounded-full bg-success-3 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i></span></span><span class="grow min-w-0 truncate">{summary}</span><span class="text-sm tabular-nums whitespace-nowrap fg-neutral-11">{time}</span><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90" aria-hidden="true"></i></summary>',
+        '<ol class="flex flex-col list-none ps-0 pe-0 pb-0 pt-3xs" role="list" aria-label="Agent trace">',
+        *steps,
+        "</ol>",
+        "</details>",
+        "</div>",
+    ])
+
+
+TRACE_ROLLED = trace_rolled("Read 4 sources, wrote 64 words, drew settings-row", "8.7 s", [
+    trace_step("done", "Read 4 context sources", "38 ms", "Class registry: 85,429 characters\nComponent registry: 84,401 characters", first=True),
     trace_step("done", "Wrote 64 words, then planned settings-row", "3.7 s", "Sonnet 5.5, thinking off\nRead 102,340 tokens of input, 98% from the cache\nStopped to draw a surface"),
-    trace_step("done", "Drew settings-row", "0.0 s", "3 components: Column, Text, CheckBox\nBinds /mentions\nPassed the catalog check", last=True),
-    "</ol>",
-    "</details>",
-    "</div>",
+    trace_step("done", "Drew settings-row", "12 ms", "3 components: Column, Text, CheckBox\nBinds /mentions\nPassed the catalog check", last=True),
 ])
 
 COMPOSER_SCRIPT = """<script>
@@ -159,7 +166,7 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
   <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
     <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
-    <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span data-chosen>Balanced model</span></button>
+    <button class="inline-flex items-center gap-gutter h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span data-chosen>Balanced model</span></button>
     <div id="{ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
       <span class="block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11" id="{ident}-models-head">Model</span>
       <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="{ident}-models-head">
