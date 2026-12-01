@@ -116,46 +116,59 @@ LENS_SVG = ('<svg width="0" height="0" class="absolute" aria-hidden="true" focus
 
 CUR_SEC = ' aria-current="true"'
 CUR_PAGE = ' aria-current="page"'
+TAB_OFF = ' tabindex="-1"'
 
 def site_map(path):
-    """The popover behind the bar's menu button: every section and its pages, the current page marked."""
-    def links(pages, two=False):
-        lis = "".join(
-            f'<li><a href="{rel(pp, path)}"{CUR_PAGE if pp == path else ""} class="inline-flex items-center w-fit h-nested px-nested rounded-xs no-underline text-body-sm {"bg-component-accent-1 fg-accent-1 font-medium" if pp == path else "state fg-weak hover:fg"}">{label}</a></li>'
-            for pp, label in pages)
-        return f'<ul role="list" class="grid {"grid-cols-2 gap-x-md" if two else "grid-cols-1"}">{lis}</ul>'
-    def col(name, pages, two=False, span=""):
-        return f'<div class="{span} flex flex-col gap-2xs min-w-0"><span class="px-nested text-kicker fg-weak">{name}</span>{links(pages, two)}</div>'
-    sec = dict(SECTIONS)
-    lead = [pp for pp in sec["Components"] if not pp[0].startswith("docs/c-")]
-    def group(g):
-        return (f'<div class="flex flex-col gap-3xs min-w-0"><span class="px-nested text-label fg-subtle">{g}</span>'
-                f'{links([(f"docs/c-{c['slug']}.html", c["name"]) for c in BY_GROUP if c["group"] == g])}</div>')
-    sizes = [sum(c["group"] == g for c in COMPONENTS) + 1 for g in GROUP_ORDER]
-    half, run, cut = sum(sizes) / 2, 0, len(GROUP_ORDER)
-    for i, n in enumerate(sizes):
-        if run + n / 2 > half:
-            cut = i
-            break
-        run += n
-    # Three stacks of groups, balanced by size, beside each other from md up.
-    total, stacks, cur, run = sum(sizes), [[], [], []], 0, 0
-    for g, n in zip(GROUP_ORDER, sizes):
-        if run + n / 2 > total * (cur + 1) / 3 and cur < 2:
-            cur += 1
-        stacks[cur].append(g)
-        run += n
-    groups = "".join(f'<div class="flex flex-col gap-sm min-w-0">{"".join(group(g) for g in st)}</div>' for st in stacks if st)
-    components = (f'<div class="sm:col-span-2 lg:col-span-3 flex flex-col gap-2xs min-w-0"><span class="px-nested text-kicker fg-weak">Components</span>'
-                  f'{links(lead, two=True)}<div class="grid grid-cols-1 md:grid-cols-3 gap-x-md gap-y-sm pt-2xs">{groups}</div></div>')
-    return f"""<div id="site-map" popover class="anchor-below w-full h-full overflow-y-auto bg fg border-t shadow-lg">
-  <nav aria-label="Site map" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-group max-w-container mx-auto px-grid py-region">
-    <div class="flex flex-col gap-group">{col("Docs", sec["Docs"])}{col("Specimen", sec["Specimen"])}{col("Classes", sec["Classes"])}{col("Playground", sec["Playground"])}</div>
-    {components}
-    {col("Patterns", sec["Patterns"])}
-    {col("Blocks", sec["Blocks"])}
-  </nav>
+    """The full-screen dialog behind the bar's text trigger: the sections stay (a strip on a phone, a rail from sm) while
+    one section's pages change beside them, in groups. It opens on this page's section, on this page. Its text is the
+    page's own tier, so nothing in it is smaller than the body. shared/site.js shows one section's panel at a time."""
+    cur = section_of(path) or SECTIONS[0][0]
+    def link(page):
+        pp, label = page
+        on = pp == path
+        return (f'<li><a href="{rel(pp, path)}"{CUR_PAGE + " autofocus" if on else ""} class="inline-flex items-center gap-2xs py-2xs rounded-xs no-underline text-body-md '
+                f'{"fg-accent-1-weak font-semibold" if on else "fg-weak hover:fg transition-colors"}">{label}</a></li>')
+    def block(name, pages):
+        head = f'<h3 class="text-body-md font-semibold">{name}</h3>' if name else ""
+        return f'<div class="flex flex-col min-w-0">{head}<ul role="list" class="flex flex-col list-none p-0">{"".join(link(x) for x in pages)}</ul></div>'
+    def groups(name, pages):
+        if name == "Components":
+            lead = [x for x in pages if not x[0].startswith("docs/c-")]
+            return [("Overview", lead)] + [(g, [(f"docs/c-{c['slug']}.html", c["name"]) for c in BY_GROUP if c["group"] == g]) for g in GROUP_ORDER]
+        if name == "Blocks":
+            widget = lambda x: x[0].startswith("docs/w-")
+            return [("Page sections", [x for x in pages if not widget(x)]), ("Widgets", [x for x in pages if widget(x)])]
+        return [("", pages)]
+    tabs = "".join(
+        f'<button type="button" role="tab" id="site-map-tab-{n.lower()}" aria-controls="site-map-{n.lower()}" aria-selected="{"true" if n == cur else "false"}"{"" if n == cur else TAB_OFF} '
+        f'class="inline-flex items-center shrink-0 w-fit px-0 py-xs rounded-none border-0 border-b-2 border-transparent selected:border-accent-1 bg-transparent fg-weak hover:fg selected:fg text-body-md font-medium cursor-pointer transition-colors"><span>{n}</span></button>'
+        for n, _ in SECTIONS)
+    def panel(n, pages):
+        gs = groups(n, pages)
+        if len(gs) == 1:  # one list: its pages flow into the columns themselves
+            body = f'<ul role="list" class="grid grid-cols-1 @sm:grid-cols-2 @lg:grid-cols-3 gap-x-lg list-none p-0">{"".join(link(x) for x in gs[0][1])}</ul>'
+        else:
+            # Up to three stacks of groups, in order, balanced by length; on a phone they follow one another.
+            total, stacks, at, run = sum(len(x) + 1 for _, x in gs), [[], [], []], 0, 0
+            for g in gs:
+                size = len(g[1]) + 1
+                if run + size / 2 > total * (at + 1) / 3 and at < 2: at += 1
+                stacks[at].append(block(*g))
+                run += size
+            body = f'<div class="grid grid-cols-1 @md:grid-cols-3 gap-x-lg gap-y-md">{"".join(f"""<div class="flex flex-col gap-md min-w-0">{"".join(x)}</div>""" for x in stacks if x)}</div>'
+        return f'<div role="tabpanel" id="site-map-{n.lower()}" aria-labelledby="site-map-tab-{n.lower()}">{body}</div>'
+    return f"""<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg fg overflow-hidden">
+<div class="flex flex-col h-full">
+  <div class="flex items-center justify-between gap-sm px-grid py-2xs border-b-2 border-strong">
+    <div class="tier-content"><h2 id="site-map-title" class="text-subtitle">Site map</h2></div>
+    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-default bg-transparent hover:bg-component-weak fg cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x"></i></button>
+  </div>
+  <div class="flex flex-col sm:flex-row grow min-h-0">
+    <div class="shrink-0 px-grid overflow-x-auto scrollbar-none"><div class="tier-content flex sm:flex-col gap-md sm:gap-2xs sm:w-sidebar sm:py-md" role="tablist" aria-label="Sections">{tabs}</div></div>
+    <div class="grow min-w-0 min-h-0 overflow-y-auto overscroll-contain px-grid py-md" data-site-map-pages><div class="tier-content @container">{"".join(panel(n, pages) for n, pages in SECTIONS)}</div></div>
+  </div>
 </div>
+</dialog>
 """
 
 def top(path):
@@ -203,7 +216,7 @@ def top(path):
   </div>
 </div>
 <div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">
-  <button type="button" popovertarget="site-map" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
+  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
   <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-strong bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘K</kbd></button>
   {step}
 </div>

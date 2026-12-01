@@ -10224,6 +10224,27 @@
       "page": "site/docs/classes.html#class-basis-0"
     },
     {
+      "class": "max-w-none",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "max-width: none",
+      "page": "site/docs/classes.html#class-max-w-none"
+    },
+    {
+      "class": "max-h-none",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "max-height: none",
+      "page": "site/docs/classes.html#class-max-h-none"
+    },
+    {
+      "class": "overscroll-contain",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "overscroll-behavior: contain",
+      "page": "site/docs/classes.html#class-overscroll-contain"
+    },
+    {
       "class": "max-w-text",
       "category": "Layout and misc",
       "semantic": false,

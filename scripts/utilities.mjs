@@ -341,6 +341,9 @@ for (const [f, v] of [["1/2", "50%"], ["1/3", "33.333333%"], ["2/3", "66.666667%
 add("basis-full", "flex-basis: 100%");
 add("basis-auto", "flex-basis: auto");
 add("basis-0", "flex-basis: 0%");
+add("max-w-none", "max-width: none");
+add("max-h-none", "max-height: none");
+add("overscroll-contain", "overscroll-behavior: contain");
 add("max-w-text", "max-width: var(--max-w-text)");
 add("max-w-prose", "max-width: var(--max-w-text)");
 add("max-w-form", "max-width: var(--max-w-form)");

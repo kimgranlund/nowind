@@ -127,6 +127,48 @@
   document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", open));
 })();
 
+// The site map: one section's pages show at a time, chosen by its tabs (a strip on a phone, a rail beside the pages from
+// sm). Opening it starts again at this page's section. Without script every section shows, one after another.
+(() => {
+  const dialog = document.getElementById("site-map");
+  if (!dialog) return;
+  const tabs = [...dialog.querySelectorAll("[role=tab]")], pages = dialog.querySelector("[data-site-map-pages]");
+  const home = tabs.find((t) => t.getAttribute("aria-selected") === "true");
+  const choose = (tab) => {
+    for (const t of tabs) {
+      t.setAttribute("aria-selected", t === tab);
+      t.tabIndex = t === tab ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+    }
+    pages.scrollTop = 0;
+    tab.scrollIntoView({ block: "nearest", inline: "center" });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => choose(t));
+    t.addEventListener("keydown", (e) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      choose(next);
+      next.focus();
+    });
+  });
+  choose(home);
+  // Closed, it goes back to this page's section, so it opens there with this page in view.
+  new MutationObserver(() => {
+    if (!dialog.open) choose(home);
+    else {
+      home.scrollIntoView({ block: "nearest", inline: "center" });
+      dialog.querySelector("[aria-current=page]")?.scrollIntoView({ block: "center" });
+    }
+  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  // A browser without invoker commands opens and closes it here.
+  if (!("commandForElement" in HTMLButtonElement.prototype)) {
+    document.querySelectorAll('[commandfor="site-map"]').forEach((b) => b.addEventListener("click", () => (b.getAttribute("command") === "close" ? dialog.close() : dialog.showModal())));
+  }
+})();
+
 // The lens, after Apple's Liquid Glass: each .lens element gets its own displacement map, drawn at its size and corner
 // radius. A pixel inside the rim band shows the backdrop from further in, along the edge's inward normal, by an amount
 // that grows towards the edge (a convex rim); the centre is untouched. Red, green and blue bend by slightly different

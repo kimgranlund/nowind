@@ -1262,7 +1262,7 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-320 classes.
+323 classes.
 
 | Class | Declarations |
 |---|---|
@@ -1556,6 +1556,9 @@ Variants: `hover:` on the 136 role-colour, opacity and cursor classes (inside `@
 | `.basis-full` | `flex-basis: 100%` |
 | `.basis-auto` | `flex-basis: auto` |
 | `.basis-0` | `flex-basis: 0%` |
+| `.max-w-none` | `max-width: none` |
+| `.max-h-none` | `max-height: none` |
+| `.overscroll-contain` | `overscroll-behavior: contain` |
 | `.max-w-text` | `max-width: var(--max-w-text)` |
 | `.max-w-prose` | `max-width: var(--max-w-text)` |
 | `.max-w-form` | `max-width: var(--max-w-form)` |
