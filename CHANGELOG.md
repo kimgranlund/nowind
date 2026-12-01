@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Faster check self-test:** `node scripts/check.mjs --self-test` runs its breaks several at once (about 1¾ minutes, from 9½), and skips itself when nothing it depends on (the scripts, `AGENTS.md`, the files its breaks change) has changed since it last passed on this machine; `--force` runs it anyway, and a release always does.
+- **Faster check self-test:** `node scripts/check.mjs --self-test` runs its breaks several at once (about 1¾ minutes, from 9½), and skips itself when nothing it depends on (the scripts, the contracts, the theme, `AGENTS.md`, the files its breaks change) has changed since it last passed on this machine; `--force` runs it anyway, and a release always does.
 
 ## 0.26.1 (2026-12-01)
 

@@ -372,9 +372,9 @@ if (single > -1) {
   console.log(r.line);
   process.exitCode = r.ok ? 0 : 1;
 } else if (process.argv.includes("--self-test")) {
-  // The pass is keyed on every script (the checks and what they run), AGENTS.md and every file a break changes; a key
-  // that passed before on this machine is skipped, unless --force.
-  const keyed = [...walk(join(repo, "scripts")).filter((p) => /\.(mjs|py)$/.test(p)), join(repo, "AGENTS.md"), ...BREAKS.map((b) => join(repo, b[1]))];
+  // The pass is keyed on every script (the checks and what they run), the contracts, the theme, AGENTS.md and every file
+  // a break changes. A key that passed before on this machine is skipped, unless --force.
+  const keyed = [...walk(join(repo, "scripts")).filter((p) => /\.(mjs|py)$/.test(p)), ...walk(join(repo, "contracts")), ...walk(join(repo, "theme")), join(repo, "AGENTS.md"), ...BREAKS.map((b) => join(repo, b[1]))];
   const hash = createHash("sha256");
   for (const f of [...new Set(keyed)].sort()) hash.update(`${relative(repo, f)}\0`).update(existsSync(f) ? readFileSync(f) : "").update("\0");
   const stamp = join(tmpdir(), `nowind-selftest-${hash.digest("hex").slice(0, 20)}.ok`);
