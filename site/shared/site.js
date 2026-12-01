@@ -414,7 +414,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 (() => {
   if (!window.nowindAudits().includes("layout")) return;
   const run = () => {
-    const out = [];
+    const out = [], padCache = new Map();
     const R = (e) => e.getBoundingClientRect();
     const cs = (e) => getComputedStyle(e);
     const px = (v) => parseFloat(v) || 0;
@@ -524,7 +524,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       // and start padding, or, for a table or a box holding one, the border and the first cell's start padding.
       {
         const surface = (k) => { const kc = cs(k); return visible(k) && !isControl(k) && kc.position !== "absolute" && !kc.display.startsWith("inline") && (px(kc.borderLeftWidth) > 0 || (kc.backgroundColor !== "rgba(0, 0, 0, 0)" && kc.backgroundColor !== "transparent")); };
-        const cardPad = (() => { const d = document.createElement("div"); d.style.paddingInlineStart = "var(--space-md)"; e.append(d); const v = px(cs(d).paddingInlineStart); d.remove(); return v; })();
+        // --space-md resolved here, measured by a probe only once per distinct value (a probe changes the DOM, which
+        // costs a fresh layout for every box measured after it).
+        const cardPad = () => { const key = `${c.getPropertyValue("--space-md")}|${c.fontSize}`; if (!padCache.has(key)) { const d = document.createElement("div"); d.style.paddingInlineStart = "var(--space-md)"; e.append(d); padCache.set(key, px(cs(d).paddingInlineStart)); d.remove(); } return padCache.get(key); };
         const atEdge = (k, depth = 0) => { if (!visible(k)) return null; if (surface(k)) return k; if (depth >= 2 || cs(k).paddingInlineStart !== "0px") return null; const f = k.firstElementChild; return f && Math.abs(R(f).left - R(k).left) < 1 ? atEdge(f, depth + 1) : null; };
         const insets = [...e.children].map((k) => atEdge(k)).filter((k) => k && !k.matches("figure, [data-example], details, dialog, pre")).map((k) => {
           const kc = cs(k), table = k.matches("table") ? k : (k.firstElementChild && k.firstElementChild.matches("table") ? k.firstElementChild : null);
@@ -532,7 +534,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           if (px(kc.borderLeftWidth) >= 3) return null;  // a callout's start rule sets it apart on purpose
           const first = k.firstElementChild, item = first && !cell && isControl(first) && R(first).left - R(k).left < px(kc.borderLeftWidth) + px(kc.paddingInlineStart) + 2 ? first : null;
           const x = px(kc.borderLeftWidth) + (cell ? px(cs(cell).paddingInlineStart) : px(kc.paddingInlineStart) + (item ? px(cs(item).paddingInlineStart) + px(cs(item).borderLeftWidth) : 0));
-          const card = Math.abs(px(kc.paddingInlineStart) - cardPad) < 1;  // a card pads at --space-md
+          const card = Math.abs(px(kc.paddingInlineStart) - cardPad()) < 1;  // a card pads at --space-md
           return (cell || card) ? { k, x: Math.round(x), left: Math.round(R(k).left) } : null;
         }).filter(Boolean);
         const columns = {}; insets.forEach((x) => (columns[x.left] = columns[x.left] || []).push(x));

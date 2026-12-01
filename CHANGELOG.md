@@ -4,6 +4,8 @@
 
 - **World clock, large:** each city and its time are set in the display face a size down (a new `figure-sm` Text variant), and its offset sits in grey just before the time, on one line (the first city, the one here, has none); Seattle stands in for San Francisco, so every city fits on one line on a phone.
 
+- **Faster layout audit:** `?audit=layout` measures the card padding once per value instead of once per element, so the changelog page audits in 31 ms, not 7 s; `node scripts/review.mjs form` takes 18 seconds, from 3 minutes, and `review all` about 2½ minutes, from 4½, with the same findings.
+
 ## 0.26.2 (2026-12-01)
 
 - **Agent chat, checked live:** a surface's step counts a component kind that repeats (TextField ×2), so its names add up to its total, and a step that takes under a millisecond says so, not 0 ms.
