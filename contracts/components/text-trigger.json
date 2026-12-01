@@ -1,0 +1,176 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "text-trigger",
+  "name": "Text trigger",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "TextTrigger"
+  },
+  "description": "A label that opens something, with no box: no fill, border or side padding, so its text lines up with the text around it. A caret at its end says it opens; its height is a control's, so it keeps the tap target and sits in a row of controls.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The current choice or place (Balanced model, Multiple choice), or what opens (Filters)."
+    },
+    "detail": {
+      "type": "string",
+      "description": "A second, lighter word after the label (the model's thinking level)."
+    },
+    "icon": {
+      "type": "icon",
+      "description": "A Phosphor icon before the label."
+    },
+    "caret": {
+      "type": "boolean",
+      "default": true,
+      "description": "The caret at the end, which turns while its group's popover is open. Leave it out only where the row already says it opens."
+    },
+    "controls": {
+      "type": "id",
+      "a2ui": "omit",
+      "description": "The id of the popover it opens (popovertarget)."
+    },
+    "popup": {
+      "type": "enum",
+      "values": [
+        "none",
+        "menu",
+        "listbox",
+        "dialog"
+      ],
+      "default": "none",
+      "description": "What it opens, as aria-haspopup; none for a plain popover."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Cannot be pressed."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "button",
+    "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
+    "attrs": {
+      "type": "button",
+      "popovertarget": "{controls}",
+      "aria-haspopup": "{popup}",
+      "disabled": "{disabled}"
+    },
+    "children": [
+      {
+        "part": "icon",
+        "element": "i",
+        "when": "icon",
+        "class": "icon ph ph-{icon}",
+        "attrs": {
+          "aria-hidden": "true"
+        }
+      },
+      {
+        "part": "label",
+        "element": "span",
+        "class": "font-medium",
+        "text": "{label}"
+      },
+      {
+        "part": "detail",
+        "element": "span",
+        "when": "detail",
+        "text": "{detail}"
+      },
+      {
+        "part": "caret",
+        "element": "i",
+        "when": "caret",
+        "class": "icon icon-sm ph ph-caret-down transition group-open:rotate-180",
+        "attrs": {
+          "aria-hidden": "true"
+        }
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover (the text steps up to neutral 12)"
+    },
+    "focus": {
+      "trigger": ":focus-visible (the reset's ring)"
+    },
+    "open": {
+      "trigger": "the group's popover is open (the caret turns)"
+    },
+    "disabled": {
+      "trigger": ":disabled",
+      "prop": "disabled"
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "button",
+    "name": "The label and its detail.",
+    "keyboard": "Enter and Space open what it controls; Escape closes the popover."
+  },
+  "alternatives": [
+    {
+      "use": "button",
+      "when": "it does something instead of opening something",
+      "why": "An action needs a box to be found and pressed."
+    },
+    {
+      "use": "menu",
+      "when": "it stands on its own, away from text it should line up with"
+    },
+    {
+      "use": "link",
+      "when": "it goes to another page"
+    }
+  ],
+  "donts": [
+    {
+      "id": "action",
+      "label": "A text trigger for an action",
+      "props": {
+        "label": "Save changes",
+        "caret": false
+      },
+      "why": "Nothing marks it as pressable, and it opens nothing.",
+      "instead": "button"
+    }
+  ],
+  "examples": [
+    {
+      "id": "place",
+      "props": {
+        "label": "Multiple choice"
+      }
+    },
+    {
+      "id": "model",
+      "props": {
+        "label": "Balanced model",
+        "detail": "High",
+        "popup": "listbox"
+      }
+    },
+    {
+      "id": "icon",
+      "props": {
+        "label": "Filters",
+        "icon": "funnel",
+        "popup": "dialog"
+      }
+    },
+    {
+      "id": "disabled",
+      "props": {
+        "label": "Balanced model",
+        "disabled": true
+      }
+    }
+  ]
+}

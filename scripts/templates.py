@@ -203,7 +203,7 @@ def top(path):
   </div>
 </div>
 <div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">
-  <button type="button" popovertarget="site-map" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-control rounded-sm border hover:bg-component-weak bg text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret fg-weak" aria-hidden="true"></i></button>
+  <button type="button" popovertarget="site-map" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
   <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-strong bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘K</kbd></button>
   {step}
 </div>
@@ -328,11 +328,13 @@ def doc_page(current, title, article_html, toc_items=None, wide=False, sidebar_o
     desc = re.sub(r"\s+", " ", desc) or f"{html.unescape(title)}: part of Nowind, a plain-CSS design system."
     if len(desc) > 160: desc = desc[:157].rsplit(" ", 1)[0] + "…"
     return (HEAD.format(title=E(title), description=E(desc), head_extra=HEAD_EXTRA + head_extra) + top(path) +
-f"""<main id="content" class="tier-content px-grid">
+f"""<div class="px-grid">
+<main id="content" class="tier-content">
   <div class="grid grid-cols-12 gap-x-grid">
         {article_html}
         {prev_next(path)}  </div>
 </main>
+</div>
 {bottom(path)}</body>
 </html>
 """)
@@ -355,9 +357,11 @@ def guide():
 </header>
 <div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">…site map button, search, previous and next…</div>
 </div>
-<main class="tier-content px-grid">
+<div class="px-grid">
+<main class="tier-content">
   <div class="grid grid-cols-12 gap-x-grid">…page head, blocks…</div>
-</main>"""),
+</main>
+</div>"""),
             p("The band is <code>h-header</code> tall and follows the base size, so it grows with the type from a phone to a wide screen. <code>scroll-pt-4xl</code> on <code>html</code> keeps a linked block clear of the band and the bar."),
             callout("note", "Keep one scroller: the page. Don't make <code>main</code> a scroll box; browsers paint very tall nested scrollers badly, and in-page links, find and the back button work against the window."),
         ),
@@ -1591,6 +1595,7 @@ def geometry_audit():
         if is_ctrl(n) and {"p-0", "border-0"} <= toks: return None  # a bare slot (select, selectedcontent) inside a field box: the box owns the geometry
         if is_ctrl(n) and any(a.tag in ("th", "td") for a in n.ancestors()) and not toks & {"h-control", "h-nested", "size-control", "size-nested"}: return "control in a cell"
         if is_ctrl(n):
+            if {"px-0", "border-0", "bg-transparent"} <= toks and t in ("button", "summary"): return "text trigger"
             if "h-full" in toks: return "item in a control box"
             if toks & {"h-nested", "size-nested"}: return "small control"
             if t == "summary" and not toks & {"h-control", "size-control"}: return None  # a disclosure row, not a control
@@ -1611,6 +1616,7 @@ def geometry_audit():
     # kind: (allowed height, allowed padding, allowed gap, allowed corner); None means any, "" means none allowed
     RULES = {
         "control": ({"h-control", "size-control"}, {"px-control"}, {"gap-gutter"}, {"rounded-sm", "rounded-full", "rounded-none"}),
+        "text trigger": ({"h-control"}, {"px-0"}, {"gap-gutter-half"}, {"rounded-xs"}),
         "tab": ({"h-control"}, {"px-control"}, {"gap-gutter"}, {"rounded-none", "rounded-t-sm"}),
         "control in a cell": (None, set(), {"gap-gutter-half"}, set()),
         "field box": ({"h-control"}, {"px-control"}, {"gap-gutter"}, {"rounded-sm"}),
@@ -1628,7 +1634,7 @@ def geometry_audit():
         "toast": (None, {"p-2xs", "p-xs"}, {"gap-gutter"}, {"rounded-md"}),
         "dialog": (None, {"p-lg", "p-inset"}, {"gap-md"}, {"rounded-lg", "rounded-md"}),
     }
-    REQUIRED = {"control": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
+    REQUIRED = {"control": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
     out = []
     for where, html_ in example_sources():
         for n in parse_tree(html_):

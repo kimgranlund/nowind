@@ -4,6 +4,8 @@
 
 - **Widgets on a phone:** medium Now playing, Accommodation, Product and News put the photo above the text in a narrow container (under 384px), where a side-by-side split left a button over the photo and keys cut off; medium To-do drops to one column. Row, Column and Grid take a `stack` prop for this. A or B prints its prices as €12/mo and €120/yr, medium Weather moves its high and low out of the header and shows five hours, and large Accommodation keeps its price on one line, with Reserve below it when there's no room beside. Stocks shows its whole chart on a phone (a large widget's chart had collapsed), with the open, high and low in one row and the day's change under the price, and large World clock keeps New York on one line.
 
+- **Text trigger:** a new component, a label that opens something with no box, so its text lines up with the text around it. The site map button in the page bar and Composer's model picker use it. The page's text now starts on the same edge as the bar's, whatever the page's tier.
+
 - **Site header:** the settings and GitHub icons at its end sit close together, not a header gap apart.
 
 - **World clock, large:** each city and its time are set in the display face a size down (a new `figure-sm` Text variant), and its offset sits in grey just before the time, on one line (the first city, the one here, has none); Seattle stands in for San Francisco, so every city fits on one line on a phone.

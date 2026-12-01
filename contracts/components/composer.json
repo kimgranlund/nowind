@@ -114,7 +114,7 @@
       {
         "part": "actions",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-3xs px-inset pb-inset select-none",
+        "class": "flex flex-wrap items-center gap-xs px-inset pb-inset select-none",
         "attrs": {
           "role": "toolbar",
           "aria-label": "Message actions"
@@ -145,7 +145,7 @@
           {
             "part": "model",
             "element": "button",
-            "class": "inline-flex items-center gap-gutter h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer",
+            "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
             "when": "models",
             "attrs": {
               "type": "button",
@@ -156,6 +156,7 @@
               {
                 "part": "model-label",
                 "element": "span",
+                "class": "font-medium",
                 "when": "model",
                 "attrs": {
                   "data-chosen": "true"
@@ -165,6 +166,7 @@
               {
                 "part": "model-empty",
                 "element": "span",
+                "class": "font-medium",
                 "when": "!model",
                 "attrs": {
                   "data-chosen": "true"
@@ -174,7 +176,6 @@
               {
                 "part": "model-level",
                 "element": "span",
-                "class": "fg-neutral-11",
                 "when": "levels&step.index>0",
                 "attrs": {
                   "data-chosen-level": "true"
@@ -184,7 +185,6 @@
               {
                 "part": "model-level-off",
                 "element": "span",
-                "class": "fg-neutral-11",
                 "when": "levels&step.index<1",
                 "attrs": {
                   "data-chosen-level": "true",

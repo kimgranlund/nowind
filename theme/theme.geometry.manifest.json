@@ -591,6 +591,16 @@
         "current": "every control on the cell model; gap-gutter only on field boxes and multi-part rows"
       },
       {
+        "kind": "text trigger",
+        "identify": "a button or summary with px-0 border-0 bg-transparent: a label that opens something, with no box",
+        "height": "h-control",
+        "padding": "px-0, so its text starts on the text's edge",
+        "gap": "gap-gutter-half",
+        "corner": "rounded-xs (the focus ring's)",
+        "status": "decided",
+        "current": "Text trigger and Composer's model"
+      },
+      {
         "kind": "cell",
         "identify": "td, th",
         "height": "h-control",

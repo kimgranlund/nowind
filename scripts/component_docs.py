@@ -5,6 +5,7 @@ from html import escape
 
 BTN = "inline-flex items-center justify-center h-control px-control rounded-sm"
 BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"
+TEXT_TRIGGER = "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer"
 BTN_SECONDARY = f"{BTN} state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"
 FIELD = "h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"
 BOX = "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"
@@ -166,10 +167,10 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
     tail = "\n" + COMPOSER_SCRIPT if script and not running else ""
     return f"""<form class="flex flex-col {"border-t" if flush else "border rounded-lg"} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
   <textarea id="{ident}" rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"{off}>{value}</textarea>
-  <div class="flex flex-wrap items-center gap-3xs px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
+  <div class="flex flex-wrap items-center gap-xs px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
     <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
-    <button class="inline-flex items-center gap-gutter h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span data-chosen>Balanced model</span></button>
+    <button class="{TEXT_TRIGGER}" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span class="font-medium" data-chosen>Balanced model</span></button>
     <div id="{ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
       <span class="block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11" id="{ident}-models-head">Model</span>
       <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="{ident}-models-head">
@@ -259,6 +260,33 @@ COMPONENTS = [
         ],
         "use": ["Always give it an <code>aria-label</code>.", "<code>size-control</code> on its own; <code>size-nested</code> with <code>icon icon-sm</code> inside a toolbar, field or segmented control."],
         "avoid": ["An icon whose meaning isn't obvious; add a text label instead."],
+    },
+    {
+        "slug": "text-trigger", "since": "unreleased", "name": "Text trigger", "icon": "ph-caret-circle-down", "group": "Actions",
+        "summary": "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; <code>h-control</code> keeps the tap target, and the caret says it opens.",
+        "html": f"""<div class="flex flex-col items-start">
+  <div class="group inline-block">
+    <button class="{TEXT_TRIGGER}" type="button" popovertarget="doc-text-trigger" aria-haspopup="listbox"><span class="font-medium">Last edited</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
+    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg">
+      <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
+        <a href="#" class="{MENU_ITEM}" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
+        <a href="#" class="{MENU_ITEM}" role="option" aria-selected="false"><span class="grow">Name</span></a>
+      </div>
+    </div>
+  </div>
+  <p class="text-base fg-neutral-11">Twelve files, newest first.</p>
+</div>""",
+        "examples": [
+            {"id": "parts", "label": "Icon, detail and disabled",
+             "summary": "An icon may lead, and a lighter word may follow the label. Disabled, it keeps its place and doesn't answer hover.",
+             "html": f"""<div class="flex flex-wrap items-center gap-lg">
+  <button class="{TEXT_TRIGGER}" type="button" aria-haspopup="dialog"><i class="icon ph ph-funnel" aria-hidden="true"></i><span class="font-medium">Filters</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
+  <button class="{TEXT_TRIGGER}" type="button" aria-haspopup="listbox"><span class="font-medium">Balanced model</span><span>High</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
+  <button class="{TEXT_TRIGGER}" type="button" aria-haspopup="listbox" disabled><span class="font-medium">Balanced model</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
+</div>"""},
+        ],
+        "use": ["A trigger that should start on the text's edge: a page's place in a bar, a sort under a heading, a model beside a key.", "Put it and its popover in one <code>group</code>, so the caret turns while it is open."],
+        "avoid": ["An action such as Save; use a button, which has a box to press.", "Two side by side with little space; with no boxes, only the gap tells them apart."],
     },
     {
         "slug": "segmented", "since": "0.6.0", "name": "Segmented control", "icon": "ph-squares-four", "group": "Actions",

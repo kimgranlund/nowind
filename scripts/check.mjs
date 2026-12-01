@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy forty-seven ways, several at once, and confirm each check fails;
+//   node scripts/check.mjs --self-test  break a copy forty-nine ways, several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
@@ -159,9 +159,14 @@ function check(root) {
       const t = m[2].split(/\s+/);
       if (!t.includes("h-control") && !t.includes("size-control")) continue;
       const miss = [];
+      if (["px-0", "border-0", "bg-transparent"].every((x) => t.includes(x)) && (m[1] === "button" || m[1] === "summary")) {  // a text trigger: no box, so no border or padding
+        if (!t.includes("h-control")) miss.push("h-control");
+        if (!t.includes("rounded-xs")) miss.push("rounded-xs (the focus ring's corner)");
+      } else {
       if (t.includes("border-0") || !t.some((x) => /^border(-[xytblr])?(-[24])?$/.test(x))) miss.push("a border width (border, with border-transparent on a fill)");
       if (!t.some((x) => /^rounded(-|$)/.test(x))) miss.push("a radius (rounded-sm)");
       if (t.includes("h-control") && !t.includes("px-control") && !t.includes("w-full")) miss.push("px-control");
+      }
       if (miss.length) errors.push(`${rel(file)}: <${m[1]} class="${m[2].slice(0, 60)}…"> lacks ${miss.join(", ")}. Fix: follow the control recipe in AGENTS.md.`);
     }
   }
@@ -263,7 +268,7 @@ console.log(cut.join(" "));`;
     const rowDirs = [...agents.matchAll(/^\| `([\w/-]+\/)`/gm)].map((m) => m[1]);
     const covers = (f) => [...refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || rowDirs.some((d) => f.startsWith(d));
     const listed = [
-      ...readdirSync(root).filter((n) => /\.(css|json|md|html)$/.test(n)),
+      ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
       ...["site", "scripts", "theme", "dist"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: AGENTS.md doesn't name it. Fix: add it to the table in "Where things live".`);
@@ -344,6 +349,8 @@ const BREAKS = [
   ["control sized by padding", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?<button class="[^"]*?)\bh-control px-control\b/, "$1py-xs px-sm")],
   ["text padding at an icon edge", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bps-xs pe-sm\b/, "$1px-sm")],
   ["page CSS reusing a Nowind class", "site/specimen.html", (s) => s.replace(".spec-grid {", ".grid {")],
+  ["text trigger off the geometry contract", "scripts/component_docs.py", (s) => s.replace('TEXT_TRIGGER = "inline-flex items-center gap-gutter-half', 'TEXT_TRIGGER = "inline-flex items-center gap-sm'), "text trigger: gap gap-sm"],
+  ["site text trigger without its corner", "site/specimen.html", (s) => s.replace("h-control px-0 rounded-xs border-0", "h-control px-0 rounded-sm border-0"), "lacks rounded-xs"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-group">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4")],
 ];
 

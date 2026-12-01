@@ -3421,6 +3421,61 @@
       ],
       "additionalProperties": false
     },
+    "TextTrigger": {
+      "type": "object",
+      "description": "A label that opens something, with no box: no fill, border or side padding, so its text lines up with the text around it. A caret at its end says it opens; its height is a control's, so it keeps the tap target and sits in a row of controls. Not for when it does something instead of opening something: use Button. Not for when it stands on its own, away from text it should line up with: use Menu. Not for when it goes to another page: use Link.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "TextTrigger"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The current choice or place (Balanced model, Multiple choice), or what opens (Filters)."
+        },
+        "detail": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A second, lighter word after the label (the model's thinking level)."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon before the label."
+        },
+        "caret": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "The caret at the end, which turns while its group's popover is open. Leave it out only where the row already says it opens.",
+          "default": true
+        },
+        "popup": {
+          "enum": [
+            "none",
+            "menu",
+            "listbox",
+            "dialog"
+          ],
+          "description": "What it opens, as aria-haspopup; none for a plain popover.",
+          "default": "none"
+        },
+        "disabled": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Cannot be pressed.",
+          "default": false
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "Text": {
       "type": "object",
       "description": "A run of text at a size-contract role: a title, body or a supporting line.",
@@ -13890,6 +13945,7 @@
     "TagInput": "components/tag-input.json",
     "Tag": "components/tag.json",
     "TextField": "components/text-field.json",
+    "TextTrigger": "components/text-trigger.json",
     "Text": "components/text.json",
     "TextArea": "components/textarea.json",
     "Timeline": "components/timeline.json",
