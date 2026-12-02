@@ -755,6 +755,7 @@
       ],
       "classes": [
         "active:bg-accent-1-5",
+        "appearance-none",
         "bg-neutral-1",
         "bg-neutral-2",
         "bg-neutral-3",

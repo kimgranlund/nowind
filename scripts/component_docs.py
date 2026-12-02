@@ -526,7 +526,7 @@ COMPONENTS = [
     <label for="doc-discount" class="text-sm font-semibold">Discount</label>
     <div class="{BOX}">
       <i class="icon ph ph-percent fg-neutral-11" aria-hidden="true"></i>
-      <input id="doc-discount" type="number" min="0" max="100" step="5" class="{BARE} tabular-nums" value="15">
+      <input id="doc-discount" type="number" min="0" max="100" step="5" class="{BARE} appearance-none tabular-nums" value="15">
       <span class="fg-neutral-11" aria-hidden="true">%</span>
     </div>
   </div>
@@ -534,7 +534,7 @@ COMPONENTS = [
     <label for="doc-quantity" class="text-sm font-semibold">Quantity</label>
     <div class="{BOX}">
       <i class="icon ph ph-hash fg-neutral-11" aria-hidden="true"></i>
-      <input id="doc-quantity" type="number" min="1" step="1" class="{BARE} tabular-nums" value="3">
+      <input id="doc-quantity" type="number" min="1" step="1" class="{BARE} appearance-none tabular-nums" value="3">
       <span class="fg-neutral-11" aria-hidden="true">seats</span>
     </div>
   </div>
@@ -558,7 +558,7 @@ COMPONENTS = [
     <label for="doc-duration" class="text-sm font-semibold">Duration</label>
     <div class="{BOX}">
       <i class="icon ph ph-timer fg-neutral-11" aria-hidden="true"></i>
-      <input id="doc-duration" type="number" min="0" step="15" class="{BARE} tabular-nums" value="45">
+      <input id="doc-duration" type="number" min="0" step="15" class="{BARE} appearance-none tabular-nums" value="45">
       <span class="fg-neutral-11" aria-hidden="true">min</span>
     </div>
   </div>

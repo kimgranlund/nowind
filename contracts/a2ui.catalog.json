@@ -3408,6 +3408,11 @@
           "$ref": "#/$defs/DynamicString",
           "description": "An error under the field; sets aria-invalid and replaces the help."
         },
+        "numeric": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Tabular figures, for a value read or compared as a number (an amount, a phone number, a code).",
+          "default": false
+        },
         "inheritSize": {
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Leave out the text size so a scope's size applies.",

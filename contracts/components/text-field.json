@@ -57,6 +57,11 @@
       "type": "string",
       "description": "An error under the field; sets aria-invalid and replaces the help."
     },
+    "numeric": {
+      "type": "boolean",
+      "default": false,
+      "description": "Tabular figures, for a value read or compared as a number (an amount, a phone number, a code)."
+    },
     "inheritSize": {
       "type": "boolean",
       "default": false,
@@ -101,6 +106,21 @@
             "part": "input",
             "element": "input",
             "class": "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12",
+            "variants": {
+              "type": {
+                "text": "",
+                "email": "",
+                "password": "",
+                "search": "",
+                "url": "",
+                "tel": "",
+                "number": "appearance-none"
+              },
+              "numeric": {
+                "false": "",
+                "true": "tabular-nums"
+              }
+            },
             "attrs": {
               "id": "{id}",
               "type": "{type}",
