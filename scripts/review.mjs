@@ -180,7 +180,7 @@ const OVERLAYS = `(() => {
   if (window.__nwo) return 1;
   const OVER = "dialog, [popover]", shut = (e) => e.matches("dialog") ? !e.open : !e.matches(":popover-open");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const list = [];
+  const list = [], atLoad = new Set([...document.querySelectorAll(OVER)].filter((e) => !shut(e)));
   const invoker = (e) => e.id && document.querySelector('[popovertarget="' + e.id + '"], [commandfor="' + e.id + '"], [interestfor="' + e.id + '"]');
   const show = async (e) => {
     const up = e.parentElement && e.parentElement.closest(OVER);
@@ -216,7 +216,7 @@ const OVERLAYS = `(() => {
     },
     close() {
       window.nowindWithin = null;
-      for (const e of [...document.querySelectorAll(OVER)].reverse()) if (!shut(e)) { if (e.matches("dialog")) e.close(); else e.hidePopover(); }
+      for (const e of [...document.querySelectorAll(OVER)].reverse()) if (!shut(e) && !atLoad.has(e)) { if (e.matches("dialog")) e.close(); else e.hidePopover(); }
       scrollTo({ top: 0, behavior: "instant" });
       return 1;
     },

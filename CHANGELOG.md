@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Bolder interaction:** hover turns the accent everywhere. A neutral control or row takes a blue tint and blue text, a field a blue border, a text link a blue underline; solid buttons darken (they used to pale) and press deepens further. Chosen rows, options, pages, segments and chips are solid accent, and tabs draw a heavier line. The state layer is 0.3 on hover and 0.46 on press (from 0.12 and 0.2), and its wash follows the text. `hover:` variants no longer apply to a disabled element; `hover:underline` is new. The review fails a hover too weak to see.
+- **Bolder interaction:** hover turns the accent everywhere. A neutral control or row takes a blue tint and blue text, a field a blue border, a text link a blue underline; solid buttons darken (they used to pale) and press deepens further. Chosen rows, options, pages, segments and chips are solid accent, and tabs draw a heavier line. The state layer is 0.3 on hover and 0.46 on press (from 0.12 and 0.2), and its wash follows the text. `hover:` variants no longer apply to a disabled element, and on a touch screen they show while pressed; `hover:underline` is new. The review fails a hover too weak to see.
 
 - **Reviewed open:** `node scripts/review.mjs` opens every dialog and popover and audits it. It found, and this fixes, a drawer that ran past the edge of a phone's screen, menu dividers spaced by a margin on top of the gap, and the agent chat's context popovers squeezed into a narrow column.
 

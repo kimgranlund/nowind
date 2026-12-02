@@ -378,7 +378,7 @@ Most changes are a token or two, set after the stylesheet in `:root` (or on any 
   --border-width: 1.5px;         /* every border and ring */
   --text-base: 16px;             /* a fixed base instead of the fluid 14-18px; every length follows */
   --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
-  --state-hover: 0.2;            /* how strongly hover tints (also --state-active, --state-selected) */
+  --state-hover: 0.3;            /* how strongly hover tints (also --state-active, --state-selected) */
   --motion-duration: 120ms;      /* how fast states change */
 }
 ```

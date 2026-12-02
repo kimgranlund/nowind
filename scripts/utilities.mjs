@@ -1033,6 +1033,10 @@ out.push("  @media (hover: hover) {");
 // A disabled element never hovers; :where() keeps the rule as specific as before.
 for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:hover:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
 out.push("  }");
+// On a screen that can't hover, a press shows what hover would have, so a tap is as clear as a click.
+out.push("  @media (hover: none) {");
+for (const c of [...HOVER, "underline"]) out.push(`    .${esc(`hover:${c}`)}:active:where(:not(:disabled, [aria-disabled="true"])) { ${D.get(c)}; }`);
+out.push("  }");
 
 // ---- State variants (Tailwind v4 names). Like hover, they change color only, plus opacity and cursor for disabled.
 // Interaction states cover the neutral and accent roles; invalid covers the neutral and danger roles. Each rule is a
