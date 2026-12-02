@@ -239,14 +239,6 @@ COMPONENTS = [
   <button class="{BTN} state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash"></i><span>Delete</span></button>
 </div>""",
         "examples": [
-            {"id": "ladder", "label": "Control ladder",
-             "summary": "The control ladder steps one margin at a time: <code>h-control-sm px-control-sm</code>, <code>h-control px-control</code>, <code>h-control-lg px-control-lg</code>, <code>h-control-xl px-control-xl</code>, and the corner tracks the height (<code>rounded-xs</code>, <code>rounded-sm</code>, <code>rounded-control-lg</code>, <code>rounded-control-xl</code>: <code>rounded-md</code> and <code>-lg</code> capped so a large button keeps a flat side). These sit anywhere; the smallest, <code>h-nested px-nested</code>, sits only inside an inset container.",
-             "html": """<div class="flex flex-wrap items-center gap-sm">
-  <button class="inline-flex items-center justify-center h-control-sm px-control-sm rounded-xs state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Small</span></button>
-  <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Default</span></button>
-  <button class="inline-flex items-center justify-center h-control-lg px-control-lg rounded-control-lg state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Large</span></button>
-  <button class="inline-flex items-center justify-center h-control-xl px-control-xl rounded-control-xl state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Extra large</span></button>
-</div>"""},
         ],
         "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it."],
         "avoid": ["A button for navigation; use a link styled the same way.", "Two primary buttons side by side; make the second secondary."],
@@ -1687,15 +1679,32 @@ def _scaled(html):
     return html.replace(" text-base", "")
 
 
-def _sizes(html, wrap="flex flex-wrap items-center gap-sm"):
-    rows = [("Small", "scope text-sm"), ("Default", ""), ("Large", "scope text-lg")]
+_LADDER = [
+    ("xs", "Extra small", "h-nested px-nested rounded-inner", "size-nested gap-gutter-half rounded-inner"),
+    ("sm", "Small", "h-control-sm px-control-sm rounded-xs", "size-control-sm gap-gutter rounded-xs"),
+    ("md", "Default", "h-control px-control rounded-sm", "size-control gap-gutter rounded-sm"),
+    ("lg", "Large", "h-control-lg px-control-lg rounded-control-lg", "size-control-lg gap-gutter rounded-control-lg"),
+    ("xl", "Extra large", "h-control-xl px-control-xl rounded-control-xl", "size-control-xl gap-gutter rounded-control-xl"),
+]
+_INSET = '<div role="toolbar" aria-label="Extra small" class="inline-flex flex-wrap max-w-full items-center gap-2xs p-inset rounded-sm border border-neutral-5 bg-neutral-1">'
+
+
+def _sizes(html, sizes=("xs", "sm", "md", "lg", "xl"), wrap="flex flex-wrap items-center gap-sm"):
+    """One row per size on the control ladder; each element carries its size's classes, no scope wrapper."""
     out = []
-    for label, scope in rows:
-        body = _scaled(html) if scope else html
+    for key, label, box, square in _LADDER:
+        if key not in sizes: continue
+        body = (html.replace("h-control px-control rounded-sm", box)
+                    .replace("size-control gap-gutter rounded-sm", square)
+                    .replace("size-control gap-gutter rounded-full", square.rsplit(" ", 1)[0] + " rounded-full"))
+        if key == "sm": body = "\n".join(l for l in body.splitlines() if KBD not in l)  # a nested key at the edge of a small box has no corner that nests
+        shown = square if "size-control gap-gutter" in html and "h-control px-control" not in html else box
+        inner = "\n".join("      " + l for l in body.splitlines())
+        if key == "xs": inner = "      " + _INSET + "\n" + "\n".join("  " + l for l in inner.splitlines()) + "\n      </div>"
         out.append(f"""  <div class="flex flex-col gap-2xs">
-    <span class="text-sm fg-neutral-11">{label}{f' · <code>{scope}</code>' if scope else ''}</span>
-    <div class="{(scope + ' ' if scope else '') + wrap}">
-{chr(10).join('      ' + l for l in body.splitlines())}
+    <span class="text-sm fg-neutral-11">{label} · <code>{shown}</code></span>
+    <div class="{wrap}">
+{inner}
     </div>
   </div>""")
     return '<div class="flex flex-col gap-md">\n' + "\n".join(out) + "\n</div>"
@@ -1708,15 +1717,15 @@ _SIZE_FIELD = f"""<div class="{BOX} w-full max-w-form">
 </div>"""
 
 _SIZE_DEMOS = {
-    "button": lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]),
-    "icon-button": lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]),
-    "segmented": lambda c: c["html"],
-    "text-field": lambda c: _SIZE_FIELD,
+    "button": (lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]), ("xs", "sm", "md", "lg", "xl")),
+    "icon-button": (lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]), ("xs", "sm", "md", "lg", "xl")),
+    "text-field": (lambda c: _SIZE_FIELD, ("sm", "md", "lg", "xl")),
 }
 for _c in COMPONENTS:
     if _c["slug"] in _SIZE_DEMOS:
+        _demo, _keys = _SIZE_DEMOS[_c["slug"]]
         _c.setdefault("examples", []).append({
             "id": "sizes", "label": "Sizes",
-            "summary": "Every length here comes from the base size, so a smaller or larger component is a region with a smaller or larger base: <code>scope text-sm</code> or <code>scope text-lg</code> around it. Height, padding, gaps, icons and corners all recompute and still nest; inside the scope the component's text inherits the scope's size. The default needs no wrapper.",
-            "html": _sizes(_SIZE_DEMOS[_c["slug"]](_c)),
+            "summary": "The control ladder, one margin a step, set on each element: height and padding (<code>h-nested px-nested</code>, <code>h-control-sm px-control-sm</code>, <code>h-control px-control</code>, <code>h-control-lg px-control-lg</code>, <code>h-control-xl px-control-xl</code>, or <code>size-*</code> for a square) and a corner that tracks the height (<code>rounded-inner</code>, <code>rounded-xs</code>, <code>rounded-sm</code>, <code>rounded-control-lg</code>, <code>rounded-control-xl</code>). The text stays at the body size. Small and up sit anywhere; extra small sits only inside an inset container (<code>p-inset rounded-sm</code>), such as a toolbar.",
+            "html": _sizes(_demo(_c), _keys),
         })

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sizes examples show the control ladder on each element (`h-control-sm px-control-sm rounded-xs` and the rest, extra small inside a toolbar) instead of wrapping the component in a `scope text-*` region; Button's separate Control ladder example folds into it, and Segmented, which has no size, drops its Sizes example.
+- Command palette: results drop the kind icon (the group heading already says Pages, Components, Classes) and set their titles in `font-medium`.
 - Semantic classes are now called role classes (`fg-weak`, `p-surface`, `text-heading-md`: classes that name a role rather than a step). Their page moves from `docs/semantic.html` to `docs/roles.html`, `classes.manifest.json` marks each with `role` (was `semantic`), and a showcase block built on them carries `data-role-demo` (was `data-semantic-demo`).
 - Hover and press wash (`state`) now covers the control's border too, so a ghost button on hover is as large as a filled one beside it (the wash stopped 1px inside a transparent border).
 - Every control and field box carries a border width, transparent where it shows none (the command palette's rows gain one), and a link drawn as a control carries `no-underline` (the shell rail's icon links showed an underline). The examples lint checks both.

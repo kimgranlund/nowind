@@ -4,7 +4,6 @@
 (() => {
   const here = new URL(".", document.currentScript.src);
   const base = new URL("..", here);  // result urls are relative to site/
-  const KINDS = { Page: "ph-file-text", Section: "ph-hash", Component: "ph-squares-four", Pattern: "ph-stack", Block: "ph-layout", Class: "ph-brackets-curly" };
   const GROUPS = [["Page", "Pages"], ["Component", "Components"], ["Pattern", "Patterns"], ["Block", "Blocks"], ["Section", "Sections"], ["Class", "Classes"]];
   const FILTERS = [["", "All"], ...GROUPS.map(([k, n]) => [k, n])];
   const KEY = "inline-flex items-center justify-center h-nested min-w-nested px-3xs rounded-xs border text-mono-sm";
@@ -53,8 +52,7 @@
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
       <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline fg hover:bg-component-accent-1 hover:fg-accent-1-weak selected:bg-solid-accent-1 selected:fg-on-solid-accent-1">
-        <i class="icon ph ${KINDS[r[2]]} opacity-70"></i>
-        <span class="grow shrink-0 max-w-full truncate ${r[2] === "Class" ? "text-mono-sm" : "text-body-md"}">${esc(r[0])}</span>
+        <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon icon-sm ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
       </a></li>`;
