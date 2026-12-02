@@ -186,7 +186,7 @@
   :where(table) { border-collapse: collapse; }
   :where(td, th) { --_nums-spacing: tabular-nums; font-variant-numeric: var(--_nums-ordinal, ) var(--_nums-zero, ) var(--_nums-figure, ) var(--_nums-spacing, ) var(--_nums-fraction, ); }
   :where(code, kbd, samp, pre) { font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings); font-size: var(--code); }
-  :where(kbd) { letter-spacing: var(--tracking-widest); }
+  :where(kbd) { letter-spacing: var(--tracking-widest); text-indent: var(--tracking-widest); }
   :where(pre) { white-space: pre-wrap; }
   :where(:not(pre) > code) { white-space: nowrap; }
 
