@@ -1,6 +1,6 @@
 {
   "file": "theme.type-roles.css",
-  "description": "Nowind semantic type roles, after massimo-v4 (packages/ui/src/fonts.ts typeRoles). Each role is a --{role} size that points at a t-shirt size, with Tailwind v4-style companions: --{role}--line-height, --font-weight, --font-family, --letter-spacing, and --font-variant-numeric / --text-transform / --font-style where the role needs them.",
+  "description": "Nowind type roles, after massimo-v4 (packages/ui/src/fonts.ts typeRoles). Each role is a --{role} size that points at a t-shirt size, with Tailwind v4-style companions: --{role}--line-height, --font-weight, --font-family, --letter-spacing, and --font-variant-numeric / --text-transform / --font-style where the role needs them.",
   "source": "massimo-v4 packages/ui/src/fonts.ts (archived; the live kit is maison-repo packages/ui-kit)",
   "depends": [
     "theme.typography.css (--text-*, --kicker-*, --font-*, --tracking-*)"

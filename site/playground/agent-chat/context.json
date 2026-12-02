@@ -12,7 +12,7 @@
       ],
       "projection": "classes",
       "maxChars": 110000,
-      "instructions": "Every class Nowind defines, one per line: the class, then what it declares. A class marked semantic names a role (a container level, a colour role, a type role); examples use the regular ones."
+      "instructions": "Every class Nowind defines, one per line: the class, then what it declares. A class marked role is a role class: it names a role (a container level, a colour role, a type role); examples use the regular ones."
     },
     {
       "id": "components",

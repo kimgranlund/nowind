@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Semantic classes are now called role classes (`fg-weak`, `p-surface`, `text-heading-md`: classes that name a role rather than a step). Their page moves from `docs/semantic.html` to `docs/roles.html`, `classes.manifest.json` marks each with `role` (was `semantic`), and a showcase block built on them carries `data-role-demo` (was `data-semantic-demo`).
 - Hover and press wash (`state`) now covers the control's border too, so a ghost button on hover is as large as a filled one beside it (the wash stopped 1px inside a transparent border).
 - Every control and field box carries a border width, transparent where it shows none (the command palette's rows gain one), and a link drawn as a control carries `no-underline` (the shell rail's icon links showed an underline). The examples lint checks both.
 - Choice group: `display: joined` stacks the options in one frame with a hairline between them, the chosen row filled to the frame's edge. The showcase's Plan options, the compare widget and the Choice group docs use it.

@@ -60,7 +60,7 @@ const pages = (() => {
     "site/playground/index.html",
     ...readdirSync(join(root, "site/playground"), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(root, "site/playground", d.name, "index.html"))).map((d) => `site/playground/${d.name}/index.html`),
     "site/playground/a2ui/index.html?gallery",
-  ].filter((p) => p !== "site/docs/classes.html" && p !== "site/docs/semantic.html" || want);
+  ].filter((p) => p !== "site/docs/classes.html" && p !== "site/docs/roles.html" || want);
   if (!want && DOMAINS[domain]?.pages) return DOMAINS[domain].pages.split(",");
   return want ? found.filter((p) => want.split(",").some((w) => p.includes(w))) : found;
 })();
@@ -131,7 +131,7 @@ const BEHAVIOUR_SETUP = `(() => {
   const visible = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== "none" && c.visibility !== "hidden" && r.width > 0 && r.height > 0 && !e.closest("dialog:not([open]), [popover]:not(:popover-open), [hidden], template, .sr-only, [data-page-css] ~ *"); };
   if (document.querySelector("style[data-page-css]")) return JSON.stringify({ info: [], durs: [], eases: [] });
   document.querySelectorAll("[data-nwb], [data-nwbox]").forEach((e) => { e.removeAttribute("data-nwb"); e.removeAttribute("data-nwbox"); });
-  const els = window.nowindQuery(SEL).filter(visible).filter((e) => !e.closest("[data-semantic-demo]") && !(e.tagName === "BUTTON" && e.parentElement.closest("select")) && !(e.matches("li[role=option]") && e.querySelector("a[href]")) && !(e.tagName === "INPUT" && /^(range|color|file|hidden)$/.test(e.type)));
+  const els = window.nowindQuery(SEL).filter(visible).filter((e) => !e.closest("[data-role-demo]") && !(e.tagName === "BUTTON" && e.parentElement.closest("select")) && !(e.matches("li[role=option]") && e.querySelector("a[href]")) && !(e.tagName === "INPUT" && /^(range|color|file|hidden)$/.test(e.type)));
   els.forEach((e, i) => { e.setAttribute("data-nwb", i); const box = e.matches("input, select, textarea") && e.parentElement.closest(".cursor-text, .field"); if (box) box.setAttribute("data-nwbox", ((box.getAttribute("data-nwbox") || "") + " " + i).trim()); });
   const probe = document.createElement("div"); document.body.append(probe);
   const durs = new Set(["0s"]), eases = new Set();

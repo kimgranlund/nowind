@@ -475,7 +475,7 @@ add("appearance-none", "appearance: none");
 add("debug", "outline: 1px dashed red");
 add("revert", "all: revert");
 
-// The semantic set (the Medium set): a semantic class names a decision a raw step can't. Colour roles come for the
+// The role set (the Medium set): a role class names a decision a raw step can't. Colour roles come for the
 // palettes with a job (neutral, accent-1 the brand, and the four statuses), one ladder each, with only the rungs a UI
 // reaches for; accent-2 to 4 are decorative and use raw steps. The tokens behind every retired class stay.
 const JOB = ["accent-1", "danger", "warning", "success", "info"];

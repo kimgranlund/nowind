@@ -263,7 +263,7 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   const root = document.documentElement, media = matchMedia("(prefers-color-scheme: dark)");
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
   const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const targets = [...document.querySelectorAll("#content, .tier-product, .tier-content, .tier-brand")].filter((e) => !e.closest("[data-semantic-demo], .text-chrome"));
+  const targets = [...document.querySelectorAll("#content, .tier-product, .tier-content, .tier-brand")].filter((e) => !e.closest("[data-role-demo], .text-chrome"));
   targets.forEach((e) => { e.dataset.tierDefault = (e.className.match(/\btier-(product|content|brand)\b/) || [, ""])[1]; });
   const state = {
     theme: read("nowind-color-mode") || "system",
@@ -317,9 +317,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const isMark = (el) => el.matches("kbd, .rounded-full, .font-display, .uppercase") || !!el.closest("kbd, .rounded-full");
     const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const texty = (el) => !el.matches(".icon") && el.textContent.trim() && (ownText(el) || el.children.length === 1 && ownText(el.children[0]));
-    const scope = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-semantic-demo]"));
+    const scope = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-role-demo]"));
     const frames = [...document.querySelectorAll("[data-example]")];
-    const inScope0 = frames.length ? (el) => !!el.closest("[data-example]") : (el) => scope.some((s) => s.contains(el)) && !el.closest("[data-semantic-demo]");
+    const inScope0 = frames.length ? (el) => !!el.closest("[data-example]") : (el) => scope.some((s) => s.contains(el)) && !el.closest("[data-role-demo]");
     const inScope = (el) => inScope0(el) && !el.closest(".scope");
     // 1. Rows
     for (const row of window.nowindQuery("main *")) {
@@ -379,8 +379,8 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const cs = (e) => getComputedStyle(e);
     const px = (v) => parseFloat(v) || 0;
     const frames = [...document.querySelectorAll("[data-example]")];
-    const sections = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-semantic-demo]"));
-    const inScope = (el) => (frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-semantic-demo]")) && !el.closest(".scope");
+    const sections = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-role-demo]"));
+    const inScope = (el) => (frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-role-demo]")) && !el.closest(".scope");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().slice(0, 24)}”`; };
     const radius = (e) => { const r = R(e); return Math.min(px(cs(e).borderTopLeftRadius), r.width / 2, r.height / 2); };
     const painted = (e) => { const c = cs(e); return (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || (["Top", "Right", "Bottom", "Left"].every((sd) => px(c[`border${sd}Width`]) > 0) && c.borderTopColor !== "rgba(0, 0, 0, 0)"); };
@@ -466,7 +466,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const px = (v) => parseFloat(v) || 0;
     const where = (el) => { const s = el.closest("section[id], header, footer, [data-example]"); const tag = s ? (s.id ? `#${s.id}` : s.tagName.toLowerCase()) : "?"; return `${tag} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().replace(/\s+/g, " ").slice(0, 24)}”`; };
     const visible = (e) => { const c = cs(e); return c.display !== "none" && c.visibility !== "hidden" && R(e).width > 0; };
-    const skip = (e) => !!e.closest(".scope, [data-semantic-demo], dialog:not([open]), [popover]:not(:popover-open), script, style, template, svg, pre");
+    const skip = (e) => !!e.closest(".scope, [data-role-demo], dialog:not([open]), [popover]:not(:popover-open), script, style, template, svg, pre");
     const ctx = document.createElement("canvas").getContext("2d");
     const metrics = (el) => { const c = cs(el); ctx.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const m = ctx.measureText("H"); return { asc: m.fontBoundingBoxAscent, desc: m.fontBoundingBoxDescent, cap: m.actualBoundingBoxAscent }; };
     const firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest(".icon, [aria-hidden=true], .sr-only, select, option, datalist, template")) return n; return null; };
@@ -639,8 +639,8 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const over = (top, under) => top[3] >= 1 ? top : [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
     const L = ([r, g, b]) => { const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; const [R, G, B] = [lin(r), lin(g), lin(b)]; return Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B) * 0.2104542553 + Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B) * 0.7936177850 + Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B) * -0.0040720468; };
     const frames = [...document.querySelectorAll("[data-example]")];
-    const sections = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-semantic-demo]"));
-    const inScope = (el) => frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-semantic-demo]");
+    const sections = [...document.querySelectorAll("main section[id]")].filter((s) => !s.matches("[data-role-demo]"));
+    const inScope = (el) => frames.length ? !!el.closest("[data-example]") : sections.some((s) => s.contains(el)) && !el.closest("[data-role-demo]");
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 5).join(".")} “${el.textContent.trim().replace(/\s+/g, " ").slice(0, 24)}”`; };
     const chroma = ([r, g, b]) => { const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; const [R, G, B] = [lin(r), lin(g), lin(b)]; const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), s2 = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B); const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s2, Bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s2; return Math.hypot(A, Bb); };
     const parts = window.nowindQuery("main *").filter((e) => inScope(e) && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);

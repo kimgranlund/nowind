@@ -31,7 +31,7 @@ SECTIONS = [
                [("docs/widgets-index.html", "All widgets")] +
                [(f"docs/w-{x['slug']}.html", x["name"]) for x in WIDGETS]),
     ("Specimen", [("specimen.html", "Tokens"), ("utilities.html", "Utilities demo")]),
-    ("Classes", [("docs/classes.html", "Regular"), ("docs/semantic.html", "Semantic")]),
+    ("Classes", [("docs/classes.html", "Regular"), ("docs/roles.html", "Roles")]),
     ("Playground", [("playground/index.html", "All demos"), ("playground/agent-chat/index.html", "Agent chat"), ("playground/a2ui/index.html", "A2UI surface")]),
 ]
 HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html", "playground/index.html", "playground/agent-chat/index.html", "playground/a2ui/index.html"]
@@ -41,7 +41,7 @@ TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space"
           "docs/materials.html": "Materials", "docs/convenience.html": "Convenience classes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Lay out a docs page", "docs/reference.html": "Page grid and shell",
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
-          "docs/classes.html": "Classes", "docs/semantic.html": "Semantic classes"}
+          "docs/classes.html": "Classes", "docs/roles.html": "Role classes"}
 TITLES.update({f"docs/c-{c['slug']}.html": c["name"] for c in COMPONENTS})
 TITLES.update({f"docs/p-{x['slug']}.html": x["name"] for x in PATTERNS})
 TITLES["docs/patterns-index.html"] = "Patterns"
@@ -610,7 +610,7 @@ def docs_home():
     entries = [
         ("guide.html", "ph-book-open", "Guide", "Lay out a docs page: the band, the grid, the label column and four type sizes."),
         ("reference.html", "ph-grid-four", "Reference", "Every grid, shell, level and tier class with its declaration and where it comes from."),
-        ("classes.html", "ph-list-bullets", "Classes", "Every class and what it declares, regular and semantic, with a filter."),
+        ("classes.html", "ph-list-bullets", "Classes", "Every class and what it declares, regular and role, with a filter."),
         ("components-index.html", "ph-squares-four", "Components", "Buttons, forms, tables and dialogs built only from utility classes."),
         ("patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."),
         ("blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."),
@@ -787,14 +787,14 @@ CLASS_FILTER = """<script>
 </script>
 """
 
-SEMANTIC_CATS = {"Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"}
-SEMANTIC_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)")
+ROLE_CATS = {"Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"}
+ROLE_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)")
 
-def is_semantic(cat, k):
-    """Semantic classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-md, border-warning-7)."""
+def is_role(cat, k):
+    """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-md, border-warning-7)."""
     if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|(h|size|min-w|px)-control-(sm|lg|xl)|rounded-control-(lg|xl)|gap-gutter(-half)?|gap-px", k):
         return False  # icon sizes and control lengths are derived from the base size, like the space scale, not roles
-    if cat in SEMANTIC_CATS or (cat != "Layout and misc" and SEMANTIC_WORDS.search(k)):
+    if cat in ROLE_CATS or (cat != "Layout and misc" and ROLE_WORDS.search(k)):
         return True
     if cat in ("Text color", "Background color", "Border color"):
         return not re.search(r"(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$", k)
@@ -809,8 +809,8 @@ def is_semantic(cat, k):
 CLASS_PAGES = {
     False: ("classes.html", "Classes", "Regular classes",
             "name a step on a scale or a property value, as in Tailwind and Prewind: <code>p-md</code>, <code>text-lg</code>, <code>border-warning-7</code>, <code>flex</code>.",
-            ("semantic.html", "Semantic classes")),
-    True: ("semantic.html", "Semantic classes", "Semantic classes",
+            ("roles.html", "Role classes")),
+    True: ("roles.html", "Role classes", "Role classes",
            "name a role in the design rather than a value: a container level (<code>p-surface</code>, <code>gap-field</code>), a colour role (<code>fg-weak</code>, <code>bg-solid-accent-1</code>), a type role (<code>text-heading-md</code>), a control length, a material or a tier. Their values follow the theme.",
            ("classes.html", "Regular classes")),
 }
@@ -818,12 +818,12 @@ CLASS_PAGES = {
 def class_page_of(k):
     for cat, rows in read_classes():
         if any(c == k for c, _ in rows):
-            return CLASS_PAGES[is_semantic(cat, k)][0]
+            return CLASS_PAGES[is_role(cat, k)][0]
     return "classes.html"
 
-def classes_page(semantic=False):
-    fname, title_, kicker_name, what, (other, other_title) = CLASS_PAGES[semantic]
-    cats = [(t, [r for r in rows if is_semantic(t, r[0]) == semantic]) for t, rows in read_classes()]
+def classes_page(role=False):
+    fname, title_, kicker_name, what, (other, other_title) = CLASS_PAGES[role]
+    cats = [(t, [r for r in rows if is_role(t, r[0]) == role]) for t, rows in read_classes()]
     cats = [(t, rows) for t, rows in cats if rows]
     total = sum(len(rows) for _, rows in cats)
     sections, toc_items = [], []
@@ -922,7 +922,7 @@ def type_space_page():
         section("contract", "Where each size goes", p(E(tr["sizeContract"]["description"].split(". Every row")[0]) + ". The examples lint enforces it, and <code>?audit=type</code> on any page checks the rendered rules below."),
                 table(["Kind", "Identified by", "Size", "Icon"], [[E(k["kind"]), E(k["identify"]), E(k["size"]), E(k["icon"])] for k in tr["sizeContract"]["kinds"] if k["status"] == "decided"]),
                 p(" ".join(E(r) for r in tr["sizeContract"]["rules"]))),
-        section("roles", "Type roles", p(f"{len(tr['roles'])} roles, each a size with its weight, face and leading, for a use. A role is semantic; in examples, write the size and weight instead."),
+        section("roles", "Type roles", p(f"{len(tr['roles'])} roles, each a size with its weight, face and leading, for a use. A role names a use; in examples, write the size and weight instead."),
                 table(["Class", "Size", "Weight", "Use"], roles)),
         section("faces", "Faces", faces),
         section("space", "Space", p("Space steps are a multiple of F, the base size: fluid at the page's root, and 1em inside a <code>.scope</code> or a tier, so a region with its own font size spaces itself to match. Every padding, margin and gap class takes these steps."),
@@ -958,10 +958,10 @@ def _snip(slug, ex=None):
     return c["html"] if ex is None else next(x["html"] for x in c.get("examples", []) if x["id"] == ex)
 
 
-def live(name, html_, semantic=False, frame=""):
-    """A rendered example and its code. semantic marks a demo built on role classes (materials), which the examples
+def live(name, html_, role_demo=False, frame=""):
+    """A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
     lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop)."""
-    return (f"""<div data-example{' data-semantic-demo' if semantic else ''} class="tier-product p-surface rounded-md border border-weak bg-strong{' ' + frame if frame else ''}">
+    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-surface rounded-md border border-weak bg-strong{' ' + frame if frame else ''}">
 {html_}
           </div>""", code(name, "HTML", html_))
 
@@ -1138,7 +1138,7 @@ def resets_page():
         section("reset", "The reset",
                 p("Every element gets <code>box-sizing: border-box</code> and zero-width solid borders, so a <code>border</code> class sets only the width. Headings take the heading roles unless a <code>text-*</code> class sizes them. Links keep their underline, and text wraps with balanced headings and pretty paragraphs. Checkboxes, radios, switches, sliders, progress and meter are drawn from the theme. Buttons start transparent and unpadded; the element defaults below then style them. Focus draws a ring, interactive elements transition, and reduced motion turns that off."),
                 p("The example below has no classes: it is what the reset and the element defaults give you together."),
-                *live("bare.html", BARE_DEMO, semantic=True)),
+                *live("bare.html", BARE_DEMO, role_demo=True)),
         section("defaults", "Element defaults",
                 p("The <code>defaults</code> layer gives bare elements a finished look: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells. Structure does the rest, with no class anywhere: a <code>form</code> stacks its parts; a <code>div</code> of buttons becomes a row; <code>small</code> after a field is its help text; <code>role=\"status\"</code>, <code>\"alert\"</code> and <code>\"note\"</code> become info, danger and neutral notes; a <code>role=\"group\"</code> of <code>aria-pressed</code> buttons becomes a segmented control; and a classless <code>main</code> centres the page. <code>data-tone</code> (danger, accent, success, warning, info) tints a button or a note. A button with <code>type=\"submit\"</code> takes the primary fill. Nothing below carries a class."),
                 p("The defaults fill only what an element's classes leave unset, so a utility class still wins, and a utility-built control picks up a default for any property it doesn't set."),
@@ -1221,15 +1221,15 @@ def materials_page():
     art = "\n        ".join([
         page_head("Docs", "Materials",
                   "A material is how a region is painted: flat, lit, frosted, clear glass or outlined. It never changes a length, so switching material moves nothing. Set it once on a region; every part inside paints itself by what it is."),
-        section("materials", "Materials", table(["Class", "What it does"], rows), p("The same form in each material, over a dot grid so you can see what each does with what is behind it. Hover and press the buttons."), *live("materials.html", MATERIAL_DEMOS["materials"], semantic=True, frame="relative overflow-hidden")),
+        section("materials", "Materials", table(["Class", "What it does"], rows), p("The same form in each material, over a dot grid so you can see what each does with what is behind it. Hover and press the buttons."), *live("materials.html", MATERIAL_DEMOS["materials"], role_demo=True, frame="relative overflow-hidden")),
         section("reliefs", "Parts", p(_plain(mm["usage"])), p("One physical panel, each part labelled with its relief."),
-                *live("reliefs.html", MATERIAL_DEMOS["reliefs"], semantic=True)),
+                *live("reliefs.html", MATERIAL_DEMOS["reliefs"], role_demo=True)),
         section("glass", "Glass and the lens", p(_plain(mm["materials"]["glass"])), p(_plain(mm["glass"]["lens"])),
-                *live("glass.html", MATERIAL_DEMOS["glass"], semantic=True),
+                *live("glass.html", MATERIAL_DEMOS["glass"], role_demo=True),
                 code("lens.html", "HTML", '<div class="material-glass relief-ground lens rounded-md">…</div>\n<!-- the page provides the filter and sets data-lens="on" on <html> where the engine can draw it;\n     on this site, site.js does both -->'),
                 callout("note", "Only Chromium applies an SVG filter behind an element. Elsewhere glass keeps its blur, so text over it must read without the lens.")),
         section("backdrops", "Backdrops", p("Glass needs something behind it to bend. <code>bg-dots</code> paints a dot grid in <code>currentColor</code>, spaced by <code>bg-dots-xs</code>, <code>-sm</code>, <code>-md</code> or <code>-lg</code>: the showcase sets its materials on one."),
-                *live("backdrops.html", MATERIAL_DEMOS["backdrops"], semantic=True)),
+                *live("backdrops.html", MATERIAL_DEMOS["backdrops"], role_demo=True)),
     ])
     return doc_page("materials.html", "Materials", art)
 
@@ -1296,7 +1296,7 @@ def component_page(c, prefix="c"):
                 f'<a href="p-{s}.html" class="inline-flex items-center gap-gutter-half h-nested px-nested rounded-full bg-strong border border-weak hover:border-accent-1 no-underline fg text-body-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {pp["icon"]} fg-accent-1-weak"></i><span>{pp["name"]}</span></a>'
                 for s in c.get("patterns", []) for pp in PATTERNS if pp["slug"] == s) + "</div>")] if built else []),
         section("classes", "Classes",
-            p(f"Every class in the examples, {len(classes_of(all_html))} in all. Each one links to its declarations in <a href=\"classes.html\">Classes</a> or <a href=\"semantic.html\">Semantic classes</a>."),
+            p(f"Every class in the examples, {len(classes_of(all_html))} in all. Each one links to its declarations in <a href=\"classes.html\">Classes</a> or <a href=\"roles.html\">Role classes</a>."),
             f'<div class="flex flex-wrap gap-2xs">{chips}</div>',
         ),
     ])
@@ -1364,7 +1364,7 @@ _FILE_SOURCES = None  # set by --lint-file: (path, html) pairs checked in place 
 
 
 def example_sources():
-    """(where, html) for every component snippet and every showcase block that is not a semantic demo."""
+    """(where, html) for every component snippet and every showcase block that is not a role demo."""
     if _FILE_SOURCES is not None:
         return _FILE_SOURCES
     out = [(f"{src} {c['slug']} {x['id']}", x["html"]) for c, _, src in ITEMS for x in [{"id": "example", "html": c["html"]}] + c.get("examples", [])]
@@ -1373,7 +1373,7 @@ def example_sources():
     body = 'md:col-span-9 min-w-0 flex flex-col gap-group">'
     for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
         sec = m.group(0)
-        if "data-semantic-demo" not in sec[:80] and body in sec:
+        if "data-role-demo" not in sec[:80] and body in sec:
             out.append((f"site/components.html #{m.group(1)}", sec[sec.index(body) + len(body):]))
     return out
 
@@ -1701,8 +1701,8 @@ def geometry_audit():
 
 
 def lint_examples():
-    """Examples use regular (primitive) classes only. Returns one line per semantic class found in a component snippet
-    or in a block of the showcase, except the showcase blocks marked data-semantic-demo."""
+    """Examples use regular (primitive) classes only. Returns one line per role class found in a component snippet
+    or in a block of the showcase, except the showcase blocks marked data-role-demo."""
     cat = {k: t for t, rows in read_classes() for k, _ in rows}
     props = {k: {d.split(":")[0].strip() for d in v.strip("`").split(";") if ":" in d and not d.strip().startswith("--")} for _, rows in read_classes() for k, v in rows}
     MODIFIERS = {"icon-sm", "icon-md", "icon-lg", "icon-xl"}  # size modifiers meant to override the icon box and its glyph
@@ -1791,8 +1791,8 @@ def lint_examples():
         for cls in re.findall(r'class="([^"]+)"', html_):
             for t in cls.split():
                 base = t.split(":")[-1]
-                if base in cat and is_semantic(cat[base], base) and _FILE_SOURCES is None:
-                    out.append(f"{where}: {t} is semantic. Fix: use regular classes in examples (the step, space or size it stands for).")
+                if base in cat and is_role(cat[base], base) and _FILE_SOURCES is None:
+                    out.append(f"{where}: {t} is a role class. Fix: use regular classes in examples (the step, space or size it stands for).")
         return out
     errors = []
     if _FILE_SOURCES is not None:
@@ -1815,7 +1815,7 @@ def lint_examples():
         body = 'md:col-span-9 min-w-0 flex flex-col gap-group">'
         for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
             sec = m.group(0)
-            if "data-semantic-demo" in sec[:80] or body not in sec:
+            if "data-role-demo" in sec[:80] or body not in sec:
                 continue
             errors += bad(sec[sec.index(body) + len(body):], f"site/components.html #{m.group(1)}")
     errors += [f"{w}: {k}: {prob}. Fix: the contract's classes (geometryContract in theme/theme.geometry.manifest.json). {lab}" for w, k, prob, lab in geometry_audit()]
@@ -1855,7 +1855,7 @@ def wrap_code(text):
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
-             "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "semantic.html": classes_page(True),
+             "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "roles.html": classes_page(True),
              "colour.html": colour_page(), "type-space.html": type_space_page(), "states.html": states_page(), "materials.html": materials_page(), "convenience.html": convenience_page(), "resets.html": resets_page()}
     files.update({f"c-{c['slug']}.html": component_page(c) for c in COMPONENTS})
     files.update({f"p-{x['slug']}.html": component_page(x, "p") for x in PATTERNS})
@@ -1898,7 +1898,7 @@ def main():
             rows.append([html.unescape(re.sub(r"<[^>]+>", "", h)).strip(), f"{path}#{sid}", "Section", page])
     for cat, crows in read_classes():
         for k, decl in crows:
-            rows.append(["." + k, f"docs/{CLASS_PAGES[is_semantic(cat, k)][0]}#{class_id(k)}", "Class", decl])
+            rows.append(["." + k, f"docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}", "Class", decl])
     with open(os.path.join(site, "shared", "search.json"), "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n")
     print("wrote search.json", len(rows), "entries")
@@ -1931,9 +1931,9 @@ def main():
                          "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
                          "classes": classes_of(x["html"]), **entry_extras(x)} for x in WIDGETS]}
     classes = {"file": "nowind.css", "generated": "scripts/templates.py from classes.md",
-               "description": "Every base class in the nowind layer, one record each: its category (the classes.md heading), whether it is semantic (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
-               "classes": [{"class": k, "category": cat, "semantic": is_semantic(cat, k), "declares": decl,
-                            "page": f"site/docs/{CLASS_PAGES[is_semantic(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
+               "description": "Every base class in the nowind layer, one record each: its category (the classes.md heading), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
+               "classes": [{"class": k, "category": cat, "role": is_role(cat, k), "declares": decl,
+                            "page": f"site/docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
     with open(os.path.join(site, "..", "classes.manifest.json"), "w") as f:
         f.write(json.dumps(classes, indent=2, ensure_ascii=False) + "\n")
     with open(os.path.join(site, "..", "components.manifest.json"), "w") as f:

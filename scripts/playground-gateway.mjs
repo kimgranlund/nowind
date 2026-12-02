@@ -145,7 +145,7 @@ export function createPlaygroundGateway(root) {
     const texts = await Promise.all(source.files.map((f) => readFile(join(root, f), "utf8")));
     let text;
     if (source.projection === "classes") {
-      text = texts.flatMap((t) => JSON.parse(t).classes.map((c) => `.${c.class}${c.semantic ? " (semantic)" : ""} { ${c.declares} }`)).join("\n");
+      text = texts.flatMap((t) => JSON.parse(t).classes.map((c) => `.${c.class}${c.role ? " (role)" : ""} { ${c.declares} }`)).join("\n");
     } else if (source.projection === "components") {
       text = texts.flatMap((t) => {
         const m = JSON.parse(t);
