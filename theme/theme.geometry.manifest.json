@@ -634,7 +634,7 @@
         "kind": "badge",
         "identify": "status pill, tag, label",
         "height": "h-nested, or no fixed height when it holds a remove button",
-        "padding": "px-nested",
+        "padding": "px-2xs when it holds only a label (a tighter cap than a control: the round ends already give it room); px-nested when it holds an icon or a remove button",
         "gap": "none: the nested icon box already leaves the glyph a bearing on each side, so a gap would push the label further from the icon than the icon sits from the edge",
         "corner": "rounded-full",
         "status": "decided",

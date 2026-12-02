@@ -44,8 +44,16 @@
   "root": {
     "part": "root",
     "element": "span",
-    "class": "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium",
+    "class": "inline-flex items-center h-nested rounded-full border text-sm font-medium",
     "variants": {
+      "style|!icon": {
+        "soft": "px-2xs",
+        "solid": "px-2xs"
+      },
+      "style|icon": {
+        "soft": "px-nested",
+        "solid": "px-nested"
+      },
       "tone|style=soft": {
         "neutral": "bg-neutral-3 border-neutral-6 fg-neutral-11",
         "accent": "bg-accent-1-3 border-accent-1-6 fg-accent-1-11",
@@ -82,9 +90,10 @@
       "name": "badge",
       "part": "root",
       "from": [
-        "base"
+        "base",
+        "style.soft"
       ],
-      "use": "A status pill: small height, pill radius, label size. Add a tone."
+      "use": "A status pill: small height, pill radius, label size, the tighter padding of a badge with no icon (add px-nested for one with an icon). Add a tone."
     },
     {
       "name": "badge-neutral",

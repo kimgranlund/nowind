@@ -50,8 +50,8 @@
     },
     {
       "class": "badge",
-      "recipe": "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium",
-      "use": "A status pill: small height, pill radius, label size. Add a tone."
+      "recipe": "inline-flex items-center h-nested rounded-full border text-sm font-medium px-2xs",
+      "use": "A status pill: small height, pill radius, label size, the tighter padding of a badge with no icon (add px-nested for one with an icon). Add a tone."
     },
     {
       "class": "badge-neutral",

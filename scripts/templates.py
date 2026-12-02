@@ -579,7 +579,7 @@ def changelog():
     blocks.append(section("pin", "Pin a release", code("index.html", "HTML", """
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">""")))
     for v, date, latest, intro, groups in RELEASES:
-        badge = '\n              <span class="inline-flex items-center w-fit h-nested px-nested rounded-full border border-transparent bg-solid-accent-1 fg-on-solid-accent-1 text-label"><span>Latest</span></span>' if latest else ""
+        badge = '\n              <span class="inline-flex items-center w-fit h-nested px-2xs rounded-full border border-transparent bg-solid-accent-1 fg-on-solid-accent-1 text-label"><span>Latest</span></span>' if latest else ""
         body = [p(t) for t in intro]
         for g, entries in groups:
             if g:
@@ -1645,7 +1645,7 @@ def geometry_audit():
         "small control": ({"h-nested", "size-nested"}, {"px-nested"}, {"gap-gutter-half"}, {"rounded-inner", "rounded-xs", "rounded-full"}),
         "item in a control box": ({"h-full"}, {"px-nested"}, {"gap-gutter-half"}, {"rounded-inner"}),
         "control box": ({"h-control"}, set(), set(), {"rounded-sm"}),
-        "badge": ({"h-nested"}, {"px-nested"}, set(), {"rounded-full"}),
+        "badge": ({"h-nested"}, {"px-nested", "px-2xs"}, set(), {"rounded-full"}),
         "round marker": ({"size-nested", "size-control"}, {"p-0"}, None, {"rounded-full"}),
         "keycap": ({"h-nested"}, {"px-2xs"}, set(), {"rounded-xs"}),
         "card": (None, {"p-md", "p-0"}, set(), {"rounded-md"}),  # no gap: a card's parts stack with space-y-* or their own padding

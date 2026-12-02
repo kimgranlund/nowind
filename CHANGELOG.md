@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Badge: one with only a label pads `px-2xs`, a little tighter than `px-nested`, which a badge with an icon keeps. The `badge` convenience class follows.
 - Number fields hide the browser's own spinner (`appearance-none`): the TextField contract's number type and the showcase's Team size field showed it on hover. TextField takes `numeric` for tabular figures.
 - Alert and toast: the action buttons are full-size pills (`h-control px-control rounded-full`), a size up from `h-nested`.
 

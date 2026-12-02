@@ -312,10 +312,10 @@ COMPONENTS = [
         "slug": "badge", "since": "0.6.0", "name": "Badge", "icon": "ph-tag", "group": "Status",
         "summary": "A short label for a status or category, at the nested control size.",
         "html": """<div class="flex flex-wrap items-center gap-2xs">
-  <span class="inline-flex items-center h-nested px-nested rounded-full border bg-neutral-3 border-neutral-6 fg-neutral-11 text-sm font-medium"><span>Draft</span></span>
+  <span class="inline-flex items-center h-nested px-2xs rounded-full border bg-neutral-3 border-neutral-6 fg-neutral-11 text-sm font-medium"><span>Draft</span></span>
   <span class="inline-flex items-center h-nested px-nested rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span>
   <span class="inline-flex items-center h-nested px-nested rounded-full border bg-warning-3 border-warning-6 fg-warning-11 text-sm font-medium"><i class="icon icon-sm ph-bold ph-clock"></i><span>Pending</span></span>
-  <span class="inline-flex items-center h-nested px-nested rounded-full border border-transparent bg-info-9 fg-info-contrast text-sm font-medium"><span>New</span></span>
+  <span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-info-9 fg-info-contrast text-sm font-medium"><span>New</span></span>
 </div>""",
         "use": ["Pair a status color with its word, never color alone."],
         "avoid": ["A badge as a button; badges aren't interactive."],
@@ -1555,10 +1555,10 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
         "slug": "tag", "since": "0.20.0", "name": "Tag", "icon": "ph-tag", "group": "Status",
         "summary": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft (dashed) face. A removable tag ends in its own small round key.",
         "html": f"""<div class="flex flex-wrap items-center gap-2xs">
-  <span class="inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium"><span>Design</span></span>
-  <span class="inline-flex items-center h-nested px-nested rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-medium"><span>Research</span></span>
-  <span class="inline-flex items-center h-nested px-nested rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-medium"><span>Launch</span></span>
-  <span class="inline-flex items-center h-nested px-nested rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-medium"><span>Draft</span></span>
+  <span class="inline-flex items-center h-nested px-2xs rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium"><span>Design</span></span>
+  <span class="inline-flex items-center h-nested px-2xs rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-medium"><span>Research</span></span>
+  <span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-medium"><span>Launch</span></span>
+  <span class="inline-flex items-center h-nested px-2xs rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-medium"><span>Draft</span></span>
   <span class="inline-flex items-center px-nested rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium"><span>Tokens</span><button class="inline-flex items-center justify-center size-nested shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove Tokens"><i class="icon icon-sm ph-bold ph-x"></i></button></span>
 </div>""",
         "use": ["Tags for what people file things under; badges for a status the system sets.", "Name each remove key after its tag (Remove Tokens)."],

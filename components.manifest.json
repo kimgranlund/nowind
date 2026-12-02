@@ -516,6 +516,7 @@
         "icon-sm",
         "inline-flex",
         "items-center",
+        "px-2xs",
         "px-nested",
         "rounded-full",
         "text-sm"
@@ -717,6 +718,7 @@
         "inline-flex",
         "items-center",
         "justify-center",
+        "px-2xs",
         "px-nested",
         "rounded-full",
         "shrink-0",
@@ -1293,9 +1295,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": [
-        "badge"
-      ]
+      "convenience": []
     },
     {
       "slug": "date-time-field",
@@ -4562,7 +4562,6 @@
       "since": "0.20.0",
       "scripted": false,
       "convenience": [
-        "badge",
         "badge-accent",
         "badge-neutral",
         "badge-warning",
@@ -5176,7 +5175,6 @@
       "since": "0.21.0",
       "scripted": false,
       "convenience": [
-        "badge",
         "badge-danger",
         "badge-info",
         "badge-success",
@@ -5239,7 +5237,6 @@
       "since": "0.20.0",
       "scripted": false,
       "convenience": [
-        "badge",
         "badge-success",
         "card"
       ]
@@ -7173,7 +7170,6 @@
       "since": "0.24.0",
       "scripted": false,
       "convenience": [
-        "badge",
         "btn",
         "btn-primary"
       ]
@@ -7364,9 +7360,9 @@
         "p-md",
         "pb-md",
         "pt-sm",
+        "px-2xs",
         "px-control",
         "px-md",
-        "px-nested",
         "relative",
         "rounded-full",
         "rounded-md",
@@ -7466,6 +7462,7 @@
         "p-md",
         "pb-md",
         "pt-sm",
+        "px-2xs",
         "px-control",
         "px-md",
         "px-nested",
@@ -7732,7 +7729,6 @@
       "since": "0.25.0",
       "scripted": false,
       "convenience": [
-        "badge",
         "badge-success"
       ]
     },
