@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The chrome's level and shell classes become raw utilities too: `px-grid` is `px-md`, `gap-x-grid` `gap-x-xs`, `p-surface` `p-md`, `gap-field` `gap-3xs`, `pt-page` `pt-lg`, and so on. The band is padded around its links (`py-sm`) instead of `h-header`, the shell demo's sidebar is `w-1/4`, reading columns and the palette are `max-w-text`, and the class list's filter no longer sticks under the band. `check.mjs` now fails on a role class in the site's chrome (scopes aside).
 - The site's own chrome (band, bar, site map, palette, settings, page template, hand pages) uses raw utilities instead of colour and type role classes: `fg-weak` is `fg-neutral-11`, `text-heading-md` is `text-xl font-bold font-display tracking-tight`, and so on. Colours render the same; type follows the `text-*` steps' line-heights. Neutral text steps 1 and 6 take hover and state variants, for text on an inverse band.
 - Sizes examples show the control ladder on each element (`h-control-sm px-control-sm rounded-xs` and the rest, extra small inside a toolbar) instead of wrapping the component in a `scope text-*` region; Button's separate Control ladder example folds into it, and Segmented, which has no size, drops its Sizes example.
 - Command palette: results drop the kind icon (the group heading already says Pages, Components, Classes) and set their titles in `font-medium`.

@@ -168,16 +168,16 @@ def site_map(path):
                 run += size
             stacks = [gap.join(x) for x in cols if x]
         body = "".join(f'<div class="flex flex-col min-w-0">{x}</div>' for x in stacks)
-        return f'<div role="tabpanel" id="site-map-{n.lower()}" aria-labelledby="site-map-tab-{n.lower()}" class="grid grid-cols-1 @md:grid-cols-3 gap-x-grid">{body}</div>'
+        return f'<div role="tabpanel" id="site-map-{n.lower()}" aria-labelledby="site-map-tab-{n.lower()}" class="grid grid-cols-1 @md:grid-cols-3 gap-x-xs">{body}</div>'
     return f"""<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg-neutral-1 fg-neutral-12 overflow-hidden">
 <div class="flex flex-col h-full">
-  <div class="flex items-center justify-between gap-sm px-grid py-2xs border-b-2 border-neutral-8">
+  <div class="flex items-center justify-between gap-sm px-md py-2xs border-b-2 border-neutral-8">
     <div class="tier-content"><h2 id="site-map-title" class="text-base font-semibold">Site map</h2></div>
     <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-neutral-7 state bg-transparent fg-neutral-12 hover:fg-accent-1-11 hover:border-accent-1-7 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x"></i></button>
   </div>
-  <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-grid grow min-h-0 px-grid">
+  <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-xs grow min-h-0 px-md">
     <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-md"><div class="tier-content flex sm:flex-col items-start gap-md sm:gap-0" role="tablist" aria-label="Sections">{tabs}</div></div>
-    <div class="sm:col-span-9 grow min-w-0 min-h-0 overflow-y-auto overscroll-contain pt-md pb-page" data-site-map-pages><div class="tier-content @container">{"".join(panel(n, pages) for n, pages in SECTIONS)}</div></div>
+    <div class="sm:col-span-9 grow min-w-0 min-h-0 overflow-y-auto overscroll-contain pt-md pb-lg" data-site-map-pages><div class="tier-content @container">{"".join(panel(n, pages) for n, pages in SECTIONS)}</div></div>
   </div>
 </div>
 </dialog>
@@ -186,8 +186,8 @@ def site_map(path):
 def top(path):
     """The band (wordmark, sections, GitHub) and the bar under it: where you are with the site map, search, previous and next."""
     cur = section_of(path)
-    band_on = "inline-flex items-center h-header border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium"
-    band_off = "inline-flex items-center h-header border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors"
+    band_on = "inline-flex items-center py-sm border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium"
+    band_off = "inline-flex items-center py-sm border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors"
     secs = "".join(
         f'<a href="{rel(pages[0][0], path)}"{CUR_SEC if name == cur else ""} class="{band_on if name == cur else band_off}">{name}</a>'
         for name, pages in SECTIONS)
@@ -204,14 +204,14 @@ def top(path):
         step = f'<span class="hidden sm:flex items-center gap-3xs">{prev_a}{next_a}</span>'
     return f"""<div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
-  <div class="flex items-center gap-lg h-header px-grid">
-    <a href="{rel("index.html", path)}" class="inline-flex items-center gap-gutter-half no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">__VERSION__</span></a>
-    <nav aria-label="Sections" class="hidden lg:flex items-center gap-lg">{secs}</nav>
+  <div class="flex items-stretch gap-lg px-md">
+    <a href="{rel("index.html", path)}" class="inline-flex items-center gap-gutter-half py-sm no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">__VERSION__</span></a>
+    <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-lg">{secs}</nav>
     <span class="flex items-center gap-2xs ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-4 shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-md rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-4 shadow-lg">
   <div class="flex flex-col gap-sm">
   <div class="flex flex-col gap-3xs">
     <span class="fg-neutral-11">Theme</span>
@@ -227,7 +227,7 @@ def top(path):
   </div>
   </div>
 </div>
-<div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-neutral-8 bg-neutral-1">
+<div class="flex items-center gap-xs px-md py-2xs border-b-2 border-neutral-8 bg-neutral-1">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
   <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1-7 bg-neutral-2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
   {step}
@@ -237,9 +237,9 @@ def top(path):
 
 def bottom(path):
     """The footer and the search script, for the page at site path."""
-    return f"""<footer class="flex flex-col md:flex-row md:items-center justify-between gap-field px-grid py-surface border-t-2 border-neutral-8 text-sm fg-neutral-11">
+    return f"""<footer class="flex flex-col md:flex-row md:items-center justify-between gap-3xs px-md py-md border-t-2 border-neutral-8 text-sm fg-neutral-11">
   <span>Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
-  <span class="flex flex-wrap gap-row">
+  <span class="flex flex-wrap gap-xs">
     <a href="{rel("docs/changelog.html", path)}" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="{rel("docs/index.html", path)}" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
     <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">GitHub</a>
@@ -254,18 +254,18 @@ def prev_next(path):
     nxt = ORDER[i + 1] if i < len(ORDER) - 1 else None
     cells = []
     if prev:
-        cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline transition-colors">
+        cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-3xs min-w-0 p-md rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline transition-colors">
             <span class="inline-flex items-center gap-gutter-half text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(prev, LABELS[prev])}</span>
           </a>""")
     else:
         cells.append('          <span></span>')
     if nxt:
-        cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline text-end transition-colors">
+        cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-3xs min-w-0 p-md rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline text-end transition-colors">
             <span class="inline-flex items-center gap-gutter-half text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(nxt, LABELS[nxt])}</span>
           </a>""")
-    return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-grid py-page border-t border-neutral-8">\n' + "\n".join(cells) + "\n        </nav>\n"
+    return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-xs py-lg border-t border-neutral-8">\n' + "\n".join(cells) + "\n        </nav>\n"
 
 CALLOUT = {
     "note": ("info", "ph-info", "Note"),
@@ -285,10 +285,10 @@ def callout(kind, body_html):
 
 def code(filename, lang, src):
     return f"""<figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-row px-surface py-2xs border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-xs px-md py-2xs border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">{E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">{lang}</span>
             </figcaption>
-            <pre class="p-surface overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
+            <pre class="p-md overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
           </figure>"""
 
 def table(headers, rows, align=None):
@@ -315,7 +315,7 @@ def table(headers, rows, align=None):
 
 def page_head(kicker, title, intro, meta=None):
     m = f'\n            <span class="text-sm fg-neutral-11">{meta}</span>' if meta else ""
-    return f"""<header class="col-span-12 flex flex-col gap-field pt-page pb-xl">
+    return f"""<header class="col-span-12 flex flex-col gap-3xs pt-lg pb-xl">
             <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">{kicker}</span>
             <h1 class="text-4xl font-extrabold font-display tracking-tight text-balance">{title}</h1>
             <p class="text-base fg-neutral-11 max-w-text">{intro}</p>{m}
@@ -325,9 +325,9 @@ def block(sid, label, *parts, attrs=""):
     """One block of a page: its label in the first three of twelve columns, its content in the other nine."""
     inner = "\n          ".join(parts)
     ident = f' id="{sid}"' if sid else ""
-    return f"""<section{ident}{attrs} class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-neutral-8">
+    return f"""<section{ident}{attrs} class="col-span-12 grid grid-cols-12 gap-x-xs gap-y-2xs pt-sm pb-xl border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs">{label}</div>
-          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-sm">
           {inner}
           </div>
         </section>"""
@@ -353,9 +353,9 @@ def doc_page(current, title, article_html, toc_items=None, wide=False, sidebar_o
     desc = re.sub(r"\s+", " ", desc) or f"{html.unescape(title)}: part of Nowind, a plain-CSS design system."
     if len(desc) > 160: desc = desc[:157].rsplit(" ", 1)[0] + "…"
     return (HEAD.format(title=E(title), description=E(desc), head_extra=HEAD_EXTRA + head_extra) + top(path) +
-f"""<div class="px-grid">
+f"""<div class="px-md">
 <main id="content" class="tier-content">
-  <div class="grid grid-cols-12 gap-x-grid">
+  <div class="grid grid-cols-12 gap-x-xs">
         {article_html}
         {prev_next(path)}  </div>
 </main>
@@ -370,7 +370,7 @@ def guide():
     toc_items = []
     art = "\n        ".join([
         page_head("Guide", "Lay out a docs page",
-                  "Build a documentation page from Nowind's shell lengths, its 12-column grid and four type roles. Every part on this page is the template you can copy.",
+                  "Build a documentation page from Nowind's space scale, its 12-column grid and four type sizes, in raw utilities only. Every part on this page is the template you can copy.",
                   "Applies to Nowind __VERSION__"),
         section("frame", "The frame",
             p("Every page on the site has the same three parts, after Vignelli's Unigrid: an inverse band with the four sections, a bar under a heavy rule with where you are, search and the next page, and the page itself, a stack of blocks. The band and the bar stick to the top together; the page scrolls under them."),
@@ -378,24 +378,24 @@ def guide():
 <html class="scroll-pt-4xl">
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
-  <div class="flex items-center gap-lg h-header px-grid">…wordmark, sections, search…</div>
+  <div class="flex items-stretch gap-lg px-md">…wordmark, sections, search, each py-sm…</div>
 </header>
-<div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-neutral-8 bg-neutral-1">…site map button, search, previous and next…</div>
+<div class="flex items-center gap-xs px-md py-2xs border-b-2 border-neutral-8 bg-neutral-1">…site map button, search, previous and next…</div>
 </div>
-<div class="px-grid">
+<div class="px-md">
 <main class="tier-content">
-  <div class="grid grid-cols-12 gap-x-grid">…page head, blocks…</div>
+  <div class="grid grid-cols-12 gap-x-xs">…page head, blocks…</div>
 </main>
 </div>"""),
-            p("The band is <code>h-header</code> tall and follows the base size, so it grows with the type from a phone to a wide screen. <code>scroll-pt-4xl</code> on <code>html</code> keeps a linked block clear of the band and the bar."),
+            p("The band is as tall as its links: each is padded <code>py-sm</code> around its text, so the band follows the base size and grows with the type from a phone to a wide screen. <code>scroll-pt-4xl</code> on <code>html</code> keeps a linked block clear of the band and the bar."),
             callout("note", "Keep one scroller: the page. Don't make <code>main</code> a scroll box; browsers paint very tall nested scrollers badly, and in-page links, find and the back button work against the window."),
         ),
         section("grid", "The block",
             p("Every block hangs from a label column: its label in the first three of twelve columns, its content in the other nine. A component's example, a palette and a release in the changelog all have this one shape. Below 768px the label sits above the content."),
             code("block.html", "HTML", """
-<section class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-neutral-8">
+<section class="col-span-12 grid grid-cols-12 gap-x-xs gap-y-2xs pt-sm pb-xl border-t border-neutral-8">
   <div class="col-span-12 md:col-span-3"><h2 class="text-xl font-bold font-display tracking-tight">Example</h2></div>
-  <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">…</div>
+  <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-sm">…</div>
 </section>"""),
             table(["Width", "Sections", "Label"], [
                 ["Under 768px", "In the site map", "Above the content"],
@@ -403,18 +403,18 @@ def guide():
             ]),
         ),
         section("measure", "The reading column",
-            p("Prose stops at <code>max-w-text</code>, 68 characters of its own font. The article is a <code>tier-content</code> region, so its section gaps and page padding are one and a half times the product rhythm and its measure grows with the tier's larger base size."),
+            p("Prose stops at <code>max-w-text</code>, 68 characters of its own font. The article is a <code>tier-content</code> region, so its spacing and its measure grow with the tier's larger base size."),
             callout("tip", "Put the tier on <code>main</code> only. The band and the section row stay in the product tier, so they look the same on every page."),
         ),
         section("type", "Four type sizes",
             p("A docs page needs four sizes and no more. Contrast between them is the hierarchy, so they sit far apart: a display size for the page title, a heading size for sections, the base size for reading and controls, and a small size for labels and code."),
             table(["Size", "Classes", "Used for"], [
-                ["Display", "<code>text-display-sm</code>", "The page title, once per page"],
-                ["Heading", "<code>text-heading-md</code>", "Section headings, each under a rule"],
-                ["Base", "<code>text-body-md</code>, <code>text-subtitle</code>, <code>text-title-sm</code>", "Prose, subheadings, navigation and buttons"],
-                ["Small", "<code>text-caption</code>, <code>text-label</code>, <code>text-kicker</code>, <code>text-mono-sm</code>", "Metadata, table heads, kickers and code"],
+                ["Display", "<code>text-4xl font-extrabold font-display tracking-tight</code>", "The page title, once per page"],
+                ["Heading", "<code>text-xl font-bold font-display tracking-tight</code>", "Section headings, each under a rule"],
+                ["Base", "<code>text-base</code>, with <code>font-medium</code> or <code>font-semibold</code>", "Prose, subheadings, navigation and buttons"],
+                ["Small", "<code>text-sm</code>; kickers <code>text-xs font-mono font-medium uppercase tracking-widest</code>; code <code>text-sm font-mono</code>", "Metadata, table heads, kickers and code"],
             ]),
-            p("Weight, not size, separates a subheading from prose: <code>text-subtitle</code> is the base size at a semibold weight."),
+            p("Weight, not size, separates a subheading from prose: <code>text-base font-semibold</code>."),
         ),
         section("parts", "Callouts, code and tables",
             p("A callout is a coloured rule on the left, a word and a sentence. The colour codes the kind and the word says it, so the meaning never depends on colour alone."),
@@ -478,34 +478,24 @@ def reference():
                 ["<code>px-grid-compact</code>", "<code>padding-inline: var(--grid-margin-compact)</code>", "The larger of a gutter and half a slot"],
             ]),
             code("grid.html", "HTML", """
-<div class="grid grid-cols-4 md:grid-cols-12 gap-grid px-grid">
+<div class="grid grid-cols-4 md:grid-cols-12 gap-xs px-md">
   <div class="col-span-4 md:col-span-8">Content</div>
   <div class="col-span-4 md:col-span-4">Aside</div>
 </div>"""),
         ),
-        section("shell", "Shell lengths",
-            p("The app shell's lengths grow with the type, so a sidebar that fits its labels on a phone still fits them on a wide screen."),
-            table(["Class", "Declaration", "Derived from"], [
-                ["<code>w-sidebar</code>", "<code>width: var(--shell-sidebar-width)</code>", "16F + 16px"],
-                ["<code>w-rail</code>", "<code>width: var(--shell-rail-width)</code>", "Control height + 2 slots"],
-                ["<code>h-header</code>", "<code>height: var(--shell-header-height)</code>", "Control height + 1 slot"],
-                ["<code>min-h-header</code>", "<code>min-height: var(--shell-header-height)</code>", "Control height + 1 slot"],
-                ["<code>max-w-measure</code>", "<code>max-width: var(--shell-measure)</code>", "44F"],
-            ]),
-            callout("note", "Breakpoint variants cover layout only: display, grid, flex, alignment, widths and gaps. There is no <code>lg:w-sidebar</code>; show and hide the sidebar with <code>hidden lg:flex</code> instead."),
-        ),
-        section("levels", "Container levels",
-            p("Pad a box by what it is, not by a size. The values are at a 16px base."),
-            table(["Class", "Use", "At 16px"], [
-                ["<code>p-surface</code>", "Card or panel", "23px"],
-                ["<code>p-dialog</code>", "Dialog", "37px"],
-                ["<code>p-region</code>", "Sidebar", "24px"],
-                ["<code>p-page</code>", "Page content area", "38px"],
-                ["<code>gap-field</code>", "Label to control, control to help", "7px"],
-                ["<code>gap-row</code>", "Controls side by side", "14px"],
-                ["<code>gap-group</code>", "Field to field", "19px"],
-                ["<code>gap-section</code>", "Before a new section", "24px"],
+        section("spacing", "Spacing by job",
+            p("Every length on the page is a space step, so it follows the base size and the tier. Pick the step by what the box is."),
+            table(["Classes", "Use", "At 16px"], [
+                ["<code>p-md</code>", "Card, panel or sidebar", "24px"],
+                ["<code>p-lg</code>", "Dialog or page content area", "32px"],
+                ["<code>gap-3xs</code>", "Label to control, control to help", "4px"],
+                ["<code>gap-xs</code>", "Controls side by side; the grid's gutter", "12px"],
+                ["<code>gap-sm</code>", "Field to field", "16px"],
+                ["<code>gap-md</code>", "Before a new section", "24px"],
+                ["<code>w-1/4</code>", "An app shell's sidebar", "a quarter"],
+                ["<code>max-w-text</code>", "A reading column, a command palette", "68ch"],
             ], ["left", "left", "right"]),
+            callout("note", "The role classes (<code>p-surface</code>, <code>gap-field</code>, <code>w-sidebar</code> and the rest) still ship for authors who want a length that names its job; the <a href=\"roles.html\">role class list</a> has them. This site uses the steps."),
         ),
         section("tiers", "Tiers",
             p("A tier changes the rhythm of a whole region. Every length inside it recomputes."),
@@ -515,7 +505,7 @@ def reference():
                 ["<code>tier-brand</code>", "+ 4px", "× 2"],
             ]),
             code("tier.html", "HTML", """
-<article class="tier-content flex flex-col gap-section py-page max-w-measure">…</article>"""),
+<article class="tier-content flex flex-col gap-md py-lg max-w-text">…</article>"""),
         ),
         radius_section(),
         lengths_section(),
@@ -598,7 +588,7 @@ def changelog():
                     lis.append(f"""                <li class="flex flex-col gap-3xs max-w-text"><span class="text-sm font-semibold fg-neutral-11">{name}</span><p class="text-base break-words">{text}</p></li>""")
                 else:
                     lis.append(f"""                <li class="max-w-text"><p class="text-base break-words">{text}</p></li>""")
-            body.append('<ul role="list" class="flex flex-col gap-group">\n' + "\n".join(lis) + "\n              </ul>")
+            body.append('<ul role="list" class="flex flex-col gap-sm">\n' + "\n".join(lis) + "\n              </ul>")
         label = f"""<h2 class="text-base font-semibold">{v}</h2>
               <time datetime="{date}" class="text-sm fg-neutral-11">{date}</time>{badge}"""
         blocks.append(block("v" + v.replace(".", "-"), label, *body))
@@ -615,7 +605,7 @@ def docs_home():
         ("patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."),
         ("blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."),
     ]
-    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-field p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 transition-colors">
+    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-3xs p-md rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph {i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">{t}</span>
               <span class="text-base fg-neutral-11">{d}</span>
@@ -626,18 +616,18 @@ def docs_home():
     figures = [(f"{counts['classes']:,}", "utility classes"), (f"{counts['hover']:,}", "hover variants"),
                (f"{counts['state']:,}", "state variants"), (f"{counts['group']:,}", "group variants"),
                (f"{counts['responsive']:,}", "breakpoint variants"), (str(len(roles)), "type roles"), (str(len(palettes)), "colour palettes")]
-    figs = "\n".join(f"""            <div class="flex items-baseline justify-between gap-row py-xs border-b border-neutral-6">
+    figs = "\n".join(f"""            <div class="flex items-baseline justify-between gap-xs py-xs border-b border-neutral-6">
               <dt class="text-base fg-neutral-11">{l}</dt><dd class="text-xl font-bold font-display tracking-tight tabular-nums">{n}</dd>
             </div>""" for n, l in figures)
     art = "\n        ".join([
         page_head("Documentation · __VERSION__", "Nowind documentation",
                   "Theme tokens and utility classes in plain CSS. Link one file and every class already exists, so it works in any HTML, including what a CMS writes. Press ⌘K on any page to search every page, component and class."),
-        section("sections", "Where to go", f'<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">\n{cards}\n          </div>'),
+        section("sections", "Where to go", f'<div class="grid grid-cols-1 md:grid-cols-2 gap-xs">\n{cards}\n          </div>'),
         section("start", "Start in one line",
             p("Link the minified bundle from the CDN. The link pins release __VERSION__, so your site won't change until you change the version."),
             code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">'),
             callout("note", "Put your own CSS in <code>@layer styles</code>, so a utility class always wins over it.")),
-        section("inside", "In the box", f'<dl class="flex flex-col max-w-measure">\n{figs}\n          </dl>',
+        section("inside", "In the box", f'<dl class="flex flex-col max-w-text">\n{figs}\n          </dl>',
             '<p class="text-sm fg-neutral-11">Read from <code>nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
     ])
     return doc_page("docs-home.html", "Overview", art)
@@ -649,7 +639,7 @@ def index():
                  ("templates", "The templates"), ("limits", "Known limits")]
     # live grid strip
     cols = "\n".join(' <div class="col-span-1 py-xs bg-accent-1-3 fg-accent-1-11 text-sm font-semibold text-center">' + str(n) + '</div>' for n in range(1, 13))
-    grid_strip = f"""<div class="grid grid-cols-4 md:grid-cols-12 gap-grid" aria-hidden="true">
+    grid_strip = f"""<div class="grid grid-cols-4 md:grid-cols-12 gap-xs" aria-hidden="true">
 {cols}
           </div>"""
     frame_diagram = """<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: an inverse band with the sections, a bar with the site map and search under a heavy rule, then blocks with a label column of three and content of nine">
@@ -671,19 +661,19 @@ def index():
         ('<span class="text-sm">Aa</span>', "Small", "<code>text-caption</code> · <code>text-label</code> · <code>text-kicker</code> · <code>text-mono-sm</code>", "<code>--text-sm</code>", "Metadata, labels, code"),
     ]
     parts = [
-        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>light bg-inverse fg-inverse</code> (dark in both modes); inner <code>flex items-center gap-lg h-header px-grid</code>"],
-        ["Section link", "<code>h-header border-b-2 fg-neutral-6 text-title-sm</code>; current: <code>border-accent-1 fg-inverse</code>"],
+        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>light bg-neutral-12 fg-neutral-1</code> (dark in both modes); inner <code>flex items-center gap-lg h-header px-md</code>"],
+        ["Section link", "<code>h-header border-b-2 fg-neutral-6 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-1</code>"],
         ["Site map", "A <code>popovertarget</code> button naming the section and page; the popover <code>anchor-bottom max-w-measure max-h-below-header overflow-y-auto</code>"],
-        ["Search field", "A button that looks like a field: <code>grow max-w-form h-control border bg-strong cursor-text</code> with <code>data-search-open</code>"],
-        ["Bar", "<code>flex items-center gap-xs px-grid py-2xs border-b-2 border-strong</code>; previous and next <code>size-control border</code>"],
-        ["Main grid", "<code>tier-content px-grid</code>, inner <code>grid grid-cols-12 gap-x-grid</code>"],
-        ["Page head", "<code>col-span-12 flex flex-col gap-field pt-page pb-xl</code>; title <code>text-display-sm</code>"],
-        ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-grid pt-sm pb-xl border-t border-strong</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
+        ["Search field", "A button that looks like a field: <code>grow max-w-form h-control border bg-neutral-2 cursor-text</code> with <code>data-search-open</code>"],
+        ["Bar", "<code>flex items-center gap-xs px-md py-2xs border-b-2 border-neutral-8</code>; previous and next <code>size-control border</code>"],
+        ["Main grid", "<code>tier-content px-md</code>, inner <code>grid grid-cols-12 gap-x-xs</code>"],
+        ["Page head", "<code>col-span-12 flex flex-col gap-3xs pt-lg pb-xl</code>; title <code>text-4xl font-extrabold font-display tracking-tight</code>"],
+        ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-xs pt-sm pb-xl border-t border-neutral-8</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
         ["Callout", "<code>flex gap-gutter p-md border-s-4 border-info-7 bg-info-3</code>"],
-        ["Code block", "<code>figure</code> with <code>border bg-strong</code>; <code>pre</code> with <code>p-surface overflow-x-auto whitespace-pre text-mono-sm</code>"],
-        ["Table", "Box <code>border</code>, no scrolling; <code>th</code> <code>px-sm py-xs text-label</code>; <code>td</code> <code>px-sm py-xs border-b break-words</code>, code in cells <code>whitespace-normal break-all</code>"],
-        ["Previous and next", "<code>grid grid-cols-1 md:grid-cols-2 gap-grid</code>; each <code>p-surface border hover:border-strong</code>"],
-        ["Footer", "<code>flex flex-col md:flex-row gap-field px-grid py-surface border-t text-caption</code>"],
+        ["Code block", "<code>figure</code> with <code>border bg-neutral-2</code>; <code>pre</code> with <code>p-md overflow-x-auto whitespace-pre text-sm font-mono tabular-nums</code>"],
+        ["Table", "Box <code>border</code>, no scrolling; <code>th</code> <code>px-sm py-xs text-sm font-semibold</code>; <code>td</code> <code>px-sm py-xs border-b break-words</code>, code in cells <code>whitespace-normal break-all</code>"],
+        ["Previous and next", "<code>grid grid-cols-1 md:grid-cols-2 gap-xs</code>; each <code>p-md border hover:border-neutral-8</code>"],
+        ["Footer", "<code>flex flex-col md:flex-row gap-3xs px-md py-md border-t text-sm</code>"],
     ]
     tpls = [
         ("docs-home.html", "Docs home", "A landing page: title, two actions, four entry points on the grid, an install snippet and the figures."),
@@ -691,7 +681,7 @@ def index():
         ("reference.html", "Reference", "Tables of classes and declarations, with code."),
         ("changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."),
     ]
-    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-row py-sm border-b border-neutral-6 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-3xs"><span class="text-base font-semibold">{t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>""" for h, t, d in tpls)
+    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-xs py-sm border-b border-neutral-6 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-3xs"><span class="text-base font-semibold">{t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>""" for h, t, d in tpls)
     art = "\n        ".join([
         page_head("Templates", "A documentation system for Nowind",
                   "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.",
@@ -758,7 +748,7 @@ def read_classes():
     return cats
 
 PREVIEW = {
-    "Text color": lambda k: f'<span class="{k} text-title">Aa</span>',
+    "Text color": lambda k: f'<span class="{k} text-lg font-semibold">Aa</span>',
     "Background color": lambda k: f'<span class="block size-control rounded-xs border border-neutral-6 {k}"></span>',
     "Border color": lambda k: f'<span class="block size-control rounded-xs border-2 bg-neutral-1 {k}"></span>',
     "Borders, radius, shadow": lambda k: f'<span class="block size-control bg-neutral-2 border border-neutral-6 {k}"></span>',
@@ -840,10 +830,10 @@ def classes_page(role=False):
                      f'<span class="col-span-12 {span[1]} break-words text-sm font-mono tabular-nums fg-neutral-11">{E(decl)}</span>']
             if prev:
                 cells.append(f'<span class="col-span-12 {span[2]}">{prev(k)}</span>')
-            rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-3xl grid grid-cols-12 gap-x-grid gap-y-3xs px-sm py-xs border-t border-neutral-6">{"".join(cells)}</li>')
+            rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-3xl grid grid-cols-12 gap-x-xs gap-y-3xs px-sm py-xs border-t border-neutral-6">{"".join(cells)}</li>')
         sections.append(block(sid, f'<h2 class="text-base font-semibold">{title}</h2><span class="text-sm fg-neutral-11">{len(rows)} classes</span>',
             f"""<ul role="list" class="rounded-md border border-neutral-6 overflow-hidden">
-            <li aria-hidden="true" class="hidden md:grid grid-cols-12 gap-x-grid px-sm py-xs bg-neutral-2">{head_row}</li>
+            <li aria-hidden="true" class="hidden md:grid grid-cols-12 gap-x-xs px-sm py-xs bg-neutral-2">{head_row}</li>
 {chr(10).join(rows_html)}
           </ul>""", attrs=" data-classes"))
     head = page_head("Reference", title_,
@@ -851,15 +841,15 @@ def classes_page(role=False):
         f"The rest are in <a href=\"{other}\">{other_title}</a>. "
         "Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>.",
         "Nowind __VERSION__ · generated from classes.md")
-    search = f"""<div class="col-span-12 sticky top-header z-10 flex items-center gap-row py-xs bg-neutral-1">
+    search = f"""<div class="col-span-12 flex items-center gap-xs py-xs bg-neutral-1">
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1-7 bg-neutral-1 text-base font-medium transition-colors">
           <span id="class-count" data-all="{total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">{total} classes</span>
         </div>"""
     cards = "\n".join(
-        f"""            <a href="#{sid}" class="flex items-baseline justify-between gap-row p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+        f"""            <a href="#{sid}" class="flex items-baseline justify-between gap-xs p-md rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">{title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">{len(rows)}</span>
             </a>""" for (sid, title), (_, rows) in zip(toc_items, cats))
-    groups = section("groups", "Groups", f"""<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-grid">
+    groups = section("groups", "Groups", f"""<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-xs">
 {cards}
           </nav>""")
     art = "\n        ".join([head, groups, search] + sections)
@@ -961,7 +951,7 @@ def _snip(slug, ex=None):
 def live(name, html_, role_demo=False, frame=""):
     """A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
     lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop)."""
-    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-surface rounded-md border border-neutral-6 bg-neutral-2{' ' + frame if frame else ''}">
+    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-md rounded-md border border-neutral-6 bg-neutral-2{' ' + frame if frame else ''}">
 {html_}
           </div>""", code(name, "HTML", html_))
 
@@ -1003,11 +993,11 @@ def _material_card(m):
     lens = " lens" if m == "glass" else ""
     label = ('<span class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">glass</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></span>'
              if m == "glass" else f'<span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">{m}</span>')
-    return f"""  <div class="material-{m}{lens} p-surface rounded-md relief-ground bg-neutral-1 border border-neutral-6 space-y-field">
+    return f"""  <div class="material-{m}{lens} p-md rounded-md relief-ground bg-neutral-1 border border-neutral-6 space-y-3xs">
     {label}
     <span class="block text-lg font-semibold">Invite your team</span>
     <input class="relief-field h-control px-control rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
-    <div class="flex flex-wrap gap-row">
+    <div class="flex flex-wrap gap-xs">
       <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Invite</span></button>
       <button class="relief-raised inline-flex items-center h-control px-control rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
     </div>
@@ -1015,12 +1005,12 @@ def _material_card(m):
 
 
 MATERIAL_DEMOS = {
-    "materials": '<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>\n<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-group">\n'
+    "materials": '<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>\n<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-sm">\n'
                  + "\n".join(_material_card(m) for m in ["flat", "physical", "frosted", "glass", "outline"]) + "\n</div>",
-    "reliefs": """<div class="material-physical p-surface rounded-md relief-ground bg-neutral-1 border border-neutral-6 max-w-form space-y-field">
+    "reliefs": """<div class="material-physical p-md rounded-md relief-ground bg-neutral-1 border border-neutral-6 max-w-form space-y-3xs">
   <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
   <input class="relief-field h-control px-control rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
-  <div class="flex flex-wrap gap-row">
+  <div class="flex flex-wrap gap-xs">
     <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
     <button class="relief-raised inline-flex items-center h-control px-control rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
   </div>
@@ -1164,7 +1154,7 @@ def convenience_page():
     m = _m("nowind.components.manifest.json")
     rows = [[f"<code>{E(c['class'])}</code>", f"<code>{E(c['recipe'])}</code>", E(c["use"])] for c in m["classes"]]
     demos = [section(sid, label, p(intro),
-                     f"""<div data-example class="tier-product p-surface rounded-md border border-neutral-6 bg-neutral-2">
+                     f"""<div data-example class="tier-product p-md rounded-md border border-neutral-6 bg-neutral-2">
 {html_}
           </div>""",
                      code(f"{sid}.html", "HTML", html_)) for sid, label, intro, html_ in CONV_DEMOS]
@@ -1257,7 +1247,7 @@ def component_page(c, prefix="c"):
     chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
     def example(sid, label, html_, summary=None):
         return section(sid, label, *([p(summary)] if summary else []),
-            f"""<div data-example class="tier-product p-surface rounded-md border border-neutral-6 bg-neutral-2">
+            f"""<div data-example class="tier-product p-md rounded-md border border-neutral-6 bg-neutral-2">
 {html_}
           </div>""",
             code(f"{c['slug']}-{sid}.html" if sid != "example" else f"{c['slug']}.html", "HTML", html_))
@@ -1268,11 +1258,11 @@ def component_page(c, prefix="c"):
         example("example", "Example", c["html"]),
         *[example(x["id"], x["label"], x["html"], x.get("summary")) for x in extras],
         section("usage", "Usage",
-            f"""<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">
-            <div class="flex flex-col gap-field"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-xs text-base max-w-text">
+            f"""<div class="grid grid-cols-1 md:grid-cols-2 gap-xs">
+            <div class="flex flex-col gap-3xs"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-xs text-base max-w-text">
 {use}
             </ul></div>
-            <div class="flex flex-col gap-field"><span class="text-sm font-semibold fg-danger-11">Avoid</span><ul role="list" class="flex flex-col gap-xs text-base max-w-text">
+            <div class="flex flex-col gap-3xs"><span class="text-sm font-semibold fg-danger-11">Avoid</span><ul role="list" class="flex flex-col gap-xs text-base max-w-text">
 {avoid}
             </ul></div>
           </div>""",
@@ -1285,7 +1275,7 @@ def component_page(c, prefix="c"):
         *([section("donts", "Don't",
             p("Each is drawn as it would render, with why it's wrong and what to use instead."),
             "\n".join(f'''<div data-dont class="flex flex-col gap-xs">
-            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-neutral-2">{d["html"]}</div>
+            <div class="tier-product p-md rounded-md border-2 border-dashed border-danger-6 bg-neutral-2">{d["html"]}</div>
             <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-3xs"><span class="text-base font-medium">{E(d["label"])}</span><span class="text-sm fg-neutral-11">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
           </div>''' for d in cx["donts"]))] if cx["donts"] else []),
         *([section("built-from", "Built from",
@@ -1317,12 +1307,12 @@ def kind_index(items, prefix, name, intro):
     groups = []
     for g in dict.fromkeys(x["group"] for x in items):
         cards = "\n".join(
-            f"""            <a href="{prefix}-{x['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+            f"""            <a href="{prefix}-{x['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-md rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-gutter text-base font-semibold"><i class="icon ph {x['icon']} fg-accent-1-11"></i><span>{x['name']}</span></span>
               <span class="text-sm fg-neutral-11 break-words">{x['summary']}</span>
             </a>""" for x in items if x["group"] == g)
         sid = g.lower().replace(" ", "-")
-        groups.append((sid, g, f'<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">\n{cards}\n          </div>'))
+        groups.append((sid, g, f'<div class="grid grid-cols-1 md:grid-cols-2 gap-xs">\n{cards}\n          </div>'))
     page = f"{name.lower()}-index.html"
     art = "\n        ".join([page_head(name, name, intro)] + [section(sid, g, body) for sid, g, body in groups])
     return doc_page(page, name, art, [(sid, g) for sid, g, _ in groups], wide=True)
@@ -1344,12 +1334,12 @@ def components_index():
     groups = []
     for g in dict.fromkeys(c["group"] for c in COMPONENTS):
         cards = "\n".join(
-            f"""            <a href="c-{c['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+            f"""            <a href="c-{c['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-md rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-gutter text-base font-semibold"><i class="icon ph {c['icon']} fg-accent-1-11"></i><span>{c['name']}</span></span>
               <span class="text-sm fg-neutral-11 break-words">{c['summary']}</span>
             </a>""" for c in COMPONENTS if c["group"] == g)
         sid = g.lower().replace(" ", "-")
-        groups.append((sid, g, f'<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">\n{cards}\n          </div>'))
+        groups.append((sid, g, f'<div class="grid grid-cols-1 md:grid-cols-2 gap-xs">\n{cards}\n          </div>'))
     art = "\n        ".join(
         [page_head("Components", "Components",
                    f"{len(COMPONENTS)} components, each a single snippet of HTML built only from Nowind utility classes. Every page shows the component live, its code to copy, when to use it and the classes it uses.")]
@@ -1370,7 +1360,7 @@ def example_sources():
     out = [(f"{src} {c['slug']} {x['id']}", x["html"]) for c, _, src in ITEMS for x in [{"id": "example", "html": c["html"]}] + c.get("examples", [])]
     out += [(f"scripts/templates.py states {k}", STATE_DEMOS[k]) for k in ("breakpoints", "containers")]
     page = open(os.path.join(OUT, "..", "components.html")).read()
-    body = 'md:col-span-9 min-w-0 flex flex-col gap-group">'
+    body = 'md:col-span-9 min-w-0 flex flex-col gap-sm">'
     for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
         sec = m.group(0)
         if "data-role-demo" not in sec[:80] and body in sec:
@@ -1812,7 +1802,7 @@ def lint_examples():
                     if r not in slugs[key]:
                         errors.append(f"{src} {c['slug']}: {key} names {r!r}, which no entry has. Fix: use a slug from {'COMPONENTS' if key == 'components' else 'PATTERNS'}.")
         page = open(os.path.join(OUT, "..", "components.html")).read()
-        body = 'md:col-span-9 min-w-0 flex flex-col gap-group">'
+        body = 'md:col-span-9 min-w-0 flex flex-col gap-sm">'
         for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
             sec = m.group(0)
             if "data-role-demo" in sec[:80] or body not in sec:
