@@ -145,7 +145,15 @@ export function createPlaygroundGateway(root) {
     const texts = await Promise.all(source.files.map((f) => readFile(join(root, f), "utf8")));
     let text;
     if (source.projection === "classes") {
-      text = texts.flatMap((t) => JSON.parse(t).classes.map((c) => `.${c.class}${c.role ? " (role)" : ""} { ${c.declares} }`)).join("\n");
+      // The numeric spacing scale (p-4, h-9, gap-2.5) is one rule, not 1,400 lines: say it once.
+      const numeric = (c) => /-(px|\d+(\.5)?)$/.test(c.class) && /var\(--spacing\)|\b1px\b/.test(c.declares) && !/^(border|rounded)/.test(c.class);
+      text = texts.flatMap((t) => {
+        const all = JSON.parse(t).classes;
+        const steps = [...new Set(all.filter(numeric).map((c) => c.class.match(/-(px|[\d.]+)$/)[1]))];
+        const pres = [...new Set(all.filter(numeric).map((c) => c.class.replace(/-(px|[\d.]+)$/, "")))];
+        return [`Numeric spacing (Tailwind's): ${pres.join(" ")} take -N for N in ${steps.join(", ")}; each is N × --spacing (a quarter of the base size), px is 1px; p-N also sets --_inset, size-N sets width and height, -m*-N is negative.`,
+          ...all.filter((c) => !numeric(c)).map((c) => `.${c.class}${c.role ? " (role)" : ""} { ${c.declares} }`)];
+      }).join("\n");
     } else if (source.projection === "components") {
       text = texts.flatMap((t) => {
         const m = JSON.parse(t);

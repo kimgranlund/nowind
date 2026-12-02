@@ -29,31 +29,43 @@ const roleHas = (r, prop) => roleProps.includes(`--${r}--${prop}`);
 const NUM_SLOTS = ["ordinal", "zero", "figure", "spacing", "fraction"];
 const NUMS = NUM_SLOTS.map((n) => `var(--_nums-${n}, )`).join(" ");
 const NUM_SLOT = { ordinal: "ordinal", "slashed-zero": "zero", "lining-nums": "figure", "oldstyle-nums": "figure", "proportional-nums": "spacing", "tabular-nums": "spacing", "diagonal-fractions": "fraction", "stacked-fractions": "fraction" };
-const SPACE = props(read("theme/theme.space.css")).map((p) => p.slice(8));
+const SPACE = props(read("theme/theme.space.css")).filter((p) => p.startsWith("--space-")).map((p) => p.slice(8));
 
 // ---- Class table ----
 const D = new Map();
 const add = (cls, decl) => D.set(cls, decl);
 const sv = (s) => (s === "0" ? "0" : `var(--space-${s})`);
+// Tailwind's numeric spacing scale (v3's list of steps), each a multiple of --spacing, a quarter of the base size.
+// It sits beside the named steps: p-4 is p-sm, p-6 is p-md. "px" is one pixel, as in Tailwind.
+const NUM = ["px", "0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16", "20", "24", "28", "32", "36", "40", "44", "48", "52", "56", "60", "64", "72", "80", "96"];
+const nv = (n) => (n === "px" ? "1px" : `calc(var(--spacing) * ${n})`);
+const STEPS = [["0", "0"], ...SPACE.map((s) => [s, `var(--space-${s})`]), ...NUM.map((n) => [n, nv(n)])];
+const neg = (v) => (v === "1px" ? "-1px" : `calc(${v} * -1)`);
 const box = { "": ["{p}"], t: ["{p}-top"], r: ["{p}-right"], b: ["{p}-bottom"], l: ["{p}-left"], x: ["{p}-inline"], y: ["{p}-block"], s: ["{p}-inline-start"], e: ["{p}-inline-end"] };
 
 // Spacing
 for (const [pre, prop] of [["p", "padding"], ["m", "margin"]]) {
   for (const [side, ps] of Object.entries(box)) {
-    for (const s of ["0", ...SPACE]) add(`${pre}${side}-${s}`, ps.map((p) => `${p.replace("{p}", prop)}: ${sv(s)}`).join("; ") + (pre === "p" && side === "" ? `; --_inset: ${s === "0" ? "0px" : sv(s)}` : ""));
+    for (const [s, v] of STEPS) add(`${pre}${side}-${s}`, ps.map((p) => `${p.replace("{p}", prop)}: ${v}`).join("; ") + (pre === "p" && side === "" ? `; --_inset: ${s === "0" ? "0px" : v}` : ""));
   }
 }
 for (const [side, ps] of Object.entries(box)) {
-  for (const s of SPACE) add(`-m${side}-${s}`, ps.map((p) => `${p.replace("{p}", "margin")}: calc(var(--space-${s}) * -1)`).join("; "));
+  for (const [s, v] of STEPS.slice(1)) add(`-m${side}-${s}`, ps.map((p) => `${p.replace("{p}", "margin")}: ${neg(v)}`).join("; "));
   add(`m${side}-auto`, ps.map((p) => `${p.replace("{p}", "margin")}: auto`).join("; "));
 }
 // space-y-*: Tailwind v4's stack spacing, a margin after each child but the last, so a block's parts (a card's) stack
 // in normal flow and their margins collapse. The class itself only records the step; the child rule is written below.
-for (const s of ["0", ...SPACE]) add(`space-y-${s}`, `--_space-y: ${sv(s)}`);
-for (const s of ["0", ...SPACE]) {
-  add(`gap-${s}`, `gap: ${sv(s)}`);
-  add(`gap-x-${s}`, `column-gap: ${sv(s)}`);
-  add(`gap-y-${s}`, `row-gap: ${sv(s)}`);
+for (const [s, v] of STEPS) add(`space-y-${s}`, `--_space-y: ${v}`);
+for (const [s, v] of STEPS) {
+  add(`gap-${s}`, `gap: ${v}`);
+  add(`gap-x-${s}`, `column-gap: ${v}`);
+  add(`gap-y-${s}`, `row-gap: ${v}`);
+}
+// Lengths on the numeric scale, as Tailwind's h-9, w-64, size-10, inset-4 (height, not min-height: the control
+// classes keep min-height and the cell model).
+for (const [n, v] of NUM.map((n) => [n, nv(n)])) {
+  for (const [c, d] of [["h", "height"], ["w", "width"], ["min-w", "min-width"], ["min-h", "min-height"], ["max-h", "max-height"], ["max-w", "max-width"], ["inset", "inset"], ["top", "top"], ["bottom", "bottom"], ["start", "inset-inline-start"], ["end", "inset-inline-end"]]) add(`${c}-${n}`, `${d}: ${v}`);
+  add(`size-${n}`, `width: ${v}; height: ${v}`);
 }
 for (const s of SPACE) add(`scroll-mt-${s}`, `scroll-margin-block-start: var(--space-${s})`);
 for (const s of SPACE) add(`scroll-pt-${s}`, `scroll-padding-block-start: var(--space-${s})`);
@@ -1151,7 +1163,7 @@ const manifest = {
     none: "No group- or dark: variants. Dark mode comes from the theme's light-dark() tokens.",
   },
   categories: {
-    spacing: `p-, px-, py-, pt-, pr-, pb-, pl-, m-*, -m-*, m*-auto, gap-, gap-x-, gap-y-, space-y- (a margin after each child but the last, as Tailwind v4: how a card's parts stack, since a card takes no gap) with 0 and ${SPACE.join(", ")}; p-inset (margin − border, the padding between radius levels); scroll-mt-*, scroll-pt-* (where a linked element stops under sticky bars) with the same steps, no 0`,
+    spacing: `p-, px-, py-, pt-, pr-, pb-, pl-, m-*, -m-*, m*-auto, gap-, gap-x-, gap-y-, space-y- (a margin after each child but the last, as Tailwind v4: how a card's parts stack, since a card takes no gap) with 0 and ${SPACE.join(", ")}, and Tailwind's numeric steps ${NUM.join(", ")} (each × --spacing, a quarter of the base size; px is 1px), which also size h-, w-, size-, min-w-, min-h-, max-w-, max-h-, inset-, top-, bottom-, start- and end- (height and width, not min-height); p-inset (margin − border, the padding between radius levels); scroll-mt-*, scroll-pt-* (where a linked element stops under sticky bars) with the same steps, no 0`,
     typeScale: `text-{${SIZES.join(", ")}} (sets size and line height)`,
     kicker: `text-{${KICKERS.filter((k) => D.has(`text-${k}`)).join(", ")}} (size and the kicker style)`,
     typeRoles: `text-{${ROLES.filter((r) => !KICKERS.includes(r)).join(", ")}} (every role companion)`,

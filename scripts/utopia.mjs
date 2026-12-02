@@ -116,6 +116,7 @@ ${kicker.map((k) => `  --kicker-${k.name}: max(calc(var(--text-${k.beside}) * ${
 // Space is a multiple of --F, as all of Affine's spacing is. At the root --F is --text-base, the same fluid clamp the
 // Utopia space scale would use, so root values match it exactly; inside a .scope, space follows that scope's font size.
 const spaceCss = `${header}:root, .scope, .tier-product, .tier-content, .tier-brand {
+  --spacing: calc(0.25 * var(--F));
 ${space.map((s) => `  --space-${s.name}: calc(${s.factor} * var(--F));`).join("\n")}
 }
 `;
@@ -172,6 +173,7 @@ const spaceManifest = {
   depends: ["theme.geometry.css (--F)", "theme.typography.css (--text-base, which --F follows at the root)"],
   regenerate,
   config: { ...viewport, minBase: cfg.minBase, maxBase: cfg.maxBase },
+  spacing: { token: "--spacing", value: "calc(0.25 * var(--F))", use: "Tailwind v4's spacing unit, fluid: a quarter of the base size, so h-9, px-4 and gap-2 are 9, 4 and 2 of it and follow the base size, the tiers and .scope. Each named step is a whole number of it: 3xs 1, 2xs 2, xs 3, sm 4, md 6, lg 8, xl 12, 2xl 16, 3xl 24, 4xl 32." },
   sizes: space.map((s) => ({ token: `--space-${s.name}`, multiplier: s.factor, minPx: s.min, maxPx: s.max, value: `calc(${s.factor} * var(--F))` })),
   notes: ["minPx and maxPx are the root values at minVw and maxVw. Inside a .scope the value is multiplier × that scope's font size."],
 };

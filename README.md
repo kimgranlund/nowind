@@ -2,7 +2,7 @@
 
 A runtime CSS foundation with no build step and no dependencies. Link one file and every class already exists: no purging, no compiler, no config. Nowind gives HTML a small, closed set of style tags over a token layer you can retune, so whoever writes the markup, a person, a CMS or an agent, never has to author a stylesheet or reach for inline styles.
 
-If you know Tailwind, you already know Nowind. The classes you type every day, `flex`, `p-md`, `gap-sm`, `rounded-md`, `shadow-sm`, `hover:`, `md:`, have the same names. The differences: sizes are t-shirt steps (`p-md`, `text-lg`) that scale fluidly, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
+If you know Tailwind, you already know Nowind. The classes you type every day, `flex`, `p-md`, `gap-sm`, `rounded-md`, `shadow-sm`, `hover:`, `md:`, have the same names. The differences: spacing is Tailwind's numeric scale (`p-4`, `h-9`, `gap-2.5`) and, beside it, t-shirt steps (`p-md`), both scaling fluidly with the base size, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
 
 Nowind is directly derived from four systems, and brings its own math to tie them together:
 
@@ -125,7 +125,7 @@ The full list, with what each token is for, is in the manifests in `theme/`.
 
 Nowind starts from Tailwind's scales and then runs them through its own systems.
 
-**Tailwind's steps.** Type is Tailwind v4's scale as fractions of the base, with Tailwind's line heights: `text-xs` 0.75, `sm` 0.875, `base` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.5, `3xl` 1.875, `4xl` 2.25, `5xl` 3, `6xl` 3.75. Space is Tailwind's spacing unit in t-shirt names: `3xs` 1, `2xs` 2, `xs` 3, `sm` 4, `md` 6, `lg` 8, `xl` 12, `2xl` 16, `3xl` 24, `4xl` 32 (× 0.25 of the base). Breakpoints and the `@container` query widths are Tailwind's; page widths are `max-w-text`, `max-w-form` and `container`. At a 16px base every step is Tailwind's exactly.
+**Tailwind's steps.** Type is Tailwind v4's scale as fractions of the base, with Tailwind's line heights: `text-xs` 0.75, `sm` 0.875, `base` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.5, `3xl` 1.875, `4xl` 2.25, `5xl` 3, `6xl` 3.75. Space is Tailwind's spacing unit, `--spacing`, a quarter of the base: the numeric classes take Tailwind v3's steps (`p-0.5` to `p-96`, `h-9`, `size-10`, `w-64`, `inset-4`, `-mt-px`), each N × `--spacing`, and the t-shirt names are the same values: `3xs` 1, `2xs` 2, `xs` 3, `sm` 4, `md` 6, `lg` 8, `xl` 12, `2xl` 16, `3xl` 24, `4xl` 32. `h-N` and `w-N` set height and width, as in Tailwind; the control classes (`h-control`) keep a minimum height. Breakpoints and the `@container` query widths are Tailwind's; page widths are `max-w-text`, `max-w-form` and `container`. At a 16px base every step is Tailwind's exactly.
 
 **Utopia's base.** The base itself is fluid, as in Prewind: a CSS `clamp()` from 14px on a phone to 18px on a wide screen, so every step grows with the viewport and keeps its ratio to the base.
 
@@ -210,7 +210,7 @@ Every class and its declarations: [classes.md](classes.md), or browse them as [r
 
 | Group | Examples |
 |---|---|
-| Spacing | `p-md`, `px-lg`, `mt-xs`, `-mt-sm`, `mx-auto`, `gap-sm`, `p-inset` |
+| Spacing | `p-4`, `px-6`, `mt-3`, `-mt-px`, `gap-2.5`, `space-y-4` (and the named `p-md`, `gap-sm`), `mx-auto`, `p-inset` |
 | Type | `text-xs` … `text-6xl`, `font-medium` … `font-extrabold`, `font-display`, `font-mono`, `tracking-tight`, `uppercase`, `tabular-nums`, `truncate` |
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
