@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Alert: the action buttons are pills (`rounded-full`).
+
 ## 0.27.0 (2026-12-01)
 
 - **Bolder interaction:** hover turns the accent everywhere. A neutral control or row takes a blue tint and blue text, a field a blue border, a text link a blue underline; solid buttons darken (they used to pale) and press deepens further. Chosen rows, options, pages, segments and chips are solid accent, and tabs draw a heavier line. The state layer is 0.3 on hover and 0.46 on press (from 0.12 and 0.2), and its wash follows the text. `hover:` variants no longer apply to a disabled element, and on a touch screen they show while pressed; `hover:underline` is new. The review fails a hover too weak to see.

@@ -344,7 +344,7 @@ COMPONENTS = [
   <span class="text-base fg-success-12">Payment received.</span>
 </div>"""},
             {"id": "titled", "label": "Title, detail and actions",
-             "summary": "A title, a line of detail and actions: icon-lg sits on the title row, centred on it, and the detail and actions run the full width below. <code>p-xs</code> in <code>rounded-md</code>, the toast's padding, so the buttons' <code>rounded-inner</code> follows the corner.",
+             "summary": "A title, a line of detail and actions: icon-lg sits on the title row, centred on it, and the detail and actions run the full width below. <code>p-xs</code> in <code>rounded-md</code>, the toast's padding, and its actions are pills (<code>rounded-full</code>).",
              "html": """<div class="flex flex-col gap-3xs p-xs rounded-md border border-danger-6 bg-danger-3 max-w-form" role="alert">
   <div class="flex items-center gap-xs">
     <i class="icon icon-lg ph ph-warning-octagon fg-danger-11"></i>
@@ -352,8 +352,8 @@ COMPONENTS = [
   </div>
   <span class="text-sm fg-danger-11">The build stopped at step 4 of 6.</span>
   <div class="flex gap-2xs pt-2xs">
-    <button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
-    <button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-danger-a3 fg-danger-11 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
+    <button class="inline-flex items-center h-nested px-nested rounded-full state border-0 bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
+    <button class="inline-flex items-center h-nested px-nested rounded-full state border-0 bg-danger-a3 fg-danger-11 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
   </div>
 </div>"""},
         ],
