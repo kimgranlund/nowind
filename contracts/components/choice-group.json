@@ -146,10 +146,24 @@
                 "class": "flex flex-col grow min-w-0",
                 "children": [
                   {
-                    "part": "card-label",
+                    "part": "card-head",
                     "element": "span",
-                    "class": "text-lg font-medium",
-                    "text": "{item.label}"
+                    "class": "flex items-baseline gap-sm",
+                    "children": [
+                      {
+                        "part": "card-label",
+                        "element": "span",
+                        "class": "grow min-w-0 text-lg font-medium",
+                        "text": "{item.label}"
+                      },
+                      {
+                        "part": "card-meta",
+                        "element": "span",
+                        "class": "text-lg font-mono tabular-nums fg-neutral-11 text-end",
+                        "when": "item.meta",
+                        "text": "{item.meta}"
+                      }
+                    ]
                   },
                   {
                     "part": "card-description",
@@ -159,13 +173,6 @@
                     "text": "{item.description}"
                   }
                 ]
-              },
-              {
-                "part": "card-meta",
-                "element": "span",
-                "class": "text-sm font-mono tabular-nums fg-neutral-11 text-end",
-                "when": "item.meta",
-                "text": "{item.meta}"
               }
             ]
           }

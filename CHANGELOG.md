@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Choice group cards: the price sits at the end of the title line, at the title's size (`text-lg`), with the description below both.
 - Alert and toast: one padding and gap throughout, after the titled alert: `p-xs`, and `gap-xs` between icon, text and action (one-line alerts were `py-xs ps-xs pe-sm gap-gutter`, toasts `p-2xs gap-gutter`). An alert's detail is a paragraph at `text-base`, a step up from `text-sm`.
 - `space-y-field`, `space-y-row`, `space-y-group` and `space-y-section` stack a card's parts at the container levels, as `gap-field` and the rest do in a row. The materials cards and the tier demo used `space-y-field` before it existed, so their parts had no spacing. `w-max` and `h-max` are new, and `sm:` to `2xl:` now cover `grow`, `shrink`, `shrink-0`, `ms-0`, `me-0`, `ms-auto` and `me-auto`: the site header used `sm:grow`, `sm:ms-0` and `w-max` before they existed.
 - The examples lint checks every class on the showcase and utilities pages against the bundle, semantic demos included.

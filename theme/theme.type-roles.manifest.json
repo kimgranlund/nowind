@@ -440,7 +440,7 @@
       {
         "kind": "surface title",
         "identify": "h2/h3 heading a surface",
-        "size": "text-lg font-semibold: the next size up from the body (text-base), in a card, list, alert, toast or dialog",
+        "size": "text-lg font-semibold: the next size up from the body (text-base), in a card, list, alert, toast or dialog. A value that trails the title on its line (a plan's price, in an items-baseline row) takes the title's size",
         "icon": "icon-lg on a title row",
         "status": "decided",
         "current": "all text-lg"

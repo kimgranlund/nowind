@@ -1437,6 +1437,8 @@ def type_audit():
             if n.attrs.get("role") == "tooltip" or (("absolute" in n.toks or any(t.startswith("anchor-") for t in n.toks)) and any(t.startswith("bg-") for t in n.toks)): return "supporting"
             if any(a.tag == "figcaption" for a in n.ancestors()) and "font-semibold" in n.toks: return "byline"  # who said it: a name at the body size, set apart by weight
             if "font-semibold" in n.toks or "font-bold" in n.toks: return "title"
+            prev = n.parent.kids[n.parent.kids.index(n) - 1] if n.parent and n.parent.kids.index(n) > 0 else None
+            if prev is not None and "text-lg" in n.toks and "items-baseline" in n.parent.toks and ({"font-medium", "font-semibold"} & set(prev.toks)) and "text-lg" in prev.toks: return "title"  # a value trailing a title on its line at the title's size (a plan's price) reads as part of the title
             if "font-medium" in n.toks and (n.tag == "span" or "justify-between" in n.toks):
                 sib = n.parent.kids[n.parent.kids.index(n) + 1] if n.parent and n.parent.kids.index(n) + 1 < len(n.parent.kids) else None
                 if sib is not None and sib.tag in ("span", "p") and not sib.kids: return "title"  # heads a line of detail: a toast or item title
