@@ -344,7 +344,7 @@ COMPONENTS = [
   <span class="text-base fg-success-12">Payment received.</span>
 </div>"""},
             {"id": "titled", "label": "Title, detail and actions",
-             "summary": "A title, a line of detail and actions: icon-lg sits on the title row, centred on it, and the detail and actions run the full width below. <code>p-xs</code> in <code>rounded-md</code>, the toast's padding, and its actions are pills (<code>rounded-full</code>).",
+             "summary": "A title, a line of detail and actions: icon-lg sits on the title row, centred on it, and the detail and actions run the full width below. <code>p-xs</code> in <code>rounded-md</code>, the toast's padding, and its actions are full-size pills (<code>h-control rounded-full</code>).",
              "html": """<div class="flex flex-col gap-3xs p-xs rounded-md border border-danger-6 bg-danger-3 max-w-form" role="alert">
   <div class="flex items-center gap-xs">
     <i class="icon icon-lg ph ph-warning-octagon fg-danger-11"></i>
@@ -352,8 +352,8 @@ COMPONENTS = [
   </div>
   <span class="text-sm fg-danger-11">The build stopped at step 4 of 6.</span>
   <div class="flex gap-2xs pt-2xs">
-    <button class="inline-flex items-center h-nested px-nested rounded-full state border-0 bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
-    <button class="inline-flex items-center h-nested px-nested rounded-full state border-0 bg-danger-a3 fg-danger-11 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
+    <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
+    <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-danger-a3 fg-danger-11 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
   </div>
 </div>"""},
         ],
@@ -366,7 +366,7 @@ COMPONENTS = [
         "html": """<div class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
   <i class="icon ph ph-check-circle fg-success-9"></i>
   <span class="text-base fg-neutral-1">Changes saved</span>
-  <button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
+  <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
 </div>""",
         "examples": [
             {"id": "stack", "label": "A stack",
@@ -375,7 +375,7 @@ COMPONENTS = [
     <li class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="alert">
       <i class="icon ph ph-x-circle fg-danger-9"></i>
       <span class="text-base fg-neutral-1">Upload failed</span>
-      <button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Retry</span></button>
+      <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Retry</span></button>
     </li>
     <li class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
       <i class="icon ph ph-info fg-info-9"></i>
@@ -384,7 +384,7 @@ COMPONENTS = [
     <li class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
       <i class="icon ph ph-check-circle fg-success-9"></i>
       <span class="text-base fg-neutral-1">Changes saved</span>
-      <button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
+      <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
     </li>
 </ol>"""},
             {"id": "detail", "label": "Title, detail and action",
@@ -395,7 +395,7 @@ COMPONENTS = [
     <div class="grow min-w-0 flex flex-col gap-3xs">
       <span class="text-lg font-medium fg-neutral-1">Invite sent</span>
       <span class="text-sm fg-neutral-8">grace@example.com can now join the workspace.</span>
-      <div class="flex gap-3xs pt-3xs"><button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button></div>
+      <div class="flex gap-3xs pt-3xs"><button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button></div>
     </div>
     <button class="inline-flex items-center justify-center size-nested rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Dismiss"><i class="icon icon-sm ph-bold ph-x"></i></button>
   </div>
@@ -404,7 +404,7 @@ COMPONENTS = [
     <div class="grow min-w-0 flex flex-col gap-3xs">
       <span class="text-lg font-medium fg-neutral-1">Upload failed</span>
       <span class="text-sm fg-neutral-8">report.pdf is over the 10 MB limit.</span>
-      <div class="flex gap-3xs pt-3xs"><button class="inline-flex items-center h-nested px-nested rounded-inner state border-0 bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Retry</span></button></div>
+      <div class="flex gap-3xs pt-3xs"><button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Retry</span></button></div>
     </div>
     <button class="inline-flex items-center justify-center size-nested rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Dismiss"><i class="icon icon-sm ph-bold ph-x"></i></button>
   </div>

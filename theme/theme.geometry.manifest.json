@@ -612,7 +612,7 @@
       },
       {
         "kind": "small control",
-        "identify": "a button or link inside a toolbar, field, toast or alert",
+        "identify": "a button or link inside a toolbar or field, or a toast's dismiss",
         "height": "h-nested (icon only: size-nested)",
         "padding": "px-nested",
         "gap": "none: the cells space it; gap-gutter-half only between inner items when it holds more than an icon and one label",

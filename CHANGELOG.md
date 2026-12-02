@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Alert: the action buttons are pills (`rounded-full`).
+- Alert and toast: the action buttons are full-size pills (`h-control px-control rounded-full`), a size up from `h-nested`.
 
 ## 0.27.0 (2026-12-01)
 
