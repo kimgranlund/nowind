@@ -20,7 +20,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 
 - [`nowind.manifest.json`](nowind.manifest.json): every class group, variant and count
 - [`components.manifest.json`](components.manifest.json): every documented component (button, dialog, table…) pattern (sign in, settings section, filter bar…) and block (hero, footer, app shell…): its purpose, use, avoid and the utility classes its example uses
-- [`nowind.components.manifest.json`](nowind.components.manifest.json): every convenience class (`btn`, `field`, `badge`…) and the utility stack it stands for
+- [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json): every recipe (`btn`, `field`, `badge`…) and the utility stack it stands for
 - `theme/*.manifest.json`: every token, what it is for and how it is derived
 
 **The defaults are the product.** Unstyled HTML already looks considered: the reset themes headings, links, fields, selects, checkboxes, radios, switches, sliders, file inputs, `progress`, `meter` and the dialog backdrop, with focus rings, transitions and reduced-motion handling built in. A button is one control tall and a card pads to nest its children's corners without anyone choosing a number. Smaller and larger sizes are there when a design asks for them (nested controls, tiers, `icon-sm`, `icon-lg`), but the default is always the sensible one.
@@ -74,7 +74,7 @@ Always include the theme, or your own replacement for it: every other part reads
 </article>
 ```
 
-Nowind declares the layers `reset, defaults, styles, components, nowind` (`defaults` styles bare elements; `components` holds the optional convenience classes, and stays empty unless you link them). Put your own CSS in `@layer styles` and a utility class always wins over it:
+Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults` styles bare elements; `recipes` holds the optional recipe classes, and stays empty unless you link them). Put your own CSS in `@layer styles` and a utility class always wins over it:
 
 ```css
 @layer styles {
@@ -225,7 +225,7 @@ Leave a page's headings unsized where they head the page or a section: the reset
 
 ### Buttons, fields and icons
 
-Buttons and fields come three ways: a bare `<button>` or `<input>` takes the element defaults; a convenience class (`btn`, `field`) is one class for the common stack; and the utility stacks below build or override any part. When a control holds an icon, wrap its text in a `<span>` (`<button><i class="icon …"></i><span>Save</span></button>`), so `px-control` can find an icon at either edge and pad it one margin less, and so the reset can trim it to its cap height and centre the letters (table cells keep their padding, so a cell lines up with its header).
+Buttons and fields come three ways: a bare `<button>` or `<input>` takes the element defaults; a recipe (`btn`, `field`) is one class for the common stack; and the utility stacks below build or override any part. When a control holds an icon, wrap its text in a `<span>` (`<button><i class="icon …"></i><span>Save</span></button>`), so `px-control` can find an icon at either edge and pad it one margin less, and so the reset can trim it to its cap height and centre the letters (table cells keep their padding, so a cell lines up with its header).
 
 ```html
 <button class="inline-flex items-center h-control px-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 font-medium">
@@ -309,15 +309,15 @@ Every value reads a token with a fallback, and the tokens aren't declared anywhe
 .toolbar  { --button-height: var(--nested-height); } /* one region */
 ```
 
-The `defaults` layer sits after `reset` and before `styles`, so your own CSS in `@layer styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the convenience classes, or `bg-danger-9 fg-danger-contrast`. [`nowind.defaults.manifest.json`](nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
+The `defaults` layer sits after `reset` and before `styles`, so your own CSS in `@layer styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the recipes, or `bg-danger-9 fg-danger-contrast`. [`nowind.defaults.manifest.json`](nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
 
-## Convenience classes
+## Recipes
 
 The most repeated stacks in the examples also come as single classes, in an optional second file:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.27.0/dist/nowind.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.27.0/dist/nowind.components.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.27.0/dist/nowind.recipes.min.css">
 
 <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>
 <span class="badge badge-success"><span>Paid</span></span>
@@ -327,13 +327,16 @@ The most repeated stacks in the examples also come as single classes, in an opti
 |---|---|
 | `btn` | `inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm border state font-medium text-base cursor-pointer` |
 | `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
+| `btn-xs`, `btn-sm`, `btn-lg`, `btn-xl` | A size for `btn`, written with it: `btn btn-lg` is `h-control-lg px-control-lg rounded-control-lg` in place of the medium size. Extra small sits only inside an inset container (a toolbar) |
 | `icon-btn` | A square, one-icon button |
+| `icon-btn-xs`, `-sm`, `-lg`, `-xl` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
 | `field` | `flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition`, around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
+| `field-sm`, `field-lg`, `field-xl` | A size for `field`: `field field-lg` |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
-| `card` | `p-md rounded-md border border-neutral-4 bg-neutral-1` |
+| `card` | `p-6 rounded-md border border-neutral-4 bg-neutral-1` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 
-Each is generated from its utility stack and checked to render the same in every state; [`nowind.components.manifest.json`](nowind.components.manifest.json) lists every recipe. They sit in a `components` layer that comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
+Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json) lists every recipe. They sit in a `recipes` layer that comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
 
 ## Check your page
 
@@ -345,7 +348,7 @@ python3 scripts/templates.py --lint-file page.html
 
 The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
 
-It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the convenience classes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-control">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
+It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-control">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
 
 ## Variants
 

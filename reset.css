@@ -1,4 +1,4 @@
-@layer reset, defaults, styles, components, nowind;
+@layer reset, defaults, styles, recipes, nowind;
 
 @property --_wash { syntax: "*"; inherits: false; }
 

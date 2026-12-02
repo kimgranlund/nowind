@@ -1,4 +1,4 @@
-@layer reset, defaults, styles, components, nowind;
+@layer reset, defaults, styles, recipes, nowind;
 
 @layer nowind {
   .p-0 { padding: 0; --_inset: 0px; }

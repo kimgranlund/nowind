@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nowind:contracts:component:v1",
   "title": "Nowind component contract",
-  "description": "One component as data: what it accepts (props), what it renders (parts, each with base classes and a class set per variant value), the states and events it has, and how it is named for assistive technology. scripts/render.mjs turns props into markup; scripts/contracts.mjs checks every contract renders lint-clean in every combination, that the docs examples match its recipe, and builds the convenience classes it lists. The shape an A2UI catalog is exported from.",
+  "description": "One component as data: what it accepts (props), what it renders (parts, each with base classes and a class set per variant value), the states and events it has, and how it is named for assistive technology. scripts/render.mjs turns props into markup; scripts/contracts.mjs checks every contract renders lint-clean in every combination, that the docs examples match its recipe, and builds the recipes it lists. The shape an A2UI catalog is exported from.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -75,11 +75,11 @@
         "$ref": "common.schema.json#/$defs/Pseudo"
       }
     },
-    "convenience": {
+    "recipes": {
       "type": "array",
-      "description": "Convenience classes built from this recipe: each names a part and the keys it takes (base, or prop.value).",
+      "description": "Recipes built from this recipe: each names a part and the keys it takes (base, or prop.value).",
       "items": {
-        "$ref": "common.schema.json#/$defs/Convenience"
+        "$ref": "common.schema.json#/$defs/Recipe"
       }
     },
     "states": {

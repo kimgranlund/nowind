@@ -1,7 +1,7 @@
 {
   "file": "site/docs/c-*.html",
   "generated": "scripts/templates.py from scripts/component_docs.py",
-  "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and convenience lists the convenience classes (nowind.components.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
+  "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
   "components": [
     {
       "slug": "button",
@@ -70,12 +70,19 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-danger",
         "btn-ghost",
+        "btn-lg",
         "btn-primary",
-        "btn-secondary"
+        "btn-secondary",
+        "btn-sm",
+        "btn-xl",
+        "btn-xs",
+        "field-lg",
+        "field-sm",
+        "field-xl"
       ]
     },
     {
@@ -153,10 +160,14 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-primary",
         "btn-secondary",
-        "icon-btn"
+        "icon-btn",
+        "icon-btn-lg",
+        "icon-btn-sm",
+        "icon-btn-xl",
+        "icon-btn-xs"
       ]
     },
     {
@@ -225,7 +236,7 @@
       ],
       "since": "0.27.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "segmented",
@@ -274,7 +285,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "segment",
         "segmented"
       ]
@@ -338,7 +349,7 @@
       ],
       "since": "0.21.0",
       "scripted": true,
-      "convenience": [
+      "recipes": [
         "btn-ghost"
       ]
     },
@@ -378,7 +389,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "button-group",
@@ -426,7 +437,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-secondary"
       ]
     },
@@ -488,7 +499,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "btn-primary"
       ]
@@ -538,7 +549,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge",
         "badge-neutral",
         "badge-success",
@@ -611,7 +622,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-danger"
       ]
     },
@@ -682,7 +693,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "tag",
@@ -738,7 +749,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge"
       ]
     },
@@ -841,9 +852,12 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
-        "field"
+        "field",
+        "field-lg",
+        "field-sm",
+        "field-xl"
       ]
     },
     {
@@ -890,7 +904,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "form-controls",
@@ -922,7 +936,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "combobox",
@@ -959,7 +973,7 @@
       ],
       "since": "0.8.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "date-range",
@@ -1004,7 +1018,7 @@
       ],
       "since": "0.8.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "textarea",
@@ -1042,7 +1056,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "slider",
@@ -1079,7 +1093,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "number-field",
@@ -1141,7 +1155,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "field"
       ]
     },
@@ -1193,7 +1207,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "tag-input",
@@ -1256,7 +1270,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "field"
       ]
     },
@@ -1329,7 +1343,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "date-time-field",
@@ -1370,7 +1384,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "calendar",
@@ -1430,7 +1444,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "card"
       ]
@@ -1503,7 +1517,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -1561,7 +1575,7 @@
       ],
       "since": "0.20.0",
       "scripted": true,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "card",
@@ -1616,7 +1630,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-secondary"
       ]
@@ -1677,7 +1691,7 @@
       ],
       "since": "0.8.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "tabs",
@@ -1721,7 +1735,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "breadcrumbs",
@@ -1755,7 +1769,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "pagination",
@@ -1797,7 +1811,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "sidebar-nav",
@@ -1879,7 +1893,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "navbar",
@@ -1952,7 +1966,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-ghost"
       ]
     },
@@ -2009,7 +2023,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "tree",
@@ -2062,7 +2076,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "menu",
@@ -2120,7 +2134,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-secondary"
       ]
@@ -2179,7 +2193,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-danger",
         "btn-secondary"
@@ -2251,7 +2265,7 @@
       ],
       "since": "0.8.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-secondary"
       ]
     },
@@ -2329,7 +2343,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -2388,7 +2402,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "btn-secondary"
       ]
@@ -2450,7 +2464,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "command-palette",
@@ -2520,7 +2534,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "accordion",
@@ -2563,7 +2577,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "avatar",
@@ -2604,7 +2618,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "progress",
@@ -2642,7 +2656,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "table",
@@ -2685,7 +2699,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "sortable-table",
@@ -2742,7 +2756,7 @@
       ],
       "since": "0.8.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "carousel",
@@ -2799,7 +2813,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "list",
@@ -2829,7 +2843,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "divider",
@@ -2861,7 +2875,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "icon",
@@ -2893,7 +2907,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "description-list",
@@ -2925,7 +2939,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "stat",
@@ -2970,7 +2984,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "card"
       ]
     },
@@ -3134,7 +3148,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "segment",
         "segmented"
       ]
@@ -3184,7 +3198,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "code-block",
@@ -3237,7 +3251,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "kbd",
@@ -3273,7 +3287,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "rich-text",
@@ -3322,7 +3336,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "empty-state",
@@ -3375,7 +3389,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary"
       ]
@@ -3420,7 +3434,7 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "banner",
@@ -3456,7 +3470,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "callout",
@@ -3493,7 +3507,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "image",
@@ -3527,7 +3541,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "video",
@@ -3555,7 +3569,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "audio-player",
@@ -3584,7 +3598,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "response-actions",
@@ -3631,7 +3645,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "trace",
@@ -3712,7 +3726,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "composer",
@@ -3809,7 +3823,7 @@
       ],
       "since": "0.20.0",
       "scripted": true,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "btn-primary"
       ]
@@ -3892,7 +3906,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary",
@@ -3972,7 +3986,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "field"
@@ -4051,7 +4065,7 @@
       ],
       "since": "0.20.0",
       "scripted": true,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary"
       ]
@@ -4131,7 +4145,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary",
@@ -4207,7 +4221,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "field"
@@ -4285,7 +4299,7 @@
       ],
       "since": "0.20.0",
       "scripted": true,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary"
       ]
@@ -4351,7 +4365,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary"
       ]
@@ -4420,7 +4434,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -4501,7 +4515,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "field",
         "segment",
         "segmented"
@@ -4583,7 +4597,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge-accent",
         "badge-neutral",
         "badge-warning",
@@ -4665,7 +4679,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-secondary",
         "field"
@@ -4733,7 +4747,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-ghost"
       ]
@@ -4807,7 +4821,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-danger",
         "btn-secondary",
@@ -4881,7 +4895,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -4953,7 +4967,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary"
       ]
@@ -5018,7 +5032,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -5088,7 +5102,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-danger",
         "btn-secondary"
@@ -5193,7 +5207,7 @@
       ],
       "since": "0.21.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge-danger",
         "badge-info",
         "badge-success",
@@ -5255,7 +5269,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge-success"
       ]
     },
@@ -5330,7 +5344,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-secondary"
       ]
@@ -5389,7 +5403,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "invite-form",
@@ -5453,7 +5467,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "field"
@@ -5504,7 +5518,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "feature-grid",
@@ -5547,7 +5561,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "newsletter",
@@ -5611,7 +5625,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-primary"
       ]
     },
@@ -5755,7 +5769,7 @@
       ],
       "since": "0.20.0",
       "scripted": true,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "btn-primary",
         "segment",
@@ -5865,7 +5879,7 @@
       ],
       "since": "0.20.0",
       "scripted": true,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "btn-primary"
       ]
@@ -5954,7 +5968,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -6021,7 +6035,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -6082,7 +6096,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "stats-band",
@@ -6132,7 +6146,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "testimonials",
@@ -6184,7 +6198,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "call-to-action",
@@ -6263,7 +6277,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "card"
@@ -6365,7 +6379,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "btn-secondary"
@@ -6429,7 +6443,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "app-shell",
@@ -6569,7 +6583,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-ghost",
         "btn-primary",
@@ -6680,7 +6694,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-secondary",
         "field",
@@ -6799,7 +6813,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "metric",
@@ -6932,7 +6946,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "calendar",
@@ -7013,7 +7027,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "year-progress",
@@ -7087,7 +7101,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "choice",
@@ -7179,7 +7193,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary"
       ]
@@ -7291,7 +7305,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-primary",
         "segment",
@@ -7391,7 +7405,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge",
         "badge-success",
         "btn",
@@ -7495,7 +7509,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge",
         "badge-neutral",
         "btn",
@@ -7585,7 +7599,7 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "stocks",
@@ -7738,7 +7752,7 @@
       ],
       "since": "0.25.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "badge-success"
       ]
     },
@@ -7817,7 +7831,7 @@
       ],
       "since": "0.25.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn",
         "btn-soft"
       ]
@@ -7897,7 +7911,7 @@
       ],
       "since": "0.25.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "now-playing",
@@ -7989,7 +8003,7 @@
       ],
       "since": "0.25.0",
       "scripted": false,
-      "convenience": [
+      "recipes": [
         "btn-ghost",
         "btn-primary"
       ]
@@ -8084,7 +8098,7 @@
       ],
       "since": "0.25.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     },
     {
       "slug": "news",
@@ -8162,7 +8176,7 @@
       ],
       "since": "0.25.0",
       "scripted": false,
-      "convenience": []
+      "recipes": []
     }
   ]
 }

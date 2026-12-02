@@ -56,7 +56,7 @@
       }
     ]
   },
-  "convenience": [
+  "recipes": [
     {
       "name": "segmented",
       "part": "root",

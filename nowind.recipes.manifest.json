@@ -1,7 +1,7 @@
 {
-  "generated": "by scripts/components.mjs; edit the RECIPES there, not this file",
-  "description": "Convenience classes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.components.css, in the components layer, which comes before nowind: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
-  "layer": "components (declared between styles and nowind)",
+  "generated": "by scripts/recipes.mjs; edit the RECIPES there, not this file",
+  "description": "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
+  "layer": "recipes (declared between styles and nowind)",
   "classes": [
     {
       "class": "btn",
@@ -34,14 +34,91 @@
       "use": "The danger tone for btn."
     },
     {
+      "class": "btn-xs",
+      "recipe": "h-nested px-nested rounded-inner font-medium",
+      "use": "A button at the extra small size: write it with btn (btn btn-xs). Only inside an inset container.",
+      "of": "btn",
+      "replaces": "h-control px-control rounded-sm font-medium"
+    },
+    {
+      "class": "btn-sm",
+      "recipe": "h-control-sm px-control-sm rounded-xs font-medium",
+      "use": "A button at the small size: write it with btn (btn btn-sm).",
+      "of": "btn",
+      "replaces": "h-control px-control rounded-sm font-medium"
+    },
+    {
+      "class": "btn-lg",
+      "recipe": "h-control-lg px-control-lg rounded-control-lg font-medium",
+      "use": "A button at the large size: write it with btn (btn btn-lg).",
+      "of": "btn",
+      "replaces": "h-control px-control rounded-sm font-medium"
+    },
+    {
+      "class": "btn-xl",
+      "recipe": "h-control-xl px-control-xl rounded-control-xl font-medium",
+      "use": "A button at the extra large size: write it with btn (btn btn-xl).",
+      "of": "btn",
+      "replaces": "h-control px-control rounded-sm font-medium"
+    },
+    {
       "class": "icon-btn",
       "recipe": "inline-flex items-center justify-center state border cursor-pointer size-control rounded-sm gap-gutter",
       "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
     },
     {
+      "class": "icon-btn-xs",
+      "recipe": "size-nested rounded-inner gap-gutter-half",
+      "use": "An icon button at the extra small size: write it with icon-btn (icon-btn icon-btn-xs). Only inside an inset container.",
+      "of": "icon-btn",
+      "replaces": "size-control rounded-sm gap-gutter"
+    },
+    {
+      "class": "icon-btn-sm",
+      "recipe": "size-control-sm rounded-xs gap-gutter",
+      "use": "An icon button at the small size: write it with icon-btn (icon-btn icon-btn-sm).",
+      "of": "icon-btn",
+      "replaces": "size-control rounded-sm gap-gutter"
+    },
+    {
+      "class": "icon-btn-lg",
+      "recipe": "size-control-lg rounded-control-lg gap-gutter",
+      "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg).",
+      "of": "icon-btn",
+      "replaces": "size-control rounded-sm gap-gutter"
+    },
+    {
+      "class": "icon-btn-xl",
+      "recipe": "size-control-xl rounded-control-xl gap-gutter",
+      "use": "An icon button at the extra large size: write it with icon-btn (icon-btn icon-btn-xl).",
+      "of": "icon-btn",
+      "replaces": "size-control rounded-sm gap-gutter"
+    },
+    {
       "class": "field",
       "recipe": "flex items-center gap-gutter border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition h-control px-control rounded-sm text-base",
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
+    },
+    {
+      "class": "field-sm",
+      "recipe": "h-control-sm px-control-sm rounded-xs",
+      "use": "A field box at the small size: write it with field (field field-sm).",
+      "of": "field",
+      "replaces": "h-control px-control rounded-sm"
+    },
+    {
+      "class": "field-lg",
+      "recipe": "h-control-lg px-control-lg rounded-control-lg",
+      "use": "A field box at the large size: write it with field (field field-lg).",
+      "of": "field",
+      "replaces": "h-control px-control rounded-sm"
+    },
+    {
+      "class": "field-xl",
+      "recipe": "h-control-xl px-control-xl rounded-control-xl",
+      "use": "A field box at the extra large size: write it with field (field field-xl).",
+      "of": "field",
+      "replaces": "h-control px-control rounded-sm"
     },
     {
       "class": "badge",

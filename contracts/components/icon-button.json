@@ -151,7 +151,7 @@
       }
     }
   ],
-  "convenience": [
+  "recipes": [
     {
       "name": "icon-btn",
       "part": "root",
@@ -160,6 +160,46 @@
         "size.md"
       ],
       "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
+    },
+    {
+      "name": "icon-btn-xs",
+      "part": "root",
+      "from": [
+        "size.xs"
+      ],
+      "of": "icon-btn",
+      "replaces": "size.md",
+      "use": "An icon button at the extra small size: write it with icon-btn (icon-btn icon-btn-xs). Only inside an inset container."
+    },
+    {
+      "name": "icon-btn-sm",
+      "part": "root",
+      "from": [
+        "size.sm"
+      ],
+      "of": "icon-btn",
+      "replaces": "size.md",
+      "use": "An icon button at the small size: write it with icon-btn (icon-btn icon-btn-sm)."
+    },
+    {
+      "name": "icon-btn-lg",
+      "part": "root",
+      "from": [
+        "size.lg"
+      ],
+      "of": "icon-btn",
+      "replaces": "size.md",
+      "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg)."
+    },
+    {
+      "name": "icon-btn-xl",
+      "part": "root",
+      "from": [
+        "size.xl"
+      ],
+      "of": "icon-btn",
+      "replaces": "size.md",
+      "use": "An icon button at the extra large size: write it with icon-btn (icon-btn icon-btn-xl)."
     }
   ]
 }

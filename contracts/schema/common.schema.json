@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nowind:contracts:common:v1",
   "title": "Nowind contracts: shared definitions",
-  "description": "The pieces every contract kind uses: a prop, a part of the anatomy, a pseudo-element part, a state, accessibility, a glyph, an example, a tree node, an alternative, a don't, a convenience class and the A2UI entry. component.schema.json (and, later, pattern and block) refer to these, so a definition lives in one place.",
+  "description": "The pieces every contract kind uses: a prop, a part of the anatomy, a pseudo-element part, a state, accessibility, a glyph, an example, a tree node, an alternative, a don't, a recipe and the A2UI entry. component.schema.json (and, later, pattern and block) refer to these, so a definition lives in one place.",
   "$defs": {
     "Prop": {
       "type": "object",
@@ -343,7 +343,7 @@
         }
       }
     },
-    "Convenience": {
+    "Recipe": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -365,6 +365,14 @@
             "type": "string"
           },
           "minItems": 1
+        },
+        "of": {
+          "type": "string",
+          "description": "A modifier recipe (a size) is written with this recipe of the same contract: btn btn-lg."
+        },
+        "replaces": {
+          "type": "string",
+          "description": "The key (prop.value) of the base recipe whose classes this modifier replaces: size.md."
         },
         "use": {
           "type": "string"

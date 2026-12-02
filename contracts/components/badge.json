@@ -85,7 +85,7 @@
       }
     ]
   },
-  "convenience": [
+  "recipes": [
     {
       "name": "badge",
       "part": "root",

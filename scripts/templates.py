@@ -20,7 +20,7 @@ BY_GROUP = sorted(COMPONENTS, key=lambda c: GROUP_ORDER.index(c["group"]))
 SECTIONS = [
     ("Docs", [("docs/docs-home.html", "Overview"), ("docs/guide.html", "Guide"), ("docs/colour.html", "Colour"),
               ("docs/type-space.html", "Type and space"), ("docs/states.html", "States and variants"),
-              ("docs/materials.html", "Materials"), ("docs/reference.html", "Reference"), ("docs/resets.html", "Resets"), ("docs/convenience.html", "Convenience classes"),
+              ("docs/materials.html", "Materials"), ("docs/reference.html", "Reference"), ("docs/resets.html", "Resets"), ("docs/recipes.html", "Recipes"),
               ("docs/changelog.html", "Changelog"), ("docs/index.html", "Templates")]),
     ("Components", [("docs/components-index.html", "All components"), ("components.html", "Showcase")] +
                    [(f"docs/c-{c['slug']}.html", c["name"]) for c in BY_GROUP]),
@@ -38,7 +38,7 @@ HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html"
 ORDER = [path for _, pages in SECTIONS for path, _ in pages]
 LABELS = {path: label for _, pages in SECTIONS for path, label in pages}
 TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/states.html": "States and variants",
-          "docs/materials.html": "Materials", "docs/convenience.html": "Convenience classes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Lay out a docs page", "docs/reference.html": "Page grid and shell",
+          "docs/materials.html": "Materials", "docs/recipes.html": "Recipes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Lay out a docs page", "docs/reference.html": "Page grid and shell",
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
           "docs/classes.html": "Classes", "docs/roles.html": "Role classes"}
@@ -1029,10 +1029,12 @@ MATERIAL_DEMOS = {
 }
 
 
-CONV_DEMOS = [
+RECIPE_DEMOS = [
     ("buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>.",
      '<div class="flex flex-wrap gap-3">\n  <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>\n  <button class="btn btn-secondary"><span>Cancel</span></button>\n  <button class="btn btn-soft"><span>Soft</span></button>\n  <button class="btn btn-ghost"><span>Ghost</span></button>\n  <button class="btn btn-danger"><i class="icon ph ph-trash"></i><span>Delete</span></button>\n  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n</div>'),
-    ("small", "Segments", "<code>segment</code> sits only inside a <code>segmented</code> group. Other sizes on the control ladder (<code>h-control-sm px-control-sm rounded-xs</code> and up) are utilities, with no shorthand. <code>icon-btn</code> now comes from Icon button.",
+    ("sizes", "Sizes", "A size goes with its base class: <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code>, <code>field field-lg</code>. Medium is the base on its own. Buttons and icon buttons take <code>xs</code>, <code>sm</code>, <code>lg</code> and <code>xl</code>; fields take <code>sm</code>, <code>lg</code> and <code>xl</code>. Extra small sits only inside an inset container, such as a toolbar.",
+     '<div class="flex flex-col gap-6">\n  <div role="toolbar" aria-label="Format" class="inline-flex self-start items-center gap-2 p-inset rounded-sm border border-neutral-5 bg-neutral-1">\n    <button class="btn btn-xs btn-ghost"><span>Bold</span></button>\n    <button class="icon-btn icon-btn-xs btn-ghost" aria-label="Italic"><i class="icon icon-sm ph ph-text-italic"></i></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="btn btn-sm btn-secondary"><span>Small</span></button>\n    <button class="btn btn-secondary"><span>Medium</span></button>\n    <button class="btn btn-lg btn-secondary"><span>Large</span></button>\n    <button class="btn btn-xl btn-primary"><span>Extra large</span></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-xl btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n  </div>\n  <div class="flex flex-col gap-3 max-w-form">\n    <div class="field field-sm"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>\n    <div class="field"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>\n    <div class="field field-lg"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>\n    <div class="field field-xl"><input aria-label="Extra large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Extra large"></div>\n  </div>\n</div>'),
+    ("small", "Segments", "<code>segment</code> sits only inside a <code>segmented</code> group.",
      '<div class="flex flex-wrap items-center gap-4">\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
     ("fields", "Fields and badges", "<code>field</code> is the box; the input inside stays bare. Wrap a badge's text in a <code>span</code>.",
      '<div class="flex flex-col gap-6 max-w-form">\n  <div class="flex flex-col gap-2">\n    <label for="cv-email" class="text-sm font-medium">Email</label>\n    <div class="field">\n      <i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i>\n      <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">\n    </div>\n  </div>\n  <div class="flex flex-wrap gap-2">\n    <span class="badge badge-neutral"><span>Draft</span></span>\n    <span class="badge badge-success"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span>\n    <span class="badge badge-warning"><span>Pending</span></span>\n    <span class="badge badge-danger"><span>Failed</span></span>\n    <span class="badge badge-info"><span>New</span></span>\n  </div>\n</div>'),
@@ -1145,31 +1147,31 @@ def resets_page():
                 code("override.css", "CSS", ":root { --button-radius: 9999px; }               /* everywhere */\n.settings { --field-border: var(--border); }       /* one region */\n@layer styles { button { font-weight: 600; } }     /* beats the defaults layer */"),
                 code("override.html", "HTML", '<button class="rounded-none">Square</button>      <!-- one element: the class wins -->')),
         section("layers", "Layers",
-                p("Nowind declares <code>@layer reset, defaults, styles, components, nowind</code>. The reset sits in <code>reset</code> and the element defaults in <code>defaults</code>; put your own CSS in <code>styles</code>, where it beats both; the optional convenience classes fill <code>components</code>; the utilities in <code>nowind</code> win over all of them."),
+                p("Nowind declares <code>@layer reset, defaults, styles, recipes, nowind</code>. The reset sits in <code>reset</code> and the element defaults in <code>defaults</code>; put your own CSS in <code>styles</code>, where it beats both; the optional recipes fill <code>components</code>; the utilities in <code>nowind</code> win over all of them."),
                 code("layers.css", "CSS", "@layer styles {\n  .site-nav { display: flex; gap: var(--space-md); }\n}")),
     ])
     return doc_page("resets.html", "Resets", art)
 
 
-def convenience_page():
-    m = _m("nowind.components.manifest.json")
+def recipes_page():
+    m = _m("nowind.recipes.manifest.json")
     rows = [[f"<code>{E(c['class'])}</code>", f"<code>{E(c['recipe'])}</code>", E(c["use"])] for c in m["classes"]]
     demos = [section(sid, label, p(intro),
                      f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2">
 {html_}
           </div>""",
-                     code(f"{sid}.html", "HTML", html_)) for sid, label, intro, html_ in CONV_DEMOS]
+                     code(f"{sid}.html", "HTML", html_)) for sid, label, intro, html_ in RECIPE_DEMOS]
     art = "\n        ".join([
-        page_head("Docs", "Convenience classes",
+        page_head("Docs", "Recipes",
                   "The stacks that repeat most in the examples, as single classes in an optional second file. Each is written from its utility recipe and checked to render the same in every state, and any utility you add still wins. The rest of these docs show the utilities, so you can always see what a class is made of."),
-        section("link", "Link it", p("After the main stylesheet. The classes sit in a <code>components</code> layer that comes before the utilities."),
-                code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.components.min.css">')),
+        section("link", "Link it", p("After the main stylesheet. The classes sit in a <code>recipes</code> layer that comes before the utilities."),
+                code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.recipes.min.css">')),
         *demos,
         section("defaults", "Element defaults", p('For markup with no classes at all, the <a href="resets.html#defaults">Resets</a> page shows the <code>defaults</code> layer, which styles bare buttons, fields and tables from overridable tokens.')),
-        section("recipes", "Recipes", p("Every class and the utility stack it is. A utility on the element overrides any part: <code>btn btn-primary rounded-full</code> is a pill."),
+        section("all", "Every recipe", p("Every class and the utility stack it is. A size lists only the classes it swaps in for the base\'s medium size. A utility on the element overrides any part: <code>btn btn-primary rounded-full</code> is a pill."),
                 table(["Class", "Recipe", "Use"], rows)),
     ])
-    return doc_page("convenience.html", "Convenience classes", art, head_extra='<link rel="stylesheet" href="../../dist/nowind.components.css">\n')
+    return doc_page("recipes.html", "Recipes", art, head_extra='<link rel="stylesheet" href="../../dist/nowind.recipes.css">\n')
 
 
 def states_page():
@@ -1296,12 +1298,12 @@ def component_page(c, prefix="c"):
 
 def entry_extras(x):
     """What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,
-    and the convenience classes whose whole recipe one of its elements already uses."""
+    and the recipes whose whole recipe one of its elements already uses."""
     all_html = x["html"] + "".join(e["html"] for e in x.get("examples", []))
     stacks = [set(c.split()) for c in re.findall(r'class="([^"]*)"', all_html)]
-    recipes = {c["class"]: set(c["recipe"].split()) for c in _m("nowind.components.manifest.json")["classes"]}
+    recipes = {c["class"]: set(c["recipe"].split()) for c in _m("nowind.recipes.manifest.json")["classes"]}
     return {"since": x.get("since"), "scripted": "<script" in all_html,
-            "convenience": sorted(k for k, r in recipes.items() if any(r <= st for st in stacks))}
+            "recipes": sorted(k for k, r in recipes.items() if any(r <= st for st in stacks))}
 
 
 def kind_index(items, prefix, name, intro):
@@ -1847,7 +1849,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
              "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "roles.html": classes_page(True),
-             "colour.html": colour_page(), "type-space.html": type_space_page(), "states.html": states_page(), "materials.html": materials_page(), "convenience.html": convenience_page(), "resets.html": resets_page()}
+             "colour.html": colour_page(), "type-space.html": type_space_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page()}
     files.update({f"c-{c['slug']}.html": component_page(c) for c in COMPONENTS})
     files.update({f"p-{x['slug']}.html": component_page(x, "p") for x in PATTERNS})
     files.update({f"b-{x['slug']}.html": component_page(x, "b") for x in BLOCKS})
@@ -1895,7 +1897,7 @@ def main():
     print("wrote search.json", len(rows), "entries")
     # The component manifest: each component's contract as data, from the same source as its pages.
     comp = {"file": "site/docs/c-*.html", "generated": "scripts/templates.py from scripts/component_docs.py",
-            "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and convenience lists the convenience classes (nowind.components.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
+            "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
             "components": [{"slug": c["slug"], "name": c["name"], "group": c["group"], "page": f"site/docs/c-{c['slug']}.html",
                             "summary": html.unescape(re.sub(r"<[^>]+>", "", c["summary"])),
                             "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in c["use"]],
@@ -2115,11 +2117,11 @@ def expand_defaults(html_):
     return "".join(out)
 
 
-def expand_convenience(html_):
-    """Replace each convenience class (nowind.components.manifest.json) with the utility stack it stands for, so the
+def expand_recipes(html_):
+    """Replace each recipe (nowind.recipes.manifest.json) with the utility stack it stands for, so the
     contracts see what renders. A utility the author added wins over an expanded one that sets the same property, as
     it does in the cascade (btn rounded-full is a pill)."""
-    recipes = {c["class"]: c["recipe"].split() for c in _m("nowind.components.manifest.json")["classes"]}
+    recipes = {c["class"]: c["recipe"].split() for c in _m("nowind.recipes.manifest.json")["classes"]}
     props = {k: _box_props({d.split(":")[0].strip() for d in v.strip("`").split(";") if ":" in d and not d.strip().startswith("--")}) for _, rows in read_classes() for k, v in rows}
     def one(m):
         toks = m.group(1).split()
@@ -2143,8 +2145,8 @@ if "--lint-file" in sys.argv:
         text = open(path).read()
         body = text[text.index("<body"):] if "<body" in text else text
         body = re.sub(r"class='([^']*)'", r'class="\1"', body)  # one quote style for the rules below
-        srcs.append((path, expand_defaults(expand_convenience(body))))
-        raw.append((path, expand_convenience(body)))
+        srcs.append((path, expand_defaults(expand_recipes(body))))
+        raw.append((path, expand_recipes(body)))
     _FILE_SOURCES, _RAW_SOURCES = srcs, raw
     problems = lint_examples()
     notes = default_notes(srcs)

@@ -1,4 +1,4 @@
-@layer reset, defaults, styles, components, nowind;
+@layer reset, defaults, styles, recipes, nowind;
 
 @layer defaults {
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); min-block-size: var(--button-height, var(--control-height)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }

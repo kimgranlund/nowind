@@ -7,7 +7,7 @@
 //        node scripts/review.mjs --self-test   break the showcase twenty-two ways and confirm the layout, paint, behaviour and vocabulary checks catch each
 //   domain  form (type, geometry, layout; the default), paint (colour by step in light and dark) behaviour (hover,
 //           press, focus, on, disabled, targets and motion, forced per element over the DevTools protocol) or vocabulary
-//           (each convenience class renders as its utility stack, in every state); one width and root
+//           (each recipe renders as its utility stack, in every state); one width and root
 //   --quick one width (1280) and one root (16)
 //   --jobs  tabs that load pages at once, each in its own browser context (default: a third of the cores, at most 6); the
 //           slowest pages start first, by the times the last run saved in review/timings.json
@@ -315,24 +315,29 @@ async function behaviourPage(send, sessionId) {
   return out;
 }
 
-// Vocabulary (nowind.components.manifest.json): each convenience class must render exactly as its utility stack. Builds a
+// Vocabulary (nowind.recipes.manifest.json): each recipe must render exactly as its utility stack. Builds a
 // pair for every class (the recipe's utilities against the class, tones on their base), then compares every computed
 // property, and the state layer's ::after, at rest and with :hover, :hover:active and :focus-visible forced.
 async function vocabularyPage(send, sessionId) {
-  const { classes } = JSON.parse(readFileSync(join(root, "nowind.components.manifest.json"), "utf8"));
+  const { classes } = JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8"));
   const byName = Object.fromEntries(classes.map((c) => [c.class, c.recipe]));
-  const base = (n) => n.startsWith("btn-") ? "btn" : n.startsWith("badge-") ? "badge" : null;
+  const sized = Object.fromEntries(classes.filter((c) => c.of).map((c) => [c.class, c]));
+  const base = (n) => sized[n]?.of || (n.startsWith("btn-") ? "btn" : n.startsWith("badge-") ? "badge" : null);
   const TAG = { btn: "button", "icon-btn": "button", segment: "button", badge: "span", field: "div", card: "div", segmented: "div" };
+  // A size recipe goes with its base (btn btn-lg) and stands for the base's stack with its md size swapped for this one.
+  const stackOf = (b, n) => { if (!sized[n]) return `${byName[b]} ${byName[n]}`; const drop = new Set(sized[n].replaces.split(/\s+/)); return [...byName[b].split(/\s+/).filter((t) => !drop.has(t)), byName[n]].join(" "); };
   const pairs = classes.map(({ class: n }) => {
     const b = base(n), root2 = b || n;
-    return { n, tag: TAG[root2] || "div", a: b ? `${byName[b]} ${byName[n]}` : byName[n], c: b ? `${b} ${n}` : n };
+    return { n, tag: TAG[root2] || "div", a: b ? stackOf(b, n) : byName[n], c: b ? `${b} ${n}` : n };
   });
+  for (const n of Object.keys(sized)) for (const tone of classes.map((c) => c.class).filter((t) => base(t) === "btn" && !sized[t]))
+    if (sized[n].of !== "field") pairs.push({ n: `${sized[n].of} ${n} ${tone}`, tag: "button", a: `${stackOf(sized[n].of, n)} ${byName[tone]}`, c: `${sized[n].of} ${n} ${tone}` });
   pairs.push({ n: "segment (pressed)", tag: "button", a: byName.segment, c: "segment", pressed: true });
-  for (const holder of ["icon-btn"]) for (const tone of classes.map((c) => c.class).filter((n) => base(n) === "btn"))
+  for (const holder of ["icon-btn"]) for (const tone of classes.map((c) => c.class).filter((n) => base(n) === "btn" && !sized[n]))
     pairs.push({ n: `${holder} ${tone}`, tag: "button", a: `${byName[holder]} ${byName[tone]}`, c: `${holder} ${tone}` });
   const ev = async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   await ev(READY);
-  await ev(`new Promise((r) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/dist/nowind.components.css"; l.onload = r; document.head.append(l); })`);
+  await ev(`new Promise((r) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/dist/nowind.recipes.css"; l.onload = r; document.head.append(l); })`);
   await ev(`(() => {
     const pairs = ${JSON.stringify(pairs)};
     const box = document.createElement("div"); box.id = "nwv"; box.className = "flex flex-wrap items-start gap-4 p-inset rounded-md border";
@@ -458,11 +463,11 @@ async function main() {
       reduced: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border state bg-neutral-3" style="transition-duration:160ms !important"><span>Moves</span></button>')`,
     };
     {
-      // Vocabulary: a convenience class that drifts from its stack is caught.
+      // Vocabulary: a recipe that drifts from its stack is caught.
       await go(`${BASE}/site/components.html`);
       const before = await vocabularyPage(send, sessionId), clean = before.length === 0;
       if (!clean) console.error("vocabulary before the break:", JSON.stringify(before.slice(0, 3)));
-      await ev(`(() => { const s = document.createElement("style"); s.id = "nwt-v"; s.textContent = "@layer components { .btn { padding-inline: 3px !important; } }"; document.head.append(s); return 1; })()`);
+      await ev(`(() => { const s = document.createElement("style"); s.id = "nwt-v"; s.textContent = "@layer recipes { .btn { padding-inline: 3px !important; } }"; document.head.append(s); return 1; })()`);
       const got = (await vocabularyPage(send, sessionId)).some((f) => f.rule === "equivalence");
       res.equivalence = !clean ? "already reported before the break" : got ? "caught" : "missed";
     }

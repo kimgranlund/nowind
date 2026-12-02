@@ -177,7 +177,7 @@
       }
     ]
   },
-  "convenience": [
+  "recipes": [
     {
       "name": "field",
       "part": "box",
@@ -187,6 +187,36 @@
         "inheritSize.false"
       ],
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
+    },
+    {
+      "name": "field-sm",
+      "part": "box",
+      "from": [
+        "size.sm"
+      ],
+      "of": "field",
+      "replaces": "size.md",
+      "use": "A field box at the small size: write it with field (field field-sm)."
+    },
+    {
+      "name": "field-lg",
+      "part": "box",
+      "from": [
+        "size.lg"
+      ],
+      "of": "field",
+      "replaces": "size.md",
+      "use": "A field box at the large size: write it with field (field field-lg)."
+    },
+    {
+      "name": "field-xl",
+      "part": "box",
+      "from": [
+        "size.xl"
+      ],
+      "of": "field",
+      "replaces": "size.md",
+      "use": "A field box at the extra large size: write it with field (field field-xl)."
     }
   ],
   "states": {

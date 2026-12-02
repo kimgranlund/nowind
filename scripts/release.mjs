@@ -66,7 +66,7 @@ try {
     console.log("ok"); steps.push(label);
   };
   run("bundle", process.execPath, ["scripts/bundle.mjs"]);
-  run("components", process.execPath, ["scripts/components.mjs"]);
+  run("components", process.execPath, ["scripts/recipes.mjs"]);
   run("templates", "python3", ["scripts/templates.py"]);
   run("check", process.execPath, ["scripts/check.mjs"]);
   run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test", "--force"]);

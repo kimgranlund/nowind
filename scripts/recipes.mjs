@@ -1,30 +1,33 @@
 #!/usr/bin/env node
-// Convenience classes: each is a recipe of Nowind utility classes, written out by copying every utility rule the recipe
-// uses (pseudo-states, variants and media queries included) under the new class. A convenience class is therefore the
-// same as its utility stack, by construction. They ship in their own file, dist/nowind.components.css, in the
-// `components` layer, which the main bundle orders before `nowind`, so any utility on the element still wins.
-// Writes dist/nowind.components.css, its minified copy and nowind.components.manifest.json.
-// Usage: node scripts/components.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
+// Recipes: each is a recipe of Nowind utility classes, written out by copying every utility rule the recipe
+// uses (pseudo-states, variants and media queries included) under the new class. A recipe is therefore the
+// same as its utility stack, by construction. They ship in their own file, dist/nowind.recipes.css, in the
+// `recipes` layer, which the main bundle orders before `nowind`, so any utility on the element still wins.
+// Writes dist/nowind.recipes.css, its minified copy and nowind.recipes.manifest.json.
+// Usage: node scripts/recipes.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { convenienceRecipes } from "./contracts.mjs";
+import { recipeClasses } from "./contracts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const BADGE_TONES = { neutral: "neutral", accent: "accent-1", success: "success", warning: "warning", danger: "danger", info: "info" };
 
-// Button, field and card come from their contracts (contracts/components/*.json), so a convenience class is the same
-// class set the contract's recipe renders; the rest are recipes of their own until their components have contracts.
-const fromContracts = Object.fromEntries(convenienceRecipes(root).map((r) => [r.name, r]));
-const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Error(`no contract lists the convenience class ${name}`); return r; };
+// Button, field and card come from their contracts (contracts/components/*.json), so a recipe is the same
+// class set the contract's recipe renders; the rest are defined here until their components have contracts.
+const fromContracts = Object.fromEntries(recipeClasses(root).map((r) => [r.name, r]));
+const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Error(`no contract lists the recipe ${name}`); return r; };
 
 export const RECIPES = [
   contract("btn"),
   ...["primary", "secondary", "soft", "ghost", "danger"].map((t) => contract(`btn-${t}`)),
+  ...["xs", "sm", "lg", "xl"].map((s) => contract(`btn-${s}`)),
   contract("icon-btn"),
+  ...["xs", "sm", "lg", "xl"].map((s) => contract(`icon-btn-${s}`)),
   contract("field"),
+  ...["sm", "lg", "xl"].map((s) => contract(`field-${s}`)),
   contract("badge"),
   ...Object.keys(BADGE_TONES).map((t) => contract(`badge-${t}`)),
   contract("card"),
@@ -73,7 +76,7 @@ function rename(selector, token, name) {
   return out;
 }
 // A rule's :where(…) condition may name another class of the same stack (.px-control:where(.h-control …): a cell rule
-// for controls only); the convenience class carries the whole stack, so those names become it too.
+// for controls only); the recipe carries the whole stack, so those names become it too.
 function inWhere(sel, tokens, name) {
   let out = "", i = 0;
   while (i < sel.length) {
@@ -123,19 +126,27 @@ function emit(nodes, tokens, name, keep = () => true) {
 }
 
 const sections = [], childRules = [], resetRules = [], defaultRules = [], manifest = [];
-for (const { name, use, recipe } of RECIPES) {
+for (const { name, use, recipe, of, replaces } of RECIPES) {
   const tokens = recipe.split(/\s+/);
   const missing = tokens.filter((t) => !defined.has(t));
   if (missing.length) throw new Error(`components: ${name} uses ${missing.join(", ")}, which nowind.css doesn't define`);
+  if (of) {
+    // A size recipe stands for the base's stack with its md classes swapped out: whatever those classes set on the
+    // element that this recipe's classes don't (btn's own --_nest, from rounded-sm) goes back to the layer below.
+    const props = (classes) => new Set(utilities.kids.filter((n) => n.type === "rule" && classes.some((c) => n.head === "." + esc(c)))
+      .flatMap((n) => n.body.split(";").map((d) => d.split(":")[0].trim()).filter(Boolean)));
+    const own = props(tokens), back = [...props(replaces.split(/\s+/))].filter((p) => !own.has(p));
+    if (back.length) sections.push(`.${name} { ${back.map((p) => `${p}: revert-layer;`).join(" ")} }`);
+  }
   sections.push(...emit(utilities.kids, tokens, name, (p) => !targetsChild(p, name)));
   childRules.push(...emit(utilities.kids, tokens, name, (p) => targetsChild(p, name)));
   resetRules.push(...emit(reset.kids, tokens, name));
   defaultRules.push(...emit(defaults.kids, tokens, name));
-  manifest.push({ class: name, recipe, use });
+  manifest.push({ class: name, recipe, use, ...(of ? { of, replaces } : {}) });
 }
 
 // A rule between two classes of one stack (.h-control > .h-full: a segment fills its group) holds between the two
-// convenience classes of one contract too (.segmented > .segment), so the pair renders as its two stacks do.
+// recipes of one contract too (.segmented > .segment), so the pair renders as its two stacks do.
 for (const parent of RECIPES) for (const child of RECIPES) {
   if (parent === child || !parent.contract || parent.contract !== child.contract) continue;
   const pt = parent.recipe.split(/\s+/), ct = child.recipe.split(/\s+/);
@@ -149,18 +160,18 @@ for (const parent of RECIPES) for (const child of RECIPES) {
 }
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
-const css = `@layer reset, defaults, styles, components, nowind;\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("components", sections)}${block("nowind", childRules)}`;
+const css = `@layer reset, defaults, styles, recipes, nowind;\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("recipes", sections)}${block("nowind", childRules)}`;
 const min = css.replace(/\s+/g, " ").replace(/\s*([{};])\s*/g, "$1").replace(/;}/g, "}").replace(/,\s+(?![^(]*\))/g, ",").trim() + "\n";
 let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("components: unbalanced braces"); }
 if (depth) throw new Error("components: unbalanced braces");
 
 mkdirSync(join(root, "dist"), { recursive: true });
-writeFileSync(join(root, "dist/nowind.components.css"), css);
-writeFileSync(join(root, "dist/nowind.components.min.css"), min);
-writeFileSync(join(root, "nowind.components.manifest.json"), JSON.stringify({
-  generated: "by scripts/components.mjs; edit the RECIPES there, not this file",
-  description: "Convenience classes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.components.css, in the components layer, which comes before nowind: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
-  layer: "components (declared between styles and nowind)",
+writeFileSync(join(root, "dist/nowind.recipes.css"), css);
+writeFileSync(join(root, "dist/nowind.recipes.min.css"), min);
+writeFileSync(join(root, "nowind.recipes.manifest.json"), JSON.stringify({
+  generated: "by scripts/recipes.mjs; edit the RECIPES there, not this file",
+  description: "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
+  layer: "recipes (declared between styles and nowind)",
   classes: manifest,
 }, null, 2) + "\n");
-console.log(`dist/nowind.components.css  ${RECIPES.length} classes, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB (${(gzipSync(min).length / 1024).toFixed(1)} KiB gzip minified)`);
+console.log(`dist/nowind.recipes.css  ${RECIPES.length} classes, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB (${(gzipSync(min).length / 1024).toFixed(1)} KiB gzip minified)`);

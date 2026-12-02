@@ -868,7 +868,7 @@ const reset = `@layer reset {
 `;
 
 const out = [];
-out.push("@layer reset, defaults, styles, components, nowind;\n");
+out.push("@layer reset, defaults, styles, recipes, nowind;\n");
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
 out.push(reset);
@@ -1133,7 +1133,7 @@ out.push("}");
 const css = out.join("\n") + "\n";
 // One file per layer: reset.css, defaults.css and nowind.css (the utilities). Each opens with the full layer order, so
 // the parts cascade the same whichever order a page links them in.
-const ORDER = "@layer reset, defaults, styles, components, nowind;\n";
+const ORDER = "@layer reset, defaults, styles, recipes, nowind;\n";
 const iDefaults = css.indexOf("\n@layer defaults {"), iNowind = css.indexOf("@layer nowind {");
 if (!css.startsWith(ORDER) || iDefaults < 0 || iNowind < 0) throw new Error("utilities: expected the layer order, then reset, defaults and nowind blocks");
 writeFileSync(join(root, "reset.css"), ORDER + "\n" + css.slice(ORDER.length, iDefaults).trim() + "\n");
@@ -1145,7 +1145,7 @@ const manifest = {
   generated: "scripts/utilities.mjs",
   description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   setup: {
-    order: "@layer reset, defaults, styles, components, nowind; (declared at the top of nowind.css; defaults styles bare elements, and your CSS in styles beats it; components is empty unless dist/nowind.components.css is linked)",
+    order: "@layer reset, defaults, styles, recipes, nowind; (declared at the top of nowind.css; defaults styles bare elements, and your CSS in styles beats it; components is empty unless dist/nowind.recipes.css is linked)",
     link: ["dist/nowind.min.css"],
     linkWhileDeveloping: ["theme.css", "nowind.css"],
     bundle: "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: theme.css with every @import inlined, then this file. Run it after this script.",

@@ -2,8 +2,8 @@
 // Component contracts (contracts/components/*.json, schemas in contracts/schema): checks each against its schema and itself, renders every
 // combination of its variant props and its examples through scripts/render.mjs and lints the result with the examples
 // lint, and checks that every element in the component's docs examples that its recipe would render (same element,
-// all the part's base classes) is a combination the recipe can make. Also builds the convenience classes a contract
-// lists, for scripts/components.mjs.
+// all the part's base classes) is a combination the recipe can make. Also builds the recipes a contract
+// lists, for scripts/recipes.mjs.
 // Usage: node scripts/contracts.mjs [--check]   (check.mjs runs it with --check; prints findings, exits 1 on any)
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, realpathSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -23,20 +23,22 @@ export function loadContracts(root = defaultRoot) {
     .map((n) => ({ file: `contracts/components/${n}`, contract: JSON.parse(readFileSync(join(dir, n), "utf8")) }));
 }
 
-// A convenience class's recipe: each from entry is base, prop.value, or literal classes that must be in the part's base.
-export function convenienceRecipes(root = defaultRoot) {
+// A recipe class's utility stack: each from entry is base, prop.value, or literal classes that must be in the part's base.
+export function recipeClasses(root = defaultRoot) {
   const out = [];
   for (const { contract } of loadContracts(root)) {
-    for (const c of contract.convenience || []) {
+    for (const c of contract.recipes || []) {
       const part = parts(contract.root).find((p) => p.part === c.part);
-      const classes = c.from.flatMap((k) => {
+      const resolve = (k) => {
         if (k === "base") return (part.class || "").split(/\s+/);
         const m = k.match(/^([\w-]+)\.([\w-]+)$/);
         const key = m && Object.keys(part.variants || {}).find((k) => k.split("|")[0] === m[1]);
         if (key) return (part.variants[key][m[2]] || "").split(/\s+/);
         return k.split(/\s+/);
-      }).filter(Boolean);
-      out.push({ name: c.name, use: c.use, recipe: classes.join(" "), contract: contract.id });
+      };
+      const classes = c.from.flatMap(resolve).filter(Boolean);
+      out.push({ name: c.name, use: c.use, recipe: classes.join(" "), contract: contract.id,
+        ...(c.of ? { of: c.of, replaces: resolve(c.replaces || "").filter(Boolean).join(" ") } : {}) });
     }
   }
   return out;
@@ -257,17 +259,23 @@ export function checkContracts(root = defaultRoot) {
       for (const m of texts.matchAll(PROP_REF)) if (!known(m[1])) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
       for (const t of (part.when || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
     }
-    for (const c of contract.convenience || []) {
+    for (const c of contract.recipes || []) {
       const part = parts(contract.root).find((p) => p.part === c.part);
-      if (!part) { errors.push(`${file}: convenience ${c.name} takes part ${c.part}, which the anatomy doesn't have.`); continue; }
+      if (!part) { errors.push(`${file}: recipe ${c.name} takes part ${c.part}, which the anatomy doesn't have.`); continue; }
       const base = new Set((part.class || "").split(/\s+/));
       for (const k of c.from) {
         const m = k.match(/^([\w-]+)\.([\w-]+)$/);
         const key = m && Object.keys(part.variants || {}).find((x) => x.split("|")[0] === m[1]);
         if (k === "base" || (key && m[2] in part.variants[key])) continue;
-        if (m) { errors.push(`${file}: convenience ${c.name} takes ${k}, which part ${c.part} has no class set for.`); continue; }
-        for (const cls of k.split(/\s+/)) if (!base.has(cls)) errors.push(`${file}: convenience ${c.name} takes ${cls}, which isn't in part ${c.part}'s base.`);
+        if (m) { errors.push(`${file}: recipe ${c.name} takes ${k}, which part ${c.part} has no class set for.`); continue; }
+        for (const cls of k.split(/\s+/)) if (!base.has(cls)) errors.push(`${file}: recipe ${c.name} takes ${cls}, which isn't in part ${c.part}'s base.`);
       }
+      if (c.of) {
+        const of = (contract.recipes || []).find((r) => r.name === c.of);
+        if (!of || of.of) errors.push(`${file}: recipe ${c.name} is written with ${c.of}, which isn't a base recipe of this contract.`);
+        else if (of.part !== c.part) errors.push(`${file}: recipe ${c.name} takes part ${c.part}, but ${c.of} takes ${of.part}.`);
+        else if (!c.replaces || !of.from.includes(c.replaces)) errors.push(`${file}: recipe ${c.name} replaces ${c.replaces}, which ${c.of} doesn't take.`);
+      } else if (c.replaces) errors.push(`${file}: recipe ${c.name} replaces ${c.replaces} but names no base recipe (of).`);
     }
     // Pseudo parts: each is drawn by a class this contract renders, and takes its recipe from a contract that exists.
     const rendered = new Set(parts(contract.root).flatMap((pt) => [...(pt.class || "").split(/\s+/), ...Object.values(pt.variants || {}).flatMap((v) => Object.values(v).flatMap((c) => c.split(/\s+/)))]));

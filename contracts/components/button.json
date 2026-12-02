@@ -116,7 +116,7 @@
       }
     ]
   },
-  "convenience": [
+  "recipes": [
     {
       "name": "btn",
       "part": "root",
@@ -166,6 +166,46 @@
         "tone.danger"
       ],
       "use": "The danger tone for btn."
+    },
+    {
+      "name": "btn-xs",
+      "part": "root",
+      "from": [
+        "size.xs"
+      ],
+      "of": "btn",
+      "replaces": "size.md",
+      "use": "A button at the extra small size: write it with btn (btn btn-xs). Only inside an inset container."
+    },
+    {
+      "name": "btn-sm",
+      "part": "root",
+      "from": [
+        "size.sm"
+      ],
+      "of": "btn",
+      "replaces": "size.md",
+      "use": "A button at the small size: write it with btn (btn btn-sm)."
+    },
+    {
+      "name": "btn-lg",
+      "part": "root",
+      "from": [
+        "size.lg"
+      ],
+      "of": "btn",
+      "replaces": "size.md",
+      "use": "A button at the large size: write it with btn (btn btn-lg)."
+    },
+    {
+      "name": "btn-xl",
+      "part": "root",
+      "from": [
+        "size.xl"
+      ],
+      "of": "btn",
+      "replaces": "size.md",
+      "use": "A button at the extra large size: write it with btn (btn btn-xl)."
     }
   ],
   "states": {
