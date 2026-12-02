@@ -109,7 +109,7 @@
       error(message) {
         for (const s of steps.values()) if (s.status === "running") steps.set(s.id, { ...s, status: "failed", label: `${s.label} stopped`, brief: "stopped" });
         paint();
-        el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-gutter py-xs ps-xs pe-sm rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
+        el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-xs p-xs rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
       async ui(e) {
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;

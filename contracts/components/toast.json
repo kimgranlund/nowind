@@ -37,7 +37,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg",
+    "class": "flex items-center gap-xs p-xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg",
     "attrs": {
       "role": "{?tone=danger:alert:status}"
     },

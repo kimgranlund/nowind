@@ -550,7 +550,7 @@
       }
     ]
   },
-  "nesting": "After Affine UI, one unit runs the whole scale: each radius step is one margin (M) from the next (xs = control − M, sm = control, md = control + M, lg = control + 2M, xl = control + 3M), and the padding between levels is the inset (I = M − border). So a bordered container padded p-inset holds items one radius step down, concentrically: (r + M) − (M − B) − B = r. Pairs: rounded-md p-inset holds rounded-sm; rounded-lg p-inset holds rounded-md; rounded-sm p-inset holds rounded-xs. Any other padding uses rounded-inner (the parent's radius minus its padding and border).",
+  "nesting": "After Affine UI, one unit runs the whole scale: each radius step is one margin (M) from the next (xs = control − M, sm = control, md = control + M, lg = control + 2M, xl = control + 3M), and the padding between levels is the inset (I = M − border). So a bordered container padded p-inset holds items one radius step down, concentrically: (r + M) − (M − B) − B = r. Pairs: rounded-md p-inset holds rounded-sm; rounded-lg p-inset holds rounded-md; rounded-sm p-inset holds rounded-xs. Any other padding uses rounded-inner (the parent's radius minus its padding and border). A circle or pill (rounded-full) is its own shape and never nests concentrically.",
   "containers": {
     "tokens": [
       "--container-sm",
@@ -703,9 +703,9 @@
       {
         "kind": "alert",
         "identify": "status or alert surface",
-        "height": "one line: h-control-like (py-xs); titled: content",
-        "padding": "one line: py-xs ps-xs pe-sm; titled: p-xs",
-        "gap": "gap-gutter between icon and text (as toasts and controls); titled: gap-3xs between lines",
+        "height": "content",
+        "padding": "p-xs, one line or titled, as the toast",
+        "gap": "gap-xs between icon and text (one line, or the titled one's title row); titled: gap-3xs between lines",
         "corner": "rounded-md",
         "status": "decided",
         "current": "4 one-line at gap-xs, 4 titled at gap-3xs"
@@ -714,8 +714,8 @@
         "kind": "toast",
         "identify": "inverse status surface",
         "height": "one line: content; detailed: content",
-        "padding": "one line: p-2xs; detailed: p-xs",
-        "gap": "gap-gutter",
+        "padding": "p-xs, one line or detailed, as the alert",
+        "gap": "gap-xs between icon, text and action; detailed: gap-3xs between lines",
         "corner": "rounded-md",
         "status": "decided",
         "current": "7, all on the contract"

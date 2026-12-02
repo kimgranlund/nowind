@@ -346,6 +346,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if (!inScope(i) || i.matches(".caret, [class*=ph-caret-]")) continue;
       const host = i.closest("button, a, summary, [role=option], [role=menuitem]");
       if (host && host.matches(".h-nested, .size-nested, .h-full, .btn-sm, .segment") && i.matches(".icon-sm")) continue;
+      if (i.matches(".icon-lg:first-child") && i.parentElement.closest("[role=status], [role=alert]")) continue;  // a status surface's lead icon is icon-lg at any text size
       const near = [i.nextElementSibling, i.previousElementSibling].find((n) => n && texty(n));
       if (!near) continue;
       const r = px(near) / F(near);
@@ -387,7 +388,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const e of all) {
       const c = cs(e), r = R(e);
       // Nesting: e tucked into the corner of its nearest painted, rounded ancestor.
-      if (radius(e) > 0 && painted(e) && !(Math.abs(r.width - r.height) < 1 && radius(e) >= r.width / 2 - 0.5)) {
+      if (radius(e) > 0 && painted(e) && !(radius(e) >= Math.min(r.width, r.height) / 2 - 0.5)) {  // a circle or pill is its own shape: it never nests concentrically
         let a = e.parentElement;
         while (a && !(radius(a) > 0 && painted(a))) a = a.parentElement;
         if (a && inScope(a)) {

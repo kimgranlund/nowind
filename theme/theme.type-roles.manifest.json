@@ -433,7 +433,7 @@
         "kind": "body",
         "identify": "p in a surface (dialog, card, alert, toast, empty state)",
         "size": "text-base, in every surface",
-        "icon": "icon",
+        "icon": "icon; an alert's or toast's leading icon is icon-lg at any text size, so one-line and titled ones match",
         "status": "decided",
         "current": "12 text-sm, 5 text-base"
       },

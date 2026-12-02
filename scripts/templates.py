@@ -1652,8 +1652,8 @@ def geometry_audit():
         "option card": (None, {"p-sm"}, {"gap-sm"}, {"rounded-sm"}),
         "popover": (None, {"p-inset"}, None, {"rounded-md"}),
         "tooltip": (None, {"py-2xs", "px-xs"}, None, {"rounded-sm"}),
-        "alert": (None, {"py-xs", "ps-xs", "pe-sm", "p-xs"}, {"gap-gutter", "gap-3xs"}, {"rounded-md"}),
-        "toast": (None, {"p-2xs", "p-xs"}, {"gap-gutter"}, {"rounded-md"}),
+        "alert": (None, {"p-xs"}, {"gap-xs", "gap-3xs"}, {"rounded-md"}),
+        "toast": (None, {"p-xs"}, {"gap-xs"}, {"rounded-md"}),
         "dialog": (None, {"p-lg", "p-inset"}, {"gap-md"}, {"rounded-lg", "rounded-md"}),
     }
     REQUIRED = {"control": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
@@ -1803,7 +1803,8 @@ def lint_examples():
     css = open(os.path.join(OUT, "..", "..", "dist", "nowind.min.css")).read()
     unesc = lambda m: re.sub(r"\\(.)", r"\1", re.sub(r"\\([0-9a-fA-F]{1,6}) ?", lambda h: chr(int(h.group(1), 16)), m))
     defined = {unesc(m) for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", css)}
-    for w, h in example_sources():
+    hand = [(f"site/{n}", open(os.path.join(OUT, "..", n)).read()) for n in ("components.html", "utilities.html")]
+    for w, h in example_sources() + hand:
         for t in sorted({t for c in re.findall(r'class="([^"]*)"', h) for t in c.split()}):
             if t not in defined and not re.match(r"ph(-|$)", t):
                 errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (classes.md lists them; variants cover the steps in AGENTS.md).")

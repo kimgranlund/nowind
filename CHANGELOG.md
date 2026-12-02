@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Alert and toast: one padding and gap throughout, after the titled alert: `p-xs`, and `gap-xs` between icon, text and action (one-line alerts were `py-xs ps-xs pe-sm gap-gutter`, toasts `p-2xs gap-gutter`). An alert's detail is a paragraph at `text-base`, a step up from `text-sm`.
+- `space-y-field`, `space-y-row`, `space-y-group` and `space-y-section` stack a card's parts at the container levels, as `gap-field` and the rest do in a row. The materials cards and the tier demo used `space-y-field` before it existed, so their parts had no spacing. `w-max` and `h-max` are new, and `sm:` to `2xl:` now cover `grow`, `shrink`, `shrink-0`, `ms-0`, `me-0`, `ms-auto` and `me-auto`: the site header used `sm:grow`, `sm:ms-0` and `w-max` before they existed.
+- The examples lint checks every class on the showcase and utilities pages against the bundle, semantic demos included.
+- The geometry audit no longer asks a pill (`rounded-full`) to nest its corner concentrically, and the type audit lets an alert's or toast's leading icon be `icon-lg` beside body text.
 - Alert and toast: the leading icon is `icon-lg` on every one, as on the titled alert, so one-line and titled ones match.
 - Badge: one with only a label pads `px-2xs`, a little tighter than `px-nested`, which a badge with an icon keeps. The `badge` convenience class follows.
 - Number fields hide the browser's own spinner (`appearance-none`): the TextField contract's number type and the showcase's Team size field showed it on hover. TextField takes `numeric` for tabular figures.

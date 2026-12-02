@@ -332,6 +332,7 @@ for (const [d, p, u] of [["w", "width", "vw"], ["h", "height", "vh"]]) {
   add(`${d}-full`, `${p}: 100%`);
   add(`${d}-screen`, `${p}: 100${u}`);
   add(`${d}-fit`, `${p}: fit-content`);
+  add(`${d}-max`, `${p}: max-content`);
 }
 for (const [d, p, u] of [["min-w", "min-width", "vw"], ["max-w", "max-width", "vw"], ["min-h", "min-height", "vh"], ["max-h", "max-height", "vh"]]) {
   add(`${d}-0`, `${p}: 0`);
@@ -397,6 +398,8 @@ add("gap-field", "gap: var(--field-gap)");
 add("gap-row", "gap: var(--row-gap)");
 add("gap-group", "gap: var(--group-gap)");
 add("gap-section", "gap: var(--section-gap)");
+const LEVEL_STACK = { field: "var(--field-gap)", row: "var(--row-gap)", group: "var(--group-gap)", section: "var(--section-gap)" };
+for (const [lv, v] of Object.entries(LEVEL_STACK)) add(`space-y-${lv}`, `--_space-y: ${v}`);
 add("gap-page", "gap: var(--page-margin)");
 add("mt-section", "margin-top: var(--section-gap)");
 add("mb-section", "margin-bottom: var(--section-gap)");
@@ -483,7 +486,7 @@ const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface
 // 9–10, text 11–12 and contrast, borders 6–8) in neutral, accent-1 and danger. The state class covers tints elsewhere.
 const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10)|fg-(neutral|accent-1|danger)-(11|12|contrast)|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
-const LAYOUT = [...D.keys()].filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-span-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-)/.test(c));
+const LAYOUT = [...D.keys()].filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-span-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
 const CQ_LAYOUT = LAYOUT.filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|grid-cols-|col-span-|basis-|gap-|items-|justify-|text-(start|center|end)$)/.test(c));
 const geometryCss = read("theme/theme.geometry.css");
@@ -925,6 +928,7 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 // button one): without min-height: 0 a segmented control grows by its 2px inset on each side.
 // A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
 for (const s of ["0", ...SPACE]) out.push(`  :where(.space-y-${s} > :not(:last-child)) { margin-block-end: ${sv(s)}; }`);
+for (const [lv, v] of Object.entries(LEVEL_STACK)) out.push(`  :where(.space-y-${lv} > :not(:last-child)) { margin-block-end: ${v}; }`);
 for (const c of ["h-control", "h-nested", "h-header", "size-control", "size-nested"]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
 // anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
 // header instead (its base rule), never the browser's centred box over the bar.
@@ -1149,7 +1153,7 @@ const manifest = {
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
     data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 2xs space; w-mark the width of an upright one (an agenda entry's bar), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
     controls: "h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
-    levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; mt-section, mb-section. After Affine's container levels.",
+    levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; space-y-field, space-y-row, space-y-group, space-y-section (the same levels as a card's stack); mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",
     chrome: "text-chrome: a fixed 14px (--text-chrome) for a site's own settings panels; with scope, --F and every length inside are fixed too, whatever the root size or tier.",

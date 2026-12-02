@@ -44,7 +44,7 @@
         "part": "line",
         "element": "div",
         "when": "!title",
-        "class": "flex items-center gap-gutter py-xs ps-xs pe-sm rounded-md border",
+        "class": "flex items-center gap-xs p-xs rounded-md border",
         "variants": {
           "tone": {
             "info": "border-info-6 bg-info-3",
@@ -107,8 +107,8 @@
           },
           {
             "part": "detail",
-            "element": "span",
-            "class": "text-sm fg-{tone}-11",
+            "element": "p",
+            "class": "text-base fg-{tone}-11",
             "text": "{message}"
           }
         ]

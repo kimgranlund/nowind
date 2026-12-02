@@ -9895,6 +9895,13 @@
       "page": "site/docs/classes.html#class-w-fit"
     },
     {
+      "class": "w-max",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "width: max-content",
+      "page": "site/docs/classes.html#class-w-max"
+    },
+    {
       "class": "h-0",
       "category": "Layout and misc",
       "semantic": false,
@@ -9928,6 +9935,13 @@
       "semantic": false,
       "declares": "height: fit-content",
       "page": "site/docs/classes.html#class-h-fit"
+    },
+    {
+      "class": "h-max",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "height: max-content",
+      "page": "site/docs/classes.html#class-h-max"
     },
     {
       "class": "min-w-0",
@@ -10278,6 +10292,34 @@
       "semantic": false,
       "declares": "min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0",
       "page": "site/docs/classes.html#class-size-feature"
+    },
+    {
+      "class": "space-y-field",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--field-gap)",
+      "page": "site/docs/classes.html#class-space-y-field"
+    },
+    {
+      "class": "space-y-row",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--row-gap)",
+      "page": "site/docs/classes.html#class-space-y-row"
+    },
+    {
+      "class": "space-y-group",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--group-gap)",
+      "page": "site/docs/classes.html#class-space-y-group"
+    },
+    {
+      "class": "space-y-section",
+      "category": "Layout and misc",
+      "semantic": false,
+      "declares": "--_space-y: var(--section-gap)",
+      "page": "site/docs/classes.html#class-space-y-section"
     },
     {
       "class": "scroll-pt-header",

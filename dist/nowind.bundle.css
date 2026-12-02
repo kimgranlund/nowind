@@ -3452,11 +3452,13 @@
   .w-full { width: 100%; }
   .w-screen { width: 100vw; }
   .w-fit { width: fit-content; }
+  .w-max { width: max-content; }
   .h-0 { height: 0; }
   .h-auto { height: auto; }
   .h-full { height: 100%; }
   .h-screen { height: 100vh; }
   .h-fit { height: fit-content; }
+  .h-max { height: max-content; }
   .min-w-0 { min-width: 0; }
   .min-w-full { min-width: 100%; }
   .min-w-screen { min-width: 100vw; }
@@ -3545,6 +3547,10 @@
   .gap-row { gap: var(--row-gap); }
   .gap-group { gap: var(--group-gap); }
   .gap-section { gap: var(--section-gap); }
+  .space-y-field { --_space-y: var(--field-gap); }
+  .space-y-row { --_space-y: var(--row-gap); }
+  .space-y-group { --_space-y: var(--group-gap); }
+  .space-y-section { --_space-y: var(--section-gap); }
   .gap-page { gap: var(--page-margin); }
   .gap-grid { gap: var(--grid-gutter); }
   .gap-x-grid { column-gap: var(--grid-gutter); }
@@ -3676,6 +3682,10 @@
   :where(.space-y-2xl > :not(:last-child)) { margin-block-end: var(--space-2xl); }
   :where(.space-y-3xl > :not(:last-child)) { margin-block-end: var(--space-3xl); }
   :where(.space-y-4xl > :not(:last-child)) { margin-block-end: var(--space-4xl); }
+  :where(.space-y-field > :not(:last-child)) { margin-block-end: var(--field-gap); }
+  :where(.space-y-row > :not(:last-child)) { margin-block-end: var(--row-gap); }
+  :where(.space-y-group > :not(:last-child)) { margin-block-end: var(--group-gap); }
+  :where(.space-y-section > :not(:last-child)) { margin-block-end: var(--section-gap); }
   .h-control > .h-full { height: auto; align-self: stretch; }
   .h-control > .h-full:not(.aspect-square) { min-height: 0; }
   .h-nested > .h-full { height: auto; align-self: stretch; }
@@ -4788,6 +4798,10 @@
     .sm\:py-2xl { padding-block: var(--space-2xl); }
     .sm\:py-3xl { padding-block: var(--space-3xl); }
     .sm\:py-4xl { padding-block: var(--space-4xl); }
+    .sm\:ms-0 { margin-inline-start: 0; }
+    .sm\:me-0 { margin-inline-end: 0; }
+    .sm\:ms-auto { margin-inline-start: auto; }
+    .sm\:me-auto { margin-inline-end: auto; }
     .sm\:gap-0 { gap: 0; }
     .sm\:gap-x-0 { column-gap: 0; }
     .sm\:gap-y-0 { row-gap: 0; }
@@ -4882,6 +4896,9 @@
     .sm\:flex-1 { flex: 1 1 0%; }
     .sm\:flex-auto { flex: 1 1 auto; }
     .sm\:flex-none { flex: none; }
+    .sm\:grow { flex-grow: 1; }
+    .sm\:shrink { flex-shrink: 1; }
+    .sm\:shrink-0 { flex-shrink: 0; }
     .sm\:text-left { text-align: left; }
     .sm\:text-center { text-align: center; }
     .sm\:text-right { text-align: right; }
@@ -4980,6 +4997,10 @@
     .md\:py-2xl { padding-block: var(--space-2xl); }
     .md\:py-3xl { padding-block: var(--space-3xl); }
     .md\:py-4xl { padding-block: var(--space-4xl); }
+    .md\:ms-0 { margin-inline-start: 0; }
+    .md\:me-0 { margin-inline-end: 0; }
+    .md\:ms-auto { margin-inline-start: auto; }
+    .md\:me-auto { margin-inline-end: auto; }
     .md\:gap-0 { gap: 0; }
     .md\:gap-x-0 { column-gap: 0; }
     .md\:gap-y-0 { row-gap: 0; }
@@ -5074,6 +5095,9 @@
     .md\:flex-1 { flex: 1 1 0%; }
     .md\:flex-auto { flex: 1 1 auto; }
     .md\:flex-none { flex: none; }
+    .md\:grow { flex-grow: 1; }
+    .md\:shrink { flex-shrink: 1; }
+    .md\:shrink-0 { flex-shrink: 0; }
     .md\:text-left { text-align: left; }
     .md\:text-center { text-align: center; }
     .md\:text-right { text-align: right; }
@@ -5172,6 +5196,10 @@
     .lg\:py-2xl { padding-block: var(--space-2xl); }
     .lg\:py-3xl { padding-block: var(--space-3xl); }
     .lg\:py-4xl { padding-block: var(--space-4xl); }
+    .lg\:ms-0 { margin-inline-start: 0; }
+    .lg\:me-0 { margin-inline-end: 0; }
+    .lg\:ms-auto { margin-inline-start: auto; }
+    .lg\:me-auto { margin-inline-end: auto; }
     .lg\:gap-0 { gap: 0; }
     .lg\:gap-x-0 { column-gap: 0; }
     .lg\:gap-y-0 { row-gap: 0; }
@@ -5266,6 +5294,9 @@
     .lg\:flex-1 { flex: 1 1 0%; }
     .lg\:flex-auto { flex: 1 1 auto; }
     .lg\:flex-none { flex: none; }
+    .lg\:grow { flex-grow: 1; }
+    .lg\:shrink { flex-shrink: 1; }
+    .lg\:shrink-0 { flex-shrink: 0; }
     .lg\:text-left { text-align: left; }
     .lg\:text-center { text-align: center; }
     .lg\:text-right { text-align: right; }
@@ -5364,6 +5395,10 @@
     .xl\:py-2xl { padding-block: var(--space-2xl); }
     .xl\:py-3xl { padding-block: var(--space-3xl); }
     .xl\:py-4xl { padding-block: var(--space-4xl); }
+    .xl\:ms-0 { margin-inline-start: 0; }
+    .xl\:me-0 { margin-inline-end: 0; }
+    .xl\:ms-auto { margin-inline-start: auto; }
+    .xl\:me-auto { margin-inline-end: auto; }
     .xl\:gap-0 { gap: 0; }
     .xl\:gap-x-0 { column-gap: 0; }
     .xl\:gap-y-0 { row-gap: 0; }
@@ -5458,6 +5493,9 @@
     .xl\:flex-1 { flex: 1 1 0%; }
     .xl\:flex-auto { flex: 1 1 auto; }
     .xl\:flex-none { flex: none; }
+    .xl\:grow { flex-grow: 1; }
+    .xl\:shrink { flex-shrink: 1; }
+    .xl\:shrink-0 { flex-shrink: 0; }
     .xl\:text-left { text-align: left; }
     .xl\:text-center { text-align: center; }
     .xl\:text-right { text-align: right; }
@@ -5556,6 +5594,10 @@
     .\32 xl\:py-2xl { padding-block: var(--space-2xl); }
     .\32 xl\:py-3xl { padding-block: var(--space-3xl); }
     .\32 xl\:py-4xl { padding-block: var(--space-4xl); }
+    .\32 xl\:ms-0 { margin-inline-start: 0; }
+    .\32 xl\:me-0 { margin-inline-end: 0; }
+    .\32 xl\:ms-auto { margin-inline-start: auto; }
+    .\32 xl\:me-auto { margin-inline-end: auto; }
     .\32 xl\:gap-0 { gap: 0; }
     .\32 xl\:gap-x-0 { column-gap: 0; }
     .\32 xl\:gap-y-0 { row-gap: 0; }
@@ -5650,6 +5692,9 @@
     .\32 xl\:flex-1 { flex: 1 1 0%; }
     .\32 xl\:flex-auto { flex: 1 1 auto; }
     .\32 xl\:flex-none { flex: none; }
+    .\32 xl\:grow { flex-grow: 1; }
+    .\32 xl\:shrink { flex-shrink: 1; }
+    .\32 xl\:shrink-0 { flex-shrink: 0; }
     .\32 xl\:text-left { text-align: left; }
     .\32 xl\:text-center { text-align: center; }
     .\32 xl\:text-right { text-align: right; }
