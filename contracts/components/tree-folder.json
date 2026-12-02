@@ -91,7 +91,7 @@
       {
         "part": "files",
         "element": "div",
-        "class": "flex flex-col ps-md",
+        "class": "flex flex-col ps-6",
         "children": [
           {
             "part": "file",

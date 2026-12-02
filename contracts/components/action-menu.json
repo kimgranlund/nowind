@@ -106,7 +106,7 @@
                   {
                     "part": "separator",
                     "element": "div",
-                    "class": "py-3xs",
+                    "class": "py-1",
                     "when": "item.group",
                     "attrs": {
                       "role": "separator"

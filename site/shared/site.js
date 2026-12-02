@@ -6,7 +6,7 @@
   const base = new URL("..", here);  // result urls are relative to site/
   const GROUPS = [["Page", "Pages"], ["Component", "Components"], ["Pattern", "Patterns"], ["Block", "Blocks"], ["Section", "Sections"], ["Class", "Classes"]];
   const FILTERS = [["", "All"], ...GROUPS.map(([k, n]) => [k, n])];
-  const KEY = "inline-flex items-center justify-center h-nested min-w-nested px-3xs rounded-xs border text-sm font-mono tabular-nums";
+  const KEY = "inline-flex items-center justify-center h-nested min-w-nested px-1 rounded-xs border text-sm font-mono tabular-nums";
   let rows = null, hits = [], active = 0, filter = "";
 
   const dialog = document.createElement("dialog");
@@ -14,22 +14,22 @@
   dialog.className = "w-full max-w-text max-h-dvh m-auto p-0 rounded-lg bg-neutral-1 fg-neutral-12 border shadow-xl";
   dialog.innerHTML = `
     <div class="flex flex-col h-full">
-      <div class="flex items-center gap-gutter shrink-0 ps-md pe-xs py-xs">
+      <div class="flex items-center gap-gutter shrink-0 ps-6 pe-3 py-3">
         <i class="icon ph ph-magnifying-glass fg-neutral-11"></i>
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
           class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-lg outline-0">
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 cursor-pointer"><i class="icon ph ph-x"></i></button>
       </div>
-      <div class="shrink-0 px-md pb-xs border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2">
+      <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2">
         ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-nested rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
-      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-xs py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
-      <div class="flex flex-wrap items-center gap-md shrink-0 px-md py-xs border-t text-sm fg-neutral-11">
-        <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
-        <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
-        <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">Tab</kbd><span>Filter</span></span>
-        <span class="inline-flex items-center gap-3xs"><kbd class="${KEY}">Esc</kbd><span>Close</span></span>
+      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
+      <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
+        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
+        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
+        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Tab</kbd><span>Filter</span></span>
+        <span class="inline-flex items-center gap-1"><kbd class="${KEY}">Esc</kbd><span>Close</span></span>
         <span class="ms-auto" aria-live="polite"></span>
       </div>
     </div>`;
@@ -75,8 +75,8 @@
     hits = groups.flatMap(([, rs]) => rs);
     active = 0;
     let i = 0;
-    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-control pt-xs pb-3xs text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
-      || `<li role="presentation" class="px-control py-md text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
+    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-control pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
+      || `<li role="presentation" class="px-control py-6 text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
     input.setAttribute("aria-activedescendant", hits.length ? "search-0" : "");
     status.textContent = q ? `${hits.length === 60 ? "First 60" : hits.length} results` : `${rows.length} entries`;
   }

@@ -200,12 +200,12 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "px-md pt-md",
-            "flush": "px-md pt-md"
+            "card": "px-6 pt-6",
+            "flush": "px-6 pt-6"
           },
           "size": {
-            "full": "pb-lg",
-            "snapshot": "pb-sm"
+            "full": "pb-8",
+            "snapshot": "pb-4"
           },
           "caption": {
             "true": "",
@@ -216,7 +216,7 @@
           {
             "part": "heading",
             "element": "div",
-            "class": "flex flex-col gap-3xs min-w-0",
+            "class": "flex flex-col gap-1 min-w-0",
             "children": [
               {
                 "part": "title",
@@ -258,19 +258,19 @@
           {
             "part": "end",
             "element": "div",
-            "class": "flex items-center gap-sm shrink-0",
+            "class": "flex items-center gap-4 shrink-0",
             "when": "size=full",
             "children": [
               {
                 "part": "legend",
                 "element": "div",
-                "class": "hidden @md:flex items-center gap-2xs shrink-0",
+                "class": "hidden @md:flex items-center gap-2 shrink-0",
                 "when": "series&size=full&kind!=stacked",
                 "children": [
                   {
                     "part": "swatch",
                     "element": "i",
-                    "class": "p-3xs rounded-full",
+                    "class": "p-1 rounded-full",
                     "variants": {
                       "tone": {
                         "accent": "bg-accent-1-9",
@@ -290,7 +290,7 @@
               {
                 "part": "actions",
                 "element": "div",
-                "class": "flex items-center gap-xs",
+                "class": "flex items-center gap-3",
                 "slot": "children",
                 "when": "children"
               }
@@ -299,19 +299,19 @@
           {
             "part": "parts",
             "element": "div",
-            "class": "flex flex-wrap items-center gap-sm w-full",
+            "class": "flex flex-wrap items-center gap-4 w-full",
             "when": "kind=stacked&size=full",
             "children": [
               {
                 "part": "part-key",
                 "element": "span",
                 "each": "plot.legend",
-                "class": "flex items-center gap-2xs",
+                "class": "flex items-center gap-2",
                 "children": [
                   {
                     "part": "part-swatch",
                     "element": "i",
-                    "class": "shrink-0 p-3xs rounded-full {item.paint}"
+                    "class": "shrink-0 p-1 rounded-full {item.paint}"
                   },
                   {
                     "part": "part-label",
@@ -324,7 +324,7 @@
             ]
           }
         ],
-        "class": "flex flex-wrap items-start justify-between gap-sm"
+        "class": "flex flex-wrap items-start justify-between gap-4"
       },
       {
         "part": "summary",
@@ -472,7 +472,7 @@
                   {
                     "part": "dot-mark",
                     "element": "i",
-                    "class": "shrink-0 p-3xs rounded-full",
+                    "class": "shrink-0 p-1 rounded-full",
                     "variants": {
                       "tone": {
                         "accent": "bg-accent-1-9",
@@ -509,7 +509,7 @@
                         "part": "focus-mark",
                         "element": "i",
                         "when": "plot.curve",
-                        "class": "shrink-0 p-3xs rounded-full border-2 border-neutral-1 opacity-0 group-hover:opacity-100 transition",
+                        "class": "shrink-0 p-1 rounded-full border-2 border-neutral-1 opacity-0 group-hover:opacity-100 transition",
                         "variants": {
                           "tone": {
                             "accent": "bg-accent-1-9",
@@ -523,7 +523,7 @@
                   {
                     "part": "tooltip",
                     "element": "span",
-                    "class": "anchor-top-center position-anchor-(--anchor) px-xs py-2xs rounded-sm bg-neutral-12 fg-neutral-1 border-0 shadow-md text-sm whitespace-nowrap pointer-events-none",
+                    "class": "anchor-top-center position-anchor-(--anchor) px-3 py-2 rounded-sm bg-neutral-12 fg-neutral-1 border-0 shadow-md text-sm whitespace-nowrap pointer-events-none",
                     "attrs": {
                       "popover": "hint",
                       "id": "{id}-tip-{index}",
@@ -534,7 +534,7 @@
                       {
                         "part": "tip-body",
                         "element": "span",
-                        "class": "flex items-baseline gap-xs",
+                        "class": "flex items-baseline gap-3",
                         "children": [
                           {
                             "part": "tip-label",
@@ -553,7 +553,7 @@
                       {
                         "part": "tip-stack",
                         "element": "span",
-                        "class": "flex flex-col gap-3xs",
+                        "class": "flex flex-col gap-1",
                         "when": "item.stack",
                         "children": [
                           {
@@ -566,12 +566,12 @@
                             "part": "tip-row",
                             "element": "span",
                             "each": "item.segments",
-                            "class": "flex items-center gap-2xs",
+                            "class": "flex items-center gap-2",
                             "children": [
                               {
                                 "part": "tip-swatch",
                                 "element": "i",
-                                "class": "shrink-0 p-3xs rounded-full border border-neutral-8 {item.paint}"
+                                "class": "shrink-0 p-1 rounded-full border border-neutral-8 {item.paint}"
                               },
                               {
                                 "part": "tip-part",
@@ -602,15 +602,15 @@
               {
                 "part": "tick-pill",
                 "element": "span",
-                "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
                 "text": "{item.text}"
               }
             ],
             "variants": {
               "frame": {
                 "none": "",
-                "card": "ms-md",
-                "flush": "ms-md"
+                "card": "ms-6",
+                "flush": "ms-6"
               }
             }
           },
@@ -625,15 +625,15 @@
             "variants": {
               "frame": {
                 "none": "",
-                "card": "ps-md",
-                "flush": "ps-md"
+                "card": "ps-6",
+                "flush": "ps-6"
               }
             },
             "children": [
               {
                 "part": "reference-pill",
                 "element": "span",
-                "class": "px-3xs py-3xs rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
                 "text": "{plot.refText}"
               }
             ]
@@ -641,12 +641,12 @@
           {
             "part": "axis-float",
             "element": "div",
-            "class": "absolute start-0 end-0 bottom-0 pb-sm",
+            "class": "absolute start-0 end-0 bottom-0 pb-4",
             "children": [
               {
                 "part": "axis-float-track",
                 "element": "div",
-                "class": "relative py-sm",
+                "class": "relative py-4",
                 "children": [
                   {
                     "part": "axis-float-label",
@@ -660,7 +660,7 @@
                       {
                         "part": "axis-float-pill",
                         "element": "span",
-                        "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
+                        "class": "px-1 py-1 rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
                         "text": "{item.label}"
                       }
                     ]
@@ -679,7 +679,7 @@
           {
             "part": "axis-track",
             "element": "div",
-            "class": "relative py-sm",
+            "class": "relative py-4",
             "children": [
               {
                 "part": "axis-label",
@@ -693,7 +693,7 @@
                   {
                     "part": "axis-pill",
                     "element": "span",
-                    "class": "px-3xs py-3xs rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
+                    "class": "px-1 py-1 rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
                     "text": "{item.label}"
                   }
                 ]
@@ -705,15 +705,15 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "pb-sm",
-            "flush": "pb-sm"
+            "card": "pb-4",
+            "flush": "pb-4"
           }
         }
       },
       {
         "part": "rows",
         "element": "div",
-        "class": "grid gap-3xs",
+        "class": "grid gap-1",
         "when": "kind=range&!plot.empty",
         "attrs": {
           "aria-hidden": "true"
@@ -721,8 +721,8 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "px-md pb-md",
-            "flush": "px-md pb-md"
+            "card": "px-6 pb-6",
+            "flush": "px-6 pb-6"
           }
         },
         "children": [
@@ -730,7 +730,7 @@
             "part": "row",
             "element": "div",
             "each": "plot.points",
-            "class": "flex items-center gap-xs py-3xs {?item.current:-mx-xs px-xs rounded-sm bg-neutral-2:}",
+            "class": "flex items-center gap-3 py-1 {?item.current:-mx-3 px-3 rounded-sm bg-neutral-2:}",
             "children": [
               {
                 "part": "row-label",
@@ -788,7 +788,7 @@
                       {
                         "part": "now-mark",
                         "element": "i",
-                        "class": "shrink-0 p-3xs rounded-full bg-neutral-12 border-2 border-neutral-1"
+                        "class": "shrink-0 p-1 rounded-full bg-neutral-12 border-2 border-neutral-1"
                       }
                     ]
                   }

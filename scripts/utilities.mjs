@@ -67,8 +67,8 @@ for (const [n, v] of NUM.map((n) => [n, nv(n)])) {
   for (const [c, d] of [["h", "height"], ["w", "width"], ["min-w", "min-width"], ["min-h", "min-height"], ["max-h", "max-height"], ["max-w", "max-width"], ["inset", "inset"], ["top", "top"], ["bottom", "bottom"], ["start", "inset-inline-start"], ["end", "inset-inline-end"]]) add(`${c}-${n}`, `${d}: ${v}`);
   add(`size-${n}`, `width: ${v}; height: ${v}`);
 }
-for (const s of SPACE) add(`scroll-mt-${s}`, `scroll-margin-block-start: var(--space-${s})`);
-for (const s of SPACE) add(`scroll-pt-${s}`, `scroll-padding-block-start: var(--space-${s})`);
+for (const [s, v] of STEPS.slice(1)) add(`scroll-mt-${s}`, `scroll-margin-block-start: ${v}`);
+for (const [s, v] of STEPS.slice(1)) add(`scroll-pt-${s}`, `scroll-padding-block-start: ${v}`);
 
 // Layout
 add("container", "width: min(100%, var(--container-max)); margin-inline: auto; padding-inline: var(--container-padding)");

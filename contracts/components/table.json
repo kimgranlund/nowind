@@ -96,11 +96,11 @@
                     "class": "h-control border-b border-neutral-4",
                     "variants": {
                       "first": {
-                        "true": "ps-md",
+                        "true": "ps-6",
                         "false": "ps-control"
                       },
                       "last": {
-                        "true": "pe-md",
+                        "true": "pe-6",
                         "false": "pe-control"
                       },
                       "item.align": {
@@ -195,11 +195,11 @@
                     "text": "{item}",
                     "variants": {
                       "first": {
-                        "true": "ps-md",
+                        "true": "ps-6",
                         "false": "ps-control"
                       },
                       "last": {
-                        "true": "pe-md",
+                        "true": "pe-6",
                         "false": "pe-control"
                       },
                       "row.last": {

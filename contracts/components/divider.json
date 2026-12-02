@@ -46,7 +46,7 @@
       {
         "part": "labelled",
         "element": "div",
-        "class": "flex items-center gap-sm text-sm fg-neutral-11",
+        "class": "flex items-center gap-4 text-sm fg-neutral-11",
         "when": "label",
         "attrs": {
           "role": "separator",

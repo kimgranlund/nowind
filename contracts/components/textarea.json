@@ -44,7 +44,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-col gap-2xs",
+    "class": "flex flex-col gap-2",
     "children": [
       {
         "part": "label",
@@ -58,7 +58,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-control py-xs rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full",
+        "class": "px-control py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "{rows}",
@@ -109,7 +109,7 @@
     {
       "id": "placeholder-label",
       "label": "A placeholder as the only label",
-      "html": "<textarea rows=\"3\" placeholder=\"Bio\" class=\"px-control py-xs rounded-sm border border-neutral-5 bg-neutral-1 text-base w-full\"></textarea>",
+      "html": "<textarea rows=\"3\" placeholder=\"Bio\" class=\"px-control py-3 rounded-sm border border-neutral-5 bg-neutral-1 text-base w-full\"></textarea>",
       "why": "The placeholder disappears as soon as people type, and screen readers may not read it as a name. Keep a visible label.",
       "rule": "labelled-field"
     }

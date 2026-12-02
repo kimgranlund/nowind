@@ -129,7 +129,7 @@
           {
             "part": "content",
             "element": "div",
-            "class": "flex flex-col gap-xs",
+            "class": "flex flex-col gap-3",
             "slot": "children"
           }
         ]

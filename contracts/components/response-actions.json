@@ -28,7 +28,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-wrap items-center gap-xs",
+    "class": "flex flex-wrap items-center gap-3",
     "attrs": {
       "role": "group",
       "aria-label": "Response actions"
@@ -37,7 +37,7 @@
       {
         "part": "toolbar",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-3xs",
+        "class": "flex flex-wrap items-center gap-1",
         "attrs": {
           "role": "toolbar",
           "aria-label": "Response actions"
@@ -116,7 +116,7 @@
           {
             "part": "versions",
             "element": "div",
-            "class": "flex items-center gap-3xs",
+            "class": "flex items-center gap-1",
             "when": "version",
             "attrs": {
               "role": "group",

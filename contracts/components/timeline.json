@@ -51,7 +51,7 @@
         "part": "event",
         "element": "li",
         "each": "items",
-        "class": "flex gap-sm",
+        "class": "flex gap-4",
         "children": [
           {
             "part": "track",
@@ -93,10 +93,10 @@
           {
             "part": "text",
             "element": "div",
-            "class": "flex flex-col gap-3xs",
+            "class": "flex flex-col gap-1",
             "variants": {
               "last": {
-                "false": "pb-md",
+                "false": "pb-6",
                 "true": ""
               }
             },

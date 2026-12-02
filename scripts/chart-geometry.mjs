@@ -115,7 +115,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     // Each width keeps one even step. A current label leaning off a curve's end reaches over its neighbour's place in the closer, wide step.
     const narrow = !edge && k % every === 0, wide = !edge && k % half === 0 && !(leans && k <= half);
     const show = d.current === true || (narrow && wide) ? "flex" : wide ? "hidden @md:flex" : narrow ? "flex @md:hidden" : "hidden";
-    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: edge && n > 1 ? (i ? "justify-end" : "justify-start") : "justify-center", nudge: edge && n > 1 ? (i ? "me-2xs" : "ms-2xs") : "" };
+    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: edge && n > 1 ? (i ? "justify-end" : "justify-start") : "justify-center", nudge: edge && n > 1 ? (i ? "me-2" : "ms-2") : "" };
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));

@@ -72,7 +72,7 @@
       {
         "part": "area",
         "element": "div",
-        "class": "flex items-center justify-center p-xl rounded-md border-2 border-dashed border-neutral-6 text-center select-none",
+        "class": "flex items-center justify-center p-12 rounded-md border-2 border-dashed border-neutral-6 text-center select-none",
         "attrs": {
           "tabindex": "0",
           "data-context-menu": "{id}",
@@ -117,7 +117,7 @@
                   {
                     "part": "separator",
                     "element": "div",
-                    "class": "py-3xs",
+                    "class": "py-1",
                     "when": "item.group",
                     "attrs": {
                       "role": "separator"
@@ -162,7 +162,7 @@
                       {
                         "part": "shortcut",
                         "element": "span",
-                        "class": "ps-md text-sm fg-neutral-11 font-mono",
+                        "class": "ps-6 text-sm fg-neutral-11 font-mono",
                         "when": "item.shortcut",
                         "text": "{item.shortcut}"
                       }

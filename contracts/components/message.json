@@ -34,7 +34,7 @@
     },
     "variants": {
       "from": {
-        "user": "self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast",
+        "user": "self-end max-w-text px-4 py-3 rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast",
         "agent": ""
       }
     },

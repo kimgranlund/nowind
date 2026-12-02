@@ -31,7 +31,7 @@
     "variants": {
       "direction": {
         "vertical": "flex flex-col",
-        "horizontal": "flex flex-wrap gap-sm"
+        "horizontal": "flex flex-wrap gap-4"
       }
     },
     "attrs": {
@@ -40,7 +40,7 @@
     "slot": "children",
     "wrap": {
       "element": "li",
-      "class": "py-xs"
+      "class": "py-3"
     }
   },
   "states": {},

@@ -36,7 +36,7 @@
       {
         "part": "summary",
         "element": "summary",
-        "class": "flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11",
+        "class": "flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11",
         "text": "{title}",
         "children": [
           {
@@ -52,7 +52,7 @@
       {
         "part": "content",
         "element": "div",
-        "class": "flex flex-col gap-xs pb-sm",
+        "class": "flex flex-col gap-3 pb-4",
         "slot": "children"
       }
     ]

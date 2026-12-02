@@ -41,7 +41,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-col gap-2xs max-w-form",
+    "class": "flex flex-col gap-2 max-w-form",
     "children": [
       {
         "part": "label",

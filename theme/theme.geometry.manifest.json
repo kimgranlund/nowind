@@ -665,7 +665,7 @@
         "kind": "cell",
         "identify": "td, th",
         "height": "h-control",
-        "padding": "px-control between columns; the first and last cells pad their outer side at the card padding (ps-md pe-control, ps-control pe-md), so the table lines up with the cards stacked beside it",
+        "padding": "px-control between columns; the first and last cells pad their outer side at the card padding (ps-6 pe-control, ps-control pe-6), so the table lines up with the cards stacked beside it",
         "gap": "none",
         "corner": "none",
         "status": "decided",
@@ -725,7 +725,7 @@
         "kind": "badge",
         "identify": "status pill, tag, label",
         "height": "h-nested, or no fixed height when it holds a remove button",
-        "padding": "px-2xs when it holds only a label (a tighter cap than a control: the round ends already give it room); px-nested when it holds an icon or a remove button",
+        "padding": "px-2 when it holds only a label (a tighter cap than a control: the round ends already give it room); px-nested when it holds an icon or a remove button",
         "gap": "none: the nested icon box already leaves the glyph a bearing on each side, so a gap would push the label further from the icon than the icon sits from the edge",
         "corner": "rounded-full",
         "status": "decided",
@@ -745,31 +745,31 @@
         "kind": "keycap",
         "identify": "kbd",
         "height": "h-nested, min-w-nested",
-        "padding": "px-3xs, so a single key is a square (min-w-nested) and a combination (⌘+K) is one key that grows",
+        "padding": "px-1, so a single key is a square (min-w-nested) and a combination (⌘+K) is one key that grows",
         "gap": "none",
         "corner": "rounded-xs",
         "status": "decided",
-        "current": "12 at px-2xs"
+        "current": "12 at px-2"
       },
       {
         "kind": "card",
         "identify": "a bordered surface holding content",
         "height": "content height",
-        "padding": "p-md",
+        "padding": "p-6",
         "gap": "none: a card is a block whose parts stack in normal flow, spaced by space-y-* (a margin after each part but the last, so margins collapse), or by each part's own padding where a part bleeds to the card's edge (a chart's plot). A row inside a card keeps its own gap.",
         "corner": "rounded-md",
         "status": "decided",
-        "current": "21 on p-md rounded-md"
+        "current": "21 on p-6 rounded-md"
       },
       {
         "kind": "option card",
         "identify": "a selectable card: a label wrapping a radio or checkbox",
         "height": "content height",
-        "padding": "p-sm",
-        "gap": "gap-sm",
+        "padding": "p-4",
+        "gap": "gap-4",
         "corner": "rounded-sm",
         "status": "decided",
-        "current": "2 plan pickers at p-sm rounded-sm"
+        "current": "2 plan pickers at p-4 rounded-sm"
       },
       {
         "kind": "popover",
@@ -785,28 +785,28 @@
         "kind": "tooltip",
         "identify": "a short label popover",
         "height": "content height",
-        "padding": "py-2xs px-xs",
+        "padding": "py-2 px-3",
         "gap": "none",
         "corner": "rounded-sm",
         "status": "decided",
-        "current": "1 at p-sm rounded-sm"
+        "current": "1 at p-4 rounded-sm"
       },
       {
         "kind": "alert",
         "identify": "status or alert surface",
         "height": "content",
-        "padding": "p-xs, one line or titled, as the toast",
-        "gap": "gap-xs between icon and text (one line, or the titled one's title row); titled: gap-3xs between lines",
+        "padding": "p-3, one line or titled, as the toast",
+        "gap": "gap-3 between icon and text (one line, or the titled one's title row); titled: gap-1 between lines",
         "corner": "rounded-md",
         "status": "decided",
-        "current": "4 one-line at gap-xs, 4 titled at gap-3xs"
+        "current": "4 one-line at gap-3, 4 titled at gap-1"
       },
       {
         "kind": "toast",
         "identify": "inverse status surface",
         "height": "one line: content; detailed: content",
-        "padding": "p-xs, one line or detailed, as the alert",
-        "gap": "gap-xs between icon, text and action; detailed: gap-3xs between lines",
+        "padding": "p-3, one line or detailed, as the alert",
+        "gap": "gap-3 between icon, text and action; detailed: gap-1 between lines",
         "corner": "rounded-md",
         "status": "decided",
         "current": "7, all on the contract"
@@ -815,8 +815,8 @@
         "kind": "dialog",
         "identify": "dialog",
         "height": "content height",
-        "padding": "p-lg",
-        "gap": "gap-md; footer buttons gap-xs",
+        "padding": "p-8",
+        "gap": "gap-6; footer buttons gap-3",
         "corner": "rounded-lg",
         "status": "decided",
         "current": "3"

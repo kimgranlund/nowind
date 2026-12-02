@@ -47,7 +47,7 @@
         "md"
       ],
       "default": "none",
-      "description": "none, bar (px-xs py-xs: every bar and footer of controls one height) or md (a page region's inset)."
+      "description": "none, bar (px-3 py-3: every bar and footer of controls one height) or md (a page region's inset)."
     },
     "rule": {
       "type": "enum",
@@ -98,9 +98,9 @@
       },
       "gap": {
         "none": "gap-0",
-        "xs": "gap-xs",
-        "sm": "gap-sm",
-        "md": "gap-md"
+        "xs": "gap-3",
+        "sm": "gap-4",
+        "md": "gap-6"
       },
       "justify": {
         "start": "",
@@ -108,8 +108,8 @@
       },
       "padding": {
         "none": "",
-        "bar": "px-xs py-xs",
-        "md": "p-md"
+        "bar": "px-3 py-3",
+        "md": "p-6"
       },
       "rule": {
         "none": "",

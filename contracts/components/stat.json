@@ -40,7 +40,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "p-md rounded-md bg-neutral-1 border border-neutral-4 max-w-form space-y-3xs",
+    "class": "p-6 rounded-md bg-neutral-1 border border-neutral-4 max-w-form space-y-1",
     "children": [
       {
         "part": "label",
@@ -51,7 +51,7 @@
       {
         "part": "figures",
         "element": "div",
-        "class": "flex flex-wrap items-baseline gap-xs",
+        "class": "flex flex-wrap items-baseline gap-3",
         "children": [
           {
             "part": "value",

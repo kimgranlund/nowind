@@ -35,13 +35,13 @@
   "root": {
     "part": "root",
     "element": "ol",
-    "class": "flex flex-col sm:flex-row sm:items-center gap-xs list-none p-0 max-w-form",
+    "class": "flex flex-col sm:flex-row sm:items-center gap-3 list-none p-0 max-w-form",
     "children": [
       {
         "part": "step",
         "element": "li",
         "each": "items",
-        "class": "flex items-center gap-xs",
+        "class": "flex items-center gap-3",
         "variants": {
           "last": {
             "false": "grow",

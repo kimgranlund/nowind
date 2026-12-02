@@ -49,8 +49,8 @@
     "class": "items-center text-base cursor-pointer",
     "variants": {
       "kind": {
-        "checkbox": "inline-flex gap-xs",
-        "switch": "flex justify-between gap-sm max-w-form"
+        "checkbox": "inline-flex gap-3",
+        "switch": "flex justify-between gap-4 max-w-form"
       }
     },
     "children": [

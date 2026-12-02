@@ -85,18 +85,18 @@
     },
     "variants": {
       "tone": {
-        "plain": "py-xl",
-        "accent": "p-xl rounded-lg bg-accent-1-9 fg-accent-1-contrast"
+        "plain": "py-12",
+        "accent": "p-12 rounded-lg bg-accent-1-9 fg-accent-1-contrast"
       },
       "align": {
         "start": "",
         "center": "items-center text-center"
       },
       "gap": {
-        "sm": "gap-sm",
-        "md": "gap-md",
-        "lg": "gap-lg",
-        "xl": "gap-xl"
+        "sm": "gap-4",
+        "md": "gap-6",
+        "lg": "gap-8",
+        "xl": "gap-12"
       }
     },
     "children": [
@@ -104,7 +104,7 @@
         "part": "head",
         "element": "div",
         "when": "title",
-        "class": "flex flex-col gap-xs max-w-text",
+        "class": "flex flex-col gap-3 max-w-text",
         "variants": {
           "align": {
             "start": "",

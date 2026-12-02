@@ -44,7 +44,7 @@
         "part": "line",
         "element": "div",
         "when": "!title",
-        "class": "flex items-center gap-xs p-xs rounded-md border",
+        "class": "flex items-center gap-3 p-3 rounded-md border",
         "variants": {
           "tone": {
             "info": "border-info-6 bg-info-3",
@@ -74,7 +74,7 @@
         "part": "titled",
         "element": "div",
         "when": "title",
-        "class": "flex flex-col gap-3xs p-xs rounded-md border",
+        "class": "flex flex-col gap-1 p-3 rounded-md border",
         "variants": {
           "tone": {
             "info": "border-info-6 bg-info-3",
@@ -90,7 +90,7 @@
           {
             "part": "head",
             "element": "div",
-            "class": "flex items-center gap-xs",
+            "class": "flex items-center gap-3",
             "children": [
               {
                 "part": "titled-icon",

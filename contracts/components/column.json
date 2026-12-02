@@ -74,12 +74,12 @@
     "variants": {
       "gap": {
         "none": "gap-0",
-        "3xs": "gap-3xs",
-        "2xs": "gap-2xs",
-        "xs": "gap-xs",
-        "sm": "gap-sm",
-        "md": "gap-md",
-        "lg": "gap-lg"
+        "3xs": "gap-1",
+        "2xs": "gap-2",
+        "xs": "gap-3",
+        "sm": "gap-4",
+        "md": "gap-6",
+        "lg": "gap-8"
       },
       "align": {
         "stretch": "",
@@ -89,9 +89,9 @@
       },
       "padding": {
         "none": "",
-        "md": "p-md",
-        "inline": "px-md",
-        "below": "px-md pt-sm pb-md"
+        "md": "p-6",
+        "inline": "px-6",
+        "below": "px-6 pt-4 pb-6"
       },
       "container": {
         "true": "@container",

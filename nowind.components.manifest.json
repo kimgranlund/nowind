@@ -45,7 +45,7 @@
     },
     {
       "class": "badge",
-      "recipe": "inline-flex items-center h-nested rounded-full border text-sm font-medium px-2xs",
+      "recipe": "inline-flex items-center h-nested rounded-full border text-sm font-medium px-2",
       "use": "A status pill: small height, pill radius, label size, the tighter padding of a badge with no icon (add px-nested for one with an icon). Add a tone."
     },
     {
@@ -80,7 +80,7 @@
     },
     {
       "class": "card",
-      "recipe": "p-md rounded-md border border-neutral-4 bg-neutral-1",
+      "recipe": "p-6 rounded-md border border-neutral-4 bg-neutral-1",
       "use": "A card: surface padding and radius, border and fill."
     },
     {

@@ -13,7 +13,7 @@
   const ROUND = "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer";
   const TRIGGER = "inline-flex items-center gap-gutter h-control px-control rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
   const OPTION = "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast text-base text-start cursor-pointer";
-  const HEAD = "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11";
+  const HEAD = "block ps-control pe-control pt-3 pb-1 text-sm fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
 
@@ -36,14 +36,14 @@
           if (runs.at(-1)?.kind === kind && kind !== "h") runs.at(-1).lines.push(line); else runs.push({ kind, lines: [line] });
         }
         for (const { kind, lines } of runs) {
-          if (kind === "ul") out.push(`<ul class="flex flex-col gap-3xs ps-md list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
-          else if (kind === "ol") out.push(`<ol class="flex flex-col gap-3xs ps-md list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
+          if (kind === "ul") out.push(`<ul class="flex flex-col gap-1 ps-6 list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
+          else if (kind === "ol") out.push(`<ol class="flex flex-col gap-1 ps-6 list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
           else if (kind === "h") out.push(`<p class="text-base font-semibold">${inline(lines[0].replace(/^#+ /, ""))}</p>`);
           else out.push(`<p class="text-base">${inline(lines.join("\n")).replace(/\n/g, "<br>")}</p>`);
         }
       }
       if (parts[i + 2] !== undefined) {
-        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-4 overflow-hidden"><figcaption class="flex items-center justify-between gap-sm ps-md pe-xs py-3xs border-b border-neutral-4"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="p-md overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
+        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-4 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-6 pe-3 py-1 border-b border-neutral-4"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="p-6 overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
       }
     }
     return out.join("");
@@ -51,17 +51,17 @@
 
   const userBubble = (text) => {
     feed.querySelector("[data-empty]")?.remove();
-    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-sm py-xs rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
+    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
   };
 
   const agentTurn = () => {
-    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-sm">
+    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-4">
       ${session.presentation === "agent" ? '<div data-trace hidden></div>' : ""}
-      <div data-text class="flex flex-col gap-xs max-w-text"></div>
-      <div data-surfaces class="grid grid-cols-2 gap-sm w-full max-w-form" hidden></div>
-      <div data-actions class="flex flex-wrap items-center gap-3xs" hidden>
+      <div data-text class="flex flex-col gap-3 max-w-text"></div>
+      <div data-surfaces class="grid grid-cols-2 gap-4 w-full max-w-form" hidden></div>
+      <div data-actions class="flex flex-wrap items-center gap-1" hidden>
         <button type="button" data-copy-answer class="${GHOST}" aria-label="Copy answer"><i class="icon ph ph-copy"></i></button>
-        <span data-meta class="ps-xs text-sm fg-neutral-11 tabular-nums"></span>
+        <span data-meta class="ps-3 text-sm fg-neutral-11 tabular-nums"></span>
       </div>
     </div>`);
     const el = feed.lastElementChild;
@@ -109,7 +109,7 @@
       error(message) {
         for (const s of steps.values()) if (s.status === "running") steps.set(s.id, { ...s, status: "failed", label: `${s.label} stopped`, brief: "stopped" });
         paint();
-        el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-xs p-xs rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
+        el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-3 p-3 rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
       async ui(e) {
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;
@@ -134,8 +134,8 @@
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-4 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
-      <div data-chips class="flex flex-wrap items-center gap-3xs ps-control pe-control pt-md select-none" role="toolbar" aria-label="Context"></div>
-      <textarea data-input rows="2" class="px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
+      <div data-chips class="flex flex-wrap items-center gap-1 ps-control pe-control pt-6 select-none" role="toolbar" aria-label="Context"></div>
+      <textarea data-input rows="2" class="px-control py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-0 px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
         <span class="grow"></span>
         <span data-mode role="status"></span>
@@ -144,7 +144,7 @@
           <div class="flex flex-col">
             <span class="${HEAD}" id="pg-pick-model">Model</span>
             <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="pg-pick-model" data-list="model"></div>
-            <div class="flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-4" data-thinking>
+            <div class="flex flex-col gap-2 px-control pt-3 pb-3 border-t border-neutral-4" data-thinking>
               <div class="flex justify-between text-sm font-medium"><label for="pg-level">Thinking</label><span class="fg-accent-1-11" data-level-name></span></div>
               <input id="pg-level" type="range" min="0" step="1" class="w-full" data-level>
             </div>
@@ -220,8 +220,8 @@
       const s = contextFile.sources.find((x) => x.id === id);
       return `<span class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium">
         <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
-        <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-md select-text rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
-          <div class="flex flex-col gap-xs"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-sm font-mono tabular-nums">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
+        <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-6 select-text rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
+          <div class="flex flex-col gap-3"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-sm font-mono tabular-nums">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
         </div>
         <span>${esc(s.label)}</span>
         <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-nested shrink-0 gap-gutter-half rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
@@ -349,10 +349,10 @@
   };
 
   const empty = () => {
-    feed.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-sm text-center max-w-text">
+    feed.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-4 text-center max-w-text">
       <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
       <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
-      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2xs">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-nested px-nested rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer hover:fg-accent-1-11"><span>${esc(s)}</span></button>`).join("")}</div>` : ""}
+      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-nested px-nested rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer hover:fg-accent-1-11"><span>${esc(s)}</span></button>`).join("")}</div>` : ""}
     </div>`;
     feed.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => { const i = slot.querySelector("[data-input]"); i.value = b.textContent.trim(); i.dispatchEvent(new Event("input")); i.focus(); }));
   };

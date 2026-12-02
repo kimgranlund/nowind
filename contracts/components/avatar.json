@@ -47,7 +47,7 @@
         "neutral": "bg-neutral-4 fg-neutral-11"
       },
       "overlap": {
-        "true": "-ms-2xs",
+        "true": "-ms-2",
         "false": ""
       }
     },

@@ -38,7 +38,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-col gap-2xs",
+    "class": "flex flex-col gap-2",
     "children": [
       {
         "part": "header",

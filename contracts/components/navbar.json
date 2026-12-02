@@ -70,7 +70,7 @@
       {
         "part": "bar",
         "element": "header",
-        "class": "flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-4",
+        "class": "flex items-center gap-3 px-3 py-3 bg-neutral-1 border-b border-neutral-4",
         "children": [
           {
             "part": "compact",
@@ -139,7 +139,7 @@
           {
             "part": "brand",
             "element": "a",
-            "class": "inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
+            "class": "inline-flex items-center gap-gutter px-3 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
               "href": "#"
             },
@@ -159,7 +159,7 @@
           {
             "part": "links",
             "element": "nav",
-            "class": "hidden @lg:flex items-center gap-3xs",
+            "class": "hidden @lg:flex items-center gap-1",
             "attrs": {
               "aria-label": "Main"
             },
@@ -193,7 +193,7 @@
           {
             "part": "actions",
             "element": "div",
-            "class": "flex items-center gap-xs",
+            "class": "flex items-center gap-3",
             "slot": "children"
           }
         ]

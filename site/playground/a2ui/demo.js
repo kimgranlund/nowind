@@ -14,7 +14,7 @@ const surface = new Surface($("[data-surface]"), lib, {
   onData: (d) => { dataBox.textContent = JSON.stringify(d, null, 2); },
   onAction: (a) => {
     if (log.querySelector(".fg-neutral-11")) log.innerHTML = "";
-    log.insertAdjacentHTML("afterbegin", `<li class="p-xs rounded-sm bg-neutral-3 whitespace-pre-wrap">${esc(JSON.stringify(a, null, 2))}</li>`);
+    log.insertAdjacentHTML("afterbegin", `<li class="p-3 rounded-sm bg-neutral-3 whitespace-pre-wrap">${esc(JSON.stringify(a, null, 2))}</li>`);
     if (a.name === "reset") apply();
   },
 });
@@ -106,14 +106,14 @@ if (new URLSearchParams(location.search).has("gallery")) {
   ];
   const section = document.createElement("section");
   section.setAttribute("aria-labelledby", "a2ui-gallery-title");
-  section.className = "flex flex-col gap-md max-w-container mx-auto pb-md";
-  section.innerHTML = `<h2 id="a2ui-gallery-title" class="text-base font-medium">Gallery</h2><div class="flex flex-col gap-xs" data-gallery-frames></div>`;
+  section.className = "flex flex-col gap-6 max-w-container mx-auto pb-6";
+  section.innerHTML = `<h2 id="a2ui-gallery-title" class="text-base font-medium">Gallery</h2><div class="flex flex-col gap-3" data-gallery-frames></div>`;
   $("main").append(section);
   const failed = [];
   for (const [id, name, messages] of frames) {
     const figure = document.createElement("figure");
-    figure.className = "flex flex-col gap-xs min-w-0";
-    figure.innerHTML = `<figcaption class="text-sm fg-neutral-11">${esc(name)}</figcaption><div data-example="${id}" class="tier-product p-md rounded-md border border-neutral-6 bg-neutral-2"></div>`;
+    figure.className = "flex flex-col gap-3 min-w-0";
+    figure.innerHTML = `<figcaption class="text-sm fg-neutral-11">${esc(name)}</figcaption><div data-example="${id}" class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2"></div>`;
     section.querySelector("[data-gallery-frames]").append(figure);
     const s = new Surface(figure.querySelector("[data-example]"), lib, { onError: (e) => failed.push(`${name}: ${e.join("; ")}`) });
     for (const m of messages) s.apply(m);

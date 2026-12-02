@@ -46,23 +46,23 @@
   "root": {
     "part": "root",
     "element": "fieldset",
-    "class": "flex flex-col gap-2xs border-0 p-0",
+    "class": "flex flex-col gap-2 border-0 p-0",
     "children": [
       {
         "part": "legend",
         "element": "legend",
-        "class": "text-sm font-semibold pb-sm",
+        "class": "text-sm font-semibold pb-4",
         "text": "{label}"
       },
       {
         "part": "dates",
         "element": "div",
-        "class": "grid grid-cols-1 sm:grid-cols-2 gap-sm",
+        "class": "grid grid-cols-1 sm:grid-cols-2 gap-4",
         "children": [
           {
             "part": "from",
             "element": "div",
-            "class": "flex flex-col gap-2xs",
+            "class": "flex flex-col gap-2",
             "children": [
               {
                 "part": "from-label",
@@ -90,7 +90,7 @@
           {
             "part": "to",
             "element": "div",
-            "class": "flex flex-col gap-2xs",
+            "class": "flex flex-col gap-2",
             "children": [
               {
                 "part": "to-label",

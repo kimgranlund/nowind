@@ -42,7 +42,7 @@
       {
         "part": "list",
         "element": "ol",
-        "class": "flex flex-wrap items-center gap-3xs text-base fg-neutral-11",
+        "class": "flex flex-wrap items-center gap-1 text-base fg-neutral-11",
         "attrs": {
           "role": "list"
         },
@@ -51,7 +51,7 @@
             "part": "crumb",
             "element": "li",
             "each": "items",
-            "class": "inline-flex items-center gap-3xs",
+            "class": "inline-flex items-center gap-1",
             "children": [
               {
                 "part": "link",

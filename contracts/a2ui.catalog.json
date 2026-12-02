@@ -2590,7 +2590,7 @@
             "bar",
             "md"
           ],
-          "description": "none, bar (px-xs py-xs: every bar and footer of controls one height) or md (a page region's inset).",
+          "description": "none, bar (px-3 py-3: every bar and footer of controls one height) or md (a page region's inset).",
           "default": "none"
         },
         "rule": {

@@ -38,7 +38,7 @@
   "root": {
     "part": "root",
     "element": "article",
-    "class": "p-md rounded-md bg-neutral-1 border border-neutral-4 space-y-2xs",
+    "class": "p-6 rounded-md bg-neutral-1 border border-neutral-4 space-y-2",
     "variants": {
       "elevation": {
         "flat": "",
@@ -71,7 +71,7 @@
         "part": "content",
         "element": "div",
         "when": "children",
-        "class": "flex flex-col gap-sm pt-xs",
+        "class": "flex flex-col gap-4 pt-3",
         "slot": "children"
       }
     ]
@@ -81,7 +81,7 @@
       "name": "card",
       "part": "root",
       "from": [
-        "p-md rounded-md border border-neutral-4 bg-neutral-1"
+        "p-6 rounded-md border border-neutral-4 bg-neutral-1"
       ],
       "use": "A card: surface padding and radius, border and fill."
     }

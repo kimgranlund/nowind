@@ -83,19 +83,19 @@ const READY = `(async () => { for (let i = 0; i < 100 && !(document.readyState =
 const SELF_TEST = `(async () => {
   await document.fonts.ready;
   const has = (k) => window.nowindRunLayoutAudit().some((f) => f.rule === k);
-  const host = document.querySelector("#data .p-md.rounded-md");
+  const host = document.querySelector("#data .p-6.rounded-md");
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; host.append(d); return () => d.remove(); };
   const breaks = {
     "page-overflow": () => add('<div style="width:3000px">x</div>'),
     "text-overflow": () => add('<p style="width:60px;white-space:nowrap">This text will not wrap here</p>'),
     "padding-symmetry": () => { host.style.paddingInlineEnd = "40px"; return () => host.style.paddingInlineEnd = ""; },
-    "start-edge": () => add('<p>One line of text</p><p class="ps-xs">Two indented</p><p>Three</p>'),
-    "baseline": () => add('<div class="flex items-center gap-xs"><span class="text-3xl">Big</span><span class="text-xs">small</span></div>'),
+    "start-edge": () => add('<p>One line of text</p><p class="ps-3">Two indented</p><p>Three</p>'),
+    "baseline": () => add('<div class="flex items-center gap-3"><span class="text-3xl">Big</span><span class="text-xs">small</span></div>'),
     "centering": () => { const st = document.createElement("style"); st.textContent = ".h-control{padding-top:8px!important}"; document.head.append(st); return () => st.remove(); },
     "measure": () => add('<p style="width:1200px">' + "Long running text. ".repeat(20) + "</p>"),
-    "double-edge": () => add('<div class="border rounded-md"><div class="border-b border-neutral-6 p-sm">Footer</div></div>'),
-    "margin-gap": () => add('<div class="flex flex-col gap-xs"><p class="mb-xs">One</p><p>Two</p></div>'),
-    "shared-edge": () => add('<div class="flex flex-col gap-xs"><div class="p-md border rounded-md">Card one</div><div class="p-md border rounded-md">Card two</div><div class="border rounded-md"><table class="w-full"><tr><td class="px-xs py-xs">Row</td></tr></table></div></div>'),
+    "double-edge": () => add('<div class="border rounded-md"><div class="border-b border-neutral-6 p-4">Footer</div></div>'),
+    "margin-gap": () => add('<div class="flex flex-col gap-3"><p class="mb-3">One</p><p>Two</p></div>'),
+    "shared-edge": () => add('<div class="flex flex-col gap-3"><div class="p-6 border rounded-md">Card one</div><div class="p-6 border rounded-md">Card two</div><div class="border rounded-md"><table class="w-full"><tr><td class="px-3 py-3">Row</td></tr></table></div></div>'),
   };
   const out = {};
   for (const [k, f] of Object.entries(breaks)) {
@@ -108,11 +108,11 @@ const SELF_TEST = `(async () => {
 
 const PAINT_SELF_TEST = `(async () => {
   const has = (k) => window.nowindRunPaintAudit().some((f) => f.rule === k);
-  const host = document.querySelector("#data .p-md.rounded-md");
+  const host = document.querySelector("#data .p-6.rounded-md");
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; host.append(d); return () => d.remove(); };
   const breaks = {
-    "parity": () => add('<span class="block p-sm bg-black">gone in dark</span>'),
-    "relief": () => add('<div class="relief-raised p-sm">no material</div>'),
+    "parity": () => add('<span class="block p-4 bg-black">gone in dark</span>'),
+    "relief": () => add('<div class="relief-raised p-4">no material</div>'),
   };
   const out = {};
   for (const [k, f] of Object.entries(breaks)) {
@@ -335,7 +335,7 @@ async function vocabularyPage(send, sessionId) {
   await ev(`new Promise((r) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/dist/nowind.components.css"; l.onload = r; document.head.append(l); })`);
   await ev(`(() => {
     const pairs = ${JSON.stringify(pairs)};
-    const box = document.createElement("div"); box.id = "nwv"; box.className = "flex flex-wrap items-start gap-sm p-inset rounded-md border";
+    const box = document.createElement("div"); box.id = "nwv"; box.className = "flex flex-wrap items-start gap-4 p-inset rounded-md border";
     const inner = (p) => p.n.startsWith("icon-btn") ? '<i class="icon ph ph-gear"></i>' : p.tag === "div" ? '<span>Body</span>' : '<i class="icon icon-sm ph ph-check"></i><span>Label</span>';
     pairs.forEach((p, i) => {
       for (const [side, cls] of [["a", p.a], ["c", p.c]]) {
@@ -445,7 +445,7 @@ async function main() {
       Object.assign(res, JSON.parse(result.value));
     }
     const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId)).result.value;
-    const host = `document.querySelector("#data .p-md.rounded-md")`;
+    const host = `document.querySelector("#data .p-6.rounded-md")`;
     const BREAKS = {
       hover: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>No hover</span></button>')`,
       "hover-strength": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3 hover:bg-neutral-4"><span>Weak</span></button>')`,

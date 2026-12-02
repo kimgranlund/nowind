@@ -72,7 +72,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-3xs ps-control pe-control pt-md select-none",
+        "class": "flex flex-wrap items-center gap-1 ps-control pe-control pt-6 select-none",
         "when": "chips",
         "attrs": {
           "role": "toolbar",
@@ -102,7 +102,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-control py-sm border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "class": "px-control py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "2",
@@ -114,7 +114,7 @@
       {
         "part": "actions",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-xs px-inset pb-inset select-none",
+        "class": "flex flex-wrap items-center gap-3 px-inset pb-inset select-none",
         "attrs": {
           "role": "toolbar",
           "aria-label": "Message actions"
@@ -207,7 +207,7 @@
               {
                 "part": "models-head",
                 "element": "span",
-                "class": "block ps-control pe-control pt-xs pb-3xs text-sm fg-neutral-11",
+                "class": "block ps-control pe-control pt-3 pb-1 text-sm fg-neutral-11",
                 "attrs": {
                   "id": "{id}-models-head"
                 },
@@ -266,13 +266,13 @@
               {
                 "part": "thinking",
                 "element": "div",
-                "class": "flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-4",
+                "class": "flex flex-col gap-2 px-control pt-3 pb-3 border-t border-neutral-4",
                 "when": "levels&step.max>0",
                 "children": [
                   {
                     "part": "thinking-head",
                     "element": "div",
-                    "class": "flex justify-between gap-sm text-sm font-medium",
+                    "class": "flex justify-between gap-4 text-sm font-medium",
                     "children": [
                       {
                         "part": "thinking-label",

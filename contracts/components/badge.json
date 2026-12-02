@@ -47,8 +47,8 @@
     "class": "inline-flex items-center h-nested rounded-full border text-sm font-medium",
     "variants": {
       "style|!icon": {
-        "soft": "px-2xs",
-        "solid": "px-2xs"
+        "soft": "px-2",
+        "solid": "px-2"
       },
       "style|icon": {
         "soft": "px-nested",

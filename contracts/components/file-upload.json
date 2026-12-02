@@ -31,12 +31,12 @@
   "root": {
     "part": "root",
     "element": "label",
-    "class": "flex flex-col items-center justify-center text-center gap-xs p-lg rounded-md border-2 border-dashed border-neutral-6 hover:border-accent-1-8 bg-neutral-1 cursor-pointer transition text-base",
+    "class": "flex flex-col items-center justify-center text-center gap-3 p-8 rounded-md border-2 border-dashed border-neutral-6 hover:border-accent-1-8 bg-neutral-1 cursor-pointer transition text-base",
     "children": [
       {
         "part": "mark",
         "element": "span",
-        "class": "inline-flex items-center justify-center p-sm shrink-0 rounded-full bg-neutral-3 fg-neutral-11",
+        "class": "inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11",
         "children": [
           {
             "part": "icon",
