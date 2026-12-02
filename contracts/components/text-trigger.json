@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "text-trigger",
   "name": "Text trigger",
-  "since": "unreleased",
+  "since": "0.27.0",
   "a2ui": {
     "name": "TextTrigger"
   },

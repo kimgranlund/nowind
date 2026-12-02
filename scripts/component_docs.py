@@ -262,7 +262,7 @@ COMPONENTS = [
         "avoid": ["An icon whose meaning isn't obvious; add a text label instead."],
     },
     {
-        "slug": "text-trigger", "since": "unreleased", "name": "Text trigger", "icon": "ph-caret-circle-down", "group": "Actions",
+        "slug": "text-trigger", "since": "0.27.0", "name": "Text trigger", "icon": "ph-caret-circle-down", "group": "Actions",
         "summary": "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; <code>h-control</code> keeps the tap target, and the caret says it opens.",
         "html": f"""<div class="flex flex-col items-start">
   <div class="group inline-block">
