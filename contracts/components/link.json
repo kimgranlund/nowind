@@ -41,7 +41,7 @@
   "root": {
     "part": "root",
     "element": "a",
-    "class": "fg-accent-1-11 hover:fg-accent-1-12 hover:underline",
+    "class": "fg-accent-1-11 hover:fg-accent-1-12",
     "variants": {
       "kind": {
         "inline": "underline",

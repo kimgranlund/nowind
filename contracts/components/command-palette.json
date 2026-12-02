@@ -60,7 +60,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-4 shadow-lg",
     "attrs": {
       "role": "dialog",
       "aria-label": "{label}"
@@ -69,7 +69,7 @@
       {
         "part": "search",
         "element": "div",
-        "class": "flex items-center gap-gutter px-md py-xs border-b border-neutral-6",
+        "class": "flex items-center gap-gutter px-md py-xs border-b border-neutral-4",
         "children": [
           {
             "part": "search-icon",
@@ -144,7 +144,7 @@
       {
         "part": "footer",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-md px-md py-xs border-t border-neutral-6 text-sm fg-neutral-11",
+        "class": "flex flex-wrap items-center gap-md px-md py-xs border-t border-neutral-4 text-sm fg-neutral-11",
         "children": [
           {
             "part": "key-move",

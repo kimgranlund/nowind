@@ -99,8 +99,8 @@
       "props": {
         "label": "Forecast",
         "children": [
-          "<article class=\"p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs\"><h3 class=\"text-lg font-semibold\">Thursday</h3><p class=\"text-base fg-neutral-11\">Cloudy, 18°</p></article>",
-          "<article class=\"p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-2xs\"><h3 class=\"text-lg font-semibold\">Friday</h3><p class=\"text-base fg-neutral-11\">Sun, 21°</p></article>"
+          "<article class=\"p-md rounded-md bg-neutral-1 border border-neutral-4 space-y-2xs\"><h3 class=\"text-lg font-semibold\">Thursday</h3><p class=\"text-base fg-neutral-11\">Cloudy, 18°</p></article>",
+          "<article class=\"p-md rounded-md bg-neutral-1 border border-neutral-4 space-y-2xs\"><h3 class=\"text-lg font-semibold\">Friday</h3><p class=\"text-base fg-neutral-11\">Sun, 21°</p></article>"
         ]
       }
     }

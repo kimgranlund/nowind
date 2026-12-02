@@ -40,7 +40,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "p-md rounded-md bg-neutral-1 border border-neutral-6 max-w-form space-y-3xs",
+    "class": "p-md rounded-md bg-neutral-1 border border-neutral-4 max-w-form space-y-3xs",
     "children": [
       {
         "part": "label",

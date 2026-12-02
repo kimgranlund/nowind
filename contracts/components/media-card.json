@@ -44,7 +44,7 @@
       {
         "part": "card",
         "element": "article",
-        "class": "flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-6 overflow-hidden",
+        "class": "flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-4 overflow-hidden",
         "children": [
           {
             "part": "media",

@@ -95,8 +95,8 @@
             "variants": {
               "item.state": {
                 "done": "border-accent-1-7",
-                "current": "border-neutral-6",
-                "upcoming": "border-neutral-6"
+                "current": "border-neutral-4",
+                "upcoming": "border-neutral-4"
               }
             }
           }

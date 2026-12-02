@@ -203,7 +203,7 @@ def top(path):
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested no-underline fg-inverse-weak hover:fg-inverse transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg fg border shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg fg border border-neutral-4 shadow-lg">
   <div class="flex flex-col gap-sm">
   <div class="flex flex-col gap-3xs">
     <span class="fg-weak">Theme</span>
@@ -221,7 +221,7 @@ def top(path):
 </div>
 <div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg-accent-1-weak text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘K</kbd></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘+K</kbd></button>
   {step}
 </div>
 </div>
@@ -232,9 +232,9 @@ def bottom(path):
     return f"""<footer class="flex flex-col md:flex-row md:items-center justify-between gap-field px-grid py-surface border-t-2 border-strong text-caption fg-weak">
   <span>Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-row">
-    <a href="{rel("docs/changelog.html", path)}" class="no-underline fg-weak hover:fg-accent-1-weak hover:underline transition-colors">Changelog</a>
-    <a href="{rel("docs/index.html", path)}" class="no-underline fg-weak hover:fg-accent-1-weak hover:underline transition-colors">About these templates</a>
-    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-weak hover:fg-accent-1-weak hover:underline transition-colors">GitHub</a>
+    <a href="{rel("docs/changelog.html", path)}" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">Changelog</a>
+    <a href="{rel("docs/index.html", path)}" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">About these templates</a>
+    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">GitHub</a>
   </span>
 </footer>
 {LENS_SVG}<script src="{rel("shared/site.js", path)}" defer></script>
@@ -441,7 +441,7 @@ def radius_section():
                     return r
     rows = [[f"<code>rounded-{x['token'][9:]}</code>", E(x["formula"]), E(x["use"])] for x in find(gm) if x.get("token", "").startswith("--radius-") and len(x["token"]) <= 11]
     return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows),
-                   code("nest.html", "HTML", '<div popover class="rounded-md p-inset border …">\n  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − inset − border = sm -->\n</div>\n<div class="rounded-lg p-sm border">\n  <div class="rounded-inner …">…</div>   <!-- any other padding -->\n</div>'))
+                   code("nest.html", "HTML", '<div popover class="rounded-md p-inset border border-neutral-4 …">\n  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − inset − border = sm -->\n</div>\n<div class="rounded-lg p-sm border border-neutral-4">\n  <div class="rounded-inner …">…</div>   <!-- any other padding -->\n</div>'))
 
 
 def lengths_section():
@@ -683,7 +683,7 @@ def index():
         ("reference.html", "Reference", "Tables of classes and declarations, with code."),
         ("changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."),
     ]
-    tpl_list = "\n".join(f"""            <li><a href="{h}" class="flex items-center justify-between gap-row py-sm border-b border-weak no-underline fg hover:fg-accent-1 hover:underline transition-colors"><span class="flex flex-col gap-3xs"><span class="text-subtitle">{t}</span><span class="text-body-md fg-weak">{d}</span></span><i class="icon ph ph-arrow-right fg-weak"></i></a></li>""" for h, t, d in tpls)
+    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-row py-sm border-b border-weak no-underline fg hover:fg-accent-1-weak transition-colors"><span class="flex flex-col gap-3xs"><span class="text-subtitle">{t}</span><span class="text-body-md fg-weak group-hover:fg-accent-1-weak transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-weak group-hover:fg-accent-1-weak transition-colors"></i></a></li>""" for h, t, d in tpls)
     art = "\n        ".join([
         page_head("Templates", "A documentation system for Nowind",
                   "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.",
@@ -977,7 +977,7 @@ def _stack(html_):
     return '<div class="flex flex-col gap-md">\n' + "\n".join(f"<div>\n{h}\n</div>" for h in html_) + "\n</div>"
 
 
-_STAT = '<div class="p-md rounded-md bg-neutral-1 border border-neutral-6 space-y-3xs">\n    <span class="block text-sm fg-neutral-11">{label}</span>\n    <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>\n  </div>'
+_STAT = '<div class="p-md rounded-md bg-neutral-1 border border-neutral-4 space-y-3xs">\n    <span class="block text-sm fg-neutral-11">{label}</span>\n    <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>\n  </div>'
 STATE_DEMOS = {
     "selected": _stack([_snip("tabs"), _snip("segmented"), _snip("pagination")]),
     "native": _stack([_snip("form-controls"), _snip("text-field", "states")]),
@@ -1034,7 +1034,7 @@ CONV_DEMOS = [
     ("buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>.",
      '<div class="flex flex-wrap gap-xs">\n  <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>\n  <button class="btn btn-secondary"><span>Cancel</span></button>\n  <button class="btn btn-soft"><span>Soft</span></button>\n  <button class="btn btn-ghost"><span>Ghost</span></button>\n  <button class="btn btn-danger"><i class="icon ph ph-trash"></i><span>Delete</span></button>\n  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n</div>'),
     ("small", "Small buttons and segments", "<code>btn-sm</code> and <code>segment</code> sit only inside an inset container: a toolbar padded <code>p-3xs</code>, or a <code>segmented</code> group.",
-     '<div class="flex flex-wrap items-center gap-sm">\n  <div class="inline-flex items-center gap-3xs p-3xs rounded-md border border-neutral-6 bg-neutral-2" role="toolbar" aria-label="Formatting">\n    <button class="btn-sm btn-ghost"><i class="icon icon-sm ph-bold ph-text-b"></i><span>Bold</span></button>\n    <button class="btn-sm btn-ghost"><i class="icon icon-sm ph-bold ph-link"></i><span>Link</span></button>\n  </div>\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
+     '<div class="flex flex-wrap items-center gap-sm">\n  <div class="inline-flex items-center gap-3xs p-3xs rounded-md border border-neutral-4 bg-neutral-2" role="toolbar" aria-label="Formatting">\n    <button class="btn-sm btn-ghost"><i class="icon icon-sm ph-bold ph-text-b"></i><span>Bold</span></button>\n    <button class="btn-sm btn-ghost"><i class="icon icon-sm ph-bold ph-link"></i><span>Link</span></button>\n  </div>\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
     ("fields", "Fields and badges", "<code>field</code> is the box; the input inside stays bare. Wrap a badge's text in a <code>span</code>.",
      '<div class="flex flex-col gap-md max-w-form">\n  <div class="flex flex-col gap-2xs">\n    <label for="cv-email" class="text-sm font-medium">Email</label>\n    <div class="field">\n      <i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i>\n      <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">\n    </div>\n  </div>\n  <div class="flex flex-wrap gap-2xs">\n    <span class="badge badge-neutral"><span>Draft</span></span>\n    <span class="badge badge-success"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span>\n    <span class="badge badge-warning"><span>Pending</span></span>\n    <span class="badge badge-danger"><span>Failed</span></span>\n    <span class="badge badge-info"><span>New</span></span>\n  </div>\n</div>'),
     ("cards", "Cards", "<code>card</code> pads and rounds; lay its content out with utilities.",
@@ -1272,7 +1272,7 @@ def component_page(c, prefix="c"):
         *([section("instead", "Use instead",
             p("When one of these fits better, use it instead."),
             '<ul role="list" class="flex flex-col gap-xs max-w-text">' + "".join(
-                f'<li class="flex flex-col gap-3xs"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 hover:underline transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
+                f'<li class="flex flex-col gap-3xs"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
                 for a in cx["alternatives"]) + "</ul>")] if cx["alternatives"] else []),
         *([section("donts", "Don't",
             p("Each is drawn as it would render, with why it's wrong and what to use instead."),
@@ -1556,8 +1556,9 @@ def paint_audit():
                         ok = any(re.fullmatch(rf"fg-{PAL}-(1|2|contrast)|fg-(white|black)", x) for x in n.toks) or not n.alltext().strip()
                     if not ok: out.append((where, "step-by-job", f"fill {t} (fills take 1–5, 9–10, a1–a5; 11–12 only as an inverse surface with fg 1–2)", label))
                 elif prop == "border":
-                    ok = (5 <= k <= 8) or (k <= 2 and not alpha and ring)
-                    if not ok: out.append((where, "step-by-job", f"border {t} (borders take 5–8; 1–2 only as a cut-out ring)", label))
+                    frame = any(re.fullmatch(r"rounded-(md|lg|xl)|border-[btyse]", x) for x in n.toks)
+                    ok = (5 <= k <= 8) or (k <= 2 and not alpha and ring) or (k == 4 and not alpha and frame)
+                    if not ok: out.append((where, "step-by-job", f"border {t} (borders take 5–8; 4 on a container or a rule; 1–2 only as a cut-out ring)", label))
                 else:
                     ok = k >= 6 if icon else (k in (8, 11, 12) or (k <= 2 and (inverse or bool(variant))))
                     if not ok: out.append((where, "step-by-job", f"{'icon' if icon else 'text'} {t} ({'icons take 6–12' if icon else 'text takes 11–12, 8 when quiet, 1–2 on an inverse surface'})", label))

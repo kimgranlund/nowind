@@ -30,7 +30,7 @@
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested no-underline fg-inverse-weak hover:fg-inverse transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg fg border shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg fg border border-neutral-4 shadow-lg">
   <div class="flex flex-col gap-sm">
   <div class="flex flex-col gap-3xs">
     <span class="fg-weak">Theme</span>
@@ -48,7 +48,7 @@
 </div>
 <div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg-accent-1-weak text-title-sm cursor-pointer transition-colors"><span class="hidden sm:inline fg-weak">Components</span><span class="hidden sm:inline fg-subtle">/</span><span class="truncate">Showcase</span><span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘K</kbd></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘+K</kbd></button>
   <span class="hidden sm:flex items-center gap-3xs"><a href="docs/components-index.html" class="inline-flex items-center justify-center size-control rounded-sm state border border-default hover:border-accent-1 no-underline fg hover:fg-accent-1-weak transition-colors" aria-label="Previous: Components"><i class="icon ph ph-arrow-left"></i></a><a href="docs/c-button.html" class="inline-flex items-center justify-center size-control rounded-sm state border border-default hover:border-accent-1 no-underline fg hover:fg-accent-1-weak transition-colors" aria-label="Next: Button"><i class="icon ph ph-arrow-right"></i></a></span>
 </div>
 </div>
@@ -79,7 +79,7 @@
     <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Actions</span><h2 class="text-heading-md text-balance">Buttons</h2></div>
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
 
-    <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-sm space-y-md">
+    <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md">
       <div class="flex flex-wrap items-center gap-sm">
         <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Primary</span></button>
         <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Secondary</span></button>
@@ -105,7 +105,7 @@
         <div class="inline-flex h-control rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
           <button class="inline-flex items-center h-full px-nested rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-funnel"></i><span>Filter</span></button>
           <button class="inline-flex items-center h-full px-nested rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-sort-ascending"></i><span>Sort</span></button>
-          <span class="mx-3xs my-2xs border-s border-neutral-6" aria-hidden="true"></span>
+          <span class="mx-3xs my-2xs border-s border-neutral-4" aria-hidden="true"></span>
           <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Close"><i class="icon icon-sm ph-bold ph-x"></i></button>
         </div>
         <div class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Range">
@@ -177,46 +177,41 @@
     <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Input</span><h2 class="text-heading-md text-balance">Forms</h2></div>
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
 
-    <form class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-sm space-y-md" onsubmit="return false">
+    <form class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md" onsubmit="return false">
       <div class="flex flex-col gap-2xs">
-        <label for="name" class="text-sm font-medium fg-neutral-12">Full name</label>
         <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
           <i class="icon ph fg-neutral-11 ph-user-circle" aria-hidden="true"></i>
-          <input id="name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
+          <input id="name" aria-label="Full name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
         </div>
       </div>
       <div class="flex flex-col gap-2xs">
-        <label for="email" class="text-sm font-medium fg-neutral-12">Email</label>
         <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
           <i class="icon ph fg-neutral-11 ph-envelope-simple" aria-hidden="true"></i>
-          <input id="email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="email-error">
+          <input id="email" aria-label="Email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="email-error">
           <i class="icon ph ph-warning-circle fg-danger-11" aria-hidden="true"></i>
         </div>
         <span id="email-error" class="text-sm fg-danger-11">Enter a complete email address.</span>
       </div>
       <div class="flex flex-col md:flex-row gap-md">
         <div class="flex flex-col gap-2xs flex-1 min-w-0">
-          <label for="role" class="text-sm font-medium fg-neutral-12">Role</label>
           <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
             <i class="icon ph fg-neutral-11 ph-briefcase" aria-hidden="true"></i>
-            <select id="role" class="select-base grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 cursor-pointer">
+            <select id="role" aria-label="Role" class="select-base grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 cursor-pointer">
               <button class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
               <option>Designer</option><option>Engineer</option><option>Manager</option>
             </select>
           </div>
         </div>
         <div class="flex flex-col gap-2xs flex-1 min-w-0">
-          <label for="team" class="text-sm font-medium fg-neutral-12">Team size</label>
           <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
             <i class="icon ph fg-neutral-11 ph-users-three" aria-hidden="true"></i>
-            <input id="team" type="number" min="1" step="1" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="12">
+            <input id="team" aria-label="Team size" type="number" min="1" step="1" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="12">
             <span class="fg-neutral-11" aria-hidden="true">people</span>
           </div>
         </div>
       </div>
       <div class="flex flex-col gap-2xs">
-        <label for="bio" class="text-sm font-medium fg-neutral-12">Bio</label>
-        <textarea id="bio" maxlength="160" class="py-xs px-sm rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 fg-neutral-12 text-base w-full" placeholder="A sentence or two" aria-describedby="bio-help"></textarea>
+        <textarea id="bio" aria-label="Bio" maxlength="160" class="py-xs px-sm rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 fg-neutral-12 text-base w-full" placeholder="A sentence or two" aria-describedby="bio-help"></textarea>
         <div class="flex justify-between gap-sm text-sm fg-neutral-11"><span id="bio-help">Shown on your public profile.</span><span class="tabular-nums">0/160</span></div>
       </div>
       <fieldset class="min-w-0 flex flex-col gap-xs border-0 p-0">
@@ -236,7 +231,7 @@
         <label class="flex items-center gap-sm p-sm rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4 cursor-pointer"><input type="radio" name="plan" checked><span class="flex flex-col grow"><span class="flex items-baseline gap-sm"><span class="grow min-w-0 text-lg font-medium">Team</span><span class="text-lg font-mono tabular-nums fg-neutral-11">$12</span></span><span class="text-sm fg-neutral-11">Up to 20 people</span></span></label>
         <label class="flex items-center gap-sm p-sm rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4 cursor-pointer"><input type="radio" name="plan"><span class="flex flex-col grow"><span class="flex items-baseline gap-sm"><span class="grow min-w-0 text-lg font-medium">Business</span><span class="text-lg font-mono tabular-nums fg-neutral-11">$24</span></span><span class="text-sm fg-neutral-11">Unlimited people, SSO</span></span></label>
       </fieldset>
-      <div class="flex flex-wrap justify-end gap-sm pt-sm border-t border-neutral-6">
+      <div class="flex flex-wrap justify-end gap-sm pt-sm border-t border-neutral-4">
         <button type="button" class="inline-flex items-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Cancel</span></button>
         <button type="submit" class="inline-flex items-center h-control px-control rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save profile</span></button>
       </div>
@@ -245,26 +240,98 @@
   </section>
 
   <!-- Data display -->
+  <section id="field-patterns" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+    <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Input</span><h2 class="text-heading-md text-balance">Field patterns</h2></div>
+    <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-md">
+      <form class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md" onsubmit="return false">
+        <h3 class="text-lg font-semibold">Label above</h3>
+        <div class="flex flex-col gap-2xs">
+          <label for="fp-name" class="text-sm font-medium fg-neutral-12">Full name</label>
+          <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+            <input id="fp-name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
+          </div>
+        </div>
+        <div class="flex flex-col gap-2xs">
+          <label for="fp-email" class="text-sm font-medium fg-neutral-12">Email</label>
+          <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+            <input id="fp-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" placeholder="ada@example.com" aria-describedby="fp-email-help">
+          </div>
+          <span id="fp-email-help" class="text-sm fg-neutral-11">We only write about your account.</span>
+        </div>
+      </form>
+      <form class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md" onsubmit="return false">
+        <h3 class="text-lg font-semibold">Icon, no label</h3>
+        <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <i class="icon ph fg-neutral-11 ph-magnifying-glass" aria-hidden="true"></i>
+          <input id="fp-search" type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Search projects" placeholder="Search projects">
+        </div>
+        <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <i class="icon ph fg-neutral-11 ph-envelope-simple" aria-hidden="true"></i>
+          <input id="fp-invite" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Invite by email" placeholder="Invite by email">
+        </div>
+      </form>
+      <form class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md" onsubmit="return false">
+        <h3 class="text-lg font-semibold">Label beside</h3>
+        <div class="grid grid-cols-3 items-center gap-x-sm gap-y-md">
+          <label for="fp-workspace" class="text-sm font-medium fg-neutral-12">Workspace</label>
+          <div class="col-span-2 flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+            <input id="fp-workspace" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" value="Northwind">
+          </div>
+          <label for="fp-region" class="text-sm font-medium fg-neutral-12">Region</label>
+          <div class="col-span-2 flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+            <i class="icon ph fg-neutral-11 ph-globe-hemisphere-west" aria-hidden="true"></i>
+            <select id="fp-region" class="select-base grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 cursor-pointer">
+              <button class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
+              <option>Europe</option><option>North America</option><option>Asia Pacific</option>
+            </select>
+          </div>
+        </div>
+      </form>
+      <form class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md" onsubmit="return false">
+        <h3 class="text-lg font-semibold">Prefix and suffix</h3>
+        <div class="flex flex-col gap-2xs">
+          <label for="fp-site" class="text-sm font-medium fg-neutral-12">Website</label>
+          <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+            <span class="fg-neutral-11" aria-hidden="true">https://</span>
+            <input id="fp-site" type="text" inputmode="url" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="example.com">
+          </div>
+        </div>
+        <div class="flex flex-col gap-2xs">
+          <label for="fp-price" class="text-sm font-medium fg-neutral-12">Price</label>
+          <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+            <span class="fg-neutral-11" aria-hidden="true">$</span>
+            <input id="fp-price" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" value="24.00">
+            <span class="fg-neutral-11" aria-hidden="true">USD</span>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    </div>
+  </section>
+
   <section id="data" class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
     <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Display</span><h2 class="text-heading-md text-balance">Cards, stats, lists and tables</h2></div>
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-md">
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
         <span class="text-sm font-medium fg-neutral-11">Revenue</span>
         <div class="flex flex-wrap items-baseline gap-xs mt-2xs">
           <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
           <span class="inline-flex items-baseline text-sm fg-success-11"><i class="icon icon-sm ph-bold ph-trend-up"></i><span>12%</span></span>
         </div>
       </div>
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
         <span class="text-sm font-medium fg-neutral-11">Active users</span>
         <div class="flex flex-wrap items-baseline gap-xs mt-2xs">
           <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">2,318</span>
           <span class="inline-flex items-baseline text-sm fg-danger-11"><i class="icon icon-sm ph-bold ph-trend-down"></i><span>3%</span></span>
         </div>
       </div>
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
         <span class="text-sm font-medium fg-neutral-11">Uptime</span>
         <div class="flex flex-wrap items-baseline gap-xs mt-2xs">
           <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">99.98%</span>
@@ -274,21 +341,21 @@
     </div>
 
     <div class="flex flex-col md:flex-row gap-md">
-      <article class="md:flex-1 flex flex-col rounded-md bg-neutral-1 border border-neutral-6 shadow-sm overflow-hidden">
+      <article class="md:flex-1 flex flex-col rounded-md bg-neutral-1 border border-neutral-4 shadow-sm overflow-hidden">
         <div class="aspect-video bg-accent-2-a4 flex items-center justify-center fg-accent-2-11"><i class="icon icon-lg ph-light ph-mountains"></i></div>
         <div class="flex flex-col gap-2xs p-md grow">
           <span class="text-xs font-mono uppercase tracking-widest fg-accent-2-11">Guide</span>
           <h3 class="text-lg font-semibold">Designing with fluid type</h3>
           <p class="text-base fg-neutral-11">Sizes that grow with the screen, without a single media query.</p>
         </div>
-        <div class="flex items-center justify-between px-md py-sm border-t border-neutral-6">
+        <div class="flex items-center justify-between px-md py-sm border-t border-neutral-4">
           <span class="text-sm fg-neutral-11">6 min read</span>
-          <a href="#" class="inline-flex items-center gap-3xs text-sm font-medium fg-accent-1-11 hover:fg-accent-1-12 hover:underline no-underline"><span>Read</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a>
+          <a href="#" class="inline-flex items-center gap-3xs text-sm font-medium fg-accent-1-11 hover:fg-accent-1-12 no-underline"><span>Read</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a>
         </div>
       </article>
 
-      <div class="md:flex-1 rounded-md bg-neutral-1 border border-neutral-6 shadow-sm overflow-hidden">
-        <div class="flex items-center justify-between px-md py-sm border-b border-neutral-6">
+      <div class="md:flex-1 rounded-md bg-neutral-1 border border-neutral-4 shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between px-md py-sm border-b border-neutral-4">
           <h3 class="text-lg font-semibold">Team</h3>
           <button class="inline-flex items-center h-nested px-nested rounded-xs state border border-transparent bg-neutral-a2 text-base font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-plus"></i><span>Invite</span></button>
         </div>
@@ -298,12 +365,12 @@
             <span class="flex flex-col grow min-w-0"><span class="text-lg font-semibold truncate">Ada Lovelace</span><span class="text-sm fg-neutral-11 truncate">ada@example.com</span></span>
             <span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-accent-1-3 fg-accent-1-11 text-sm font-medium"><span>Owner</span></span>
           </li>
-          <li class="flex items-center gap-sm px-md py-sm state border-t border-neutral-6 transition-colors">
+          <li class="flex items-center gap-sm px-md py-sm state border-t border-neutral-4 transition-colors">
             <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-3-9 fg-accent-3-contrast text-sm font-medium">GH</span>
             <span class="flex flex-col grow min-w-0"><span class="text-lg font-semibold truncate">Grace Hopper</span><span class="text-sm fg-neutral-11 truncate">grace@example.com</span></span>
             <span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-neutral-3 fg-neutral-11 text-sm font-medium"><span>Editor</span></span>
           </li>
-          <li class="flex items-center gap-sm px-md py-sm state border-t border-neutral-6 transition-colors">
+          <li class="flex items-center gap-sm px-md py-sm state border-t border-neutral-4 transition-colors">
             <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-4-9 fg-accent-4-contrast text-sm font-medium">KJ</span>
             <span class="flex flex-col grow min-w-0"><span class="text-lg font-semibold truncate">Katherine Johnson</span><span class="text-sm fg-neutral-11 truncate">katherine@example.com</span></span>
             <span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-neutral-3 fg-neutral-11 text-sm font-medium"><span>Viewer</span></span>
@@ -312,28 +379,28 @@
       </div>
     </div>
 
-    <div class="rounded-md bg-neutral-1 border border-neutral-6 shadow-sm overflow-x-auto">
+    <div class="rounded-md bg-neutral-1 border border-neutral-4 shadow-sm overflow-x-auto">
       <table class="w-full">
         <thead class="bg-neutral-2">
           <tr>
-            <th class="text-start h-control ps-md pe-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Invoice</th>
-            <th class="text-start h-control px-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Customer</th>
-            <th class="text-start h-control px-control text-sm font-medium fg-neutral-11 border-b border-neutral-6">Status</th>
-            <th class="text-end h-control ps-control pe-md text-sm font-medium fg-neutral-11 border-b border-neutral-6">Amount</th>
+            <th class="text-start h-control ps-md pe-control text-sm font-medium fg-neutral-11 border-b border-neutral-4">Invoice</th>
+            <th class="text-start h-control px-control text-sm font-medium fg-neutral-11 border-b border-neutral-4">Customer</th>
+            <th class="text-start h-control px-control text-sm font-medium fg-neutral-11 border-b border-neutral-4">Status</th>
+            <th class="text-end h-control ps-control pe-md text-sm font-medium fg-neutral-11 border-b border-neutral-4">Amount</th>
           </tr>
         </thead>
         <tbody>
           <tr class="transition-colors state">
-            <td class="h-control ps-md pe-control font-mono border-b border-neutral-6">INV-1042</td>
-            <td class="h-control px-control border-b border-neutral-6 whitespace-nowrap">Northwind Traders</td>
-            <td class="h-control px-control border-b border-neutral-6"><span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-success-3 fg-success-11 text-sm font-medium"><span>Paid</span></span></td>
-            <td class="h-control ps-control pe-md border-b border-neutral-6 text-end font-mono tabular-nums">$1,280.00</td>
+            <td class="h-control ps-md pe-control font-mono border-b border-neutral-4">INV-1042</td>
+            <td class="h-control px-control border-b border-neutral-4 whitespace-nowrap">Northwind Traders</td>
+            <td class="h-control px-control border-b border-neutral-4"><span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-success-3 fg-success-11 text-sm font-medium"><span>Paid</span></span></td>
+            <td class="h-control ps-control pe-md border-b border-neutral-4 text-end font-mono tabular-nums">$1,280.00</td>
           </tr>
           <tr class="transition-colors state">
-            <td class="h-control ps-md pe-control font-mono border-b border-neutral-6">INV-1043</td>
-            <td class="h-control px-control border-b border-neutral-6 whitespace-nowrap">Contoso Ltd</td>
-            <td class="h-control px-control border-b border-neutral-6"><span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-warning-3 fg-warning-11 text-sm font-medium"><span>Pending</span></span></td>
-            <td class="h-control ps-control pe-md border-b border-neutral-6 text-end font-mono tabular-nums">$640.50</td>
+            <td class="h-control ps-md pe-control font-mono border-b border-neutral-4">INV-1043</td>
+            <td class="h-control px-control border-b border-neutral-4 whitespace-nowrap">Contoso Ltd</td>
+            <td class="h-control px-control border-b border-neutral-4"><span class="inline-flex items-center h-nested px-2xs rounded-full border border-transparent bg-warning-3 fg-warning-11 text-sm font-medium"><span>Pending</span></span></td>
+            <td class="h-control ps-control pe-md border-b border-neutral-4 text-end font-mono tabular-nums">$640.50</td>
           </tr>
           <tr class="transition-colors state">
             <td class="h-control ps-md pe-control font-mono">INV-1044</td>
@@ -352,18 +419,18 @@
     <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Wayfinding</span><h2 class="text-heading-md text-balance">Navigation</h2></div>
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
 
-    <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-sm space-y-md">
+    <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm space-y-md">
       <nav aria-label="Breadcrumb">
         <ol role="list" class="flex flex-wrap items-center gap-2xs text-base fg-neutral-11">
-          <li><a href="#" class="fg-neutral-11 hover:fg-accent-1-11 hover:underline no-underline">Projects</a></li>
+          <li><a href="#" class="fg-neutral-11 hover:fg-accent-1-11 no-underline">Projects</a></li>
           <li class="inline-flex items-center" aria-hidden="true"><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8"></i></li>
-          <li><a href="#" class="fg-neutral-11 hover:fg-accent-1-11 hover:underline no-underline">Nowind</a></li>
+          <li><a href="#" class="fg-neutral-11 hover:fg-accent-1-11 no-underline">Nowind</a></li>
           <li class="inline-flex items-center" aria-hidden="true"><i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8"></i></li>
           <li class="fg-neutral-12" aria-current="page">Settings</li>
         </ol>
       </nav>
 
-      <div class="flex gap-md border-b border-neutral-6 overflow-x-auto" role="tablist">
+      <div class="flex gap-md border-b border-neutral-4 overflow-x-auto" role="tablist">
         <button class="inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none" role="tab" aria-selected="true"><i class="icon ph ph-user"></i><span>Profile</span></button>
         <button class="inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none" role="tab" aria-selected="false"><i class="icon ph ph-credit-card"></i><span>Billing</span></button>
         <button class="inline-flex items-center h-control px-control border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none" role="tab" aria-selected="false"><i class="icon ph ph-users"></i><span>Members</span></button>
@@ -371,9 +438,9 @@
 
       <div class="flex flex-col lg:flex-row gap-lg">
         <ul role="list" class="flex flex-col rounded-sm border-2 border-transparent bg-neutral-2 lg:w-1/4">
-          <li><a href="#" aria-current="page" class="flex items-center h-control px-control border border-transparent rounded-inner fg-neutral-11 hover:fg-accent-1-11 hover:underline hover:bg-accent-1-4 active:bg-accent-1-5 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium"><i class="icon ph ph-house"></i><span>Overview</span></a></li>
-          <li><a href="#" class="flex items-center h-control px-control border border-transparent rounded-inner fg-neutral-11 hover:fg-accent-1-11 hover:underline hover:bg-accent-1-4 active:bg-accent-1-5 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium"><i class="icon ph ph-chart-line-up"></i><span>Analytics</span></a></li>
-          <li><a href="#" class="flex items-center h-control px-control border border-transparent rounded-inner fg-neutral-11 hover:fg-accent-1-11 hover:underline hover:bg-accent-1-4 active:bg-accent-1-5 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium"><i class="icon ph ph-gear"></i><span>Settings</span></a></li>
+          <li><a href="#" aria-current="page" class="flex items-center h-control px-control border border-transparent rounded-inner fg-neutral-11 hover:fg-accent-1-11 hover:bg-accent-1-4 active:bg-accent-1-5 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium"><i class="icon ph ph-house"></i><span>Overview</span></a></li>
+          <li><a href="#" class="flex items-center h-control px-control border border-transparent rounded-inner fg-neutral-11 hover:fg-accent-1-11 hover:bg-accent-1-4 active:bg-accent-1-5 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium"><i class="icon ph ph-chart-line-up"></i><span>Analytics</span></a></li>
+          <li><a href="#" class="flex items-center h-control px-control border border-transparent rounded-inner fg-neutral-11 hover:fg-accent-1-11 hover:bg-accent-1-4 active:bg-accent-1-5 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium"><i class="icon ph ph-gear"></i><span>Settings</span></a></li>
         </ul>
 
         <div class="flex flex-col gap-sm grow">
@@ -544,38 +611,38 @@
     <p class="text-base fg-neutral-11 max-w-text">Native elements and no script: the accordion and the menu are <code>&lt;details&gt;</code>, and the dialog opens with the <code>command</code> attribute. <code>open:</code> and <code>current:</code> style their states.</p>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
         <h3 class="text-lg font-semibold mb-2xs">Frequently asked</h3>
-        <details class="group border-b border-neutral-6" open>
+        <details class="group border-b border-neutral-4" open>
           <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
           <p class="text-base fg-neutral-11 pb-sm max-w-prose">No. Link one stylesheet; every class already exists.</p>
         </details>
-        <details class="group border-b border-neutral-6">
+        <details class="group border-b border-neutral-4">
           <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon icon-sm ph ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
           <p class="text-base fg-neutral-11 pb-sm max-w-prose">Yes. Any class works in any HTML, including what a CMS writes.</p>
         </details>
-        <details class="group border-b border-neutral-6">
+        <details class="group border-b border-neutral-4">
           <summary class="flex items-center justify-between gap-sm py-sm list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">How do I change the brand color?<i class="icon icon-sm ph ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
           <p class="text-base fg-neutral-11 pb-sm max-w-prose">Point accent-1 at another color family in its palette file and rebuild the bundle.</p>
         </details>
       </div>
 
       <div class="flex flex-col gap-md">
-        <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+        <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
           <h3 class="text-lg font-semibold mb-sm">Dropdown menu</h3>
           <details class="group relative inline-block">
             <summary class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer list-none hover:fg-accent-1-11"><span>Options</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></summary>
-            <div class="absolute z-20 mt-3xs flex flex-col p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg w-fit">
+            <div class="absolute z-20 mt-3xs flex flex-col p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg w-fit">
               <a href="#" class="flex items-center gap-gutter h-control px-control state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-pencil-simple"></i><span class="grow">Rename</span><kbd class="inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">R</kbd></a>
               <a href="#" class="flex items-center gap-gutter h-control px-control state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-copy"></i><span class="grow">Duplicate</span><kbd class="inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">D</kbd></a>
               <a href="#" class="flex items-center h-control px-control state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-share-network"></i><span class="grow">Share</span></a>
-              <div class="my-3xs border-t border-neutral-6"></div>
+              <div class="my-3xs border-t border-neutral-4"></div>
               <a href="#" class="flex items-center h-control px-control state border border-transparent rounded-sm no-underline fg-danger-11"><i class="icon ph ph-trash"></i><span class="grow">Delete</span></a>
             </div>
           </details>
         </div>
 
-        <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+        <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
           <h3 class="text-lg font-semibold mb-sm">Modal dialog</h3>
           <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11" commandfor="confirm-dialog" command="show-modal"><i class="icon ph ph-trash"></i><span>Delete project…</span></button>
           <dialog id="confirm-dialog" class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="confirm-title">
@@ -590,7 +657,7 @@
           </dialog>
         </div>
 
-        <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+        <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
           <h3 class="text-lg font-semibold mb-sm">Avatar group</h3>
           <div class="flex flex-wrap items-center gap-x-sm gap-y-2xs">
             <div class="flex items-center">
@@ -613,7 +680,7 @@
     <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Flow</span><h2 class="text-heading-md text-balance">Progress, steps, input groups and details</h2></div>
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <h3 class="text-lg font-semibold">Storage</h3>
           <div class="flex flex-col gap-2xs">
             <div class="flex justify-between text-sm font-medium"><span>Documents</span><span class="fg-neutral-11 tabular-nums">6.4 GB</span></div>
@@ -629,9 +696,9 @@
           </div>
       </div>
 
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <h3 class="text-lg font-semibold">Checkout</h3>
-        <ol role="list" class="grid grid-cols-3 gap-xs pb-sm border-b border-neutral-6">
+        <ol role="list" class="grid grid-cols-3 gap-xs pb-sm border-b border-neutral-4">
           <li class="flex items-center gap-xs min-w-0"><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast"><i class="icon icon-sm ph-bold ph-check"></i></span><span class="text-sm font-medium fg-neutral-12 truncate">Cart</span></li>
           <li class="flex items-center gap-xs min-w-0" aria-current="step"><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full border-2 border-accent-1-8 fg-accent-1-11 text-xs font-medium tabular-nums">2</span><span class="text-sm font-medium fg-neutral-12 truncate">Shipping</span></li>
           <li class="flex items-center gap-xs min-w-0"><span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full border fg-neutral-11 text-xs font-medium tabular-nums">3</span><span class="text-sm font-medium fg-neutral-11 truncate">Payment</span></li>
@@ -653,7 +720,7 @@
         </div>
       </div>
 
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
         <h3 class="text-lg font-semibold mb-sm">Description list</h3>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-lg gap-y-xs text-sm">
           <dt class="fg-neutral-11">Plan</dt><dd>Team, billed yearly</dd>
@@ -663,7 +730,7 @@
         </dl>
       </div>
 
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs">
         <h3 class="text-lg font-semibold mb-sm">Activity</h3>
         <ul role="list" class="flex flex-col">
           <li class="flex gap-sm">
@@ -698,7 +765,7 @@
     <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs"><span class="text-kicker fg-accent-1-weak">Commerce</span><h2 class="text-heading-md text-balance">Pricing, upload, tags and rating</h2></div>
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-md">
-        <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+        <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
           <div class="flex items-center justify-between"><span class="text-lg font-semibold">Starter</span></div>
           <div class="flex flex-wrap items-baseline gap-x-2xs"><span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$0</span><span class="text-sm fg-neutral-11 whitespace-nowrap">per person / month</span></div>
           <p class="text-base fg-neutral-11">For trying Nowind on a side project.</p>
@@ -712,7 +779,7 @@
           <ul role="list" class="flex flex-col gap-xs grow"><li class="flex items-center gap-xs text-base"><i class="icon ph-bold ph-check fg-accent-1-11"></i><span>Unlimited projects</span></li><li class="flex items-center gap-xs text-base"><i class="icon ph-bold ph-check fg-accent-1-11"></i><span>Shared themes</span></li><li class="flex items-center gap-xs text-base"><i class="icon ph-bold ph-check fg-accent-1-11"></i><span>Priority support</span></li></ul>
           <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full"><span>Choose Team</span></button>
         </div>
-        <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+        <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
           <div class="flex items-center justify-between"><span class="text-lg font-semibold">Business</span></div>
           <div class="flex flex-wrap items-baseline gap-x-2xs"><span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$24</span><span class="text-sm fg-neutral-11 whitespace-nowrap">per person / month</span></div>
           <p class="text-base fg-neutral-11">For companies with many brands.</p>
@@ -727,7 +794,7 @@
         <span class="text-sm fg-neutral-11">or click to choose. PNG, JPG or PDF, up to 10 MB.</span>
         <input type="file" class="sr-only" multiple>
       </label>
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <div class="flex flex-col gap-2xs">
           <span class="text-sm font-medium">Tags</span>
           <div class="flex flex-wrap items-center gap-2xs"><span class="inline-flex items-center px-nested rounded-full border bg-neutral-3 border-neutral-6 text-sm font-medium"><span>design</span><button class="inline-flex items-center justify-center size-nested rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove design"><i class="icon icon-sm ph-bold ph-x"></i></button></span><span class="inline-flex items-center px-nested rounded-full border bg-neutral-3 border-neutral-6 text-sm font-medium"><span>tokens</span><button class="inline-flex items-center justify-center size-nested rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove tokens"><i class="icon icon-sm ph-bold ph-x"></i></button></span><span class="inline-flex items-center px-nested rounded-full border bg-neutral-3 border-neutral-6 text-sm font-medium"><span>css</span><button class="inline-flex items-center justify-center size-nested rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove css"><i class="icon icon-sm ph-bold ph-x"></i></button></span></div>
@@ -747,11 +814,11 @@
     <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
     <p class="text-base fg-neutral-11 max-w-text">Popovers open with <code>popovertarget</code> and sit against their button with <code>anchor-bottom</code> (CSS anchor positioning, flipping at the screen edge). The select is the customizable <code>select-base</code>. Spinner and skeleton use <code>animate-spin</code> and <code>animate-pulse</code>. No script.</p>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <h3 class="text-lg font-semibold">Popover menu and info</h3>
         <div class="group flex flex-wrap items-center gap-sm">
           <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11" popovertarget="sort-menu"><i class="icon ph ph-sort-ascending"></i><span>Sort</span><i class="icon icon-sm ph ph-caret-down transition group-open:rotate-180" aria-hidden="true"></i></button>
-          <div id="sort-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg"><div class="flex flex-col" role="listbox" aria-label="Sort by">
+          <div id="sort-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg"><div class="flex flex-col" role="listbox" aria-label="Sort by">
             <a href="#" class="flex items-center h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast" role="option" aria-selected="true"><i class="icon ph ph-clock"></i><span class="grow">Last edited</span><i class="icon ph-bold ph-check"></i></a>
             <a href="#" class="flex items-center h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast" role="option" aria-selected="false"><i class="icon ph ph-text-aa"></i><span class="grow">Name</span></a>
             <a href="#" class="flex items-center h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast" role="option" aria-selected="false"><i class="icon ph ph-calendar-blank"></i><span class="grow">Created</span></a>
@@ -772,7 +839,7 @@
         </div>
       </div>
 
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <h3 class="text-lg font-semibold">Toast stack</h3>
         <div class="flex flex-col gap-2xs">
           <div class="flex items-start gap-xs p-xs rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
@@ -804,7 +871,7 @@
         </div>
       </div>
 
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <h3 class="text-lg font-semibold">Loading</h3>
         <div class="flex flex-wrap items-center gap-sm">
           <i class="icon icon-sm ph-bold ph-circle-notch animate-spin fg-accent-1-11" aria-hidden="true"></i>
@@ -820,37 +887,37 @@
         </div>
       </div>
 
-      <div class="p-md rounded-md bg-neutral-1 border border-neutral-6 shadow-xs space-y-md">
+      <div class="p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-md">
         <h3 class="text-lg font-semibold">Toolbar</h3>
-        <div class="flex flex-wrap items-center gap-3xs p-3xs w-fit rounded-md border border-neutral-6 bg-neutral-2" role="toolbar" aria-label="Formatting">
+        <div class="flex flex-wrap items-center gap-3xs p-3xs w-fit rounded-md border border-neutral-4 bg-neutral-2" role="toolbar" aria-label="Formatting">
           <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-pressed="true" aria-label="Bold"><i class="icon ph-bold ph-text-b"></i></button>
           <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-pressed="false" aria-label="Italic"><i class="icon ph ph-text-italic"></i></button>
           <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-pressed="false" aria-label="Underline"><i class="icon ph ph-text-underline"></i></button>
-          <span class="self-stretch my-2xs border-s border-neutral-6" aria-hidden="true"></span>
+          <span class="self-stretch my-2xs border-s border-neutral-4" aria-hidden="true"></span>
           <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Link"><i class="icon ph ph-link"></i></button>
           <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Code"><i class="icon ph ph-code"></i></button>
-          <span class="self-stretch my-2xs border-s border-neutral-6" aria-hidden="true"></span>
+          <span class="self-stretch my-2xs border-s border-neutral-4" aria-hidden="true"></span>
           <button class="inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Undo"><i class="icon ph ph-arrow-counter-clockwise"></i></button>
         </div>
       </div>
 
-      <div class="rounded-md bg-neutral-1 border border-neutral-6 shadow-xs overflow-hidden">
+      <div class="rounded-md bg-neutral-1 border border-neutral-4 shadow-xs overflow-hidden">
         <div class="flex items-baseline justify-between px-md py-sm">
           <h3 class="text-lg font-semibold">Notifications</h3>
-          <a href="#" class="text-sm fg-accent-1-11 no-underline hover:fg-accent-1-12 hover:underline">Mark all read</a>
+          <a href="#" class="text-sm fg-accent-1-11 no-underline hover:fg-accent-1-12">Mark all read</a>
         </div>
         <ul role="list">
-          <li class="flex items-start gap-sm px-md py-sm state border-t border-neutral-6 transition-colors">
+          <li class="flex items-start gap-sm px-md py-sm state border-t border-neutral-4 transition-colors">
             <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium">GH</span>
             <span class="flex flex-col gap-3xs grow min-w-0"><span class="text-base"><span class="font-medium">Grace Hopper</span> mentioned you in <span class="font-mono">tokens.md</span></span><span class="text-sm fg-neutral-11">2 min ago</span></span>
             <span class="pt-xs"><span class="block p-3xs rounded-full bg-accent-1-9" aria-label="Unread"></span></span>
           </li>
-          <li class="flex items-start gap-sm px-md py-sm state border-t border-neutral-6 transition-colors">
+          <li class="flex items-start gap-sm px-md py-sm state border-t border-neutral-4 transition-colors">
             <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-4-9 fg-accent-4-contrast text-sm font-medium">KJ</span>
             <span class="flex flex-col gap-3xs grow min-w-0"><span class="text-base"><span class="font-medium">Katherine Johnson</span> approved your pull request</span><span class="text-sm fg-neutral-11">1 hour ago</span></span>
             <span class="pt-xs"><span class="block p-3xs rounded-full bg-accent-1-9" aria-label="Unread"></span></span>
           </li>
-          <li class="flex items-start gap-sm px-md py-sm state border-t border-neutral-6 transition-colors">
+          <li class="flex items-start gap-sm px-md py-sm state border-t border-neutral-4 transition-colors">
             <span class="inline-flex items-center justify-center size-control shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium">AL</span>
             <span class="flex flex-col gap-3xs grow min-w-0"><span class="text-base"><span class="font-medium">Ada Lovelace</span> shared the Q3 roadmap</span><span class="text-sm fg-neutral-11">Yesterday</span></span>
             <span class="pt-xs"><span class="p-3xs"></span></span>
@@ -858,13 +925,13 @@
         </ul>
       </div>
 
-      <div class="flex flex-col p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-xl" role="dialog" aria-label="Command palette">
+      <div class="flex flex-col p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-xl" role="dialog" aria-label="Command palette">
         <div class="flex items-center gap-gutter h-control px-control border border-transparent">
           <i class="icon ph ph-magnifying-glass fg-neutral-11"></i>
           <input class="grow min-w-0 h-full p-0 border-0 bg-transparent text-base" placeholder="Type a command or search…" value="new" aria-label="Search commands">
           <kbd class="inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">esc</kbd>
         </div>
-        <div class="border-t border-neutral-6 my-3xs"></div>
+        <div class="border-t border-neutral-4 my-3xs"></div>
         <div class="flex flex-col" role="listbox" aria-label="Commands">
           <span class="pt-2xs pb-3xs ps-glyph pe-control text-xs font-mono uppercase tracking-widest fg-neutral-11">Create</span>
           <a href="#" class="flex items-center gap-gutter h-control px-control border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast" role="option" aria-selected="true"><i class="icon ph ph-file-plus"></i><span class="grow">New document</span><kbd class="inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">⌘N</kbd></a>
@@ -912,9 +979,9 @@
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-field px-grid py-surface border-t-2 border-strong text-caption fg-weak">
   <span>Nowind 0.27.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-row">
-    <a href="docs/changelog.html" class="no-underline fg-weak hover:fg-accent-1-weak hover:underline transition-colors">Changelog</a>
-    <a href="docs/index.html" class="no-underline fg-weak hover:fg-accent-1-weak hover:underline transition-colors">About these templates</a>
-    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-weak hover:fg-accent-1-weak hover:underline transition-colors">GitHub</a>
+    <a href="docs/changelog.html" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">Changelog</a>
+    <a href="docs/index.html" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">About these templates</a>
+    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">GitHub</a>
   </span>
 </footer>
 <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false"><filter id="nowind-lens" x="0" y="0" width="1" height="1" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 100 100&#x27; preserveAspectRatio=&#x27;none&#x27;%3E%3Cdefs%3E%3ClinearGradient id=&#x27;r&#x27;%3E%3Cstop offset=&#x27;0&#x27; stop-color=&#x27;#f00&#x27;/%3E%3Cstop offset=&#x27;1&#x27; stop-color=&#x27;#000&#x27;/%3E%3C/linearGradient%3E%3ClinearGradient id=&#x27;g&#x27; x2=&#x27;0&#x27; y2=&#x27;1&#x27;%3E%3Cstop offset=&#x27;0&#x27; stop-color=&#x27;#0f0&#x27;/%3E%3Cstop offset=&#x27;1&#x27; stop-color=&#x27;#000&#x27;/%3E%3C/linearGradient%3E%3Cfilter id=&#x27;b&#x27; x=&#x27;-20%&#x27; y=&#x27;-20%&#x27; width=&#x27;140%&#x27; height=&#x27;140%&#x27;%3E%3CfeGaussianBlur stdDeviation=&#x27;7&#x27;/%3E%3C/filter%3E%3C/defs%3E%3Crect width=&#x27;100&#x27; height=&#x27;100&#x27; fill=&#x27;url(#r)&#x27;/%3E%3Crect width=&#x27;100&#x27; height=&#x27;100&#x27; fill=&#x27;url(#g)&#x27; style=&#x27;mix-blend-mode:screen&#x27;/%3E%3Crect x=&#x27;16&#x27; y=&#x27;16&#x27; width=&#x27;68&#x27; height=&#x27;68&#x27; rx=&#x27;8&#x27; fill=&#x27;#808000&#x27; filter=&#x27;url(#b)&#x27;/%3E%3C/svg%3E" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="0.13" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="SourceGraphic" in2="map" scale="0.1365" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="SourceGraphic" in2="map" scale="0.143" xChannelSelector="R" yChannelSelector="G" result="db"/><feColorMatrix in="dr" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="dg" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="db" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen" result="rgb"/><feGaussianBlur in="rgb" stdDeviation="0.004"/></filter></svg>

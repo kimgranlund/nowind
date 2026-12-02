@@ -85,7 +85,7 @@
     },
     {
       "class": "card",
-      "recipe": "p-md rounded-md border border-neutral-6 bg-neutral-1",
+      "recipe": "p-md rounded-md border border-neutral-4 bg-neutral-1",
       "use": "A card: surface padding and radius, border and fill."
     },
     {

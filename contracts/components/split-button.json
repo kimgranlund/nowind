@@ -119,7 +119,7 @@
       {
         "part": "popover",
         "element": "div",
-        "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+        "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg",
         "attrs": {
           "id": "{id}",
           "popover": true

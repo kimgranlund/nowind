@@ -111,8 +111,8 @@
     ],
     "variants": {
       "frame": {
-        "card": "w-fit rounded-md border border-neutral-6",
-        "rail": "shrink-0 border-e border-neutral-6",
+        "card": "w-fit rounded-md border border-neutral-4",
+        "rail": "shrink-0 border-e border-neutral-4",
         "flush": "grow"
       },
       "collapse": {

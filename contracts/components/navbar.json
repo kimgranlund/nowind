@@ -70,7 +70,7 @@
       {
         "part": "bar",
         "element": "header",
-        "class": "flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-6",
+        "class": "flex items-center gap-xs px-xs py-xs bg-neutral-1 border-b border-neutral-4",
         "children": [
           {
             "part": "compact",
@@ -97,7 +97,7 @@
               {
                 "part": "menu",
                 "element": "div",
-                "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+                "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg",
                 "attrs": {
                   "id": "{id}",
                   "popover": true
@@ -139,7 +139,7 @@
           {
             "part": "brand",
             "element": "a",
-            "class": "inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 hover:underline text-lg font-semibold",
+            "class": "inline-flex items-center gap-gutter px-xs no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
               "href": "#"
             },

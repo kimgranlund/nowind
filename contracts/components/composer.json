@@ -197,7 +197,7 @@
           {
             "part": "models-popover",
             "element": "div",
-            "class": "anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-6 shadow-lg",
+            "class": "anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg",
             "when": "models",
             "attrs": {
               "id": "{id}-models",
@@ -266,7 +266,7 @@
               {
                 "part": "thinking",
                 "element": "div",
-                "class": "flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-6",
+                "class": "flex flex-col gap-2xs px-control pt-xs pb-xs border-t border-neutral-4",
                 "when": "levels&step.max>0",
                 "children": [
                   {
