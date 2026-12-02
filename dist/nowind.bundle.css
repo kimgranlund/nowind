@@ -3894,11 +3894,13 @@
     .hover\:fg-danger-12:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-12); }
     .hover\:fg-danger-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-info-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--info-contrast); --_wash: var(--neutral-contrast-black); }
+    .hover\:fg-neutral-1:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-1); }
     .hover\:bg-neutral-1:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-1); }
     .hover\:bg-neutral-2:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-2); }
     .hover\:bg-neutral-3:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-3); }
     .hover\:bg-neutral-4:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-4); }
     .hover\:bg-neutral-5:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-5); }
+    .hover\:fg-neutral-6:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-6); }
     .hover\:border-neutral-6:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--neutral-6); }
     .hover\:border-neutral-7:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--neutral-7); }
     .hover\:border-neutral-8:hover:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--neutral-8); }
@@ -4033,11 +4035,13 @@
     .hover\:fg-danger-12:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-12); }
     .hover\:fg-danger-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-info-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--info-contrast); --_wash: var(--neutral-contrast-black); }
+    .hover\:fg-neutral-1:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-1); }
     .hover\:bg-neutral-1:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-1); }
     .hover\:bg-neutral-2:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-2); }
     .hover\:bg-neutral-3:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-3); }
     .hover\:bg-neutral-4:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-4); }
     .hover\:bg-neutral-5:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-5); }
+    .hover\:fg-neutral-6:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-6); }
     .hover\:border-neutral-6:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--neutral-6); }
     .hover\:border-neutral-7:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--neutral-7); }
     .hover\:border-neutral-8:active:where(:not(:disabled, [aria-disabled="true"])) { border-color: var(--neutral-8); }
@@ -4157,11 +4161,13 @@
   .active\:fg-accent-2-contrast:active { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .active\:fg-accent-3-contrast:active { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .active\:fg-accent-4-contrast:active { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .active\:fg-neutral-1:active { color: var(--neutral-1); }
   .active\:bg-neutral-1:active { background-color: var(--neutral-1); }
   .active\:bg-neutral-2:active { background-color: var(--neutral-2); }
   .active\:bg-neutral-3:active { background-color: var(--neutral-3); }
   .active\:bg-neutral-4:active { background-color: var(--neutral-4); }
   .active\:bg-neutral-5:active { background-color: var(--neutral-5); }
+  .active\:fg-neutral-6:active { color: var(--neutral-6); }
   .active\:border-neutral-6:active { border-color: var(--neutral-6); }
   .active\:border-neutral-7:active { border-color: var(--neutral-7); }
   .active\:border-neutral-8:active { border-color: var(--neutral-8); }
@@ -4241,11 +4247,13 @@
   .selected\:fg-accent-2-contrast[aria-selected="true"] { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .selected\:fg-accent-3-contrast[aria-selected="true"] { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .selected\:fg-accent-4-contrast[aria-selected="true"] { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .selected\:fg-neutral-1[aria-selected="true"] { color: var(--neutral-1); }
   .selected\:bg-neutral-1[aria-selected="true"] { background-color: var(--neutral-1); }
   .selected\:bg-neutral-2[aria-selected="true"] { background-color: var(--neutral-2); }
   .selected\:bg-neutral-3[aria-selected="true"] { background-color: var(--neutral-3); }
   .selected\:bg-neutral-4[aria-selected="true"] { background-color: var(--neutral-4); }
   .selected\:bg-neutral-5[aria-selected="true"] { background-color: var(--neutral-5); }
+  .selected\:fg-neutral-6[aria-selected="true"] { color: var(--neutral-6); }
   .selected\:border-neutral-6[aria-selected="true"] { border-color: var(--neutral-6); }
   .selected\:border-neutral-7[aria-selected="true"] { border-color: var(--neutral-7); }
   .selected\:border-neutral-8[aria-selected="true"] { border-color: var(--neutral-8); }
@@ -4308,11 +4316,13 @@
   .current\:fg-accent-2-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .current\:fg-accent-3-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .current\:fg-accent-4-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .current\:fg-neutral-1:is([aria-current]:not([aria-current="false"])) { color: var(--neutral-1); }
   .current\:bg-neutral-1:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-1); }
   .current\:bg-neutral-2:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-2); }
   .current\:bg-neutral-3:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-3); }
   .current\:bg-neutral-4:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-4); }
   .current\:bg-neutral-5:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-5); }
+  .current\:fg-neutral-6:is([aria-current]:not([aria-current="false"])) { color: var(--neutral-6); }
   .current\:border-neutral-6:is([aria-current]:not([aria-current="false"])) { border-color: var(--neutral-6); }
   .current\:border-neutral-7:is([aria-current]:not([aria-current="false"])) { border-color: var(--neutral-7); }
   .current\:border-neutral-8:is([aria-current]:not([aria-current="false"])) { border-color: var(--neutral-8); }
@@ -4375,11 +4385,13 @@
   .pressed\:fg-accent-2-contrast[aria-pressed="true"] { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .pressed\:fg-accent-3-contrast[aria-pressed="true"] { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .pressed\:fg-accent-4-contrast[aria-pressed="true"] { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .pressed\:fg-neutral-1[aria-pressed="true"] { color: var(--neutral-1); }
   .pressed\:bg-neutral-1[aria-pressed="true"] { background-color: var(--neutral-1); }
   .pressed\:bg-neutral-2[aria-pressed="true"] { background-color: var(--neutral-2); }
   .pressed\:bg-neutral-3[aria-pressed="true"] { background-color: var(--neutral-3); }
   .pressed\:bg-neutral-4[aria-pressed="true"] { background-color: var(--neutral-4); }
   .pressed\:bg-neutral-5[aria-pressed="true"] { background-color: var(--neutral-5); }
+  .pressed\:fg-neutral-6[aria-pressed="true"] { color: var(--neutral-6); }
   .pressed\:border-neutral-6[aria-pressed="true"] { border-color: var(--neutral-6); }
   .pressed\:border-neutral-7[aria-pressed="true"] { border-color: var(--neutral-7); }
   .pressed\:border-neutral-8[aria-pressed="true"] { border-color: var(--neutral-8); }
@@ -4442,11 +4454,13 @@
   .expanded\:fg-accent-2-contrast[aria-expanded="true"] { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .expanded\:fg-accent-3-contrast[aria-expanded="true"] { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .expanded\:fg-accent-4-contrast[aria-expanded="true"] { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .expanded\:fg-neutral-1[aria-expanded="true"] { color: var(--neutral-1); }
   .expanded\:bg-neutral-1[aria-expanded="true"] { background-color: var(--neutral-1); }
   .expanded\:bg-neutral-2[aria-expanded="true"] { background-color: var(--neutral-2); }
   .expanded\:bg-neutral-3[aria-expanded="true"] { background-color: var(--neutral-3); }
   .expanded\:bg-neutral-4[aria-expanded="true"] { background-color: var(--neutral-4); }
   .expanded\:bg-neutral-5[aria-expanded="true"] { background-color: var(--neutral-5); }
+  .expanded\:fg-neutral-6[aria-expanded="true"] { color: var(--neutral-6); }
   .expanded\:border-neutral-6[aria-expanded="true"] { border-color: var(--neutral-6); }
   .expanded\:border-neutral-7[aria-expanded="true"] { border-color: var(--neutral-7); }
   .expanded\:border-neutral-8[aria-expanded="true"] { border-color: var(--neutral-8); }
@@ -4506,11 +4520,13 @@
   .open\:fg-accent-2-contrast:is([open], :popover-open) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .open\:fg-accent-3-contrast:is([open], :popover-open) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .open\:fg-accent-4-contrast:is([open], :popover-open) { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .open\:fg-neutral-1:is([open], :popover-open) { color: var(--neutral-1); }
   .open\:bg-neutral-1:is([open], :popover-open) { background-color: var(--neutral-1); }
   .open\:bg-neutral-2:is([open], :popover-open) { background-color: var(--neutral-2); }
   .open\:bg-neutral-3:is([open], :popover-open) { background-color: var(--neutral-3); }
   .open\:bg-neutral-4:is([open], :popover-open) { background-color: var(--neutral-4); }
   .open\:bg-neutral-5:is([open], :popover-open) { background-color: var(--neutral-5); }
+  .open\:fg-neutral-6:is([open], :popover-open) { color: var(--neutral-6); }
   .open\:border-neutral-6:is([open], :popover-open) { border-color: var(--neutral-6); }
   .open\:border-neutral-7:is([open], :popover-open) { border-color: var(--neutral-7); }
   .open\:border-neutral-8:is([open], :popover-open) { border-color: var(--neutral-8); }
@@ -4563,6 +4579,8 @@
   .invalid\:fg-danger-11:is([aria-invalid="true"], :user-invalid) { color: var(--danger-11); --_wash: var(--danger-9); }
   .invalid\:fg-danger-12:is([aria-invalid="true"], :user-invalid) { color: var(--danger-12); }
   .invalid\:fg-danger-contrast:is([aria-invalid="true"], :user-invalid) { color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); }
+  .invalid\:fg-neutral-1:is([aria-invalid="true"], :user-invalid) { color: var(--neutral-1); }
+  .invalid\:fg-neutral-6:is([aria-invalid="true"], :user-invalid) { color: var(--neutral-6); }
   .invalid\:border-neutral-6:is([aria-invalid="true"], :user-invalid) { border-color: var(--neutral-6); }
   .invalid\:border-neutral-7:is([aria-invalid="true"], :user-invalid) { border-color: var(--neutral-7); }
   .invalid\:border-neutral-8:is([aria-invalid="true"], :user-invalid) { border-color: var(--neutral-8); }
@@ -4593,6 +4611,8 @@
   .has-invalid\:fg-danger-11:has(:is([aria-invalid="true"], :user-invalid)) { color: var(--danger-11); --_wash: var(--danger-9); }
   .has-invalid\:fg-danger-12:has(:is([aria-invalid="true"], :user-invalid)) { color: var(--danger-12); }
   .has-invalid\:fg-danger-contrast:has(:is([aria-invalid="true"], :user-invalid)) { color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); }
+  .has-invalid\:fg-neutral-1:has(:is([aria-invalid="true"], :user-invalid)) { color: var(--neutral-1); }
+  .has-invalid\:fg-neutral-6:has(:is([aria-invalid="true"], :user-invalid)) { color: var(--neutral-6); }
   .has-invalid\:border-neutral-6:has(:is([aria-invalid="true"], :user-invalid)) { border-color: var(--neutral-6); }
   .has-invalid\:border-neutral-7:has(:is([aria-invalid="true"], :user-invalid)) { border-color: var(--neutral-7); }
   .has-invalid\:border-neutral-8:has(:is([aria-invalid="true"], :user-invalid)) { border-color: var(--neutral-8); }
@@ -4633,11 +4653,13 @@
   .has-checked\:fg-accent-2-contrast:has(:checked) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .has-checked\:fg-accent-3-contrast:has(:checked) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
   .has-checked\:fg-accent-4-contrast:has(:checked) { color: var(--accent-4-contrast); --_wash: var(--neutral-contrast-black); }
+  .has-checked\:fg-neutral-1:has(:checked) { color: var(--neutral-1); }
   .has-checked\:bg-neutral-1:has(:checked) { background-color: var(--neutral-1); }
   .has-checked\:bg-neutral-2:has(:checked) { background-color: var(--neutral-2); }
   .has-checked\:bg-neutral-3:has(:checked) { background-color: var(--neutral-3); }
   .has-checked\:bg-neutral-4:has(:checked) { background-color: var(--neutral-4); }
   .has-checked\:bg-neutral-5:has(:checked) { background-color: var(--neutral-5); }
+  .has-checked\:fg-neutral-6:has(:checked) { color: var(--neutral-6); }
   .has-checked\:border-neutral-6:has(:checked) { border-color: var(--neutral-6); }
   .has-checked\:border-neutral-7:has(:checked) { border-color: var(--neutral-7); }
   .has-checked\:border-neutral-8:has(:checked) { border-color: var(--neutral-8); }
@@ -4684,11 +4706,13 @@
   .has-checked\:shadow-xs:has(:checked) { --_shadow: var(--shadow-xs); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
   .has-checked\:shadow-sm:has(:checked) { --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
   .has-checked\:shadow-none:has(:checked) { --_shadow: 0 0 #0000; box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
+  .disabled\:fg-neutral-1:is(:disabled, [aria-disabled="true"]) { color: var(--neutral-1); }
   .disabled\:bg-neutral-1:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-1); }
   .disabled\:bg-neutral-2:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-2); }
   .disabled\:bg-neutral-3:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-3); }
   .disabled\:bg-neutral-4:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-4); }
   .disabled\:bg-neutral-5:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-5); }
+  .disabled\:fg-neutral-6:is(:disabled, [aria-disabled="true"]) { color: var(--neutral-6); }
   .disabled\:border-neutral-6:is(:disabled, [aria-disabled="true"]) { border-color: var(--neutral-6); }
   .disabled\:border-neutral-7:is(:disabled, [aria-disabled="true"]) { border-color: var(--neutral-7); }
   .disabled\:border-neutral-8:is(:disabled, [aria-disabled="true"]) { border-color: var(--neutral-8); }

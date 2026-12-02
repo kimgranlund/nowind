@@ -101,7 +101,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 </head>
-<body class="bg fg">
+<body class="bg-neutral-1 fg-neutral-12">
 """
 
 # The head script applies a saved light or dark choice before the page paints.
@@ -133,12 +133,12 @@ def site_map(path):
     cur = section_of(path) or SECTIONS[0][0]
     # Every line, a section, a heading or a page, is one row of one height, so the rail, the headings and the columns
     # share their baselines. The row's bottom border is the line hover and the chosen section draw.
-    row = "inline-flex items-center w-fit py-3xs border-b-2 border-transparent text-body-md"
+    row = "inline-flex items-center w-fit py-3xs border-b-2 border-transparent text-base"
     def link(page):
         pp, label = page
         on = pp == path
         return (f'<li class="flex"><a href="{rel(pp, path)}"{CUR_PAGE + " autofocus" if on else ""} class="{row} no-underline '
-                f'{"fg-accent-1-weak border-accent-1 font-semibold" if on else "fg-weak hover:fg-accent-1-weak hover:border-accent-1 transition-colors"}">{label}</a></li>'.replace("border-transparent" if on else "\0", ""))
+                f'{"fg-accent-1-11 border-accent-1-7 font-semibold" if on else "fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 transition-colors"}">{label}</a></li>'.replace("border-transparent" if on else "\0", ""))
     def ul(pages): return f'<ul role="list" class="flex flex-col list-none p-0">{"".join(link(x) for x in pages)}</ul>'
     def groups(name, pages):
         if name == "Components":
@@ -150,9 +150,9 @@ def site_map(path):
         return [("", pages)]
     tabs = "".join(
         f'<button type="button" role="tab" id="site-map-tab-{n.lower()}" aria-controls="site-map-{n.lower()}" aria-selected="{"true" if n == cur else "false"}"{"" if n == cur else TAB_OFF} '
-        f'class="{row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1 bg-transparent fg-weak hover:fg-accent-1-weak hover:border-accent-1 selected:fg font-semibold cursor-pointer transition-colors">{n}</button>'
+        f'class="{row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">{n}</button>'
         for n, _ in SECTIONS)
-    gap = '<span class="block py-3xs border-b-2 border-transparent text-body-md select-none" aria-hidden="true">&nbsp;</span>'
+    gap = '<span class="block py-3xs border-b-2 border-transparent text-base select-none" aria-hidden="true">&nbsp;</span>'
     def panel(n, pages):
         gs = groups(n, pages)
         stacks = []
@@ -169,11 +169,11 @@ def site_map(path):
             stacks = [gap.join(x) for x in cols if x]
         body = "".join(f'<div class="flex flex-col min-w-0">{x}</div>' for x in stacks)
         return f'<div role="tabpanel" id="site-map-{n.lower()}" aria-labelledby="site-map-tab-{n.lower()}" class="grid grid-cols-1 @md:grid-cols-3 gap-x-grid">{body}</div>'
-    return f"""<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg fg overflow-hidden">
+    return f"""<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg-neutral-1 fg-neutral-12 overflow-hidden">
 <div class="flex flex-col h-full">
-  <div class="flex items-center justify-between gap-sm px-grid py-2xs border-b-2 border-strong">
-    <div class="tier-content"><h2 id="site-map-title" class="text-subtitle">Site map</h2></div>
-    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-default state bg-transparent fg hover:fg-accent-1-weak hover:border-accent-1 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x"></i></button>
+  <div class="flex items-center justify-between gap-sm px-grid py-2xs border-b-2 border-neutral-8">
+    <div class="tier-content"><h2 id="site-map-title" class="text-base font-semibold">Site map</h2></div>
+    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-neutral-7 state bg-transparent fg-neutral-12 hover:fg-accent-1-11 hover:border-accent-1-7 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x"></i></button>
   </div>
   <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-grid grow min-h-0 px-grid">
     <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-md"><div class="tier-content flex sm:flex-col items-start gap-md sm:gap-0" role="tablist" aria-label="Sections">{tabs}</div></div>
@@ -186,50 +186,50 @@ def site_map(path):
 def top(path):
     """The band (wordmark, sections, GitHub) and the bar under it: where you are with the site map, search, previous and next."""
     cur = section_of(path)
-    band_on = "inline-flex items-center h-header border-b-2 border-accent-1 no-underline fg-inverse text-title-sm"
-    band_off = "inline-flex items-center h-header border-b-2 border-transparent no-underline fg-inverse-weak hover:fg-inverse hover:border-accent-1 text-title-sm transition-colors"
+    band_on = "inline-flex items-center h-header border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium"
+    band_off = "inline-flex items-center h-header border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors"
     secs = "".join(
         f'<a href="{rel(pages[0][0], path)}"{CUR_SEC if name == cur else ""} class="{band_on if name == cur else band_off}">{name}</a>'
         for name, pages in SECTIONS)
-    where = (f'<span class="hidden sm:inline fg-weak">{cur}</span><span class="hidden sm:inline fg-subtle">/</span><span class="truncate">{LABELS[path]}</span>'
+    where = (f'<span class="hidden sm:inline fg-neutral-11">{cur}</span><span class="hidden sm:inline fg-neutral-8">/</span><span class="truncate">{LABELS[path]}</span>'
              if cur else '<span>Site map</span>')
     step = ""
     if cur:
         i = ORDER.index(path)
-        arrow = "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-component no-underline fg hover:fg-accent-1-weak transition-colors"
+        arrow = "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"
         prev_a = (f'<a href="{rel(ORDER[i - 1], path)}" class="{arrow}" aria-label="Previous: {TITLES.get(ORDER[i - 1], LABELS[ORDER[i - 1]])}"><i class="icon ph ph-arrow-left"></i></a>'
                   if i > 0 else "")
         next_a = (f'<a href="{rel(ORDER[i + 1], path)}" class="{arrow}" aria-label="Next: {TITLES.get(ORDER[i + 1], LABELS[ORDER[i + 1]])}"><i class="icon ph ph-arrow-right"></i></a>'
                   if i < len(ORDER) - 1 else "")
         step = f'<span class="hidden sm:flex items-center gap-3xs">{prev_a}{next_a}</span>'
     return f"""<div class="sticky top-0 z-30">
-<header class="light bg-inverse fg-inverse">
+<header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-center gap-lg h-header px-grid">
-    <a href="{rel("index.html", path)}" class="inline-flex items-center gap-gutter-half no-underline fg-inverse hover:fg-inverse-weak transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-subtitle">Nowind</span><span class="text-kicker fg-inverse-weak">__VERSION__</span></a>
+    <a href="{rel("index.html", path)}" class="inline-flex items-center gap-gutter-half no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">__VERSION__</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-lg">{secs}</nav>
-    <span class="flex items-center gap-2xs ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent bg-transparent fg-inverse-weak hover:fg-inverse cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
-    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent no-underline fg-inverse-weak hover:fg-inverse transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
+    <span class="flex items-center gap-2xs ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
+    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg fg border border-neutral-4 shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-4 shadow-lg">
   <div class="flex flex-col gap-sm">
   <div class="flex flex-col gap-3xs">
-    <span class="fg-weak">Theme</span>
-    <div class="flex h-control rounded-sm border-2 border-transparent bg-component-weak" role="group" aria-label="Theme"><button type="button" data-setting="theme" data-value="light" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><i class="icon icon-sm ph ph-sun"></i><span>Light</span></button><button type="button" data-setting="theme" data-value="dark" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><i class="icon icon-sm ph ph-moon"></i><span>Dark</span></button><button type="button" data-setting="theme" data-value="system" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><i class="icon icon-sm ph ph-desktop"></i><span>System</span></button></div>
+    <span class="fg-neutral-11">Theme</span>
+    <div class="flex h-control rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Theme"><button type="button" data-setting="theme" data-value="light" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><i class="icon icon-sm ph ph-sun"></i><span>Light</span></button><button type="button" data-setting="theme" data-value="dark" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><i class="icon icon-sm ph ph-moon"></i><span>Dark</span></button><button type="button" data-setting="theme" data-value="system" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><i class="icon icon-sm ph ph-desktop"></i><span>System</span></button></div>
   </div>
   <div class="flex flex-col gap-3xs">
-    <span class="fg-weak">Base size</span>
-    <div class="flex h-control rounded-sm border-2 border-transparent bg-component-weak" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>18</span></button></div>
+    <span class="fg-neutral-11">Base size</span>
+    <div class="flex h-control rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>18</span></button></div>
   </div>
   <div class="flex flex-col gap-3xs">
-    <span class="fg-weak">Tier</span>
-    <div class="flex h-control rounded-sm border-2 border-transparent bg-component-weak" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-weak pressed:bg-solid-accent-1 fg-weak pressed:fg-on-solid-accent-1 font-medium cursor-pointer"><span>Brand</span></button></div>
+    <span class="fg-neutral-11">Tier</span>
+    <div class="flex h-control rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-nested rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Brand</span></button></div>
   </div>
   </div>
 </div>
-<div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">
-  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg-accent-1-weak text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-control-md">⌘+K</kbd></button>
+<div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-neutral-8 bg-neutral-1">
+  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1-7 bg-neutral-2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
   {step}
 </div>
 </div>
@@ -237,12 +237,12 @@ def top(path):
 
 def bottom(path):
     """The footer and the search script, for the page at site path."""
-    return f"""<footer class="flex flex-col md:flex-row md:items-center justify-between gap-field px-grid py-surface border-t-2 border-strong text-caption fg-weak">
+    return f"""<footer class="flex flex-col md:flex-row md:items-center justify-between gap-field px-grid py-surface border-t-2 border-neutral-8 text-sm fg-neutral-11">
   <span>Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-row">
-    <a href="{rel("docs/changelog.html", path)}" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">Changelog</a>
-    <a href="{rel("docs/index.html", path)}" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">About these templates</a>
-    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-weak hover:fg-accent-1-weak transition-colors">GitHub</a>
+    <a href="{rel("docs/changelog.html", path)}" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
+    <a href="{rel("docs/index.html", path)}" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
+    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">GitHub</a>
   </span>
 </footer>
 {LENS_SVG}<script src="{rel("shared/site.js", path)}" defer></script>
@@ -254,18 +254,18 @@ def prev_next(path):
     nxt = ORDER[i + 1] if i < len(ORDER) - 1 else None
     cells = []
     if prev:
-        cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-weak hover:border-accent-1 no-underline transition-colors">
-            <span class="inline-flex items-center gap-gutter-half text-kicker fg-weak"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
-            <span class="text-subtitle fg-accent-1-weak break-words max-w-full">{TITLES.get(prev, LABELS[prev])}</span>
+        cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline transition-colors">
+            <span class="inline-flex items-center gap-gutter-half text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
+            <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(prev, LABELS[prev])}</span>
           </a>""")
     else:
         cells.append('          <span></span>')
     if nxt:
-        cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-3xs min-w-0 p-surface rounded-md border border-weak hover:border-accent-1 no-underline text-end transition-colors">
-            <span class="inline-flex items-center gap-gutter-half text-kicker fg-weak"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
-            <span class="text-subtitle fg-accent-1-weak break-words max-w-full">{TITLES.get(nxt, LABELS[nxt])}</span>
+        cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline text-end transition-colors">
+            <span class="inline-flex items-center gap-gutter-half text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
+            <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(nxt, LABELS[nxt])}</span>
           </a>""")
-    return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-grid py-page border-t border-strong">\n' + "\n".join(cells) + "\n        </nav>\n"
+    return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-grid py-page border-t border-neutral-8">\n' + "\n".join(cells) + "\n        </nav>\n"
 
 CALLOUT = {
     "note": ("info", "ph-info", "Note"),
@@ -284,29 +284,29 @@ def callout(kind, body_html):
           </aside>"""
 
 def code(filename, lang, src):
-    return f"""<figure class="flex flex-col min-w-0 rounded-md border border-weak bg-strong overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-row px-surface py-2xs border-b border-weak">
-              <span class="text-mono-sm fg-weak truncate">{E(filename)}</span><span class="text-mono-sm uppercase tracking-widest fg-subtle">{lang}</span>
+    return f"""<figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-row px-surface py-2xs border-b border-neutral-6">
+              <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">{E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">{lang}</span>
             </figcaption>
-            <pre class="p-surface overflow-x-auto whitespace-pre text-mono-sm"><code>{E(src.strip(chr(10)))}</code></pre>
+            <pre class="p-surface overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
           </figure>"""
 
 def table(headers, rows, align=None):
     align = [{"left": "start", "right": "end"}.get(x, x) for x in (align or ["left"] * len(headers))]
-    ths = "".join(f'<th scope="col" class="text-{a} px-2xs md:px-sm py-xs border-b text-label fg-weak">{h}</th>' for h, a in zip(headers, align))
+    ths = "".join(f'<th scope="col" class="text-{a} px-2xs md:px-sm py-xs border-b text-sm font-semibold fg-neutral-11">{h}</th>' for h, a in zip(headers, align))
     trs = []
     for n, r in enumerate(rows):
         last = n == len(rows) - 1
-        b = "" if last else " border-b border-weak"
+        b = "" if last else " border-b border-neutral-6"
         # A class name in the first column breaks only after a hyphen, colon, slash or dot, never mid-word; code in the
         # other columns may break anywhere, so a wide table still fits a phone.
         joint = lambda c: re.sub(r"<code>(.*?)</code>", lambda m: '<code class="whitespace-normal">' + re.sub(r"([-:/.])(?=[^<>]*?(?:<|$))", r"\1<wbr>", m.group(1)) + "</code>", c)
         r = [joint(c) if k == 0 else c.replace("<code>", '<code class="whitespace-normal break-all">') for k, c in enumerate(r)]
         tds = "".join(f'<td class="text-{a} align-top px-2xs md:px-sm py-xs break-words{b}">{c}</td>' for c, a in zip(r, align))
         trs.append(f"                <tr>{tds}</tr>")
-    return f"""<div class="rounded-md border border-weak overflow-x-auto">
-            <table class="w-full text-body-md">
-              <thead class="bg-strong"><tr>{ths}</tr></thead>
+    return f"""<div class="rounded-md border border-neutral-6 overflow-x-auto">
+            <table class="w-full text-base">
+              <thead class="bg-neutral-2"><tr>{ths}</tr></thead>
               <tbody>
 {chr(10).join(trs)}
               </tbody>
@@ -314,18 +314,18 @@ def table(headers, rows, align=None):
           </div>"""
 
 def page_head(kicker, title, intro, meta=None):
-    m = f'\n            <span class="text-caption fg-weak">{meta}</span>' if meta else ""
+    m = f'\n            <span class="text-sm fg-neutral-11">{meta}</span>' if meta else ""
     return f"""<header class="col-span-12 flex flex-col gap-field pt-page pb-xl">
-            <span class="text-kicker fg-weak">{kicker}</span>
-            <h1 class="text-display-sm text-balance">{title}</h1>
-            <p class="text-body-md fg-weak max-w-text">{intro}</p>{m}
+            <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">{kicker}</span>
+            <h1 class="text-4xl font-extrabold font-display tracking-tight text-balance">{title}</h1>
+            <p class="text-base fg-neutral-11 max-w-text">{intro}</p>{m}
           </header>"""
 
 def block(sid, label, *parts, attrs=""):
     """One block of a page: its label in the first three of twelve columns, its content in the other nine."""
     inner = "\n          ".join(parts)
     ident = f' id="{sid}"' if sid else ""
-    return f"""<section{ident}{attrs} class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
+    return f"""<section{ident}{attrs} class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-3xs">{label}</div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">
           {inner}
@@ -333,17 +333,17 @@ def block(sid, label, *parts, attrs=""):
         </section>"""
 
 def section(sid, title, *parts):
-    return block(sid, f'<h2 class="text-heading-md text-balance">{title}</h2>', *parts)
+    return block(sid, f'<h2 class="text-xl font-bold font-display tracking-tight text-balance">{title}</h2>', *parts)
 
 def subhead(t):
-    return f'<h3 class="text-subtitle">{t}</h3>'
+    return f'<h3 class="text-base font-semibold">{t}</h3>'
 
 def p(t):
-    return f'<p class="text-body-md max-w-text break-words">{t}</p>'
+    return f'<p class="text-base max-w-text break-words">{t}</p>'
 
 def ul(items):
     lis = "\n".join(f'            <li>{i}</li>' for i in items)
-    return f'<ul class="flex flex-col gap-3xs ps-md list-disc text-body-md max-w-text">\n{lis}\n          </ul>'
+    return f'<ul class="flex flex-col gap-3xs ps-md list-disc text-base max-w-text">\n{lis}\n          </ul>'
 
 def doc_page(current, title, article_html, toc_items=None, wide=False, sidebar_on=True, head_extra=""):
     """Every generated page: band and section row, the twelve-column grid of blocks, previous and next, footer."""
@@ -377,10 +377,10 @@ def guide():
             code("frame.html", "HTML", """
 <html class="scroll-pt-4xl">
 <div class="sticky top-0 z-30">
-<header class="light bg-inverse fg-inverse">
+<header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-center gap-lg h-header px-grid">…wordmark, sections, search…</div>
 </header>
-<div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">…site map button, search, previous and next…</div>
+<div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-neutral-8 bg-neutral-1">…site map button, search, previous and next…</div>
 </div>
 <div class="px-grid">
 <main class="tier-content">
@@ -393,8 +393,8 @@ def guide():
         section("grid", "The block",
             p("Every block hangs from a label column: its label in the first three of twelve columns, its content in the other nine. A component's example, a palette and a release in the changelog all have this one shape. Below 768px the label sits above the content."),
             code("block.html", "HTML", """
-<section class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-strong">
-  <div class="col-span-12 md:col-span-3"><h2 class="text-heading-md">Example</h2></div>
+<section class="col-span-12 grid grid-cols-12 gap-x-grid gap-y-2xs pt-sm pb-xl border-t border-neutral-8">
+  <div class="col-span-12 md:col-span-3"><h2 class="text-xl font-bold font-display tracking-tight">Example</h2></div>
   <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-group">…</div>
 </section>"""),
             table(["Width", "Sections", "Label"], [
@@ -587,7 +587,7 @@ def changelog():
     blocks.append(section("pin", "Pin a release", code("index.html", "HTML", """
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">""")))
     for v, date, latest, intro, groups in RELEASES:
-        badge = '\n              <span class="inline-flex items-center w-fit h-nested px-2xs rounded-full border border-transparent bg-solid-accent-1 fg-on-solid-accent-1 text-label"><span>Latest</span></span>' if latest else ""
+        badge = '\n <span class="inline-flex items-center w-fit h-nested px-2xs rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span>' if latest else ""
         body = [p(t) for t in intro]
         for g, entries in groups:
             if g:
@@ -595,12 +595,12 @@ def changelog():
             lis = []
             for name, text in entries:
                 if name:
-                    lis.append(f"""                <li class="flex flex-col gap-3xs max-w-text"><span class="text-label fg-weak">{name}</span><p class="text-body-md break-words">{text}</p></li>""")
+                    lis.append(f"""                <li class="flex flex-col gap-3xs max-w-text"><span class="text-sm font-semibold fg-neutral-11">{name}</span><p class="text-base break-words">{text}</p></li>""")
                 else:
-                    lis.append(f"""                <li class="max-w-text"><p class="text-body-md break-words">{text}</p></li>""")
+                    lis.append(f"""                <li class="max-w-text"><p class="text-base break-words">{text}</p></li>""")
             body.append('<ul role="list" class="flex flex-col gap-group">\n' + "\n".join(lis) + "\n              </ul>")
-        label = f"""<h2 class="text-subtitle">{v}</h2>
-              <time datetime="{date}" class="text-caption fg-weak">{date}</time>{badge}"""
+        label = f"""<h2 class="text-base font-semibold">{v}</h2>
+              <time datetime="{date}" class="text-sm fg-neutral-11">{date}</time>{badge}"""
         blocks.append(block("v" + v.replace(".", "-"), label, *body))
     art = "\n        ".join(blocks)
     return doc_page("changelog.html", "Changelog", art)
@@ -615,10 +615,10 @@ def docs_home():
         ("patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."),
         ("blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."),
     ]
-    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-field p-surface rounded-md border border-weak hover:border-accent-1 no-underline fg transition-colors">
-              <i class="icon ph {i} fg-accent-1-weak"></i>
-              <span class="text-subtitle">{t}</span>
-              <span class="text-body-md fg-weak">{d}</span>
+    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-field p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 transition-colors">
+              <i class="icon ph {i} fg-accent-1-11"></i>
+              <span class="text-base font-semibold">{t}</span>
+              <span class="text-base fg-neutral-11">{d}</span>
             </a>""" for h, i, t, d in entries)
     counts = json.load(open(os.path.join(ROOT, "nowind.manifest.json")))["counts"]
     roles = json.load(open(os.path.join(ROOT, "theme", "theme.type-roles.manifest.json")))["roles"]
@@ -626,8 +626,8 @@ def docs_home():
     figures = [(f"{counts['classes']:,}", "utility classes"), (f"{counts['hover']:,}", "hover variants"),
                (f"{counts['state']:,}", "state variants"), (f"{counts['group']:,}", "group variants"),
                (f"{counts['responsive']:,}", "breakpoint variants"), (str(len(roles)), "type roles"), (str(len(palettes)), "colour palettes")]
-    figs = "\n".join(f"""            <div class="flex items-baseline justify-between gap-row py-xs border-b border-weak">
-              <dt class="text-body-md fg-weak">{l}</dt><dd class="text-heading-md tabular-nums">{n}</dd>
+    figs = "\n".join(f"""            <div class="flex items-baseline justify-between gap-row py-xs border-b border-neutral-6">
+              <dt class="text-base fg-neutral-11">{l}</dt><dd class="text-xl font-bold font-display tracking-tight tabular-nums">{n}</dd>
             </div>""" for n, l in figures)
     art = "\n        ".join([
         page_head("Documentation · __VERSION__", "Nowind documentation",
@@ -638,7 +638,7 @@ def docs_home():
             code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">'),
             callout("note", "Put your own CSS in <code>@layer styles</code>, so a utility class always wins over it.")),
         section("inside", "In the box", f'<dl class="flex flex-col max-w-measure">\n{figs}\n          </dl>',
-            '<p class="text-caption fg-weak">Read from <code>nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
+            '<p class="text-sm fg-neutral-11">Read from <code>nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
     ])
     return doc_page("docs-home.html", "Overview", art)
 
@@ -648,31 +648,31 @@ def index():
                  ("colour", "Colour and form"), ("parts", "Which classes make which part"),
                  ("templates", "The templates"), ("limits", "Known limits")]
     # live grid strip
-    cols = "\n".join('            <div class="col-span-1 py-xs bg-component-accent-1-weak fg-accent-1-weak text-label text-center">' + str(n) + '</div>' for n in range(1, 13))
+    cols = "\n".join(' <div class="col-span-1 py-xs bg-accent-1-3 fg-accent-1-11 text-sm font-semibold text-center">' + str(n) + '</div>' for n in range(1, 13))
     grid_strip = f"""<div class="grid grid-cols-4 md:grid-cols-12 gap-grid" aria-hidden="true">
 {cols}
           </div>"""
     frame_diagram = """<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: an inverse band with the sections, a bar with the site map and search under a heavy rule, then blocks with a label column of three and content of nine">
-            <div class="flex items-center px-sm py-xs bg-inverse fg-inverse text-label">band · sections · search</div>
-            <div class="px-sm py-xs border-b-2 border-strong text-label fg-weak">site map · search · previous, next</div>
-            <div class="grid grid-cols-12 border-b border-weak">
-              <div class="col-span-3 p-sm text-label">label · 3</div>
-              <div class="col-span-9 p-sm text-label fg-weak">content · 9</div>
+            <div class="flex items-center px-sm py-xs bg-neutral-12 fg-neutral-1 text-sm font-semibold">band · sections · search</div>
+            <div class="px-sm py-xs border-b-2 border-neutral-8 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
+            <div class="grid grid-cols-12 border-b border-neutral-6">
+              <div class="col-span-3 p-sm text-sm font-semibold">label · 3</div>
+              <div class="col-span-9 p-sm text-sm font-semibold fg-neutral-11">content · 9</div>
             </div>
             <div class="grid grid-cols-12">
-              <div class="col-span-3 p-sm text-label">label · 3</div>
-              <div class="col-span-9 p-sm text-label fg-weak">content · 9</div>
+              <div class="col-span-3 p-sm text-sm font-semibold">label · 3</div>
+              <div class="col-span-9 p-sm text-sm font-semibold fg-neutral-11">content · 9</div>
             </div>
           </div>"""
     type_rows = [
-        ('<span class="text-display-sm">Aa</span>', "Display", "<code>text-display-sm</code>", "<code>--text-4xl</code>", "Page title"),
-        ('<span class="text-heading-md">Aa</span>', "Heading", "<code>text-heading-md</code>", "<code>--text-xl</code>", "Section heading"),
-        ('<span class="text-body-md">Aa</span>', "Base", "<code>text-body-md</code> · <code>text-subtitle</code> · <code>text-title-sm</code>", "<code>--text-base</code>", "Prose, subheads, nav, buttons"),
-        ('<span class="text-caption">Aa</span>', "Small", "<code>text-caption</code> · <code>text-label</code> · <code>text-kicker</code> · <code>text-mono-sm</code>", "<code>--text-sm</code>", "Metadata, labels, code"),
+        ('<span class="text-4xl font-extrabold font-display tracking-tight">Aa</span>', "Display", "<code>text-display-sm</code>", "<code>--text-4xl</code>", "Page title"),
+        ('<span class="text-xl font-bold font-display tracking-tight">Aa</span>', "Heading", "<code>text-heading-md</code>", "<code>--text-xl</code>", "Section heading"),
+        ('<span class="text-base">Aa</span>', "Base", "<code>text-body-md</code> · <code>text-subtitle</code> · <code>text-title-sm</code>", "<code>--text-base</code>", "Prose, subheads, nav, buttons"),
+        ('<span class="text-sm">Aa</span>', "Small", "<code>text-caption</code> · <code>text-label</code> · <code>text-kicker</code> · <code>text-mono-sm</code>", "<code>--text-sm</code>", "Metadata, labels, code"),
     ]
     parts = [
         ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>light bg-inverse fg-inverse</code> (dark in both modes); inner <code>flex items-center gap-lg h-header px-grid</code>"],
-        ["Section link", "<code>h-header border-b-2 fg-inverse-weak text-title-sm</code>; current: <code>border-accent-1 fg-inverse</code>"],
+        ["Section link", "<code>h-header border-b-2 fg-neutral-6 text-title-sm</code>; current: <code>border-accent-1 fg-inverse</code>"],
         ["Site map", "A <code>popovertarget</code> button naming the section and page; the popover <code>anchor-bottom max-w-measure max-h-below-header overflow-y-auto</code>"],
         ["Search field", "A button that looks like a field: <code>grow max-w-form h-control border bg-strong cursor-text</code> with <code>data-search-open</code>"],
         ["Bar", "<code>flex items-center gap-xs px-grid py-2xs border-b-2 border-strong</code>; previous and next <code>size-control border</code>"],
@@ -691,7 +691,7 @@ def index():
         ("reference.html", "Reference", "Tables of classes and declarations, with code."),
         ("changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."),
     ]
-    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-row py-sm border-b border-weak no-underline fg hover:fg-accent-1-weak transition-colors"><span class="flex flex-col gap-3xs"><span class="text-subtitle">{t}</span><span class="text-body-md fg-weak group-hover:fg-accent-1-weak transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-weak group-hover:fg-accent-1-weak transition-colors"></i></a></li>""" for h, t, d in tpls)
+    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-row py-sm border-b border-neutral-6 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-3xs"><span class="text-base font-semibold">{t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>""" for h, t, d in tpls)
     art = "\n        ".join([
         page_head("Templates", "A documentation system for Nowind",
                   "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.",
@@ -709,7 +709,7 @@ def index():
         ),
         section("type", "Type scale",
             p("Four sizes, far apart. Weight separates roles that share a size."),
-            table(["Sample", "Size and use", "Classes"], [[smp, f'{size}<br><span class="text-caption fg-weak">{use}, {tok}</span>', cls] for smp, size, cls, tok, use in type_rows]),
+            table(["Sample", "Size and use", "Classes"], [[smp, f'{size}<br><span class="text-sm fg-neutral-11">{use}, {tok}</span>', cls] for smp, size, cls, tok, use in type_rows]),
             p("One family carries everything: Inter for text, Inter Tight for display and headings, IBM Plex Mono for code and kickers. Nowind has no serif, so these pages have none."),
         ),
         section("colour", "Colour and form",
@@ -725,7 +725,7 @@ def index():
             table(["Part", "Classes"], parts),
         ),
         section("templates", "The templates",
-            f'<ul role="list" class="flex flex-col border-t border-weak">\n{tpl_list}\n          </ul>',
+            f'<ul role="list" class="flex flex-col border-t border-neutral-6">\n{tpl_list}\n          </ul>',
         ),
         section("limits", "Known limits",
             ul([
@@ -759,9 +759,9 @@ def read_classes():
 
 PREVIEW = {
     "Text color": lambda k: f'<span class="{k} text-title">Aa</span>',
-    "Background color": lambda k: f'<span class="block size-control rounded-xs border border-weak {k}"></span>',
-    "Border color": lambda k: f'<span class="block size-control rounded-xs border-2 bg {k}"></span>',
-    "Borders, radius, shadow": lambda k: f'<span class="block size-control bg-strong border border-weak {k}"></span>',
+    "Background color": lambda k: f'<span class="block size-control rounded-xs border border-neutral-6 {k}"></span>',
+    "Border color": lambda k: f'<span class="block size-control rounded-xs border-2 bg-neutral-1 {k}"></span>',
+    "Borders, radius, shadow": lambda k: f'<span class="block size-control bg-neutral-2 border border-neutral-6 {k}"></span>',
 }
 
 CLASS_FILTER = """<script>
@@ -833,17 +833,17 @@ def classes_page(role=False):
         prev = PREVIEW.get(title)
         span = ("md:col-span-4", "md:col-span-6", "md:col-span-2") if prev else ("md:col-span-4", "md:col-span-8", "")
         heads = ["Class", "Declarations"] + (["Preview"] if prev else [])
-        head_row = "".join(f'<span class="{sp} text-label fg-weak">{h}</span>' for h, sp in zip(heads, span))
+        head_row = "".join(f'<span class="{sp} text-sm font-semibold fg-neutral-11">{h}</span>' for h, sp in zip(heads, span))
         rows_html = []
         for k, decl in rows:
-            cells = [f'<code class="col-span-12 {span[0]} break-all text-mono-sm fg">.{E(k)}</code>',
-                     f'<span class="col-span-12 {span[1]} break-words text-mono-sm fg-weak">{E(decl)}</span>']
+            cells = [f'<code class="col-span-12 {span[0]} break-all text-sm font-mono tabular-nums fg-neutral-12">.{E(k)}</code>',
+                     f'<span class="col-span-12 {span[1]} break-words text-sm font-mono tabular-nums fg-neutral-11">{E(decl)}</span>']
             if prev:
                 cells.append(f'<span class="col-span-12 {span[2]}">{prev(k)}</span>')
-            rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-3xl grid grid-cols-12 gap-x-grid gap-y-3xs px-sm py-xs border-t border-weak">{"".join(cells)}</li>')
-        sections.append(block(sid, f'<h2 class="text-subtitle">{title}</h2><span class="text-caption fg-weak">{len(rows)} classes</span>',
-            f"""<ul role="list" class="rounded-md border border-weak overflow-hidden">
-            <li aria-hidden="true" class="hidden md:grid grid-cols-12 gap-x-grid px-sm py-xs bg-strong">{head_row}</li>
+            rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-3xl grid grid-cols-12 gap-x-grid gap-y-3xs px-sm py-xs border-t border-neutral-6">{"".join(cells)}</li>')
+        sections.append(block(sid, f'<h2 class="text-base font-semibold">{title}</h2><span class="text-sm fg-neutral-11">{len(rows)} classes</span>',
+            f"""<ul role="list" class="rounded-md border border-neutral-6 overflow-hidden">
+            <li aria-hidden="true" class="hidden md:grid grid-cols-12 gap-x-grid px-sm py-xs bg-neutral-2">{head_row}</li>
 {chr(10).join(rows_html)}
           </ul>""", attrs=" data-classes"))
     head = page_head("Reference", title_,
@@ -851,13 +851,13 @@ def classes_page(role=False):
         f"The rest are in <a href=\"{other}\">{other_title}</a>. "
         "Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>.",
         "Nowind __VERSION__ · generated from classes.md")
-    search = f"""<div class="col-span-12 sticky top-header z-10 flex items-center gap-row py-xs bg">
-          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg text-control-md transition-colors">
-          <span id="class-count" data-all="{total} classes" aria-live="polite" class="text-caption fg-weak whitespace-nowrap">{total} classes</span>
+    search = f"""<div class="col-span-12 sticky top-header z-10 flex items-center gap-row py-xs bg-neutral-1">
+          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1-7 bg-neutral-1 text-base font-medium transition-colors">
+          <span id="class-count" data-all="{total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">{total} classes</span>
         </div>"""
     cards = "\n".join(
-        f"""            <a href="#{sid}" class="flex items-baseline justify-between gap-row p-surface rounded-md border border-weak hover:border-accent-1 hover:bg-component-accent-1 no-underline fg transition-colors">
-              <span class="text-subtitle">{title}</span><span class="text-caption fg-weak whitespace-nowrap">{len(rows)}</span>
+        f"""            <a href="#{sid}" class="flex items-baseline justify-between gap-row p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+              <span class="text-base font-semibold">{title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">{len(rows)}</span>
             </a>""" for (sid, title), (_, rows) in zip(toc_items, cats))
     groups = section("groups", "Groups", f"""<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-grid">
 {cards}
@@ -882,9 +882,9 @@ def colour_page():
         sw = "".join(f'<span class="block aspect-square {"rounded-full" if n == 9 else "rounded-xs"} bg-{name}-{n}" title="--{name}-{n}"></span>' for n in range(1, 13))
         light = "contrast-white" in pal["contrast"] and "light-dark" not in pal["contrast"]
         ramps.append(f"""<div class="flex flex-col gap-3xs">
-            <div class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-subtitle"><code>{name}</code> · {E(pal['family'])}</span><span class="text-caption fg-weak">{E(pal['use'])}</span></div>
+            <div class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-base font-semibold"><code>{name}</code> · {E(pal['family'])}</span><span class="text-sm fg-neutral-11">{E(pal['use'])}</span></div>
             <div class="grid grid-cols-12 gap-3xs" aria-hidden="true">{sw}</div>
-            <span class="text-caption fg-weak">Text on its solid: {"light in both modes" if light else "light, then dark"} (<code>fg-{name}-contrast</code>)</span>
+            <span class="text-sm fg-neutral-11">Text on its solid: {"light in both modes" if light else "light, then dark"} (<code>fg-{name}-contrast</code>)</span>
           </div>""")
     rows = []
     for g in cm["roles"]:
@@ -961,7 +961,7 @@ def _snip(slug, ex=None):
 def live(name, html_, role_demo=False, frame=""):
     """A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
     lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop)."""
-    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-surface rounded-md border border-weak bg-strong{' ' + frame if frame else ''}">
+    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-surface rounded-md border border-neutral-6 bg-neutral-2{' ' + frame if frame else ''}">
 {html_}
           </div>""", code(name, "HTML", html_))
 
@@ -975,7 +975,7 @@ def live_page(name, html_, height):
            + '<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>'
            + '</head><body>' + html_ + '</body></html>')
     srcdoc = doc.replace("&", "&amp;").replace('"', "&quot;")
-    return (f"""<div class="rounded-md border border-weak overflow-hidden">
+    return (f"""<div class="rounded-md border border-neutral-6 overflow-hidden">
 <iframe title="{name}" class="block w-full border-0" height="{height}" srcdoc="{srcdoc}"></iframe>
           </div>""", code(name, "HTML", html_))
 
@@ -1001,15 +1001,15 @@ STATE_DEMOS = {
 
 def _material_card(m):
     lens = " lens" if m == "glass" else ""
-    label = ('<span class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-kicker fg-weak">glass</span><span data-lens-label class="text-caption fg-weak">Lens</span></span>'
-             if m == "glass" else f'<span class="text-kicker fg-weak">{m}</span>')
-    return f"""  <div class="material-{m}{lens} p-surface rounded-md relief-ground bg border border-weak space-y-field">
+    label = ('<span class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">glass</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></span>'
+             if m == "glass" else f'<span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">{m}</span>')
+    return f"""  <div class="material-{m}{lens} p-surface rounded-md relief-ground bg-neutral-1 border border-neutral-6 space-y-field">
     {label}
-    <span class="block text-title">Invite your team</span>
-    <input class="relief-field h-control px-control rounded-sm border bg text-control-md w-full" placeholder="name@example.com" aria-label="Email">
+    <span class="block text-lg font-semibold">Invite your team</span>
+    <input class="relief-field h-control px-control rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
     <div class="flex flex-wrap gap-row">
-      <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-solid-accent-1 state fg-on-solid-accent-1 text-title-sm cursor-pointer"><span>Invite</span></button>
-      <button class="relief-raised inline-flex items-center h-control px-control rounded-sm border bg-component-weak state hover:fg-accent-1-weak fg text-title-sm cursor-pointer"><span>Later</span></button>
+      <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Invite</span></button>
+      <button class="relief-raised inline-flex items-center h-control px-control rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
     </div>
   </div>"""
 
@@ -1017,16 +1017,16 @@ def _material_card(m):
 MATERIAL_DEMOS = {
     "materials": '<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>\n<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-group">\n'
                  + "\n".join(_material_card(m) for m in ["flat", "physical", "frosted", "glass", "outline"]) + "\n</div>",
-    "reliefs": """<div class="material-physical p-surface rounded-md relief-ground bg border border-weak max-w-form space-y-field">
-  <span class="block text-caption fg-weak">relief-ground: the panel others sit on</span>
-  <input class="relief-field h-control px-control rounded-sm border bg text-control-md w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
+    "reliefs": """<div class="material-physical p-surface rounded-md relief-ground bg-neutral-1 border border-neutral-6 max-w-form space-y-field">
+  <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
+  <input class="relief-field h-control px-control rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-row">
-    <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-solid-accent-1 state fg-on-solid-accent-1 text-title-sm cursor-pointer"><span>relief-raised-solid</span></button>
-    <button class="relief-raised inline-flex items-center h-control px-control rounded-sm border bg-component-weak state hover:fg-accent-1-weak fg text-title-sm cursor-pointer"><span>relief-raised</span></button>
+    <button class="relief-raised-solid inline-flex items-center h-control px-control rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
+    <button class="relief-raised inline-flex items-center h-control px-control rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
   </div>
 </div>""",
     "glass": """<div data-glass-slider class="flex flex-col gap-sm p-xl rounded-md bg-neutral-3 fg-neutral-7 bg-dots bg-dots-md">
-  <div class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-kicker fg-weak">Glass slider: drag it</span><span data-lens-label class="text-caption fg-weak">Lens</span></div>
+  <div class="flex flex-wrap items-baseline justify-between gap-xs"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Glass slider: drag it</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></div>
   <div class="relative py-2xl">
     <div data-track class="relative py-2xs rounded-full bg-neutral-6"><div data-fill class="absolute top-0 bottom-0 start-0 rounded-full bg-accent-1-9"></div></div>
     <div class="absolute inset-0 flex items-center pointer-events-none"><div data-thumb class="material-glass relief-raised lens px-2xl py-lg rounded-full"></div></div>
@@ -1034,7 +1034,7 @@ MATERIAL_DEMOS = {
   </div>
 </div>""",
     "backdrops": '<div class="grid grid-cols-2 sm:grid-cols-4 gap-sm">\n'
-                 + "\n".join(f'  <div class="flex items-end h-3xl p-sm rounded-md bg-neutral-3 fg-accent-1-9 bg-dots bg-dots-{k}"><span class="px-2xs rounded-inner bg fg text-caption">bg-dots-{k}</span></div>' for k in ["xs", "sm", "md", "lg"]) + "\n</div>",
+                 + "\n".join(f' <div class="flex items-end h-3xl p-sm rounded-md bg-neutral-3 fg-accent-1-9 bg-dots bg-dots-{k}"><span class="px-2xs rounded-inner bg-neutral-1 fg-neutral-12 text-sm">bg-dots-{k}</span></div>' for k in ["xs", "sm", "md", "lg"]) + "\n</div>",
 }
 
 
@@ -1164,7 +1164,7 @@ def convenience_page():
     m = _m("nowind.components.manifest.json")
     rows = [[f"<code>{E(c['class'])}</code>", f"<code>{E(c['recipe'])}</code>", E(c["use"])] for c in m["classes"]]
     demos = [section(sid, label, p(intro),
-                     f"""<div data-example class="tier-product p-surface rounded-md border border-weak bg-strong">
+                     f"""<div data-example class="tier-product p-surface rounded-md border border-neutral-6 bg-neutral-2">
 {html_}
           </div>""",
                      code(f"{sid}.html", "HTML", html_)) for sid, label, intro, html_ in CONV_DEMOS]
@@ -1254,25 +1254,25 @@ def component_page(c, prefix="c"):
                  + ([("donts", "Don't")] if cx["donts"] else []) + ([("built-from", "Built from")] if built else []) + [("classes", "Classes")])
     extras = c.get("examples", [])
     all_html = c["html"] + "".join(x["html"] for x in extras)
-    chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center h-nested px-nested rounded-full bg-strong border border-weak hover:border-accent-1 no-underline fg text-mono-sm whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
+    chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center h-nested px-nested rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
     def example(sid, label, html_, summary=None):
         return section(sid, label, *([p(summary)] if summary else []),
-            f"""<div data-example class="tier-product p-surface rounded-md border border-weak bg-strong">
+            f"""<div data-example class="tier-product p-surface rounded-md border border-neutral-6 bg-neutral-2">
 {html_}
           </div>""",
             code(f"{c['slug']}-{sid}.html" if sid != "example" else f"{c['slug']}.html", "HTML", html_))
-    use = "\n".join(f'            <li class="flex gap-gutter"><i class="icon ph ph-check fg-success-weak"></i><span>{t}</span></li>' for t in c["use"])
-    avoid = "\n".join(f'            <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-weak"></i><span>{t}</span></li>' for t in c["avoid"])
+    use = "\n".join(f'            <li class="flex gap-gutter"><i class="icon ph ph-check fg-success-11"></i><span>{t}</span></li>' for t in c["use"])
+    avoid = "\n".join(f'            <li class="flex gap-gutter"><i class="icon ph ph-x fg-danger-11"></i><span>{t}</span></li>' for t in c["avoid"])
     art = "\n        ".join([
         page_head(c["group"], c["name"], c["summary"]),
         example("example", "Example", c["html"]),
         *[example(x["id"], x["label"], x["html"], x.get("summary")) for x in extras],
         section("usage", "Usage",
             f"""<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">
-            <div class="flex flex-col gap-field"><span class="text-label fg-success-weak">Use</span><ul role="list" class="flex flex-col gap-xs text-body-md max-w-text">
+            <div class="flex flex-col gap-field"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-xs text-base max-w-text">
 {use}
             </ul></div>
-            <div class="flex flex-col gap-field"><span class="text-label fg-danger-weak">Avoid</span><ul role="list" class="flex flex-col gap-xs text-body-md max-w-text">
+            <div class="flex flex-col gap-field"><span class="text-sm font-semibold fg-danger-11">Avoid</span><ul role="list" class="flex flex-col gap-xs text-base max-w-text">
 {avoid}
             </ul></div>
           </div>""",
@@ -1280,20 +1280,20 @@ def component_page(c, prefix="c"):
         *([section("instead", "Use instead",
             p("When one of these fits better, use it instead."),
             '<ul role="list" class="flex flex-col gap-xs max-w-text">' + "".join(
-                f'<li class="flex flex-col gap-3xs"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-gutter-half w-fit text-body-md font-medium no-underline fg-accent-1-weak hover:fg-accent-1 transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-body-sm fg-weak">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
+                f'<li class="flex flex-col gap-3xs"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-gutter-half w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-accent-1-12 transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-sm fg-neutral-11">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
                 for a in cx["alternatives"]) + "</ul>")] if cx["alternatives"] else []),
         *([section("donts", "Don't",
             p("Each is drawn as it would render, with why it's wrong and what to use instead."),
             "\n".join(f'''<div data-dont class="flex flex-col gap-xs">
-            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-strong">{d["html"]}</div>
-            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-weak"></i><div class="flex flex-col gap-3xs"><span class="text-body-md font-medium">{E(d["label"])}</span><span class="text-body-sm fg-weak">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
+            <div class="tier-product p-surface rounded-md border-2 border-dashed border-danger-6 bg-neutral-2">{d["html"]}</div>
+            <div class="flex items-start gap-gutter"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-3xs"><span class="text-base font-medium">{E(d["label"])}</span><span class="text-sm fg-neutral-11">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
           </div>''' for d in cx["donts"]))] if cx["donts"] else []),
         *([section("built-from", "Built from",
             p(f"The components{' and patterns' if c.get('patterns') else ''} this {({'b': 'block', 'w': 'widget'}).get(prefix, 'pattern')} puts together. Each page has the parts on their own, with what to use them for."),
             '<div class="flex flex-wrap gap-2xs">' + " ".join(
-                f'<a href="c-{s}.html" class="inline-flex items-center gap-gutter-half h-nested px-nested rounded-full bg-strong border border-weak hover:border-accent-1 no-underline fg text-body-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {cc["icon"]} fg-accent-1-weak"></i><span>{cc["name"]}</span></a>'
+                f'<a href="c-{s}.html" class="inline-flex items-center gap-gutter-half h-nested px-nested rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {cc["icon"]} fg-accent-1-11"></i><span>{cc["name"]}</span></a>'
                 for s in c.get("components", []) for cc in COMPONENTS if cc["slug"] == s) + " ".join(
-                f'<a href="p-{s}.html" class="inline-flex items-center gap-gutter-half h-nested px-nested rounded-full bg-strong border border-weak hover:border-accent-1 no-underline fg text-body-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {pp["icon"]} fg-accent-1-weak"></i><span>{pp["name"]}</span></a>'
+                f'<a href="p-{s}.html" class="inline-flex items-center gap-gutter-half h-nested px-nested rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {pp["icon"]} fg-accent-1-11"></i><span>{pp["name"]}</span></a>'
                 for s in c.get("patterns", []) for pp in PATTERNS if pp["slug"] == s) + "</div>")] if built else []),
         section("classes", "Classes",
             p(f"Every class in the examples, {len(classes_of(all_html))} in all. Each one links to its declarations in <a href=\"classes.html\">Classes</a> or <a href=\"roles.html\">Role classes</a>."),
@@ -1317,9 +1317,9 @@ def kind_index(items, prefix, name, intro):
     groups = []
     for g in dict.fromkeys(x["group"] for x in items):
         cards = "\n".join(
-            f"""            <a href="{prefix}-{x['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-weak hover:border-accent-1 hover:bg-component-accent-1 no-underline fg transition-colors">
-              <span class="inline-flex items-center gap-gutter text-subtitle"><i class="icon ph {x['icon']} fg-accent-1-weak"></i><span>{x['name']}</span></span>
-              <span class="text-body-sm fg-weak break-words">{x['summary']}</span>
+            f"""            <a href="{prefix}-{x['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+              <span class="inline-flex items-center gap-gutter text-base font-semibold"><i class="icon ph {x['icon']} fg-accent-1-11"></i><span>{x['name']}</span></span>
+              <span class="text-sm fg-neutral-11 break-words">{x['summary']}</span>
             </a>""" for x in items if x["group"] == g)
         sid = g.lower().replace(" ", "-")
         groups.append((sid, g, f'<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">\n{cards}\n          </div>'))
@@ -1344,9 +1344,9 @@ def components_index():
     groups = []
     for g in dict.fromkeys(c["group"] for c in COMPONENTS):
         cards = "\n".join(
-            f"""            <a href="c-{c['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-weak hover:border-accent-1 hover:bg-component-accent-1 no-underline fg transition-colors">
-              <span class="inline-flex items-center gap-gutter text-subtitle"><i class="icon ph {c['icon']} fg-accent-1-weak"></i><span>{c['name']}</span></span>
-              <span class="text-body-sm fg-weak break-words">{c['summary']}</span>
+            f"""            <a href="c-{c['slug']}.html" class="flex flex-col gap-3xs min-w-0 p-surface rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+              <span class="inline-flex items-center gap-gutter text-base font-semibold"><i class="icon ph {c['icon']} fg-accent-1-11"></i><span>{c['name']}</span></span>
+              <span class="text-sm fg-neutral-11 break-words">{c['summary']}</span>
             </a>""" for c in COMPONENTS if c["group"] == g)
         sid = g.lower().replace(" ", "-")
         groups.append((sid, g, f'<div class="grid grid-cols-1 md:grid-cols-2 gap-grid">\n{cards}\n          </div>'))

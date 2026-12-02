@@ -495,8 +495,9 @@ const rule = (sel, decl) => `  .${esc(sel)} { ${decl}; }`;
 const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface|indicator|track)$/.test(p)).map((p) => p.slice(2));
 // Raw steps of the interactive palettes take hover and state variants too, so an example can be written in primitives only.
 // The raw steps that take hover and state variants: the steps a control or item moves between (surfaces 1–5 and solids
-// 9–10, text 11–12 and contrast, borders 6–8) in neutral, accent-1 and danger. The state class covers tints elsewhere.
-const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10)|fg-(neutral|accent-1|danger)-(11|12|contrast)|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
+// 9–10, text 11–12 and contrast, borders 6–8) in neutral, accent-1 and danger, plus neutral text 1 and 6 (text on an inverse
+// band, bg-neutral-12). The state class covers tints elsewhere.
+const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10)|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
 const LAYOUT = [...D.keys()].filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-span-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).

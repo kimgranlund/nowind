@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The site's own chrome (band, bar, site map, palette, settings, page template, hand pages) uses raw utilities instead of colour and type role classes: `fg-weak` is `fg-neutral-11`, `text-heading-md` is `text-xl font-bold font-display tracking-tight`, and so on. Colours render the same; type follows the `text-*` steps' line-heights. Neutral text steps 1 and 6 take hover and state variants, for text on an inverse band.
 - Sizes examples show the control ladder on each element (`h-control-sm px-control-sm rounded-xs` and the rest, extra small inside a toolbar) instead of wrapping the component in a `scope text-*` region; Button's separate Control ladder example folds into it, and Segmented, which has no size, drops its Sizes example.
 - Command palette: results drop the kind icon (the group heading already says Pages, Components, Classes) and set their titles in `font-medium`.
 - Semantic classes are now called role classes (`fg-weak`, `p-surface`, `text-heading-md`: classes that name a role rather than a step). Their page moves from `docs/semantic.html` to `docs/roles.html`, `classes.manifest.json` marks each with `role` (was `semantic`), and a showcase block built on them carries `data-role-demo` (was `data-semantic-demo`).
