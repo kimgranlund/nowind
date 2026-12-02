@@ -654,7 +654,7 @@
         "kind": "keycap",
         "identify": "kbd",
         "height": "h-nested, min-w-nested",
-        "padding": "px-2xs",
+        "padding": "px-3xs, so a single key is a square (min-w-nested) and a combination (⌘+K) is one key that grows",
         "gap": "none",
         "corner": "rounded-xs",
         "status": "decided",

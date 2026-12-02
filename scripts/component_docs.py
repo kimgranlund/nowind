@@ -10,7 +10,7 @@ BTN_SECONDARY = f"{BTN} state border border-transparent bg-neutral-a2 fg-neutral
 FIELD = "h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"
 BOX = "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"
 BARE = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12"
-KBD = "inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono"
+KBD = "inline-flex items-center justify-center h-nested min-w-nested px-3xs rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono"
 NESTED_SELECT = "select-base w-fit shrink-0 h-nested px-nested rounded-xs border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 fg-neutral-12 text-base cursor-pointer"
 NESTED_ICON = "inline-flex items-center justify-center size-nested rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"
 CARD = "p-md rounded-md bg-neutral-1 border border-neutral-6"
@@ -1344,7 +1344,7 @@ COMPONENTS = [
     {
         "slug": "kbd", "since": "0.20.0", "name": "Keyboard key", "icon": "ph-keyboard", "group": "Data display",
         "summary": "A key in running text, at the nested height with the keycap's padding and corner, set in the mono face.",
-        "html": f"""<p class="text-base max-w-text">Press <kbd class="{KBD}">⌘</kbd> <kbd class="{KBD}">K</kbd> to search, or <kbd class="{KBD}">/</kbd> from anywhere on the page.</p>""",
+        "html": f"""<p class="text-base max-w-text">Press <kbd class="{KBD}">⌘+K</kbd> to search, or <kbd class="{KBD}">/</kbd> from anywhere on the page.</p>""",
         "use": ["One <code>&lt;kbd&gt;</code> per key, a space between the keys of a shortcut."],
         "avoid": ["Keycaps for words that aren't keys."],
     },
@@ -1572,7 +1572,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
   <p class="text-base">This release is a <strong>draft</strong>. It adds element defaults and a command palette, and changes one class name.</p>
   <ul class="flex flex-col gap-3xs ps-md list-disc text-base">
     <li>Buttons and fields are styled without classes.</li>
-    <li>Press <kbd class="{KBD}">⌘</kbd> <kbd class="{KBD}">K</kbd> to search every page.</li>
+    <li>Press <kbd class="{KBD}">⌘+K</kbd> to search every page.</li>
     <li><code class="font-mono">text-sm-label</code> is now <code class="font-mono">text-label</code>.</li>
   </ul>
   <blockquote class="ps-md border-s-4 border-neutral-6 fg-neutral-11">Link one stylesheet and every class already exists.</blockquote>

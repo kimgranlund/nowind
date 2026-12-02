@@ -7,7 +7,7 @@
   const KINDS = { Page: "ph-file-text", Section: "ph-hash", Component: "ph-squares-four", Pattern: "ph-stack", Block: "ph-layout", Class: "ph-brackets-curly" };
   const GROUPS = [["Page", "Pages"], ["Component", "Components"], ["Pattern", "Patterns"], ["Block", "Blocks"], ["Section", "Sections"], ["Class", "Classes"]];
   const FILTERS = [["", "All"], ...GROUPS.map(([k, n]) => [k, n])];
-  const KEY = "inline-flex items-center justify-center h-nested min-w-nested px-2xs rounded-xs border text-mono-sm";
+  const KEY = "inline-flex items-center justify-center h-nested min-w-nested px-3xs rounded-xs border text-mono-sm";
   let rows = null, hits = [], active = 0, filter = "";
 
   const dialog = document.createElement("dialog");

@@ -188,7 +188,7 @@ def top(path):
     step = ""
     if cur:
         i = ORDER.index(path)
-        arrow = "inline-flex items-center justify-center size-control rounded-sm state border border-default hover:border-accent-1 no-underline fg hover:fg-accent-1-weak transition-colors"
+        arrow = "inline-flex items-center justify-center size-control rounded-sm state border border-transparent bg-component no-underline fg hover:fg-accent-1-weak transition-colors"
         prev_a = (f'<a href="{rel(ORDER[i - 1], path)}" class="{arrow}" aria-label="Previous: {TITLES.get(ORDER[i - 1], LABELS[ORDER[i - 1]])}"><i class="icon ph ph-arrow-left"></i></a>'
                   if i > 0 else "")
         next_a = (f'<a href="{rel(ORDER[i + 1], path)}" class="{arrow}" aria-label="Next: {TITLES.get(ORDER[i + 1], LABELS[ORDER[i + 1]])}"><i class="icon ph ph-arrow-right"></i></a>'
@@ -221,7 +221,7 @@ def top(path):
 </div>
 <div class="flex items-center gap-xs px-grid py-2xs border-b-2 border-strong bg">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-gutter-half min-w-0 h-control px-0 rounded-xs border-0 bg-transparent fg-weak hover:fg-accent-1-weak text-title-sm cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-mono-sm">⌘+K</kbd></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-gutter ms-auto sm:ms-0 sm:grow min-w-0 h-control px-control rounded-sm border hover:border-accent-1 bg-strong fg-subtle text-control-md cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-control-md">⌘+K</kbd></button>
   {step}
 </div>
 </div>
@@ -1650,7 +1650,7 @@ def geometry_audit():
         "control box": ({"h-control"}, set(), set(), {"rounded-sm"}),
         "badge": ({"h-nested"}, {"px-nested", "px-2xs"}, set(), {"rounded-full"}),
         "round marker": ({"size-nested", "size-control"}, {"p-0"}, None, {"rounded-full"}),
-        "keycap": ({"h-nested"}, {"px-2xs"}, set(), {"rounded-xs"}),
+        "keycap": ({"h-nested"}, {"px-3xs"}, set(), {"rounded-xs"}),
         "card": (None, {"p-md", "p-0"}, set(), {"rounded-md"}),  # no gap: a card's parts stack with space-y-* or their own padding
         "option card": (None, {"p-sm"}, {"gap-sm"}, {"rounded-sm"}),
         "popover": (None, {"p-inset"}, None, {"rounded-md"}),
