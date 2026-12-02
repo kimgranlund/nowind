@@ -19,7 +19,7 @@
 @layer components {
   .btn { display: inline-flex; justify-content: center; align-items: center; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); font-weight: var(--font-weight-medium); border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; min-height: var(--control-height); padding-inline: var(--control-padding); isolation: isolate; }
   :where(.btn) { position: relative; }
-  .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --_wash: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
+  .btn::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   @media (hover: hover) {
     .btn:hover::after { opacity: var(--state-hover); }
   }
@@ -65,7 +65,7 @@
   .btn-danger { background-color: var(--danger-9); color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); border-color: transparent; }
   .icon-btn { display: inline-flex; justify-content: center; align-items: center; border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0; gap: var(--gutter); isolation: isolate; }
   :where(.icon-btn) { position: relative; }
-  .icon-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --_wash: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
+  .icon-btn::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   @media (hover: hover) {
     .icon-btn:hover::after { opacity: var(--state-hover); }
   }

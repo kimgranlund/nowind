@@ -44,7 +44,7 @@
           "description": "A figure at the card's end (€120 a year)."
         }
       },
-      "description": "With display cards: the options as cards, in order."
+      "description": "With display cards or joined: the options, in order."
     },
     "value": {
       "type": "string",
@@ -60,10 +60,11 @@
       "values": [
         "list",
         "chips",
-        "cards"
+        "cards",
+        "joined"
       ],
       "default": "list",
-      "description": "list stacks radios or checkboxes; chips sets them in a row as pills; cards stacks each as a bordered card with a line under its label and a figure at its end (a plan and its price), from choices."
+      "description": "list stacks radios or checkboxes; chips sets them in a row as pills; cards stacks each as a bordered card with a line under its label and a figure at its end (a plan and its price), from choices. joined stacks the same rows in one frame, a hairline between them, the chosen row filled to the frame's edge: options that belong together (a plan)."
     }
   },
   "root": {
@@ -84,7 +85,8 @@
           "display": {
             "list": "flex flex-col gap-2xs",
             "chips": "flex flex-wrap gap-2xs",
-            "cards": "flex flex-col gap-xs"
+            "cards": "flex flex-col gap-xs",
+            "joined": "flex flex-col gap-px rounded-sm border border-neutral-5 bg-neutral-5 overflow-hidden"
           }
         },
         "children": [
@@ -96,7 +98,8 @@
               "display": {
                 "list": "inline-flex items-center gap-xs text-base cursor-pointer",
                 "chips": "inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-9 fg-neutral-12 has-checked:fg-accent-1-contrast text-sm font-medium cursor-pointer transition hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11",
-                "cards": ""
+                "cards": "",
+                "joined": ""
               }
             },
             "children": [
@@ -107,7 +110,8 @@
                   "display": {
                     "list": "",
                     "chips": "sr-only",
-                    "cards": ""
+                    "cards": "",
+                    "joined": ""
                   }
                 },
                 "attrs": {
@@ -122,14 +126,14 @@
                 "text": "{item}"
               }
             ],
-            "when": "display!=cards"
+            "when": "display!=cards&display!=joined"
           },
           {
             "part": "card",
             "element": "label",
             "each": "choices",
-            "when": "display=cards",
-            "class": "flex items-center gap-sm p-sm rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4 cursor-pointer",
+            "when": "display!=list&display!=chips",
+            "class": "flex items-center gap-sm p-sm cursor-pointer",
             "children": [
               {
                 "part": "card-input",
@@ -174,7 +178,15 @@
                   }
                 ]
               }
-            ]
+            ],
+            "variants": {
+              "display": {
+                "list": "",
+                "chips": "",
+                "cards": "rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4",
+                "joined": "state bg-neutral-1 has-checked:bg-accent-1-4"
+              }
+            }
           }
         ]
       }
@@ -230,6 +242,26 @@
         ],
         "multiple": true,
         "display": "chips"
+      }
+    },
+    {
+      "id": "joined",
+      "props": {
+        "id": "cx-plan-joined",
+        "label": "Plan",
+        "display": "joined",
+        "choices": [
+          {
+            "label": "Team",
+            "description": "Up to 20 people",
+            "meta": "$12"
+          },
+          {
+            "label": "Business",
+            "description": "Unlimited people, SSO",
+            "meta": "$24"
+          }
+        ]
       }
     },
     {

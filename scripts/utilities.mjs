@@ -868,7 +868,7 @@ for (const [c, d] of D) out.push(rule(c, d));
 // --state-* opacity for each state, so one class gives any element, in any palette, hover, focus, selected and
 // pressed states. position: relative sits in :where() so a position class still wins.
 out.push(`  :where(.state) { position: relative; }`);
-out.push(`  .state::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --_wash: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; ${T}; }`);
+out.push(`  .state::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; ${T}; }`);
 out.push(`  @media (hover: hover) { .state:hover::after { opacity: var(--state-hover); } }`);
 out.push(`  .state:focus-visible::after { opacity: var(--state-focus); }`);
 out.push(`  .state:is([aria-selected="true"], [aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), :has(:checked))::after { opacity: var(--state-selected); }`);

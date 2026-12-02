@@ -84,7 +84,7 @@
           "id": "plans",
           "component": "choice-group",
           "label": "Plan",
-          "display": "cards",
+          "display": "joined",
           "choices": [
             {
               "label": "Monthly",
@@ -121,7 +121,7 @@
           "id": "plans",
           "component": "choice-group",
           "label": "Plan",
-          "display": "cards",
+          "display": "joined",
           "choices": [
             {
               "label": "Monthly",

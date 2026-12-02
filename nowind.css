@@ -1502,7 +1502,7 @@
   .revert { all: revert; }
   .state { isolation: isolate; }
   :where(.state) { position: relative; }
-  .state::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; --_wash: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
+  .state::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   @media (hover: hover) { .state:hover::after { opacity: var(--state-hover); } }
   .state:focus-visible::after { opacity: var(--state-focus); }
   .state:is([aria-selected="true"], [aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), :has(:checked))::after { opacity: var(--state-selected); }

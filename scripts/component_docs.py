@@ -1240,12 +1240,19 @@ COMPONENTS = [
     },
     {
         "slug": "choice-group", "since": "0.21.0", "name": "Choice group", "icon": "ph-list-checks", "group": "Forms",
-        "summary": 'A labelled set of options: radios when one is chosen, checkboxes when several are, or chips for a compact row. One <code>&lt;fieldset&gt;</code> and its <code>&lt;legend&gt;</code> name them all.',
+        "summary": 'A labelled set of options: radios when one is chosen, checkboxes when several are, chips for a compact row, or rows joined in one frame when each option needs a line and a figure (a plan and its price). One <code>&lt;fieldset&gt;</code> and its <code>&lt;legend&gt;</code> name them all.',
         "html": """<div class="flex flex-col gap-md max-w-form">
   <fieldset class="flex flex-col gap-2xs border-0 p-0">
     <legend class="text-sm font-semibold pb-2xs">Plan</legend>
     <label class="inline-flex items-center gap-xs text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Team" checked><span>Team</span></label>
     <label class="inline-flex items-center gap-xs text-base cursor-pointer"><input type="radio" name="doc-plan2" value="Business"><span>Business</span></label>
+  </fieldset>
+  <fieldset class="flex flex-col gap-2xs border-0 p-0">
+    <legend class="text-sm font-semibold pb-2xs">Billing</legend>
+    <div class="flex flex-col gap-px rounded-sm border border-neutral-5 bg-neutral-5 overflow-hidden">
+      <label class="flex items-center gap-sm p-sm state bg-neutral-1 has-checked:bg-accent-1-4 cursor-pointer"><input type="radio" name="doc-plan3" value="Monthly" checked><span class="flex flex-col grow min-w-0"><span class="flex items-baseline gap-sm"><span class="grow min-w-0 text-lg font-medium">Monthly</span><span class="text-lg font-mono tabular-nums fg-neutral-11 text-end">€12/mo</span></span><span class="text-sm fg-neutral-11">Cancel any time</span></span></label>
+      <label class="flex items-center gap-sm p-sm state bg-neutral-1 has-checked:bg-accent-1-4 cursor-pointer"><input type="radio" name="doc-plan3" value="Yearly"><span class="flex flex-col grow min-w-0"><span class="flex items-baseline gap-sm"><span class="grow min-w-0 text-lg font-medium">Yearly</span><span class="text-lg font-mono tabular-nums fg-neutral-11 text-end">€120/yr</span></span><span class="text-sm fg-neutral-11">Saves €24</span></span></label>
+    </div>
   </fieldset>
   <fieldset class="flex flex-col gap-2xs border-0 p-0">
     <legend class="text-sm font-semibold pb-2xs">Topics</legend>
@@ -1505,10 +1512,10 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
   </div>
   <ul id="doc-cmd-results" role="listbox" class="flex flex-col gap-inset p-inset list-none">
     <li role="presentation" class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Create</li>
-    <li role="option" aria-selected="true" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-file-plus"></i><span class="grow">New document</span></li>
-    <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-folder-plus"></i><span class="grow">New folder</span></li>
+    <li role="option" aria-selected="true" class="flex items-center h-control px-control rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-file-plus"></i><span class="grow">New document</span></li>
+    <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-folder-plus"></i><span class="grow">New folder</span></li>
     <li role="presentation" class="ps-glyph pe-control pt-xs pb-3xs text-xs font-mono uppercase tracking-widest fg-neutral-11">Team</li>
-    <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-user-plus"></i><span class="grow">Invite a new member</span></li>
+    <li role="option" aria-selected="false" class="flex items-center h-control px-control rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-user-plus"></i><span class="grow">Invite a new member</span></li>
   </ul>
   <div class="flex flex-wrap items-center gap-md px-md py-xs border-t border-neutral-4 text-sm fg-neutral-11">
     <span>↑ ↓ to move</span><span>↵ to open</span><span>Esc to close</span>

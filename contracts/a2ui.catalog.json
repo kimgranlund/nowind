@@ -920,7 +920,7 @@
             },
             "required": []
           },
-          "description": "With display cards: the options as cards, in order."
+          "description": "With display cards or joined: the options, in order."
         },
         "value": {
           "anyOf": [
@@ -948,9 +948,10 @@
           "enum": [
             "list",
             "chips",
-            "cards"
+            "cards",
+            "joined"
           ],
-          "description": "list stacks radios or checkboxes; chips sets them in a row as pills; cards stacks each as a bordered card with a line under its label and a figure at its end (a plan and its price), from choices.",
+          "description": "list stacks radios or checkboxes; chips sets them in a row as pills; cards stacks each as a bordered card with a line under its label and a figure at its end (a plan and its price), from choices. joined stacks the same rows in one frame, a hairline between them, the chosen row filled to the frame's edge: options that belong together (a plan).",
           "default": "list"
         }
       },
@@ -9925,7 +9926,7 @@
             {
               "id": "plans",
               "label": "Plan",
-              "display": "cards",
+              "display": "joined",
               "choices": [
                 {
                   "label": "Monthly",
@@ -9962,7 +9963,7 @@
             {
               "id": "plans",
               "label": "Plan",
-              "display": "cards",
+              "display": "joined",
               "choices": [
                 {
                   "label": "Monthly",

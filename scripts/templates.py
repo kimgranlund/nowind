@@ -208,7 +208,7 @@ def top(path):
     <a href="{rel("index.html", path)}" class="inline-flex items-center gap-gutter-half no-underline fg-inverse hover:fg-inverse-weak transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-subtitle">Nowind</span><span class="text-kicker fg-inverse-weak">__VERSION__</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-center gap-lg">{secs}</nav>
     <span class="flex items-center gap-2xs ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent bg-transparent fg-inverse-weak hover:fg-inverse cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
-    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested no-underline fg-inverse-weak hover:fg-inverse transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
+    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-nested rounded-xs border border-transparent no-underline fg-inverse-weak hover:fg-inverse transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
   </div>
 </header>
 <div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-surface rounded-md bg fg border border-neutral-4 shadow-lg">
@@ -1636,7 +1636,7 @@ def geometry_audit():
             if t == "summary" and not toks & {"h-control", "size-control"}: return None  # a disclosure row, not a control
             if role == "tab" or "border-b-2" in toks: return "tab"
             return "control"
-        if "cursor-text" in toks or ("h-control" in toks and any(k.tag in ("input", "select", "textarea") for k in n.kids)): return "field box"
+        if "cursor-text" in toks or (t not in ("td", "th") and "h-control" in toks and any(k.tag in ("input", "select", "textarea") for k in n.kids)): return "field box"
         if "rounded-full" in toks and n.alltext().strip() and not toks & SQUARE_CLASSES: return "badge"
         if "rounded-full" in toks and toks & SQUARE_CLASSES: return "round marker"
         if "popover" in n.attrs or ("absolute" in toks and "rounded-md" in toks): return "tooltip" if "bg-neutral-12" in toks else "popover"
@@ -1693,6 +1693,8 @@ def geometry_audit():
             if "h" in req and not any(H(t) for t in n.toks) and k != "badge":
                 if not (k == "badge" and n.has_btn if hasattr(n, "has_btn") else False):
                     out.append((where, k, f"no height class (contract: {' or '.join(sorted(hs))})", label))
+            if k in ("control", "control sm", "control lg", "control xl", "small control", "field box") and not any(re.fullmatch(r"border(-[0-9])?", t) for t in n.toks):
+                out.append((where, k, "no border width (contract: border, with border-transparent where it shows none), so it sizes like the controls beside it", label))
             if "r" in req and not any(RAD(t) for t in n.toks):
                 out.append((where, k, f"no corner class (contract: {' or '.join(sorted(rs))})", label))
     return out
@@ -1745,6 +1747,8 @@ def lint_examples():
                     seen[pr] = t
             if "rounded-full" in toks and any(re.fullmatch(r"p-(3xs|2xs|xs|sm)", t) for t in toks) and re.match(r"[^<]*[A-Za-z0-9+]", html_[m.end():]) and not re.match(r"\s*<", html_[m.end():]):
                 out.append(f"{where}: a round <{tag}> holding text is sized by padding, so it is an oval. Fix: size-nested or size-control (and shrink-0).")
+            if tag == "a" and (SIZED_CLASSES | {"h-full"}) & set(toks) and not {"no-underline", "underline"} & set(toks):
+                out.append(f"{where}: a link drawn as a control keeps the browser's underline (under its icon or label). Fix: add no-underline.")
             if tag in ("button", "a") and re.match(r"\s*<i\b[^>]*></i>\s*</" + tag + ">", html_[m.end():]) and (any(t.startswith(("px-", "py-", "h-")) and not (t == "h-full" and "aspect-square" in toks) for t in toks) or not any(re.fullmatch(r"p-[a-z0-9]+|size-[a-z0-9-]+|aspect-square", t) for t in toks)):
                 out.append(f"{where}: an icon-only <{tag}> isn't square. Fix: size-control or size-nested (or one padding on all sides), no px-/py-.")
             if (tag in ("button", "select") or "cursor-text" in toks or (role and role.group(1) in ("tab", "option", "menuitem"))) and any(t in ("py-xs", "py-3xs") for t in toks) and any(re.fullmatch(r"p[xse]-.+", t) for t in toks):

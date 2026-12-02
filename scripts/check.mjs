@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy fifty-three ways, several at once, and confirm each check fails;
+//   node scripts/check.mjs --self-test  break a copy fifty-five ways, several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
@@ -335,6 +335,8 @@ const BREAKS = [
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>'), "sits beside larger controls"],
   ["ladder corner off its height", "site/components.html", (s) => s.replace("h-control-sm px-control-sm rounded-xs", "h-control-sm px-control-sm rounded-sm"), "control sm: corner rounded-sm"],
+  ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-control[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
+  ["control with no border width", "site/components.html", (s) => s.replace("h-control-sm px-control-sm rounded-xs state border border-transparent", "h-control-sm px-control-sm rounded-xs state"), "no border width"],
   ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-nested )px-2xs( rounded-full border)/, "$1px-sm$2"), "badge: padding px-sm"],
   ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-md rounded-md bg-neutral-1 border border-neutral-4', '<div class="p-md rounded-sm bg-neutral-1 border border-neutral-4'), "card: corner rounded-sm"],
   ["class that doesn't exist", "site/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],

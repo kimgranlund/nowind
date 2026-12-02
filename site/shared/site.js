@@ -52,7 +52,7 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-gutter h-control px-control rounded-sm no-underline fg hover:bg-component-accent-1 hover:fg-accent-1-weak selected:bg-solid-accent-1 selected:fg-on-solid-accent-1">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline fg hover:bg-component-accent-1 hover:fg-accent-1-weak selected:bg-solid-accent-1 selected:fg-on-solid-accent-1">
         <i class="icon ph ${KINDS[r[2]]} opacity-70"></i>
         <span class="grow shrink-0 max-w-full truncate ${r[2] === "Class" ? "text-mono-sm" : "text-body-md"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}

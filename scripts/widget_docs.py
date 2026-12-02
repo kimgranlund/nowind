@@ -40,9 +40,9 @@ WIDGETS = [
     },
     {
         "slug": "compare", "since": "0.24.0", "name": "A or B", "icon": "ph-arrows-left-right", "group": "Deciding",
-        "summary": "Two options side by side: a segmented control in a small widget, both as option cards with their price at the end in a medium one, and the facts that tell them apart and Continue in a large one.",
+        "summary": "Two options side by side: a segmented control in a small widget, both as rows joined in one frame with their price at the end in a medium one, and the facts that tell them apart and Continue in a large one.",
         "components": ["segmented", "choice-group", "button", "description-list"],
-        "use": ["Show both as option cards (a choice group, display cards), each with its price at its end, so one tap picks and the choice stays visible.", "Put the figure people compare (a price) in the same place on both sides, with its period (a month, a year) beside it."],
+        "use": ["Show both as joined rows (a choice group, display joined), each with its price at its end, so one tap picks and the choice stays visible.", "Put the figure people compare (a price) in the same place on both sides, with its period (a month, a year) beside it."],
         "avoid": ["More than two options; use Multiple choice or a pricing pattern.", "Facts that are the same on both sides; list only what tells them apart."],
     },
     {
