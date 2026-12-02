@@ -60,7 +60,7 @@
           {
             "part": "line-icon",
             "element": "i",
-            "class": "icon ph ph-{icon} fg-{tone}-11"
+            "class": "icon icon-lg ph ph-{icon} fg-{tone}-11"
           },
           {
             "part": "line-text",

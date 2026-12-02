@@ -325,7 +325,7 @@ COMPONENTS = [
         "summary": "A message about the page or a task, tinted by its status. One line sits in the geometry of a field; a titled alert puts a large icon beside its title and the detail below.",
         "html": """<div class="flex flex-col gap-xs max-w-form">
   <div class="flex items-center gap-gutter py-xs ps-xs pe-sm rounded-md border border-info-6 bg-info-3" role="status">
-    <i class="icon ph ph-info fg-info-11"></i>
+    <i class="icon icon-lg ph ph-info fg-info-11"></i>
     <span class="text-base fg-info-12">A new version is available.</span>
   </div>
   <div class="flex flex-col gap-3xs p-xs rounded-md border border-warning-6 bg-warning-3" role="status">
@@ -340,7 +340,7 @@ COMPONENTS = [
             {"id": "single-line", "label": "One line",
              "summary": "One sentence, no title: the alert takes a field's height and padding (py-xs, ps-xs at the icon edge) and the titled alert's corner (rounded-md) and the base icon size, so it lines up with the controls around it.",
              "html": """<div class="flex items-center gap-gutter py-xs ps-xs pe-sm rounded-md border border-success-6 bg-success-3 max-w-form" role="status">
-  <i class="icon ph ph-check-circle fg-success-11"></i>
+  <i class="icon icon-lg ph ph-check-circle fg-success-11"></i>
   <span class="text-base fg-success-12">Payment received.</span>
 </div>"""},
             {"id": "titled", "label": "Title, detail and actions",
@@ -364,7 +364,7 @@ COMPONENTS = [
         "slug": "toast", "since": "0.6.0", "name": "Toast", "icon": "ph-bell-ringing", "group": "Status",
         "summary": "A brief confirmation on the inverse colours. One line keeps its action inline; a toast with detail stacks title, detail and actions in one text column, with the icon and dismiss on the first line.",
         "html": """<div class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-  <i class="icon ph ph-check-circle fg-success-9"></i>
+  <i class="icon icon-lg ph ph-check-circle fg-success-9"></i>
   <span class="text-base fg-neutral-1">Changes saved</span>
   <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
 </div>""",
@@ -373,16 +373,16 @@ COMPONENTS = [
              "summary": "Several toasts at once sit in one list at the end edge, newest at the bottom, a small gap apart (<code>gap-2xs</code>), each its own width. An error takes <code>role=\"alert\"</code>; the others stay <code>status</code>.",
              "html": """<ol role="list" aria-label="Notifications" class="flex flex-col items-end gap-2xs">
     <li class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="alert">
-      <i class="icon ph ph-x-circle fg-danger-9"></i>
+      <i class="icon icon-lg ph ph-x-circle fg-danger-9"></i>
       <span class="text-base fg-neutral-1">Upload failed</span>
       <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Retry</span></button>
     </li>
     <li class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-      <i class="icon ph ph-info fg-info-9"></i>
+      <i class="icon icon-lg ph ph-info fg-info-9"></i>
       <span class="text-base fg-neutral-1">Export started</span>
     </li>
     <li class="flex items-center gap-gutter p-2xs w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-      <i class="icon ph ph-check-circle fg-success-9"></i>
+      <i class="icon icon-lg ph ph-check-circle fg-success-9"></i>
       <span class="text-base fg-neutral-1">Changes saved</span>
       <button class="inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
     </li>
@@ -391,7 +391,7 @@ COMPONENTS = [
              "summary": "Fixed slots: icon, a text column (title, detail, actions) and dismiss. <code>items-start</code> keeps the icon and dismiss on the title's line however the text wraps (the icon box and the title's line are both one slot tall). The toast pads <code>p-xs</code> on every side and the dismiss nests its corner with <code>rounded-inner</code>.",
              "html": """<div class="flex flex-col gap-2xs max-w-form">
   <div class="flex items-start gap-gutter p-xs rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-    <i class="icon ph ph-check-circle fg-success-9"></i>
+    <i class="icon icon-lg ph ph-check-circle fg-success-9"></i>
     <div class="grow min-w-0 flex flex-col gap-3xs">
       <span class="text-lg font-medium fg-neutral-1">Invite sent</span>
       <span class="text-sm fg-neutral-8">grace@example.com can now join the workspace.</span>
@@ -400,7 +400,7 @@ COMPONENTS = [
     <button class="inline-flex items-center justify-center size-nested rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Dismiss"><i class="icon icon-sm ph-bold ph-x"></i></button>
   </div>
   <div class="flex items-start gap-gutter p-xs rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-    <i class="icon ph ph-x-circle fg-danger-9"></i>
+    <i class="icon icon-lg ph ph-x-circle fg-danger-9"></i>
     <div class="grow min-w-0 flex flex-col gap-3xs">
       <span class="text-lg font-medium fg-neutral-1">Upload failed</span>
       <span class="text-sm fg-neutral-8">report.pdf is over the 10 MB limit.</span>
