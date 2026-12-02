@@ -41,10 +41,9 @@
     },
     {
       "id": "clear",
-      "component": "button",
+      "component": "icon-button",
       "label": "Clear search",
       "icon": "x",
-      "size": "icon",
       "tone": "ghost",
       "action": {
         "name": "clear"

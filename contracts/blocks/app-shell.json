@@ -245,11 +245,10 @@
     },
     {
       "id": "alerts",
-      "component": "button",
+      "component": "icon-button",
       "label": "Notifications",
       "icon": "bell",
       "tone": "ghost",
-      "size": "icon",
       "action": {
         "name": "notifications"
       }
@@ -362,11 +361,10 @@
     },
     {
       "id": "close",
-      "component": "button",
+      "component": "icon-button",
       "label": "Close copilot",
       "icon": "x",
       "tone": "ghost",
-      "size": "icon",
       "action": {
         "name": "close-panel"
       }

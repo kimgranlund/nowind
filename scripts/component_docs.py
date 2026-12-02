@@ -231,19 +231,29 @@ def otp(fid, label, value="", invalid=False, script=True):
 COMPONENTS = [
     {
         "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
-        "summary": "Starts an action. One control height tall. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
+        "summary": "Starts an action. One control height tall by default, on a ladder of five sizes. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
         "html": f"""<div class="flex flex-wrap items-center gap-sm">
   <button class="{BTN_PRIMARY}"><span>Save changes</span></button>
   <button class="{BTN_SECONDARY}"><i class="icon ph ph-download-simple"></i><span>Export</span></button>
   <button class="{BTN} state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Cancel</span></button>
   <button class="{BTN} state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash"></i><span>Delete</span></button>
 </div>""",
+        "examples": [
+            {"id": "ladder", "label": "Control ladder",
+             "summary": "The control ladder steps one margin at a time: <code>h-control-sm px-control-sm</code>, <code>h-control px-control</code>, <code>h-control-lg px-control-lg</code>, <code>h-control-xl px-control-xl</code>, and the corner tracks the height (<code>rounded-xs</code>, <code>rounded-sm</code>, <code>rounded-control-lg</code>, <code>rounded-control-xl</code>: <code>rounded-md</code> and <code>-lg</code> capped so a large button keeps a flat side). These sit anywhere; the smallest, <code>h-nested px-nested</code>, sits only inside an inset container.",
+             "html": """<div class="flex flex-wrap items-center gap-sm">
+  <button class="inline-flex items-center justify-center h-control-sm px-control-sm rounded-xs state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Small</span></button>
+  <button class="inline-flex items-center justify-center h-control px-control rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Default</span></button>
+  <button class="inline-flex items-center justify-center h-control-lg px-control-lg rounded-control-lg state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Large</span></button>
+  <button class="inline-flex items-center justify-center h-control-xl px-control-xl rounded-control-xl state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Extra large</span></button>
+</div>"""},
+        ],
         "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it."],
         "avoid": ["A button for navigation; use a link styled the same way.", "Two primary buttons side by side; make the second secondary."],
     },
     {
         "slug": "icon-button", "since": "0.6.0", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
-        "summary": "A button with only an icon. <code>size-control</code> makes it square and the same height as a text button; <code>size-nested</code> is the small size for inside a toolbar or field.",
+        "summary": "A button with only an icon. <code>size-control</code> makes it square and the same height as a text button; <code>size-control-sm</code>, <code>-lg</code> and <code>-xl</code> follow the control ladder, and <code>size-nested</code> is the small size for inside a toolbar or field.",
         "html": f"""<div class="flex items-center gap-sm">
   <button class="inline-flex items-center justify-center size-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
   <button class="inline-flex items-center justify-center size-control gap-gutter rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast cursor-pointer" aria-label="Add"><i class="icon ph-bold ph-plus"></i></button>

@@ -347,7 +347,7 @@ PATTERNS = [
     },
     {
         "slug": "no-results", "since": "0.20.0", "name": "No results", "icon": "ph-magnifying-glass-minus", "group": "Feedback",
-        "components": ["text-field", "empty-state", "button"],
+        "components": ["icon-button", "text-field", "empty-state", "button"],
         "summary": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
         "html": f"""<div class="flex flex-col gap-md max-w-form">
   <div class="{BOX}"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="search" aria-label="Search projects" value="quarterly forcast"><button class="inline-flex items-center justify-center size-nested shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Clear search"><i class="icon icon-sm ph-bold ph-x"></i></button></div>

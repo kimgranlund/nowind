@@ -11,41 +11,36 @@
     {
       "class": "btn-primary",
       "recipe": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
-      "use": "The primary tone for btn, btn-sm or icon-btn."
+      "use": "The primary tone for btn."
     },
     {
       "class": "btn-secondary",
       "recipe": "border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11",
-      "use": "The secondary tone for btn, btn-sm or icon-btn."
+      "use": "The secondary tone for btn."
     },
     {
       "class": "btn-soft",
       "recipe": "border-transparent bg-accent-1-3 fg-accent-1-11",
-      "use": "The soft tone for btn, btn-sm or icon-btn."
+      "use": "The soft tone for btn."
     },
     {
       "class": "btn-ghost",
       "recipe": "border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11",
-      "use": "The ghost tone for btn, btn-sm or icon-btn."
+      "use": "The ghost tone for btn."
     },
     {
       "class": "btn-danger",
       "recipe": "border-transparent bg-danger-9 fg-danger-contrast",
-      "use": "The danger tone for btn, btn-sm or icon-btn."
-    },
-    {
-      "class": "btn-sm",
-      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-nested px-nested rounded-inner font-medium text-base",
-      "use": "A small button inside an inset container (a toolbar, field or segmented group), never beside full-size controls."
+      "use": "The danger tone for btn."
     },
     {
       "class": "icon-btn",
-      "recipe": "inline-flex items-center justify-center state border cursor-pointer size-control shrink-0 rounded-sm",
-      "use": "A square button holding one icon; give it an aria-label and a tone."
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer size-control rounded-sm gap-gutter",
+      "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
     },
     {
       "class": "field",
-      "recipe": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition text-base",
+      "recipe": "flex items-center gap-gutter border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition h-control px-control rounded-sm text-base",
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
     },
     {

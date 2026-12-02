@@ -62,6 +62,17 @@
       "default": false,
       "description": "Tabular figures, for a value read or compared as a number (an amount, a phone number, a code)."
     },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "md",
+      "description": "The box on the control ladder: md beside buttons of the default size; sm in a dense row; lg and xl for a prominent field (a hero's search). Match the buttons beside it. The corner tracks the height."
+    },
     "inheritSize": {
       "type": "boolean",
       "default": false,
@@ -85,8 +96,14 @@
       {
         "part": "box",
         "element": "div",
-        "class": "flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
+        "class": "flex items-center gap-gutter border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
         "variants": {
+          "size": {
+            "sm": "h-control-sm px-control-sm rounded-xs",
+            "md": "h-control px-control rounded-sm",
+            "lg": "h-control-lg px-control-lg rounded-control-lg",
+            "xl": "h-control-xl px-control-xl rounded-control-xl"
+          },
           "inheritSize": {
             "false": "text-base",
             "true": ""
@@ -166,6 +183,7 @@
       "part": "box",
       "from": [
         "base",
+        "size.md",
         "inheritSize.false"
       ],
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."

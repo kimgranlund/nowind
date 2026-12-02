@@ -51,6 +51,14 @@ TITLES.update({f"docs/w-{x['slug']}.html": x["name"] for x in WIDGETS})
 TITLES["docs/widgets-index.html"] = "Widgets"
 # Each contract's alternatives and rendered don'ts, by docs slug (scripts/contracts.mjs renders them).
 _EXTRAS = None
+
+# The control ladder, one margin a step: xs (nested), sm, md (control), lg, xl. Each size has a height, a square and
+# a padding class, and its corner tracks its height.
+LADDER = {"xs": ("h-nested", "size-nested", "px-nested", {"rounded-inner", "rounded-xs"}), "sm": ("h-control-sm", "size-control-sm", "px-control-sm", {"rounded-xs"}), "md": ("h-control", "size-control", "px-control", {"rounded-sm"}), "lg": ("h-control-lg", "size-control-lg", "px-control-lg", {"rounded-control-lg"}), "xl": ("h-control-xl", "size-control-xl", "px-control-xl", {"rounded-control-xl"})}
+SIZED_CLASSES = {c for h, q, _, _ in LADDER.values() for c in (h, q)}
+SQUARE_CLASSES = {q for _, q, _, _ in LADDER.values()}
+CTRL_PAD = {p for _, _, p, _ in LADDER.values()}
+
 def contract_extras(slug):
     global _EXTRAS
     if _EXTRAS is None:
@@ -784,7 +792,7 @@ SEMANTIC_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|secti
 
 def is_semantic(cat, k):
     """Semantic classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-md, border-warning-7)."""
-    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|gap-gutter(-half)?|gap-px", k):
+    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|(h|size|min-w|px)-control-(sm|lg|xl)|rounded-control-(lg|xl)|gap-gutter(-half)?|gap-px", k):
         return False  # icon sizes and control lengths are derived from the base size, like the space scale, not roles
     if cat in SEMANTIC_CATS or (cat != "Layout and misc" and SEMANTIC_WORDS.search(k)):
         return True
@@ -1033,8 +1041,8 @@ MATERIAL_DEMOS = {
 CONV_DEMOS = [
     ("buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>.",
      '<div class="flex flex-wrap gap-xs">\n  <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>\n  <button class="btn btn-secondary"><span>Cancel</span></button>\n  <button class="btn btn-soft"><span>Soft</span></button>\n  <button class="btn btn-ghost"><span>Ghost</span></button>\n  <button class="btn btn-danger"><i class="icon ph ph-trash"></i><span>Delete</span></button>\n  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n</div>'),
-    ("small", "Small buttons and segments", "<code>btn-sm</code> and <code>segment</code> sit only inside an inset container: a toolbar padded <code>p-3xs</code>, or a <code>segmented</code> group.",
-     '<div class="flex flex-wrap items-center gap-sm">\n  <div class="inline-flex items-center gap-3xs p-3xs rounded-md border border-neutral-4 bg-neutral-2" role="toolbar" aria-label="Formatting">\n    <button class="btn-sm btn-ghost"><i class="icon icon-sm ph-bold ph-text-b"></i><span>Bold</span></button>\n    <button class="btn-sm btn-ghost"><i class="icon icon-sm ph-bold ph-link"></i><span>Link</span></button>\n  </div>\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
+    ("small", "Segments", "<code>segment</code> sits only inside a <code>segmented</code> group. Other sizes on the control ladder (<code>h-control-sm px-control-sm rounded-xs</code> and up) are utilities, with no shorthand. <code>icon-btn</code> now comes from Icon button.",
+     '<div class="flex flex-wrap items-center gap-sm">\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
     ("fields", "Fields and badges", "<code>field</code> is the box; the input inside stays bare. Wrap a badge's text in a <code>span</code>.",
      '<div class="flex flex-col gap-md max-w-form">\n  <div class="flex flex-col gap-2xs">\n    <label for="cv-email" class="text-sm font-medium">Email</label>\n    <div class="field">\n      <i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i>\n      <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">\n    </div>\n  </div>\n  <div class="flex flex-wrap gap-2xs">\n    <span class="badge badge-neutral"><span>Draft</span></span>\n    <span class="badge badge-success"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span>\n    <span class="badge badge-warning"><span>Pending</span></span>\n    <span class="badge badge-danger"><span>Failed</span></span>\n    <span class="badge badge-info"><span>New</span></span>\n  </div>\n</div>'),
     ("cards", "Cards", "<code>card</code> pads and rounds; lay its content out with utilities.",
@@ -1396,7 +1404,7 @@ def type_audit():
 
     def is_control(n):
         role = n.attrs.get("role", "")
-        sized = bool({"h-control", "h-nested", "size-control", "size-nested"} & set(n.toks)) and n.tag in ("a", "button", "div", "td", "input")
+        sized = bool(SIZED_CLASSES & set(n.toks)) and n.tag in ("a", "button", "div", "td", "input")
         return n.tag in ("button", "select", "summary", "textarea", "input") or role in ("tab", "option", "menuitem") or sized or "cursor-text" in n.toks
 
     def kind(n):
@@ -1603,13 +1611,13 @@ def geometry_audit():
     """Check every part in the examples against the geometry contract (geometryContract in
     theme/theme.geometry.manifest.json): each part gets a kind, and its height, padding, gap and corner classes must be
     the kind's. Returns a list of (where, kind, problem, element)."""
-    H = lambda t: re.fullmatch(r"h-(control|nested|full|header)|size-(control|nested)|min-h-.+", t)
+    H = lambda t: re.fullmatch(r"h-(control(-sm|-lg|-xl)?|nested|full|header)|size-(control(-sm|-lg|-xl)?|nested)|min-h-.+", t)
     PAD = lambda t: re.fullmatch(r"p[xytbse]?-[a-z0-9]+", t)
     GAP = lambda t: re.fullmatch(r"gap-[a-z0-9-]+", t) and not t.startswith(("gap-x-", "gap-y-"))
     RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
 
     def is_ctrl(n):
-        return n.tag in ("button", "select", "summary") or n.attrs.get("role") in ("tab", "option", "menuitem") or (n.tag == "a" and bool({"h-control", "h-nested", "size-control", "size-nested", "h-full"} & set(n.toks)))
+        return n.tag in ("button", "select", "summary") or n.attrs.get("role") in ("tab", "option", "menuitem") or (n.tag == "a" and bool((SIZED_CLASSES | {"h-full"}) & set(n.toks)))
 
     def kind(n):
         t, toks, role = n.tag, set(n.toks), n.attrs.get("role", "")
@@ -1618,17 +1626,19 @@ def geometry_audit():
         if t == "kbd": return "keycap"
         if "border-2" in toks and "h-control" in toks and role in ("group", "toolbar"): return "control box"
         if is_ctrl(n) and {"p-0", "border-0"} <= toks: return None  # a bare slot (select, selectedcontent) inside a field box: the box owns the geometry
-        if is_ctrl(n) and any(a.tag in ("th", "td") for a in n.ancestors()) and not toks & {"h-control", "h-nested", "size-control", "size-nested"}: return "control in a cell"
+        if is_ctrl(n) and any(a.tag in ("th", "td") for a in n.ancestors()) and not toks & SIZED_CLASSES: return "control in a cell"
         if is_ctrl(n):
             if {"px-0", "border-0", "bg-transparent"} <= toks and t in ("button", "summary"): return "text trigger"
             if "h-full" in toks: return "item in a control box"
             if toks & {"h-nested", "size-nested"}: return "small control"
+            for z in ("sm", "lg", "xl"):
+                if toks & set(LADDER[z][:2]): return f"control {z}"
             if t == "summary" and not toks & {"h-control", "size-control"}: return None  # a disclosure row, not a control
             if role == "tab" or "border-b-2" in toks: return "tab"
             return "control"
         if "cursor-text" in toks or ("h-control" in toks and any(k.tag in ("input", "select", "textarea") for k in n.kids)): return "field box"
-        if "rounded-full" in toks and n.alltext().strip() and not toks & {"size-nested", "size-control"}: return "badge"
-        if "rounded-full" in toks and toks & {"size-nested", "size-control"}: return "round marker"
+        if "rounded-full" in toks and n.alltext().strip() and not toks & SQUARE_CLASSES: return "badge"
+        if "rounded-full" in toks and toks & SQUARE_CLASSES: return "round marker"
         if "popover" in n.attrs or ("absolute" in toks and "rounded-md" in toks): return "tooltip" if "bg-neutral-12" in toks else "popover"
         if t == "dialog" or role == "dialog": return "dialog"
         if role in ("status", "alert"):
@@ -1646,10 +1656,11 @@ def geometry_audit():
         "control in a cell": (None, set(), {"gap-gutter-half"}, set()),
         "field box": ({"h-control"}, {"px-control"}, {"gap-gutter"}, {"rounded-sm"}),
         "small control": ({"h-nested", "size-nested"}, {"px-nested"}, {"gap-gutter-half"}, {"rounded-inner", "rounded-xs", "rounded-full"}),
+        **{f"control {z}": (set(LADDER[z][:2]), {LADDER[z][2]}, {"gap-gutter"}, LADDER[z][3] | {"rounded-full"}) for z in ("sm", "lg", "xl")},  # the corner tracks the height
         "item in a control box": ({"h-full"}, {"px-nested"}, {"gap-gutter-half"}, {"rounded-inner"}),
         "control box": ({"h-control"}, set(), set(), {"rounded-sm"}),
         "badge": ({"h-nested"}, {"px-nested", "px-2xs"}, set(), {"rounded-full"}),
-        "round marker": ({"size-nested", "size-control"}, {"p-0"}, None, {"rounded-full"}),
+        "round marker": ({q for _, q, _, _ in LADDER.values()}, {"p-0"}, None, {"rounded-full"}),
         "keycap": ({"h-nested"}, {"px-3xs"}, set(), {"rounded-xs"}),
         "card": (None, {"p-md", "p-0"}, set(), {"rounded-md"}),  # no gap: a card's parts stack with space-y-* or their own padding
         "option card": (None, {"p-sm"}, {"gap-sm"}, {"rounded-sm"}),
@@ -1659,7 +1670,7 @@ def geometry_audit():
         "toast": (None, {"p-xs"}, {"gap-xs"}, {"rounded-md"}),
         "dialog": (None, {"p-lg", "p-inset"}, {"gap-md"}, {"rounded-lg", "rounded-md"}),
     }
-    REQUIRED = {"control": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
+    REQUIRED = {"control": "h", "control sm": "h", "control lg": "h", "control xl": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
     out = []
     for where, html_ in example_sources():
         for n in parse_tree(html_):
@@ -1667,6 +1678,9 @@ def geometry_audit():
             if not k: continue
             hs, ps, gs, rs = RULES[k]
             label = f"<{n.tag} class=\"{' '.join(n.toks)[:90]}\">"
+            if k == "field box":
+                for z in ("sm", "lg", "xl"):
+                    if LADDER[z][0] in n.toks: hs, ps, rs = {LADDER[z][0]}, {LADDER[z][2]}, LADDER[z][3]  # a field box on the ladder: its corner tracks its height
             if k == "control" and any("border-2" in a.toks and a.toks for a in n.ancestors()):
                 rs = rs | {"rounded-inner"}  # an item in a 2px-inset box nests its corner
             fams = [("height", H, hs), ("padding", PAD, ps), ("gap", GAP, gs), ("corner", RAD, rs)]
@@ -1731,11 +1745,11 @@ def lint_examples():
                     seen[pr] = t
             if "rounded-full" in toks and any(re.fullmatch(r"p-(3xs|2xs|xs|sm)", t) for t in toks) and re.match(r"[^<]*[A-Za-z0-9+]", html_[m.end():]) and not re.match(r"\s*<", html_[m.end():]):
                 out.append(f"{where}: a round <{tag}> holding text is sized by padding, so it is an oval. Fix: size-nested or size-control (and shrink-0).")
-            if tag in ("button", "a") and re.match(r"\s*<i\b[^>]*></i>\s*</" + tag + ">", html_[m.end():]) and (any(t.startswith(("px-", "py-", "h-")) and not (t == "h-full" and "aspect-square" in toks) for t in toks) or not any(re.fullmatch(r"p-[a-z0-9]+|size-[a-z0-9]+|aspect-square", t) for t in toks)):
+            if tag in ("button", "a") and re.match(r"\s*<i\b[^>]*></i>\s*</" + tag + ">", html_[m.end():]) and (any(t.startswith(("px-", "py-", "h-")) and not (t == "h-full" and "aspect-square" in toks) for t in toks) or not any(re.fullmatch(r"p-[a-z0-9]+|size-[a-z0-9-]+|aspect-square", t) for t in toks)):
                 out.append(f"{where}: an icon-only <{tag}> isn't square. Fix: size-control or size-nested (or one padding on all sides), no px-/py-.")
             if (tag in ("button", "select") or "cursor-text" in toks or (role and role.group(1) in ("tab", "option", "menuitem"))) and any(t in ("py-xs", "py-3xs") for t in toks) and any(re.fullmatch(r"p[xse]-.+", t) for t in toks):
                 out.append(f"{where}: <{tag}> is sized by padding. Fix: a control takes the control geometry (h-control px-control, h-nested px-nested; size-control or size-nested when it holds only an icon).")
-            if any(t in ("h-control", "h-nested", "size-control", "size-nested") for t in toks) and any(re.fullmatch(r"gap-(3xs|2xs|xs|sm)", t) for t in toks):
+            if any(t in SIZED_CLASSES for t in toks) and any(re.fullmatch(r"gap-(3xs|2xs|xs|sm)", t) for t in toks):
                 out.append(f"{where}: <{tag}> spaces its parts with a space step. Fix: a control spaces an edge icon and its label with its cells (no gap class); between more inner parts (a field's input, a shortcut) it uses the control gap (gap-gutter, gap-gutter-half when nested).")
             if "border" in toks and any(re.fullmatch(r"py-(3xs|2xs|xs|sm)", t) for t in toks) and re.match(r'\s*(?:<[^>]+>[^<]*</[^>]+>\s*|<[^/>][^>]*>\s*)?<(?:input|select|textarea)\b', html_[m.end():]):
                 out.append(f"{where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-gutter h-control px-control rounded-sm border … cursor-text) with a bare input inside.")
@@ -1766,10 +1780,10 @@ def lint_examples():
             def handle_endtag(self, tag):
                 if len(self.stack) > 1:
                     kids = self.stack.pop()
-                    if any({"h-nested", "size-nested"} & set(k) for k in kids) and any({"h-control", "size-control"} & set(k) for k in kids): self.bad += 1
+                    if any({"h-nested", "size-nested"} & set(k) for k in kids) and any((SIZED_CLASSES - {"h-nested", "size-nested"}) & set(k) for k in kids): self.bad += 1
         rows = Rows(); rows.feed(html_)
         if rows.bad:
-            out.append(f"{where}: a small control (h-nested, size-nested) sits beside full-size controls. Fix: put it in an inset container (p-inset rounded-sm), such as a toolbar, or use the full size.")
+            out.append(f"{where}: a small control (h-nested, size-nested) sits beside larger controls. Fix: put it in an inset container (p-inset rounded-sm), such as a toolbar, or use a larger size (h-control-sm and up sit anywhere).")
         for cls in re.findall(r'class="([^"]+)"', html_):
             for t in cls.split():
                 base = t.split(":")[-1]
@@ -2023,7 +2037,7 @@ def _box_props(decl_props):
     return out
 
 
-BOX_CLASSES = {"h-control", "h-nested", "h-header", "size-control", "size-nested"}
+BOX_CLASSES = {"h-header"} | SIZED_CLASSES
 VOID = {"input", "img", "br", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"}
 
 def _parent_classes(text, pos):
@@ -2086,7 +2100,7 @@ def expand_defaults(html_):
             return m.group(0)
         cm = re.search(r'class="([^"]*)"', attrs)
         own = cm.group(1).split() if cm else []
-        if {"px-control", "px-nested"} & set(own) and not _keeps_gap(rest.split(f"</{tag}>")[0]):  # a control built from cells spaces an icon and one label with them, not the default gap
+        if CTRL_PAD & set(own) and not _keeps_gap(rest.split(f"</{tag}>")[0]):  # a control built from cells spaces an icon and one label with them, not the default gap
             st = st.replace(" gap-gutter", "")
         if "h-full" in own and "aspect-square" not in own and BOX_CLASSES & set(_parent_classes(m.string, m.start())):
             st = st.replace("h-control ", "")  # an item that fills its control box drops the default height, as the generator's h-full rule does

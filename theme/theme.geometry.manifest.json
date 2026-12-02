@@ -258,7 +258,7 @@
       "token": "--nested-height",
       "formula": "slot",
       "at16": "24px",
-      "use": "Height of a small control and of a control nested in another."
+      "use": "Height of a small control and of a control nested in another: xs on the control ladder, only inside an inset container."
     },
     {
       "token": "--control-padding",
@@ -283,6 +283,67 @@
       "formula": "(nested height − icon box) ÷ 2 − border, at least 0",
       "at16": "0px",
       "use": "Inline padding of a small control on an icon side: the icon's box fills the small control's height, a square cell."
+    },
+    {
+      "token": "--radius-control-lg",
+      "formula": "min(radius md, lg height ÷ 2 − margin)",
+      "use": "Corner of an lg control: tracks the height as rounded-md, capped so a flat side always shows (never a pill); class rounded-control-lg."
+    },
+    {
+      "token": "--radius-control-xl",
+      "formula": "min(radius lg, xl height ÷ 2 − margin)",
+      "use": "Corner of an xl control: tracks the height as rounded-lg, capped so a flat side always shows; class rounded-control-xl."
+    },
+    {
+      "token": "--control-height-sm",
+      "formula": "slot + margin",
+      "at14": "25px",
+      "at16": "31px",
+      "use": "Height of a small control (sm on the ladder xs nested, sm, md control, lg, xl: one margin a step); class h-control-sm, size-control-sm."
+    },
+    {
+      "token": "--control-padding-sm",
+      "formula": "height ÷ 2 − border",
+      "use": "Inline padding of a sm control on a side with text: its half-height cap; class px-control-sm."
+    },
+    {
+      "token": "--control-icon-padding-sm",
+      "formula": "(height − icon box) ÷ 2 − border, at least 0",
+      "use": "Inline padding of a sm control on an icon side, so the icon's box sits in a square cell as tall as the control."
+    },
+    {
+      "token": "--control-height-lg",
+      "formula": "slot + 3 × margin",
+      "at14": "35px",
+      "at16": "45px",
+      "use": "Height of a large control (lg on the ladder xs nested, sm, md control, lg, xl: one margin a step); class h-control-lg, size-control-lg."
+    },
+    {
+      "token": "--control-padding-lg",
+      "formula": "height ÷ 2 − border",
+      "use": "Inline padding of a lg control on a side with text: its half-height cap; class px-control-lg."
+    },
+    {
+      "token": "--control-icon-padding-lg",
+      "formula": "(height − icon box) ÷ 2 − border, at least 0",
+      "use": "Inline padding of a lg control on an icon side, so the icon's box sits in a square cell as tall as the control."
+    },
+    {
+      "token": "--control-height-xl",
+      "formula": "slot + 4 × margin",
+      "at14": "40px",
+      "at16": "52px",
+      "use": "Height of a extra large control (xl on the ladder xs nested, sm, md control, lg, xl: one margin a step); class h-control-xl, size-control-xl."
+    },
+    {
+      "token": "--control-padding-xl",
+      "formula": "height ÷ 2 − border",
+      "use": "Inline padding of a xl control on a side with text: its half-height cap; class px-control-xl."
+    },
+    {
+      "token": "--control-icon-padding-xl",
+      "formula": "(height − icon box) ÷ 2 − border, at least 0",
+      "use": "Inline padding of a xl control on an icon side, so the icon's box sits in a square cell as tall as the control."
     }
   ],
   "levels": [
@@ -619,6 +680,36 @@
         "corner": "rounded-inner at a surface's padding; rounded-xs one inset inside a control",
         "status": "decided",
         "current": "20: 15 rounded-inner, 5 rounded-xs"
+      },
+      {
+        "kind": "control sm",
+        "identify": "a control at h-control-sm or size-control-sm: a compact action anywhere: a card header, a dense row",
+        "height": "h-control-sm (icon only: size-control-sm)",
+        "padding": "px-control-sm",
+        "gap": "none: the cells space it; gap-gutter between inner items when it holds more than an icon and one label",
+        "corner": "rounded-xs: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg rounded-control-lg, xl rounded-control-xl: rounded-md and -lg capped so a flat side shows); rounded-full for a pill",
+        "status": "decided",
+        "current": "the ladder, one margin a step; sits anywhere, unlike xs"
+      },
+      {
+        "kind": "control lg",
+        "identify": "a control at h-control-lg or size-control-lg: a call to action",
+        "height": "h-control-lg (icon only: size-control-lg)",
+        "padding": "px-control-lg",
+        "gap": "none: the cells space it; gap-gutter between inner items when it holds more than an icon and one label",
+        "corner": "rounded-control-lg (rounded-md capped at H/2 − margin): the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg rounded-control-lg, xl rounded-control-xl: rounded-md and -lg capped so a flat side shows); rounded-full for a pill",
+        "status": "decided",
+        "current": "the ladder, one margin a step; sits anywhere, unlike xs"
+      },
+      {
+        "kind": "control xl",
+        "identify": "a control at h-control-xl or size-control-xl: a hero's call to action",
+        "height": "h-control-xl (icon only: size-control-xl)",
+        "padding": "px-control-xl",
+        "gap": "none: the cells space it; gap-gutter between inner items when it holds more than an icon and one label",
+        "corner": "rounded-control-xl (rounded-lg capped at H/2 − margin): the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg rounded-control-lg, xl rounded-control-xl: rounded-md and -lg capped so a flat side shows); rounded-full for a pill",
+        "status": "decided",
+        "current": "the ladder, one margin a step; sits anywhere, unlike xs"
       },
       {
         "kind": "control box",

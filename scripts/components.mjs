@@ -23,7 +23,6 @@ const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Er
 export const RECIPES = [
   contract("btn"),
   ...["primary", "secondary", "soft", "ghost", "danger"].map((t) => contract(`btn-${t}`)),
-  contract("btn-sm"),
   contract("icon-btn"),
   contract("field"),
   contract("badge"),

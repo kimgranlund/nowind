@@ -411,7 +411,7 @@
     },
     "Button": {
       "type": "object",
-      "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use ActionMenu. Not for when it picks one of a few options that stay in view: use Segmented.",
+      "description": "An action: a label, an optional leading icon, a tone and a size. Not for when it goes to another page or place instead of doing something here: use Link. Not for when there are more than three related actions: use ActionMenu. Not for when it picks one of a few options that stay in view: use Segmented.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -421,12 +421,12 @@
         },
         "label": {
           "$ref": "#/$defs/DynamicString",
-          "description": "What the button does. Shown, or the accessible name of an icon button."
+          "description": "What the button does, shown as its label."
         },
         "icon": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "A Phosphor icon before the label (or alone, at size icon)."
+          "description": "A Phosphor icon before the label. For an icon on its own, use Icon button."
         },
         "tone": {
           "enum": [
@@ -441,12 +441,14 @@
         },
         "size": {
           "enum": [
-            "control",
-            "nested",
-            "icon"
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
           ],
-          "description": "control beside other controls; nested only inside an inset container (a toolbar, field or segmented group); icon for a square icon-only button.",
-          "default": "control"
+          "description": "The control ladder, one margin a step: md beside other controls (a field's height); sm for a compact action anywhere (a card header); lg and xl for a call to action; xs only inside an inset container (a toolbar, field or segmented group). The corner tracks the height. An icon-only button is an Icon button.",
+          "default": "md"
         },
         "inheritSize": {
           "$ref": "#/$defs/DynamicBoolean",
@@ -1858,6 +1860,17 @@
           ],
           "description": "square with the control corner; round for a floating or primary action.",
           "default": "square"
+        },
+        "size": {
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "description": "The control ladder, as Button's: md beside other controls; sm, lg and xl anywhere; xs only inside an inset container (with icon-sm). The square corner tracks the height.",
+          "default": "md"
         },
         "action": {
           "$ref": "#/$defs/Action",
@@ -3412,6 +3425,16 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Tabular figures, for a value read or compared as a number (an amount, a phone number, a code).",
           "default": false
+        },
+        "size": {
+          "enum": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "description": "The box on the control ladder: md beside buttons of the default size; sm in a dense row; lg and xl for a prominent field (a hero's search). Match the buttons beside it. The corner tracks the height.",
+          "default": "md"
         },
         "inheritSize": {
           "$ref": "#/$defs/DynamicBoolean",
@@ -5899,12 +5922,11 @@
           "id": "clear",
           "label": "Clear search",
           "icon": "x",
-          "size": "icon",
           "tone": "ghost",
           "action": {
             "name": "clear"
           },
-          "component": "Button"
+          "component": "IconButton"
         },
         {
           "id": "empty",
@@ -7650,11 +7672,10 @@
           "label": "Notifications",
           "icon": "bell",
           "tone": "ghost",
-          "size": "icon",
           "action": {
             "name": "notifications"
           },
-          "component": "Button"
+          "component": "IconButton"
         },
         {
           "id": "main",
@@ -7800,11 +7821,10 @@
           "label": "Close copilot",
           "icon": "x",
           "tone": "ghost",
-          "size": "icon",
           "action": {
             "name": "close-panel"
           },
-          "component": "Button"
+          "component": "IconButton"
         },
         {
           "id": "chat",

@@ -39,16 +39,42 @@
       ],
       "default": "square",
       "description": "square with the control corner; round for a floating or primary action."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "md",
+      "description": "The control ladder, as Button's: md beside other controls; sm, lg and xl anywhere; xs only inside an inset container (with icon-sm). The square corner tracks the height."
     }
   },
   "root": {
     "part": "root",
     "element": "button",
-    "class": "inline-flex items-center justify-center size-control gap-gutter state border cursor-pointer",
+    "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
+      "size|shape=square": {
+        "xs": "size-nested rounded-inner gap-gutter-half",
+        "sm": "size-control-sm rounded-xs gap-gutter",
+        "md": "size-control rounded-sm gap-gutter",
+        "lg": "size-control-lg rounded-control-lg gap-gutter",
+        "xl": "size-control-xl rounded-control-xl gap-gutter"
+      },
+      "size|shape=round": {
+        "xs": "size-nested rounded-full gap-gutter-half",
+        "sm": "size-control-sm rounded-full gap-gutter",
+        "md": "size-control rounded-full gap-gutter",
+        "lg": "size-control-lg rounded-full gap-gutter",
+        "xl": "size-control-xl rounded-full gap-gutter"
+      },
       "shape": {
-        "square": "rounded-sm",
-        "round": "rounded-full"
+        "square": "",
+        "round": ""
       },
       "tone": {
         "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
@@ -123,6 +149,17 @@
         "tone": "primary",
         "shape": "round"
       }
+    }
+  ],
+  "convenience": [
+    {
+      "name": "icon-btn",
+      "part": "root",
+      "from": [
+        "base",
+        "size.md"
+      ],
+      "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
     }
   ]
 }

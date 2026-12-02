@@ -7,16 +7,16 @@
   "a2ui": {
     "name": "Button"
   },
-  "description": "An action: a label, an optional leading icon, a tone and a size. A square icon button is size icon, named by its label in aria-label.",
+  "description": "An action: a label, an optional leading icon, a tone and a size.",
   "props": {
     "label": {
       "type": "string",
       "required": true,
-      "description": "What the button does. Shown, or the accessible name of an icon button."
+      "description": "What the button does, shown as its label."
     },
     "icon": {
       "type": "icon",
-      "description": "A Phosphor icon before the label (or alone, at size icon)."
+      "description": "A Phosphor icon before the label. For an icon on its own, use Icon button."
     },
     "tone": {
       "type": "enum",
@@ -33,12 +33,14 @@
     "size": {
       "type": "enum",
       "values": [
-        "control",
-        "nested",
-        "icon"
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
       ],
-      "default": "control",
-      "description": "control beside other controls; nested only inside an inset container (a toolbar, field or segmented group); icon for a square icon-only button."
+      "default": "md",
+      "description": "The control ladder, one margin a step: md beside other controls (a field's height); sm for a compact action anywhere (a card header); lg and xl for a call to action; xs only inside an inset container (a toolbar, field or segmented group). The corner tracks the height. An icon-only button is an Icon button."
     },
     "inheritSize": {
       "type": "boolean",
@@ -77,9 +79,11 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size": {
-        "control": "h-control px-control rounded-sm font-medium",
-        "nested": "h-nested px-nested rounded-inner font-medium",
-        "icon": "size-control shrink-0 rounded-sm"
+        "xs": "h-nested px-nested rounded-inner font-medium",
+        "sm": "h-control-sm px-control-sm rounded-xs font-medium",
+        "md": "h-control px-control rounded-sm font-medium",
+        "lg": "h-control-lg px-control-lg rounded-control-lg font-medium",
+        "xl": "h-control-xl px-control-xl rounded-control-xl font-medium"
       },
       "tone": {
         "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
@@ -88,7 +92,7 @@
         "ghost": "border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11",
         "danger": "border-transparent bg-danger-9 fg-danger-contrast"
       },
-      "inheritSize|size!=icon": {
+      "inheritSize": {
         "false": "text-base",
         "true": ""
       }
@@ -96,8 +100,7 @@
     "attrs": {
       "type": "{type}",
       "disabled": "{disabled}",
-      "aria-pressed": "{pressed}",
-      "aria-label": "{label|size=icon}"
+      "aria-pressed": "{pressed}"
     },
     "children": [
       {
@@ -109,7 +112,6 @@
       {
         "part": "label",
         "element": "span",
-        "when": "size!=icon",
         "text": "{label}"
       }
     ]
@@ -120,7 +122,7 @@
       "part": "root",
       "from": [
         "base",
-        "size.control",
+        "size.md",
         "inheritSize.false"
       ],
       "use": "A button: control height and padding, icon gap, control radius, state layer. Add a tone."
@@ -131,7 +133,7 @@
       "from": [
         "tone.primary"
       ],
-      "use": "The primary tone for btn, btn-sm or icon-btn."
+      "use": "The primary tone for btn."
     },
     {
       "name": "btn-secondary",
@@ -139,7 +141,7 @@
       "from": [
         "tone.secondary"
       ],
-      "use": "The secondary tone for btn, btn-sm or icon-btn."
+      "use": "The secondary tone for btn."
     },
     {
       "name": "btn-soft",
@@ -147,7 +149,7 @@
       "from": [
         "tone.soft"
       ],
-      "use": "The soft tone for btn, btn-sm or icon-btn."
+      "use": "The soft tone for btn."
     },
     {
       "name": "btn-ghost",
@@ -155,7 +157,7 @@
       "from": [
         "tone.ghost"
       ],
-      "use": "The ghost tone for btn, btn-sm or icon-btn."
+      "use": "The ghost tone for btn."
     },
     {
       "name": "btn-danger",
@@ -163,26 +165,7 @@
       "from": [
         "tone.danger"
       ],
-      "use": "The danger tone for btn, btn-sm or icon-btn."
-    },
-    {
-      "name": "btn-sm",
-      "part": "root",
-      "from": [
-        "base",
-        "size.nested",
-        "inheritSize.false"
-      ],
-      "use": "A small button inside an inset container (a toolbar, field or segmented group), never beside full-size controls."
-    },
-    {
-      "name": "icon-btn",
-      "part": "root",
-      "from": [
-        "base",
-        "size.icon"
-      ],
-      "use": "A square button holding one icon; give it an aria-label and a tone."
+      "use": "The danger tone for btn."
     }
   ],
   "states": {
@@ -209,7 +192,7 @@
   },
   "a11y": {
     "role": "button",
-    "name": "The label; an icon button carries it in aria-label.",
+    "name": "The label.",
     "keyboard": "Enter and Space press it."
   },
   "alternatives": [
@@ -287,15 +270,6 @@
       "props": {
         "label": "Export",
         "icon": "download-simple"
-      }
-    },
-    {
-      "id": "icon-only",
-      "props": {
-        "label": "Settings",
-        "icon": "gear-six",
-        "size": "icon",
-        "tone": "ghost"
       }
     }
   ]

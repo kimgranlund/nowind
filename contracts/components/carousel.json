@@ -111,9 +111,9 @@
       "utility": "scroll-buttons",
       "selector": "::scroll-button(inline-start)",
       "from": {
-        "contract": "button",
+        "contract": "icon-button",
         "props": {
-          "size": "icon",
+          "size": "md",
           "tone": "secondary"
         },
         "drop": [
@@ -149,9 +149,9 @@
       "utility": "scroll-buttons",
       "selector": "::scroll-button(inline-end)",
       "from": {
-        "contract": "button",
+        "contract": "icon-button",
         "props": {
-          "size": "icon",
+          "size": "md",
           "tone": "secondary"
         },
         "drop": [

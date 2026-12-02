@@ -215,7 +215,7 @@ Every class and its declarations: [classes.md](classes.md), or browse them as [r
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
-| Controls and icons | `h-control`, `px-control`, `size-control`, `h-nested`, `size-nested`, `gap-gutter`, `icon`, `icon-sm`, `icon-lg` |
+| Controls and icons | `h-control`, `px-control`, `size-control`, `h-nested`, `size-nested`, the ladder sizes `h-control-sm`, `-lg`, `-xl` with their `px-control-*` and `size-control-*`, `gap-gutter`, `icon`, `icon-sm`, `icon-lg` |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
 | Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `min-h-dvh`, `aspect-video`, `aspect-square` |
 
@@ -326,8 +326,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | Class | Is the stack |
 |---|---|
 | `btn` | `inline-flex items-center justify-center h-control px-control gap-gutter rounded-sm border state font-medium text-base cursor-pointer` |
-| `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn`, `btn-sm` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
-| `btn-sm` | The small button, inside an inset container only |
+| `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
 | `icon-btn` | A square, one-icon button |
 | `field` | `flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 hover:border-neutral-7 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition`, around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |

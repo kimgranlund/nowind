@@ -186,7 +186,7 @@ BLOCKS = [
     },
     {
         "slug": "app-shell", "since": "0.20.0", "name": "App shell", "icon": "ph-app-window", "group": "Application",
-        "components": ["sidebar-nav", "breadcrumbs", "button", "avatar", "action-menu", "composer"], "patterns": ["page-header"],
+        "components": ["icon-button", "sidebar-nav", "breadcrumbs", "button", "avatar", "action-menu", "composer"], "patterns": ["page-header"],
         "summary": "The frame of an app in three columns: the sidebar (the brand at its top, the navigation, the signed-in user at its foot), the page (a bar with the breadcrumb, the page's actions and notifications, the page itself, and the shell's footer) and a side panel for a copilot chat or other content.",
         "html": """<div class="border border-neutral-6 bg-neutral-1">
 <div class="flex flex-col gap-0 @container">

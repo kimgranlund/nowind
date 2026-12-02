@@ -8,7 +8,7 @@
       "name": "Button",
       "group": "Actions",
       "page": "site/docs/c-button.html",
-      "summary": "Starts an action. One control height tall. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
+      "summary": "Starts an action. One control height tall by default, on a ladder of five sizes. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
       "use": [
         "One primary button per view, for the action most people take.",
         "Wrap the label in a <span>, and put the icon in its own <i> beside it."
@@ -19,6 +19,7 @@
       ],
       "examples": [
         "example",
+        "ladder",
         "sizes"
       ],
       "classes": [
@@ -41,13 +42,22 @@
         "gap-md",
         "gap-sm",
         "h-control",
+        "h-control-lg",
+        "h-control-sm",
+        "h-control-xl",
         "hover:fg-accent-1-11",
         "icon",
         "inline-flex",
         "items-center",
         "justify-center",
         "px-control",
+        "px-control-lg",
+        "px-control-sm",
+        "px-control-xl",
+        "rounded-control-lg",
+        "rounded-control-xl",
         "rounded-sm",
+        "rounded-xs",
         "scope",
         "state",
         "text-base",
@@ -69,7 +79,7 @@
       "name": "Icon button",
       "group": "Actions",
       "page": "site/docs/c-icon-button.html",
-      "summary": "A button with only an icon. size-control makes it square and the same height as a text button; size-nested is the small size for inside a toolbar or field.",
+      "summary": "A button with only an icon. size-control makes it square and the same height as a text button; size-control-sm, -lg and -xl follow the control ladder, and size-nested is the small size for inside a toolbar or field.",
       "use": [
         "Always give it an aria-label.",
         "size-control on its own; size-nested with icon icon-sm inside a toolbar, field or segmented control."
@@ -131,7 +141,8 @@
       "scripted": false,
       "convenience": [
         "btn-primary",
-        "btn-secondary"
+        "btn-secondary",
+        "icon-btn"
       ]
     },
     {
@@ -1393,8 +1404,7 @@
       "scripted": false,
       "convenience": [
         "btn-ghost",
-        "card",
-        "icon-btn"
+        "card"
       ]
     },
     {
@@ -1915,8 +1925,7 @@
       "since": "0.20.0",
       "scripted": false,
       "convenience": [
-        "btn-ghost",
-        "icon-btn"
+        "btn-ghost"
       ]
     },
     {
@@ -2295,8 +2304,7 @@
       "convenience": [
         "btn",
         "btn-primary",
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     },
     {
@@ -3200,9 +3208,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
-        "icon-btn"
-      ]
+      "convenience": []
     },
     {
       "slug": "kbd",
@@ -3596,9 +3602,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
-        "icon-btn"
-      ]
+      "convenience": []
     },
     {
       "slug": "trace",
@@ -4555,8 +4559,7 @@
         "badge-neutral",
         "badge-warning",
         "btn",
-        "btn-primary",
-        "icon-btn"
+        "btn-primary"
       ]
     },
     {
@@ -4566,6 +4569,7 @@
       "page": "site/docs/p-no-results.html",
       "summary": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
       "components": [
+        "icon-button",
         "text-field",
         "empty-state",
         "button"
@@ -4988,8 +4992,7 @@
       "convenience": [
         "btn",
         "btn-primary",
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     },
     {
@@ -5357,9 +5360,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "convenience": [
-        "icon-btn"
-      ]
+      "convenience": []
     },
     {
       "slug": "invite-form",
@@ -5728,7 +5729,6 @@
       "convenience": [
         "btn-ghost",
         "btn-primary",
-        "icon-btn",
         "segment",
         "segmented"
       ]
@@ -5838,8 +5838,7 @@
       "scripted": true,
       "convenience": [
         "btn-ghost",
-        "btn-primary",
-        "icon-btn"
+        "btn-primary"
       ]
     },
     {
@@ -5929,8 +5928,7 @@
       "convenience": [
         "btn",
         "btn-primary",
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     }
   ],
@@ -6411,6 +6409,7 @@
       "page": "site/docs/b-app-shell.html",
       "summary": "The frame of an app in three columns: the sidebar (the brand at its top, the navigation, the signed-in user at its foot), the page (a bar with the breadcrumb, the page's actions and notifications, the page itself, and the shell's footer) and a side panel for a copilot chat or other content.",
       "components": [
+        "icon-button",
         "sidebar-nav",
         "breadcrumbs",
         "button",
@@ -6545,8 +6544,7 @@
         "btn",
         "btn-ghost",
         "btn-primary",
-        "btn-secondary",
-        "icon-btn"
+        "btn-secondary"
       ]
     },
     {

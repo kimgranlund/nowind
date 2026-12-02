@@ -313,7 +313,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const px = (el) => parseFloat(getComputedStyle(el).fontSize);
     const F = (el) => parseFloat(getComputedStyle(el).getPropertyValue("--F")) || px(el);
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 4).join(".")} “${el.textContent.trim().slice(0, 28)}”`; };
-    const isControl = (el) => el.matches("a, button, select, input, textarea, summary, [role=tab], [role=option], [role=menuitem], .h-control, .h-nested, .size-control, .size-nested");
+    const isControl = (el) => el.matches("a, button, select, input, textarea, summary, [role=tab], [role=option], [role=menuitem], .h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl");
     const isMark = (el) => el.matches("kbd, .rounded-full, .font-display, .uppercase") || !!el.closest("kbd, .rounded-full");
     const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const texty = (el) => !el.matches(".icon") && el.textContent.trim() && (ownText(el) || el.children.length === 1 && ownText(el.children[0]));
@@ -345,7 +345,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const i of window.nowindQuery("main .icon")) {
       if (!inScope(i) || i.matches(".caret, [class*=ph-caret-]")) continue;
       const host = i.closest("button, a, summary, [role=option], [role=menuitem]");
-      if (host && host.matches(".h-nested, .size-nested, .h-full, .btn-sm, .segment") && i.matches(".icon-sm")) continue;
+      if (host && host.matches(".h-nested, .size-nested, .h-full, .segment") && i.matches(".icon-sm")) continue;
       if (i.matches(".icon-lg:first-child") && i.parentElement.closest("[role=status], [role=alert]")) continue;  // a status surface's lead icon is icon-lg at any text size
       const near = [i.nextElementSibling, i.previousElementSibling].find((n) => n && texty(n));
       if (!near) continue;
@@ -406,14 +406,14 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
       // Insets: a sized part at the end of a rounded flex row container faces three edges evenly.
       const p = e.parentElement;
-      if (p && e === p.lastElementChild && e.matches(".size-nested, .size-control, .h-full, kbd") && !e.matches("input, select, textarea") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
+      if (p && e === p.lastElementChild && e.matches(".size-nested, .size-control, .size-control-sm, .size-control-lg, .size-control-xl, .h-full, kbd") && !e.matches("input, select, textarea") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
         const pr = R(p), bw = px(cs(p).borderTopWidth);
         const centred = cs(p).alignItems === "center" || cs(p).alignItems === "normal";
         const gaps = centred ? [r.top - pr.top - bw, pr.bottom - r.bottom - bw, pr.right - r.right - bw] : [r.top - pr.top - bw, pr.right - r.right - bw];
         if (Math.max(...gaps) - Math.min(...gaps) > 1.5) out.push({ rule: "insets", where: where(e), detail: gaps.map((g) => g.toFixed(1) + "px").join(", ") });
       }
       // Edges: text whose nearest painted box is e sits clear of e's sides.
-      if (painted(e) && !/auto|scroll/.test(c.overflowX) && !e.matches("input, textarea, select, option, code, kbd, progress, meter, .rounded-full.size-nested, .rounded-full.size-control")) {
+      if (painted(e) && !/auto|scroll/.test(c.overflowX) && !e.matches("input, textarea, select, option, code, kbd, progress, meter, .rounded-full.size-nested, .rounded-full.size-control, .rounded-full.size-control-sm, .rounded-full.size-control-lg, .rounded-full.size-control-xl")) {
         const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           if (!n.textContent.trim()) continue;
@@ -429,17 +429,17 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // Shape: squares and circles.
-      if (e.matches(".aspect-square, .size-nested, .size-control") && !e.matches("[class*='clip-rounded-']") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
+      if (e.matches(".aspect-square, .size-nested, .size-control, .size-control-sm, .size-control-lg, .size-control-xl") && !e.matches("[class*='clip-rounded-']") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
       if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
         // A truncated label in a control is trimmed to its cap height and bleeds by --truncate-bleed (the reset), so its clip
         // keeps descenders and accents while the line box stays taller: only its width counts.
-        const bled = c.textOverflow === "ellipsis" && e.parentElement?.matches(".h-control, .h-nested, .size-control, .size-nested") && px(c.paddingTop) > 0 && px(c.marginTop) < 0;
+        const bled = c.textOverflow === "ellipsis" && e.parentElement?.matches(".h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") && px(c.paddingTop) > 0 && px(c.marginTop) < 0;
         if ((!bled && e.scrollHeight > e.clientHeight + 1) || (e.scrollWidth > e.clientWidth + 1 && c.textOverflow !== "ellipsis")) out.push({ rule: "clipping", where: where(e), detail: `content ${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight}` });
       }
       // Heights: full-size controls side by side.
       if (c.display.includes("flex") && c.flexDirection === "row" && !e.matches(".flex-wrap")) {
-        const ctrls = [...e.children].filter((k) => k.matches(".h-control, .size-control") && !k.matches(".rounded-full.size-control:not(button, a, input)"));  // an avatar holding initials grows to fit them, so a group may differ
+        const ctrls = [...e.children].filter((k) => k.matches(".h-control, .size-control, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") && !k.matches(".rounded-full.size-control:not(button, a, input)"));  // an avatar holding initials grows to fit them, so a group may differ
         const hs = [...new Set(ctrls.map((k) => Math.round(R(k).height)))];
         if (hs.length > 1) out.push({ rule: "heights", where: where(e), detail: `controls at ${hs.join(", ")}px` });
       }
@@ -472,7 +472,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest(".icon, [aria-hidden=true], .sr-only, select, option, datalist, template")) return n; return null; };
     const lineRect = (n) => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects()[0]; };
     const baseline = (n) => { const r = lineRect(n); return r ? r.top + metrics(n.parentElement).asc : null; };
-    const isControl = (e) => e.matches("button, a.h-control, a.size-control, select, input, textarea, summary, .h-control, .h-nested, .size-control, .size-nested, [role=tab], [role=option], [role=menuitem]");
+    const isControl = (e) => e.matches("button, a.h-control, a.size-control, select, input, textarea, summary, .h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl, [role=tab], [role=option], [role=menuitem]");
     // page-overflow
     const sw = document.scrollingElement.scrollWidth, vw = document.documentElement.clientWidth;
     if (sw > vw + 1) {
@@ -510,13 +510,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if (bg && Math.abs(ps - pe) > 1.5 && !e.matches("input, textarea, select, option, td, th, html, body, main, header, footer")) {
         const kids = [...e.children].filter(visible);
         const shortStart = ps < pe, edge = shortStart ? kids[0] : kids[kids.length - 1];
-        const explained = edge && (edge.matches(".icon, .h-nested, .size-nested, .size-control, .h-full:not(input, textarea, select), .rounded-full, input, kbd, img, svg") || !!edge.querySelector(":scope > .icon:only-child"));
+        const explained = edge && (edge.matches(".icon, .h-nested, .size-nested, .size-control, .size-control-sm, .size-control-lg, .size-control-xl, .h-full:not(input, textarea, select), .rounded-full, input, kbd, img, svg") || !!edge.querySelector(":scope > .icon:only-child"));
         if (!explained) out.push({ rule: "padding-symmetry", where: where(e), detail: `start ${ps.toFixed(1)}px, end ${pe.toFixed(1)}px` });
       }
       // baseline: text children side by side in a row, centred rather than baseline-aligned.
       if (c.display.includes("flex") && c.flexDirection === "row" && !isControl(e) && !e.closest("button, a, summary, [role=option], [role=menuitem]")) {
         const oneLine = (k) => { const n = firstText(k); return R(k).height < 1.6 * (px(cs(n.parentElement).lineHeight) || px(cs(n.parentElement).fontSize) * 1.5); };
-        const kids = [...e.children].filter((k) => visible(k) && !k.matches(".icon, img, svg, input, select, textarea, progress, meter") && !isControl(k) && firstText(k) && !firstText(k).parentElement.closest("button, a, select, summary, [role=option], [role=menuitem], .h-control, .h-nested, .size-control, .size-nested") && oneLine(k));
+        const kids = [...e.children].filter((k) => visible(k) && !k.matches(".icon, img, svg, input, select, textarea, progress, meter") && !isControl(k) && firstText(k) && !firstText(k).parentElement.closest("button, a, select, summary, [role=option], [role=menuitem], .h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") && oneLine(k));
         const lines = kids.map((k) => { const n = firstText(k); return { k, b: baseline(n), size: cs(n.parentElement).fontSize, fam: cs(n.parentElement).fontFamily, top: R(k).top }; }).filter((x) => x.b !== null);
         const same = (a, b) => Math.abs(R(a.k).top - R(b.k).top) < R(a.k).height && Math.abs(R(a.k).top - R(b.k).top) < R(b.k).height;
         for (let i = 1; i < lines.length; i++) {
@@ -527,9 +527,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // centering: a single-line label's cap height centred in its control.
-      if (e.matches(".h-control, .h-nested, button.size-control, a.size-control") && !e.matches("input, select, textarea")) {
+      if (e.matches(".h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, button:is(.size-control, .size-control-sm, .size-control-lg, .size-control-xl), a:is(.size-control, .size-control-sm, .size-control-lg, .size-control-xl)") && !e.matches("input, select, textarea")) {
         const n = firstText(e);
-        if (n && n.parentElement.closest(".h-control, .h-nested, .size-control, .size-nested") === e && lineRect(n) && document.createRange && (() => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects().length === 1; })()) {
+        if (n && n.parentElement.closest(".h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") === e && lineRect(n) && document.createRange && (() => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects().length === 1; })()) {
           const m = metrics(n.parentElement), b = baseline(n);
           const top = r.top + px(c.borderTopWidth), bottom = r.bottom - px(c.borderBottomWidth);
           const mid = b - m.cap / 2, box = (top + bottom) / 2;
@@ -603,7 +603,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const textBlock = (k) => k.matches("p, h1, h2, h3, h4, h5, h6, span, label, legend, dt, dd, small, strong, em, a, li") && !k.querySelector("div, p, ul, ol, table, figure");
         const rows = [...e.children].filter((k) => visible(k) && !isControl(k) && textBlock(k) && cs(k).position !== "absolute").map((k) => {
           const lead = k.firstElementChild;
-          if (lead && lead.matches(".icon, img, svg, input, .rounded-full, .size-control, .size-nested, kbd")) return null;
+          if (lead && lead.matches(".icon, img, svg, input, .rounded-full, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, kbd")) return null;
           const n = firstText(k); if (!n) return null;
           const lr = lineRect(n); return lr ? { k, x: Math.round(lr.left) } : null;
         }).filter(Boolean);

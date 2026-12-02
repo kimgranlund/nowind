@@ -321,14 +321,14 @@ async function behaviourPage(send, sessionId) {
 async function vocabularyPage(send, sessionId) {
   const { classes } = JSON.parse(readFileSync(join(root, "nowind.components.manifest.json"), "utf8"));
   const byName = Object.fromEntries(classes.map((c) => [c.class, c.recipe]));
-  const base = (n) => n.startsWith("btn-") && !["btn-sm"].includes(n) ? "btn" : n.startsWith("badge-") ? "badge" : null;
-  const TAG = { btn: "button", "btn-sm": "button", "icon-btn": "button", segment: "button", badge: "span", field: "div", card: "div", segmented: "div" };
+  const base = (n) => n.startsWith("btn-") ? "btn" : n.startsWith("badge-") ? "badge" : null;
+  const TAG = { btn: "button", "icon-btn": "button", segment: "button", badge: "span", field: "div", card: "div", segmented: "div" };
   const pairs = classes.map(({ class: n }) => {
     const b = base(n), root2 = b || n;
     return { n, tag: TAG[root2] || "div", a: b ? `${byName[b]} ${byName[n]}` : byName[n], c: b ? `${b} ${n}` : n };
   });
   pairs.push({ n: "segment (pressed)", tag: "button", a: byName.segment, c: "segment", pressed: true });
-  for (const holder of ["btn-sm", "icon-btn"]) for (const tone of classes.map((c) => c.class).filter((n) => base(n) === "btn"))
+  for (const holder of ["icon-btn"]) for (const tone of classes.map((c) => c.class).filter((n) => base(n) === "btn"))
     pairs.push({ n: `${holder} ${tone}`, tag: "button", a: `${byName[holder]} ${byName[tone]}`, c: `${holder} ${tone}` });
   const ev = async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   await ev(READY);

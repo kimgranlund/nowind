@@ -13,8 +13,8 @@
   :where(*) { margin: 0; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
-  :where(:not(select):is(.h-control, .h-nested, .size-control, .size-nested)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested):not(:has(> *)) { text-box: trim-both cap alphabetic; }
-  :where(:not(select):is(.h-control, .h-nested, .size-control, .size-nested)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
+  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl):not(:has(> *)) { text-box: trim-both cap alphabetic; }
+  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
   :where(html) {
     color-scheme: light dark;

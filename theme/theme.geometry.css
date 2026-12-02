@@ -75,6 +75,15 @@
   --control-icon-padding: calc(var(--margin) - var(--border-width));
   --nested-padding: calc(var(--nested-height) / 2 - var(--border-width));
   --nested-icon-padding: max(0px, calc((var(--nested-height) - var(--icon-box)) / 2 - var(--border-width)));
+  --control-height-sm: calc(var(--slot) + var(--margin));
+  --control-padding-sm: calc(var(--control-height-sm) / 2 - var(--border-width));
+  --control-icon-padding-sm: max(0px, calc((var(--control-height-sm) - var(--icon-box)) / 2 - var(--border-width)));
+  --control-height-lg: calc(var(--slot) + 3 * var(--margin));
+  --control-padding-lg: calc(var(--control-height-lg) / 2 - var(--border-width));
+  --control-icon-padding-lg: max(0px, calc((var(--control-height-lg) - var(--icon-box)) / 2 - var(--border-width)));
+  --control-height-xl: calc(var(--slot) + 4 * var(--margin));
+  --control-padding-xl: calc(var(--control-height-xl) / 2 - var(--border-width));
+  --control-icon-padding-xl: max(0px, calc((var(--control-height-xl) - var(--icon-box)) / 2 - var(--border-width)));
   --truncate-bleed: 0.3em;
   --icon-box: var(--slot);
   --icon-sm: calc(var(--F) * 0.875);
@@ -108,6 +117,8 @@
   --radius-md: var(--radius-surface);
   --radius-lg: var(--radius-dialog);
   --radius-xl: calc(var(--radius-control) + 3 * var(--corner-factor) * var(--margin));
+  --radius-control-lg: min(var(--radius-md), calc(var(--control-height-lg) / 2 - var(--margin)));
+  --radius-control-xl: min(var(--radius-lg), calc(var(--control-height-xl) / 2 - var(--margin)));
   --container-padding: var(--page-margin);
 
   --grid-gutter: calc(var(--grid-gutter-factor) * var(--margin));
