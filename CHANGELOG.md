@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.29.1 (2026-12-03)
+
 - A text field's caret is as tall as its line (1.5em, was Inter's 1.21em), so it no longer looks short in a pill field. Text inputs take `--font-field`, "Inter Field": theme.css declares Inter's latin file again with its ascent and descent each raised by the same amount, so glyphs, widths and baseline are unchanged and only the caret grows. Selects and textareas keep Inter. Safari ignores the metric overrides and keeps its own caret. If you change `--font-body`, set `--font-field` too; `font-heading`, `font-display` and `font-mono` set it for fields inside them, and `--field-font` overrides it per field.
 
 ## 0.29.0 (2026-12-03)
