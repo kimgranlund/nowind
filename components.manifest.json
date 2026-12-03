@@ -2196,7 +2196,6 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-secondary"
       ]
     },
@@ -3476,7 +3475,6 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -4467,7 +4465,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -4706,7 +4703,6 @@
         "badge-accent",
         "badge-neutral",
         "badge-warning",
-        "btn",
         "btn-primary",
         "icon-btn"
       ]
@@ -5219,7 +5215,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-danger",
         "btn-secondary"
       ]
@@ -5332,7 +5327,6 @@
         "badge-danger",
         "badge-info",
         "badge-success",
-        "btn",
         "btn-ghost"
       ]
     },
@@ -6419,7 +6413,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "card"
       ]
@@ -6837,7 +6830,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-secondary",
         "field",
         "segment",
@@ -7553,7 +7545,6 @@
       "recipes": [
         "badge",
         "badge-success",
-        "btn",
         "btn-primary"
       ]
     },
@@ -7981,7 +7972,6 @@
       "since": "0.25.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-soft"
       ]
     },

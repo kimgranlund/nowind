@@ -6,7 +6,7 @@
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
 //      changelog's Unreleased entries under the new version; moves the README and landing-page links to the new tag;
-//      regenerates (bundle, components, templates); runs check.mjs, its self-test and review.mjs all. If any step
+//      regenerates (bundle, recipes, templates); runs check.mjs, its self-test and review.mjs all. If any step
 //      fails it puts every file back and stops. Otherwise it commits "Release <version>" and tags v<version>.
 //   3. Push yourself, after reading the result: git push origin main && git push origin v<version>
 import { execFileSync, spawnSync } from "node:child_process";
@@ -66,7 +66,7 @@ try {
     console.log("ok"); steps.push(label);
   };
   run("bundle", process.execPath, ["scripts/bundle.mjs"]);
-  run("components", process.execPath, ["scripts/recipes.mjs"]);
+  run("recipes", process.execPath, ["scripts/recipes.mjs"]);
   run("templates", "python3", ["scripts/templates.py"]);
   run("check", process.execPath, ["scripts/check.mjs"]);
   run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test", "--force"]);

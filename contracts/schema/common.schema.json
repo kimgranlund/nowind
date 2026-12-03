@@ -372,7 +372,7 @@
         },
         "replaces": {
           "type": "string",
-          "description": "The key (prop.value) of the base recipe whose classes this modifier replaces: size.md."
+          "description": "The keys (prop.value, space-separated) of the base recipe whose classes this modifier replaces: size.md size|!icon.md."
         },
         "use": {
           "type": "string"

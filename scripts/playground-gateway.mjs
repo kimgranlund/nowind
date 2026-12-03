@@ -146,7 +146,9 @@ export function createPlaygroundGateway(root) {
     let text;
     if (source.projection === "classes") {
       // The numeric spacing scale (p-4, h-9, gap-2.5) is one rule, not 1,400 lines: say it once.
-      const numeric = (c) => /-(px|\d+(\.5)?)$/.test(c.class) && /var\(--spacing\)|\b1px\b/.test(c.declares) && !/^(border|rounded)/.test(c.class);
+      // Only the prefixes utilities.mjs writes on the numeric scale (NUM), so no other class ending in a number joins them.
+      const NUMERIC = /^(-?m[trblxyse]?|p[trblxyse]?|gap(-[xy])?|space-y|h|w|size|min-[wh]|max-[wh]|inset|top|bottom|start|end|scroll-[mp]t)-(px|\d+(\.5)?)$/;
+      const numeric = (c) => NUMERIC.test(c.class) && /var\(--spacing\)|\b1px\b/.test(c.declares);
       text = texts.flatMap((t) => {
         const all = JSON.parse(t).classes;
         const steps = [...new Set(all.filter(numeric).map((c) => c.class.match(/-(px|[\d.]+)$/)[1]))];

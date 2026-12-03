@@ -96,7 +96,7 @@ const tree = ["reset.css", "defaults.css", "nowind.css"].flatMap((f) => parse(re
 const utilities = tree.find((n) => n.type === "at" && n.head === "@layer nowind");
 const reset = tree.find((n) => n.type === "at" && n.head === "@layer reset");
 const defaults = tree.find((n) => n.type === "at" && n.head === "@layer defaults");  // any rule there keyed on a recipe class follows the class (none today: its rules are on elements)
-if (!utilities || !reset || !defaults) throw new Error("components: reset.css, defaults.css and nowind.css each need their @layer block");
+if (!utilities || !reset || !defaults) throw new Error("recipes: reset.css, defaults.css and nowind.css each need their @layer block");
 
 const defined = new Set();
 const walk = (nodes, fn) => nodes.forEach((n) => n.type === "at" ? walk(n.kids, fn) : n.type === "rule" && fn(n));
@@ -104,7 +104,7 @@ const unesc = (c) => c.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromC
 walk(utilities.kids, (r) => { for (const m of r.head.matchAll(/\.((?:[\w-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)) defined.add(unesc(m[1])); });
 
 // A rule that styles a child of the class (.h-nested > .icon) must stay in the nowind layer, where it outranks the
-// child's own utilities (icon-sm) as it does for the stack; rules on the element itself go in components.
+// child's own utilities (icon-sm) as it does for the stack; rules on the element itself go in recipes.
 const flat = (sel) => { let o = "", d = 0; for (const ch of sel) { if (ch === "(") d++; if (!d) o += ch; if (ch === ")") d--; } return o; };
 const targetsChild = (sel, name) => new RegExp(`\\.${name}(?![\\w-])[^\\s>+~]*\\s*[>+~\\s]\\s*[^\\s]`).test(flat(sel));
 function emit(nodes, tokens, name, keep = () => true) {
@@ -129,7 +129,7 @@ const sections = [], childRules = [], resetRules = [], defaultRules = [], manife
 for (const { name, use, recipe, of, replaces } of RECIPES) {
   const tokens = recipe.split(/\s+/);
   const missing = tokens.filter((t) => !defined.has(t));
-  if (missing.length) throw new Error(`components: ${name} uses ${missing.join(", ")}, which nowind.css doesn't define`);
+  if (missing.length) throw new Error(`recipes: ${name} uses ${missing.join(", ")}, which nowind.css doesn't define`);
   if (of) {
     // A size recipe stands for the base's stack with its md classes swapped out: whatever those classes set on the
     // element that this recipe's classes don't (btn's own --_nest, from rounded-sm) goes back to the layer below.
@@ -162,8 +162,8 @@ for (const parent of RECIPES) for (const child of RECIPES) {
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
 const css = `@layer reset, defaults, styles, recipes, nowind;\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("recipes", sections)}${block("nowind", childRules)}`;
 const min = css.replace(/\s+/g, " ").replace(/\s*([{};])\s*/g, "$1").replace(/;}/g, "}").replace(/,\s+(?![^(]*\))/g, ",").trim() + "\n";
-let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("components: unbalanced braces"); }
-if (depth) throw new Error("components: unbalanced braces");
+let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("recipes: unbalanced braces"); }
+if (depth) throw new Error("recipes: unbalanced braces");
 
 mkdirSync(join(root, "dist"), { recursive: true });
 writeFileSync(join(root, "dist/nowind.recipes.css"), css);

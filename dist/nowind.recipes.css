@@ -38,7 +38,7 @@
 }
 
 @layer recipes {
-  .btn { height: calc(var(--spacing) * 8); display: inline-flex; justify-content: center; align-items: center; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); font-weight: var(--font-weight-medium); border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; isolation: isolate; }
+  .btn { padding-inline: calc(var(--spacing) * 4); height: calc(var(--spacing) * 8); display: inline-flex; justify-content: center; align-items: center; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); font-weight: var(--font-weight-medium); border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; isolation: isolate; }
   :where(.btn) { position: relative; }
   .btn::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   @media (hover: hover) {
@@ -66,11 +66,11 @@
   }
   .btn-danger { background-color: var(--danger-9); color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); border-color: transparent; }
   .btn-xs { --_nest: revert-layer; }
-  .btn-xs { height: calc(var(--spacing) * 6); font-weight: var(--font-weight-medium); border-radius: var(--_nest, var(--radius-sm)); }
+  .btn-xs { padding-inline: calc(var(--spacing) * 2.5); height: calc(var(--spacing) * 6); font-weight: var(--font-weight-medium); border-radius: var(--_nest, var(--radius-sm)); }
   .select-base:is(.h-nested, .btn-xs)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }
-  .btn-sm { height: calc(var(--spacing) * 7); font-weight: var(--font-weight-medium); border-radius: var(--radius-xs); --_nest: max(0px, calc(var(--radius-xs) - var(--_inset) - var(--_bw))); }
-  .btn-lg { height: calc(var(--spacing) * 10); font-weight: var(--font-weight-medium); border-radius: var(--radius-md); --_nest: max(0px, calc(var(--radius-md) - var(--_inset) - var(--_bw))); }
-  .btn-xl { height: calc(var(--spacing) * 11); font-weight: var(--font-weight-medium); border-radius: var(--radius-md); --_nest: max(0px, calc(var(--radius-md) - var(--_inset) - var(--_bw))); }
+  .btn-sm { padding-inline: calc(var(--spacing) * 3); height: calc(var(--spacing) * 7); font-weight: var(--font-weight-medium); border-radius: var(--radius-xs); --_nest: max(0px, calc(var(--radius-xs) - var(--_inset) - var(--_bw))); }
+  .btn-lg { padding-inline: calc(var(--spacing) * 5); height: calc(var(--spacing) * 10); font-weight: var(--font-weight-medium); border-radius: var(--radius-md); --_nest: max(0px, calc(var(--radius-md) - var(--_inset) - var(--_bw))); }
+  .btn-xl { padding-inline: calc(var(--spacing) * 6); height: calc(var(--spacing) * 11); font-weight: var(--font-weight-medium); border-radius: var(--radius-md); --_nest: max(0px, calc(var(--radius-md) - var(--_inset) - var(--_bw))); }
   .icon-btn { padding: 0; --_inset: 0px; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; isolation: isolate; }
   :where(.icon-btn) { position: relative; }
   .icon-btn::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }

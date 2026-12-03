@@ -354,7 +354,7 @@ const BREAKS = [
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>'), "sits beside larger controls"],
   ["ladder corner off its height", "site/components.html", (s) => s.replace("h-7 ps-0.5 pe-3 rounded-xs", "h-7 ps-0.5 pe-3 rounded-sm"), "control sm: corner rounded-sm"],
   ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
-  ["role class in the chrome", "site/shared/site.js", (s) => s.replace('"w-full max-w-text max-h-dvh', '"w-full max-w-measure max-h-dvh'), "role class max-w-measure in the site's chrome"],
+  ["role class in the chrome", "site/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],
   ["control with no border width", "site/components.html", (s) => s.replace("h-7 ps-0.5 pe-3 rounded-xs state border border-transparent", "h-7 ps-0.5 pe-3 rounded-xs state"), "no border width"],
   ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
   ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-1 border border-neutral-4', '<div class="p-6 rounded-sm bg-neutral-1 border border-neutral-4'), "card: corner rounded-sm"],

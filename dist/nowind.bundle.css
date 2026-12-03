@@ -2089,7 +2089,7 @@
 
 @layer defaults {
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
-  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class])) { min-block-size: var(--button-height, var(--control-height)); }
+  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class*="btn"], [class*="segment"], [class*="field"])) { min-block-size: var(--button-height, var(--control-height)); }
   @media (hover: hover) { :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):hover { background-color: var(--button-bg-hover, var(--accent-1-5)); } }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):active { background-color: var(--button-bg-active, var(--neutral-a4)); }
   :where(button[type="submit"], input[type="submit"]) { background-color: var(--button-primary-bg, var(--solid-accent-1)); color: var(--button-primary-fg, var(--on-solid-accent-1)); }
@@ -2097,7 +2097,7 @@
   :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: var(--button-primary-bg-hover, var(--solid-accent-1-strong)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):disabled { opacity: 0.5; cursor: not-allowed; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-padding)); }
-  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])):where(:not([class])) { min-block-size: var(--field-height, var(--control-height)); }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class*="btn"], [class*="segment"], [class*="field"], [class~="p-0"], [class~="border-0"])) { min-block-size: var(--field-height, var(--control-height)); }
   :where(textarea) { padding: var(--field-padding-block, var(--margin)) var(--field-padding, var(--control-padding)); }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea) { inline-size: var(--field-width, 100%); border-radius: var(--field-radius, var(--radius-sm)); border-color: var(--field-border, var(--border-weak)); background-color: var(--field-bg, var(--bg)); }
   @media (hover: hover) { :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea):where(:not(:disabled)):hover { border-color: var(--field-border-hover, var(--accent-1-7)); } }
@@ -5241,6 +5241,40 @@
   :where(.space-y-2xl > :not(:last-child)) { margin-block-end: var(--space-2xl); }
   :where(.space-y-3xl > :not(:last-child)) { margin-block-end: var(--space-3xl); }
   :where(.space-y-4xl > :not(:last-child)) { margin-block-end: var(--space-4xl); }
+  :where(.space-y-px > :not(:last-child)) { margin-block-end: 1px; }
+  :where(.space-y-0\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 0.5); }
+  :where(.space-y-1 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 1); }
+  :where(.space-y-1\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 1.5); }
+  :where(.space-y-2 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 2); }
+  :where(.space-y-2\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 2.5); }
+  :where(.space-y-3 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 3); }
+  :where(.space-y-3\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 3.5); }
+  :where(.space-y-4 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 4); }
+  :where(.space-y-5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 5); }
+  :where(.space-y-6 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 6); }
+  :where(.space-y-7 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 7); }
+  :where(.space-y-8 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 8); }
+  :where(.space-y-9 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 9); }
+  :where(.space-y-10 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 10); }
+  :where(.space-y-11 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 11); }
+  :where(.space-y-12 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 12); }
+  :where(.space-y-14 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 14); }
+  :where(.space-y-16 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 16); }
+  :where(.space-y-20 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 20); }
+  :where(.space-y-24 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 24); }
+  :where(.space-y-28 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 28); }
+  :where(.space-y-32 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 32); }
+  :where(.space-y-36 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 36); }
+  :where(.space-y-40 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 40); }
+  :where(.space-y-44 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 44); }
+  :where(.space-y-48 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 48); }
+  :where(.space-y-52 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 52); }
+  :where(.space-y-56 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 56); }
+  :where(.space-y-60 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 60); }
+  :where(.space-y-64 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 64); }
+  :where(.space-y-72 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 72); }
+  :where(.space-y-80 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 80); }
+  :where(.space-y-96 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 96); }
   :where(.space-y-field > :not(:last-child)) { margin-block-end: var(--field-gap); }
   :where(.space-y-row > :not(:last-child)) { margin-block-end: var(--row-gap); }
   :where(.space-y-group > :not(:last-child)) { margin-block-end: var(--group-gap); }

@@ -527,7 +527,7 @@ const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\
 // resolves at the element, following scopes and tiers. All selectors are :where(), so any utility class wins.
 // nowind.defaults.manifest.json lists every token, its fallback and its use.
 const DEFAULT_TOKENS = [
-  ["button-height", "var(--control-height)", "Button block size, for a button with no classes (one with classes sizes itself)"],
+  ["button-height", "var(--control-height)", "Button block size, for a button whose classes set no height (h-*, min-h-*, size-* or a recipe)"],
   ["button-padding", "var(--control-padding)", "Button inline padding"],
   ["button-gap", "var(--gutter)", "Gap between a button's icon and label"],
   ["button-radius", "var(--radius-sm)", "Button corner"],
@@ -540,7 +540,7 @@ const DEFAULT_TOKENS = [
   ["button-primary-bg", "var(--solid-accent-1)", "Submit button fill (type=submit)"],
   ["button-primary-bg-hover", "var(--solid-accent-1-strong)", "Submit button fill on hover"],
   ["button-primary-fg", "var(--on-solid-accent-1)", "Submit button text"],
-  ["field-height", "var(--control-height)", "Text input and select block size, for one with no classes"],
+  ["field-height", "var(--control-height)", "Text input and select block size, for one whose classes set no height and that isn't drawn bare (p-0, border-0) in a field box"],
   ["field-width", "100%", "Text input, select and textarea inline size"],
   ["field-padding", "var(--control-padding)", "Field inline padding"],
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
@@ -588,9 +588,13 @@ const DT = Object.fromEntries(DEFAULT_TOKENS.map(([t, f]) => [t, `var(--${t}, ${
 const DR = "";  // the defaults apply everywhere; each selector is :where(), so any class wins
 const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])';
 const BUTTONS = 'button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]';  // a select's own button belongs to the select
+// A control whose classes size it (h-8, min-h-6, size-8, h-full, a recipe) takes no default height, so a default never
+// outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
+const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]'].join(", ");
+const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 const DEFAULTS_CSS = [
   `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
-  `:where(${BUTTONS}):where(:not([class])) { min-block-size: ${DT["button-height"]}; }`,
+  `:where(${BUTTONS}):where(:not(${HAS_HEIGHT})) { min-block-size: ${DT["button-height"]}; }`,
   `@media (hover: hover) { :where(${BUTTONS}):where(:not(:disabled)):hover { background-color: ${DT["button-bg-hover"]}; } }`,
   `:where(${BUTTONS}):where(:not(:disabled)):active { background-color: ${DT["button-bg-active"]}; }`,
   `:where(button[type="submit"], input[type="submit"]) { background-color: ${DT["button-primary-bg"]}; color: ${DT["button-primary-fg"]}; }`,
@@ -598,7 +602,7 @@ const DEFAULTS_CSS = [
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
-  `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not([class])) { min-block-size: ${DT["field-height"]}; }`,
+  `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not(${HAS_HEIGHT}, ${BARE_INPUT})) { min-block-size: ${DT["field-height"]}; }`,
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,
@@ -959,7 +963,7 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 // An item that fills its control box takes the box's height, not a control height of its own (the defaults layer gives every
 // button one): without min-height: 0 a segmented control grows by its 2px inset on each side.
 // A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
-for (const s of ["0", ...SPACE]) out.push(`  :where(.space-y-${s} > :not(:last-child)) { margin-block-end: ${sv(s)}; }`);
+for (const [s, v] of STEPS) out.push(`  :where(.space-y-${s.replace(".", "\\.")} > :not(:last-child)) { margin-block-end: ${v}; }`);
 for (const [lv, v] of Object.entries(LEVEL_STACK)) out.push(`  :where(.space-y-${lv} > :not(:last-child)) { margin-block-end: ${v}; }`);
 for (const c of [...H_ALL, "h-header", ...SIZE_ALL]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
 // anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
@@ -1150,7 +1154,7 @@ const manifest = {
   generated: "scripts/utilities.mjs",
   description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   setup: {
-    order: "@layer reset, defaults, styles, recipes, nowind; (declared at the top of nowind.css; defaults styles bare elements, and your CSS in styles beats it; components is empty unless dist/nowind.recipes.css is linked)",
+    order: "@layer reset, defaults, styles, recipes, nowind; (declared at the top of nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
     link: ["dist/nowind.min.css"],
     linkWhileDeveloping: ["theme.css", "nowind.css"],
     bundle: "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: theme.css with every @import inlined, then this file. Run it after this script.",

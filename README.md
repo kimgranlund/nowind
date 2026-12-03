@@ -325,7 +325,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 
 | Class | Is the stack |
 |---|---|
-| `btn` | `inline-flex items-center justify-center h-8 rounded-sm border state font-medium text-base cursor-pointer`; the button default pads it, or add `px-4` (`ps-1 pe-4 gap-1` with a leading icon) |
+| `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-1 gap-1` (a size recipe's own icon padding, `ps-2 gap-2` with `btn-lg`) |
 | `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
 | `btn-xs`, `btn-sm`, `btn-lg`, `btn-xl` | A size for `btn`, written with it: `btn btn-lg` is `h-10 rounded-md` in place of `h-8 rounded-sm`. Extra small sits only inside an inset container (a toolbar) |
 | `icon-btn` | A square, one-icon button |

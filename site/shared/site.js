@@ -11,7 +11,7 @@
 
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-label", "Search Nowind");
-  dialog.className = "w-full max-w-text max-h-dvh m-auto p-0 rounded-lg bg-neutral-1 fg-neutral-12 border shadow-xl";
+  dialog.className = "w-full max-w-text h-96 max-h-dvh m-auto p-0 rounded-lg bg-neutral-1 fg-neutral-12 border shadow-xl";
   dialog.innerHTML = `
     <div class="flex flex-col h-full">
       <div class="flex items-center gap-1 shrink-0 ps-6 pe-3 py-3">
