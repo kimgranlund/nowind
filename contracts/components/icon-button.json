@@ -59,18 +59,18 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size|shape=square": {
-        "xs": "size-nested rounded-inner gap-gutter-half",
-        "sm": "size-control-sm rounded-xs gap-gutter",
-        "md": "size-control rounded-sm gap-gutter",
-        "lg": "size-control-lg rounded-control-lg gap-gutter",
-        "xl": "size-control-xl rounded-control-xl gap-gutter"
+        "xs": "size-6 p-0 rounded-inner",
+        "sm": "size-7 p-0 rounded-xs",
+        "md": "size-8 p-0 rounded-sm",
+        "lg": "size-10 p-0 rounded-md",
+        "xl": "size-11 p-0 rounded-md"
       },
       "size|shape=round": {
-        "xs": "size-nested rounded-full gap-gutter-half",
-        "sm": "size-control-sm rounded-full gap-gutter",
-        "md": "size-control rounded-full gap-gutter",
-        "lg": "size-control-lg rounded-full gap-gutter",
-        "xl": "size-control-xl rounded-full gap-gutter"
+        "xs": "size-6 p-0 rounded-full",
+        "sm": "size-7 p-0 rounded-full",
+        "md": "size-8 p-0 rounded-full",
+        "lg": "size-10 p-0 rounded-full",
+        "xl": "size-11 p-0 rounded-full"
       },
       "shape": {
         "square": "",

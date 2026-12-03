@@ -13,29 +13,34 @@
       "use": "The base size. At the root it follows --text-base, so geometry grows with the viewport; in a .scope it is that scope's font size."
     },
     {
-      "token": "--slot-slope",
-      "value": "2",
-      "use": "slot = slope × F + offset."
+      "token": "--slot-units",
+      "value": "6",
+      "use": "The slot in spacing units: a small control's height (h-6) and a surface's padding. Every length is a multiple of --spacing (a quarter of the base), so the geometry keeps its proportions at every base size."
     },
     {
-      "token": "--slot-offset",
-      "value": "-8px",
-      "use": "See --slot-slope."
+      "token": "--margin-units",
+      "value": "1",
+      "use": "The margin in spacing units: the step between nested corners, a field's gap and the inset (margin − border). One unit, so a control (8 units) is the slot (6) plus two margins and a small control nests in it with concentric corners."
+    },
+    {
+      "token": "--radius-units",
+      "value": "2.5",
+      "use": "A control's corner (rounded-sm) in spacing units; the other radius steps are a margin apart (xs one in, md one out)."
+    },
+    {
+      "token": "--icon-box-units",
+      "value": "5",
+      "use": "The icon box in spacing units: smaller than the small control (h-6) so an icon fits inside it."
+    },
+    {
+      "token": "--icon-md-units",
+      "value": "4.5",
+      "use": "The default glyph size in spacing units, a little smaller than its box."
     },
     {
       "token": "--border-width",
       "value": "1px",
       "use": "Control border; the inset is the margin minus this."
-    },
-    {
-      "token": "--mg",
-      "value": "1",
-      "use": "Margin multiplier."
-    },
-    {
-      "token": "--margin-offset",
-      "value": "-1px",
-      "use": "margin = mg × (slot − F + offset)."
     },
     {
       "token": "--gutter-factor",
@@ -88,16 +93,6 @@
       "use": "Multiplies section gap, page margin and display text. Product 1; Affine uses 1.5 for content and 2 for brand."
     },
     {
-      "token": "--radius-slope",
-      "value": "1",
-      "use": "radius = slope × F + offset."
-    },
-    {
-      "token": "--radius-offset",
-      "value": "-4px",
-      "use": "See --radius-slope. Raised from Affine's -6px so the nested step (control − margin) is 5px at 16, not 3px, which read as sharp on keycaps and nested items; every step gains 2px and nesting stays exact."
-    },
-    {
       "token": "--corner-factor",
       "value": "1",
       "use": "× margin added per level out."
@@ -116,11 +111,6 @@
       "token": "--max-w-form",
       "value": "32rem",
       "use": "Form width for .max-w-form."
-    },
-    {
-      "token": "--icon-md-blend",
-      "value": "0.5",
-      "use": "How far the md glyph sits from F toward the slot."
     },
     {
       "token": "--q-slope",
@@ -201,9 +191,7 @@
   "control": [
     {
       "token": "--slot",
-      "formula": "2F − 8",
-      "at14": "20px",
-      "at16": "24px",
+      "formula": "slot units × spacing (6)",
       "use": "Line box of a control; body line height."
     },
     {
@@ -215,9 +203,7 @@
     },
     {
       "token": "--margin",
-      "formula": "slot − F − 1, at least the border",
-      "at14": "5px",
-      "at16": "7px",
+      "formula": "margin units × spacing (1.5), at least a border",
       "use": "Outer edge to slot."
     },
     {
@@ -243,107 +229,93 @@
     },
     {
       "token": "--control-height",
-      "formula": "slot + 2 × margin",
-      "at14": "30px",
-      "at16": "38px",
-      "use": "Height of a button or input."
+      "formula": "8 × spacing (h-8)",
+      "use": "Height of a button or input: h-8."
     },
     {
       "token": "--text-edge",
-      "formula": "control height ÷ 2 (a cap: half a square)",
-      "at16": "19px",
-      "use": "Outer edge to text where no icon sits: the end of a control is a cap half as wide as the control is tall, so a label clears a pill's curve and an icon end, a full square cell, is twice as wide."
+      "formula": "4 × spacing",
+      "use": "Outer edge to text where no icon sits on a md control: px-4."
     },
     {
       "token": "--nested-height",
-      "formula": "slot",
-      "at16": "24px",
+      "formula": "6 × spacing (h-6)",
       "use": "Height of a small control and of a control nested in another: xs on the control ladder, only inside an inset container."
     },
     {
       "token": "--control-padding",
-      "formula": "text edge − border (H/2 − B)",
-      "at16": "18px",
-      "use": "Inline padding of a control on a side with text: the half-height cap; class px-control."
+      "formula": "4 × spacing (px-4)",
+      "use": "Inline padding of a md control on a side with text; class px-control, the same as px-4."
     },
     {
       "token": "--control-icon-padding",
-      "formula": "margin − border (M − B)",
-      "at16": "6px",
-      "use": "Inline padding on a side that holds an icon: with the icon's box and the gap to the label it makes a square cell as tall as the control, so the icon sits one margin from the outer edge and from the label."
+      "formula": "1 × spacing (ps-1)",
+      "use": "Inline padding of a md control on a side that holds an icon: ps-1, with gap-1 to the label, so the glyph sits about as far from the edge as from the label."
     },
     {
       "token": "--nested-padding",
-      "formula": "nested height ÷ 2 − border",
-      "at16": "11px",
-      "use": "Inline padding of a small control on a side with text: its half-height cap; class px-nested."
+      "formula": "2.5 × spacing (px-2.5)",
+      "use": "Inline padding of a small control on a side with text; class px-nested, the same as px-2.5."
     },
     {
       "token": "--nested-icon-padding",
-      "formula": "(nested height − icon box) ÷ 2 − border, at least 0",
-      "at16": "0px",
-      "use": "Inline padding of a small control on an icon side: the icon's box fills the small control's height, a square cell."
+      "formula": "0",
+      "use": "Inline padding of an xs control on an icon side: the icon box nearly fills its height."
     },
     {
       "token": "--radius-control-lg",
-      "formula": "min(radius md, lg height ÷ 2 − margin)",
-      "use": "Corner of an lg control: tracks the height as rounded-md, capped so a flat side always shows (never a pill); class rounded-control-lg."
+      "formula": "radius md",
+      "use": "Corner of an lg control: rounded-md; class rounded-control-lg, the same as rounded-md."
     },
     {
       "token": "--radius-control-xl",
-      "formula": "min(radius lg, xl height ÷ 2 − margin)",
-      "use": "Corner of an xl control: tracks the height as rounded-lg, capped so a flat side always shows; class rounded-control-xl."
+      "formula": "radius md",
+      "use": "Corner of an xl control: rounded-md; class rounded-control-xl, the same as rounded-md."
     },
     {
       "token": "--control-height-sm",
-      "formula": "slot + margin",
-      "at14": "25px",
-      "at16": "31px",
-      "use": "Height of a small control (sm on the ladder xs nested, sm, md control, lg, xl: one margin a step); class h-control-sm, size-control-sm."
+      "formula": "7 × spacing (h-7)",
+      "use": "Height of a small control (sm on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-control-sm, size-control-sm."
     },
     {
       "token": "--control-padding-sm",
-      "formula": "height ÷ 2 − border",
-      "use": "Inline padding of a sm control on a side with text: its half-height cap; class px-control-sm."
+      "formula": "3 × spacing (px-3)",
+      "use": "Inline padding of a sm control on a side with text: its padding; class px-control-sm."
     },
     {
       "token": "--control-icon-padding-sm",
-      "formula": "(height − icon box) ÷ 2 − border, at least 0",
-      "use": "Inline padding of a sm control on an icon side, so the icon's box sits in a square cell as tall as the control."
+      "formula": "0.5 × spacing (ps-0.5)",
+      "use": "Inline padding of a sm control on an icon side."
     },
     {
       "token": "--control-height-lg",
-      "formula": "slot + 3 × margin",
-      "at14": "35px",
-      "at16": "45px",
-      "use": "Height of a large control (lg on the ladder xs nested, sm, md control, lg, xl: one margin a step); class h-control-lg, size-control-lg."
+      "formula": "10 × spacing (h-10)",
+      "use": "Height of a large control (lg on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-control-lg, size-control-lg."
     },
     {
       "token": "--control-padding-lg",
-      "formula": "height ÷ 2 − border",
-      "use": "Inline padding of a lg control on a side with text: its half-height cap; class px-control-lg."
+      "formula": "5 × spacing (px-5)",
+      "use": "Inline padding of a lg control on a side with text: its padding; class px-control-lg."
     },
     {
       "token": "--control-icon-padding-lg",
-      "formula": "(height − icon box) ÷ 2 − border, at least 0",
-      "use": "Inline padding of a lg control on an icon side, so the icon's box sits in a square cell as tall as the control."
+      "formula": "2 × spacing (ps-2)",
+      "use": "Inline padding of a lg control on an icon side."
     },
     {
       "token": "--control-height-xl",
-      "formula": "slot + 4 × margin",
-      "at14": "40px",
-      "at16": "52px",
-      "use": "Height of a extra large control (xl on the ladder xs nested, sm, md control, lg, xl: one margin a step); class h-control-xl, size-control-xl."
+      "formula": "11 × spacing (h-11)",
+      "use": "Height of a extra large control (xl on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-control-xl, size-control-xl."
     },
     {
       "token": "--control-padding-xl",
-      "formula": "height ÷ 2 − border",
-      "use": "Inline padding of a xl control on a side with text: its half-height cap; class px-control-xl."
+      "formula": "6 × spacing (px-6)",
+      "use": "Inline padding of a xl control on a side with text: its padding; class px-control-xl."
     },
     {
       "token": "--control-icon-padding-xl",
-      "formula": "(height − icon box) ÷ 2 − border, at least 0",
-      "use": "Inline padding of a xl control on an icon side, so the icon's box sits in a square cell as tall as the control."
+      "formula": "2.5 × spacing (ps-2.5)",
+      "use": "Inline padding of a xl control on an icon side."
     }
   ],
   "levels": [
@@ -396,7 +368,7 @@
   "radius": [
     {
       "token": "--radius-control",
-      "formula": "F − 4, capped at a pill",
+      "formula": "radius units × spacing (2.5)",
       "use": "A control's corner; class rounded-sm."
     },
     {
@@ -458,12 +430,11 @@
     "rule": "Tailwind v4 names and values. CSS can't read a custom property inside @media, so scripts/utilities.mjs reads these values when it writes the sm: … 2xl: variants."
   },
   "icons": {
-    "rule": "After Affine UI's <ui-icon>: an S-square box with the glyph centred. Phosphor's weights follow the size: ph-bold at sm, ph (regular) at md, ph-light at lg.",
+    "rule": "After Affine UI's <ui-icon>: a square box five spacing units wide with the glyph centred. Phosphor's weights follow the size: ph-bold at sm, ph (regular) at md, ph-light at lg.",
     "tokens": [
       {
         "token": "--icon-box",
-        "formula": "slot",
-        "at16": "24px",
+        "formula": "icon box units × spacing (5)",
         "use": "The icon's box; class icon."
       },
       {
@@ -474,14 +445,12 @@
       },
       {
         "token": "--icon-md",
-        "formula": "F + blend × (slot − F)",
-        "at16": "20px",
+        "formula": "icon md units × spacing (4.5)",
         "use": "Default glyph; class icon."
       },
       {
         "token": "--icon-lg",
-        "formula": "slot",
-        "at16": "24px",
+        "formula": "icon box",
         "use": "Large glyph; class icon-lg."
       }
     ]
@@ -639,7 +608,7 @@
     "use": "Masks for the drawn indicators: the caret class, the select's picker icon and the selected option's checkmark. Each is painted in currentColor at --icon-sm."
   },
   "geometryContract": {
-    "description": "Which height, padding, gap and corner each kind of part in an example takes, so every part of one kind is built the same way. The rows read the Affine geometry above: control height 4n − 26, margin M, inset M − border, radii one M apart. A lint and a rendered pass (?audit=geometry) will check the examples against it. Every row is written in regular (primitive) classes, the ones examples use: control lengths, space steps, radius steps and rounded-inner.",
+    "description": "Which height, padding, gap and corner each kind of part in an example takes, so every part of one kind is built the same way. The rows read the Affine geometry above: control height 8 spacing units (2n), margin M, inset M − border, radii one M apart. A lint and a rendered pass (?audit=geometry) will check the examples against it. Every row is written in regular (primitive) classes, the ones examples use: control lengths, space steps, radius steps and rounded-inner.",
     "kinds": [
       {
         "kind": "control",

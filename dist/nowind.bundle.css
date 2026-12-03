@@ -1385,17 +1385,16 @@
 @property --F { syntax: "<length>"; inherits: true; initial-value: 16px; }
 
 :root {
-  --slot-slope: 2;
-  --slot-offset: -8px;
+  --slot-units: 6;
   --q-slope: 0.75;
   --q-offset: -6.75px;
   --border-width: 1px;
-  --mg: 1;
-  --margin-offset: -1px;
+  --margin-units: 1;
   --gutter-factor: 1;
   --row-gap-factor: 2;
   --row-gap-floor: 4px;
-  --icon-md-blend: 0.5;
+  --icon-box-units: 5;
+  --icon-md-units: 4.5;
   --field-gap-factor: 1;
   --group-gap-factor: 0.5;
   --surface-factor: 1;
@@ -1407,8 +1406,7 @@
   --tier-brand: 2;
   --tier-content-text: 2px;
   --tier-brand-text: 4px;
-  --radius-slope: 1;
-  --radius-offset: -4px;
+  --radius-units: 2.5;
   --corner-factor: 1;
   --container-max: 1280px;
   --max-w-text: 68ch;
@@ -1446,33 +1444,33 @@
 }
 
 :root, .scope, .tier-product, .tier-content, .tier-brand {
-  --slot: calc(var(--slot-slope) * var(--F) + var(--slot-offset));
+  --slot: calc(var(--slot-units) * var(--spacing));
   --q: calc(var(--q-slope) * var(--F) + var(--q-offset));
-  --margin: max(calc(var(--mg) * (var(--slot) - var(--F) + var(--margin-offset))), var(--border-width));
+  --margin: max(calc(var(--margin-units) * var(--spacing)), var(--border-width));
   --inset: calc(var(--margin) - var(--border-width));
   --gutter: calc(var(--gutter-factor) * var(--margin));
   --row-gap: max(calc(var(--row-gap-factor) * var(--margin)), var(--row-gap-floor));
-  --control-height: calc(var(--slot) + 2 * var(--margin));
-  --text-edge: calc(var(--control-height) / 2);
-  --nested-height: var(--slot);
-  --control-padding: calc(var(--text-edge) - var(--border-width));
-  --control-icon-padding: calc(var(--margin) - var(--border-width));
-  --nested-padding: calc(var(--nested-height) / 2 - var(--border-width));
-  --nested-icon-padding: max(0px, calc((var(--nested-height) - var(--icon-box)) / 2 - var(--border-width)));
-  --control-height-sm: calc(var(--slot) + var(--margin));
-  --control-padding-sm: calc(var(--control-height-sm) / 2 - var(--border-width));
-  --control-icon-padding-sm: max(0px, calc((var(--control-height-sm) - var(--icon-box)) / 2 - var(--border-width)));
-  --control-height-lg: calc(var(--slot) + 3 * var(--margin));
-  --control-padding-lg: calc(var(--control-height-lg) / 2 - var(--border-width));
-  --control-icon-padding-lg: max(0px, calc((var(--control-height-lg) - var(--icon-box)) / 2 - var(--border-width)));
-  --control-height-xl: calc(var(--slot) + 4 * var(--margin));
-  --control-padding-xl: calc(var(--control-height-xl) / 2 - var(--border-width));
-  --control-icon-padding-xl: max(0px, calc((var(--control-height-xl) - var(--icon-box)) / 2 - var(--border-width)));
+  --control-height: calc(8 * var(--spacing));
+  --text-edge: calc(4 * var(--spacing));
+  --nested-height: calc(6 * var(--spacing));
+  --control-padding: calc(4 * var(--spacing));
+  --control-icon-padding: calc(1 * var(--spacing));
+  --nested-padding: calc(2.5 * var(--spacing));
+  --nested-icon-padding: 0px;
+  --control-height-sm: calc(7 * var(--spacing));
+  --control-padding-sm: calc(3 * var(--spacing));
+  --control-icon-padding-sm: calc(0.5 * var(--spacing));
+  --control-height-lg: calc(10 * var(--spacing));
+  --control-padding-lg: calc(5 * var(--spacing));
+  --control-icon-padding-lg: calc(2 * var(--spacing));
+  --control-height-xl: calc(11 * var(--spacing));
+  --control-padding-xl: calc(6 * var(--spacing));
+  --control-icon-padding-xl: calc(2.5 * var(--spacing));
   --truncate-bleed: 0.3em;
-  --icon-box: var(--slot);
+  --icon-box: calc(var(--icon-box-units) * var(--spacing));
   --icon-sm: calc(var(--F) * 0.875);
-  --icon-md: calc(var(--F) + var(--icon-md-blend) * (var(--slot) - var(--F)));
-  --icon-lg: var(--slot);
+  --icon-md: calc(var(--icon-md-units) * var(--spacing));
+  --icon-lg: var(--icon-box);
   --mark-sm: var(--F);
   --mark-md: var(--icon-md);
   --mark-lg: var(--icon-lg);
@@ -1492,7 +1490,7 @@
   --region-padding: calc(var(--region-factor) * var(--slot));
   --page-margin: calc(var(--tier) * var(--page-factor) * var(--control-height));
 
-  --radius-control: clamp(0px, calc(var(--radius-slope) * var(--F) + var(--radius-offset)), calc(var(--control-height) / 2));
+  --radius-control: calc(var(--radius-units) * var(--spacing));
   --radius-nested: max(0px, calc(var(--radius-control) - var(--margin)));
   --radius-surface: calc(var(--radius-control) + var(--corner-factor) * var(--margin));
   --radius-dialog: calc(var(--radius-control) + 2 * var(--corner-factor) * var(--margin));
@@ -1501,8 +1499,8 @@
   --radius-md: var(--radius-surface);
   --radius-lg: var(--radius-dialog);
   --radius-xl: calc(var(--radius-control) + 3 * var(--corner-factor) * var(--margin));
-  --radius-control-lg: min(var(--radius-md), calc(var(--control-height-lg) / 2 - var(--margin)));
-  --radius-control-xl: min(var(--radius-lg), calc(var(--control-height-xl) / 2 - var(--margin)));
+  --radius-control-lg: var(--radius-md);
+  --radius-control-xl: var(--radius-md);
   --container-padding: var(--page-margin);
 
   --grid-gutter: calc(var(--grid-gutter-factor) * var(--margin));
@@ -2090,14 +2088,16 @@
 }
 
 @layer defaults {
-  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); min-block-size: var(--button-height, var(--control-height)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
+  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
+  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class])) { min-block-size: var(--button-height, var(--control-height)); }
   @media (hover: hover) { :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):hover { background-color: var(--button-bg-hover, var(--accent-1-5)); } }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):active { background-color: var(--button-bg-active, var(--neutral-a4)); }
   :where(button[type="submit"], input[type="submit"]) { background-color: var(--button-primary-bg, var(--solid-accent-1)); color: var(--button-primary-fg, var(--on-solid-accent-1)); }
   @media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: var(--button-primary-bg-hover, var(--solid-accent-1-strong)); } }
   :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: var(--button-primary-bg-hover, var(--solid-accent-1-strong)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):disabled { opacity: 0.5; cursor: not-allowed; }
-  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])) { min-block-size: var(--field-height, var(--control-height)); padding-inline: var(--field-padding, var(--control-padding)); }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-padding)); }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])):where(:not([class])) { min-block-size: var(--field-height, var(--control-height)); }
   :where(textarea) { padding: var(--field-padding-block, var(--margin)) var(--field-padding, var(--control-padding)); }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea) { inline-size: var(--field-width, 100%); border-radius: var(--field-radius, var(--radius-sm)); border-color: var(--field-border, var(--border-weak)); background-color: var(--field-bg, var(--bg)); }
   @media (hover: hover) { :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea):where(:not(:disabled)):hover { border-color: var(--field-border-hover, var(--accent-1-7)); } }
@@ -5218,11 +5218,11 @@
   .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }
   .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }
   .scroll-markers > *::scroll-marker { content: ""; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }
-  .scroll-buttons::scroll-button(inline-start) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0; gap: var(--gutter); color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e138" / "Previous"; font-family: "Phosphor-Bold"; font-size: var(--icon-sm); }
+  .scroll-buttons::scroll-button(inline-start) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); padding: 0; --_inset: 0px; color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e138" / "Previous"; font-family: "Phosphor-Bold"; font-size: var(--icon-sm); }
   .scroll-buttons:dir(rtl)::scroll-button(inline-start) { content: "\e13a" / "Previous"; }
   .scroll-buttons::scroll-button(inline-start):hover { background-color: var(--accent-1-4); color: var(--accent-1-11); --_wash: var(--accent-1-9); border-color: var(--accent-1-7); }
   .scroll-buttons::scroll-button(inline-start):disabled { opacity: 0; }
-  .scroll-buttons::scroll-button(inline-end) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0; gap: var(--gutter); color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e13a" / "Next"; font-family: "Phosphor-Bold"; font-size: var(--icon-sm); }
+  .scroll-buttons::scroll-button(inline-end) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); padding: 0; --_inset: 0px; color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e13a" / "Next"; font-family: "Phosphor-Bold"; font-size: var(--icon-sm); }
   .scroll-buttons:dir(rtl)::scroll-button(inline-end) { content: "\e138" / "Next"; }
   .scroll-buttons::scroll-button(inline-end):hover { background-color: var(--accent-1-4); color: var(--accent-1-11); --_wash: var(--accent-1-9); border-color: var(--accent-1-7); }
   .scroll-buttons::scroll-button(inline-end):disabled { opacity: 0; }

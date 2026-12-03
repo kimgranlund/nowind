@@ -10,7 +10,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 - **[Tailwind CSS](https://tailwindcss.com)**: the class vocabulary and the runtime tag system: `property-value` names, v4 names where they differ (`rounded-xs`, `shadow-xs`, `h-dvh`), `hover:`, state and breakpoint variants, `group-*`, `@container` queries.
 - **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, mapped to roles by contrast, light and dark through `light-dark()`.
 - **[Utopia](https://utopia.fyi)**: fluid type and space scales that grow with the viewport between two sizes, with no media queries.
-- **Nowind's own scaling**: one input, `--F` (the body size), drives every length after Affine UI's geometry: control heights (4n − 26 at base size n: 38px at 16), insets, gutters, icon boxes and a radius scale that nests concentrically. The fluid scale follows the root font size too, and three tiers (product, content, brand) re-run the whole system at a larger rhythm for a region.
+- **Nowind's own scaling**: one input, `--F` (the body size), drives every length after Affine UI's geometry: control heights (2n at base size n: 32px at 16), insets, gutters, icon boxes and a radius scale that nests concentrically. The fluid scale follows the root font size too, and three tiers (product, content, brand) re-run the whole system at a larger rhythm for a region.
 
 ## Why Nowind
 
@@ -132,13 +132,13 @@ Nowind starts from Tailwind's scales and then runs them through its own systems.
 Nowind's own systems act on that base:
 
 - **One input.** Space steps are multiples of `--F`, the body size, and so is every control length. At the root `--F` is the fluid body size; inside a `.scope` or a tier it is that element's own font size, so a region with smaller type spaces itself to match.
-- **Affine's geometry.** From `--F` (n) come the slot (2n − 8, the icon box and small control), the margin (n − 9), the control height (slot + 2 margins, 4n − 26), the inset (margin − border) and the gutter. Controls, fields, segmented controls, toolbars, table rows and menu items share one height.
+- **Proportional geometry, after Affine.** Every control length is a multiple of `--spacing` (n/4): the slot (6 units, 1.5n), the margin (1 unit), the control height (slot + 2 margins, 8 units, 2n), the small control (6 units), the icon box (5 units), the inset (margin − border) and the gutter. A control keeps its proportions at every base size. Controls, fields, segmented controls, toolbars, table rows and menu items share one height.
 - **The root scales everything.** The vw term of every clamp is scaled by the root font size (CSS typed arithmetic), so `html { font-size: 14px }` resizes type, space, radii and controls by 14/16 at any width. Breakpoints stay in px.
 
 | Base size n | 12 | 14 | 16 | 18 |
 |---|---|---|---|---|
-| Control height (4n − 26) | 22 | 30 | 38 | 46 |
-| Slot, small control (2n − 8) | 16 | 20 | 24 | 28 |
+| Control height (2n, `h-8`) | 24 | 28 | 32 | 36 |
+| Slot, small control (1.5n, `h-6`) | 18 | 21 | 24 | 27 |
 
 ### Radius and nesting
 
@@ -376,7 +376,7 @@ Most changes are a token or two, set after the stylesheet in `:root` (or on any 
 ```css
 :root {
   --font-body: "Söhne", system-ui, sans-serif;  /* also --font-heading, --font-display, --font-mono; load the font yourself */
-  --radius-offset: 0px;          /* rounder corners everywhere (-4px by default; -8px squarer) */
+  --radius-units: 3;             /* rounder corners everywhere (2.5 spacing units by default; 2 squarer) */
   --border-width: 1.5px;         /* every border and ring */
   --text-base: 16px;             /* a fixed base instead of the fluid 14-18px; every length follows */
   --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
@@ -388,7 +388,7 @@ Most changes are a token or two, set after the stylesheet in `:root` (or on any 
 | You want | Set |
 |---|---|
 | Your fonts | `--font-body`, `--font-heading`, `--font-display`, `--font-mono` |
-| Rounder or squarer corners | `--radius-offset`, `--radius-slope` |
+| Rounder or squarer corners | `--radius-units` |
 | Thicker or thinner lines | `--border-width` |
 | A fixed or different base size | `--text-base` (every control, space and type step follows it) |
 | Element defaults | any token in [`nowind.defaults.manifest.json`](nowind.defaults.manifest.json) |
@@ -408,7 +408,7 @@ For more than that (your own palettes, type scale or geometry), change the theme
 node scripts/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18
 ```
 
-**Geometry.** The slopes and offsets in `theme/theme.geometry.css` set the control height, margin and radius curves. The defaults are Affine's, with corners 2px softer (`--radius-offset: -4px`); raise or lower that one token to change every corner at once, and nesting stays exact.
+**Geometry.** Every control length in `theme/theme.geometry.css` is a multiple of `--spacing`, a quarter of the base size, so the controls keep their proportions at every base size: `--slot-units`, `--margin-units`, `--icon-box-units`, `--icon-md-units` and `--radius-units` set the slot, margin, icon box, glyph and control corner. Raise or lower `--radius-units` to change every corner at once, and nesting stays exact.
 
 **Shadows, motion and materials** are generated from a few constants in `scripts/shadows.mjs`, `scripts/motion.mjs` and `scripts/materials.mjs`.
 

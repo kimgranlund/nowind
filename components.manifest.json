@@ -8,7 +8,7 @@
       "name": "Button",
       "group": "Actions",
       "page": "site/docs/c-button.html",
-      "summary": "Starts an action. One control height tall by default, on a ladder of five sizes. A side with text ends in a cap half as wide as the button is tall; a side with an icon is a square cell as tall as the button, the icon centred in it.",
+      "summary": "Starts an action. One control height tall by default, on a ladder of five sizes. Plain numeric classes set each size: h-8 px-4 rounded-sm by default. A side with an icon pads less (ps-1) and the icon meets the label at the same step (gap-1).",
       "use": [
         "One primary button per view, for the action most people take.",
         "Wrap the label in a <span>, and put the icon in its own <i> beside it."
@@ -39,14 +39,18 @@
         "flex-col",
         "flex-wrap",
         "font-medium",
+        "gap-0",
+        "gap-0.5",
+        "gap-1",
         "gap-2",
+        "gap-2.5",
         "gap-4",
         "gap-6",
-        "h-control",
-        "h-control-lg",
-        "h-control-sm",
-        "h-control-xl",
-        "h-nested",
+        "h-10",
+        "h-11",
+        "h-6",
+        "h-7",
+        "h-8",
         "hover:fg-accent-1-11",
         "icon",
         "inline-flex",
@@ -54,14 +58,23 @@
         "justify-center",
         "max-w-full",
         "p-inset",
-        "px-control",
-        "px-control-lg",
-        "px-control-sm",
-        "px-control-xl",
-        "px-nested",
-        "rounded-control-lg",
-        "rounded-control-xl",
+        "pe-2.5",
+        "pe-3",
+        "pe-4",
+        "pe-5",
+        "pe-6",
+        "ps-0",
+        "ps-0.5",
+        "ps-1",
+        "ps-2",
+        "ps-2.5",
+        "px-2.5",
+        "px-3",
+        "px-4",
+        "px-5",
+        "px-6",
         "rounded-inner",
+        "rounded-md",
         "rounded-sm",
         "rounded-xs",
         "state",
@@ -90,7 +103,7 @@
       "name": "Icon button",
       "group": "Actions",
       "page": "site/docs/c-icon-button.html",
-      "summary": "A button with only an icon. size-control makes it square and the same height as a text button; size-control-sm, -lg and -xl follow the control ladder, and size-nested is the small size for inside a toolbar or field.",
+      "summary": "A button with only an icon. size-8 p-0 makes it square and the same height as a text button; size-7, size-10 and size-11 follow the control ladder, and size-6 is the small size for inside a toolbar or field.",
       "use": [
         "Always give it an aria-label.",
         "size-control on its own; size-nested with icon icon-sm inside a toolbar, field or segmented control."
@@ -124,12 +137,11 @@
         "flex-col",
         "flex-wrap",
         "font-medium",
+        "gap-0",
         "gap-2",
         "gap-4",
         "gap-6",
-        "gap-gutter",
-        "gap-gutter-half",
-        "h-control",
+        "h-8",
         "h-full",
         "hover:fg-accent-1-11",
         "icon",
@@ -142,18 +154,18 @@
         "my-2",
         "p-0",
         "p-inset",
-        "px-nested",
-        "rounded-control-lg",
-        "rounded-control-xl",
+        "pe-2.5",
+        "ps-0",
         "rounded-full",
         "rounded-inner",
+        "rounded-md",
         "rounded-sm",
         "rounded-xs",
-        "size-control",
-        "size-control-lg",
-        "size-control-sm",
-        "size-control-xl",
-        "size-nested",
+        "size-10",
+        "size-11",
+        "size-6",
+        "size-7",
+        "size-8",
         "state",
         "text-base",
         "text-sm"
@@ -246,7 +258,7 @@
       "summary": "A set of mutually exclusive options. The pressed segment is styled by aria-pressed, not by a class.",
       "use": [
         "Two to five short options that change a view in place.",
-        "The box is h-control rounded-sm border-2 border-transparent: the transparent border is its only padding (2px), and the segments are h-full rounded-inner, so their corners follow the box exactly.",
+        "The box is h-8 rounded-sm border-2 border-transparent: the transparent border is its only padding (2px), and the segments are h-full rounded-inner, so their corners follow the box exactly.",
         "Segments touch; the pressed one lifts with pressed:bg-white."
       ],
       "avoid": [
@@ -267,7 +279,7 @@
         "cursor-pointer",
         "fg-neutral-11",
         "font-medium",
-        "h-control",
+        "h-8",
         "h-full",
         "hover:bg-accent-1-4",
         "hover:fg-accent-1-11",
@@ -801,19 +813,23 @@
         "focus-within:border-accent-1-8",
         "font-mono",
         "font-semibold",
+        "gap-0.5",
+        "gap-1",
         "gap-2",
+        "gap-2.5",
         "gap-4",
         "gap-6",
         "gap-gutter",
         "grid",
         "grid-cols-1",
         "grow",
+        "h-10",
+        "h-11",
+        "h-6",
+        "h-7",
+        "h-8",
         "h-control",
-        "h-control-lg",
-        "h-control-sm",
-        "h-control-xl",
         "h-full",
-        "h-nested",
         "has-invalid:border-danger-7",
         "hover:bg-accent-1-4",
         "hover:border-accent-1-7",
@@ -825,22 +841,29 @@
         "max-w-form",
         "md:grid-cols-2",
         "min-w-0",
-        "min-w-nested",
+        "min-w-6",
         "opacity-50",
         "p-0",
+        "pe-0.5",
+        "pe-1",
+        "pe-2",
+        "pe-2.5",
+        "pe-4",
+        "ps-0.5",
+        "ps-1",
+        "ps-2",
+        "ps-2.5",
+        "ps-4",
         "px-1",
+        "px-2.5",
+        "px-4",
         "px-control",
-        "px-control-lg",
-        "px-control-sm",
-        "px-control-xl",
-        "px-nested",
-        "rounded-control-lg",
-        "rounded-control-xl",
+        "rounded-md",
         "rounded-sm",
         "rounded-xs",
         "select-base",
         "shrink-0",
-        "size-nested",
+        "size-6",
         "state",
         "tabular-nums",
         "text-base",
@@ -1155,9 +1178,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "recipes": [
-        "field"
-      ]
+      "recipes": []
     },
     {
       "slug": "file-upload",
@@ -1270,9 +1291,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "recipes": [
-        "field"
-      ]
+      "recipes": []
     },
     {
       "slug": "choice-group",
@@ -1518,7 +1537,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -1631,7 +1649,6 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-secondary"
       ]
     },
@@ -2135,7 +2152,6 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-secondary"
       ]
     },
@@ -2194,7 +2210,6 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-danger",
         "btn-secondary"
       ]
@@ -2344,7 +2359,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -2718,6 +2732,7 @@
         "example"
       ],
       "classes": [
+        "align-middle",
         "bg-neutral-1",
         "bg-neutral-2",
         "bg-transparent",
@@ -3071,7 +3086,7 @@
         "grow",
         "h-(--h)",
         "h-0",
-        "h-control",
+        "h-8",
         "h-full",
         "h-mark",
         "hidden",
@@ -3390,7 +3405,6 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -3907,10 +3921,8 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
-        "btn-secondary",
-        "field"
+        "btn-secondary"
       ]
     },
     {
@@ -3987,9 +3999,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
-        "btn-primary",
-        "field"
+        "btn-primary"
       ]
     },
     {
@@ -4066,7 +4076,6 @@
       "since": "0.20.0",
       "scripted": true,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -4146,10 +4155,8 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
-        "btn-secondary",
-        "field"
+        "btn-secondary"
       ]
     },
     {
@@ -4222,9 +4229,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
-        "btn-primary",
-        "field"
+        "btn-primary"
       ]
     },
     {
@@ -4300,7 +4305,6 @@
       "since": "0.20.0",
       "scripted": true,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -4366,7 +4370,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -4435,7 +4438,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -4482,6 +4484,7 @@
         "gap-4",
         "gap-gutter",
         "grow",
+        "h-8",
         "h-control",
         "h-full",
         "has-invalid:border-danger-7",
@@ -4516,7 +4519,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "field",
         "segment",
         "segmented"
       ]
@@ -4601,7 +4603,6 @@
         "badge-accent",
         "badge-neutral",
         "badge-warning",
-        "btn",
         "btn-primary"
       ]
     },
@@ -4680,9 +4681,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
-        "btn-secondary",
-        "field"
+        "btn-secondary"
       ]
     },
     {
@@ -4748,7 +4747,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-ghost"
       ]
     },
@@ -4822,10 +4820,8 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-danger",
-        "btn-secondary",
-        "field"
+        "btn-secondary"
       ]
     },
     {
@@ -4896,7 +4892,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -4968,7 +4963,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary"
       ]
     },
@@ -5033,7 +5027,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -5103,7 +5096,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-danger",
         "btn-secondary"
       ]
@@ -5132,6 +5124,7 @@
       ],
       "classes": [
         "active:bg-accent-1-5",
+        "align-middle",
         "bg-danger-3",
         "bg-info-3",
         "bg-neutral-1",
@@ -5211,7 +5204,6 @@
         "badge-danger",
         "badge-info",
         "badge-success",
-        "btn",
         "btn-ghost"
       ]
     },
@@ -5345,7 +5337,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-secondary"
       ]
     },
@@ -5468,9 +5459,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
-        "btn-primary",
-        "field"
+        "btn-primary"
       ]
     },
     {
@@ -5692,6 +5681,7 @@
         "group",
         "group-open:rotate-90",
         "grow",
+        "h-8",
         "h-control",
         "h-full",
         "hover:bg-accent-1-4",
@@ -5969,7 +5959,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -6036,7 +6025,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -6278,7 +6266,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "card"
       ]
@@ -6380,7 +6367,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-primary",
         "btn-secondary"
       ]
@@ -6584,7 +6570,6 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-ghost",
         "btn-primary",
         "btn-secondary"
@@ -6649,6 +6634,7 @@
         "grid",
         "grid-cols-1",
         "grow",
+        "h-8",
         "h-control",
         "h-full",
         "has-invalid:border-danger-7",
@@ -6695,9 +6681,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn",
         "btn-secondary",
-        "field",
         "segment",
         "segmented"
       ]
@@ -7151,7 +7135,7 @@
         "grid",
         "grid-cols-1",
         "grow",
-        "h-control",
+        "h-8",
         "h-nested",
         "has-checked:bg-accent-1-9",
         "has-checked:border-accent-1-8",
@@ -7172,8 +7156,8 @@
         "pb-6",
         "pt-4",
         "pt-6",
+        "px-4",
         "px-6",
-        "px-control",
         "px-nested",
         "relative",
         "rounded-full",
@@ -7258,7 +7242,7 @@
         "grid",
         "grid-cols-1",
         "grow",
-        "h-control",
+        "h-8",
         "h-full",
         "has-checked:bg-accent-1-4",
         "hover:bg-accent-1-4",
@@ -7282,8 +7266,8 @@
         "pressed:fg-accent-1-contrast",
         "pt-4",
         "pt-6",
+        "px-4",
         "px-6",
-        "px-control",
         "px-nested",
         "relative",
         "rounded-inner",
@@ -7361,13 +7345,14 @@
         "font-medium",
         "font-semibold",
         "gap-0",
+        "gap-1",
         "gap-3",
         "gap-4",
         "gap-6",
         "grid",
         "grid-cols-1",
         "grow",
-        "h-control",
+        "h-8",
         "h-full",
         "h-nested",
         "icon",
@@ -7383,10 +7368,11 @@
         "object-cover",
         "p-6",
         "pb-6",
+        "pe-4",
+        "ps-1",
         "pt-4",
         "px-2",
         "px-6",
-        "px-control",
         "relative",
         "rounded-full",
         "rounded-md",
@@ -7470,7 +7456,7 @@
         "grid",
         "grid-cols-1",
         "grow",
-        "h-control",
+        "h-8",
         "h-full",
         "h-nested",
         "inline-flex",
@@ -7488,8 +7474,8 @@
         "pb-6",
         "pt-4",
         "px-2",
+        "px-4",
         "px-6",
-        "px-control",
         "px-nested",
         "relative",
         "rounded-full",
@@ -7793,13 +7779,14 @@
         "flex-wrap",
         "font-medium",
         "font-semibold",
+        "gap-1",
         "gap-3",
         "gap-4",
         "gap-6",
         "grid",
         "grid-cols-1",
         "grow",
-        "h-control",
+        "h-8",
         "icon",
         "icon-lg",
         "inline-flex",
@@ -7811,10 +7798,11 @@
         "min-h-0",
         "min-w-0",
         "pb-6",
+        "pe-4",
+        "ps-1",
         "pt-4",
         "pt-6",
         "px-6",
-        "px-control",
         "relative",
         "rounded-md",
         "rounded-sm",
@@ -7962,7 +7950,6 @@
         "gap-2",
         "gap-4",
         "gap-6",
-        "gap-gutter",
         "grid",
         "grid-cols-1",
         "grow",
@@ -7979,6 +7966,7 @@
         "min-h-0",
         "min-w-0",
         "object-cover",
+        "p-0",
         "p-6",
         "pb-6",
         "pt-4",
@@ -7989,6 +7977,7 @@
         "rounded-md",
         "rounded-sm",
         "shrink-0",
+        "size-8",
         "size-control",
         "sm:col-span-2",
         "sm:grid-cols-2",

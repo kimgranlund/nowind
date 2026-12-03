@@ -6,7 +6,7 @@
     {
       "token": "--button-height",
       "fallback": "var(--control-height)",
-      "use": "Button block size"
+      "use": "Button block size, for a button with no classes (one with classes sizes itself)"
     },
     {
       "token": "--button-padding",
@@ -71,7 +71,7 @@
     {
       "token": "--field-height",
       "fallback": "var(--control-height)",
-      "use": "Text input and select block size"
+      "use": "Text input and select block size, for one with no classes"
     },
     {
       "token": "--field-width",

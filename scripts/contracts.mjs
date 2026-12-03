@@ -313,7 +313,10 @@ export function checkContracts(root = defaultRoot) {
       // Keys for one prop (tone|style=soft, tone|style=solid) are tried together: the best match among them wins. When
       // every key for a prop carries a condition, the element may be one where none holds (the last step's rule).
       const byProp = {};
-      for (const [key, values] of Object.entries(part.variants)) (byProp[key.split("|")[0]] ||= []).push([key, values]);
+      // A key's group is its prop and the name its condition tests: size|icon and size|!icon are alternatives, size
+      // (no condition) applies beside them.
+      const group = (key) => { const [p, c] = key.split("|"); return c ? `${p}|${c.replace(/^!/, "").split(/[=!<>&]/)[0]}` : p; };
+      for (const [key, values] of Object.entries(part.variants)) (byProp[group(key)] ||= []).push([key, values]);
       for (const [prop, sets] of Object.entries(byProp)) {
         const options = sets.flatMap(([, values]) => Object.entries(values)).map(([v, c]) => [v, c.split(/\s+/).filter(Boolean)])
           .filter(([, c]) => c.every((x) => rest.has(x))).sort((a, b) => b[1].length - a[1].length);

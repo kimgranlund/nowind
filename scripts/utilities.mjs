@@ -524,7 +524,7 @@ const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\
 // resolves at the element, following scopes and tiers. All selectors are :where(), so any utility class wins.
 // nowind.defaults.manifest.json lists every token, its fallback and its use.
 const DEFAULT_TOKENS = [
-  ["button-height", "var(--control-height)", "Button block size"],
+  ["button-height", "var(--control-height)", "Button block size, for a button with no classes (one with classes sizes itself)"],
   ["button-padding", "var(--control-padding)", "Button inline padding"],
   ["button-gap", "var(--gutter)", "Gap between a button's icon and label"],
   ["button-radius", "var(--radius-sm)", "Button corner"],
@@ -537,7 +537,7 @@ const DEFAULT_TOKENS = [
   ["button-primary-bg", "var(--solid-accent-1)", "Submit button fill (type=submit)"],
   ["button-primary-bg-hover", "var(--solid-accent-1-strong)", "Submit button fill on hover"],
   ["button-primary-fg", "var(--on-solid-accent-1)", "Submit button text"],
-  ["field-height", "var(--control-height)", "Text input and select block size"],
+  ["field-height", "var(--control-height)", "Text input and select block size, for one with no classes"],
   ["field-width", "100%", "Text input, select and textarea inline size"],
   ["field-padding", "var(--control-padding)", "Field inline padding"],
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
@@ -586,14 +586,16 @@ const DR = "";  // the defaults apply everywhere; each selector is :where(), so 
 const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])';
 const BUTTONS = 'button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]';  // a select's own button belongs to the select
 const DEFAULTS_CSS = [
-  `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; min-block-size: ${DT["button-height"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
+  `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
+  `:where(${BUTTONS}):where(:not([class])) { min-block-size: ${DT["button-height"]}; }`,
   `@media (hover: hover) { :where(${BUTTONS}):where(:not(:disabled)):hover { background-color: ${DT["button-bg-hover"]}; } }`,
   `:where(${BUTTONS}):where(:not(:disabled)):active { background-color: ${DT["button-bg-active"]}; }`,
   `:where(button[type="submit"], input[type="submit"]) { background-color: ${DT["button-primary-bg"]}; color: ${DT["button-primary-fg"]}; }`,
   `@media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: ${DT["button-primary-bg-hover"]}; } }`,
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
-  `:where(${TEXT_INPUT}, select:not([multiple], [size])) { min-block-size: ${DT["field-height"]}; padding-inline: ${DT["field-padding"]}; }`,
+  `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
+  `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not([class])) { min-block-size: ${DT["field-height"]}; }`,
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,

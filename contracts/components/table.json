@@ -121,7 +121,7 @@
                       {
                         "part": "sort",
                         "element": "button",
-                        "class": "inline-flex items-center gap-gutter-half min-h-0 p-0 border-0 bg-transparent text-sm font-medium cursor-pointer",
+                        "class": "inline-flex items-center align-middle gap-gutter-half min-h-0 p-0 border-0 bg-transparent text-sm font-medium cursor-pointer",
                         "when": "sortable&!item.child",
                         "attrs": {
                           "type": "button",
