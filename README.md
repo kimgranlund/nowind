@@ -376,7 +376,7 @@ Most changes are a token or two, set after the stylesheet in `:root` (or on any 
 ```css
 :root {
   --font-body: "Söhne", system-ui, sans-serif;  /* also --font-heading, --font-display, --font-mono; load the font yourself */
-  --radius-units: 3;             /* rounder corners everywhere (2.5 spacing units by default; 2 squarer) */
+  --radius-units: 5;             /* rounder corners everywhere (4.5 spacing units by default; 2.5 squarer) */
   --border-width: 1.5px;         /* every border and ring */
   --text-base: 16px;             /* a fixed base instead of the fluid 14-18px; every length follows */
   --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */

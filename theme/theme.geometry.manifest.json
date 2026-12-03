@@ -24,8 +24,8 @@
     },
     {
       "token": "--radius-units",
-      "value": "2.5",
-      "use": "A control's corner (rounded-sm) in spacing units; the other radius steps are a margin apart (xs one in, md one out)."
+      "value": "4.5",
+      "use": "A control's corner (rounded-sm) in spacing units, 18px at a 16px base; the other radius steps are a margin apart (xs one in, md one out). Past half a control's height (a 32px control's 16px) the corner caps there, so md and sm controls read as pills with flat-free ends."
     },
     {
       "token": "--icon-box-units",
