@@ -18,7 +18,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.28.0</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.29.0</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8"><a href="docs-home.html" aria-current="true" class="inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium">Docs</a><a href="components-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Playground</a></nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
@@ -73,14 +73,24 @@
             <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">index.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.28.0/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.29.0/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-29-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.29.0</h2>
+              <time datetime="2026-12-03" class="text-sm fg-neutral-11">2026-12-03</time>
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
+          <ul role="list" class="flex flex-col gap-4">
+                <li class="max-w-text"><p class="text-base break-words">Rounder corners: <code class="whitespace-nowrap">--radius-units</code> is 4.5 (was 2.5), two margins up, so a control's corner is 18px at a 16px base, a card's 22px and a dialog's 26px; nested items follow. A control's corner caps at half its height, so sm, md and lg controls read as pills (a pill item nests a pixel or so off its container's curve). Set <code class="whitespace-nowrap">--radius-units: 2.5</code> for the old corners.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">Control sizes are sm, md and lg, one spacing unit a step (28, 32 and 36px at a 16px base), and sm and lg are md scaled by their height (breaking). <code>control-sm</code> and <code>control-lg</code> set height, text padding (half the height) and gap (an eighth), pad an icon side at an eighth of the height and size its icons' box (five eighths, never below the glyph); <code>control-square-sm</code> and <code>-lg</code> are the squares and <code>rounded-control-sm</code> and <code>-lg</code> the corners (md's corner × 7/8 and × 9/8). Button, Icon button and Text field take <code>size</code> sm, md or lg: xs and xl are gone, lg is 36px (was 40), and the recipes are <code>btn-sm</code>, <code>btn-lg</code>, <code>icon-btn-sm</code>, <code>icon-btn-lg</code>, <code>field-sm</code> and <code>field-lg</code> (<code>btn-xs</code>, <code>btn-xl</code>, <code>icon-btn-xs</code>, <code>icon-btn-xl</code> and <code>field-xl</code> are gone). The text stays at the body size at every size. <code class="whitespace-nowrap">--control-height-lg</code> and the <code>-sm</code>, <code>-lg</code> padding tokens follow (<code>h-control-lg</code> is 36px); small controls inside an inset (<code>h-6</code>) are unchanged.</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-28-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.28.0</h2>
-              <time datetime="2026-12-03" class="text-sm fg-neutral-11">2026-12-03</time>
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+              <time datetime="2026-12-03" class="text-sm fg-neutral-11">2026-12-03</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul role="list" class="flex flex-col gap-4">
                 <li class="max-w-text"><p class="text-base break-words">Proportional geometry: the slot, margin, icon box, glyph and control corner are multiples of <code class="whitespace-nowrap">--spacing</code> (<code class="whitespace-nowrap">--slot-units</code>, <code class="whitespace-nowrap">--margin-units</code>, <code class="whitespace-nowrap">--icon-box-units</code>, <code class="whitespace-nowrap">--icon-md-units</code>, <code class="whitespace-nowrap">--radius-units</code> replace the slopes and offsets), so a control keeps its proportions at every base size (a control is 8 units: the slot, 6, plus two margins of 1, so a small control still nests in it with concentric corners): large buttons no longer turn to pills at a 12px root, and the extra small icon no longer overflows its control at 18px. Every page shifts by a pixel or so. <code class="whitespace-nowrap">--radius-offset</code> and <code class="whitespace-nowrap">--radius-slope</code> are gone; set <code class="whitespace-nowrap">--radius-units</code>.</p></li>
@@ -738,7 +748,7 @@
 </main>
 </div>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind 0.28.0. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.29.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="changelog.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
