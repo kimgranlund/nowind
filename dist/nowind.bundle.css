@@ -1628,6 +1628,7 @@
   --font-heading: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-field: "Inter Field", var(--font-body);
   --font-body--font-feature-settings: normal;
   --font-body--font-variation-settings: normal;
   --font-heading--font-feature-settings: normal;
@@ -1864,6 +1865,8 @@
   --kbd--font-variant-numeric: tabular-nums;
 }
 
+@font-face { font-family: "Inter Field"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("https://fonts.gstatic.com/s/inter/v20/UcCo3FwrK3iLTcviYwYZ8UA3.woff2") format("woff2"); ascent-override: 111.25%; descent-override: 38.59375%; line-gap-override: 0%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 @property --_wash { syntax: "*"; inherits: false; }
 
 @property --_leading { syntax: "*"; inherits: false; }
@@ -2099,6 +2102,7 @@
   @media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: var(--button-primary-bg-hover, var(--solid-accent-1-strong)); } }
   :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: var(--button-primary-bg-hover, var(--solid-accent-1-strong)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):disabled { opacity: 0.5; cursor: not-allowed; }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])) { font-family: var(--field-font, var(--font-field)); }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-padding)); }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class~="control-sm"], [class~="control-lg"], [class*="control-square-"], [class*="btn"], [class*="segment"], [class*="field"], [class~="p-0"], [class~="border-0"])) { min-block-size: var(--field-height, var(--control-height)); }
   :where(textarea) { padding: var(--field-padding-block, var(--margin)) var(--field-padding, var(--control-padding)); }
@@ -4207,9 +4211,9 @@
   .font-bold { font-weight: var(--font-weight-bold); }
   .font-extrabold { font-weight: var(--font-weight-extrabold); }
   .font-body { font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings); }
-  .font-heading { font-family: var(--font-heading); font-feature-settings: var(--font-heading--font-feature-settings); font-variation-settings: var(--font-heading--font-variation-settings); }
-  .font-display { font-family: var(--font-display); font-feature-settings: var(--font-display--font-feature-settings); font-variation-settings: var(--font-display--font-variation-settings); }
-  .font-mono { font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings); }
+  .font-heading { font-family: var(--font-heading); font-feature-settings: var(--font-heading--font-feature-settings); font-variation-settings: var(--font-heading--font-variation-settings); --font-field: var(--font-heading); }
+  .font-display { font-family: var(--font-display); font-feature-settings: var(--font-display--font-feature-settings); font-variation-settings: var(--font-display--font-variation-settings); --font-field: var(--font-display); }
+  .font-mono { font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings); --font-field: var(--font-mono); }
   .font-control { font-family: var(--font-control); }
   .font-sans { font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings); }
   .leading-none { --_leading: var(--leading-none); line-height: var(--leading-none); }

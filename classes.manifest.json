@@ -15071,21 +15071,21 @@
       "class": "font-heading",
       "category": "Typography",
       "role": true,
-      "declares": "font-family: var(--font-heading); font-feature-settings: var(--font-heading--font-feature-settings); font-variation-settings: var(--font-heading--font-variation-settings)",
+      "declares": "font-family: var(--font-heading); font-feature-settings: var(--font-heading--font-feature-settings); font-variation-settings: var(--font-heading--font-variation-settings); --font-field: var(--font-heading)",
       "page": "site/docs/roles.html#class-font-heading"
     },
     {
       "class": "font-display",
       "category": "Typography",
       "role": false,
-      "declares": "font-family: var(--font-display); font-feature-settings: var(--font-display--font-feature-settings); font-variation-settings: var(--font-display--font-variation-settings)",
+      "declares": "font-family: var(--font-display); font-feature-settings: var(--font-display--font-feature-settings); font-variation-settings: var(--font-display--font-variation-settings); --font-field: var(--font-display)",
       "page": "site/docs/classes.html#class-font-display"
     },
     {
       "class": "font-mono",
       "category": "Typography",
       "role": false,
-      "declares": "font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings)",
+      "declares": "font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings); --font-field: var(--font-mono)",
       "page": "site/docs/classes.html#class-font-mono"
     },
     {

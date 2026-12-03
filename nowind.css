@@ -2056,9 +2056,9 @@
   .font-bold { font-weight: var(--font-weight-bold); }
   .font-extrabold { font-weight: var(--font-weight-extrabold); }
   .font-body { font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings); }
-  .font-heading { font-family: var(--font-heading); font-feature-settings: var(--font-heading--font-feature-settings); font-variation-settings: var(--font-heading--font-variation-settings); }
-  .font-display { font-family: var(--font-display); font-feature-settings: var(--font-display--font-feature-settings); font-variation-settings: var(--font-display--font-variation-settings); }
-  .font-mono { font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings); }
+  .font-heading { font-family: var(--font-heading); font-feature-settings: var(--font-heading--font-feature-settings); font-variation-settings: var(--font-heading--font-variation-settings); --font-field: var(--font-heading); }
+  .font-display { font-family: var(--font-display); font-feature-settings: var(--font-display--font-feature-settings); font-variation-settings: var(--font-display--font-variation-settings); --font-field: var(--font-display); }
+  .font-mono { font-family: var(--font-mono); font-feature-settings: var(--font-mono--font-feature-settings); font-variation-settings: var(--font-mono--font-variation-settings); --font-field: var(--font-mono); }
   .font-control { font-family: var(--font-control); }
   .font-sans { font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings); }
   .leading-none { --_leading: var(--leading-none); line-height: var(--leading-none); }

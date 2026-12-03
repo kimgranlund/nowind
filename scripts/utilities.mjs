@@ -154,7 +154,7 @@ add("underline", "text-decoration-line: underline");
 add("line-through", "text-decoration-line: line-through");
 add("no-underline", "text-decoration-line: none");
 for (const w of ["normal", "medium", "semibold", "bold", "extrabold"]) add(`font-${w}`, `font-weight: var(--font-weight-${w})`);
-for (const f of ["body", "heading", "display", "mono"]) add(`font-${f}`, `font-family: var(--font-${f}); font-feature-settings: var(--font-${f}--font-feature-settings); font-variation-settings: var(--font-${f}--font-variation-settings)`);
+for (const f of ["body", "heading", "display", "mono"]) add(`font-${f}`, `font-family: var(--font-${f}); font-feature-settings: var(--font-${f}--font-feature-settings); font-variation-settings: var(--font-${f}--font-variation-settings)${f === "body" ? "" : `; --font-field: var(--font-${f})`}`);
 add("font-control", "font-family: var(--font-control)");
 add("font-sans", "font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings)");
 for (const l of ["none", "tight", "snug", "normal", "relaxed"]) add(`leading-${l}`, `--_leading: var(--leading-${l}); line-height: var(--leading-${l})`);
@@ -548,6 +548,7 @@ const DEFAULT_TOKENS = [
   ["button-primary-bg", "var(--solid-accent-1)", "Submit button fill (type=submit)"],
   ["button-primary-bg-hover", "var(--solid-accent-1-strong)", "Submit button fill on hover"],
   ["button-primary-fg", "var(--on-solid-accent-1)", "Submit button text"],
+  ["field-font", "var(--font-field)", "Text input face (the body face with a caret as tall as its line)"],
   ["field-height", "var(--control-height)", "Text input and select block size, for one whose classes set no height and that isn't drawn bare (p-0, border-0) in a field box"],
   ["field-width", "100%", "Text input, select and textarea inline size"],
   ["field-padding", "var(--control-padding)", "Field inline padding"],
@@ -609,6 +610,7 @@ const DEFAULTS_CSS = [
   `@media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: ${DT["button-primary-bg-hover"]}; } }`,
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
+  `:where(${TEXT_INPUT}) { font-family: ${DT["field-font"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not(${HAS_HEIGHT}, ${BARE_INPUT})) { min-block-size: ${DT["field-height"]}; }`,
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,

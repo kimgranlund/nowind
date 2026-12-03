@@ -65,6 +65,7 @@ const typeCss = `${header}:root {
   --font-heading: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-field: "Inter Field", var(--font-body);
   --font-body--font-feature-settings: normal;
   --font-body--font-variation-settings: normal;
   --font-heading--font-feature-settings: normal;
@@ -149,6 +150,7 @@ const typeManifest = {
     { token: "--font-body", use: "Body face: Inter, loaded from Google Fonts by theme.css (variable, 400–700, with optical sizes and italics)." },
     { token: "--font-heading", use: "Headings and display: Inter Tight, 500–800, loaded by theme.css." },
     { token: "--font-display", use: "Display figures and numerals (prices, metrics): Inter Tight, the face that carries 800. Pair with font-extrabold and tracking-tight." },
+    { token: "--font-field", use: "Text input face: Inter Field, the latin Inter file declared again in theme.css with its ascent and descent each raised by the same 14.375% of the size (111.25% and 38.59375%), so the glyphs, widths and baseline are Inter's but the browser draws the caret 1.5em tall, the body line height, instead of 1.21em. Other scripts fall through to --font-body. Engines without ascent-override (Safari) draw Inter's own caret. Set it with --font-body when you change the body face; font-heading, font-display and font-mono set it on their element so a field inside takes that face." },
     { token: "--font-mono", use: "Kicker, code and figures: IBM Plex Mono 400 and 500, loaded by theme.css." },
   ],
   features: {
