@@ -93,15 +93,15 @@
                     "part": "header",
                     "element": "th",
                     "each": "columns",
-                    "class": "h-control border-b border-neutral-4",
+                    "class": "h-8 border-b border-neutral-4",
                     "variants": {
                       "first": {
                         "true": "ps-6",
-                        "false": "ps-control"
+                        "false": "ps-4"
                       },
                       "last": {
                         "true": "pe-6",
-                        "false": "pe-control"
+                        "false": "pe-4"
                       },
                       "item.align": {
                         "start": "text-start",
@@ -121,7 +121,7 @@
                       {
                         "part": "sort",
                         "element": "button",
-                        "class": "inline-flex items-center align-middle gap-gutter-half min-h-0 p-0 border-0 bg-transparent text-sm font-medium cursor-pointer",
+                        "class": "inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent text-sm font-medium cursor-pointer",
                         "when": "sortable&!item.child",
                         "attrs": {
                           "type": "button",
@@ -191,16 +191,16 @@
                     "element": "td",
                     "each": "item",
                     "along": "columns",
-                    "class": "h-control",
+                    "class": "h-8",
                     "text": "{item}",
                     "variants": {
                       "first": {
                         "true": "ps-6",
-                        "false": "ps-control"
+                        "false": "ps-4"
                       },
                       "last": {
                         "true": "pe-6",
-                        "false": "pe-control"
+                        "false": "pe-4"
                       },
                       "row.last": {
                         "true": "",

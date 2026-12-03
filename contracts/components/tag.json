@@ -29,7 +29,7 @@
   "root": {
     "part": "root",
     "element": "span",
-    "class": "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium",
+    "class": "inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium",
     "variants": {
       "face": {
         "neutral": "border-neutral-6 bg-neutral-2 fg-neutral-12",

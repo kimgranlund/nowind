@@ -38,7 +38,7 @@
   "root": {
     "part": "root",
     "element": "span",
-    "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium",
+    "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium leading-none",
     "variants": {
       "tone": {
         "accent-1": "bg-accent-1-9 fg-accent-1-contrast",

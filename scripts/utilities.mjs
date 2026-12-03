@@ -373,6 +373,9 @@ add("max-w-container", "max-width: var(--container-max)");
 const LADDER = ["sm", "lg", "xl"];  // control sizes beside control (md) and nested (xs)
 const H_ALL = ["h-control", "h-nested", ...LADDER.map((z) => `h-control-${z}`)];
 const SIZE_ALL = ["size-control", "size-nested", ...LADDER.map((z) => `size-control-${z}`)];
+// The control ladder in plain numeric classes (xs to xl): a control set with them trims its label like one set with the control classes.
+const LADDER_NUM = ["6", "7", "8", "10", "11"];
+const TRIM_H = [...H_ALL, ...LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`])], TRIM_ALL = [...TRIM_H, ...SIZE_ALL, ...LADDER_NUM.map((n) => `size-${n}`)];
 add("h-control", "min-height: var(--control-height)");
 
 // Controls and icons (after Affine UI's button and icon): heights, square sizes, a half-height cap of padding on a text
@@ -655,8 +658,8 @@ const reset = `@layer reset {
   :where(*) { margin: 0; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
-  :where(:not(select):is(${[...H_ALL, ...SIZE_ALL].map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${H_ALL.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }
-  :where(:not(select):is(${[...H_ALL, ...SIZE_ALL].map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
+  :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${TRIM_H.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }
+  :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
   :where(html) {
     color-scheme: light dark;
@@ -905,7 +908,7 @@ out.push("  .select-base { min-inline-size: 0; }");
 // The browser sets 0.5em between a base select's value and its picker icon; the icon box already holds the glyph off the text, so the gap is half the gutter.
 out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
 out.push("  .select-base::picker-icon { color: var(--fg-weak); inline-size: var(--icon-box); block-size: var(--icon-box); mask-size: var(--icon-sm); margin-inline: auto 0; }");
-out.push("  .select-base.h-nested::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }");
+out.push("  .select-base:is(.h-nested, .h-6)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }");
 out.push("  .select-base.px-control { padding-inline-end: var(--control-icon-padding); }");
 out.push("  .select-base.px-nested { padding-inline-end: var(--nested-icon-padding); }");
 for (const z of LADDER) out.push(`  .select-base.px-control-${z} { padding-inline-end: var(--control-icon-padding-${z}); }`);

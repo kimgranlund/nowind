@@ -46,7 +46,7 @@
           {
             "part": "copy",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Copy",
@@ -63,7 +63,7 @@
           {
             "part": "up",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer pressed:bg-accent-1-9 pressed:fg-accent-1-contrast hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer pressed:bg-accent-1-9 pressed:fg-accent-1-contrast hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Helpful",
@@ -81,7 +81,7 @@
           {
             "part": "down",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer pressed:bg-accent-1-9 pressed:fg-accent-1-contrast hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer pressed:bg-accent-1-9 pressed:fg-accent-1-contrast hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Not helpful",
@@ -99,7 +99,7 @@
           {
             "part": "retry",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Retry",
@@ -126,7 +126,7 @@
               {
                 "part": "older",
                 "element": "button",
-                "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
+                "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
                 "attrs": {
                   "type": "button",
                   "aria-label": "Previous version",
@@ -149,7 +149,7 @@
               {
                 "part": "newer",
                 "element": "button",
-                "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
+                "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11",
                 "attrs": {
                   "type": "button",
                   "aria-label": "Next version",

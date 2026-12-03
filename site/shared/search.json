@@ -145,7 +145,7 @@
 ["A2UI surface", "playground/a2ui/index.html", "Page", "Playground"],
 ["Button", "docs/c-button.html", "Component", "Starts an action. One control height tall by default, on a ladder of five sizes. Plain numeric classes set each size: h-8 px-4 rounded-sm by default. A side with an icon pads less (ps-1) and the icon meets the label at the same step (gap-1)."],
 ["Icon button", "docs/c-icon-button.html", "Component", "A button with only an icon. size-8 p-0 makes it square and the same height as a text button; size-7, size-10 and size-11 follow the control ladder, and size-6 is the small size for inside a toolbar or field."],
-["Text trigger", "docs/c-text-trigger.html", "Component", "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; h-control keeps the tap target, and the caret says it opens."],
+["Text trigger", "docs/c-text-trigger.html", "Component", "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; h-8 keeps the tap target, and the caret says it opens."],
 ["Segmented control", "docs/c-segmented.html", "Component", "A set of mutually exclusive options. The pressed segment is styled by aria-pressed, not by a class."],
 ["Badge", "docs/c-badge.html", "Component", "A short label for a status or category, at the nested control size."],
 ["Alert", "docs/c-alert.html", "Component", "A message about the page or a task, tinted by its status. One line sits in the geometry of a field; a titled alert puts a large icon beside its title and the detail below."],

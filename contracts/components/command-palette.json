@@ -69,7 +69,7 @@
       {
         "part": "search",
         "element": "div",
-        "class": "flex items-center gap-gutter px-6 py-3 border-b border-neutral-4",
+        "class": "flex items-center gap-1 px-6 py-3 border-b border-neutral-4",
         "children": [
           {
             "part": "search-icon",
@@ -104,11 +104,12 @@
             "part": "row",
             "element": "li",
             "each": "items",
+            "class": "{?item.icon&item.kind!=heading:ps-1:} {?!item.icon&item.kind!=heading:ps-4:}",
             "variants": {
               "item.kind": {
-                "heading": "ps-glyph pe-control pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
-                "option": "flex items-center h-control px-control rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
-                "undefined": "flex items-center h-control px-control rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
+                "heading": "ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
+                "option": "flex items-center h-8 pe-4 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
+                "undefined": "flex items-center h-8 pe-4 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
               }
             },
             "attrs": {

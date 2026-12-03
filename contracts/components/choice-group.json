@@ -97,7 +97,7 @@
             "variants": {
               "display": {
                 "list": "inline-flex items-center gap-3 text-base cursor-pointer",
-                "chips": "inline-flex items-center h-nested px-nested rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-9 fg-neutral-12 has-checked:fg-accent-1-contrast text-sm font-medium cursor-pointer transition hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11",
+                "chips": "inline-flex items-center h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-9 fg-neutral-12 has-checked:fg-accent-1-contrast text-sm font-medium cursor-pointer transition hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11",
                 "cards": "",
                 "joined": ""
               }

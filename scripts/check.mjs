@@ -157,15 +157,16 @@ function check(root) {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(/<(a|button|summary|input|select|textarea)\b[^>]*\sclass="([^"]*)"/g)) {
       const t = m[2].split(/\s+/);
-      if (!t.includes("h-control") && !t.includes("size-control")) continue;
+      const H = t.includes("h-control") || t.includes("h-8"), SQ = t.includes("size-control") || t.includes("size-8");
+      if (!H && !SQ) continue;
       const miss = [];
       if (["px-0", "border-0", "bg-transparent"].every((x) => t.includes(x)) && (m[1] === "button" || m[1] === "summary")) {  // a text trigger: no box, so no border or padding
-        if (!t.includes("h-control")) miss.push("h-control");
+        if (!H) miss.push("h-8");
         if (!t.includes("rounded-xs")) miss.push("rounded-xs (the focus ring's corner)");
       } else {
       if (t.includes("border-0") || !t.some((x) => /^border(-[xytblr])?(-[24])?$/.test(x))) miss.push("a border width (border, with border-transparent on a fill)");
       if (!t.some((x) => /^rounded(-|$)/.test(x))) miss.push("a radius (rounded-sm)");
-      if (t.includes("h-control") && !t.includes("px-control") && !t.includes("w-full")) miss.push("px-control");
+      if (H && !t.some((x) => /^p[xse]-/.test(x)) && !t.includes("w-full")) miss.push("inline padding (px-4, or ps-1 at an icon edge)");
       }
       if (miss.length) errors.push(`${rel(file)}: <${m[1]} class="${m[2].slice(0, 60)}…"> lacks ${miss.join(", ")}. Fix: follow the control recipe in AGENTS.md.`);
     }
@@ -321,7 +322,7 @@ console.log(cut.join(" "));`;
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
   ["role class in an example", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
-  ["control without a border", "site/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-control\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
+  ["control without a border", "site/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
   ["comment in theme CSS", "theme/theme.colors.css", (s) => s.replace(":root {", ":root {\n  /* note */"), "has a comment"],
   ["color-mix()", "theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
   ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
@@ -351,27 +352,27 @@ const BREAKS = [
   ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>'), "sits beside larger controls"],
-  ["ladder corner off its height", "site/components.html", (s) => s.replace("h-control-sm px-control-sm rounded-xs", "h-control-sm px-control-sm rounded-sm"), "control sm: corner rounded-sm"],
-  ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-control[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
+  ["ladder corner off its height", "site/components.html", (s) => s.replace("h-7 ps-0.5 pe-3 rounded-xs", "h-7 ps-0.5 pe-3 rounded-sm"), "control sm: corner rounded-sm"],
+  ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
   ["role class in the chrome", "site/shared/site.js", (s) => s.replace('"w-full max-w-text max-h-dvh', '"w-full max-w-measure max-h-dvh'), "role class max-w-measure in the site's chrome"],
-  ["control with no border width", "site/components.html", (s) => s.replace("h-control-sm px-control-sm rounded-xs state border border-transparent", "h-control-sm px-control-sm rounded-xs state"), "no border width"],
-  ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-nested )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
+  ["control with no border width", "site/components.html", (s) => s.replace("h-7 ps-0.5 pe-3 rounded-xs state border border-transparent", "h-7 ps-0.5 pe-3 rounded-xs state"), "no border width"],
+  ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
   ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-1 border border-neutral-4', '<div class="p-6 rounded-sm bg-neutral-1 border border-neutral-4'), "card: corner rounded-sm"],
   ["class that doesn't exist", "site/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
-  ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-nested', '<button class="inline-flex items-center h-full px-nested'), "pressed: variants without aria-pressed"],
+  ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-2.5', '<button class="inline-flex items-center h-full px-2.5'), "pressed: variants without aria-pressed"],
   ["palette step off its job", "site/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>'), "fg-neutral-5"],
   ["text on a solid off its contrast token", "site/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12"), "on-solid: fg-neutral-12"],
-  ["table header off the size contract", "site/components.html", (s) => s.replace('<th class="text-start h-control px-control text-sm font-medium', '<th class="text-start h-control px-control font-medium'), "header text is text-base"],
+  ["table header off the size contract", "site/components.html", (s) => s.replace('<th class="text-start h-8 px-4 text-sm font-medium', '<th class="text-start h-8 px-4 font-medium'), "header text is text-base"],
   ["text off the size contract", "site/components.html", (s) => s.replace('<li class="flex items-center gap-3 text-base">', '<li class="flex items-center gap-3 text-sm">'), "body text is text-sm"],
-  ["field box sized by padding", "site/components.html", (s) => s.replace(/<div class="flex items-center gap-gutter h-control px-control rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-3 ps-3 pe-4 gap-gutter rounded-sm border bg-neutral-1">$1'), "a field box is sized by padding"],
+  ["field box sized by padding", "site/components.html", (s) => s.replace(/<div class="flex items-center gap-1 h-8 ps-1 pe-[14] rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-3 ps-3 pe-4 gap-1 rounded-sm border bg-neutral-1">$1'), "a field box is sized by padding"],
   ["two classes set one property", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\brounded-sm\b/, "$1rounded-sm rounded-full"), "both set border-radius"],
-  ["oval round marker", "site/components.html", (s) => s.replace(/size-nested shrink-0 rounded-full border-2/, "p-1 rounded-full border-2"), "so it is an oval"],
-  ["control gap from the space scale", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-control px-control )/, "$1gap-xs "), "spaces its parts with a space step"],
-  ["control sized by padding", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-control px-control\b/, "$1py-3 px-4"), "<button> is sized by padding"],
+  ["oval round marker", "site/components.html", (s) => s.replace(/size-6 p-0 shrink-0 rounded-full border-2/, "p-1 shrink-0 rounded-full border-2"), "so it is an oval"],
+  ["control gap from the space scale", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-8 px-4 )/, "$1gap-xs "), "control: gap gap-xs"],
+  ["control sized by padding", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-4\b/, "$1py-3 px-4"), "<button> is sized by padding"],
   ["text padding at an icon edge", "scripts/component_docs.py", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-accent-1-9", "py-3 px-4 rounded-md bg-accent-1-9"), "pads its icon edge like a text edge"],
   ["page CSS reusing a Nowind class", "site/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
-  ["text trigger off the geometry contract", "scripts/component_docs.py", (s) => s.replace('TEXT_TRIGGER = "inline-flex items-center gap-gutter-half', 'TEXT_TRIGGER = "inline-flex items-center gap-4'), "text trigger: gap gap-4"],
-  ["site text trigger without its corner", "site/specimen.html", (s) => s.replace("h-control px-0 rounded-xs border-0", "h-control px-0 rounded-sm border-0"), "lacks rounded-xs"],
+  ["text trigger off the geometry contract", "scripts/component_docs.py", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
+  ["site text trigger without its corner", "site/specimen.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
   ["class that doesn't exist in a role demo", "site/components.html", (s) => s.replace('border-neutral-6 space-y-1">', 'border-neutral-6 space-y-nope">'), "class space-y-nope is not in the bundle"],
   ["frame border step on a control", "site/components.html", (s) => s.replace("rounded-sm border border-neutral-5 hover:border-accent-1-7", "rounded-sm border border-neutral-4 hover:border-accent-1-7"), "border border-neutral-4 (borders take"],
   ["quiet text inside a chosen row", "site/components.html", (s) => s.replace('<i class="icon ph ph-file-plus"></i><span class="grow">New document', '<i class="icon ph ph-file-plus"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],

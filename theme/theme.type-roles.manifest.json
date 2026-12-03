@@ -367,7 +367,7 @@
     "kinds": [
       {
         "kind": "control",
-        "identify": "button, select, a field box (cursor-text), h-control or h-nested, role tab/option/menuitem, segment",
+        "identify": "button, select, a field box (cursor-text), h-8 or h-6, role tab/option/menuitem, segment",
         "size": "text-base",
         "icon": "icon (icon-sm in a nested control)",
         "status": "decided",
@@ -455,7 +455,7 @@
       },
       {
         "kind": "count",
-        "identify": "a small round marker holding a number or initials: size-nested rounded-full (a count or a small avatar)",
+        "identify": "a small round marker holding a number or initials: size-6 rounded-full (a count or a small avatar)",
         "size": "text-xs font-medium (tabular-nums for a number)",
         "icon": "none",
         "status": "decided",

@@ -31,7 +31,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-wrap items-center gap-gutter py-3 ps-3 pe-4 rounded-md bg-accent-1-9 fg-accent-1-contrast",
+    "class": "flex flex-wrap items-center gap-1 py-3 ps-3 pe-4 rounded-md bg-accent-1-9 fg-accent-1-contrast",
     "attrs": {
       "role": "status"
     },

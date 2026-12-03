@@ -91,7 +91,7 @@ const SELF_TEST = `(async () => {
     "padding-symmetry": () => { host.style.paddingInlineEnd = "40px"; return () => host.style.paddingInlineEnd = ""; },
     "start-edge": () => add('<p>One line of text</p><p class="ps-3">Two indented</p><p>Three</p>'),
     "baseline": () => add('<div class="flex items-center gap-3"><span class="text-3xl">Big</span><span class="text-xs">small</span></div>'),
-    "centering": () => { const st = document.createElement("style"); st.textContent = ".h-control{padding-top:8px!important}"; document.head.append(st); return () => st.remove(); },
+    "centering": () => { const st = document.createElement("style"); st.textContent = ".h-8{padding-top:8px!important}"; document.head.append(st); return () => st.remove(); },
     "measure": () => add('<p style="width:1200px">' + "Long running text. ".repeat(20) + "</p>"),
     "double-edge": () => add('<div class="border rounded-md"><div class="border-b border-neutral-6 p-4">Footer</div></div>'),
     "margin-gap": () => add('<div class="flex flex-col gap-3"><p class="mb-3">One</p><p>Two</p></div>'),

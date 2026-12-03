@@ -73,12 +73,12 @@
               {
                 "part": "track",
                 "element": "div",
-                "class": "absolute top-0 bottom-0 start-0 min-w-control flex flex-col items-center",
+                "class": "absolute top-0 bottom-0 start-0 min-w-8 flex flex-col items-center",
                 "children": [
                   {
                     "part": "mark-row",
                     "element": "span",
-                    "class": "flex flex-col items-center h-control",
+                    "class": "flex flex-col items-center h-8",
                     "children": [
                       {
                         "part": "above",
@@ -100,7 +100,7 @@
                       {
                         "part": "mark-space",
                         "element": "span",
-                        "class": "size-nested shrink-0"
+                        "class": "size-6 p-0 shrink-0"
                       },
                       {
                         "part": "below",
@@ -152,7 +152,7 @@
                   {
                     "part": "summary",
                     "element": "summary",
-                    "class": "relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+                    "class": "relative flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                     "attrs": {
                       "aria-label": "{item.label}, {item.status}"
                     },
@@ -168,7 +168,7 @@
                           {
                             "part": "mark",
                             "element": "span",
-                            "class": "inline-flex items-center justify-center size-nested rounded-full",
+                            "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full",
                             "variants": {
                               "item.state": {
                                 "done": "bg-success-3 fg-success-11",
@@ -228,7 +228,7 @@
                   {
                     "part": "detail",
                     "element": "div",
-                    "class": "flex items-center h-control px-control py-1 border border-transparent",
+                    "class": "flex items-center gap-1 min-h-8 ps-1 pe-4 py-1 border border-transparent",
                     "when": "item.detail",
                     "children": [
                       {
@@ -265,7 +265,7 @@
           {
             "part": "roll-summary",
             "element": "summary",
-            "class": "flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+            "class": "flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "aria-label": "{summary}{?time:, :}{time}"
             },
@@ -281,7 +281,7 @@
                   {
                     "part": "roll-mark",
                     "element": "span",
-                    "class": "inline-flex items-center justify-center size-nested rounded-full",
+                    "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full",
                     "variants": {
                       "roll.state": {
                         "done": "bg-success-3 fg-success-11",
@@ -357,12 +357,12 @@
                   {
                     "part": "track",
                     "element": "div",
-                    "class": "absolute top-0 bottom-0 start-0 min-w-control flex flex-col items-center",
+                    "class": "absolute top-0 bottom-0 start-0 min-w-8 flex flex-col items-center",
                     "children": [
                       {
                         "part": "mark-row",
                         "element": "span",
-                        "class": "flex flex-col items-center h-control",
+                        "class": "flex flex-col items-center h-8",
                         "children": [
                           {
                             "part": "above",
@@ -384,7 +384,7 @@
                           {
                             "part": "mark-space",
                             "element": "span",
-                            "class": "size-nested shrink-0"
+                            "class": "size-6 p-0 shrink-0"
                           },
                           {
                             "part": "below",
@@ -436,7 +436,7 @@
                       {
                         "part": "summary",
                         "element": "summary",
-                        "class": "relative flex items-center gap-gutter h-control px-control rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+                        "class": "relative flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                         "attrs": {
                           "aria-label": "{item.label}, {item.status}"
                         },
@@ -452,7 +452,7 @@
                               {
                                 "part": "mark",
                                 "element": "span",
-                                "class": "inline-flex items-center justify-center size-nested rounded-full",
+                                "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full",
                                 "variants": {
                                   "item.state": {
                                     "done": "bg-success-3 fg-success-11",
@@ -512,7 +512,7 @@
                       {
                         "part": "detail",
                         "element": "div",
-                        "class": "flex items-center h-control px-control py-1 border border-transparent",
+                        "class": "flex items-center gap-1 min-h-8 ps-1 pe-4 py-1 border border-transparent",
                         "when": "item.detail",
                         "children": [
                           {

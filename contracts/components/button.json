@@ -306,7 +306,7 @@
     {
       "id": "unnamed-icon",
       "label": "An icon button with no name",
-      "html": "<button class=\"inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer\"><i class=\"icon ph ph-gear-six\"></i></button>",
+      "html": "<button class=\"inline-flex items-center justify-center size-8 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer\"><i class=\"icon ph ph-gear-six\"></i></button>",
       "why": "A screen reader says only 'button'. Give it an aria-label (the contract's label prop does).",
       "rule": "named-control"
     }

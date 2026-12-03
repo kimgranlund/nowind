@@ -39,7 +39,7 @@
   "root": {
     "part": "root",
     "element": "aside",
-    "class": "flex gap-gutter p-6 rounded-md border-s-4",
+    "class": "flex gap-1 p-6 rounded-md border-s-4",
     "variants": {
       "tone": {
         "info": "border-info-7 bg-info-2",

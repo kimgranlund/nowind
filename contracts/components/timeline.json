@@ -61,7 +61,7 @@
               {
                 "part": "marker",
                 "element": "span",
-                "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
+                "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full",
                 "variants": {
                   "item.tone": {
                     "success": "bg-success-3 fg-success-11",

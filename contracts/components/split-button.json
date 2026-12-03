@@ -67,7 +67,7 @@
       {
         "part": "main",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-control px-control state border border-transparent text-base font-medium cursor-pointer rounded-s-sm rounded-e-xs",
+        "class": "inline-flex items-center justify-center h-8 {?icon:ps-1:ps-4} pe-4 gap-1 state border border-transparent text-base font-medium cursor-pointer rounded-s-sm rounded-e-xs",
         "variants": {
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",
@@ -95,7 +95,7 @@
       {
         "part": "key",
         "element": "button",
-        "class": "inline-flex items-center justify-center size-control shrink-0 state border border-transparent cursor-pointer rounded-s-xs rounded-e-sm",
+        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent cursor-pointer rounded-s-xs rounded-e-sm",
         "variants": {
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",
@@ -138,7 +138,7 @@
                 "part": "option",
                 "element": "button",
                 "each": "options",
-                "class": "flex items-center h-control px-control rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11",
+                "class": "flex items-center h-8 {?item.icon:ps-1:ps-4} pe-4 gap-1 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11",
                 "attrs": {
                   "type": "button",
                   "role": "menuitem",

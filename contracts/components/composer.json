@@ -72,7 +72,7 @@
       {
         "part": "context",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-1 ps-control pe-control pt-6 select-none",
+        "class": "flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none",
         "when": "chips",
         "attrs": {
           "role": "toolbar",
@@ -83,7 +83,7 @@
             "part": "chip",
             "element": "span",
             "each": "chips",
-            "class": "inline-flex items-center h-nested px-nested rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium",
+            "class": "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium",
             "children": [
               {
                 "part": "chip-icon",
@@ -102,7 +102,7 @@
       {
         "part": "input",
         "element": "textarea",
-        "class": "px-control py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
+        "class": "px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full",
         "attrs": {
           "id": "{id}",
           "rows": "2",
@@ -123,7 +123,7 @@
           {
             "part": "attach",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Attach",
@@ -145,7 +145,7 @@
           {
             "part": "model",
             "element": "button",
-            "class": "inline-flex items-center gap-gutter-half h-control px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer",
+            "class": "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer",
             "when": "models",
             "attrs": {
               "type": "button",
@@ -207,7 +207,7 @@
               {
                 "part": "models-head",
                 "element": "span",
-                "class": "block ps-control pe-control pt-3 pb-1 text-sm fg-neutral-11",
+                "class": "block ps-4 pe-4 pt-3 pb-1 text-sm fg-neutral-11",
                 "attrs": {
                   "id": "{id}-models-head"
                 },
@@ -226,7 +226,7 @@
                     "part": "option",
                     "element": "button",
                     "each": "models",
-                    "class": "flex items-center justify-between gap-gutter h-control px-control rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
+                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
                     "attrs": {
                       "type": "button",
                       "role": "option",
@@ -266,7 +266,7 @@
               {
                 "part": "thinking",
                 "element": "div",
-                "class": "flex flex-col gap-2 px-control pt-3 pb-3 border-t border-neutral-4",
+                "class": "flex flex-col gap-2 px-4 pt-3 pb-3 border-t border-neutral-4",
                 "when": "levels&step.max>0",
                 "children": [
                   {
@@ -315,7 +315,7 @@
           {
             "part": "dictate",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
             "attrs": {
               "type": "button",
               "aria-label": "Dictate",
@@ -333,7 +333,7 @@
           {
             "part": "send",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast",
             "attrs": {
               "type": "submit",
               "aria-label": "Send",

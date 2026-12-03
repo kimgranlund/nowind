@@ -6,34 +6,34 @@ from component_docs import BTN, BTN_PRIMARY, BTN_SECONDARY, BOX, BARE, CARD, GHO
 
 LABEL = "text-sm font-medium"
 HELP = "text-sm fg-neutral-11"
-AVATAR = "inline-flex items-center justify-center size-control shrink-0 rounded-full text-sm font-medium"
-ICON_BTN = "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11"
-BADGE = "inline-flex items-center h-nested px-nested rounded-full border text-sm font-medium"
+AVATAR = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium"
+ICON_BTN = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11"
+BADGE = "inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium"
 BTN_DANGER = f"{BTN} state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"
 
 
 def field(fid, label, icon, attrs, help_=None, visible=True):
-    h = f'\n    <span class="{HELP}">{help_}</span>' if help_ else ""
-    lab = f'\n    <label for="{fid}" class="{LABEL}">{label}</label>' if visible else ""
+    h = f'\n    <span class="text-sm fg-neutral-11">{help_}</span>' if help_ else ""
+    lab = f'\n    <label for="{fid}" class="text-sm font-medium">{label}</label>' if visible else ""
     named = "" if visible else f' aria-label="{label}"'
     return f"""  <div class="flex flex-col gap-2">{lab}
-    <div class="{BOX}"><i class="icon ph {icon} fg-neutral-11" aria-hidden="true"></i><input id="{fid}" class="{BARE}" {attrs}{named}></div>{h}
+    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph {icon} fg-neutral-11" aria-hidden="true"></i><input id="{fid}" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" {attrs}{named}></div>{h}
   </div>"""
 
 
 def setting(title, detail, control):
     return f"""  <div class="flex flex-col sm:flex-row sm:items-center gap-4 py-6 border-t border-neutral-4">
-    <div class="grow flex flex-col gap-1"><span class="text-base">{title}</span><span class="{HELP}">{detail}</span></div>
+    <div class="grow flex flex-col gap-1"><span class="text-base">{title}</span><span class="text-sm fg-neutral-11">{detail}</span></div>
     {control}
   </div>"""
 
 
 def person_row(initials, tone, name, meta, badge):
     return f"""    <li class="flex items-center gap-4 py-3 border-t border-neutral-4">
-      <span class="{AVATAR} bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
-      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base truncate">{name}</span><span class="{HELP} truncate">{meta}</span></div>
+      <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
+      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base truncate">{name}</span><span class="text-sm fg-neutral-11 truncate">{meta}</span></div>
       {badge}
-      <button class="{ICON_BTN}" aria-label="Actions for {name}"><i class="icon ph-bold ph-dots-three-vertical"></i></button>
+      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Actions for {name}"><i class="icon ph-bold ph-dots-three-vertical"></i></button>
     </li>"""
 
 
@@ -41,18 +41,18 @@ def note(unread, icon, title, when):
     dot = '<i class="icon icon-sm ph-bold ph-dot-outline fg-accent-1-9" role="img" aria-label="Unread"></i>' if unread else '<i class="icon icon-sm" aria-hidden="true"></i>'
     return f"""    <li class="flex items-start gap-4 px-6 py-4 border-t border-neutral-4">
       <i class="icon ph {icon} fg-neutral-11"></i>
-      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base">{title}</span><span class="{HELP}">{when}</span></div>
+      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base">{title}</span><span class="text-sm fg-neutral-11">{when}</span></div>
       {dot}
     </li>"""
 
 
 def tier(name, price, blurb, feats, primary):
-    lis = "".join(f'<li class="flex gap-gutter"><i class="icon ph-bold ph-check fg-success-11"></i><span>{f}</span></li>' for f in feats)
+    lis = "".join(f'<li class="flex gap-1"><i class="icon ph-bold ph-check fg-success-11"></i><span>{f}</span></li>' for f in feats)
     btn = BTN_PRIMARY if primary else BTN_SECONDARY
     ring = "border-accent-1-8" if primary else "border-neutral-6"
     return f"""  <div class="p-6 rounded-md bg-neutral-1 border {ring} space-y-6">
-    <div class="flex flex-col gap-1"><span class="text-lg font-semibold">{name}</span><span class="{HELP}">{blurb}</span></div>
-    <div class="flex items-baseline gap-1"><span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{price}</span><span class="{HELP}">per seat a month</span></div>
+    <div class="flex flex-col gap-1"><span class="text-lg font-semibold">{name}</span><span class="text-sm fg-neutral-11">{blurb}</span></div>
+    <div class="flex items-baseline gap-1"><span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{price}</span><span class="text-sm fg-neutral-11">per seat a month</span></div>
     <ul class="flex flex-col gap-3 list-none p-0 text-base">{lis}</ul>
     <button class="{btn} w-full"><span>Choose {name}</span></button>
   </div>"""
@@ -60,9 +60,9 @@ def tier(name, price, blurb, feats, primary):
 
 def comment(initials, tone, name, when, text):
     return f"""    <li class="flex gap-4">
-      <span class="{AVATAR} bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
+      <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
       <div class="grow min-w-0 flex flex-col gap-1">
-        <div class="flex flex-wrap items-baseline gap-3"><span class="text-base">{name}</span><span class="{HELP}">{when}</span></div>
+        <div class="flex flex-wrap items-baseline gap-3"><span class="text-base">{name}</span><span class="text-sm fg-neutral-11">{when}</span></div>
         <p class="text-base">{text}</p>
       </div>
     </li>"""
@@ -70,32 +70,32 @@ def comment(initials, tone, name, when, text):
 
 def check_row(id_, label, done, files):
     return f"""    <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-      <td class="h-control px-control"><input type="checkbox" aria-label="Select {label}"{" checked" if done else ""}></td>
-      <td class="h-control px-control">{label}</td>
-      <td class="h-control ps-control pe-6 text-end tabular-nums">{files}</td>
+      <td class="h-8 px-4"><input type="checkbox" aria-label="Select {label}"{" checked" if done else ""}></td>
+      <td class="h-8 px-4">{label}</td>
+      <td class="h-8 ps-4 pe-6 text-end tabular-nums">{files}</td>
     </tr>"""
 
 
 def task(done, title, detail, action=None):
-    mark = ('<span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-success-9 fg-success-contrast"><i class="icon icon-sm ph-bold ph-check"></i></span>' if done
-            else '<span class="inline-flex items-center justify-center size-nested shrink-0 rounded-full border border-neutral-7" aria-hidden="true"></span>')
-    act = f'\n      <button class="{BTN_SECONDARY}"><span>{action}</span></button>' if action else ""
+    mark = ('<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-success-9 fg-success-contrast"><i class="icon icon-sm ph-bold ph-check"></i></span>' if done
+            else '<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border border-neutral-7" aria-hidden="true"></span>')
+    act = f'\n      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>{action}</span></button>' if action else ""
     return f"""    <li class="flex flex-wrap items-center gap-4 py-4 border-t border-neutral-4">
       {mark}
-      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base{" line-through" if done else ""}">{title}</span><span class="{HELP}">{detail}</span></div>{act}
+      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base{" line-through" if done else ""}">{title}</span><span class="text-sm fg-neutral-11">{detail}</span></div>{act}
     </li>"""
 
 
 def upload(name, size, pct, state):
     if state == "done":
         tail = '<i class="icon ph ph-check-circle fg-success-11" role="img" aria-label="Uploaded"></i>'
-        bar = f'\n        <span class="{HELP} tabular-nums">{size}</span>'
+        bar = f'\n        <span class="text-sm fg-neutral-11 tabular-nums">{size}</span>'
     elif state == "error":
-        tail = f'<button class="{ICON_BTN}" aria-label="Retry {name}"><i class="icon ph ph-arrow-clockwise"></i></button>'
+        tail = f'<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Retry {name}"><i class="icon ph ph-arrow-clockwise"></i></button>'
         bar = f'\n        <span class="text-sm fg-danger-11">Upload failed. The file is over 10 MB.</span>'
     else:
-        tail = f'<button class="{ICON_BTN}" aria-label="Cancel {name}"><i class="icon ph ph-x"></i></button>'
-        bar = f'\n        <progress value="{pct}" max="100" aria-label="{name}">{pct}%</progress>\n        <span class="{HELP} tabular-nums">{pct}% uploaded</span>'
+        tail = f'<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Cancel {name}"><i class="icon ph ph-x"></i></button>'
+        bar = f'\n        <progress value="{pct}" max="100" aria-label="{name}">{pct}%</progress>\n        <span class="text-sm fg-neutral-11 tabular-nums">{pct}% uploaded</span>'
     return f"""    <li class="flex items-start gap-4 py-3 border-t border-neutral-4">
       <i class="icon ph ph-file-image fg-neutral-11"></i>
       <div class="grow min-w-0 flex flex-col gap-2">
@@ -114,7 +114,7 @@ def faq(q, a, open_=False):
 
 def feature(icon, title, text):
     return f"""  <div class="flex flex-col gap-3">
-    <span class="inline-flex items-center justify-center size-control shrink-0 self-start rounded-sm bg-accent-1-3 fg-accent-1-11"><i class="icon ph {icon}"></i></span>
+    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-sm bg-accent-1-3 fg-accent-1-11"><i class="icon ph {icon}"></i></span>
     <span class="text-lg font-semibold">{title}</span>
     <p class="text-base fg-neutral-11">{text}</p>
   </div>"""
@@ -129,17 +129,17 @@ LINK = "fg-accent-1-11 hover:fg-accent-1-12"
 
 def auth(fid, title, lead, body, form=True):
     tag = "form" if form else "div"
-    return f"""<{tag} class="max-w-form {CARD} space-y-6" aria-labelledby="{fid}-title">
-  <div class="flex flex-col gap-1"><h3 id="{fid}-title" class="text-lg font-semibold">{title}</h3><span class="{HELP}">{lead}</span></div>
+    return f"""<{tag} class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-6 space-y-6" aria-labelledby="{fid}-title">
+  <div class="flex flex-col gap-1"><h3 id="{fid}-title" class="text-lg font-semibold">{title}</h3><span class="text-sm fg-neutral-11">{lead}</span></div>
 {body}
 </{tag}>"""
 
 
 def providers(passkey=False):
     rows = [("ph-google-logo", "Google"), ("ph-apple-logo", "Apple"), ("ph-github-logo", "GitHub"), ("ph-windows-logo", "Microsoft")]
-    rule = lambda t: f'<div class="flex items-center gap-4 {HELP}"><span class="grow border-t border-neutral-4" aria-hidden="true"></span><span>{t}</span><span class="grow border-t border-neutral-4" aria-hidden="true"></span></div>'
-    btns = "\n".join(f'    <button class="{BTN_SECONDARY} w-full" type="button" aria-label="Continue with {n}"><i class="icon ph {i}"></i><span>{n}</span></button>' for i, n in rows)
-    key = f'\n  <button class="{BTN_SECONDARY} w-full" type="button"><i class="icon ph ph-fingerprint"></i><span>Sign in with a passkey</span></button>' if passkey else ""
+    rule = lambda t: f'<div class="flex items-center gap-4 text-sm fg-neutral-11"><span class="grow border-t border-neutral-4" aria-hidden="true"></span><span>{t}</span><span class="grow border-t border-neutral-4" aria-hidden="true"></span></div>'
+    btns = "\n".join(f'    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer w-full gap-1" type="button" aria-label="Continue with {n}"><i class="icon ph {i}"></i><span>{n}</span></button>' for i, n in rows)
+    key = f'\n  <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer w-full gap-1" type="button"><i class="icon ph ph-fingerprint"></i><span>Sign in with a passkey</span></button>' if passkey else ""
     return f"""  {rule("Continue with")}
   <div class="grid grid-cols-2 gap-3">
 {btns}
@@ -152,11 +152,11 @@ def code_field(fid, label):
 
 
 def connection(icon, tone, name, connected):
-    badge = ('<span class="absolute bottom-0 end-0 inline-flex items-center justify-center size-nested rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon icon-sm ph-bold ph-check"></i></span>' if connected else "")
-    state = (f'<span class="text-sm fg-success-11">Connected</span>' if connected else f'<span class="{HELP}">Not connected</span>')
-    btn = (f'<button class="{BTN_SECONDARY}"><span>Use</span></button>' if connected else f'<button class="{BTN_PRIMARY}"><span>Connect</span></button>')
+    badge = ('<span class="absolute bottom-0 end-0 inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon icon-sm ph-bold ph-check"></i></span>' if connected else "")
+    state = (f'<span class="text-sm fg-success-11">Connected</span>' if connected else f'<span class="text-sm fg-neutral-11">Not connected</span>')
+    btn = (f'<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Use</span></button>' if connected else f'<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Connect</span></button>')
     return f"""    <li class="flex items-center gap-4 px-6 py-4 border-t border-neutral-4">
-      <span class="relative inline-block shrink-0 pe-2 pb-2"><span class="inline-flex items-center justify-center size-control rounded-sm {tone}"><i class="icon ph-bold {icon}"></i></span>{badge}</span>
+      <span class="relative inline-block shrink-0 pe-2 pb-2"><span class="inline-flex items-center justify-center size-8 p-0 rounded-sm {tone}"><i class="icon ph-bold {icon}"></i></span>{badge}</span>
       <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base">{name}</span>{state}</div>
       {btn}
     </li>"""
@@ -206,10 +206,10 @@ PATTERNS = [
         "slug": "sign-in", "since": "0.20.0", "name": "Sign in", "icon": "ph-sign-in", "group": "Account",
         "components": ["card", "button", "text-field"],
         "summary": "The first step of signing in: a \"Continue with\" rule over the providers in a 2×2 grid, then an email field and Continue. A link to create an account sits in the lead, single sign-on at the foot.",
-        "html": auth("pat-in", "Sign in", f'Welcome back. Don’t <a href="#" class="{LINK}">have an account</a>?', providers(True) + f"""
+        "html": auth("pat-in", "Sign in", f'Welcome back. Don’t <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?', providers(True) + f"""
 {field("pat-in-email", "Email", "ph-envelope-simple", 'type="email" name="email" autocomplete="email" placeholder="ada@example.com"', visible=False)}
-  <button class="{BTN_PRIMARY} w-full" type="submit"><span>Continue</span></button>
-  <span class="{HELP}">Signing in through work? <a href="#" class="{LINK}">Use single sign-on</a></span>"""),
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Continue</span></button>
+  <span class="text-sm fg-neutral-11">Signing in through work? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Use single sign-on</a></span>"""),
         "use": ["Ask for the email first; the next step depends on it (password, code or single sign-on).", "Set <code>autocomplete</code> on every field."],
         "avoid": ["Asking for the password on the same screen as the providers."],
     },
@@ -217,11 +217,11 @@ PATTERNS = [
         "slug": "sign-in-password", "since": "0.20.0", "name": "Sign in with a password", "icon": "ph-password", "group": "Account",
         "components": ["card", "text-field", "button"],
         "summary": "The second step: who is signing in, with a way back, the password field with a key to show it, and the other ways in below.",
-        "html": auth("pat-pw", "Enter your password", f'Signing in as ada@example.com. <a href="#" class="{LINK}">Not you?</a>', f"""  <div class="flex flex-col gap-2">
-    <div class="{BOX}"><i class="icon ph ph-lock-key fg-neutral-11" aria-hidden="true"></i><input id="pat-pw-input" class="{BARE}" aria-label="Password" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button class="inline-flex items-center justify-center size-nested shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" type="button" aria-pressed="false" aria-label="Show password"><i class="icon icon-sm ph ph-eye"></i></button></div>
+        "html": auth("pat-pw", "Enter your password", f'Signing in as ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>', f"""  <div class="flex flex-col gap-2">
+    <div class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11" aria-hidden="true"></i><input id="pat-pw-input" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" type="button" aria-pressed="false" aria-label="Show password"><i class="icon icon-sm ph ph-eye"></i></button></div>
   </div>
-  <button class="{BTN_PRIMARY} w-full" type="submit"><span>Sign in</span></button>
-  <span class="{HELP}">No password? <a href="#" class="{LINK}">Email me a code</a> instead. Forgot it? <a href="#" class="{LINK}">Reset your password</a>.</span>"""),
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Sign in</span></button>
+  <span class="text-sm fg-neutral-11">No password? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a code</a> instead. Forgot it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Reset your password</a>.</span>"""),
         "use": ["Show the email being signed in, with a link back to change it.", "A show key with <code>aria-pressed</code>, so people can check what they typed."],
         "avoid": ["Saying whether the email or the password was wrong; say they don't match."],
     },
@@ -229,9 +229,9 @@ PATTERNS = [
         "slug": "sign-in-code", "since": "0.20.0", "name": "Sign-in code", "icon": "ph-envelope-open", "group": "Account",
         "components": ["card", "otp", "button"],
         "summary": "A code sent by email: six cells that the platform can fill from the message, the address it went to, and a way to send another.",
-        "html": auth("pat-code", "Check your email", f'We sent a six-digit code to ada@example.com. <a href="#" class="{LINK}">Not you?</a>', code_field("pat-code-input", "Sign-in code") + f"""
-  <button class="{BTN_PRIMARY} w-full" type="submit"><span>Sign in</span></button>
-  <span class="{HELP}">Didn’t get it? <a href="#" class="{LINK}">Send another code</a>, or <a href="#" class="{LINK}">use your password</a>.</span>"""),
+        "html": auth("pat-code", "Check your email", f'We sent a six-digit code to ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>', code_field("pat-code-input", "Sign-in code") + f"""
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Sign in</span></button>
+  <span class="text-sm fg-neutral-11">Didn’t get it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Send another code</a>, or <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">use your password</a>.</span>"""),
         "use": ["The one-time code component: six cells, the first with <code>autocomplete=\"one-time-code\"</code>, so phones offer the code from the message.", "Pause the resend link for a while after each send, and say for how long."],
         "avoid": ["Six cells without the script that spreads a paste across them."],
     },
@@ -239,9 +239,9 @@ PATTERNS = [
         "slug": "sign-up", "since": "0.20.0", "name": "Create account", "icon": "ph-user-circle-plus", "group": "Account",
         "components": ["card", "button", "text-field"],
         "summary": "The first step of signing up, built like sign-in: what the plan costs in the lead, the providers, then the work email and Continue.",
-        "html": auth("pat-up", "Create your account", f'Free for teams of up to three. No card needed. Already <a href="#" class="{LINK}">have an account</a>?', providers() + f"""
+        "html": auth("pat-up", "Create your account", f'Free for teams of up to three. No card needed. Already <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?', providers() + f"""
 {field("pat-up-email", "Work email", "ph-envelope-simple", 'type="email" name="email" autocomplete="email" placeholder="Your work email"', visible=False)}
-  <button class="{BTN_PRIMARY} w-full" type="submit"><span>Continue</span></button>"""),
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Continue</span></button>"""),
         "use": ["Say what it costs before anyone types."],
         "avoid": ["Asking for name and password before the email is checked."],
     },
@@ -249,14 +249,14 @@ PATTERNS = [
         "slug": "account-details", "since": "0.20.0", "name": "Account details", "icon": "ph-identification-badge", "group": "Account",
         "components": ["card", "text-field", "progress", "button"],
         "summary": "The second step of signing up: name and a new password, with a strength meter as the password's help line, and a way to skip the password.",
-        "html": auth("pat-det", "Set up your account", f'For ada@example.com. <a href="#" class="{LINK}">Not you?</a>', f"""{field("pat-det-name", "Full name", "ph-user", 'name="name" autocomplete="name" placeholder="Your full name"', visible=False)}
+        "html": auth("pat-det", "Set up your account", f'For ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>', f"""{field("pat-det-name", "Full name", "ph-user", 'name="name" autocomplete="name" placeholder="Your full name"', visible=False)}
   <div class="flex flex-col gap-2">
-    <div class="{BOX}"><i class="icon ph ph-lock-key fg-neutral-11" aria-hidden="true"></i><input id="pat-det-pw" class="{BARE}" aria-label="Password" type="password" name="new-password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pat-det-strength"></div>
+    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11" aria-hidden="true"></i><input id="pat-det-pw" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="new-password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pat-det-strength"></div>
     <meter value="2" min="0" max="4" low="2" high="3" optimum="4" aria-label="Password strength">Fair</meter>
-    <span id="pat-det-strength" class="{HELP}">Fair. Add a number or a symbol.</span>
+    <span id="pat-det-strength" class="text-sm fg-neutral-11">Fair. Add a number or a symbol.</span>
   </div>
-  <button class="{BTN_PRIMARY} w-full" type="submit"><span>Create account</span></button>
-  <span class="{HELP}">Rather not choose a password now? <a href="#" class="{LINK}">Email me a sign-in link</a>. Creating an account means you agree to the <a href="#" class="{LINK}">terms of service</a>.</span>"""),
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Create account</span></button>
+  <span class="text-sm fg-neutral-11">Rather not choose a password now? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a sign-in link</a>. Creating an account means you agree to the <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">terms of service</a>.</span>"""),
         "use": ["<code>autocomplete=\"new-password\"</code>, so password managers offer to make one.", "Say what would make the password stronger, not only that it is weak."],
         "avoid": ["A second field to repeat the password; the show key does the job."],
     },
@@ -264,9 +264,9 @@ PATTERNS = [
         "slug": "verify-email", "since": "0.20.0", "name": "Verify email", "icon": "ph-envelope-simple-open", "group": "Account",
         "components": ["card", "otp", "button"],
         "summary": "The last step of signing up: the code sent to the new address, how long it lasts, and a way to change the address.",
-        "html": auth("pat-ver", "Check your email", f'We sent a six-digit code to ada@example.com. It expires in 10 minutes. Wrong address? <a href="#" class="{LINK}">Change it</a>', code_field("pat-ver-input", "Verification code") + f"""
-  <button class="{BTN_PRIMARY} w-full" type="submit"><span>Verify email</span></button>
-  <span class="{HELP}">Didn’t get it? <a href="#" class="{LINK}">Send another code</a></span>"""),
+        "html": auth("pat-ver", "Check your email", f'We sent a six-digit code to ada@example.com. It expires in 10 minutes. Wrong address? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Change it</a>', code_field("pat-ver-input", "Verification code") + f"""
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Verify email</span></button>
+  <span class="text-sm fg-neutral-11">Didn’t get it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Send another code</a></span>"""),
         "use": ["Say when the code expires."],
         "avoid": ["Locking the account after one wrong code."],
     },
@@ -275,13 +275,13 @@ PATTERNS = [
         "components": ["card", "avatar", "button"],
         "summary": "Where an invitation ends: who is already there as a group of avatars, the workspace and your role, and one button to go in.",
         "html": auth("pat-join", "You’ve joined Grid Systems Co.", "Grace and 11 others are here. You’re an Editor.", f"""  <div class="flex items-center">
-    <span class="{AVATAR} border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast">GH</span>
-    <span class="{AVATAR} border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast -ms-2">KJ</span>
-    <span class="{AVATAR} border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast -ms-2">MH</span>
-    <span class="{AVATAR} border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 -ms-2">+9</span>
+    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast leading-none">GH</span>
+    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast -ms-2 leading-none">KJ</span>
+    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast -ms-2 leading-none">MH</span>
+    <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 -ms-2 leading-none">+9</span>
   </div>
-  <button class="{BTN_PRIMARY} w-full" type="button"><span>Open Grid Systems Co.</span><i class="icon ph ph-arrow-right"></i></button>
-  <span class="{HELP}">Not now? Your other workspaces stay as they were.</span>""", form=False),
+  <button class="inline-flex items-center justify-center h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full gap-1" type="button"><span>Open Grid Systems Co.</span><i class="icon ph ph-arrow-right"></i></button>
+  <span class="text-sm fg-neutral-11">Not now? Your other workspaces stay as they were.</span>""", form=False),
         "use": ["Show who is already there; it says the invitation was real."],
         "avoid": ["A tour before people reach the workspace."],
     },
@@ -290,13 +290,13 @@ PATTERNS = [
         "components": ["form-controls", "select", "button"],
         "summary": "A titled group of settings, one per row: what it does on the left, its control on the right, a rule between rows. On a phone each row stacks.",
         "html": f"""<section class="flex flex-col max-w-form" aria-labelledby="pat-notify">
-  <div class="flex flex-col gap-1 pb-6"><h3 id="pat-notify" class="text-lg font-semibold">Notifications</h3><span class="{HELP}">Choose what reaches your inbox.</span></div>
+  <div class="flex flex-col gap-1 pb-6"><h3 id="pat-notify" class="text-lg font-semibold">Notifications</h3><span class="text-sm fg-neutral-11">Choose what reaches your inbox.</span></div>
 {setting("Mentions", "When someone mentions you in a comment.", '<input type="checkbox" role="switch" checked aria-label="Mentions">')}
 {setting("Weekly summary", "A digest of the week's changes, on Monday mornings.", '<input type="checkbox" role="switch" aria-label="Weekly summary">')}
-{setting("Language", "Used for emails and dates.", f'<select class="select-base h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>')}
+{setting("Language", "Used for emails and dates.", f'<select class="select-base h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>')}
   <div class="flex justify-end gap-3 pt-6 border-t border-neutral-4">
-    <button class="{BTN_SECONDARY}"><span>Cancel</span></button>
-    <button class="{BTN_PRIMARY}"><span>Save</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save</span></button>
   </div>
 </section>""",
         "use": ["Name each control after its row (<code>aria-label</code>), since the row's text is not its label.", "Switches take effect at once; keep Save for settings that wait for it."],
@@ -308,21 +308,21 @@ PATTERNS = [
         "summary": "A search field that takes the free width, a segmented control for the view, and the count of what is shown, above the list it filters.",
         "html": f"""<div class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center gap-4">
-    <div class="{BOX} grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
     <div class="inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
-      <button aria-pressed="true" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>All</span></button>
-      <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Open</span></button>
-      <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Paid</span></button>
+      <button aria-pressed="true" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>All</span></button>
+      <button aria-pressed="false" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Open</span></button>
+      <button aria-pressed="false" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Paid</span></button>
     </div>
   </div>
-  <span class="{HELP}" role="status">Showing 3 of 3 invoices</span>
+  <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
   <div class="overflow-x-auto rounded-md border border-neutral-4">
     <table class="w-full">
-      <thead class="bg-neutral-2"><tr><th class="h-control ps-6 pe-control text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-control px-control text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-control ps-control pe-6 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
+      <thead class="bg-neutral-2"><tr><th class="h-8 ps-6 pe-4 text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-8 ps-4 pe-6 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
       <tbody>
-        <tr class="border-t border-neutral-4"><td class="h-control ps-6 pe-control tabular-nums">1042</td><td class="h-control px-control">Northwind</td><td class="h-control ps-control pe-6 text-end tabular-nums">€1,200</td></tr>
-        <tr class="border-t border-neutral-4"><td class="h-control ps-6 pe-control tabular-nums">1041</td><td class="h-control px-control">Contoso</td><td class="h-control ps-control pe-6 text-end tabular-nums">€860</td></tr>
-        <tr class="border-t border-neutral-4"><td class="h-control ps-6 pe-control tabular-nums">1040</td><td class="h-control px-control">Fabrikam</td><td class="h-control ps-control pe-6 text-end tabular-nums">€2,450</td></tr>
+        <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1042</td><td class="h-8 px-4">Northwind</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€1,200</td></tr>
+        <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1041</td><td class="h-8 px-4">Contoso</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€860</td></tr>
+        <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1040</td><td class="h-8 px-4">Fabrikam</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€2,450</td></tr>
       </tbody>
     </table>
   </div>
@@ -335,11 +335,11 @@ PATTERNS = [
         "components": ["avatar", "badge", "action-menu", "button"],
         "summary": "People one to a row: avatar, name and a supporting line, a role badge, and the row's actions behind one icon button at the end.",
         "html": f"""<section class="flex flex-col gap-4 max-w-form" aria-labelledby="pat-members">
-  <div class="flex items-center justify-between gap-4"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="{BTN_PRIMARY}"><i class="icon ph ph-user-plus"></i><span>Invite</span></button></div>
+  <div class="flex items-center justify-between gap-4"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-user-plus"></i><span>Invite</span></button></div>
   <ul class="flex flex-col list-none p-0">
-{person_row("AL", "accent-2", "Ada Lovelace", "ada@example.com", f'<span class="{BADGE} bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>Owner</span></span>')}
-{person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", f'<span class="{BADGE} bg-neutral-3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>')}
-{person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", f'<span class="{BADGE} bg-warning-3 border-warning-6 fg-warning-11"><span>Pending</span></span>')}
+{person_row("AL", "accent-2", "Ada Lovelace", "ada@example.com", f'<span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>Owner</span></span>')}
+{person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", f'<span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-neutral-3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>')}
+{person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", f'<span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-warning-3 border-warning-6 fg-warning-11"><span>Pending</span></span>')}
   </ul>
 </section>""",
         "use": ["Truncate the name and the supporting line, so the badge and actions stay on the row."],
@@ -350,12 +350,12 @@ PATTERNS = [
         "components": ["icon-button", "text-field", "empty-state", "button"],
         "summary": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
         "html": f"""<div class="flex flex-col gap-6 max-w-form">
-  <div class="{BOX}"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="search" aria-label="Search projects" value="quarterly forcast"><button class="inline-flex items-center justify-center size-nested shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Clear search"><i class="icon icon-sm ph-bold ph-x"></i></button></div>
+  <div class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Search projects" value="quarterly forcast"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Clear search"><i class="icon icon-sm ph-bold ph-x"></i></button></div>
   <div class="flex flex-col items-center justify-center text-center gap-3 p-16 rounded-md border-2 border-dashed" role="status">
     <span class="inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon icon-lg ph ph-magnifying-glass-minus"></i></span>
     <h3 class="text-lg font-semibold">No projects match “quarterly forcast”</h3>
     <p class="text-base fg-neutral-11 max-w-text">Check the spelling, or search all workspaces.</p>
-    <button class="{BTN_SECONDARY}"><span>Search all workspaces</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Search all workspaces</span></button>
   </div>
 </div>""",
         "use": ["Repeat the query in the message, so people see what they typed."],
@@ -366,7 +366,7 @@ PATTERNS = [
         "components": ["card", "button"],
         "summary": "A panel of notifications, newest first: an unread one carries a dot at the end, labelled for screen readers, and one action marks them all read.",
         "html": f"""<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-neutral-4" aria-labelledby="pat-notes">
-  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="{BTN} state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Mark all read</span></button></div>
+  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Mark all read</span></button></div>
   <ul class="flex flex-col list-none p-0">
 {note(True, "ph-chat-circle", "Grace replied to your comment on Q3 report", "5 minutes ago")}
 {note(True, "ph-user-plus", "Katherine accepted your invite", "1 hour ago")}
@@ -385,8 +385,8 @@ PATTERNS = [
   <p id="pat-del-text" class="text-base fg-neutral-11">This deletes the report and its 14 comments for everyone. You can't undo this.</p>
 {field("pat-confirm", "Type the report's name to confirm", "ph-pencil-simple", 'autocomplete="off" placeholder="Q3 report"')}
   <div class="flex justify-end gap-3">
-    <button class="{BTN_SECONDARY}"><span>Cancel</span></button>
-    <button class="{BTN_DANGER}"><i class="icon ph ph-trash"></i><span>Delete report</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-trash"></i><span>Delete report</span></button>
   </div>
 </div>""",
         "use": ["Name the thing and say what goes with it.", "Ask for the name only where a mistake is costly; one confirm is enough elsewhere."],
@@ -415,9 +415,9 @@ PATTERNS = [
 {comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I've added a note under the chart.")}
   </ul>
   <div class="flex flex-col gap-2">
-    <label for="pat-reply" class="{LABEL}">Reply</label>
-    <textarea id="pat-reply" rows="3" class="px-control py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full" placeholder="Write a reply"></textarea>
-    <div class="flex justify-end"><button class="{BTN_PRIMARY}"><span>Reply</span></button></div>
+    <label for="pat-reply" class="text-sm font-medium">Reply</label>
+    <textarea id="pat-reply" rows="3" class="px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full" placeholder="Write a reply"></textarea>
+    <div class="flex justify-end"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Reply</span></button></div>
   </div>
 </section>""",
         "use": ["Times relative while recent, a date once older than a week."],
@@ -436,11 +436,11 @@ PATTERNS = [
     </ol>
   </nav>
   <div class="flex flex-wrap items-center gap-4">
-    <div class="grow min-w-0 flex flex-col gap-1"><h2 class="text-lg font-semibold">Q3 report</h2><span class="{HELP}">Edited 2 hours ago by Ada Lovelace</span></div>
+    <div class="grow min-w-0 flex flex-col gap-1"><h2 class="text-lg font-semibold">Q3 report</h2><span class="text-sm fg-neutral-11">Edited 2 hours ago by Ada Lovelace</span></div>
     <div class="flex items-center gap-3">
-      <button class="{BTN_SECONDARY}"><i class="icon ph ph-share-network"></i><span>Share</span></button>
-      <button class="{BTN_PRIMARY}"><span>Publish</span></button>
-      <button class="inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="More actions for Q3 report"><i class="icon ph-bold ph-dots-three"></i></button>
+      <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-share-network"></i><span>Share</span></button>
+      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Publish</span></button>
+      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="More actions for Q3 report"><i class="icon ph-bold ph-dots-three"></i></button>
     </div>
   </div>
 </header>""",
@@ -453,12 +453,12 @@ PATTERNS = [
         "summary": "A table with a checkbox on each row. While rows are selected a bar across the top of the table says how many, and holds what can be done to all of them.",
         "html": f"""<div class="overflow-x-auto rounded-md border border-neutral-4">
   <div class="flex flex-wrap items-center gap-4 p-inset bg-accent-1-3 border-b border-neutral-4" role="region" aria-label="Selection">
-    <span class="grow ps-control text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
-    <button class="{BTN_SECONDARY}"><i class="icon ph ph-archive"></i><span>Archive</span></button>
-    <button class="{BTN_DANGER}"><i class="icon ph ph-trash"></i><span>Delete</span></button>
+    <span class="grow ps-4 text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
+    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-archive"></i><span>Archive</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-trash"></i><span>Delete</span></button>
   </div>
   <table class="w-full">
-    <thead class="bg-neutral-2"><tr><td class="h-control px-control"><input type="checkbox" aria-label="Select all folders"></td><th class="h-control px-control text-start text-sm font-medium fg-neutral-11">Folder</th><th class="h-control ps-control pe-6 text-end text-sm font-medium fg-neutral-11">Files</th></tr></thead>
+    <thead class="bg-neutral-2"><tr><td class="h-8 px-4"><input type="checkbox" aria-label="Select all folders"></td><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Folder</th><th class="h-8 ps-4 pe-6 text-end text-sm font-medium fg-neutral-11">Files</th></tr></thead>
     <tbody>
 {check_row("a", "Invoices", True, "128")}
 {check_row("b", "Contracts", True, "42")}
@@ -475,47 +475,47 @@ PATTERNS = [
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
         "html": f"""<div class="flex flex-col rounded-md border border-neutral-4 bg-neutral-1">
   <div class="flex flex-wrap items-center gap-3 p-inset border-b border-neutral-4">
-    <div class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="search" placeholder="Search customers" aria-label="Search customers"></div>
-    <button class="{BTN} state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon ph ph-funnel"></i><span>Filter</span></button>
+    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" placeholder="Search customers" aria-label="Search customers"></div>
+    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11 gap-1"><i class="icon ph ph-funnel"></i><span>Filter</span></button>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full">
       <thead class="bg-neutral-2"><tr>
-        <td class="h-control px-control"><input type="checkbox" aria-label="Select all customers"></td>
-        <th aria-sort="ascending" class="h-control px-control py-0 text-start"><button class="inline-flex items-center align-middle gap-gutter-half min-h-0 p-0 border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><span>Customer</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
-        <th class="h-control px-control text-start text-sm font-medium fg-neutral-11">Status</th>
-        <th aria-sort="none" class="h-control ps-control pe-6 py-0 text-end"><button class="inline-flex items-center align-middle gap-gutter-half min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
+        <td class="h-8 px-4"><input type="checkbox" aria-label="Select all customers"></td>
+        <th aria-sort="ascending" class="h-8 px-4 py-0 text-start"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><span>Customer</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
+        <th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Status</th>
+        <th aria-sort="none" class="h-8 ps-4 pe-6 py-0 text-end"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
       </tr></thead>
       <tbody>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-        <td class="h-control px-control"><input type="checkbox" aria-label="Select Contoso" checked></td>
-        <td class="h-control px-control">Contoso</td>
-        <td class="h-control px-control"><span class="{BADGE} bg-success-3 border-success-6 fg-success-11"><span>Active</span></span></td>
-        <td class="h-control ps-control pe-6 text-end tabular-nums">48</td>
+        <td class="h-8 px-4"><input type="checkbox" aria-label="Select Contoso" checked></td>
+        <td class="h-8 px-4">Contoso</td>
+        <td class="h-8 ps-1 pe-1 gap-1"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><span>Active</span></span></td>
+        <td class="h-8 ps-4 pe-6 text-end tabular-nums">48</td>
       </tr>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-        <td class="h-control px-control"><input type="checkbox" aria-label="Select Fabrikam"></td>
-        <td class="h-control px-control">Fabrikam</td>
-        <td class="h-control px-control"><span class="{BADGE} bg-info-3 border-info-6 fg-info-11"><span>Trial</span></span></td>
-        <td class="h-control ps-control pe-6 text-end tabular-nums">12</td>
+        <td class="h-8 px-4"><input type="checkbox" aria-label="Select Fabrikam"></td>
+        <td class="h-8 px-4">Fabrikam</td>
+        <td class="h-8 ps-1 pe-1 gap-1"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-info-3 border-info-6 fg-info-11"><span>Trial</span></span></td>
+        <td class="h-8 ps-4 pe-6 text-end tabular-nums">12</td>
       </tr>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-        <td class="h-control px-control"><input type="checkbox" aria-label="Select Northwind"></td>
-        <td class="h-control px-control">Northwind</td>
-        <td class="h-control px-control"><span class="{BADGE} bg-danger-3 border-danger-6 fg-danger-11"><span>Overdue</span></span></td>
-        <td class="h-control ps-control pe-6 text-end tabular-nums">7</td>
+        <td class="h-8 px-4"><input type="checkbox" aria-label="Select Northwind"></td>
+        <td class="h-8 px-4">Northwind</td>
+        <td class="h-8 ps-1 pe-1 gap-1"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-danger-3 border-danger-6 fg-danger-11"><span>Overdue</span></span></td>
+        <td class="h-8 ps-4 pe-6 text-end tabular-nums">7</td>
       </tr>
       </tbody>
     </table>
   </div>
   <div class="flex flex-wrap items-center justify-between gap-4 p-inset border-t border-neutral-4">
-    <span class="ps-control text-sm fg-neutral-11 tabular-nums">1–3 of 48</span>
+    <span class="ps-4 text-sm fg-neutral-11 tabular-nums">1–3 of 48</span>
     <nav aria-label="Pagination" class="inline-flex items-center gap-1">
-      <a href="#" class="inline-flex items-center justify-center size-control state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Previous"><i class="icon icon-sm ph ph-caret-left"></i></a>
-      <a href="#" aria-current="page" class="inline-flex items-center justify-center size-control border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums">1</a>
-      <a href="#" class="inline-flex items-center justify-center size-control border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums">2</a>
-      <a href="#" class="inline-flex items-center justify-center size-control border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums">3</a>
-      <a href="#" class="inline-flex items-center justify-center size-control state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Next"><i class="icon icon-sm ph ph-caret-right"></i></a>
+      <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Previous"><i class="icon icon-sm ph ph-caret-left"></i></a>
+      <a href="#" aria-current="page" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">1</a>
+      <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">2</a>
+      <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">3</a>
+      <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Next"><i class="icon icon-sm ph ph-caret-right"></i></a>
     </nav>
   </div>
 </div>""",
@@ -526,8 +526,8 @@ PATTERNS = [
         "slug": "details-panel", "since": "0.20.0", "name": "Details panel", "icon": "ph-info", "group": "Data",
         "components": ["card", "description-list", "badge"],
         "summary": "One record's facts in a card: its name and status, then terms and values that stack on a phone and sit side by side from <code>sm</code> up.",
-        "html": f"""<section class="max-w-form {CARD} space-y-6" aria-labelledby="pat-inv">
-  <div class="flex flex-wrap items-center gap-4"><h3 id="pat-inv" class="grow text-lg font-semibold">Invoice 1042</h3><span class="{BADGE} bg-success-3 border-success-6 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span></div>
+        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-6 space-y-6" aria-labelledby="pat-inv">
+  <div class="flex flex-wrap items-center gap-4"><h3 id="pat-inv" class="grow text-lg font-semibold">Invoice 1042</h3><span class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span></div>
   <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3">
 {detail("Client", "Northwind Traders")}
 {detail("Issued", "2 March 2027")}
@@ -541,9 +541,9 @@ PATTERNS = [
         "slug": "onboarding-checklist", "since": "0.20.0", "name": "Onboarding checklist", "icon": "ph-list-checks", "group": "Account",
         "components": ["card", "progress", "button"],
         "summary": "The first things to do, with how far along you are: done steps checked and struck through, the next one with its button.",
-        "html": f"""<section class="max-w-form {CARD} space-y-4" aria-labelledby="pat-start">
+        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-6 space-y-4" aria-labelledby="pat-start">
   <div class="flex flex-col gap-2">
-    <div class="flex items-baseline justify-between gap-4"><h3 id="pat-start" class="text-lg font-semibold">Get started</h3><span class="{HELP} tabular-nums">1 of 3 done</span></div>
+    <div class="flex items-baseline justify-between gap-4"><h3 id="pat-start" class="text-lg font-semibold">Get started</h3><span class="text-sm fg-neutral-11 tabular-nums">1 of 3 done</span></div>
     <progress value="1" max="3" aria-labelledby="pat-start">1 of 3</progress>
   </div>
   <ul class="flex flex-col list-none p-0">
@@ -574,13 +574,13 @@ PATTERNS = [
         "components": ["text-field", "select", "button"],
         "summary": "An email field and a role on one row from <code>sm</code> up, the button at the end, and a line on what the role can do.",
         "html": f"""<form class="flex flex-col gap-2 max-w-form">
-  <label for="pat-invite" class="{LABEL}">Invite by email</label>
+  <label for="pat-invite" class="text-sm font-medium">Invite by email</label>
   <div class="flex flex-col sm:flex-row gap-3">
-    <div class="{BOX} grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input id="pat-invite" class="{BARE}" type="email" autocomplete="off" placeholder="name@example.com"></div>
-    <select class="select-base h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
-    <button class="{BTN_PRIMARY}" type="submit"><span>Send invite</span></button>
+    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com"></div>
+    <select class="select-base h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Send invite</span></button>
   </div>
-  <span class="{HELP}">Editors can change every project, but not billing.</span>
+  <span class="text-sm fg-neutral-11">Editors can change every project, but not billing.</span>
 </form>""",
         "use": ["Default the role to the one most people get."],
         "avoid": ["Asking for a name; the person adds it when they join."],
@@ -617,9 +617,9 @@ PATTERNS = [
         "slug": "newsletter", "since": "0.20.0", "name": "Newsletter sign-up", "icon": "ph-envelope", "group": "Marketing",
         "components": ["text-field", "button"],
         "summary": "A title, what people get and how often, and an email field that holds its own Subscribe button, at the small size in the field's trailing slot.",
-        "html": f"""<form class="max-w-form {CARD} space-y-4">
-  <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="{HELP}">One email when a version ships, about once a month.</span></div>
-  <div class="flex items-center gap-gutter h-control px-control rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="{BARE}" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-nested shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
+        "html": f"""<form class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-6 space-y-4">
+  <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
+  <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-2.5 shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>""",
         "use": ["Say how often, so people know what they agree to."],
         "avoid": ["Asking for more than an email."],
@@ -628,12 +628,12 @@ PATTERNS = [
         "slug": "agent-session", "since": "0.20.0", "name": "Agent session", "icon": "ph-chats-circle", "group": "Agent",
         "components": ["card", "segmented", "rich-text", "trace", "response-actions", "composer"],
         "summary": "A conversation with an agent in one card: a header with the thread choice, the messages (yours at the end edge on the accent, the agent's as rich text with its trace and actions), and the composer last.",
-        "html": f"""<section class="max-w-form {CARD} space-y-6" aria-labelledby="pat-agent-title">
+        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-6 space-y-6" aria-labelledby="pat-agent-title">
   <div class="flex flex-wrap items-center gap-4">
     <h3 id="pat-agent-title" class="grow text-lg font-semibold">Release review</h3>
     <div class="inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Threads">
-      <button aria-pressed="true" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Changes</span></button>
-      <button aria-pressed="false" class="inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Risks</span></button>
+      <button aria-pressed="true" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Changes</span></button>
+      <button aria-pressed="false" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Risks</span></button>
     </div>
   </div>
   <div class="flex flex-col gap-6" role="log" aria-label="Release review messages">
@@ -657,17 +657,17 @@ PATTERNS = [
         "components": ["button", "composer"],
         "summary": "A round launcher that opens the chat as a popover over the page: a title bar with minimise and expand, the conversation, and the composer. The same draft stays when it closes.",
         "html": f"""<div class="flex justify-end">
-  <button class="inline-flex items-center justify-center size-control shrink-0 rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots"></i></button>
+  <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots"></i></button>
   <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-xl">
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-1 cursor-grab touch-none select-none" role="toolbar" aria-label="Chat actions" data-drag="pat-float">
-        <button class="{GHOST_ICON.replace("cursor-pointer", "cursor-grab")} touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical"></i></button>
+        <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-grab hover:fg-accent-1-11 touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical"></i></button>
         <span class="grow text-lg font-semibold">Chat</span>
-        <button class="{GHOST_ICON}" aria-label="Open as a page"><i class="icon ph ph-arrows-out-simple"></i></button>
-        <button class="{GHOST_ICON}" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus"></i></button>
+        <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Open as a page"><i class="icon ph ph-arrows-out-simple"></i></button>
+        <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" popovertarget="pat-float" popovertargetaction="hide" aria-label="Minimise"><i class="icon ph ph-minus"></i></button>
       </div>
       <span id="pat-float-move-help" class="sr-only">Drag the title bar, or use the arrow keys here; Home puts the chat back.</span>
-      <div class="flex flex-col gap-4 px-control" role="log" aria-label="Chat messages">
+      <div class="flex flex-col gap-4 px-4" role="log" aria-label="Chat messages">
         <div class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
         <p class="text-base" role="article" aria-label="Agent">The component index, the site map and nine new pattern pages.</p>
       </div>
@@ -686,8 +686,8 @@ PATTERNS = [
         "html": f"""<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-neutral-4" aria-labelledby="pat-conn">
   <div class="flex items-center gap-1 ps-6 pe-3 py-3">
     <h3 id="pat-conn" class="grow text-lg font-semibold">Your connectors</h3>
-    <button class="{GHOST_ICON}" aria-label="Browse connectors"><i class="icon ph ph-squares-four"></i></button>
-    <button class="{GHOST_ICON}" aria-label="Close"><i class="icon ph ph-x"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Browse connectors"><i class="icon ph ph-squares-four"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Close"><i class="icon ph ph-x"></i></button>
   </div>
   <ul class="flex flex-col list-none p-0">
 {connection("ph-images", "bg-neutral-12 fg-neutral-1", "Unsplash", True)}

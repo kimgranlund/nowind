@@ -245,7 +245,7 @@
     {
       "token": "--control-padding",
       "formula": "4 × spacing (px-4)",
-      "use": "Inline padding of a md control on a side with text; class px-control, the same as px-4."
+      "use": "Inline padding of a md control on a side with text; class px-4."
     },
     {
       "token": "--control-icon-padding",
@@ -255,7 +255,7 @@
     {
       "token": "--nested-padding",
       "formula": "2.5 × spacing (px-2.5)",
-      "use": "Inline padding of a small control on a side with text; class px-nested, the same as px-2.5."
+      "use": "Inline padding of a small control on a side with text; class px-2.5."
     },
     {
       "token": "--nested-icon-padding",
@@ -265,22 +265,22 @@
     {
       "token": "--radius-control-lg",
       "formula": "radius md",
-      "use": "Corner of an lg control: rounded-md; class rounded-control-lg, the same as rounded-md."
+      "use": "Corner of an lg control: rounded-md; class rounded-md."
     },
     {
       "token": "--radius-control-xl",
       "formula": "radius md",
-      "use": "Corner of an xl control: rounded-md; class rounded-control-xl, the same as rounded-md."
+      "use": "Corner of an xl control: rounded-md; class rounded-md."
     },
     {
       "token": "--control-height-sm",
       "formula": "7 × spacing (h-7)",
-      "use": "Height of a small control (sm on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-control-sm, size-control-sm."
+      "use": "Height of a small control (sm on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-7, size-7."
     },
     {
       "token": "--control-padding-sm",
       "formula": "3 × spacing (px-3)",
-      "use": "Inline padding of a sm control on a side with text: its padding; class px-control-sm."
+      "use": "Inline padding of a sm control on a side with text: its padding; class px-3."
     },
     {
       "token": "--control-icon-padding-sm",
@@ -290,12 +290,12 @@
     {
       "token": "--control-height-lg",
       "formula": "10 × spacing (h-10)",
-      "use": "Height of a large control (lg on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-control-lg, size-control-lg."
+      "use": "Height of a large control (lg on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-10, size-10."
     },
     {
       "token": "--control-padding-lg",
       "formula": "5 × spacing (px-5)",
-      "use": "Inline padding of a lg control on a side with text: its padding; class px-control-lg."
+      "use": "Inline padding of a lg control on a side with text: its padding; class px-5."
     },
     {
       "token": "--control-icon-padding-lg",
@@ -305,12 +305,12 @@
     {
       "token": "--control-height-xl",
       "formula": "11 × spacing (h-11)",
-      "use": "Height of a extra large control (xl on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-control-xl, size-control-xl."
+      "use": "Height of a extra large control (xl on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-11, size-11."
     },
     {
       "token": "--control-padding-xl",
       "formula": "6 × spacing (px-6)",
-      "use": "Inline padding of a xl control on a side with text: its padding; class px-control-xl."
+      "use": "Inline padding of a xl control on a side with text: its padding; class px-6."
     },
     {
       "token": "--control-icon-padding-xl",
@@ -613,19 +613,19 @@
       {
         "kind": "control",
         "identify": "button, select, field box, tab, menu item, option",
-        "height": "h-control (icon only: size-control)",
-        "padding": "px-control (a half-height cap on a text side; an edge icon is a square cell with no padding beside it)",
-        "gap": "none: the cells space it (an edge icon is a square cell, a text side a half-height cap); gap-gutter only between the inner items of a control holding more than an icon and one label (a field's input, a shortcut)",
+        "height": "h-8 (icon only: size-8 p-0)",
+        "padding": "px-4 on a side with text (a half-height cap); ps-1 or pe-1 on a side that ends in an icon, a nested control or a stretched item (the icon box is itself the cell)",
+        "gap": "gap-1 between an edge icon and its label (the icon padding again); between the inner items of a field box or a multi-part row",
         "corner": "rounded-sm (tabs: none)",
         "status": "decided",
-        "current": "every control on the cell model; gap-gutter only on field boxes and multi-part rows"
+        "current": "every control in numeric classes"
       },
       {
         "kind": "text trigger",
         "identify": "a button or summary with px-0 border-0 bg-transparent: a label that opens something, with no box",
-        "height": "h-control",
+        "height": "h-8",
         "padding": "px-0, so its text starts on the text's edge",
-        "gap": "gap-gutter-half",
+        "gap": "gap-0.5",
         "corner": "rounded-xs (the focus ring's)",
         "status": "decided",
         "current": "Text trigger and Composer's model"
@@ -633,8 +633,8 @@
       {
         "kind": "cell",
         "identify": "td, th",
-        "height": "h-control",
-        "padding": "px-control between columns; the first and last cells pad their outer side at the card padding (ps-6 pe-control, ps-control pe-6), so the table lines up with the cards stacked beside it",
+        "height": "h-8",
+        "padding": "px-4 between columns; the first and last cells pad their outer side at the card padding (ps-6 pe-4, ps-4 pe-6), so the table lines up with the cards stacked beside it",
         "gap": "none",
         "corner": "none",
         "status": "decided",
@@ -643,47 +643,47 @@
       {
         "kind": "small control",
         "identify": "a button or link inside a toolbar or field, or a toast's dismiss",
-        "height": "h-nested (icon only: size-nested)",
-        "padding": "px-nested",
-        "gap": "none: the cells space it; gap-gutter-half only between inner items when it holds more than an icon and one label",
+        "height": "h-6 (icon only: size-6 p-0)",
+        "padding": "px-2.5 on a side with text; ps-0 or pe-0 on a side that ends in an icon",
+        "gap": "gap-0.5 between inner items when it holds more than an icon and one label",
         "corner": "rounded-inner at a surface's padding; rounded-xs one inset inside a control",
         "status": "decided",
         "current": "20: 15 rounded-inner, 5 rounded-xs"
       },
       {
         "kind": "control sm",
-        "identify": "a control at h-control-sm or size-control-sm: a compact action anywhere: a card header, a dense row",
-        "height": "h-control-sm (icon only: size-control-sm)",
-        "padding": "px-control-sm",
-        "gap": "none: the cells space it; gap-gutter between inner items when it holds more than an icon and one label",
-        "corner": "rounded-xs: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg rounded-control-lg, xl rounded-control-xl: rounded-md and -lg capped so a flat side shows); rounded-full for a pill",
+        "identify": "a control at h-7 or size-7: a compact action anywhere: a card header, a dense row",
+        "height": "h-7 (icon only: size-7 p-0)",
+        "padding": "px-3; ps-0.5 or pe-0.5 on an icon side, with gap-0.5",
+        "gap": "gap-0.5 between an edge icon and its label",
+        "corner": "rounded-xs: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg and xl rounded-md, capped at H/2 − margin so a flat side shows); rounded-full for a pill",
         "status": "decided",
         "current": "the ladder, one margin a step; sits anywhere, unlike xs"
       },
       {
         "kind": "control lg",
-        "identify": "a control at h-control-lg or size-control-lg: a call to action",
-        "height": "h-control-lg (icon only: size-control-lg)",
-        "padding": "px-control-lg",
-        "gap": "none: the cells space it; gap-gutter between inner items when it holds more than an icon and one label",
-        "corner": "rounded-control-lg (rounded-md capped at H/2 − margin): the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg rounded-control-lg, xl rounded-control-xl: rounded-md and -lg capped so a flat side shows); rounded-full for a pill",
+        "identify": "a control at h-10 or size-10: a call to action",
+        "height": "h-10 (icon only: size-10 p-0)",
+        "padding": "px-5; ps-2 or pe-2 on an icon side, with gap-2",
+        "gap": "gap-2 between an edge icon and its label",
+        "corner": "rounded-md: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg and xl rounded-md, capped at H/2 − margin so a flat side shows); rounded-full for a pill",
         "status": "decided",
         "current": "the ladder, one margin a step; sits anywhere, unlike xs"
       },
       {
         "kind": "control xl",
-        "identify": "a control at h-control-xl or size-control-xl: a hero's call to action",
-        "height": "h-control-xl (icon only: size-control-xl)",
-        "padding": "px-control-xl",
-        "gap": "none: the cells space it; gap-gutter between inner items when it holds more than an icon and one label",
-        "corner": "rounded-control-xl (rounded-lg capped at H/2 − margin): the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg rounded-control-lg, xl rounded-control-xl: rounded-md and -lg capped so a flat side shows); rounded-full for a pill",
+        "identify": "a control at h-11 or size-11: a hero's call to action",
+        "height": "h-11 (icon only: size-11 p-0)",
+        "padding": "px-6; ps-2.5 or pe-2.5 on an icon side, with gap-2.5",
+        "gap": "gap-2.5 between an edge icon and its label",
+        "corner": "rounded-md: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg and xl rounded-md, capped at H/2 − margin so a flat side shows); rounded-full for a pill",
         "status": "decided",
         "current": "the ladder, one margin a step; sits anywhere, unlike xs"
       },
       {
         "kind": "control box",
         "identify": "segmented control, toolbar",
-        "height": "h-control",
+        "height": "h-8",
         "padding": "border-2 border-transparent (a 2px inset), no padding",
         "gap": "none: items touch; a divider between groups",
         "corner": "rounded-sm; items h-full rounded-inner (icon items aspect-square)",
@@ -693,8 +693,8 @@
       {
         "kind": "badge",
         "identify": "status pill, tag, label",
-        "height": "h-nested, or no fixed height when it holds a remove button",
-        "padding": "px-2 when it holds only a label (a tighter cap than a control: the round ends already give it room); px-nested when it holds an icon or a remove button",
+        "height": "h-6, or min-h-6 when it holds a remove button",
+        "padding": "px-2 when it holds only a label (a tighter cap than a control: the round ends already give it room); ps-0 pe-2.5 when it starts with an icon",
         "gap": "none: the nested icon box already leaves the glyph a bearing on each side, so a gap would push the label further from the icon than the icon sits from the edge",
         "corner": "rounded-full",
         "status": "decided",
@@ -703,7 +703,7 @@
       {
         "kind": "round marker",
         "identify": "count, avatar, step number, timeline icon",
-        "height": "size-nested or size-control, with shrink-0",
+        "height": "size-6 or size-8, with p-0 shrink-0 (leading-none when it holds text)",
         "padding": "none",
         "gap": "none",
         "corner": "rounded-full",
@@ -713,8 +713,8 @@
       {
         "kind": "keycap",
         "identify": "kbd",
-        "height": "h-nested, min-w-nested",
-        "padding": "px-1, so a single key is a square (min-w-nested) and a combination (⌘+K) is one key that grows",
+        "height": "h-6, min-w-6",
+        "padding": "px-1, so a single key is a square (min-w-6) and a combination (⌘+K) is one key that grows",
         "gap": "none",
         "corner": "rounded-xs",
         "status": "decided",
@@ -794,7 +794,7 @@
     "rules": [
       "Nesting: an element at a container's padding takes rounded-inner, the container's radius less that padding and border; rounded-xs is the radius one inset inside a control.",
       "Even insets: a part at a container's end sits the same distance from every edge it faces.",
-      "No text closer than the container's padding to its edge; label text sits in a span so px-control and px-nested can find the icon edges. The rendered check takes the padding of the text's nearest padded box: at tiny sizes (a 12px root on a phone, about 1.5px) the geometry's own padding is accepted; a painted box with no padding still needs 2px.",
+      "No text closer than the container's padding to its edge; label text sits in a span so the reset can trim it to its cap height. The rendered check takes the padding of the text's nearest padded box: at tiny sizes (a 12px root on a phone, about 1.5px) the geometry's own padding is accepted; a painted box with no padding still needs 2px.",
       "Side by side, controls share a height; a box holding controls is a control tall.",
       "Markers with aspect-square, size-* and rounded-full render as true squares and circles.",
       "A clipping box (overflow-hidden) never hides its content at any width."

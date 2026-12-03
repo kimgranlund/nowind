@@ -290,7 +290,7 @@
     {
       "id": "placeholder-label",
       "label": "A placeholder as the only label",
-      "html": "<div class=\"flex items-center gap-gutter h-control px-control rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><input class=\"grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12\" type=\"email\" placeholder=\"Email\"></div>",
+      "html": "<div class=\"flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><input class=\"grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12\" type=\"email\" placeholder=\"Email\"></div>",
       "why": "The placeholder goes as soon as people type, so they lose what the field asks for, and screen readers may not read it as a name. Keep a visible label; use the placeholder for an example.",
       "rule": "labelled-field"
     },

@@ -63,36 +63,36 @@
     },
     {
       "class": "icon-btn",
-      "recipe": "inline-flex items-center justify-center state border cursor-pointer size-8 p-0 rounded-sm",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm",
       "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
     },
     {
       "class": "icon-btn-xs",
-      "recipe": "size-6 p-0 rounded-inner",
+      "recipe": "size-6 p-0 shrink-0 rounded-inner",
       "use": "An icon button at the extra small size: write it with icon-btn (icon-btn icon-btn-xs). Only inside an inset container.",
       "of": "icon-btn",
-      "replaces": "size-8 p-0 rounded-sm"
+      "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
     {
       "class": "icon-btn-sm",
-      "recipe": "size-7 p-0 rounded-xs",
+      "recipe": "size-7 p-0 shrink-0 rounded-xs",
       "use": "An icon button at the small size: write it with icon-btn (icon-btn icon-btn-sm).",
       "of": "icon-btn",
-      "replaces": "size-8 p-0 rounded-sm"
+      "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
     {
       "class": "icon-btn-lg",
-      "recipe": "size-10 p-0 rounded-md",
+      "recipe": "size-10 p-0 shrink-0 rounded-md",
       "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg).",
       "of": "icon-btn",
-      "replaces": "size-8 p-0 rounded-sm"
+      "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
     {
       "class": "icon-btn-xl",
-      "recipe": "size-11 p-0 rounded-md",
+      "recipe": "size-11 p-0 shrink-0 rounded-md",
       "use": "An icon button at the extra large size: write it with icon-btn (icon-btn icon-btn-xl).",
       "of": "icon-btn",
-      "replaces": "size-8 p-0 rounded-sm"
+      "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
     {
       "class": "field",
@@ -122,8 +122,8 @@
     },
     {
       "class": "badge",
-      "recipe": "inline-flex items-center h-nested rounded-full border text-sm font-medium px-2",
-      "use": "A status pill: small height, pill radius, label size, the tighter padding of a badge with no icon (add px-nested for one with an icon). Add a tone."
+      "recipe": "inline-flex items-center h-6 rounded-full border text-sm font-medium px-2",
+      "use": "A status pill: small height, pill radius, label size, the tighter padding of a badge with no icon (add px-2.5 for one with an icon). Add a tone."
     },
     {
       "class": "badge-neutral",
@@ -167,7 +167,7 @@
     },
     {
       "class": "segment",
-      "recipe": "inline-flex items-center h-full px-nested rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
+      "recipe": "inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
       "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
     }
   ]

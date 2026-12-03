@@ -59,18 +59,18 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size|shape=square": {
-        "xs": "size-6 p-0 rounded-inner",
-        "sm": "size-7 p-0 rounded-xs",
-        "md": "size-8 p-0 rounded-sm",
-        "lg": "size-10 p-0 rounded-md",
-        "xl": "size-11 p-0 rounded-md"
+        "xs": "size-6 p-0 shrink-0 rounded-inner",
+        "sm": "size-7 p-0 shrink-0 rounded-xs",
+        "md": "size-8 p-0 shrink-0 rounded-sm",
+        "lg": "size-10 p-0 shrink-0 rounded-md",
+        "xl": "size-11 p-0 shrink-0 rounded-md"
       },
       "size|shape=round": {
-        "xs": "size-6 p-0 rounded-full",
-        "sm": "size-7 p-0 rounded-full",
-        "md": "size-8 p-0 rounded-full",
-        "lg": "size-10 p-0 rounded-full",
-        "xl": "size-11 p-0 rounded-full"
+        "xs": "size-6 p-0 shrink-0 rounded-full",
+        "sm": "size-7 p-0 shrink-0 rounded-full",
+        "md": "size-8 p-0 shrink-0 rounded-full",
+        "lg": "size-10 p-0 shrink-0 rounded-full",
+        "xl": "size-11 p-0 shrink-0 rounded-full"
       },
       "shape": {
         "square": "",
@@ -128,7 +128,7 @@
     {
       "id": "unnamed",
       "label": "An icon button with no name",
-      "html": "<button class=\"inline-flex items-center justify-center size-control gap-gutter rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer\"><i class=\"icon ph ph-gear\"></i></button>",
+      "html": "<button class=\"inline-flex items-center justify-center size-8 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer\"><i class=\"icon ph ph-gear\"></i></button>",
       "why": "A screen reader says only 'button'.",
       "rule": "named-control"
     }

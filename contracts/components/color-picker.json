@@ -37,7 +37,7 @@
       {
         "part": "swatch",
         "element": "input",
-        "class": "size-control shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer",
+        "class": "size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer",
         "attrs": {
           "id": "{id}",
           "type": "color",

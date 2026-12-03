@@ -45,7 +45,7 @@
     "variants": {
       "kind": {
         "inline": "underline",
-        "standalone": "inline-flex items-center gap-gutter-half no-underline text-base font-medium"
+        "standalone": "inline-flex items-center gap-0.5 no-underline text-base font-medium"
       }
     },
     "attrs": {

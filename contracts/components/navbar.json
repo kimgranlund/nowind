@@ -80,7 +80,7 @@
               {
                 "part": "menu-button",
                 "element": "button",
-                "class": "inline-flex items-center justify-center size-control shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+                "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                 "attrs": {
                   "type": "button",
                   "popovertarget": "{id}",
@@ -115,7 +115,7 @@
                         "part": "menu-link",
                         "element": "a",
                         "each": "items",
-                        "class": "flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
+                        "class": "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
                         "attrs": {
                           "href": "{item.href}",
                           "data-value": "{item.label}",
@@ -139,7 +139,7 @@
           {
             "part": "brand",
             "element": "a",
-            "class": "inline-flex items-center gap-gutter px-3 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
+            "class": "inline-flex items-center gap-1 px-3 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
               "href": "#"
             },
@@ -168,7 +168,7 @@
                 "part": "link",
                 "element": "a",
                 "each": "items",
-                "class": "inline-flex items-center h-control px-control rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
+                "class": "inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
                 "attrs": {
                   "href": "{item.href}",
                   "data-value": "{item.label}",

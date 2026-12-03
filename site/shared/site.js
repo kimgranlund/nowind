@@ -6,7 +6,7 @@
   const base = new URL("..", here);  // result urls are relative to site/
   const GROUPS = [["Page", "Pages"], ["Component", "Components"], ["Pattern", "Patterns"], ["Block", "Blocks"], ["Section", "Sections"], ["Class", "Classes"]];
   const FILTERS = [["", "All"], ...GROUPS.map(([k, n]) => [k, n])];
-  const KEY = "inline-flex items-center justify-center h-nested min-w-nested px-1 rounded-xs border text-sm font-mono tabular-nums";
+  const KEY = "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border text-sm font-mono tabular-nums";
   let rows = null, hits = [], active = 0, filter = "";
 
   const dialog = document.createElement("dialog");
@@ -14,15 +14,15 @@
   dialog.className = "w-full max-w-text max-h-dvh m-auto p-0 rounded-lg bg-neutral-1 fg-neutral-12 border shadow-xl";
   dialog.innerHTML = `
     <div class="flex flex-col h-full">
-      <div class="flex items-center gap-gutter shrink-0 ps-6 pe-3 py-3">
+      <div class="flex items-center gap-1 shrink-0 ps-6 pe-3 py-3">
         <i class="icon ph ph-magnifying-glass fg-neutral-11"></i>
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
           class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-lg outline-0">
-        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-control shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 cursor-pointer"><i class="icon ph ph-x"></i></button>
+        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 cursor-pointer"><i class="icon ph ph-x"></i></button>
       </div>
-      <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-nested rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+      <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
@@ -51,7 +51,7 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-gutter h-control px-control rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
  <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon icon-sm ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
@@ -75,8 +75,8 @@
     hits = groups.flatMap(([, rs]) => rs);
     active = 0;
     let i = 0;
-    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-control pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
-      || `<li role="presentation" class="px-control py-6 text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
+    list.innerHTML = groups.map(([name, rs, sub]) => (filter ? "" : `<li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${esc(name)}</li>`) + rs.map((r) => row(r, i++, sub(r))).join("")).join("")
+      || `<li role="presentation" class="px-4 py-6 text-base fg-neutral-11">No results for “${esc(input.value.trim())}”</li>`;
     input.setAttribute("aria-activedescendant", hits.length ? "search-0" : "");
     status.textContent = q ? `${hits.length === 60 ? "First 60" : hits.length} results` : `${rows.length} entries`;
   }
@@ -311,7 +311,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const px = (el) => parseFloat(getComputedStyle(el).fontSize);
     const F = (el) => parseFloat(getComputedStyle(el).getPropertyValue("--F")) || px(el);
     const where = (el) => { const s = el.closest("section[id]"); return `#${s ? s.id : "?"} ${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 4).join(".")} “${el.textContent.trim().slice(0, 28)}”`; };
-    const isControl = (el) => el.matches("a, button, select, input, textarea, summary, [role=tab], [role=option], [role=menuitem], .h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl");
+    const isControl = (el) => el.matches("a, button, select, input, textarea, summary, [role=tab], [role=option], [role=menuitem], .h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .size-control, .size-8, .size-nested, .size-6, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11");
     const isMark = (el) => el.matches("kbd, .rounded-full, .font-display, .uppercase") || !!el.closest("kbd, .rounded-full");
     const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const texty = (el) => !el.matches(".icon") && el.textContent.trim() && (ownText(el) || el.children.length === 1 && ownText(el.children[0]));
@@ -343,7 +343,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const i of window.nowindQuery("main .icon")) {
       if (!inScope(i) || i.matches(".caret, [class*=ph-caret-]")) continue;
       const host = i.closest("button, a, summary, [role=option], [role=menuitem]");
-      if (host && host.matches(".h-nested, .size-nested, .h-full, .segment") && i.matches(".icon-sm")) continue;
+      if (host && host.matches(".h-nested, .h-6, .min-h-6, .size-nested, .size-6, .h-full, .segment") && i.matches(".icon-sm")) continue;
       if (i.matches(".icon-lg:first-child") && i.parentElement.closest("[role=status], [role=alert]")) continue;  // a status surface's lead icon is icon-lg at any text size
       const near = [i.nextElementSibling, i.previousElementSibling].find((n) => n && texty(n));
       if (!near) continue;
@@ -404,14 +404,14 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
       // Insets: a sized part at the end of a rounded flex row container faces three edges evenly.
       const p = e.parentElement;
-      if (p && e === p.lastElementChild && e.matches(".size-nested, .size-control, .size-control-sm, .size-control-lg, .size-control-xl, .h-full, kbd") && !e.matches("input, select, textarea") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
+      if (p && e === p.lastElementChild && e.matches(".size-nested, .size-6, .size-control, .size-8, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11, .h-full, kbd") && !e.matches("input, select, textarea") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
         const pr = R(p), bw = px(cs(p).borderTopWidth);
         const centred = cs(p).alignItems === "center" || cs(p).alignItems === "normal";
         const gaps = centred ? [r.top - pr.top - bw, pr.bottom - r.bottom - bw, pr.right - r.right - bw] : [r.top - pr.top - bw, pr.right - r.right - bw];
         if (Math.max(...gaps) - Math.min(...gaps) > 1.5) out.push({ rule: "insets", where: where(e), detail: gaps.map((g) => g.toFixed(1) + "px").join(", ") });
       }
       // Edges: text whose nearest painted box is e sits clear of e's sides.
-      if (painted(e) && !/auto|scroll/.test(c.overflowX) && !e.matches("input, textarea, select, option, code, kbd, progress, meter, .rounded-full.size-nested, .rounded-full.size-control, .rounded-full.size-control-sm, .rounded-full.size-control-lg, .rounded-full.size-control-xl")) {
+      if (painted(e) && !/auto|scroll/.test(c.overflowX) && !e.matches("input, textarea, select, option, code, kbd, progress, meter, .rounded-full:is(.size-nested, .size-6, .size-6), .rounded-full:is(.size-control, .size-8, .size-8), .rounded-full:is(.size-control-sm, .size-7, .size-7), .rounded-full:is(.size-control-lg, .size-10, .size-10), .rounded-full:is(.size-control-xl, .size-11, .size-11)")) {
         const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           if (!n.textContent.trim()) continue;
@@ -427,17 +427,17 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // Shape: squares and circles.
-      if (e.matches(".aspect-square, .size-nested, .size-control, .size-control-sm, .size-control-lg, .size-control-xl") && !e.matches("[class*='clip-rounded-']") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
+      if (e.matches(".aspect-square, .size-nested, .size-6, .size-control, .size-8, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11") && !e.matches("[class*='clip-rounded-']") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
       if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
         // A truncated label in a control is trimmed to its cap height and bleeds by --truncate-bleed (the reset), so its clip
         // keeps descenders and accents while the line box stays taller: only its width counts.
-        const bled = c.textOverflow === "ellipsis" && e.parentElement?.matches(".h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") && px(c.paddingTop) > 0 && px(c.marginTop) < 0;
+        const bled = c.textOverflow === "ellipsis" && e.parentElement?.matches(".h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .size-control, .size-8, .size-nested, .size-6, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11") && px(c.paddingTop) > 0 && px(c.marginTop) < 0;
         if ((!bled && e.scrollHeight > e.clientHeight + 1) || (e.scrollWidth > e.clientWidth + 1 && c.textOverflow !== "ellipsis")) out.push({ rule: "clipping", where: where(e), detail: `content ${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight}` });
       }
       // Heights: full-size controls side by side.
       if (c.display.includes("flex") && c.flexDirection === "row" && !e.matches(".flex-wrap")) {
-        const ctrls = [...e.children].filter((k) => k.matches(".h-control, .size-control, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") && !k.matches(".rounded-full.size-control:not(button, a, input)"));  // an avatar holding initials grows to fit them, so a group may differ
+        const ctrls = [...e.children].filter((k) => k.matches(".h-control, .h-8, .min-h-8, .size-control, .size-8, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11") && !k.matches(".rounded-full:is(.size-control, .size-8, .size-8):not(button, a, input)"));  // an avatar holding initials grows to fit them, so a group may differ
         const hs = [...new Set(ctrls.map((k) => Math.round(R(k).height)))];
         if (hs.length > 1) out.push({ rule: "heights", where: where(e), detail: `controls at ${hs.join(", ")}px` });
       }
@@ -470,7 +470,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest(".icon, [aria-hidden=true], .sr-only, select, option, datalist, template")) return n; return null; };
     const lineRect = (n) => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects()[0]; };
     const baseline = (n) => { const r = lineRect(n); return r ? r.top + metrics(n.parentElement).asc : null; };
-    const isControl = (e) => e.matches("button, a.h-control, a.size-control, select, input, textarea, summary, .h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl, [role=tab], [role=option], [role=menuitem]");
+    const isControl = (e) => e.matches("button, a:is(.h-control, .h-8, .min-h-8, .h-8, .min-h-8), a:is(.size-control, .size-8, .size-8), select, input, textarea, summary, .h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .size-control, .size-8, .size-nested, .size-6, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11, [role=tab], [role=option], [role=menuitem]");
     // page-overflow
     const sw = document.scrollingElement.scrollWidth, vw = document.documentElement.clientWidth;
     if (sw > vw + 1) {
@@ -487,7 +487,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const e of all) {
       const c = cs(e), r = R(e);
       // text-overflow: own text spilling past its box, where the box neither scrolls nor truncates.
-      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && c.overflowX === "visible" && c.textOverflow !== "ellipsis" && !e.matches("input, textarea, select, option, code, kbd, .size-control, .size-nested") && !e.closest(".sr-only") && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], .truncate")) {
+      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && c.overflowX === "visible" && c.textOverflow !== "ellipsis" && !e.matches("input, textarea, select, option, code, kbd, .size-control, .size-8, .size-nested, .size-6") && !e.closest(".sr-only") && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], .truncate")) {
         for (const n of e.childNodes) {
           if (n.nodeType !== 3 || !n.textContent.trim()) continue;
           const rg = document.createRange(); rg.selectNodeContents(n);
@@ -508,13 +508,13 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if (bg && Math.abs(ps - pe) > 1.5 && !e.matches("input, textarea, select, option, td, th, html, body, main, header, footer")) {
         const kids = [...e.children].filter(visible);
         const shortStart = ps < pe, edge = shortStart ? kids[0] : kids[kids.length - 1];
-        const explained = edge && (edge.matches(".icon, .h-nested, .size-nested, .size-control, .size-control-sm, .size-control-lg, .size-control-xl, .h-6, .size-6, .size-7, .size-8, .size-10, .size-11, .h-full:not(input, textarea, select), .rounded-full, input, kbd, img, svg") || !!edge.querySelector(":scope > .icon:only-child"));
+        const explained = edge && (edge.matches(".icon, .h-nested, .h-6, .min-h-6, .size-nested, .size-6, .size-control, .size-8, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11, .h-6, .size-6, .size-7, .size-8, .size-10, .size-11, .h-full:not(input, textarea, select), .rounded-full, input, kbd, img, svg") || !!edge.querySelector(":scope > .icon:only-child"));
         if (!explained) out.push({ rule: "padding-symmetry", where: where(e), detail: `start ${ps.toFixed(1)}px, end ${pe.toFixed(1)}px` });
       }
       // baseline: text children side by side in a row, centred rather than baseline-aligned.
       if (c.display.includes("flex") && c.flexDirection === "row" && !isControl(e) && !e.closest("button, a, summary, [role=option], [role=menuitem]")) {
         const oneLine = (k) => { const n = firstText(k); return R(k).height < 1.6 * (px(cs(n.parentElement).lineHeight) || px(cs(n.parentElement).fontSize) * 1.5); };
-        const kids = [...e.children].filter((k) => visible(k) && !k.matches(".icon, img, svg, input, select, textarea, progress, meter") && !isControl(k) && firstText(k) && !firstText(k).parentElement.closest("button, a, select, summary, [role=option], [role=menuitem], .h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") && oneLine(k));
+        const kids = [...e.children].filter((k) => visible(k) && !k.matches(".icon, img, svg, input, select, textarea, progress, meter") && !isControl(k) && firstText(k) && !firstText(k).parentElement.closest("button, a, select, summary, [role=option], [role=menuitem], .h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .size-control, .size-8, .size-nested, .size-6, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11") && oneLine(k));
         const lines = kids.map((k) => { const n = firstText(k); return { k, b: baseline(n), size: cs(n.parentElement).fontSize, fam: cs(n.parentElement).fontFamily, top: R(k).top }; }).filter((x) => x.b !== null);
         const same = (a, b) => Math.abs(R(a.k).top - R(b.k).top) < R(a.k).height && Math.abs(R(a.k).top - R(b.k).top) < R(b.k).height;
         for (let i = 1; i < lines.length; i++) {
@@ -525,9 +525,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // centering: a single-line label's cap height centred in its control.
-      if (e.matches(".h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, button:is(.size-control, .size-control-sm, .size-control-lg, .size-control-xl), a:is(.size-control, .size-control-sm, .size-control-lg, .size-control-xl)") && !e.matches("input, select, textarea")) {
+      if (e.matches(".h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, button:is(.size-control, .size-8, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11), a:is(.size-control, .size-8, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11)") && !e.matches("input, select, textarea")) {
         const n = firstText(e);
-        if (n && n.parentElement.closest(".h-control, .h-nested, .size-control, .size-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control-sm, .size-control-lg, .size-control-xl") === e && lineRect(n) && document.createRange && (() => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects().length === 1; })()) {
+        if (n && n.parentElement.closest(".h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .size-control, .size-8, .size-nested, .size-6, .h-control-sm, .h-7, .min-h-7, .h-control-lg, .h-10, .min-h-10, .h-control-xl, .h-11, .min-h-11, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11") === e && lineRect(n) && document.createRange && (() => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects().length === 1; })()) {
           const m = metrics(n.parentElement), b = baseline(n);
           const top = r.top + px(c.borderTopWidth), bottom = r.bottom - px(c.borderBottomWidth);
           const mid = b - m.cap / 2, box = (top + bottom) / 2;
@@ -537,7 +537,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       // double-edge: a visible border flush against the same edge of a bordered ancestor draws two lines.
       const edge = (el, side) => { const k = cs(el); return px(k[`border${side}Width`]) > 0 && k[`border${side}Style`] !== "none" && !/rgba\(0, 0, 0, 0\)|transparent/.test(k[`border${side}Color`]); };
       for (const side of ["Top", "Bottom"]) {
-        if (!edge(e, side) || e.matches("input, select, textarea, hr, [role=tab], .h-nested, .size-nested, kbd")) continue;  // a nested part's inset is the insets rule's job
+        if (!edge(e, side) || e.matches("input, select, textarea, hr, [role=tab], .h-nested, .h-6, .min-h-6, .size-nested, .size-6, kbd")) continue;  // a nested part's inset is the insets rule's job
         let a = e.parentElement;
         while (a && a !== document.body && !edge(a, side) && !/auto|scroll|hidden/.test(cs(a).overflowY)) a = a.parentElement;
         if (!a || a === document.body || !edge(a, side)) continue;
@@ -601,7 +601,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const textBlock = (k) => k.matches("p, h1, h2, h3, h4, h5, h6, span, label, legend, dt, dd, small, strong, em, a, li") && !k.querySelector("div, p, ul, ol, table, figure");
         const rows = [...e.children].filter((k) => visible(k) && !isControl(k) && textBlock(k) && cs(k).position !== "absolute").map((k) => {
           const lead = k.firstElementChild;
-          if (lead && lead.matches(".icon, img, svg, input, .rounded-full, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, kbd")) return null;
+          if (lead && lead.matches(".icon, img, svg, input, .rounded-full, .size-control, .size-8, .size-nested, .size-6, .size-control-sm, .size-7, .size-control-lg, .size-10, .size-control-xl, .size-11, kbd")) return null;
           const n = firstText(k); if (!n) return null;
           const lr = lineRect(n); return lr ? { k, x: Math.round(lr.left) } : null;
         }).filter(Boolean);

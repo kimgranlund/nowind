@@ -55,12 +55,12 @@
           {
             "part": "marker",
             "element": "span",
-            "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full",
+            "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full",
             "variants": {
               "item.state": {
                 "done": "bg-accent-1-9 fg-accent-1-contrast",
-                "current": "border border-accent-1-8 fg-accent-1-11 text-xs font-medium tabular-nums",
-                "upcoming": "border border-neutral-6 fg-neutral-11 text-xs font-medium tabular-nums"
+                "current": "border border-accent-1-8 fg-accent-1-11 text-xs font-medium tabular-nums leading-none",
+                "upcoming": "border border-neutral-6 fg-neutral-11 text-xs font-medium tabular-nums leading-none"
               }
             },
             "children": [

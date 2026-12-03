@@ -96,7 +96,7 @@
                   {
                     "part": "avatar",
                     "element": "span",
-                    "class": "inline-flex items-center justify-center size-nested shrink-0 rounded-full bg-accent-3-9 fg-accent-3-contrast text-xs font-medium",
+                    "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-3-9 fg-accent-3-contrast text-xs font-medium leading-none",
                     "when": "initials",
                     "text": "{initials}"
                   },

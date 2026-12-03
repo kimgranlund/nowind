@@ -60,8 +60,8 @@
       "variant": {
         "feature": "w-full aspect-video rounded-md",
         "header": "w-full aspect-video",
-        "avatar": "size-control shrink-0 rounded-full",
-        "icon": "size-nested shrink-0",
+        "avatar": "size-8 p-0 shrink-0 rounded-full",
+        "icon": "size-6 p-0 shrink-0",
         "fill": "w-full h-full min-h-0",
         "square": "w-full aspect-square rounded-sm",
         "tile": "w-full grow basis-0 min-h-0 rounded-sm"

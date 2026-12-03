@@ -13,8 +13,8 @@
   :where(*) { margin: 0; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
-  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl):not(:has(> *)) { text-box: trim-both cap alphabetic; }
-  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
+  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
+  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
   :where(html) {
     color-scheme: light dark;

@@ -57,7 +57,7 @@
         "part": "action",
         "element": "button",
         "when": "actionLabel",
-        "class": "inline-flex items-center h-control px-control rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11",
+        "class": "inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11",
         "attrs": {
           "type": "button"
         },

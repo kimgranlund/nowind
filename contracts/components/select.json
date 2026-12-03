@@ -55,7 +55,7 @@
       {
         "part": "select",
         "element": "select",
-        "class": "select-base h-control px-control rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+        "class": "select-base h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
         "attrs": {
           "id": "{id}",
           "disabled": "{disabled}"
@@ -123,7 +123,7 @@
     {
       "id": "unlabelled",
       "label": "A select with no label",
-      "html": "<select class=\"select-base w-full h-control px-control rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
+      "html": "<select class=\"select-base w-full h-8 ps-4 pe-1 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
       "why": "Its first option looks like a label, but once something else is chosen nothing says what the choice is for, and screen readers announce no name.",
       "rule": "labelled-field"
     },
