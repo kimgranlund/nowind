@@ -598,7 +598,7 @@ const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"],
 const BUTTONS = 'button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]';  // a select's own button belongs to the select
 // A control whose classes size it (h-8, min-h-6, size-8, h-full, a recipe) takes no default height, so a default never
 // outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
-const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="control-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]'].join(", ");
+const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class~="control-sm"]', '[class~="control-lg"]', '[class*="control-square-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 const DEFAULTS_CSS = [
   `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,

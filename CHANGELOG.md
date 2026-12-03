@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Rounder corners: `--radius-units` is 4.5 (was 2.5), two margins up, so a control's corner is 18px at a 16px base, a card's 22px and a dialog's 26px; nested items follow and nesting stays exact. A 32px control's corner caps at half its height, so md and sm controls read as pills. Set `--radius-units: 2.5` for the old corners.
+- Rounder corners: `--radius-units` is 4.5 (was 2.5), two margins up, so a control's corner is 18px at a 16px base, a card's 22px and a dialog's 26px; nested items follow. A control's corner caps at half its height, so sm, md and lg controls read as pills (a pill item nests a pixel or so off its container's curve). Set `--radius-units: 2.5` for the old corners.
 
 - Control sizes are sm, md and lg, one spacing unit a step (28, 32 and 36px at a 16px base), and sm and lg are md scaled by their height (breaking). `control-sm` and `control-lg` set height, text padding (half the height) and gap (an eighth), pad an icon side at an eighth of the height and size its icons' box (five eighths, never below the glyph); `control-square-sm` and `-lg` are the squares and `rounded-control-sm` and `-lg` the corners (md's corner × 7/8 and × 9/8). Button, Icon button and Text field take `size` sm, md or lg: xs and xl are gone, lg is 36px (was 40), and the recipes are `btn-sm`, `btn-lg`, `icon-btn-sm`, `icon-btn-lg`, `field-sm` and `field-lg` (`btn-xs`, `btn-xl`, `icon-btn-xs`, `icon-btn-xl` and `field-xl` are gone). The text stays at the body size at every size. `--control-height-lg` and the `-sm`, `-lg` padding tokens follow (`h-control-lg` is 36px); small controls inside an inset (`h-6`) are unchanged.
 
