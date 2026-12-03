@@ -43,14 +43,12 @@
     "size": {
       "type": "enum",
       "values": [
-        "xs",
         "sm",
         "md",
-        "lg",
-        "xl"
+        "lg"
       ],
       "default": "md",
-      "description": "The control ladder, as Button's: md beside other controls; sm, lg and xl anywhere; xs only inside an inset container (with icon-sm). The square corner tracks the height."
+      "description": "The control ladder, one spacing unit a step (28, 32, 36px at a 16px base): md beside other controls, sm in a compact row or a toolbar, lg beside a lg button. sm and lg are md scaled by their height, so the icon box and corner follow it."
     }
   },
   "root": {
@@ -59,18 +57,14 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size|shape=square": {
-        "xs": "size-6 p-0 shrink-0 rounded-inner",
-        "sm": "size-7 p-0 shrink-0 rounded-xs",
+        "sm": "control-square-sm shrink-0 rounded-control-sm",
         "md": "size-8 p-0 shrink-0 rounded-sm",
-        "lg": "size-10 p-0 shrink-0 rounded-md",
-        "xl": "size-11 p-0 shrink-0 rounded-md"
+        "lg": "control-square-lg shrink-0 rounded-control-lg"
       },
       "size|shape=round": {
-        "xs": "size-6 p-0 shrink-0 rounded-full",
-        "sm": "size-7 p-0 shrink-0 rounded-full",
+        "sm": "control-square-sm shrink-0 rounded-full",
         "md": "size-8 p-0 shrink-0 rounded-full",
-        "lg": "size-10 p-0 shrink-0 rounded-full",
-        "xl": "size-11 p-0 shrink-0 rounded-full"
+        "lg": "control-square-lg shrink-0 rounded-full"
       },
       "shape": {
         "square": "",
@@ -162,16 +156,6 @@
       "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
     },
     {
-      "name": "icon-btn-xs",
-      "part": "root",
-      "from": [
-        "size.xs"
-      ],
-      "of": "icon-btn",
-      "replaces": "size.md",
-      "use": "An icon button at the extra small size: write it with icon-btn (icon-btn icon-btn-xs). Only inside an inset container."
-    },
-    {
       "name": "icon-btn-sm",
       "part": "root",
       "from": [
@@ -190,16 +174,6 @@
       "of": "icon-btn",
       "replaces": "size.md",
       "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg)."
-    },
-    {
-      "name": "icon-btn-xl",
-      "part": "root",
-      "from": [
-        "size.xl"
-      ],
-      "of": "icon-btn",
-      "replaces": "size.md",
-      "use": "An icon button at the extra large size: write it with icon-btn (icon-btn icon-btn-xl)."
     }
   ]
 }

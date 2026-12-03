@@ -4974,6 +4974,13 @@
       "page": "site/docs/classes.html#class-rounded-full"
     },
     {
+      "class": "rounded-control-sm",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-control-sm"
+    },
+    {
       "class": "rounded-control-lg",
       "category": "Borders, radius, shadow",
       "role": false,
@@ -21093,6 +21100,34 @@
       "role": false,
       "declares": "min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0",
       "page": "site/docs/classes.html#class-size-feature"
+    },
+    {
+      "class": "control-sm",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm)",
+      "page": "site/docs/classes.html#class-control-sm"
+    },
+    {
+      "class": "control-square-sm",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "width: var(--control-height-sm); height: var(--control-height-sm); padding: 0",
+      "page": "site/docs/classes.html#class-control-square-sm"
+    },
+    {
+      "class": "control-lg",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg)",
+      "page": "site/docs/classes.html#class-control-lg"
+    },
+    {
+      "class": "control-square-lg",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "width: var(--control-height-lg); height: var(--control-height-lg); padding: 0",
+      "page": "site/docs/classes.html#class-control-square-lg"
     },
     {
       "class": "space-y-field",

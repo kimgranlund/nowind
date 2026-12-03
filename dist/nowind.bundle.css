@@ -1458,11 +1458,13 @@
   --nested-padding: calc(2.5 * var(--spacing));
   --nested-icon-padding: 0px;
   --control-height-sm: calc(7 * var(--spacing));
-  --control-padding-sm: calc(3 * var(--spacing));
-  --control-icon-padding-sm: calc(0.5 * var(--spacing));
-  --control-height-lg: calc(10 * var(--spacing));
-  --control-padding-lg: calc(5 * var(--spacing));
-  --control-icon-padding-lg: calc(2 * var(--spacing));
+  --control-padding-sm: calc(var(--control-height-sm) / 2);
+  --control-icon-padding-sm: calc(var(--control-height-sm) / 8);
+  --control-icon-box-sm: max(calc(var(--control-height-sm) * var(--icon-box-units) / 8), var(--icon-md));
+  --control-height-lg: calc(9 * var(--spacing));
+  --control-padding-lg: calc(var(--control-height-lg) / 2);
+  --control-icon-padding-lg: calc(var(--control-height-lg) / 8);
+  --control-icon-box-lg: max(calc(var(--control-height-lg) * var(--icon-box-units) / 8), var(--icon-md));
   --control-height-xl: calc(11 * var(--spacing));
   --control-padding-xl: calc(6 * var(--spacing));
   --control-icon-padding-xl: calc(2.5 * var(--spacing));
@@ -1499,7 +1501,8 @@
   --radius-md: var(--radius-surface);
   --radius-lg: var(--radius-dialog);
   --radius-xl: calc(var(--radius-control) + 3 * var(--corner-factor) * var(--margin));
-  --radius-control-lg: var(--radius-md);
+  --radius-control-sm: calc(var(--radius-control) * 7 / 8);
+  --radius-control-lg: calc(var(--radius-control) * 9 / 8);
   --radius-control-xl: var(--radius-md);
   --container-padding: var(--page-margin);
 
@@ -1874,8 +1877,8 @@
   :where(*) { margin: 0; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
-  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
-  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
+  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
+  :where(:not(select):is(.h-control, .h-nested, .h-control-sm, .h-control-lg, .h-control-xl, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
   :where(html) {
     color-scheme: light dark;
@@ -2089,7 +2092,7 @@
 
 @layer defaults {
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
-  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class*="btn"], [class*="segment"], [class*="field"])) { min-block-size: var(--button-height, var(--control-height)); }
+  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class*="control-"], [class*="btn"], [class*="segment"], [class*="field"])) { min-block-size: var(--button-height, var(--control-height)); }
   @media (hover: hover) { :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):hover { background-color: var(--button-bg-hover, var(--accent-1-5)); } }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):active { background-color: var(--button-bg-active, var(--neutral-a4)); }
   :where(button[type="submit"], input[type="submit"]) { background-color: var(--button-primary-bg, var(--solid-accent-1)); color: var(--button-primary-fg, var(--on-solid-accent-1)); }
@@ -2097,7 +2100,7 @@
   :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: var(--button-primary-bg-hover, var(--solid-accent-1-strong)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):disabled { opacity: 0.5; cursor: not-allowed; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])) { padding-inline: var(--field-padding, var(--control-padding)); }
-  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class*="btn"], [class*="segment"], [class*="field"], [class~="p-0"], [class~="border-0"])) { min-block-size: var(--field-height, var(--control-height)); }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select:not([multiple], [size])):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class*="control-"], [class*="btn"], [class*="segment"], [class*="field"], [class~="p-0"], [class~="border-0"])) { min-block-size: var(--field-height, var(--control-height)); }
   :where(textarea) { padding: var(--field-padding-block, var(--margin)) var(--field-padding, var(--control-padding)); }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea) { inline-size: var(--field-width, 100%); border-radius: var(--field-radius, var(--radius-sm)); border-color: var(--field-border, var(--border-weak)); background-color: var(--field-bg, var(--bg)); }
   @media (hover: hover) { :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), select, textarea):where(:not(:disabled)):hover { border-color: var(--field-border-hover, var(--accent-1-7)); } }
@@ -4832,6 +4835,7 @@
   .rounded-lg { border-radius: var(--radius-lg); --_nest: max(0px, calc(var(--radius-lg) - var(--_inset) - var(--_bw))); }
   .rounded-xl { border-radius: var(--radius-xl); --_nest: max(0px, calc(var(--radius-xl) - var(--_inset) - var(--_bw))); }
   .rounded-full { border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); }
+  .rounded-control-sm { border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw))); }
   .rounded-control-lg { border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw))); }
   .rounded-control-xl { border-radius: var(--radius-control-xl); --_nest: max(0px, calc(var(--radius-control-xl) - var(--_inset) - var(--_bw))); }
   .rounded-inner { border-radius: var(--_nest, var(--radius-sm)); }
@@ -5077,6 +5081,10 @@
   .size-control-xl { min-width: var(--control-height-xl); min-height: var(--control-height-xl); aspect-ratio: 1; padding: 0; }
   .min-w-control-xl { min-width: var(--control-height-xl); }
   .px-control-xl { padding-inline: var(--control-padding-xl); }
+  .control-sm { height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm); }
+  .control-square-sm { width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; }
+  .control-lg { height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg); }
+  .control-square-lg { width: var(--control-height-lg); height: var(--control-height-lg); padding: 0; }
   .gap-gutter { gap: var(--gutter); }
   .p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
   .px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -5209,7 +5217,7 @@
   :is([open] > summary, [aria-expanded="true"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }
   :root[data-lens="on"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }
   .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }
-  :where(.size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl) { align-self: center; }
+  :where(.size-control, .size-nested, .size-control-sm, .size-control-lg, .size-control-xl, .control-square-sm, .control-square-lg) { align-self: center; }
   .icon.animate-spin { animation: none; }
   :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }
   .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-style: solid; line-height: 1; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }
@@ -5289,6 +5297,10 @@
   .h-control-lg > .h-full:not(.aspect-square) { min-height: 0; }
   .h-control-xl > .h-full { height: auto; align-self: stretch; }
   .h-control-xl > .h-full:not(.aspect-square) { min-height: 0; }
+  .control-sm > .h-full { height: auto; align-self: stretch; }
+  .control-sm > .h-full:not(.aspect-square) { min-height: 0; }
+  .control-lg > .h-full { height: auto; align-self: stretch; }
+  .control-lg > .h-full:not(.aspect-square) { min-height: 0; }
   .h-header > .h-full { height: auto; align-self: stretch; }
   .h-header > .h-full:not(.aspect-square) { min-height: 0; }
   .size-control > .h-full { height: auto; align-self: stretch; }
@@ -5301,6 +5313,10 @@
   .size-control-lg > .h-full:not(.aspect-square) { min-height: 0; }
   .size-control-xl > .h-full { height: auto; align-self: stretch; }
   .size-control-xl > .h-full:not(.aspect-square) { min-height: 0; }
+  .control-square-sm > .h-full { height: auto; align-self: stretch; }
+  .control-square-sm > .h-full:not(.aspect-square) { min-height: 0; }
+  .control-square-lg > .h-full { height: auto; align-self: stretch; }
+  .control-square-lg > .h-full:not(.aspect-square) { min-height: 0; }
   @supports (position-area: block-end) { .anchor-below { position-area: block-end span-all; inset: auto; } }
   :where(td, th).h-control { height: var(--control-height); }
   :where(td, th).h-nested { height: var(--nested-height); }
@@ -5312,6 +5328,14 @@
   .size-control-sm:not(:has(> *)) { line-height: 1; }
   .size-control-lg:not(:has(> *)) { line-height: 1; }
   .size-control-xl:not(:has(> *)) { line-height: 1; }
+  .control-square-sm:not(:has(> *)) { line-height: 1; }
+  .control-square-lg:not(:has(> *)) { line-height: 1; }
+  .control-sm:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-sm); }
+  .control-sm:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-sm); }
+  .control-sm > .icon, .control-square-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
+  .control-lg:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-lg); }
+  .control-lg:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-lg); }
+  .control-lg > .icon, .control-square-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
   .h-nested > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
   .size-nested > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
   input.appearance-none::-webkit-inner-spin-button, input.appearance-none::-webkit-outer-spin-button { appearance: none; margin: 0; }

@@ -56,12 +56,17 @@ _EXTRAS = None
 # a padding class, and its corner tracks its height.
 # The control ladder: each size's plain numeric classes (height, square, text padding, icon-side padding and gap) and
 # its corner, with the old control classes beside them while the examples move over (they stay in the library).
-_NUM = {"xs": ("6", "2.5", "0"), "sm": ("7", "3", "0.5"), "md": ("8", "4", "1"), "lg": ("10", "5", "2"), "xl": ("11", "6", "2.5")}
-_OLD = {"xs": ("h-nested", "size-nested", "px-nested"), "sm": ("h-control-sm", "size-control-sm", "px-control-sm"), "md": ("h-control", "size-control", "px-control"), "lg": ("h-control-lg", "size-control-lg", "px-control-lg"), "xl": ("h-control-xl", "size-control-xl", "px-control-xl")}
-_CORNER = {"xs": {"rounded-inner", "rounded-xs"}, "sm": {"rounded-xs"}, "md": {"rounded-sm"}, "lg": {"rounded-md", "rounded-control-lg"}, "xl": {"rounded-md", "rounded-control-xl"}}
+_NUM = {"xs": ("6", "2.5", "0"), "md": ("8", "4", "1")}
+_OLD = {"xs": ("h-nested", "size-nested", "px-nested"), "md": ("h-control", "size-control", "px-control")}
+_CORNER = {"xs": {"rounded-inner", "rounded-xs"}, "md": {"rounded-sm"}}
 LADDER = {z: {"h": {_OLD[z][0], f"h-{h}", f"min-h-{h}"}, "sq": {_OLD[z][1], f"size-{h}"},
               "pad": {_OLD[z][2], f"px-{p}", f"ps-{p}", f"pe-{p}", f"ps-{i}", f"pe-{i}", "p-0"},
               "gap": {f"gap-{i}"}, "r": _CORNER[z]} for z, (h, p, i) in _NUM.items()}
+# sm and lg are md scaled by their height: one class sets height, padding and gap (control-sm), or the square
+# (control-square-sm), and the corner is its own (rounded-control-sm). The older ladder classes still count.
+for z in ("sm", "lg"):
+    LADDER[z] = {"h": {f"control-{z}", f"h-control-{z}"}, "sq": {f"control-square-{z}", f"size-control-{z}"},
+                 "pad": {f"px-control-{z}"}, "gap": set(), "r": {f"rounded-control-{z}"}}
 SIZED_CLASSES = {c for v in LADDER.values() for c in v["h"] | v["sq"]}
 SQUARE_CLASSES = {c for v in LADDER.values() for c in v["sq"]}
 SMALL_CLASSES = LADDER["xs"]["h"] | LADDER["xs"]["sq"]
@@ -791,7 +796,7 @@ ROLE_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|section|c
 
 def is_role(cat, k):
     """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6, border-warning-7)."""
-    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|(h|size|min-w|px)-control-(sm|lg|xl)|rounded-control-(lg|xl)|gap-gutter(-half)?|gap-px", k):
+    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|(h|size|min-w|px)-control-(sm|lg|xl)|rounded-control-(sm|lg|xl)|control-(square-)?(sm|lg)|gap-gutter(-half)?|gap-px", k):
         return False  # icon sizes and control lengths are derived from the base size, like the space scale, not roles
     if cat in ROLE_CATS or (cat != "Layout and misc" and ROLE_WORDS.search(k)):
         return True
@@ -1041,7 +1046,7 @@ MATERIAL_DEMOS = {
 RECIPE_DEMOS = [
     ("buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>.",
      '<div class="flex flex-wrap gap-3">\n  <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>\n  <button class="btn btn-secondary"><span>Cancel</span></button>\n  <button class="btn btn-soft"><span>Soft</span></button>\n  <button class="btn btn-ghost"><span>Ghost</span></button>\n  <button class="btn btn-danger"><i class="icon ph ph-trash"></i><span>Delete</span></button>\n  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n</div>'),
-    ("sizes", "Sizes", "A size goes with its base class: <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code>, <code>field field-lg</code>. Medium is the base on its own. Buttons and icon buttons take <code>xs</code>, <code>sm</code>, <code>lg</code> and <code>xl</code>; fields take <code>sm</code>, <code>lg</code> and <code>xl</code>. Extra small sits only inside an inset container, such as a toolbar.",
+    ("sizes", "Sizes", "A size goes with its base class: <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code>, <code>field field-lg</code>. Medium is the base on its own. Each takes <code>sm</code> and <code>lg</code>: the base scaled by its height (28 and 36px at a 16px base), padding, icon box and corner included.",
      '<div class="flex flex-col gap-6">\n  <div role="toolbar" aria-label="Format" class="inline-flex self-start items-center gap-2 p-inset rounded-sm border border-neutral-5 bg-neutral-1">\n    <button class="btn btn-xs btn-ghost"><span>Bold</span></button>\n    <button class="icon-btn icon-btn-xs btn-ghost" aria-label="Italic"><i class="icon icon-sm ph ph-text-italic"></i></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="btn btn-sm btn-secondary"><span>Small</span></button>\n    <button class="btn btn-secondary"><span>Medium</span></button>\n    <button class="btn btn-lg btn-secondary"><span>Large</span></button>\n    <button class="btn btn-xl btn-primary"><span>Extra large</span></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-xl btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n  </div>\n  <div class="flex flex-col gap-3 max-w-form">\n    <div class="field field-sm"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>\n    <div class="field"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>\n    <div class="field field-lg"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>\n    <div class="field field-xl"><input aria-label="Extra large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Extra large"></div>\n  </div>\n</div>'),
     ("small", "Segments", "<code>segment</code> sits only inside a <code>segmented</code> group.",
      '<div class="flex flex-wrap items-center gap-4">\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
@@ -1613,10 +1618,10 @@ def geometry_audit():
     """Check every part in the examples against the geometry contract (geometryContract in
     theme/theme.geometry.manifest.json): each part gets a kind, and its height, padding, gap and corner classes must be
     the kind's. Returns a list of (where, kind, problem, element)."""
-    H = lambda t: re.fullmatch(r"h-(control(-sm|-lg|-xl)?|nested|full|header|[0-9.]+)|size-(control(-sm|-lg|-xl)?|nested|[0-9.]+)|min-h-.+", t)
+    H = lambda t: re.fullmatch(r"h-(control(-sm|-lg|-xl)?|nested|full|header|[0-9.]+)|size-(control(-sm|-lg|-xl)?|nested|[0-9.]+)|min-h-.+|control-(square-)?(sm|lg)", t)
     PAD = lambda t: re.fullmatch(r"p[xytbse]?-[a-z0-9]+", t)
     GAP = lambda t: re.fullmatch(r"gap-[a-z0-9-]+", t) and not t.startswith(("gap-x-", "gap-y-"))
-    RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
+    RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?|rounded-control-(sm|lg|xl)", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
 
     def is_ctrl(n):
         return n.tag in ("button", "select", "summary") or n.attrs.get("role") in ("tab", "option", "menuitem") or (n.tag == "a" and bool((SIZED_CLASSES | {"h-full"}) & set(n.toks)))
@@ -1633,7 +1638,7 @@ def geometry_audit():
             if {"px-0", "border-0", "bg-transparent"} <= toks and t in ("button", "summary"): return "text trigger"
             if "h-full" in toks: return "item in a control box"
             if toks & SMALL_CLASSES: return "small control"
-            for z in ("sm", "lg", "xl"):
+            for z in ("sm", "lg"):
                 if toks & (LADDER[z]["h"] | LADDER[z]["sq"]): return f"control {z}"
             if t == "summary" and not toks & (LADDER["md"]["h"] | LADDER["md"]["sq"]): return None  # a disclosure row, not a control
             if role == "tab" or "border-b-2" in toks: return "tab"
@@ -1658,7 +1663,7 @@ def geometry_audit():
         "control in a cell": (None, set(), {"gap-gutter-half", "gap-0.5"}, set()),
         "field box": (LADDER["md"]["h"], LADDER["md"]["pad"] | {"pe-0"}, LADDER["md"]["gap"] | {"gap-gutter"}, {"rounded-sm"}),
         "small control": (SMALL_CLASSES, LADDER["xs"]["pad"], LADDER["xs"]["gap"] | {"gap-gutter-half"}, {"rounded-inner", "rounded-xs", "rounded-full"}),
-        **{f"control {z}": (LADDER[z]["h"] | LADDER[z]["sq"], LADDER[z]["pad"], LADDER[z]["gap"] | {"gap-gutter"}, LADDER[z]["r"] | {"rounded-full"}) for z in ("sm", "lg", "xl")},  # the corner tracks the height
+        **{f"control {z}": (LADDER[z]["h"] | LADDER[z]["sq"], LADDER[z]["pad"], LADDER[z]["gap"] | {"gap-gutter"}, LADDER[z]["r"] | {"rounded-full"}) for z in ("sm", "lg")},  # the corner tracks the height
         "item in a control box": ({"h-full"}, LADDER["xs"]["pad"] | {"ps-0", "pe-0"}, {"gap-gutter-half", "gap-0", "gap-0.5"}, {"rounded-inner"}),
         "control box": (LADDER["md"]["h"], set(), set(), {"rounded-sm"}),
         "badge": (SMALL_CLASSES - {"size-6", "size-nested"}, {"px-nested", "px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"}, set(), {"rounded-full"}),
@@ -1672,7 +1677,7 @@ def geometry_audit():
         "toast": (None, {"p-3"}, {"gap-3"}, {"rounded-md"}),
         "dialog": (None, {"p-8", "p-inset"}, {"gap-6"}, {"rounded-lg", "rounded-md"}),
     }
-    REQUIRED = {"control": "h", "control sm": "h", "control lg": "h", "control xl": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
+    REQUIRED = {"control": "h", "control sm": "h", "control lg": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
     out = []
     for where, html_ in example_sources():
         for n in parse_tree(html_):
@@ -1681,7 +1686,7 @@ def geometry_audit():
             hs, ps, gs, rs = RULES[k]
             label = f"<{n.tag} class=\"{' '.join(n.toks)[:90]}\">"
             if k == "field box":
-                for z in ("sm", "lg", "xl"):
+                for z in ("sm", "lg"):
                     if LADDER[z]["h"] & set(n.toks): hs, ps, gs, rs = LADDER[z]["h"], LADDER[z]["pad"], LADDER[z]["gap"] | {"gap-gutter"}, LADDER[z]["r"]  # a field box on the ladder: its corner tracks its height
             if k == "control" and any("border-2" in a.toks and a.toks for a in n.ancestors()):
                 rs = rs | {"rounded-inner"}  # an item in a 2px-inset box nests its corner
@@ -1695,7 +1700,7 @@ def geometry_audit():
             if "h" in req and not any(H(t) for t in n.toks) and k != "badge":
                 if not (k == "badge" and n.has_btn if hasattr(n, "has_btn") else False):
                     out.append((where, k, f"no height class (contract: {' or '.join(sorted(hs))})", label))
-            if k in ("control", "control sm", "control lg", "control xl", "small control", "field box") and not any(re.fullmatch(r"border(-[0-9])?", t) for t in n.toks):
+            if k in ("control", "control sm", "control lg", "small control", "field box") and not any(re.fullmatch(r"border(-[0-9])?", t) for t in n.toks):
                 out.append((where, k, "no border width (contract: border, with border-transparent where it shows none), so it sizes like the controls beside it", label))
             if "r" in req and not any(RAD(t) for t in n.toks):
                 out.append((where, k, f"no corner class (contract: {' or '.join(sorted(rs))})", label))
@@ -1751,12 +1756,12 @@ def lint_examples():
                 out.append(f"{where}: a round <{tag}> holding text is sized by padding, so it is an oval. Fix: size-6 or size-8 (with p-0 shrink-0).")
             if tag == "a" and (SIZED_CLASSES | {"h-full"}) & set(toks) and not {"no-underline", "underline"} & set(toks):
                 out.append(f"{where}: a link drawn as a control keeps the browser's underline (under its icon or label). Fix: add no-underline.")
-            if tag in ("button", "a") and re.match(r"\s*<i\b[^>]*></i>\s*</" + tag + ">", html_[m.end():]) and (any(t.startswith(("px-", "py-", "h-")) and not (t == "h-full" and "aspect-square" in toks) for t in toks) or not any(re.fullmatch(r"p-[a-z0-9]+|size-[a-z0-9-]+|aspect-square", t) for t in toks)):
+            if tag in ("button", "a") and re.match(r"\s*<i\b[^>]*></i>\s*</" + tag + ">", html_[m.end():]) and (any(t.startswith(("px-", "py-", "h-")) and not (t == "h-full" and "aspect-square" in toks) for t in toks) or not any(re.fullmatch(r"p-[a-z0-9]+|size-[a-z0-9-]+|control-square-(sm|lg)|aspect-square", t) for t in toks)):
                 out.append(f"{where}: an icon-only <{tag}> isn't square. Fix: size-8 p-0 or size-6 p-0 (or one padding on all sides), no px-/py-.")
             if (tag in ("button", "select") or "cursor-text" in toks or (role and role.group(1) in ("tab", "option", "menuitem"))) and any(t in ("py-3", "py-1") for t in toks) and any(re.fullmatch(r"p[xse]-.+", t) for t in toks):
                 out.append(f"{where}: <{tag}> is sized by padding. Fix: a control takes the control geometry (h-8 px-4, h-6 px-2.5; size-8 p-0 or size-6 p-0 when it holds only an icon).")
             if any(t in OLD_SIZED for t in toks) and any(re.fullmatch(r"gap-(3xs|2xs|xs|sm|0\.5|1|1\.5|2|2\.5|3|3\.5|4)", t) for t in toks):
-                out.append(f"{where}: <{tag}> spaces its parts with a space step. Fix: a control spaces an edge icon and its label with its icon padding (gap-1 at h-8, gap-0.5 at h-6 and h-7, gap-2 at h-10, gap-2.5 at h-11), and its inner parts (a field's input, a shortcut) the same way.")
+                out.append(f"{where}: <{tag}> spaces its parts with a space step. Fix: a control spaces an edge icon and its label with its icon padding (gap-1 at h-8, gap-0.5 at h-6; control-sm and control-lg set their own), and its inner parts (a field's input, a shortcut) the same way.")
             if "border" in toks and any(re.fullmatch(r"py-(3xs|2xs|xs|sm|0\.5|1|1\.5|2|2\.5|3|3\.5|4)", t) for t in toks) and re.match(r'\s*(?:<[^>]+>[^<]*</[^>]+>\s*|<[^/>][^>]*>\s*)?<(?:input|select|textarea)\b', html_[m.end():]):
                 out.append(f"{where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border … cursor-text) with a bare input inside.")
             if any(t in ("px-4", "px-2") for t in toks) and re.match(r'\s*<(?:i|span)\b[^>]*class="[^"]*\bicon\b', html_[m.end():]):
@@ -1789,7 +1794,7 @@ def lint_examples():
                     if any(SMALL_CLASSES & set(k) for k in kids) and any((SIZED_CLASSES - SMALL_CLASSES) & set(k) for k in kids): self.bad += 1
         rows = Rows(); rows.feed(html_)
         if rows.bad:
-            out.append(f"{where}: a small control (h-6, size-6) sits beside larger controls. Fix: put it in an inset container (p-inset rounded-sm), such as a toolbar, or use a larger size (h-7 and up sit anywhere).")
+            out.append(f"{where}: a small control (h-6, size-6) sits beside larger controls. Fix: put it in an inset container (p-inset rounded-sm), such as a toolbar, or use a larger size (control-sm and up sit anywhere).")
         for cls in re.findall(r'class="([^"]+)"', html_):
             for t in cls.split():
                 base = t.split(":")[-1]

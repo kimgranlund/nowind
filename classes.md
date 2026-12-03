@@ -734,7 +734,7 @@ Variants: `hover:` on the 138 role-colour, opacity and cursor classes (inside `@
 
 ## Borders, radius, shadow
 
-111 classes.
+112 classes.
 
 | Class | Declarations |
 |---|---|
@@ -785,6 +785,7 @@ Variants: `hover:` on the 138 role-colour, opacity and cursor classes (inside `@
 | `.rounded-lg` | `border-radius: var(--radius-lg); --_nest: max(0px, calc(var(--radius-lg) - var(--_inset) - var(--_bw)))` |
 | `.rounded-xl` | `border-radius: var(--radius-xl); --_nest: max(0px, calc(var(--radius-xl) - var(--_inset) - var(--_bw)))` |
 | `.rounded-full` | `border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw)))` |
+| `.rounded-control-sm` | `border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw)))` |
 | `.rounded-control-lg` | `border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw)))` |
 | `.rounded-control-xl` | `border-radius: var(--radius-control-xl); --_nest: max(0px, calc(var(--radius-control-xl) - var(--_inset) - var(--_bw)))` |
 | `.rounded-inner` | `border-radius: var(--_nest, var(--radius-sm))` |
@@ -2295,7 +2296,7 @@ Variants: `hover:` on the 138 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-839 classes.
+843 classes.
 
 | Class | Declarations |
 |---|---|
@@ -3109,6 +3110,10 @@ Variants: `hover:` on the 138 role-colour, opacity and cursor classes (inside `@
 | `.max-w-form` | `max-width: var(--max-w-form)` |
 | `.max-w-container` | `max-width: var(--container-max)` |
 | `.size-feature` | `min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0` |
+| `.control-sm` | `height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm)` |
+| `.control-square-sm` | `width: var(--control-height-sm); height: var(--control-height-sm); padding: 0` |
+| `.control-lg` | `height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg)` |
+| `.control-square-lg` | `width: var(--control-height-lg); height: var(--control-height-lg); padding: 0` |
 | `.space-y-field` | `--_space-y: var(--field-gap)` |
 | `.space-y-row` | `--_space-y: var(--row-gap)` |
 | `.space-y-group` | `--_space-y: var(--group-gap)` |

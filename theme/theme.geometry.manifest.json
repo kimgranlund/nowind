@@ -263,49 +263,54 @@
       "use": "Inline padding of an xs control on an icon side: the icon box nearly fills its height."
     },
     {
+      "token": "--radius-control-sm",
+      "formula": "radius control × 7 ÷ 8",
+      "use": "Corner of a sm control, md's corner scaled by the height; class rounded-control-sm."
+    },
+    {
       "token": "--radius-control-lg",
-      "formula": "radius md",
-      "use": "Corner of an lg control: rounded-md; class rounded-md."
+      "formula": "radius control × 9 ÷ 8",
+      "use": "Corner of a lg control, md's corner scaled by the height; class rounded-control-lg."
     },
     {
       "token": "--radius-control-xl",
       "formula": "radius md",
-      "use": "Corner of an xl control: rounded-md; class rounded-md."
+      "use": "Corner of the retired xl control (h-control-xl still ships); rounded-md."
     },
     {
       "token": "--control-height-sm",
-      "formula": "7 × spacing (h-7)",
-      "use": "Height of a small control (sm on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-7, size-7."
+      "formula": "7 × spacing",
+      "use": "Height of a sm control. The ladder is sm, md and lg, one spacing unit a step (28, 32, 36px at a 16px base). sm and lg are md scaled by their height over md's: padding, icon padding, icon box and corner all follow, written by the control-sm and control-lg classes (control-square-sm, -lg for a square)."
     },
     {
       "token": "--control-padding-sm",
-      "formula": "3 × spacing (px-3)",
-      "use": "Inline padding of a sm control on a side with text: its padding; class px-3."
+      "formula": "sm height ÷ 2",
+      "use": "Inline padding of a sm control on a side with text (half its height, as md's px-4 is half of h-8); set by control-sm."
     },
     {
       "token": "--control-icon-padding-sm",
-      "formula": "0.5 × spacing (ps-0.5)",
-      "use": "Inline padding of a sm control on an icon side."
+      "formula": "sm height ÷ 8",
+      "use": "Inline padding of a sm control on an icon side, and its gap (md: 1 spacing, an eighth of h-8); set by control-sm."
     },
     {
       "token": "--control-height-lg",
-      "formula": "10 × spacing (h-10)",
-      "use": "Height of a large control (lg on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-10, size-10."
+      "formula": "9 × spacing",
+      "use": "Height of a lg control. The ladder is sm, md and lg, one spacing unit a step (28, 32, 36px at a 16px base). sm and lg are md scaled by their height over md's: padding, icon padding, icon box and corner all follow, written by the control-sm and control-lg classes (control-square-sm, -lg for a square)."
     },
     {
       "token": "--control-padding-lg",
-      "formula": "5 × spacing (px-5)",
-      "use": "Inline padding of a lg control on a side with text: its padding; class px-5."
+      "formula": "lg height ÷ 2",
+      "use": "Inline padding of a lg control on a side with text; set by control-lg."
     },
     {
       "token": "--control-icon-padding-lg",
-      "formula": "2 × spacing (ps-2)",
-      "use": "Inline padding of a lg control on an icon side."
+      "formula": "lg height ÷ 8",
+      "use": "Inline padding of a lg control on an icon side, and its gap; set by control-lg."
     },
     {
       "token": "--control-height-xl",
       "formula": "11 × spacing (h-11)",
-      "use": "Height of a extra large control (xl on the ladder xs nested, sm, md control, lg, xl: a numeric step); class h-11, size-11."
+      "use": "Height of the retired xl control: h-control-xl and size-control-xl still ship for authors; the ladder ends at lg."
     },
     {
       "token": "--control-padding-xl",
@@ -316,6 +321,16 @@
       "token": "--control-icon-padding-xl",
       "formula": "2.5 × spacing (ps-2.5)",
       "use": "Inline padding of a xl control on an icon side."
+    },
+    {
+      "token": "--control-icon-box-sm",
+      "formula": "max(sm height × icon box units ÷ 8, icon md)",
+      "use": "Icon box in a sm control: md's box scaled by the height, never smaller than the glyph (icon md), so the glyph never overflows its box."
+    },
+    {
+      "token": "--control-icon-box-lg",
+      "formula": "max(lg height × icon box units ÷ 8, icon md)",
+      "use": "Icon box in a lg control: md's box scaled by the height."
     }
   ],
   "levels": [
@@ -652,33 +667,23 @@
       },
       {
         "kind": "control sm",
-        "identify": "a control at h-7 or size-7: a compact action anywhere: a card header, a dense row",
-        "height": "h-7 (icon only: size-7 p-0)",
-        "padding": "px-3; ps-0.5 or pe-0.5 on an icon side, with gap-0.5",
-        "gap": "gap-0.5 between an edge icon and its label",
-        "corner": "rounded-xs: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg and xl rounded-md, capped at H/2 − margin so a flat side shows); rounded-full for a pill",
+        "identify": "a control at control-sm or control-square-sm: a compact action anywhere: a card header, a dense row, a toolbar",
+        "height": "control-sm, 7 spacing units (icon only: control-square-sm)",
+        "padding": "set by control-sm: half the height on a side with text, an eighth on an icon side",
+        "gap": "set by control-sm: an eighth of the height",
+        "corner": "rounded-control-sm, md's corner × 7/8; rounded-full for a pill",
         "status": "decided",
-        "current": "the ladder, one margin a step; sits anywhere, unlike xs"
+        "current": "md scaled by its height, one spacing unit below; its icon box never drops below the glyph"
       },
       {
         "kind": "control lg",
-        "identify": "a control at h-10 or size-10: a call to action",
-        "height": "h-10 (icon only: size-10 p-0)",
-        "padding": "px-5; ps-2 or pe-2 on an icon side, with gap-2",
-        "gap": "gap-2 between an edge icon and its label",
-        "corner": "rounded-md: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg and xl rounded-md, capped at H/2 − margin so a flat side shows); rounded-full for a pill",
+        "identify": "a control at control-lg or control-square-lg: a call to action",
+        "height": "control-lg, 9 spacing units (icon only: control-square-lg)",
+        "padding": "set by control-lg: half the height on a side with text, an eighth on an icon side",
+        "gap": "set by control-lg: an eighth of the height",
+        "corner": "rounded-control-lg, md's corner × 9/8; rounded-full for a pill",
         "status": "decided",
-        "current": "the ladder, one margin a step; sits anywhere, unlike xs"
-      },
-      {
-        "kind": "control xl",
-        "identify": "a control at h-11 or size-11: a hero's call to action",
-        "height": "h-11 (icon only: size-11 p-0)",
-        "padding": "px-6; ps-2.5 or pe-2.5 on an icon side, with gap-2.5",
-        "gap": "gap-2.5 between an edge icon and its label",
-        "corner": "rounded-md: the corner tracks the height on the ladder (xs rounded-inner or rounded-xs, sm rounded-xs, md rounded-sm, lg and xl rounded-md, capped at H/2 − margin so a flat side shows); rounded-full for a pill",
-        "status": "decided",
-        "current": "the ladder, one margin a step; sits anywhere, unlike xs"
+        "current": "md scaled by its height, one spacing unit above"
       },
       {
         "kind": "control box",

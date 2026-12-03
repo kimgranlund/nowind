@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Control sizes are sm, md and lg, one spacing unit a step (28, 32 and 36px at a 16px base), and sm and lg are md scaled by their height (breaking). `control-sm` and `control-lg` set height, text padding (half the height) and gap (an eighth), pad an icon side at an eighth of the height and size its icons' box (five eighths, never below the glyph); `control-square-sm` and `-lg` are the squares and `rounded-control-sm` and `-lg` the corners (md's corner × 7/8 and × 9/8). Button, Icon button and Text field take `size` sm, md or lg: xs and xl are gone, lg is 36px (was 40), and the recipes are `btn-sm`, `btn-lg`, `icon-btn-sm`, `icon-btn-lg`, `field-sm` and `field-lg` (`btn-xs`, `btn-xl`, `icon-btn-xs`, `icon-btn-xl` and `field-xl` are gone). The text stays at the body size at every size. `--control-height-lg` and the `-sm`, `-lg` padding tokens follow (`h-control-lg` is 36px); small controls inside an inset (`h-6`) are unchanged.
+
 ## 0.28.0 (2026-12-03)
 
 - Proportional geometry: the slot, margin, icon box, glyph and control corner are multiples of `--spacing` (`--slot-units`, `--margin-units`, `--icon-box-units`, `--icon-md-units`, `--radius-units` replace the slopes and offsets), so a control keeps its proportions at every base size (a control is 8 units: the slot, 6, plus two margins of 1, so a small control still nests in it with concentric corners): large buttons no longer turn to pills at a 12px root, and the extra small icon no longer overflows its control at 18px. Every page shifts by a pixel or so. `--radius-offset` and `--radius-slope` are gone; set `--radius-units`.

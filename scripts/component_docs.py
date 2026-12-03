@@ -232,7 +232,7 @@ def otp(fid, label, value="", invalid=False, script=True):
 COMPONENTS = [
     {
         "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
-        "summary": "Starts an action. One control height tall by default, on a ladder of five sizes. Plain numeric classes set each size: <code>h-8 px-4 rounded-sm</code> by default. A side with an icon pads less (<code>ps-1</code>) and the icon meets the label at the same step (<code>gap-1</code>).",
+        "summary": "Starts an action. One control height tall by default, with a small and a large size beside it. Plain numeric classes set the default: <code>h-8 px-4 rounded-sm</code>. A side with an icon pads less (<code>ps-1</code>) and the icon meets the label at the same step (<code>gap-1</code>).",
         "html": f"""<div class="flex flex-wrap items-center gap-4">
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes</span></button>
   <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-download-simple"></i><span>Export</span></button>
@@ -246,7 +246,7 @@ COMPONENTS = [
     },
     {
         "slug": "icon-button", "since": "0.6.0", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
-        "summary": "A button with only an icon. <code>size-8 p-0</code> makes it square and the same height as a text button; <code>size-7</code>, <code>size-10</code> and <code>size-11</code> follow the control ladder, and <code>size-6</code> is the small size for inside a toolbar or field.",
+        "summary": "A button with only an icon. <code>size-8 p-0</code> makes it square and the same height as a text button; <code>control-square-sm</code> and <code>control-square-lg</code> are the small and large sizes (28 and 36px at a 16px base), and <code>size-6</code> is the small size for inside a toolbar or field.",
         "html": f"""<div class="flex items-center gap-4">
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast cursor-pointer" aria-label="Add"><i class="icon ph-bold ph-plus"></i></button>
@@ -1680,34 +1680,41 @@ def _scaled(html):
     return html.replace(" text-base", "")
 
 
-_LADDER = [("xs", "Extra small"), ("sm", "Small"), ("md", "Default"), ("lg", "Large"), ("xl", "Extra large")]
-# Each size's plain classes: height, text padding, icon-side padding and gap, corner (md is what the examples are written in).
-_SIZE = {"xs": ("6", "2.5", "0", "rounded-inner"), "sm": ("7", "3", "0.5", "rounded-xs"), "md": ("8", "4", "1", "rounded-sm"), "lg": ("10", "5", "2", "rounded-md"), "xl": ("11", "6", "2.5", "rounded-md")}
-_INSET = '<div role="toolbar" aria-label="Extra small" class="inline-flex flex-wrap max-w-full items-center gap-2 p-inset rounded-sm border border-neutral-5 bg-neutral-1">'
+_LADDER = [("sm", "Small"), ("md", "Default"), ("lg", "Large")]
+# sm and lg are md scaled by their height: one class carries height, padding and gap (control-sm, or control-square-sm
+# for a square) and the corner is its own (rounded-control-sm); md is written in the numeric classes.
+_SIZE = {"sm": ("control-sm", "control-square-sm", "rounded-control-sm"), "lg": ("control-lg", "control-square-lg", "rounded-control-lg")}
+_MD = {"h-8", "px-4", "ps-4", "pe-4", "ps-1", "pe-1", "gap-1", "size-8", "p-0"}
 
 
 def _resize(html, key):
-    """The md example at another size: each element sized h-8 or size-8 swaps its height, paddings, gap and corner."""
-    h, p, i, r = _SIZE[key]
-    m = {"h-8": f"h-{h}", "size-8": f"size-{h}", "px-4": f"px-{p}", "ps-4": f"ps-{p}", "pe-4": f"pe-{p}", "ps-1": f"ps-{i}", "pe-1": f"pe-{i}", "gap-1": f"gap-{i}", "rounded-sm": r}
+    """The md example at another size: each element sized h-8 or size-8 trades its height, paddings, gap and corner for the size's classes."""
+    if key == "md": return html
+    ctl, sq, r = _SIZE[key]
     def one(mt):
         toks = mt.group(2).split()
         if not {"h-8", "size-8"} & set(toks): return mt.group(0)
-        return mt.group(1) + " ".join(m.get(t, t) for t in toks) + mt.group(3)
+        lead = sq if "size-8" in toks else ctl
+        out, placed = [], False
+        for t in toks:
+            if t in _MD:
+                if not placed: out.append(lead); placed = True
+                continue
+            out.append(r if t == "rounded-sm" else t)
+        return mt.group(1) + " ".join(out) + mt.group(3)
     return re.sub(r'(class=")([^"]*)(")', one, html)
 
 
-def _sizes(html, sizes=("xs", "sm", "md", "lg", "xl"), wrap="flex flex-wrap items-center gap-4"):
+def _sizes(html, sizes=("sm", "md", "lg"), wrap="flex flex-wrap items-center gap-4"):
     """One row per size on the control ladder; each element carries its size's classes, no scope wrapper."""
     out = []
     for key, label in _LADDER:
         if key not in sizes: continue
         body = _resize(html, key)
         if key != "md": body = "\n".join(l for l in body.splitlines() if "<kbd" not in l)  # a nested key nests its corner only in a default box, one margin in
-        h, p, i, r = _SIZE[key]
-        shown = f"size-{h} {r}" if "size-8" in html and "h-8" not in html else f"h-{h} px-{p} {r}"
+        if key == "md": shown = "size-8 p-0 rounded-sm" if "size-8" in html and "h-8" not in html else "h-8 px-4 rounded-sm"
+        else: shown = f"{_SIZE[key][1] if 'size-8' in html and 'h-8' not in html else _SIZE[key][0]} {_SIZE[key][2]}"
         inner = "\n".join("      " + l for l in body.splitlines())
-        if key == "xs": inner = "      " + _INSET + "\n" + "\n".join("  " + l for l in inner.splitlines()) + "\n      </div>"
         out.append(f"""  <div class="flex flex-col gap-2">
     <span class="text-sm fg-neutral-11">{label} · <code>{shown}</code></span>
     <div class="{wrap}">
@@ -1724,15 +1731,15 @@ _SIZE_FIELD = f"""<div class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm b
 </div>"""
 
 _SIZE_DEMOS = {
-    "button": (lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]), ("xs", "sm", "md", "lg", "xl")),
-    "icon-button": (lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]), ("xs", "sm", "md", "lg", "xl")),
-    "text-field": (lambda c: _SIZE_FIELD, ("sm", "md", "lg", "xl")),
+    "button": (lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]), ("sm", "md", "lg")),
+    "icon-button": (lambda c: '\n'.join(l for l in c["html"].splitlines()[1:-1]), ("sm", "md", "lg")),
+    "text-field": (lambda c: _SIZE_FIELD, ("sm", "md", "lg")),
 }
 for _c in COMPONENTS:
     if _c["slug"] in _SIZE_DEMOS:
         _demo, _keys = _SIZE_DEMOS[_c["slug"]]
         _c.setdefault("examples", []).append({
             "id": "sizes", "label": "Sizes",
-            "summary": "The control ladder, one margin a step, set on each element: height and padding in plain numeric classes (<code>h-6 px-2.5</code>, <code>h-7 px-3</code>, <code>h-8 px-4</code>, <code>h-10 px-5</code>, <code>h-11 px-6</code>, or <code>size-*</code> for a square), an icon side at <code>ps-0</code>, <code>-0.5</code>, <code>-1</code>, <code>-2</code>, <code>-2.5</code> with the same gap, and a corner that tracks the height (<code>rounded-inner</code>, <code>rounded-xs</code>, <code>rounded-sm</code>, <code>rounded-md</code>, <code>rounded-md</code>). Every length is a multiple of <code>--spacing</code>, so the ladder keeps its proportions at every root size. The text stays at the body size. Small and up sit anywhere; extra small sits only inside an inset container (<code>p-inset rounded-sm</code>), such as a toolbar.",
+            "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base. The default is written in plain numeric classes (<code>h-8 px-4 rounded-sm</code>, <code>ps-1 gap-1</code> on an icon side, <code>size-8 p-0</code> for a square). Small and large are the default scaled by their height, each one class (<code>control-sm</code>, <code>control-lg</code>, or <code>control-square-sm</code>, <code>-lg</code> for a square) that sets height, text padding and gap, pads an icon side at its icon padding and sizes its icons' box, with a corner of its own (<code>rounded-control-sm</code>, <code>-lg</code>). The text stays at the body size and the glyph keeps its size; its box never drops below it.",
             "html": _sizes(_demo(_c), _keys),
         })

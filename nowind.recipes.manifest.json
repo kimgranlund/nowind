@@ -6,7 +6,7 @@
     {
       "class": "btn",
       "recipe": "inline-flex items-center justify-center state border cursor-pointer h-8 rounded-sm font-medium px-4 text-base",
-      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon, add the icon side's padding and gap (ps-1 gap-1 at md)."
+      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon at md add ps-1 gap-1 (btn-sm and btn-lg pad an icon side by themselves)."
     },
     {
       "class": "btn-primary",
@@ -34,30 +34,16 @@
       "use": "The danger tone for btn."
     },
     {
-      "class": "btn-xs",
-      "recipe": "h-6 rounded-inner font-medium px-2.5",
-      "use": "A button at the extra small size: write it with btn (btn btn-xs). Only inside an inset container.",
-      "of": "btn",
-      "replaces": "h-8 rounded-sm font-medium px-4"
-    },
-    {
       "class": "btn-sm",
-      "recipe": "h-7 rounded-xs font-medium px-3",
-      "use": "A button at the small size: write it with btn (btn btn-sm).",
+      "recipe": "control-sm rounded-control-sm font-medium",
+      "use": "A button at the small size (28px, md scaled): write it with btn (btn btn-sm).",
       "of": "btn",
       "replaces": "h-8 rounded-sm font-medium px-4"
     },
     {
       "class": "btn-lg",
-      "recipe": "h-10 rounded-md font-medium px-5",
-      "use": "A button at the large size: write it with btn (btn btn-lg).",
-      "of": "btn",
-      "replaces": "h-8 rounded-sm font-medium px-4"
-    },
-    {
-      "class": "btn-xl",
-      "recipe": "h-11 rounded-md font-medium px-6",
-      "use": "A button at the extra large size: write it with btn (btn btn-xl).",
+      "recipe": "control-lg rounded-control-lg font-medium",
+      "use": "A button at the large size (36px, md scaled): write it with btn (btn btn-lg).",
       "of": "btn",
       "replaces": "h-8 rounded-sm font-medium px-4"
     },
@@ -67,30 +53,16 @@
       "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
     },
     {
-      "class": "icon-btn-xs",
-      "recipe": "size-6 p-0 shrink-0 rounded-inner",
-      "use": "An icon button at the extra small size: write it with icon-btn (icon-btn icon-btn-xs). Only inside an inset container.",
-      "of": "icon-btn",
-      "replaces": "size-8 p-0 shrink-0 rounded-sm"
-    },
-    {
       "class": "icon-btn-sm",
-      "recipe": "size-7 p-0 shrink-0 rounded-xs",
+      "recipe": "control-square-sm shrink-0 rounded-control-sm",
       "use": "An icon button at the small size: write it with icon-btn (icon-btn icon-btn-sm).",
       "of": "icon-btn",
       "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
     {
       "class": "icon-btn-lg",
-      "recipe": "size-10 p-0 shrink-0 rounded-md",
+      "recipe": "control-square-lg shrink-0 rounded-control-lg",
       "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg).",
-      "of": "icon-btn",
-      "replaces": "size-8 p-0 shrink-0 rounded-sm"
-    },
-    {
-      "class": "icon-btn-xl",
-      "recipe": "size-11 p-0 shrink-0 rounded-md",
-      "use": "An icon button at the extra large size: write it with icon-btn (icon-btn icon-btn-xl).",
       "of": "icon-btn",
       "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
@@ -101,22 +73,15 @@
     },
     {
       "class": "field-sm",
-      "recipe": "h-7 rounded-xs gap-0.5",
+      "recipe": "control-sm rounded-control-sm",
       "use": "A field box at the small size: write it with field (field field-sm).",
       "of": "field",
       "replaces": "h-8 rounded-sm gap-1"
     },
     {
       "class": "field-lg",
-      "recipe": "h-10 rounded-md gap-2",
+      "recipe": "control-lg rounded-control-lg",
       "use": "A field box at the large size: write it with field (field field-lg).",
-      "of": "field",
-      "replaces": "h-8 rounded-sm gap-1"
-    },
-    {
-      "class": "field-xl",
-      "recipe": "h-11 rounded-md gap-2.5",
-      "use": "A field box at the extra large size: write it with field (field field-xl).",
       "of": "field",
       "replaces": "h-8 rounded-sm gap-1"
     },

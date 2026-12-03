@@ -441,13 +441,11 @@
         },
         "size": {
           "enum": [
-            "xs",
             "sm",
             "md",
-            "lg",
-            "xl"
+            "lg"
           ],
-          "description": "The control ladder, one margin a step: md beside other controls (a field's height); sm for a compact action anywhere (a card header); lg and xl for a call to action; xs only inside an inset container (a toolbar, field or segmented group). The corner tracks the height. An icon-only button is an Icon button.",
+          "description": "The control ladder, one spacing unit a step (28, 32, 36px at a 16px base): md beside other controls (a field's height); sm for a compact action (a card header, a toolbar); lg for a call to action. sm and lg are md scaled by their height, so padding, icon box and corner follow it. An icon-only button is an Icon button.",
           "default": "md"
         },
         "inheritSize": {
@@ -1864,13 +1862,11 @@
         },
         "size": {
           "enum": [
-            "xs",
             "sm",
             "md",
-            "lg",
-            "xl"
+            "lg"
           ],
-          "description": "The control ladder, as Button's: md beside other controls; sm, lg and xl anywhere; xs only inside an inset container (with icon-sm). The square corner tracks the height.",
+          "description": "The control ladder, one spacing unit a step (28, 32, 36px at a 16px base): md beside other controls, sm in a compact row or a toolbar, lg beside a lg button. sm and lg are md scaled by their height, so the icon box and corner follow it.",
           "default": "md"
         },
         "action": {
@@ -3431,10 +3427,9 @@
           "enum": [
             "sm",
             "md",
-            "lg",
-            "xl"
+            "lg"
           ],
-          "description": "The box on the control ladder: md beside buttons of the default size; sm in a dense row; lg and xl for a prominent field (a hero's search). Match the buttons beside it. The corner tracks the height.",
+          "description": "The control ladder, one spacing unit a step (28, 32, 36px at a 16px base): md beside other controls, sm in a compact form, lg in a hero or sign-up form. sm and lg are md scaled by their height.",
           "default": "md"
         },
         "inheritSize": {

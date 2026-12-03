@@ -33,14 +33,12 @@
     "size": {
       "type": "enum",
       "values": [
-        "xs",
         "sm",
         "md",
-        "lg",
-        "xl"
+        "lg"
       ],
       "default": "md",
-      "description": "The control ladder, one margin a step: md beside other controls (a field's height); sm for a compact action anywhere (a card header); lg and xl for a call to action; xs only inside an inset container (a toolbar, field or segmented group). The corner tracks the height. An icon-only button is an Icon button."
+      "description": "The control ladder, one spacing unit a step (28, 32, 36px at a 16px base): md beside other controls (a field's height); sm for a compact action (a card header, a toolbar); lg for a call to action. sm and lg are md scaled by their height, so padding, icon box and corner follow it. An icon-only button is an Icon button."
     },
     "inheritSize": {
       "type": "boolean",
@@ -79,25 +77,19 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size": {
-        "xs": "h-6 rounded-inner font-medium",
-        "sm": "h-7 rounded-xs font-medium",
+        "sm": "control-sm rounded-control-sm font-medium",
         "md": "h-8 rounded-sm font-medium",
-        "lg": "h-10 rounded-md font-medium",
-        "xl": "h-11 rounded-md font-medium"
+        "lg": "control-lg rounded-control-lg font-medium"
       },
       "size|!icon": {
-        "xs": "px-2.5",
-        "sm": "px-3",
+        "sm": "",
         "md": "px-4",
-        "lg": "px-5",
-        "xl": "px-6"
+        "lg": ""
       },
       "size|icon": {
-        "xs": "ps-0 pe-2.5 gap-0",
-        "sm": "ps-0.5 pe-3 gap-0.5",
+        "sm": "",
         "md": "ps-1 pe-4 gap-1",
-        "lg": "ps-2 pe-5 gap-2",
-        "xl": "ps-2.5 pe-6 gap-2.5"
+        "lg": ""
       },
       "tone": {
         "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
@@ -140,7 +132,7 @@
         "size|!icon.md",
         "inheritSize.false"
       ],
-      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon, add the icon side's padding and gap (ps-1 gap-1 at md)."
+      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon at md add ps-1 gap-1 (btn-sm and btn-lg pad an icon side by themselves)."
     },
     {
       "name": "btn-primary",
@@ -183,17 +175,6 @@
       "use": "The danger tone for btn."
     },
     {
-      "name": "btn-xs",
-      "part": "root",
-      "from": [
-        "size.xs",
-        "size|!icon.xs"
-      ],
-      "of": "btn",
-      "replaces": "size.md size|!icon.md",
-      "use": "A button at the extra small size: write it with btn (btn btn-xs). Only inside an inset container."
-    },
-    {
       "name": "btn-sm",
       "part": "root",
       "from": [
@@ -202,7 +183,7 @@
       ],
       "of": "btn",
       "replaces": "size.md size|!icon.md",
-      "use": "A button at the small size: write it with btn (btn btn-sm)."
+      "use": "A button at the small size (28px, md scaled): write it with btn (btn btn-sm)."
     },
     {
       "name": "btn-lg",
@@ -213,18 +194,7 @@
       ],
       "of": "btn",
       "replaces": "size.md size|!icon.md",
-      "use": "A button at the large size: write it with btn (btn btn-lg)."
-    },
-    {
-      "name": "btn-xl",
-      "part": "root",
-      "from": [
-        "size.xl",
-        "size|!icon.xl"
-      ],
-      "of": "btn",
-      "replaces": "size.md size|!icon.md",
-      "use": "A button at the extra large size: write it with btn (btn btn-xl)."
+      "use": "A button at the large size (36px, md scaled): write it with btn (btn btn-lg)."
     }
   ],
   "states": {

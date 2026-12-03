@@ -74,11 +74,13 @@
   --nested-padding: calc(2.5 * var(--spacing));
   --nested-icon-padding: 0px;
   --control-height-sm: calc(7 * var(--spacing));
-  --control-padding-sm: calc(3 * var(--spacing));
-  --control-icon-padding-sm: calc(0.5 * var(--spacing));
-  --control-height-lg: calc(10 * var(--spacing));
-  --control-padding-lg: calc(5 * var(--spacing));
-  --control-icon-padding-lg: calc(2 * var(--spacing));
+  --control-padding-sm: calc(var(--control-height-sm) / 2);
+  --control-icon-padding-sm: calc(var(--control-height-sm) / 8);
+  --control-icon-box-sm: max(calc(var(--control-height-sm) * var(--icon-box-units) / 8), var(--icon-md));
+  --control-height-lg: calc(9 * var(--spacing));
+  --control-padding-lg: calc(var(--control-height-lg) / 2);
+  --control-icon-padding-lg: calc(var(--control-height-lg) / 8);
+  --control-icon-box-lg: max(calc(var(--control-height-lg) * var(--icon-box-units) / 8), var(--icon-md));
   --control-height-xl: calc(11 * var(--spacing));
   --control-padding-xl: calc(6 * var(--spacing));
   --control-icon-padding-xl: calc(2.5 * var(--spacing));
@@ -115,7 +117,8 @@
   --radius-md: var(--radius-surface);
   --radius-lg: var(--radius-dialog);
   --radius-xl: calc(var(--radius-control) + 3 * var(--corner-factor) * var(--margin));
-  --radius-control-lg: var(--radius-md);
+  --radius-control-sm: calc(var(--radius-control) * 7 / 8);
+  --radius-control-lg: calc(var(--radius-control) * 9 / 8);
   --radius-control-xl: var(--radius-md);
   --container-padding: var(--page-margin);
 

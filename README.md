@@ -191,7 +191,7 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 - State variants driven by ARIA (`pressed:`, `selected:`, `current:`, `expanded:`, `open:`, `invalid:`, `has-checked:`, `disabled:`) and group variants (`group-hover:`, `group-open:`)
 - A state layer: `state` washes the text color over any element on hover, focus, press and selection, in any palette
 - Transitions on by default, spring easings, `animate-spin`, `animate-pulse`
-- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`, the ladder `h-6` to `h-11`), icon boxes (`icon`, `icon-sm`, `icon-lg`) and nesting radii
+- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`, the sizes `control-sm` and `control-lg`), icon boxes (`icon`, `icon-sm`, `icon-lg`) and nesting radii
 - Radix palettes with alpha steps and roles; `text-{size}` sets the line height, as in Tailwind v4
 - Tiers, materials (`material-frosted`, `material-glass` with a refracting `lens`) and a themed reset for native controls
 - Logical sides (`ps-`, `me-`, `start-`, `border-s`, `rounded-e-*`) for right-to-left languages
@@ -215,7 +215,7 @@ Every class and its declarations: [classes.md](classes.md), or browse them as [r
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
-| Controls and icons | The ladder in numeric classes: `h-6 px-2.5`, `h-7 px-3`, `h-8 px-4`, `h-10 px-5`, `h-11 px-6`, squares `size-6` to `size-11`; `icon`, `icon-sm`, `icon-lg`. The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
+| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; the sizes `control-sm` and `control-lg` (28 and 36px at a 16px base: the default scaled by its height, padding, icon box and corner included, with `control-square-sm`, `-lg` and `rounded-control-sm`, `-lg`); `icon`, `icon-sm`, `icon-lg`. The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
 | Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `min-h-dvh`, `aspect-video`, `aspect-square` |
 
@@ -327,11 +327,11 @@ The most repeated stacks in the examples also come as single classes, in an opti
 |---|---|
 | `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-1 gap-1` (a size recipe's own icon padding, `ps-2 gap-2` with `btn-lg`) |
 | `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
-| `btn-xs`, `btn-sm`, `btn-lg`, `btn-xl` | A size for `btn`, written with it: `btn btn-lg` is `h-10 rounded-md` in place of `h-8 rounded-sm`. Extra small sits only inside an inset container (a toolbar) |
+| `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `control-lg rounded-control-lg` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |
-| `icon-btn-xs`, `-sm`, `-lg`, `-xl` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
+| `icon-btn-sm`, `icon-btn-lg` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
 | `field` | `flex items-center gap-1 h-8 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition`, with your padding (`px-4`, `ps-1` before an icon), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
-| `field-sm`, `field-lg`, `field-xl` | A size for `field`: `field field-lg` |
+| `field-sm`, `field-lg` | A size for `field`: `field field-lg` |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
 | `card` | `p-6 rounded-md border border-neutral-4 bg-neutral-1` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
