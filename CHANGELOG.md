@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Toolbar and segmented items with a leading icon pad their label side `pe-3.5`, half the item's height, in place of `pe-2.5`: the label ended inside the pill's curve (10px from the end of a 27px pill whose corner is 14px). It now clears the curve, as a control's label does at `h-8 px-4`.
+
 ## 0.30.0 (2026-12-03)
 
 - Toolbar and segmented items with a leading icon (`h-full` in a `border-2` control box) pad their icon side `ps-1` and space the icon from the label with `gap-0.5`: the icon sat flush in the pill's curve (its glyph 5px from the start against 9px from the top) and took the default gutter as its gap. The icon now sits centred in the pill's end, and the glyph sits 5px from the label instead of 7.
