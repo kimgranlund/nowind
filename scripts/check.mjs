@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy fifty-seven ways, several at once, and confirm each check fails;
+//   node scripts/check.mjs --self-test  break a copy fifty-eight ways, several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
@@ -374,7 +374,7 @@ const BREAKS = [
   ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('style="--x: ', 'style="left: 2px; --x: '), "style sets left"],
   ["block tree embedding a pattern its docs entry doesn't name", "contracts/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
   ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
-  ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11",', ""), "has no class set for tone=soft"],
+  ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",', ""), "has no class set for tone=soft"],
   ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
   ["pseudo part drawn by a class the contract doesn't render", "contracts/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
   ["contract off the shared schema", "contracts/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
@@ -410,6 +410,7 @@ const BREAKS = [
   ["class that doesn't exist in a role demo", "site/components.html", (s) => s.replace('border-neutral-6 space-y-1">', 'border-neutral-6 space-y-nope">'), "class space-y-nope is not in the bundle"],
   ["frame border step on a control", "site/components.html", (s) => s.replace("rounded-sm border border-neutral-5 hover:border-accent-1-7", "rounded-sm border border-neutral-4 hover:border-accent-1-7"), "border border-neutral-4 (borders take"],
   ["quiet text inside a chosen row", "site/components.html", (s) => s.replace('<i class="icon ph ph-file-plus"></i><span class="grow">New document', '<i class="icon ph ph-file-plus"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
+  ["hover that keeps the text colour", "site/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 

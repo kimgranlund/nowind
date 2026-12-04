@@ -73,7 +73,7 @@
       "tone": {
         "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
         "secondary": "border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11",
-        "soft": "border-transparent bg-accent-1-3 fg-accent-1-11",
+        "soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",
         "ghost": "border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11",
         "danger": "border-transparent bg-danger-9 fg-danger-contrast"
       }

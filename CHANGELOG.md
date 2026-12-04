@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hover lifts a control's text as well as its fill: a tinted control at step 11 goes to step 12 (`hover:fg-danger-12` on the soft Dismiss button and danger menu items, `hover:fg-accent-1-12` on soft Button and Icon button), and neutral text turns the accent (`hover:fg-accent-1-11` on the composer's Attach and Dictate, the site's icon buttons). Solids keep their contrast text. The examples lint fails a control with `state` whose hover leaves its text colour unchanged.
+
 - `--fluid` switches the fluid type scale: at 1 (the default) every size follows the viewport as before, from 0.875× to 1.125× the root size; at 0 every size is its fraction of the root size at every width, so a 14px root gives 14px text in a 28px control on any screen. Space, `--F` and every length follow. The site's display settings add a Fluid scale switch (On, Off) beside Base size, remembered like the others.
 
 - A select's options (`select-base`) pad their start by the field's icon padding less the picker's inset and border, so an option's check lines up with the field's leading icon and its label with the field's value; they sat 4px to the right. The picker stays flush with the field.

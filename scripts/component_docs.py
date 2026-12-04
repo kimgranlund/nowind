@@ -21,7 +21,7 @@ MENU_ITEM = "flex items-center h-8 px-4 border border-transparent rounded-sm no-
 
 CALENDAR_DAYS = """    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer hover:fg-accent-1-11" aria-pressed="false" aria-label="1 March 2027"><span>1</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer hover:fg-accent-1-11" aria-pressed="false" aria-label="2 March 2027"><span>2</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-accent-1-11 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer font-semibold" aria-pressed="false" aria-current="date" aria-label="3 March 2027"><span>3</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-accent-1-11 hover:fg-accent-1-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer font-semibold" aria-pressed="false" aria-current="date" aria-label="3 March 2027"><span>3</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer hover:fg-accent-1-11" aria-pressed="false" aria-label="4 March 2027"><span>4</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer hover:fg-accent-1-11" aria-pressed="true" aria-label="5 March 2027"><span>5</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-accent-1-9 fg-neutral-12 pressed:fg-accent-1-contrast text-base tabular-nums cursor-pointer hover:fg-accent-1-11" aria-pressed="false" aria-label="6 March 2027"><span>6</span></button>
@@ -162,14 +162,14 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
     if running:
         end = f'<button class="{round_} bg-neutral-12 fg-neutral-1" type="button" aria-label="Stop"><i class="icon icon-lg ph-bold ph-stop"></i></button>'
     else:
-        end = (f'<button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Dictate" data-when="empty"{"" if empty else " hidden"}><i class="icon icon-lg ph ph-microphone"></i></button>\n'
+        end = (f'<button class="{round_} bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Dictate" data-when="empty"{"" if empty else " hidden"}><i class="icon icon-lg ph ph-microphone"></i></button>\n'
                f'    <button class="{round_} bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text"{" hidden" if empty else ""}><i class="icon icon-lg ph-bold ph-arrow-up"></i></button>')
     off = " disabled" if running else ""
     tail = "\n" + COMPOSER_SCRIPT if script and not running else ""
     return f"""<form class="flex flex-col {"border-t" if flush else "border rounded-lg"} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
   <textarea id="{ident}" rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"{off}>{value}</textarea>
   <div class="flex flex-wrap items-center gap-3 px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
-    <button class="{round_} bg-transparent fg-neutral-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
+    <button class="{round_} bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span class="font-medium" data-chosen>Balanced model</span></button>
     <div id="{ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
@@ -356,7 +356,7 @@ COMPONENTS = [
   <p class="text-base fg-danger-11">The build stopped at step 4 of 6.</p>
   <div class="flex gap-2 pt-2">
     <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
-    <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-a3 fg-danger-11 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
+    <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-a3 fg-danger-11 hover:fg-danger-12 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
   </div>
 </div>"""},
         ],
@@ -1392,7 +1392,7 @@ COMPONENTS = [
     <button class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Copy</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌘C</span></button>
     <button class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-clipboard-text"></i><span class="grow text-start">Paste</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌘V</span></button>
     <div class="py-1" role="separator"><div class="border-t border-neutral-4"></div></div>
-    <button class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-danger-11" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌫</span></button>
+    <button class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-danger-11 hover:fg-danger-12" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌫</span></button>
   </div>
 </div>
 <script>
@@ -1434,7 +1434,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11 gap-1" role="menuitem"><i class="icon ph ph-copy"></i><span class="grow text-start">Duplicate</span></button>
     <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11 gap-1" role="menuitem"><i class="icon ph ph-share-network"></i><span class="grow text-start">Share</span></button>
     <div class="py-1" role="separator"><div class="border-t border-neutral-4"></div></div>
-    <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-danger-11 text-base cursor-pointer gap-1" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span></button>
+    <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-danger-11 hover:fg-danger-12 text-base cursor-pointer gap-1" role="menuitem"><i class="icon ph ph-trash"></i><span class="grow text-start">Delete</span></button>
   </div>
 </div>
 </div>""",

@@ -137,7 +137,7 @@
                     "variants": {
                       "item.tone": {
                         "neutral": "fg-neutral-12 hover:fg-accent-1-11",
-                        "danger": "fg-danger-11",
+                        "danger": "fg-danger-11 hover:fg-danger-12",
                         "undefined": "fg-neutral-12 hover:fg-accent-1-11"
                       }
                     },

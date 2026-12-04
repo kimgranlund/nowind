@@ -88,7 +88,7 @@
         <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Primary</span></button>
         <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Secondary</span></button>
         <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Ghost</span></button>
-        <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-3 fg-accent-1-11 text-base font-medium cursor-pointer"><span>Soft</span></button>
+        <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12 text-base font-medium cursor-pointer"><span>Soft</span></button>
         <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-trash"></i><span>Delete</span></button>
         <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium opacity-50 cursor-not-allowed" disabled><span>Disabled</span></button>
       </div>
@@ -163,7 +163,7 @@
         <p class="text-base fg-danger-11">The build stopped at step 4 of 6.</p>
         <div class="flex gap-2 pt-2">
           <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
-          <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-a3 fg-danger-11 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
+          <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-a3 fg-danger-11 hover:fg-danger-12 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
         </div>
       </div>
     </div>
@@ -363,7 +363,7 @@
       <div class="md:flex-1 rounded-md bg-neutral-1 border border-neutral-4 shadow-sm overflow-hidden">
         <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-4">
           <h3 class="text-lg font-semibold">Team</h3>
-          <button class="inline-flex items-center control-sm rounded-control-sm state border border-transparent bg-neutral-a2 text-base font-medium cursor-pointer"><i class="icon ph ph-plus"></i><span>Invite</span></button>
+          <button class="inline-flex items-center control-sm rounded-control-sm state border border-transparent bg-neutral-a2 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon ph ph-plus"></i><span>Invite</span></button>
         </div>
         <ul role="list" class="flex flex-col">
           <li class="flex items-center gap-4 px-6 py-4 transition-colors state">
@@ -545,12 +545,12 @@
     <div class="flex rounded-md bg-neutral-1 border border-neutral-6 shadow-sm overflow-hidden">
       <aside class="hidden lg:flex flex-col shrink-0 w-1/4 bg-neutral-2 border-e border-neutral-6 p-6 gap-1">
         <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11 px-4 pb-2">Workspace</span>
-        <a href="#" class="flex items-center h-8 border border-transparent ps-1 pe-4 rounded-sm state bg-accent-1-3 fg-accent-1-11 no-underline text-base font-medium gap-1"><i class="icon ph ph-house"></i><span>Home</span></a>
+        <a href="#" class="flex items-center h-8 border border-transparent ps-1 pe-4 rounded-sm state bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12 no-underline text-base font-medium gap-1"><i class="icon ph ph-house"></i><span>Home</span></a>
         <a href="#" class="flex items-center h-8 border border-transparent ps-1 pe-4 rounded-sm state fg-neutral-11 hover:fg-accent-1-11 no-underline text-base font-medium gap-1"><i class="icon ph ph-folder"></i><span>Projects</span></a>
         <a href="#" class="flex items-center h-8 border border-transparent ps-1 pe-4 rounded-sm state fg-neutral-11 hover:fg-accent-1-11 no-underline text-base font-medium gap-1"><i class="icon ph ph-users"></i><span>Team</span></a>
       </aside>
       <aside class="hidden md:flex lg:hidden flex-col items-center shrink-0 bg-neutral-2 border-e border-neutral-6 p-6 gap-1">
-        <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm state no-underline bg-accent-1-3 fg-accent-1-11" aria-label="Home"><i class="icon ph ph-house"></i></a>
+        <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm state no-underline bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12" aria-label="Home"><i class="icon ph ph-house"></i></a>
         <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm no-underline state fg-neutral-11 hover:fg-accent-1-11" aria-label="Projects"><i class="icon ph ph-folder"></i></a>
         <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm no-underline state fg-neutral-11 hover:fg-accent-1-11" aria-label="Team"><i class="icon ph ph-users"></i></a>
       </aside>
@@ -643,7 +643,7 @@
               <a href="#" class="flex items-center gap-1 h-8 ps-1 pe-1 state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-copy"></i><span class="grow">Duplicate</span><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">D</kbd></a>
               <a href="#" class="flex items-center h-8 ps-1 pe-4 state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-accent-1-11 gap-1"><i class="icon ph ph-share-network"></i><span class="grow">Share</span></a>
               <div class="my-1 border-t border-neutral-4"></div>
-              <a href="#" class="flex items-center h-8 ps-1 pe-4 state border border-transparent rounded-sm no-underline fg-danger-11 gap-1"><i class="icon ph ph-trash"></i><span class="grow">Delete</span></a>
+              <a href="#" class="flex items-center h-8 ps-1 pe-4 state border border-transparent rounded-sm no-underline fg-danger-11 hover:fg-danger-12 gap-1"><i class="icon ph ph-trash"></i><span class="grow">Delete</span></a>
             </div>
           </details>
         </div>

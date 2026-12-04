@@ -20,7 +20,7 @@
     },
     {
       "class": "btn-soft",
-      "recipe": "border-transparent bg-accent-1-3 fg-accent-1-11",
+      "recipe": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",
       "use": "The soft tone for btn."
     },
     {

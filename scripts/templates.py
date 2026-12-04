@@ -1771,6 +1771,8 @@ def lint_examples():
                 out.append(f"{where}: <{tag}> pads its icon edge like a text edge. Fix: at an icon edge use the block padding (ps-3 pe-4 for px-4, ps-1 pe-2 for px-2).")
             if tag != "select" and any(re.fullmatch(r"(hover|active):bg-.+", t) for t in toks) and not any(re.fullmatch(r"(pressed|selected|current|open|expanded|has-checked):bg-.+", t) for t in toks):
                 out.append(f"{where}: <{tag}> tints its fill with hover:/active: bg variants. Fix: use state (keep bg variants only where a state changes the surface, such as current:bg-accent-1-9).")
+            if tag in ("button", "a", "summary") and "state" in toks and not any(t.startswith(("hover:fg-", "group-hover:fg-")) for t in toks) and not any(re.fullmatch(r"fg-(?:[a-z0-9-]+-contrast|black|white|neutral-1)", t) for t in toks):
+                out.append(f"{where}: <{tag}> washes its fill on hover but keeps its text colour. Fix: hover lifts the text too: hover:fg-{{p}}-12 on text at step 11 of {{p}} (hover:fg-danger-12 on fg-danger-11), hover:fg-accent-1-11 on neutral text.")
             if tag in ("a", "button", "summary", "input", "select", "textarea", "label") or (role and role.group(1) in ("button", "tab", "option", "menuitem", "switch")):
                 continue
             physical = [t for t in toks if re.fullmatch(r"(?:[a-z0-9@-]+:)?(?:-?[pm][lr]-.+|left-.+|right-.+|text-(?:left|right)|border-[lr](?:-\d)?)", t)]
