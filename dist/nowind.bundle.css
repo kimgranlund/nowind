@@ -1667,6 +1667,7 @@
   --kicker-tracking: var(--tracking-widest);
   --kicker-transform: uppercase;
   --vw: 1vw;
+  --fluid: 1;
 }
 
 @supports (width: calc(1rem / 1px * 1px)) {
@@ -1676,16 +1677,16 @@
 }
 
 :root, .scope, .tier-product, .tier-content, .tier-brand {
-  --text-xs: calc(clamp(0.6563rem, 0.5795rem + 0.3409 * var(--vw), 0.8438rem) + var(--tier-text, 0px) * 0.75);
-  --text-sm: calc(clamp(0.7656rem, 0.6761rem + 0.3977 * var(--vw), 0.9844rem) + var(--tier-text, 0px) * 0.875);
-  --text-base: calc(clamp(0.875rem, 0.7727rem + 0.4545 * var(--vw), 1.125rem) + var(--tier-text, 0px) * 1);
-  --text-lg: calc(clamp(0.9844rem, 0.8693rem + 0.5114 * var(--vw), 1.2656rem) + var(--tier-text, 0px) * 1.125);
-  --text-xl: calc(clamp(1.0938rem, 0.9659rem + 0.5682 * var(--vw), 1.4063rem) + var(--tier-text, 0px) * 1.25);
-  --text-2xl: calc(clamp(1.3125rem, 1.1591rem + 0.6818 * var(--vw), 1.6875rem) + var(--tier-text, 0px) * 1.5);
-  --text-3xl: calc(clamp(1.6406rem, 1.4489rem + 0.8523 * var(--vw), 2.1094rem) + var(--tier-text, 0px) * 1.875);
-  --text-4xl: calc(clamp(1.9688rem, 1.7386rem + 1.0227 * var(--vw), 2.5313rem) + var(--tier-text, 0px) * 2.25);
-  --text-5xl: calc(clamp(2.625rem, 2.3182rem + 1.3636 * var(--vw), 3.375rem) + var(--tier-text, 0px) * 3);
-  --text-6xl: calc(clamp(3.2813rem, 2.8977rem + 1.7045 * var(--vw), 4.2188rem) + var(--tier-text, 0px) * 3.75);
+  --text-xs: calc(0.75rem + var(--fluid) * (clamp(0.6563rem, 0.5795rem + 0.3409 * var(--vw), 0.8438rem) - 0.75rem) + var(--tier-text, 0px) * 0.75);
+  --text-sm: calc(0.875rem + var(--fluid) * (clamp(0.7656rem, 0.6761rem + 0.3977 * var(--vw), 0.9844rem) - 0.875rem) + var(--tier-text, 0px) * 0.875);
+  --text-base: calc(1rem + var(--fluid) * (clamp(0.875rem, 0.7727rem + 0.4545 * var(--vw), 1.125rem) - 1rem) + var(--tier-text, 0px) * 1);
+  --text-lg: calc(1.125rem + var(--fluid) * (clamp(0.9844rem, 0.8693rem + 0.5114 * var(--vw), 1.2656rem) - 1.125rem) + var(--tier-text, 0px) * 1.125);
+  --text-xl: calc(1.25rem + var(--fluid) * (clamp(1.0938rem, 0.9659rem + 0.5682 * var(--vw), 1.4063rem) - 1.25rem) + var(--tier-text, 0px) * 1.25);
+  --text-2xl: calc(1.5rem + var(--fluid) * (clamp(1.3125rem, 1.1591rem + 0.6818 * var(--vw), 1.6875rem) - 1.5rem) + var(--tier-text, 0px) * 1.5);
+  --text-3xl: calc(1.875rem + var(--fluid) * (clamp(1.6406rem, 1.4489rem + 0.8523 * var(--vw), 2.1094rem) - 1.875rem) + var(--tier-text, 0px) * 1.875);
+  --text-4xl: calc(2.25rem + var(--fluid) * (clamp(1.9688rem, 1.7386rem + 1.0227 * var(--vw), 2.5313rem) - 2.25rem) + var(--tier-text, 0px) * 2.25);
+  --text-5xl: calc(3rem + var(--fluid) * (clamp(2.625rem, 2.3182rem + 1.3636 * var(--vw), 3.375rem) - 3rem) + var(--tier-text, 0px) * 3);
+  --text-6xl: calc(3.75rem + var(--fluid) * (clamp(3.2813rem, 2.8977rem + 1.7045 * var(--vw), 4.2188rem) - 3.75rem) + var(--tier-text, 0px) * 3.75);
 
   --kicker-sm: max(calc(var(--text-xs) * 0.92), 9px);
   --kicker-md: max(calc(var(--text-sm) * 0.92), 9px);

@@ -127,7 +127,7 @@ Nowind starts from Tailwind's scales and then runs them through its own systems.
 
 **Tailwind's steps.** Type is Tailwind v4's scale as fractions of the base, with Tailwind's line heights: `text-xs` 0.75, `sm` 0.875, `base` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.5, `3xl` 1.875, `4xl` 2.25, `5xl` 3, `6xl` 3.75. Space is Tailwind's spacing unit, `--spacing`, a quarter of the base: the numeric classes take Tailwind v3's steps (`p-0.5` to `p-96`, `h-9`, `size-10`, `w-64`, `inset-4`, `-mt-px`), each N × `--spacing`, and the t-shirt names are the same values: `3xs` 1, `2xs` 2, `xs` 3, `sm` 4, `md` 6, `lg` 8, `xl` 12, `2xl` 16, `3xl` 24, `4xl` 32. `h-N` and `w-N` set height and width, as in Tailwind; the control classes (`h-control`) keep a minimum height. Breakpoints and the `@container` query widths are Tailwind's; page widths are `max-w-text`, `max-w-form` and `container`. At a 16px base every step is Tailwind's exactly.
 
-**Utopia's base.** The base itself is fluid, as in Prewind: a CSS `clamp()` from 14px on a phone to 18px on a wide screen, so every step grows with the viewport and keeps its ratio to the base.
+**Utopia's base.** The base itself is fluid, as in Prewind: a CSS `clamp()` from 14px on a phone to 18px on a wide screen, so every step grows with the viewport and keeps its ratio to the base. Both ends follow the root font size (a 14px root runs from 12.25px to 15.75px). Set `--fluid: 0` on `:root` and the scale stops following the viewport: the base is the root size at every width (a 14px root gives 14px text in a 28px control), and every step, space and length follows. Set it on a region to pin only that region.
 
 Nowind's own systems act on that base:
 
@@ -378,7 +378,7 @@ Most changes are a token or two, set after the stylesheet in `:root` (or on any 
   --font-body: "Söhne", system-ui, sans-serif;  /* also --font-heading, --font-display, --font-mono; load the font yourself */
   --radius-units: 5;             /* rounder corners everywhere (4.5 spacing units by default; 2.5 squarer) */
   --border-width: 1.5px;         /* every border and ring */
-  --text-base: 16px;             /* a fixed base instead of the fluid 14-18px; every length follows */
+  --fluid: 0;                    /* a fixed scale at the root size instead of the fluid one; every length follows */
   --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
   --state-hover: 0.3;            /* how strongly hover tints (also --state-active, --state-selected) */
   --motion-duration: 120ms;      /* how fast states change */

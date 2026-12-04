@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `--fluid` switches the fluid type scale: at 1 (the default) every size follows the viewport as before, from 0.875× to 1.125× the root size; at 0 every size is its fraction of the root size at every width, so a 14px root gives 14px text in a 28px control on any screen. Space, `--F` and every length follow. The site's display settings add a Fluid scale switch (On, Off) beside Base size, remembered like the others.
+
 - A select's options (`select-base`) pad their start by the field's icon padding less the picker's inset and border, so an option's check lines up with the field's leading icon and its label with the field's value; they sat 4px to the right. The picker stays flush with the field.
 
 - Toolbar and segmented items pad a label side `pe-3.5` (text-only items `px-3.5`), half the item's height, in place of `2.5`: the label ended inside the pill's curve (10px from the end of a 27px pill whose corner is 14px). It now clears the curve, as a control's label does at `h-8 px-4`.

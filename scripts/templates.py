@@ -118,7 +118,7 @@ HEAD = """<!doctype html>
 """
 
 # The head script applies a saved light or dark choice before the page paints.
-HEAD_EXTRA = '<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px"}catch(e){}</script>\n'
+HEAD_EXTRA = '<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}</script>\n'
 
 # The lens: a displacement map that bends a band along the rim (red = x, green = y, 50% = none; the centre is neutral),
 # displaced three times for an R/G/B fringe and recombined. Box units, so it fits any element. Used by the lens class.
@@ -233,6 +233,10 @@ def top(path):
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Base size</span>
     <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>18</span></button></div>
+  </div>
+  <div class="flex flex-col gap-1">
+    <span class="fg-neutral-11">Fluid scale</span>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Fluid scale"><button type="button" data-setting="fluid" data-value="on" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>On</span></button><button type="button" data-setting="fluid" data-value="off" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Off</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Tier</span>
@@ -976,7 +980,7 @@ def live_page(name, html_, height):
     doc = ('<!doctype html><html><head><meta charset="utf-8">'
            + "".join(f'<link rel="stylesheet" href="../../{f}">' for f in ("theme.css", "reset.css", "defaults.css"))
            + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">'
-           + '<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>'
+           + '<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>'
            + '</head><body>' + html_ + '</body></html>')
     srcdoc = doc.replace("&", "&amp;").replace('"', "&quot;")
     return (f"""<div class="rounded-md border border-neutral-6 overflow-hidden">

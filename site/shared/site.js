@@ -254,9 +254,9 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   place();
 });
 
-// Display settings: the band's panel sets the theme (light, dark or the system's), the root font size (12 to 18px) and
-// the tier (until one is chosen each region keeps its own and the panel shows the main region's; product, content or
-// brand applies one to the main region and every example frame, the tiers demo excepted). Each is remembered; the head script applies the theme and size before paint.
+// Display settings: the band's panel sets the theme (light, dark or the system's), the root font size (12 to 18px), whether the type scale
+// follows the viewport (--fluid; off pins it to the root size) and the tier (until one is chosen each region keeps its own and the panel shows the main region's; product, content or
+// brand applies one to the main region and every example frame, the tiers demo excepted). Each is remembered; the head script applies the theme, size and fluid switch before paint.
 (() => {
   const root = document.documentElement, media = matchMedia("(prefers-color-scheme: dark)");
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
@@ -266,11 +266,13 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   const state = {
     theme: read("nowind-color-mode") || "system",
     size: String(Math.round(parseFloat(getComputedStyle(root).fontSize))),
+    fluid: read("nowind-fluid") || "on",
     tier: read("nowind-tier") || (document.getElementById("content")?.dataset.tierDefault) || "product",
   };
   const apply = {
     theme(v) { if (v === "system") delete root.dataset.colorMode; else root.dataset.colorMode = v; store("nowind-color-mode", v === "system" ? null : v); },
     size(v) { root.style.fontSize = `${v}px`; store("nowind-root-size", v); },
+    fluid(v) { if (v === "off") root.style.setProperty("--fluid", "0"); else root.style.removeProperty("--fluid"); store("nowind-fluid", v === "off" ? v : null); },
     tier(v) {
       targets.forEach((e) => {
         e.classList.remove("tier-product", "tier-content", "tier-brand");

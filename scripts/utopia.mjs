@@ -99,6 +99,7 @@ ${text.map((t) => `  --text-${t.name}--line-height: ${t.lineHeight};`).join("\n"
   --kicker-tracking: var(--tracking-widest);
   --kicker-transform: uppercase;
   --vw: 1vw;
+  --fluid: 1;
 }
 
 @supports (width: calc(1rem / 1px * 1px)) {
@@ -108,7 +109,7 @@ ${text.map((t) => `  --text-${t.name}--line-height: ${t.lineHeight};`).join("\n"
 }
 
 :root, .scope, .tier-product, .tier-content, .tier-brand {
-${text.map((t) => `  --text-${t.name}: calc(${t.css} + var(--tier-text, 0px) * ${t.tierFactor});`).join("\n")}
+${text.map((t) => `  --text-${t.name}: calc(${t.tierFactor}rem + var(--fluid) * (${t.css} - ${t.tierFactor}rem) + var(--tier-text, 0px) * ${t.tierFactor});`).join("\n")}
 
 ${kicker.map((k) => `  --kicker-${k.name}: max(calc(var(--text-${k.beside}) * ${KICKER_FACTOR}), ${TEXT_FLOOR}px);`).join("\n")}
 }
@@ -161,6 +162,12 @@ const typeManifest = {
   weights: ["--font-weight-normal: 400", "--font-weight-medium: 500", "--font-weight-semibold: 600", "--font-weight-bold: 700", "--font-weight-extrabold: 800 (Inter Tight only: Inter loads 400–700)"],
   tracking: ["--tracking-tight: -0.01em", "--tracking-normal: 0em", "--tracking-wide: 0.025em", "--tracking-widest: 0.16em"],
   leading: ["--leading-none: 1", "--leading-tight: 1.25", "--leading-snug: 1.375", "--leading-normal: 1.5", "--leading-relaxed: 1.625"],
+  fluid: {
+    token: "--fluid",
+    value: "1 (fluid) or 0 (fixed)",
+    rule: "Each size is calc(fraction × 1rem + --fluid × (the Utopia clamp − fraction × 1rem)): at 1 it follows the viewport (base 0.875× to 1.125× the root size from minVw to maxVw), at 0 it is exactly the fraction of the root size at every width. Space, --F and every length derived from it follow.",
+    use: "Set --fluid: 0 on :root to pin the scale to the root size, so a 14px root gives 14px body text and a 28px control everywhere. Set it on a region or .scope to pin only that region. The site's settings panel switches it (Fluid scale).",
+  },
   notes: [
     "Sizes are viewport-fluid. Inside a tier each step grows by the tier's text step (--tier-text: 2px content, 4px brand) times the step's Tailwind fraction, so the whole scale grows with the tier's body size. A .scope with its own font-size does not resize them.",
     "The vw part is --vw: 1vw scaled by the root size over 16px (calc(1vw * (1rem / 16px)), CSS typed arithmetic), so the whole clamp scales with the root font size: a 12px root gives exactly 0.75 of every size at 16px, at any width. Browsers without typed arithmetic keep plain 1vw, where the vw part does not follow the root or zoom; keep maxBase / minBase under about 2.5 (WCAG 1.4.4).",
