@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.30.0 (2026-12-03)
+
 - Toolbar and segmented items with a leading icon (`h-full` in a `border-2` control box) pad their icon side `ps-1` and space the icon from the label with `gap-0.5`: the icon sat flush in the pill's curve (its glyph 5px from the start against 9px from the top) and took the default gutter as its gap. The icon now sits centred in the pill's end, and the glyph sits 5px from the label instead of 7.
 
 - The older control ladder is gone (breaking): `h-control-sm`, `-lg`, `-xl`, `size-control-sm`, `-lg`, `-xl`, `min-w-control-sm`, `-lg`, `-xl`, `px-control-sm`, `-lg`, `-xl`, `rounded-control-xl` and the xl tokens (`--control-height-xl`, `--control-padding-xl`, `--control-icon-padding-xl`, `--radius-control-xl`). Use `control-sm` and `control-lg` (squares `control-square-sm`, `-lg`, corners `rounded-control-sm`, `-lg`), or `h-8 px-4` for the default. `h-control`, `size-control`, `px-control` and the `-nested` classes stay.
