@@ -132,7 +132,7 @@
     },
     {
       "class": "segment",
-      "recipe": "inline-flex items-center h-full px-2.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
+      "recipe": "inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
       "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
     }
   ]

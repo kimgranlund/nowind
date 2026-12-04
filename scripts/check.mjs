@@ -393,7 +393,7 @@ const BREAKS = [
   ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
   ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-1 border border-neutral-4', '<div class="p-6 rounded-sm bg-neutral-1 border border-neutral-4'), "card: corner rounded-sm"],
   ["class that doesn't exist", "site/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
-  ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-2.5', '<button class="inline-flex items-center h-full px-2.5'), "pressed: variants without aria-pressed"],
+  ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-3.5', '<button class="inline-flex items-center h-full px-3.5'), "pressed: variants without aria-pressed"],
   ["palette step off its job", "site/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>'), "fg-neutral-5"],
   ["text on a solid off its contrast token", "site/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12"), "on-solid: fg-neutral-12"],
   ["table header off the size contract", "site/components.html", (s) => s.replace('<th class="text-start h-8 px-4 text-sm font-medium', '<th class="text-start h-8 px-4 font-medium'), "header text is text-base"],

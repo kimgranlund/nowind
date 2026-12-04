@@ -22,7 +22,7 @@
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 cursor-pointer"><i class="icon ph ph-x"></i></button>
       </div>
       <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-2.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">

@@ -669,7 +669,7 @@
         "kind": "control box",
         "identify": "segmented control, toolbar",
         "height": "h-8",
-        "padding": "border-2 border-transparent (a 2px inset), no padding; an item with an icon pads ps-1 pe-3.5: the icon side at the icon padding, the text side at half the item's height, so the label clears the pill end",
+        "padding": "border-2 border-transparent (a 2px inset), no padding; an item pads half its height on a text side (px-3.5, or ps-1 pe-3.5 with a leading icon at the icon padding), so the label clears the pill end",
         "gap": "none: items touch; a divider between groups",
         "corner": "rounded-sm; items h-full rounded-inner (icon items aspect-square)",
         "status": "decided",
