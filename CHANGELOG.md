@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The select's picker (`select-base`) overhangs the field by its inset and border on each side, so an option's check lines up with the field's leading icon and its label with the field's value. They sat 4px to the right.
+
 - Toolbar and segmented items pad a label side `pe-3.5` (text-only items `px-3.5`), half the item's height, in place of `2.5`: the label ended inside the pill's curve (10px from the end of a 27px pill whose corner is 14px). It now clears the curve, as a control's label does at `h-8 px-4`.
 
 ## 0.30.0 (2026-12-03)
