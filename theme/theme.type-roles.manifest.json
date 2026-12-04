@@ -541,6 +541,11 @@
         "id": "measure",
         "rule": "Running text is no wider than max-w-text, 68ch of its own font.",
         "status": "decided"
+      },
+      {
+        "id": "first-line",
+        "rule": "An icon leading text that may wrap (a list item, a callout, a don't) centres on the first line, as a bullet does: items-first-line on the row makes each .icon child one line of the row tall (1lh), and the row carries its first line's text size. With Inter the line box's centre is the capitals' centre, so the glyph sits on the caps. Within 1px.",
+        "status": "decided"
       }
     ]
   }

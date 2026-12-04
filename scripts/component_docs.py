@@ -1372,7 +1372,7 @@ COMPONENTS = [
     {
         "slug": "callout", "since": "0.20.0", "name": "Callout", "icon": "ph-lightbulb", "group": "Feedback",
         "summary": "A note set apart from the text around it by a start rule and a soft fill, with a title and its detail.",
-        "html": f"""<aside class="flex gap-1 p-6 rounded-md border-s-4 border-info-7 bg-info-2 max-w-form">
+        "html": f"""<aside class="flex items-first-line gap-1 p-6 rounded-md border-s-4 text-lg border-info-7 bg-info-2 max-w-form">
   <i class="icon ph ph-lightbulb fg-info-11"></i>
   <div class="flex flex-col gap-1">
     <span class="text-lg font-semibold">Tip</span>

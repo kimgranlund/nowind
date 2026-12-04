@@ -3701,6 +3701,7 @@
 [".items-baseline", "docs/classes.html#class-items-baseline", "Class", "align-items: baseline"],
 [".self-baseline", "docs/classes.html#class-self-baseline", "Class", "align-self: baseline"],
 [".self-auto", "docs/classes.html#class-self-auto", "Class", "align-self: auto"],
+[".items-first-line", "docs/classes.html#class-items-first-line", "Class", "--first-line: 1lh; align-items: flex-start"],
 [".flex-1", "docs/classes.html#class-flex-1", "Class", "flex: 1 1 0%"],
 [".flex-auto", "docs/classes.html#class-flex-auto", "Class", "flex: 1 1 auto"],
 [".flex-none", "docs/classes.html#class-flex-none", "Class", "flex: none"],

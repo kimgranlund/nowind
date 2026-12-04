@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy fifty-eight ways, several at once, and confirm each check fails;
+//   node scripts/check.mjs --self-test  break a copy sixty ways, several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
@@ -410,6 +410,8 @@ const BREAKS = [
   ["class that doesn't exist in a role demo", "site/components.html", (s) => s.replace('border-neutral-6 space-y-1">', 'border-neutral-6 space-y-nope">'), "class space-y-nope is not in the bundle"],
   ["frame border step on a control", "site/components.html", (s) => s.replace("rounded-sm border border-neutral-5 hover:border-accent-1-7", "rounded-sm border border-neutral-4 hover:border-accent-1-7"), "border border-neutral-4 (borders take"],
   ["quiet text inside a chosen row", "site/components.html", (s) => s.replace('<i class="icon ph ph-file-plus"></i><span class="grow">New document', '<i class="icon ph ph-file-plus"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
+  ["icon row with no alignment", "scripts/component_docs.py", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex gap-1'), "an icon leads a row of text with no alignment"],
+  ["first-line row at another size", "scripts/component_docs.py", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
   ["hover that keeps the text colour", "site/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];

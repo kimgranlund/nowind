@@ -39,7 +39,7 @@
   "root": {
     "part": "root",
     "element": "aside",
-    "class": "flex gap-1 p-6 rounded-md border-s-4",
+    "class": "flex items-first-line gap-1 p-6 rounded-md border-s-4 text-lg",
     "variants": {
       "tone": {
         "info": "border-info-7 bg-info-2",

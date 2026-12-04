@@ -225,7 +225,7 @@ Leave a page's headings unsized where they head the page or a section: the reset
 
 ### Buttons, fields and icons
 
-Buttons and fields come three ways: a bare `<button>` or `<input>` takes the element defaults; a recipe (`btn`, `field`) is one class for the common stack; and the utility stacks below build or override any part. When a control holds an icon, wrap its text in a `<span>` (`<button><i class="icon …"></i><span>Save</span></button>`), so the reset can trim it to its cap height and centre the letters (table cells keep their padding, so a cell lines up with its header).
+Buttons and fields come three ways: a bare `<button>` or `<input>` takes the element defaults; a recipe (`btn`, `field`) is one class for the common stack; and the utility stacks below build or override any part. When a control holds an icon, wrap its text in a `<span>` (`<button><i class="icon …"></i><span>Save</span></button>`), so the reset can trim it to its cap height and centre the letters (table cells keep their padding, so a cell lines up with its header). An icon that leads a line of text that may wrap (a list item, a callout) sits on the first line with `items-first-line` on the row; put the text size on the row, since the icon takes the row's line height: `<li class="flex items-first-line gap-1 text-base"><i class="icon ph ph-check"></i><span>…</span></li>`.
 
 ```html
 <button class="inline-flex items-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 font-medium">

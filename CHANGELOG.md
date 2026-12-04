@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Icons as bullets.** `items-first-line` on a row centres each `.icon` child on the row's first line of text, however the text wraps: the icon box is one line tall (`1lh`, carried in a registered `--first-line` so the icon's own size doesn't change it). The component pages' Use and Avoid lists, the don'ts, the pricing features and the callout use it. The examples lint rejects a row led by an icon with no alignment, and a first-line row whose text size isn't its first line's.
+
 ## 0.31.0 (2026-12-04)
 
 - Hover lifts a control's text as well as its fill: a tinted control at step 11 goes to step 12 (`hover:fg-danger-12` on the soft Dismiss button and danger menu items, `hover:fg-accent-1-12` on soft Button and Icon button), and neutral text turns the accent (`hover:fg-accent-1-11` on the composer's Attach and Dictate, the site's icon buttons). Solids keep their contrast text. The examples lint fails a control with `state` whose hover leaves its text colour unchanged.

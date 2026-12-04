@@ -47,7 +47,7 @@ def note(unread, icon, title, when):
 
 
 def tier(name, price, blurb, feats, primary):
-    lis = "".join(f'<li class="flex gap-1"><i class="icon ph-bold ph-check fg-success-11"></i><span>{f}</span></li>' for f in feats)
+    lis = "".join(f'<li class="flex items-first-line gap-1"><i class="icon ph-bold ph-check fg-success-11"></i><span>{f}</span></li>' for f in feats)
     btn = BTN_PRIMARY if primary else BTN_SECONDARY
     ring = "border-accent-1-8" if primary else "border-neutral-6"
     return f"""  <div class="p-6 rounded-md bg-neutral-1 border {ring} space-y-6">

@@ -1271,8 +1271,8 @@ def component_page(c, prefix="c"):
 {html_}
           </div>""",
             code(f"{c['slug']}-{sid}.html" if sid != "example" else f"{c['slug']}.html", "HTML", html_))
-    use = "\n".join(f'            <li class="flex gap-1"><i class="icon ph ph-check fg-success-11"></i><span>{t}</span></li>' for t in c["use"])
-    avoid = "\n".join(f'            <li class="flex gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>{t}</span></li>' for t in c["avoid"])
+    use = "\n".join(f'            <li class="flex items-first-line gap-1"><i class="icon ph ph-check fg-success-11"></i><span>{t}</span></li>' for t in c["use"])
+    avoid = "\n".join(f'            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>{t}</span></li>' for t in c["avoid"])
     art = "\n        ".join([
         page_head(c["group"], c["name"], c["summary"]),
         example("example", "Example", c["html"]),
@@ -1296,7 +1296,7 @@ def component_page(c, prefix="c"):
             p("Each is drawn as it would render, with why it's wrong and what to use instead."),
             "\n".join(f'''<div data-dont class="flex flex-col gap-3">
             <div class="tier-product p-6 rounded-md border-2 border-dashed border-danger-6 bg-neutral-2">{d["html"]}</div>
-            <div class="flex items-start gap-1"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-1"><span class="text-base font-medium">{E(d["label"])}</span><span class="text-sm fg-neutral-11">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
+            <div class="flex items-first-line gap-1 text-base"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-1"><span class="text-base font-medium">{E(d["label"])}</span><span class="text-sm fg-neutral-11">{E(d["why"])}{f' Use <a href="{ALT_PAGE(d["instead"])}">{ALT_NAME(d["instead"])}</a> instead.' if d.get("instead") else ""}</span></div></div>
           </div>''' for d in cx["donts"]))] if cx["donts"] else []),
         *([section("built-from", "Built from",
             p(f"The components{' and patterns' if c.get('patterns') else ''} this {({'b': 'block', 'w': 'widget'}).get(prefix, 'pattern')} puts together. Each page has the parts on their own, with what to use them for."),
@@ -1412,6 +1412,11 @@ def type_audit():
         def has(self, pred):
             return any(pred(k) or k.has(pred) for k in self.kids)
 
+    def iter_text(n):
+        for k in n.kids:
+            if k.text.strip() and "icon" not in k.toks: yield k
+            yield from iter_text(k)
+
     def is_control(n):
         role = n.attrs.get("role", "")
         sized = bool(SIZED_CLASSES & set(n.toks)) and n.tag in ("a", "button", "div", "td", "input")
@@ -1486,6 +1491,11 @@ def type_audit():
         for n in nodes:
             if "scope" in n.toks or any("scope" in a.toks for a in n.ancestors()):
                 continue  # a scope sets its own base size: sizes inside it are relative to that base
+            if "items-first-line" in n.toks:  # its icons are one line of the row's size tall: that size must be its first line's
+                first = next((d for d in iter_text(n) if "icon" not in d.toks), None)
+                if first is not None and first.eff() != n.eff():
+                    findings.append((where, "items-first-line row", n.eff(), first.eff(), f"<{n.tag} class=\"{' '.join(n.toks)[:70]}\">"))
+                continue
             k = kind(n)
             label = f"<{n.tag} class=\"{' '.join(n.toks)[:70]}\">"
             if k and n.eff() not in WANT[k]:
@@ -1730,6 +1740,9 @@ def lint_examples():
                 out.append(f"{where}: a <{n.tag}> with no label, aria-label or <label for> has no name; a placeholder isn't one. Fix: a visible label. [rule: labelled-field]")
             if (n.tag == "dialog" or n.attrs.get("role") in ("dialog", "alertdialog")) and not any(k in n.attrs for k in ("aria-label", "aria-labelledby")):
                 out.append(f"{where}: a dialog with no aria-labelledby or aria-label has no name. Fix: point aria-labelledby at its title. [rule: named-dialog]")
+            if {"flex", "inline-flex"} & set(n.toks) and not any(t.startswith(("items-", "flex-col", "h-", "min-h-", "size-")) for t in n.toks) and n.tag not in ("button", "a", "label", "summary") \
+                    and n.kids and n.kids[0].tag in ("i", "span") and "icon" in n.kids[0].toks and any("icon" not in k.toks for k in n.kids[1:]):
+                out.append(f"{where}: an icon leads a row of text with no alignment, so it sits at the top of the line box, not on the first line. Fix: items-first-line (and the text size on the row) for text that may wrap, items-center for one line.")
             primaries = [k for k in n.kids if k.tag == "button" and "bg-accent-1-9" in k.toks]
             if len(primaries) > 1 and not any("aria-haspopup" in k.attrs or "popovertarget" in k.attrs for k in primaries):
                 out.append(f"{where}: {len(primaries)} primary buttons side by side, so nothing says which one matters. Fix: one primary; make the others secondary or ghost. [rule: one-primary]")

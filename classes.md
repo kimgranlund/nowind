@@ -2283,7 +2283,7 @@ Variants: `hover:` on the 138 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-843 classes.
+844 classes.
 
 | Class | Declarations |
 |---|---|
@@ -2887,6 +2887,7 @@ Variants: `hover:` on the 138 role-colour, opacity and cursor classes (inside `@
 | `.items-baseline` | `align-items: baseline` |
 | `.self-baseline` | `align-self: baseline` |
 | `.self-auto` | `align-self: auto` |
+| `.items-first-line` | `--first-line: 1lh; align-items: flex-start` |
 | `.flex-1` | `flex: 1 1 0%` |
 | `.flex-auto` | `flex: 1 1 auto` |
 | `.flex-none` | `flex: none` |

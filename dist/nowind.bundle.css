@@ -1868,6 +1868,8 @@
 
 @property --_leading { syntax: "*"; inherits: false; }
 
+@property --first-line { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
 @layer reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
@@ -4103,6 +4105,7 @@
   .items-baseline { align-items: baseline; }
   .self-baseline { align-self: baseline; }
   .self-auto { align-self: auto; }
+  .items-first-line { --first-line: 1lh; align-items: flex-start; }
   .flex-1 { flex: 1 1 0%; }
   .flex-auto { flex: 1 1 auto; }
   .flex-none { flex: none; }
@@ -5182,6 +5185,7 @@
   .state:active::after { opacity: var(--state-active); }
   .state:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }
   .icon > svg { width: 1em; height: 1em; fill: currentColor; }
+  .items-first-line > .icon { height: var(--first-line); }
   .list-none::-webkit-details-marker { display: none; }
   @keyframes nw-spin { to { rotate: 360deg; } }
   @keyframes nw-pulse { 50% { opacity: 0.5; } }

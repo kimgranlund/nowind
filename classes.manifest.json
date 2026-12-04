@@ -19541,6 +19541,13 @@
       "page": "site/docs/classes.html#class-self-auto"
     },
     {
+      "class": "items-first-line",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "--first-line: 1lh; align-items: flex-start",
+      "page": "site/docs/classes.html#class-items-first-line"
+    },
+    {
       "class": "flex-1",
       "category": "Layout and misc",
       "role": false,

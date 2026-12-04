@@ -87,6 +87,7 @@ for (const [k, v] of [["start", "flex-start"], ["center", "center"], ["end", "fl
   add(`self-${k}`, `align-self: ${v}`);
 }
 add("self-auto", "align-self: auto");
+add("items-first-line", "--first-line: 1lh; align-items: flex-start");
 add("flex-1", "flex: 1 1 0%");
 add("flex-auto", "flex: 1 1 auto");
 add("flex-none", "flex: none");
@@ -513,7 +514,7 @@ const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface
 // band, bg-neutral-12). The state class covers tints elsewhere.
 const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10)|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
-const LAYOUT = [...D.keys()].filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-span-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
+const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-span-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
 const CQ_LAYOUT = LAYOUT.filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|grid-cols-|col-span-|basis-|gap-|items-|justify-|text-(start|center|end)$)/.test(c));
 const geometryCss = read("theme/theme.geometry.css");
@@ -881,6 +882,7 @@ const out = [];
 out.push("@layer reset, defaults, styles, recipes, nowind;\n");
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
+out.push("@property --first-line { syntax: \"<length>\"; inherits: true; initial-value: 0px; }\n");
 out.push(reset);
 out.push(`\n@layer defaults {\n${DEFAULTS_CSS}\n}\n`);
 out.push("@layer nowind {");
@@ -898,6 +900,7 @@ out.push(`  .state:is([aria-selected="true"], [aria-pressed="true"], [aria-expan
 out.push(`  .state:active::after { opacity: var(--state-active); }`);
 out.push(`  .state:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }`);
 out.push("  .icon > svg { width: 1em; height: 1em; fill: currentColor; }");
+out.push("  .items-first-line > .icon { height: var(--first-line); }");
 out.push("  .list-none::-webkit-details-marker { display: none; }");
 out.push("  @keyframes nw-spin { to { rotate: 360deg; } }");
 out.push("  @keyframes nw-pulse { 50% { opacity: 0.5; } }");
@@ -1208,7 +1211,7 @@ const manifest = {
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in.",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
     state: "state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette's step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
-    icons: "icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, and icon-xl (the box and glyph at three times, for a feature mark in size-feature): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
+    icons: "items-first-line: a row whose icons sit on its text's first line, like bullets. It aligns to the start and makes each .icon child as tall as the row's own line (1lh, carried as a registered length so the icon's own font size doesn't change it), so the glyph centres on the first line's capitals however the text wraps. Give the row the text size of that first line (text-base on the row, not only on its span). icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, and icon-xl (the box and glyph at three times, for a feature mark in size-feature): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
     sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, h-control",
   },
   changesFromPrewind: [
