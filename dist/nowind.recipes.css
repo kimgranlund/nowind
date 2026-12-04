@@ -151,9 +151,11 @@
 }
 
 @layer nowind {
+  .btn-sm.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
   .btn-sm > .h-full { height: auto; align-self: stretch; }
   .btn-sm > .h-full:not(.aspect-square) { min-height: 0; }
   .btn-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
+  .btn-lg.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
   .btn-lg > .h-full { height: auto; align-self: stretch; }
   .btn-lg > .h-full:not(.aspect-square) { min-height: 0; }
   .btn-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
@@ -164,10 +166,18 @@
   .icon-btn-lg > .h-full:not(.aspect-square) { min-height: 0; }
   .icon-btn-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
   .field > .select-base::picker(select) { position-anchor: --nw-field; }
+  .control-sm.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
+  .control-lg.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
+  .field-sm.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
   .field-sm > .h-full { height: auto; align-self: stretch; }
   .field-sm > .h-full:not(.aspect-square) { min-height: 0; }
   .field-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
+  .field-lg.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
   .field-lg > .h-full { height: auto; align-self: stretch; }
   .field-lg > .h-full:not(.aspect-square) { min-height: 0; }
   .field-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
+  .field-sm.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
+  .field-lg.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
+  .field-sm.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
+  .field-lg.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
 }

@@ -185,10 +185,10 @@
     "token": "--fluid",
     "value": "1 (fluid) or 0 (fixed)",
     "rule": "Each size is calc(fraction × 1rem + --fluid × (the Utopia clamp − fraction × 1rem)): at 1 it follows the viewport (base 0.875× to 1.125× the root size from minVw to maxVw), at 0 it is exactly the fraction of the root size at every width. Space, --F and every length derived from it follow.",
-    "use": "Set --fluid: 0 on :root to pin the scale to the root size, so a 14px root gives 14px body text and a 28px control everywhere. Set it on a region or .scope to pin only that region. The site's settings panel switches it (Fluid scale)."
+    "use": "Set --fluid: 0 on :root to pin the scale to the root size, so a 14px root gives 14px body text and a 28px control everywhere. Set it on a .scope or a tier region to pin only that region: the sizes are worked out on :root, .scope and the tiers, so on any other element it does nothing. The site's settings panel switches it (Fluid scale)."
   },
   "notes": [
-    "Sizes are viewport-fluid. Inside a tier each step grows by the tier's text step (--tier-text: 2px content, 4px brand) times the step's Tailwind fraction, so the whole scale grows with the tier's body size. A .scope with its own font-size does not resize them.",
+    "Sizes are viewport-fluid while --fluid is 1 (see fluid). Inside a tier each step grows by the tier's text step (--tier-text: 2px content, 4px brand) times the step's Tailwind fraction, so the whole scale grows with the tier's body size. A .scope with its own font-size does not resize them.",
     "The vw part is --vw: 1vw scaled by the root size over 16px (calc(1vw * (1rem / 16px)), CSS typed arithmetic), so the whole clamp scales with the root font size: a 12px root gives exactly 0.75 of every size at 16px, at any width. Browsers without typed arithmetic keep plain 1vw, where the vw part does not follow the root or zoom; keep maxBase / minBase under about 2.5 (WCAG 1.4.4)."
   ]
 }
