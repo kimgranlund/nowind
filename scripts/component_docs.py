@@ -255,8 +255,8 @@ COMPONENTS = [
             {"id": "toolbar", "label": "In a toolbar",
              "summary": "The toolbar is built like the segmented control: <code>h-8 rounded-sm border-2 border-transparent</code>, a 2px inset, with <code>h-full rounded-inner</code> items (<code>aspect-square</code> for an icon) that touch, and a divider between groups. On its own, beside full-size buttons, it looks undersized and square.",
              "html": """<div class="inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
-  <button class="inline-flex items-center h-full ps-0 pe-2.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-funnel"></i><span>Filter</span></button>
-  <button class="inline-flex items-center h-full ps-0 pe-2.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-sort-ascending"></i><span>Sort</span></button>
+  <button class="inline-flex items-center h-full ps-1 pe-2.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-funnel"></i><span>Filter</span></button>
+  <button class="inline-flex items-center h-full ps-1 pe-2.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-sort-ascending"></i><span>Sort</span></button>
   <span class="mx-1 my-2 border-s border-neutral-4" aria-hidden="true"></span>
   <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Close"><i class="icon icon-sm ph-bold ph-x"></i></button>
 </div>"""},
