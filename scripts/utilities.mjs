@@ -240,7 +240,6 @@ nest("rounded-xl", "var(--radius-xl)");
 nest("rounded-full", "9999px");
 nest("rounded-control-sm", "var(--radius-control-sm)");
 nest("rounded-control-lg", "var(--radius-control-lg)");
-nest("rounded-control-xl", "var(--radius-control-xl)");
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
 for (const [n, r] of [["none", "0px"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
   add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
@@ -371,12 +370,11 @@ add("max-w-text", "max-width: var(--max-w-text)");
 add("max-w-prose", "max-width: var(--max-w-text)");
 add("max-w-form", "max-width: var(--max-w-form)");
 add("max-w-container", "max-width: var(--container-max)");
-const LADDER = ["sm", "lg", "xl"];  // control sizes beside control (md) and nested (xs)
 // The scaled control sizes: sm and lg are md (h-8 px-4) scaled by their height, one class each for a labelled control
 // and a square, so padding, icon padding, icon box and corner all follow the height (see theme.geometry.css).
 const SCALED = ["sm", "lg"];
-const H_ALL = ["h-control", "h-nested", ...LADDER.map((z) => `h-control-${z}`), ...SCALED.map((z) => `control-${z}`)];
-const SIZE_ALL = ["size-control", "size-nested", ...LADDER.map((z) => `size-control-${z}`), ...SCALED.map((z) => `control-square-${z}`)];
+const H_ALL = ["h-control", "h-nested", ...SCALED.map((z) => `control-${z}`)];
+const SIZE_ALL = ["size-control", "size-nested", ...SCALED.map((z) => `control-square-${z}`)];
 // The control ladder in plain numeric classes (xs to xl): a control set with them trims its label like one set with the control classes.
 const LADDER_NUM = ["6", "7", "8", "10", "11"];
 const TRIM_H = [...H_ALL, ...LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`])], TRIM_ALL = [...TRIM_H, ...SIZE_ALL, ...LADDER_NUM.map((n) => `size-${n}`)];
@@ -396,13 +394,6 @@ add("ps-control", "padding-inline-start: var(--control-padding)");
 add("ps-glyph", "padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)");  // where an edge icon's glyph starts in its cell: a heading over icon items lines up with them
 add("pe-control", "padding-inline-end: var(--control-padding)");
 add("px-nested", "padding-inline: var(--nested-padding)");
-// The ladder between and beyond them, one margin a step: xs (nested), sm, md (control), lg, xl.
-for (const z of LADDER) {
-  add(`h-control-${z}`, `min-height: var(--control-height-${z})`);
-  add(`size-control-${z}`, `min-width: var(--control-height-${z}); min-height: var(--control-height-${z}); aspect-ratio: 1; padding: 0`);
-  add(`min-w-control-${z}`, `min-width: var(--control-height-${z})`);
-  add(`px-control-${z}`, `padding-inline: var(--control-padding-${z})`);
-}
 for (const z of SCALED) {
   add(`control-${z}`, `height: var(--control-height-${z}); padding-inline: var(--control-padding-${z}); gap: var(--control-icon-padding-${z})`);
   add(`control-square-${z}`, `width: var(--control-height-${z}); height: var(--control-height-${z}); padding: 0`);
@@ -925,7 +916,6 @@ out.push("  .select-base::picker-icon { color: var(--fg-weak); inline-size: var(
 out.push("  .select-base:is(.h-nested, .h-6)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }");
 out.push("  .select-base.px-control { padding-inline-end: var(--control-icon-padding); }");
 out.push("  .select-base.px-nested { padding-inline-end: var(--nested-icon-padding); }");
-for (const z of LADDER) out.push(`  .select-base.px-control-${z} { padding-inline-end: var(--control-icon-padding-${z}); }`);
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");
 out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }");
 out.push("  .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }");
@@ -980,7 +970,7 @@ for (const c of [...H_ALL, "h-header", ...SIZE_ALL]) out.push(`  .${c} > .h-full
 // header instead (its base rule), never the browser's centred box over the bar.
 out.push(`  @supports (position-area: block-end) { .anchor-below { position-area: block-end span-all; inset: auto; } }`);
 // A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.
-for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"], ...LADDER.map((z) => [`h-control-${z}`, `--control-height-${z}`])]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
+for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"]]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
 for (const c of SIZE_ALL) out.push(`  .${c}:not(:has(> *)) { line-height: 1; }`);
 // A scaled control pads an icon edge at its icon padding (md writes ps-1 in classes), and its icons take its icon box.
 for (const z of SCALED) {
@@ -996,7 +986,7 @@ out.push("  input.appearance-none[type=\"number\"] { -moz-appearance: textfield;
 // with its glyph centred, so that side has no padding and the icon meets the label with no gap. A control holding
 // more than an icon and one label (a field's input, a chip's remove key) keeps its gap between those inner items. The cells
 // belong to controls (an element of a control's height); any other element padded px-control steps an icon edge in.
-for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-padding", "--control-height", "var(--gutter)", ".h-control"], ["px-nested", "--nested-icon-padding", "--nested-height", "calc(var(--gutter) / 2)", ":is(.h-nested, .h-full)"], ...LADDER.map((z) => [`px-control-${z}`, `--control-icon-padding-${z}`, `--control-height-${z}`, "var(--gutter)", `.h-control-${z}`])]) {
+for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-padding", "--control-height", "var(--gutter)", ".h-control"], ["px-nested", "--nested-icon-padding", "--nested-height", "calc(var(--gutter) / 2)", ":is(.h-nested, .h-full)"]]) {
   // Anything padded px-control with an icon at its edge (a row, an alert line) steps that edge in to the icon padding.
   out.push(`  .${cls}:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: var(${pad}); }`);
   out.push(`  .${cls}:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: var(${pad}); }`);
@@ -1204,7 +1194,7 @@ const manifest = {
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, flex, basis-0, basis fractions, position, inset, z-",
     data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 2xs space; w-mark the width of an upright one (an agenda entry's bar), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
-    controls: "control-sm and control-lg (a labelled control on the scaled ladder: md's h-8 px-4 scaled by its height, 28 and 36px at a 16px base, setting height, text padding and gap, with an edge icon's side at its icon padding and its icons in its icon box), control-square-sm and -lg (the square, for an icon button), rounded-control-sm and -lg (their corners); h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), the ladder h-control-sm, -lg, -xl with px-control-*, size-control-* and min-w-control-* (one margin a step: xs nested, sm, md control, lg, xl), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    controls: "control-sm and control-lg (a labelled control on the scaled ladder: md's h-8 px-4 scaled by its height, 28 and 36px at a 16px base, setting height, text padding and gap, with an edge icon's side at its icon padding and its icons in its icon box), control-square-sm and -lg (the square, for an icon button), rounded-control-sm and -lg (their corners); h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; space-y-field, space-y-row, space-y-group, space-y-section (the same levels as a card's stack); mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",

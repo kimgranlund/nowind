@@ -273,11 +273,6 @@
       "use": "Corner of a lg control, md's corner scaled by the height; class rounded-control-lg."
     },
     {
-      "token": "--radius-control-xl",
-      "formula": "radius md",
-      "use": "Corner of the retired xl control (h-control-xl still ships); rounded-md."
-    },
-    {
       "token": "--control-height-sm",
       "formula": "7 × spacing",
       "use": "Height of a sm control. The ladder is sm, md and lg, one spacing unit a step (28, 32, 36px at a 16px base). sm and lg are md scaled by their height over md's: padding, icon padding, icon box and corner all follow, written by the control-sm and control-lg classes (control-square-sm, -lg for a square)."
@@ -306,21 +301,6 @@
       "token": "--control-icon-padding-lg",
       "formula": "lg height ÷ 8",
       "use": "Inline padding of a lg control on an icon side, and its gap; set by control-lg."
-    },
-    {
-      "token": "--control-height-xl",
-      "formula": "11 × spacing (h-11)",
-      "use": "Height of the retired xl control: h-control-xl and size-control-xl still ship for authors; the ladder ends at lg."
-    },
-    {
-      "token": "--control-padding-xl",
-      "formula": "6 × spacing (px-6)",
-      "use": "Inline padding of a xl control on a side with text: its padding; class px-6."
-    },
-    {
-      "token": "--control-icon-padding-xl",
-      "formula": "2.5 × spacing (ps-2.5)",
-      "use": "Inline padding of a xl control on an icon side."
     },
     {
       "token": "--control-icon-box-sm",

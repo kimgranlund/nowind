@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The older control ladder is gone (breaking): `h-control-sm`, `-lg`, `-xl`, `size-control-sm`, `-lg`, `-xl`, `min-w-control-sm`, `-lg`, `-xl`, `px-control-sm`, `-lg`, `-xl`, `rounded-control-xl` and the xl tokens (`--control-height-xl`, `--control-padding-xl`, `--control-icon-padding-xl`, `--radius-control-xl`). Use `control-sm` and `control-lg` (squares `control-square-sm`, `-lg`, corners `rounded-control-sm`, `-lg`), or `h-8 px-4` for the default. `h-control`, `size-control`, `px-control` and the `-nested` classes stay.
+
+- `check.mjs` keeps Inter Field on Inter's baseline (its ascent less its descent must stay Inter's), and `check.mjs --font-link`, which `release.mjs` runs, fails when Google's stylesheet serves a different Inter file from the one Inter Field pins. Correction to 0.29.1: WebKit (Safari) honours the metric overrides too, so its caret is as tall as the line.
+
 ## 0.29.1 (2026-12-03)
 
 - A text field's caret is as tall as its line (1.5em, was Inter's 1.21em), so it no longer looks short in a pill field. Text inputs take `--font-field`, "Inter Field": theme.css declares Inter's latin file again with its ascent and descent each raised by the same amount, so glyphs, widths and baseline are unchanged and only the caret grows. Selects and textareas keep Inter. Safari ignores the metric overrides and keeps its own caret. If you change `--font-body`, set `--font-field` too; `font-heading`, `font-display` and `font-mono` set it for fields inside them, and `--field-font` overrides it per field.

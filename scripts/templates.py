@@ -63,10 +63,9 @@ LADDER = {z: {"h": {_OLD[z][0], f"h-{h}", f"min-h-{h}"}, "sq": {_OLD[z][1], f"si
               "pad": {_OLD[z][2], f"px-{p}", f"ps-{p}", f"pe-{p}", f"ps-{i}", f"pe-{i}", "p-0"},
               "gap": {f"gap-{i}"}, "r": _CORNER[z]} for z, (h, p, i) in _NUM.items()}
 # sm and lg are md scaled by their height: one class sets height, padding and gap (control-sm), or the square
-# (control-square-sm), and the corner is its own (rounded-control-sm). The older ladder classes still count.
+# (control-square-sm), and the corner is its own (rounded-control-sm).
 for z in ("sm", "lg"):
-    LADDER[z] = {"h": {f"control-{z}", f"h-control-{z}"}, "sq": {f"control-square-{z}", f"size-control-{z}"},
-                 "pad": {f"px-control-{z}"}, "gap": set(), "r": {f"rounded-control-{z}"}}
+    LADDER[z] = {"h": {f"control-{z}"}, "sq": {f"control-square-{z}"}, "pad": set(), "gap": set(), "r": {f"rounded-control-{z}"}}
 SIZED_CLASSES = {c for v in LADDER.values() for c in v["h"] | v["sq"]}
 SQUARE_CLASSES = {c for v in LADDER.values() for c in v["sq"]}
 SMALL_CLASSES = LADDER["xs"]["h"] | LADDER["xs"]["sq"]
@@ -796,7 +795,7 @@ ROLE_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|section|c
 
 def is_role(cat, k):
     """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6, border-warning-7)."""
-    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|(h|size|min-w|px)-control-(sm|lg|xl)|rounded-control-(sm|lg|xl)|control-(square-)?(sm|lg)|gap-gutter(-half)?|gap-px", k):
+    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|rounded-control-(sm|lg)|control-(square-)?(sm|lg)|gap-gutter(-half)?|gap-px", k):
         return False  # icon sizes and control lengths are derived from the base size, like the space scale, not roles
     if cat in ROLE_CATS or (cat != "Layout and misc" and ROLE_WORDS.search(k)):
         return True
@@ -1618,10 +1617,10 @@ def geometry_audit():
     """Check every part in the examples against the geometry contract (geometryContract in
     theme/theme.geometry.manifest.json): each part gets a kind, and its height, padding, gap and corner classes must be
     the kind's. Returns a list of (where, kind, problem, element)."""
-    H = lambda t: re.fullmatch(r"h-(control(-sm|-lg|-xl)?|nested|full|header|[0-9.]+)|size-(control(-sm|-lg|-xl)?|nested|[0-9.]+)|min-h-.+|control-(square-)?(sm|lg)", t)
+    H = lambda t: re.fullmatch(r"h-(control|nested|full|header|[0-9.]+)|size-(control|nested|[0-9.]+)|min-h-.+|control-(square-)?(sm|lg)", t)
     PAD = lambda t: re.fullmatch(r"p[xytbse]?-[a-z0-9]+", t)
     GAP = lambda t: re.fullmatch(r"gap-[a-z0-9-]+", t) and not t.startswith(("gap-x-", "gap-y-"))
-    RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?|rounded-control-(sm|lg|xl)", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
+    RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?|rounded-control-(sm|lg)", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
 
     def is_ctrl(n):
         return n.tag in ("button", "select", "summary") or n.attrs.get("role") in ("tab", "option", "menuitem") or (n.tag == "a" and bool((SIZED_CLASSES | {"h-full"}) & set(n.toks)))

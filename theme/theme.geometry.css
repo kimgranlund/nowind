@@ -81,9 +81,6 @@
   --control-padding-lg: calc(var(--control-height-lg) / 2);
   --control-icon-padding-lg: calc(var(--control-height-lg) / 8);
   --control-icon-box-lg: max(calc(var(--control-height-lg) * var(--icon-box-units) / 8), var(--icon-md));
-  --control-height-xl: calc(11 * var(--spacing));
-  --control-padding-xl: calc(6 * var(--spacing));
-  --control-icon-padding-xl: calc(2.5 * var(--spacing));
   --truncate-bleed: 0.3em;
   --icon-box: calc(var(--icon-box-units) * var(--spacing));
   --icon-sm: calc(var(--F) * 0.875);
@@ -119,7 +116,6 @@
   --radius-xl: calc(var(--radius-control) + 3 * var(--corner-factor) * var(--margin));
   --radius-control-sm: calc(var(--radius-control) * 7 / 8);
   --radius-control-lg: calc(var(--radius-control) * 9 / 8);
-  --radius-control-xl: var(--radius-md);
   --container-padding: var(--page-margin);
 
   --grid-gutter: calc(var(--grid-gutter-factor) * var(--margin));

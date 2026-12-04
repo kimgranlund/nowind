@@ -81,90 +81,6 @@
       "page": "site/docs/classes.html#class-px-nested"
     },
     {
-      "class": "h-control-sm",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-height: var(--control-height-sm)",
-      "page": "site/docs/classes.html#class-h-control-sm"
-    },
-    {
-      "class": "size-control-sm",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-width: var(--control-height-sm); min-height: var(--control-height-sm); aspect-ratio: 1; padding: 0",
-      "page": "site/docs/classes.html#class-size-control-sm"
-    },
-    {
-      "class": "min-w-control-sm",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-width: var(--control-height-sm)",
-      "page": "site/docs/classes.html#class-min-w-control-sm"
-    },
-    {
-      "class": "px-control-sm",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "padding-inline: var(--control-padding-sm)",
-      "page": "site/docs/classes.html#class-px-control-sm"
-    },
-    {
-      "class": "h-control-lg",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-height: var(--control-height-lg)",
-      "page": "site/docs/classes.html#class-h-control-lg"
-    },
-    {
-      "class": "size-control-lg",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-width: var(--control-height-lg); min-height: var(--control-height-lg); aspect-ratio: 1; padding: 0",
-      "page": "site/docs/classes.html#class-size-control-lg"
-    },
-    {
-      "class": "min-w-control-lg",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-width: var(--control-height-lg)",
-      "page": "site/docs/classes.html#class-min-w-control-lg"
-    },
-    {
-      "class": "px-control-lg",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "padding-inline: var(--control-padding-lg)",
-      "page": "site/docs/classes.html#class-px-control-lg"
-    },
-    {
-      "class": "h-control-xl",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-height: var(--control-height-xl)",
-      "page": "site/docs/classes.html#class-h-control-xl"
-    },
-    {
-      "class": "size-control-xl",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-width: var(--control-height-xl); min-height: var(--control-height-xl); aspect-ratio: 1; padding: 0",
-      "page": "site/docs/classes.html#class-size-control-xl"
-    },
-    {
-      "class": "min-w-control-xl",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "min-width: var(--control-height-xl)",
-      "page": "site/docs/classes.html#class-min-w-control-xl"
-    },
-    {
-      "class": "px-control-xl",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "padding-inline: var(--control-padding-xl)",
-      "page": "site/docs/classes.html#class-px-control-xl"
-    },
-    {
       "class": "gap-gutter",
       "category": "Controls and icons",
       "role": false,
@@ -4986,13 +4902,6 @@
       "role": false,
       "declares": "border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-control-lg"
-    },
-    {
-      "class": "rounded-control-xl",
-      "category": "Borders, radius, shadow",
-      "role": false,
-      "declares": "border-radius: var(--radius-control-xl); --_nest: max(0px, calc(var(--radius-control-xl) - var(--_inset) - var(--_bw)))",
-      "page": "site/docs/classes.html#class-rounded-control-xl"
     },
     {
       "class": "rounded-inner",
