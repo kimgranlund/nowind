@@ -1150,25 +1150,15 @@
         },
         "filters": {
           "type": "array",
-          "minItems": 1,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "label": {
-                "type": "string",
-                "description": "The filter's name."
-              },
-              "pressed": {
-                "type": "boolean",
-                "description": "The filter in force."
-              }
-            },
-            "required": [
-              "label"
-            ]
+            "type": "string"
           },
-          "description": "Kinds to narrow the results to (All, Pages, Components), shown as a pressed group under the field."
+          "minItems": 1,
+          "description": "Kinds to narrow the results to (All, Pages, Components), shown as a group under the field; the chosen one is pressed."
+        },
+        "filter": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The filter in force, bound: a click on a filter writes it back. Bind it to a {path} and the surface writes what is entered back to the data model."
         },
         "items": {
           "type": "array",

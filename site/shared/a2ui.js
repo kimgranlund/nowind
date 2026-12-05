@@ -126,7 +126,7 @@ export class Surface {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
         if (MARKS[dom]) {  // options marked by their state: press, select or make current the one whose value is chosen
           const chosen = node[prop] === undefined ? undefined : this.resolve(node[prop]);
-          for (const b of this.#options(id)) mark(b, dom, b.dataset.value === String(chosen));
+          for (const b of this.#options(id, prop)) mark(b, dom, b.dataset.value === String(chosen));
           continue;
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
@@ -311,19 +311,26 @@ export class Surface {
     if (e.key === "ArrowRight" && i < o.cells.length - 1) o.cells[i + 1].focus();
   }
 
-  // A component's options: the elements carrying a value (a bare data-value only prints one).
-  #options(id) { return [...this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]:not([data-value=""])`)].filter((o) => o.closest("[data-a2ui-node]").dataset.a2uiNode === id); }
+  // A component's options for a marked prop: the elements carrying a value (a bare data-value only prints one). A
+  // component with two marked props (a palette's results and its filters) names the second's options with data-for;
+  // options with no data-for belong to its first.
+  #options(id, prop) {
+    const node = this.nodes.get(id), first = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).find(([, d]) => MARKS[d])?.[0];
+    return [...this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-value]:not([data-value=""])`)]
+      .filter((o) => o.closest("[data-a2ui-node]").dataset.a2uiNode === id && (o.dataset.for || first) === (prop || first));
+  }
 
   // Marked options (bind: pressed, selected or current): a click on an option chooses it, writes it to the bound path,
   // moves the mark and closes the popover it sits in; previous and next keys (data-action) move the mark one option.
   #pick(e) {
     const hit = e.target.closest('[data-value]:not([data-value=""]), [data-action="previous"], [data-action="next"]'), wrap = hit?.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    const [prop, dom] = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).find(([, d]) => MARKS[d]) || [];
+    const marked = Object.entries(this.contracts[node?.component]?.a2ui?.bind || {}).filter(([, d]) => MARKS[d]);
+    const [prop, dom] = (hit?.dataset.for ? marked.find(([p]) => p === hit.dataset.for) : marked[0]) || [];
     if (!prop) return;
     // A link with somewhere to go and nothing listening (no bound value, no action) just goes there.
     if (hit.matches("a") && !hit.dataset.action && !isPath(node[prop]) && !node.action && hit.getAttribute("href") && hit.getAttribute("href") !== "#") return;
-    const options = this.#options(node.id);
+    const options = this.#options(node.id, prop);
     let b = hit;
     if (hit.dataset.action) {
       const i = options.findIndex((o) => o.getAttribute(MARKS[dom]) === MARKS_ON[dom]);
@@ -397,7 +404,7 @@ export class Surface {
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node?.action || !e.target.closest("button, a, [role=option]")) return;  // a button's press, or a link that sends an action instead of going
+    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for]")) return;  // a filter chooses, it doesn't act  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));

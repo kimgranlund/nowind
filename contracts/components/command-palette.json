@@ -8,7 +8,8 @@
     "name": "CommandPalette",
     "bind": {
       "query": "value",
-      "value": "selected"
+      "value": "selected",
+      "filter": "pressed"
     }
   },
   "description": "A search field with a close button, an optional row of filters, results in groups, one line each, with the active result selected and marked with the Enter key, and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it; Tab moves to the filters.",
@@ -29,19 +30,12 @@
       "description": "What is typed, bound."
     },
     "filters": {
-      "type": "items",
-      "description": "Kinds to narrow the results to (All, Pages, Components), shown as a pressed group under the field.",
-      "fields": {
-        "label": {
-          "type": "string",
-          "description": "The filter's name.",
-          "required": true
-        },
-        "pressed": {
-          "type": "boolean",
-          "description": "The filter in force."
-        }
-      }
+      "type": "options",
+      "description": "Kinds to narrow the results to (All, Pages, Components), shown as a group under the field; the chosen one is pressed."
+    },
+    "filter": {
+      "type": "string",
+      "description": "The filter in force, bound: a click on a filter writes it back."
     },
     "items": {
       "type": "items",
@@ -144,13 +138,15 @@
                 "class": "inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer",
                 "attrs": {
                   "type": "button",
-                  "aria-pressed": "{?item.pressed:true:false}"
+                  "data-value": "{item}",
+                  "data-for": "filter",
+                  "aria-pressed": "{?item=@filter:true:false}"
                 },
                 "children": [
                   {
                     "part": "filter-label",
                     "element": "span",
-                    "text": "{item.label}"
+                    "text": "{item}"
                   }
                 ]
               }
@@ -358,17 +354,11 @@
           }
         ],
         "filters": [
-          {
-            "label": "All",
-            "pressed": true
-          },
-          {
-            "label": "Files"
-          },
-          {
-            "label": "People"
-          }
-        ]
+          "All",
+          "Files",
+          "People"
+        ],
+        "filter": "All"
       }
     }
   ],

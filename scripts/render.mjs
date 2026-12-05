@@ -171,6 +171,8 @@ function markChosen(contract, props, html) {
   // Children rendered into a slot are already-drawn markup; their options are theirs, so a match inside one is skipped.
   const kids = Object.entries(contract.props || {}).filter(([, p]) => p.type === "children").flatMap(([k]) => [].concat(props[k] || []))
     .filter((c) => typeof c === "string" && c).map((c) => { const at = html.indexOf(c); return at < 0 ? null : [at, at + c.length]; }).filter(Boolean);
+  // A component with two marked props names the second's options with data-for; options with none belong to the first.
+  const first = Object.entries(contract.a2ui?.bind || {}).find(([, d]) => MARKS[d])?.[0];
   for (const [prop, dom] of Object.entries(contract.a2ui?.bind || {})) {
     const value = props[prop];
     if (!MARKS[dom] || value === undefined || value === null || value === "") continue;
@@ -180,6 +182,7 @@ function markChosen(contract, props, html) {
     let m;
     while ((m = re.exec(html))) {
       if (kids.some(([a, b]) => m.index >= a && m.index < b)) continue;
+      if (((m[0].match(/\sdata-for="([^"]*)"/) || [])[1] || first) !== prop) continue;
       const tag = m[0], marked = new RegExp(`\\s${attr}="[^"]*"`).test(tag) ? tag.replace(new RegExp(`(\\s${attr}=")[^"]*"`), `$1${on}"`) : tag.replace(/>$/, ` ${attr}="${on}">`);
       html = html.slice(0, m.index) + marked + html.slice(m.index + tag.length);
       break;
