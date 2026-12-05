@@ -1342,11 +1342,11 @@ COMPONENTS = [
         "slug": "code-block", "since": "0.20.0", "name": "Code block", "icon": "ph-code", "group": "Data display",
         "summary": "A <code>&lt;figure&gt;</code> with a caption naming the file and a copy button, over a <code>&lt;pre&gt;</code> that scrolls sideways rather than wrap.",
         "html": f"""<figure class="flex flex-col rounded-md bg-neutral-1 border border-neutral-4 overflow-hidden max-w-form">
-  <figcaption class="flex items-center justify-between gap-4 ps-6 pe-3 py-1 border-b border-neutral-4">
+  <figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-4">
     <span class="text-sm font-mono fg-neutral-11">index.html</span>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Copy code"><i class="icon ph ph-copy"></i></button>
   </figcaption>
-  <pre class="p-6 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
+  <pre class="px-4 py-3 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
 </figure>""",
         "use": ["Name the file or language in the caption.", "Let long lines scroll (<code>overflow-x-auto</code>) so the code keeps its shape."],
         "avoid": ["Wrapping code lines; it changes what the code looks like."],

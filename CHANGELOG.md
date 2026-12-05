@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Code block component insets like a table: its caption starts `ps-4` and its code is `px-4 py-3` (was `ps-6` and `p-6`), as the docs' own code blocks do. The agent chat's code blocks follow.
+
 - A widget clips its content inside its border (`overflow-clip`, was `clip-rounded-md`, which clipped at the border's outer edge), so a photo or a fill at its edge no longer paints over the border's curve.
 
 - Alpha fills take hover and state variants: `bg-neutral-a2` to `-a5`, `bg-accent-1-a2` to `-a5` and `bg-danger-a2` to `-a5` (`hover:bg-accent-1-a3`, `active:bg-accent-1-a4`, `has-checked:` and the rest). Joined choice cards use them: hover tints the row with the accent (`hover:bg-accent-1-a3 active:bg-accent-1-a4`) in place of the neutral `state` wash, which turned a row grey before it turned blue when chosen.

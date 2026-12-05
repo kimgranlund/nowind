@@ -28,7 +28,7 @@
       {
         "part": "caption",
         "element": "figcaption",
-        "class": "flex items-center justify-between gap-4 ps-6 pe-3 py-1 border-b border-neutral-4",
+        "class": "flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-4",
         "children": [
           {
             "part": "file",
@@ -58,7 +58,7 @@
       {
         "part": "pre",
         "element": "pre",
-        "class": "p-6 overflow-x-auto",
+        "class": "px-4 py-3 overflow-x-auto",
         "children": [
           {
             "part": "code",

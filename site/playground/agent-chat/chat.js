@@ -43,7 +43,7 @@
         }
       }
       if (parts[i + 2] !== undefined) {
-        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-4 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-6 pe-3 py-1 border-b border-neutral-4"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="p-6 overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
+        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-4 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-4"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
       }
     }
     return out.join("");
