@@ -580,7 +580,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         // costs a fresh layout for every box measured after it).
         const cardPad = () => { const key = `${c.getPropertyValue("--space-md")}|${c.fontSize}`; if (!padCache.has(key)) { const d = document.createElement("div"); d.style.paddingInlineStart = "var(--space-md)"; e.append(d); padCache.set(key, px(cs(d).paddingInlineStart)); d.remove(); } return padCache.get(key); };
         const atEdge = (k, depth = 0) => { if (!visible(k)) return null; if (surface(k)) return k; if (depth >= 2 || cs(k).paddingInlineStart !== "0px") return null; const f = k.firstElementChild; return f && Math.abs(R(f).left - R(k).left) < 1 ? atEdge(f, depth + 1) : null; };
-        const insets = [...e.children].map((k) => atEdge(k)).filter((k) => k && !k.matches("figure, [data-example], details, dialog, pre")).map((k) => {
+        const insets = [...e.children].map((k) => atEdge(k)).filter((k) => k && !k.matches("figure, [data-example], [data-dont] > *, details, dialog, pre")).map((k) => {
           const kc = cs(k), table = k.matches("table") ? k : (k.firstElementChild && k.firstElementChild.matches("table") ? k.firstElementChild : null);
           const cell = table && table.querySelector("th, td");
           if (px(kc.borderLeftWidth) >= 3) return null;  // a callout's start rule sets it apart on purpose

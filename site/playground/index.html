@@ -75,13 +75,13 @@
       <p class="text-base fg-neutral-11 max-w-text">Each demo is a small project in its own folder under <code>site/playground</code>, built from Nowind classes and its own data files. They run as static pages; the ones that call a model talk to a local gateway that <code>node scripts/serve.mjs</code> mounts, and play a recorded session where none answers.</p>
     </div>
     <ul role="list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <li>
+      <li class="max-w-text">
         <a href="agent-chat/index.html" class="flex flex-col gap-1 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
           <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ph-chat-circle-dots fg-accent-1-11"></i><span>Agent chat</span></span>
           <span class="text-sm fg-neutral-11">An agent that knows Nowind's classes, components and theme, attached as context. Defined by three files after maison-ui: a session, a gateway and a context, each with a JSON Schema.</span>
         </a>
       </li>
-      <li>
+      <li class="max-w-text">
         <a href="a2ui/index.html" class="flex flex-col gap-1 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
           <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ph-squares-four fg-accent-1-11"></i><span>A2UI surface</span></span>
           <span class="text-sm fg-neutral-11">A2UI messages drawn with Nowind's component contracts: edit the messages, use the form, and watch the data model and the actions it sends.</span>
