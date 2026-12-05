@@ -376,7 +376,7 @@ BLOCKS = [
 </button>
 </div>
 <div class="flex flex-col gap-4 grow basis-0 min-w-0 min-h-0 p-6">
-<div class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You">
+<div class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-none bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You">
 <p class="text-base fg-accent-1-contrast">What changed since 0.24?</p>
 </div>
 <div role="article" aria-label="Agent">
