@@ -18,7 +18,7 @@
         <i class="icon ph ph-magnifying-glass fg-neutral-11"></i>
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
-          class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-lg outline-0">
+          class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
         <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i class="icon ph ph-x"></i></button>
       </div>
       <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
@@ -54,7 +54,7 @@
       <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
  <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
-        <i class="icon icon-sm ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
+        <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
       </a></li>`;
 
   function render() {
