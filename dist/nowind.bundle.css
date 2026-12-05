@@ -5395,6 +5395,10 @@
     .hover\:bg-accent-1-10:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-10); }
     .hover\:fg-accent-1-11:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
     .hover\:fg-accent-1-12:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-12); }
+    .hover\:bg-accent-1-a2:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a2); }
+    .hover\:bg-accent-1-a3:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a3); }
+    .hover\:bg-accent-1-a4:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a4); }
+    .hover\:bg-accent-1-a5:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a5); }
     .hover\:fg-accent-1-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-accent-2-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-accent-3-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5411,6 +5415,10 @@
     .hover\:bg-danger-10:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-10); }
     .hover\:fg-danger-11:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-11); --_wash: var(--danger-9); }
     .hover\:fg-danger-12:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-12); }
+    .hover\:bg-danger-a2:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a2); }
+    .hover\:bg-danger-a3:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a3); }
+    .hover\:bg-danger-a4:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a4); }
+    .hover\:bg-danger-a5:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a5); }
     .hover\:fg-danger-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-info-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--info-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-neutral-1:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-1); }
@@ -5427,6 +5435,10 @@
     .hover\:bg-neutral-10:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-10); }
     .hover\:fg-neutral-11:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-11); }
     .hover\:fg-neutral-12:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-12); }
+    .hover\:bg-neutral-a2:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a2); }
+    .hover\:bg-neutral-a3:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a3); }
+    .hover\:bg-neutral-a4:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a4); }
+    .hover\:bg-neutral-a5:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a5); }
     .hover\:fg-neutral-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-success-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--success-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-warning-contrast:hover:where(:not(:disabled, [aria-disabled="true"])) { color: var(--warning-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5536,6 +5548,10 @@
     .hover\:bg-accent-1-10:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-10); }
     .hover\:fg-accent-1-11:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
     .hover\:fg-accent-1-12:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-12); }
+    .hover\:bg-accent-1-a2:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a2); }
+    .hover\:bg-accent-1-a3:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a3); }
+    .hover\:bg-accent-1-a4:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a4); }
+    .hover\:bg-accent-1-a5:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-a5); }
     .hover\:fg-accent-1-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-accent-2-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-accent-3-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5552,6 +5568,10 @@
     .hover\:bg-danger-10:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-10); }
     .hover\:fg-danger-11:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-11); --_wash: var(--danger-9); }
     .hover\:fg-danger-12:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-12); }
+    .hover\:bg-danger-a2:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a2); }
+    .hover\:bg-danger-a3:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a3); }
+    .hover\:bg-danger-a4:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a4); }
+    .hover\:bg-danger-a5:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--danger-a5); }
     .hover\:fg-danger-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-info-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--info-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-neutral-1:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-1); }
@@ -5568,6 +5588,10 @@
     .hover\:bg-neutral-10:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-10); }
     .hover\:fg-neutral-11:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-11); }
     .hover\:fg-neutral-12:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-12); }
+    .hover\:bg-neutral-a2:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a2); }
+    .hover\:bg-neutral-a3:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a3); }
+    .hover\:bg-neutral-a4:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a4); }
+    .hover\:bg-neutral-a5:active:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--neutral-a5); }
     .hover\:fg-neutral-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-success-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--success-contrast); --_wash: var(--neutral-contrast-black); }
     .hover\:fg-warning-contrast:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--warning-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5676,6 +5700,10 @@
   .active\:bg-accent-1-10:active { background-color: var(--accent-1-10); }
   .active\:fg-accent-1-11:active { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .active\:fg-accent-1-12:active { color: var(--accent-1-12); }
+  .active\:bg-accent-1-a2:active { background-color: var(--accent-1-a2); }
+  .active\:bg-accent-1-a3:active { background-color: var(--accent-1-a3); }
+  .active\:bg-accent-1-a4:active { background-color: var(--accent-1-a4); }
+  .active\:bg-accent-1-a5:active { background-color: var(--accent-1-a5); }
   .active\:fg-accent-1-contrast:active { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .active\:fg-accent-2-contrast:active { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .active\:fg-accent-3-contrast:active { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5694,6 +5722,10 @@
   .active\:bg-neutral-10:active { background-color: var(--neutral-10); }
   .active\:fg-neutral-11:active { color: var(--neutral-11); }
   .active\:fg-neutral-12:active { color: var(--neutral-12); }
+  .active\:bg-neutral-a2:active { background-color: var(--neutral-a2); }
+  .active\:bg-neutral-a3:active { background-color: var(--neutral-a3); }
+  .active\:bg-neutral-a4:active { background-color: var(--neutral-a4); }
+  .active\:bg-neutral-a5:active { background-color: var(--neutral-a5); }
   .active\:fg-neutral-contrast:active { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .active\:bg-scrim:active { background-color: var(--scrim); }
   .active\:bg-inverse:active { background-color: var(--bg-inverse); }
@@ -5762,6 +5794,10 @@
   .selected\:bg-accent-1-10[aria-selected="true"] { background-color: var(--accent-1-10); }
   .selected\:fg-accent-1-11[aria-selected="true"] { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .selected\:fg-accent-1-12[aria-selected="true"] { color: var(--accent-1-12); }
+  .selected\:bg-accent-1-a2[aria-selected="true"] { background-color: var(--accent-1-a2); }
+  .selected\:bg-accent-1-a3[aria-selected="true"] { background-color: var(--accent-1-a3); }
+  .selected\:bg-accent-1-a4[aria-selected="true"] { background-color: var(--accent-1-a4); }
+  .selected\:bg-accent-1-a5[aria-selected="true"] { background-color: var(--accent-1-a5); }
   .selected\:fg-accent-1-contrast[aria-selected="true"] { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .selected\:fg-accent-2-contrast[aria-selected="true"] { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .selected\:fg-accent-3-contrast[aria-selected="true"] { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5780,6 +5816,10 @@
   .selected\:bg-neutral-10[aria-selected="true"] { background-color: var(--neutral-10); }
   .selected\:fg-neutral-11[aria-selected="true"] { color: var(--neutral-11); }
   .selected\:fg-neutral-12[aria-selected="true"] { color: var(--neutral-12); }
+  .selected\:bg-neutral-a2[aria-selected="true"] { background-color: var(--neutral-a2); }
+  .selected\:bg-neutral-a3[aria-selected="true"] { background-color: var(--neutral-a3); }
+  .selected\:bg-neutral-a4[aria-selected="true"] { background-color: var(--neutral-a4); }
+  .selected\:bg-neutral-a5[aria-selected="true"] { background-color: var(--neutral-a5); }
   .selected\:fg-neutral-contrast[aria-selected="true"] { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .selected\:bg-scrim[aria-selected="true"] { background-color: var(--scrim); }
   .selected\:bg-inverse[aria-selected="true"] { background-color: var(--bg-inverse); }
@@ -5831,6 +5871,10 @@
   .current\:bg-accent-1-10:is([aria-current]:not([aria-current="false"])) { background-color: var(--accent-1-10); }
   .current\:fg-accent-1-11:is([aria-current]:not([aria-current="false"])) { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .current\:fg-accent-1-12:is([aria-current]:not([aria-current="false"])) { color: var(--accent-1-12); }
+  .current\:bg-accent-1-a2:is([aria-current]:not([aria-current="false"])) { background-color: var(--accent-1-a2); }
+  .current\:bg-accent-1-a3:is([aria-current]:not([aria-current="false"])) { background-color: var(--accent-1-a3); }
+  .current\:bg-accent-1-a4:is([aria-current]:not([aria-current="false"])) { background-color: var(--accent-1-a4); }
+  .current\:bg-accent-1-a5:is([aria-current]:not([aria-current="false"])) { background-color: var(--accent-1-a5); }
   .current\:fg-accent-1-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .current\:fg-accent-2-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .current\:fg-accent-3-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5849,6 +5893,10 @@
   .current\:bg-neutral-10:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-10); }
   .current\:fg-neutral-11:is([aria-current]:not([aria-current="false"])) { color: var(--neutral-11); }
   .current\:fg-neutral-12:is([aria-current]:not([aria-current="false"])) { color: var(--neutral-12); }
+  .current\:bg-neutral-a2:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-a2); }
+  .current\:bg-neutral-a3:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-a3); }
+  .current\:bg-neutral-a4:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-a4); }
+  .current\:bg-neutral-a5:is([aria-current]:not([aria-current="false"])) { background-color: var(--neutral-a5); }
   .current\:fg-neutral-contrast:is([aria-current]:not([aria-current="false"])) { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .current\:bg-scrim:is([aria-current]:not([aria-current="false"])) { background-color: var(--scrim); }
   .current\:bg-inverse:is([aria-current]:not([aria-current="false"])) { background-color: var(--bg-inverse); }
@@ -5900,6 +5948,10 @@
   .pressed\:bg-accent-1-10[aria-pressed="true"] { background-color: var(--accent-1-10); }
   .pressed\:fg-accent-1-11[aria-pressed="true"] { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .pressed\:fg-accent-1-12[aria-pressed="true"] { color: var(--accent-1-12); }
+  .pressed\:bg-accent-1-a2[aria-pressed="true"] { background-color: var(--accent-1-a2); }
+  .pressed\:bg-accent-1-a3[aria-pressed="true"] { background-color: var(--accent-1-a3); }
+  .pressed\:bg-accent-1-a4[aria-pressed="true"] { background-color: var(--accent-1-a4); }
+  .pressed\:bg-accent-1-a5[aria-pressed="true"] { background-color: var(--accent-1-a5); }
   .pressed\:fg-accent-1-contrast[aria-pressed="true"] { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .pressed\:fg-accent-2-contrast[aria-pressed="true"] { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .pressed\:fg-accent-3-contrast[aria-pressed="true"] { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5918,6 +5970,10 @@
   .pressed\:bg-neutral-10[aria-pressed="true"] { background-color: var(--neutral-10); }
   .pressed\:fg-neutral-11[aria-pressed="true"] { color: var(--neutral-11); }
   .pressed\:fg-neutral-12[aria-pressed="true"] { color: var(--neutral-12); }
+  .pressed\:bg-neutral-a2[aria-pressed="true"] { background-color: var(--neutral-a2); }
+  .pressed\:bg-neutral-a3[aria-pressed="true"] { background-color: var(--neutral-a3); }
+  .pressed\:bg-neutral-a4[aria-pressed="true"] { background-color: var(--neutral-a4); }
+  .pressed\:bg-neutral-a5[aria-pressed="true"] { background-color: var(--neutral-a5); }
   .pressed\:fg-neutral-contrast[aria-pressed="true"] { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .pressed\:bg-scrim[aria-pressed="true"] { background-color: var(--scrim); }
   .pressed\:bg-inverse[aria-pressed="true"] { background-color: var(--bg-inverse); }
@@ -5969,6 +6025,10 @@
   .expanded\:bg-accent-1-10[aria-expanded="true"] { background-color: var(--accent-1-10); }
   .expanded\:fg-accent-1-11[aria-expanded="true"] { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .expanded\:fg-accent-1-12[aria-expanded="true"] { color: var(--accent-1-12); }
+  .expanded\:bg-accent-1-a2[aria-expanded="true"] { background-color: var(--accent-1-a2); }
+  .expanded\:bg-accent-1-a3[aria-expanded="true"] { background-color: var(--accent-1-a3); }
+  .expanded\:bg-accent-1-a4[aria-expanded="true"] { background-color: var(--accent-1-a4); }
+  .expanded\:bg-accent-1-a5[aria-expanded="true"] { background-color: var(--accent-1-a5); }
   .expanded\:fg-accent-1-contrast[aria-expanded="true"] { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .expanded\:fg-accent-2-contrast[aria-expanded="true"] { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .expanded\:fg-accent-3-contrast[aria-expanded="true"] { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -5987,6 +6047,10 @@
   .expanded\:bg-neutral-10[aria-expanded="true"] { background-color: var(--neutral-10); }
   .expanded\:fg-neutral-11[aria-expanded="true"] { color: var(--neutral-11); }
   .expanded\:fg-neutral-12[aria-expanded="true"] { color: var(--neutral-12); }
+  .expanded\:bg-neutral-a2[aria-expanded="true"] { background-color: var(--neutral-a2); }
+  .expanded\:bg-neutral-a3[aria-expanded="true"] { background-color: var(--neutral-a3); }
+  .expanded\:bg-neutral-a4[aria-expanded="true"] { background-color: var(--neutral-a4); }
+  .expanded\:bg-neutral-a5[aria-expanded="true"] { background-color: var(--neutral-a5); }
   .expanded\:fg-neutral-contrast[aria-expanded="true"] { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .expanded\:bg-scrim[aria-expanded="true"] { background-color: var(--scrim); }
   .expanded\:bg-inverse[aria-expanded="true"] { background-color: var(--bg-inverse); }
@@ -6035,6 +6099,10 @@
   .open\:bg-accent-1-10:is([open], :popover-open) { background-color: var(--accent-1-10); }
   .open\:fg-accent-1-11:is([open], :popover-open) { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .open\:fg-accent-1-12:is([open], :popover-open) { color: var(--accent-1-12); }
+  .open\:bg-accent-1-a2:is([open], :popover-open) { background-color: var(--accent-1-a2); }
+  .open\:bg-accent-1-a3:is([open], :popover-open) { background-color: var(--accent-1-a3); }
+  .open\:bg-accent-1-a4:is([open], :popover-open) { background-color: var(--accent-1-a4); }
+  .open\:bg-accent-1-a5:is([open], :popover-open) { background-color: var(--accent-1-a5); }
   .open\:fg-accent-1-contrast:is([open], :popover-open) { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .open\:fg-accent-2-contrast:is([open], :popover-open) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .open\:fg-accent-3-contrast:is([open], :popover-open) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -6053,6 +6121,10 @@
   .open\:bg-neutral-10:is([open], :popover-open) { background-color: var(--neutral-10); }
   .open\:fg-neutral-11:is([open], :popover-open) { color: var(--neutral-11); }
   .open\:fg-neutral-12:is([open], :popover-open) { color: var(--neutral-12); }
+  .open\:bg-neutral-a2:is([open], :popover-open) { background-color: var(--neutral-a2); }
+  .open\:bg-neutral-a3:is([open], :popover-open) { background-color: var(--neutral-a3); }
+  .open\:bg-neutral-a4:is([open], :popover-open) { background-color: var(--neutral-a4); }
+  .open\:bg-neutral-a5:is([open], :popover-open) { background-color: var(--neutral-a5); }
   .open\:fg-neutral-contrast:is([open], :popover-open) { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .open\:bg-scrim:is([open], :popover-open) { background-color: var(--scrim); }
   .open\:bg-inverse:is([open], :popover-open) { background-color: var(--bg-inverse); }
@@ -6168,6 +6240,10 @@
   .has-checked\:bg-accent-1-10:has(:checked) { background-color: var(--accent-1-10); }
   .has-checked\:fg-accent-1-11:has(:checked) { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   .has-checked\:fg-accent-1-12:has(:checked) { color: var(--accent-1-12); }
+  .has-checked\:bg-accent-1-a2:has(:checked) { background-color: var(--accent-1-a2); }
+  .has-checked\:bg-accent-1-a3:has(:checked) { background-color: var(--accent-1-a3); }
+  .has-checked\:bg-accent-1-a4:has(:checked) { background-color: var(--accent-1-a4); }
+  .has-checked\:bg-accent-1-a5:has(:checked) { background-color: var(--accent-1-a5); }
   .has-checked\:fg-accent-1-contrast:has(:checked) { color: var(--accent-1-contrast); --_wash: var(--neutral-contrast-black); }
   .has-checked\:fg-accent-2-contrast:has(:checked) { color: var(--accent-2-contrast); --_wash: var(--neutral-contrast-black); }
   .has-checked\:fg-accent-3-contrast:has(:checked) { color: var(--accent-3-contrast); --_wash: var(--neutral-contrast-black); }
@@ -6186,6 +6262,10 @@
   .has-checked\:bg-neutral-10:has(:checked) { background-color: var(--neutral-10); }
   .has-checked\:fg-neutral-11:has(:checked) { color: var(--neutral-11); }
   .has-checked\:fg-neutral-12:has(:checked) { color: var(--neutral-12); }
+  .has-checked\:bg-neutral-a2:has(:checked) { background-color: var(--neutral-a2); }
+  .has-checked\:bg-neutral-a3:has(:checked) { background-color: var(--neutral-a3); }
+  .has-checked\:bg-neutral-a4:has(:checked) { background-color: var(--neutral-a4); }
+  .has-checked\:bg-neutral-a5:has(:checked) { background-color: var(--neutral-a5); }
   .has-checked\:fg-neutral-contrast:has(:checked) { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .has-checked\:bg-scrim:has(:checked) { background-color: var(--scrim); }
   .has-checked\:bg-inverse:has(:checked) { background-color: var(--bg-inverse); }
@@ -6239,6 +6319,10 @@
   .disabled\:bg-neutral-10:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-10); }
   .disabled\:fg-neutral-11:is(:disabled, [aria-disabled="true"]) { color: var(--neutral-11); }
   .disabled\:fg-neutral-12:is(:disabled, [aria-disabled="true"]) { color: var(--neutral-12); }
+  .disabled\:bg-neutral-a2:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-a2); }
+  .disabled\:bg-neutral-a3:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-a3); }
+  .disabled\:bg-neutral-a4:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-a4); }
+  .disabled\:bg-neutral-a5:is(:disabled, [aria-disabled="true"]) { background-color: var(--neutral-a5); }
   .disabled\:fg-neutral-contrast:is(:disabled, [aria-disabled="true"]) { color: var(--neutral-contrast); --_wash: var(--neutral-contrast-black); }
   .disabled\:bg-scrim:is(:disabled, [aria-disabled="true"]) { background-color: var(--scrim); }
   .disabled\:bg-inverse:is(:disabled, [aria-disabled="true"]) { background-color: var(--bg-inverse); }

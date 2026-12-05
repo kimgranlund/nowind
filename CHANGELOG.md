@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Alpha fills take hover and state variants: `bg-neutral-a2` to `-a5`, `bg-accent-1-a2` to `-a5` and `bg-danger-a2` to `-a5` (`hover:bg-accent-1-a3`, `active:bg-accent-1-a4`, `has-checked:` and the rest). Joined choice cards use them: hover tints the row with the accent (`hover:bg-accent-1-a3 active:bg-accent-1-a4`) in place of the neutral `state` wash, which turned a row grey before it turned blue when chosen.
+
 - A user message's tail corner is square (`rounded-ee-none`, was `rounded-ee-xs`), so the bubble points at its sender. The Message contract, its patterns, the app shell block and the agent chat follow.
 
 - The composer's round keys (Attach, Dictate, Send) sit `px-2 pb-2` from its edge, was `px-inset pb-inset`, so they follow the box's `rounded-lg` corner instead of crowding it (7.6px from the edge where the corner needs 7.3px; was 3.3px). The Composer contract, its docs, the app shell block and the agent chat follow.

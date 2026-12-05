@@ -184,7 +184,7 @@
                 "list": "",
                 "chips": "",
                 "cards": "rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4",
-                "joined": "state bg-neutral-1 has-checked:bg-accent-1-4"
+                "joined": "bg-neutral-1 hover:bg-accent-1-a3 active:bg-accent-1-a4 has-checked:bg-accent-1-4"
               }
             }
           }
