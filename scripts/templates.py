@@ -371,7 +371,7 @@ def doc_page(current, title, article_html, toc_items=None, wide=False, sidebar_o
     if len(desc) > 160: desc = desc[:157].rsplit(" ", 1)[0] + "…"
     return (HEAD.format(title=E(title), description=E(desc), head_extra=HEAD_EXTRA + head_extra) + top(path) +
 f"""<div class="px-6">
-<main id="content" class="tier-content">
+<main id="content" class="tier-product">
   <div class="grid grid-cols-12 gap-x-3">
         {article_html}
         {prev_next(path)}  </div>
@@ -400,7 +400,7 @@ def guide():
 <div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">…site map button, search, previous and next…</div>
 </div>
 <div class="px-6">
-<main class="tier-content">
+<main class="tier-product">
   <div class="grid grid-cols-12 gap-x-3">…page head, blocks…</div>
 </main>
 </div>"""),
@@ -420,7 +420,7 @@ def guide():
             ]),
         ),
         section("measure", "The reading column",
-            p("Prose stops at <code>max-w-text</code>, 68 characters of its own font. The article is a <code>tier-content</code> region, so its spacing and its measure grow with the tier's larger base size."),
+            p("Prose stops at <code>max-w-text</code>, 68 characters of its own font. The main region is <code>tier-product</code>, so the body text is the base size you choose; the display settings switch it to <code>tier-content</code> or <code>tier-brand</code>, and its spacing and measure grow with the tier's larger base size."),
             callout("tip", "Put the tier on <code>main</code> only. The band and the section row stay in the product tier, so they look the same on every page."),
         ),
         section("type", "Four type sizes",
@@ -683,7 +683,7 @@ def index():
         ["Site map", "A <code>popovertarget</code> button naming the section and page; the popover <code>anchor-bottom max-w-measure max-h-below-header overflow-y-auto</code>"],
         ["Search field", "A button that looks like a field: <code>grow max-w-form h-8 ps-1 pe-4 border bg-neutral-2 cursor-text</code> with <code>data-search-open</code>"],
         ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8</code>; previous and next <code>size-8 p-0 border</code>"],
-        ["Main grid", "<code>tier-content px-6</code>, inner <code>grid grid-cols-12 gap-x-3</code>"],
+        ["Main grid", "<code>tier-product px-6</code>, inner <code>grid grid-cols-12 gap-x-3</code>"],
         ["Page head", "<code>col-span-12 flex flex-col gap-1 pt-8 pb-12</code>; title <code>text-4xl font-extrabold font-display tracking-tight</code>"],
         ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-3 pt-4 pb-12 border-t border-neutral-8</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
         ["Callout", "<code>flex gap-1 p-6 border-s-4 border-info-7 bg-info-3</code>"],

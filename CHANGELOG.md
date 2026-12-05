@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The site reads at the base size.** Every page's main region is `tier-product` (it was `tier-content`, 2px larger), so the base size in the display settings is the body size you read, and titles are one step above it. The Tier setting still switches it to content or brand.
+
 ## 0.31.1 (2026-12-04)
 
 - **Icons as bullets.** `items-first-line` on a row centres each `.icon` child on the row's first line of text, however the text wraps: the icon box is one line tall (`1lh`, carried in a registered `--first-line` so the icon's own size doesn't change it). The component pages' Use and Avoid lists, the don'ts, the pricing features and the callout use it. The examples lint rejects a row led by an icon with no alignment, and a first-line row whose text size isn't its first line's.
