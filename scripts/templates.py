@@ -38,7 +38,7 @@ HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html"
 ORDER = [path for _, pages in SECTIONS for path, _ in pages]
 LABELS = {path: label for _, pages in SECTIONS for path, label in pages}
 TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/states.html": "States and variants",
-          "docs/materials.html": "Materials", "docs/recipes.html": "Recipes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Lay out a docs page", "docs/reference.html": "Page grid and shell",
+          "docs/materials.html": "Materials", "docs/recipes.html": "Recipes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Page layout", "docs/reference.html": "Page grid and shell",
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
           "docs/classes.html": "Classes", "docs/roles.html": "Role classes"}
@@ -386,7 +386,7 @@ f"""<div class="px-6">
 def guide():
     toc_items = []
     art = "\n        ".join([
-        page_head("Guide", "Lay out a docs page",
+        page_head("Guide", "Page layout",
                   "Build a documentation page from Nowind's space scale, its 12-column grid and four type sizes, in raw utilities only. Every part on this page is the template you can copy.",
                   "Applies to Nowind __VERSION__"),
         section("frame", "The frame",
@@ -451,7 +451,7 @@ def guide():
             callout("note", "The search script is the only script every page loads. Without it the band, the section row and every link still work."),
         ),
     ])
-    return doc_page("guide.html", "Lay out a docs page", art, toc_items)
+    return doc_page("guide.html", "Page layout", art, toc_items)
 
 
 def radius_section():
@@ -615,7 +615,7 @@ def changelog():
 
 def docs_home():
     entries = [
-        ("guide.html", "ph-book-open", "Guide", "Lay out a docs page: the band, the grid, the label column and four type sizes."),
+        ("guide.html", "ph-book-open", "Guide", "How a docs page is laid out: the band, the grid, the label column and four type sizes."),
         ("reference.html", "ph-grid-four", "Reference", "Every grid, shell, level and tier class with its declaration and where it comes from."),
         ("classes.html", "ph-list-bullets", "Classes", "Every class and what it declares, regular and role, with a filter."),
         ("components-index.html", "ph-squares-four", "Components", "Buttons, forms, tables and dialogs built only from utility classes."),
