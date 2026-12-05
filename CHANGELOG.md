@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.31.2 (2026-12-05)
+
 - **The site reads at the base size.** Every page's main region is `tier-product` (it was `tier-content`, 2px larger), so the base size in the display settings is the body size you read, and titles are one step above it. The Tier setting still switches it to content or brand.
 
 ## 0.31.1 (2026-12-04)
