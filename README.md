@@ -142,7 +142,7 @@ Nowind's own systems act on that base:
 
 ### Radius and nesting
 
-One unit runs the radius scale: each step is one margin from the next (`rounded-xs` control − M, `rounded-sm` the control, `rounded-md` + M for cards and popovers, `rounded-lg` + 2M for dialogs, `rounded-xl` + 3M). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border.
+One unit runs the radius scale: each step is one margin from the next (`rounded-xs` control − M, `rounded-sm` the control, `rounded-md` + M for cards and popovers, `rounded-lg` + 2M for dialogs, `rounded-xl` + 3M; below them `rounded-2xs`, half of `rounded-xs`, for a corner that almost points, such as a message tail). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border.
 
 ```html
 <div popover class="p-inset rounded-md border">
@@ -213,7 +213,7 @@ Every class and its declarations: [classes.md](classes.md), or browse them as [r
 | Spacing | `p-4`, `px-6`, `mt-3`, `-mt-px`, `gap-2.5`, `space-y-4` (and the named `p-md`, `gap-sm`), `mx-auto`, `p-inset` |
 | Type | `text-xs` … `text-6xl`, `font-medium` … `font-extrabold`, `font-display`, `font-mono`, `tracking-tight`, `uppercase`, `tabular-nums`, `truncate` |
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
-| Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
+| Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-2xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
 | Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; the sizes `control-sm` and `control-lg` (28 and 36px at a 16px base: the default scaled by its height, padding, icon box and corner included, with `control-square-sm`, `-lg` and `rounded-control-sm`, `-lg`); `icon`, `icon-sm`, `icon-lg`. The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |

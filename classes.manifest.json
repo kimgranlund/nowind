@@ -4848,6 +4848,13 @@
       "page": "site/docs/classes.html#class-rounded-none"
     },
     {
+      "class": "rounded-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: var(--radius-2xs); --_nest: max(0px, calc(var(--radius-2xs) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-2xs"
+    },
+    {
       "class": "rounded-xs",
       "category": "Borders, radius, shadow",
       "role": false,
@@ -4923,6 +4930,20 @@
       "role": false,
       "declares": "border-start-end-radius: 0px; border-end-end-radius: 0px",
       "page": "site/docs/classes.html#class-rounded-e-none"
+    },
+    {
+      "class": "rounded-s-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-start-start-radius: var(--radius-2xs); border-end-start-radius: var(--radius-2xs)",
+      "page": "site/docs/classes.html#class-rounded-s-2xs"
+    },
+    {
+      "class": "rounded-e-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-start-end-radius: var(--radius-2xs); border-end-end-radius: var(--radius-2xs)",
+      "page": "site/docs/classes.html#class-rounded-e-2xs"
     },
     {
       "class": "rounded-s-xs",
@@ -5035,6 +5056,34 @@
       "role": false,
       "declares": "border-end-end-radius: 0px",
       "page": "site/docs/classes.html#class-rounded-ee-none"
+    },
+    {
+      "class": "rounded-ss-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-start-start-radius: var(--radius-2xs)",
+      "page": "site/docs/classes.html#class-rounded-ss-2xs"
+    },
+    {
+      "class": "rounded-se-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-start-end-radius: var(--radius-2xs)",
+      "page": "site/docs/classes.html#class-rounded-se-2xs"
+    },
+    {
+      "class": "rounded-es-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-end-start-radius: var(--radius-2xs)",
+      "page": "site/docs/classes.html#class-rounded-es-2xs"
+    },
+    {
+      "class": "rounded-ee-2xs",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-end-end-radius: var(--radius-2xs)",
+      "page": "site/docs/classes.html#class-rounded-ee-2xs"
     },
     {
       "class": "rounded-ss-xs",

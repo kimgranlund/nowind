@@ -382,6 +382,11 @@
       "use": "A dialog; class rounded-lg."
     },
     {
+      "token": "--radius-2xs",
+      "formula": "radius-nested ÷ 2",
+      "use": "A corner that should almost point, such as a message bubble's tail; class rounded-2xs (and rounded-ee-2xs for one corner)."
+    },
+    {
       "token": "--radius-xs",
       "formula": "radius-nested (control − margin)",
       "use": "A part inside a control or an item inside a popup; class rounded-xs."

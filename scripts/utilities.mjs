@@ -233,6 +233,7 @@ for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `borde
 // which rounded-inner reads for any other pairing. The reset sets --_inset and --_bw to 0 on every element, so they never leak from an ancestor.
 const nest = (cls, r) => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--_inset) - var(--_bw)))`);
 nest("rounded-none", "0px");
+nest("rounded-2xs", "var(--radius-2xs)");
 nest("rounded-xs", "var(--radius-xs)");
 nest("rounded-sm", "var(--radius-sm)");
 nest("rounded-md", "var(--radius-md)");
@@ -242,12 +243,12 @@ nest("rounded-full", "9999px");
 nest("rounded-control-sm", "var(--radius-control-sm)");
 nest("rounded-control-lg", "var(--radius-control-lg)");
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
-for (const [n, r] of [["none", "0px"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
+for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
   add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
   add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}`);
 }
 // One logical corner each (Tailwind v4's names), after the sides so a corner beside rounded-* or rounded-s/e-* wins.
-for (const [n, r] of [["none", "0px"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
+for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
   for (const [c, prop] of [["ss", "start-start"], ["se", "start-end"], ["es", "end-start"], ["ee", "end-end"]]) add(`rounded-${c}-${n}`, `border-${prop}-radius: ${r}`);
 // Rounded clipping without hiding overflow: a box with an aspect-ratio that clips this way still grows to fit its content.
 for (const n of ["sm", "md", "lg"]) add(`clip-rounded-${n}`, `clip-path: inset(0 round var(--radius-${n}))`);

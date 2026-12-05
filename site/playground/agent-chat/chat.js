@@ -51,7 +51,7 @@
 
   const userBubble = (text) => {
     feed.querySelector("[data-empty]")?.remove();
-    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-none bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
+    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
   };
 
   const agentTurn = () => {

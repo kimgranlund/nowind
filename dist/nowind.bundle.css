@@ -1493,6 +1493,7 @@
   --radius-nested: max(0px, calc(var(--radius-control) - var(--margin)));
   --radius-surface: calc(var(--radius-control) + var(--corner-factor) * var(--margin));
   --radius-dialog: calc(var(--radius-control) + 2 * var(--corner-factor) * var(--margin));
+  --radius-2xs: calc(var(--radius-nested) / 2);
   --radius-xs: var(--radius-nested);
   --radius-sm: var(--radius-control);
   --radius-md: var(--radius-surface);
@@ -4833,6 +4834,7 @@
   .border-dotted { border-style: dotted; }
   .border-none { border-style: none; }
   .rounded-none { border-radius: 0px; --_nest: max(0px, calc(0px - var(--_inset) - var(--_bw))); }
+  .rounded-2xs { border-radius: var(--radius-2xs); --_nest: max(0px, calc(var(--radius-2xs) - var(--_inset) - var(--_bw))); }
   .rounded-xs { border-radius: var(--radius-xs); --_nest: max(0px, calc(var(--radius-xs) - var(--_inset) - var(--_bw))); }
   .rounded-sm { border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); }
   .rounded-md { border-radius: var(--radius-md); --_nest: max(0px, calc(var(--radius-md) - var(--_inset) - var(--_bw))); }
@@ -4844,6 +4846,8 @@
   .rounded-inner { border-radius: var(--_nest, var(--radius-sm)); }
   .rounded-s-none { border-start-start-radius: 0px; border-end-start-radius: 0px; }
   .rounded-e-none { border-start-end-radius: 0px; border-end-end-radius: 0px; }
+  .rounded-s-2xs { border-start-start-radius: var(--radius-2xs); border-end-start-radius: var(--radius-2xs); }
+  .rounded-e-2xs { border-start-end-radius: var(--radius-2xs); border-end-end-radius: var(--radius-2xs); }
   .rounded-s-xs { border-start-start-radius: var(--radius-xs); border-end-start-radius: var(--radius-xs); }
   .rounded-e-xs { border-start-end-radius: var(--radius-xs); border-end-end-radius: var(--radius-xs); }
   .rounded-s-sm { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
@@ -4860,6 +4864,10 @@
   .rounded-se-none { border-start-end-radius: 0px; }
   .rounded-es-none { border-end-start-radius: 0px; }
   .rounded-ee-none { border-end-end-radius: 0px; }
+  .rounded-ss-2xs { border-start-start-radius: var(--radius-2xs); }
+  .rounded-se-2xs { border-start-end-radius: var(--radius-2xs); }
+  .rounded-es-2xs { border-end-start-radius: var(--radius-2xs); }
+  .rounded-ee-2xs { border-end-end-radius: var(--radius-2xs); }
   .rounded-ss-xs { border-start-start-radius: var(--radius-xs); }
   .rounded-se-xs { border-start-end-radius: var(--radius-xs); }
   .rounded-es-xs { border-end-start-radius: var(--radius-xs); }
