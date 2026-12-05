@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The composer's round keys (Attach, Dictate, Send) sit `px-2 pb-2` from its edge, was `px-inset pb-inset`, so they follow the box's `rounded-lg` corner instead of crowding it (7.6px from the edge where the corner needs 7.3px; was 3.3px). The Composer contract, its docs, the app shell block and the agent chat follow.
+
 ## 0.32.0 (2026-12-05)
 
 - The docs' code blocks and callouts inset their content as the tables beside them inset their cells (`px-2 md:px-4 py-3`, was `px-6` and `p-6`), so their text lines up with a table's first column.

@@ -136,7 +136,7 @@
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-4 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
-      <div class="flex flex-wrap items-center gap-0 px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
+      <div class="flex flex-wrap items-center gap-0 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
         <span class="grow"></span>
         <span data-mode role="status"></span>
         ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>

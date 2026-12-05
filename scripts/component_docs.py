@@ -168,7 +168,7 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
     tail = "\n" + COMPOSER_SCRIPT if script and not running else ""
     return f"""<form class="flex flex-col {"border-t" if flush else "border rounded-lg"} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>{chip}
   <textarea id="{ident}" rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"{off}>{value}</textarea>
-  <div class="flex flex-wrap items-center gap-3 px-inset pb-inset select-none" role="toolbar" aria-label="Message actions">
+  <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
     <button class="{round_} bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Attach"><i class="icon icon-lg ph ph-plus"></i></button>
     <span class="grow"></span>
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="{ident}-models" aria-haspopup="listbox"{off}><span class="font-medium" data-chosen>Balanced model</span></button>
