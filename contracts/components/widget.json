@@ -24,7 +24,7 @@
         "large"
       ],
       "default": "small",
-      "description": "small (square, one cell), medium (twice as wide as tall, two cells) or large (square, two by two)."
+      "description": "small (one cell), medium (two cells wide) or large (two by two): how much a widget shows. Its height follows its content."
     },
     "title": {
       "type": "string",
@@ -81,9 +81,9 @@
     },
     "variants": {
       "size": {
-        "small": "aspect-square",
-        "medium": "aspect-2/1",
-        "large": "aspect-square"
+        "small": "",
+        "medium": "",
+        "large": ""
       }
     },
     "children": [

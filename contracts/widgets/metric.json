@@ -37,7 +37,7 @@
           "caption": false,
           "kind": "column",
           "size": "snapshot",
-          "fit": "fill",
+          "fit": "ratio",
           "frame": "flush",
           "data": [
             {
@@ -118,7 +118,7 @@
           "caption": false,
           "kind": "column",
           "size": "snapshot",
-          "fit": "fill",
+          "fit": "ratio",
           "frame": "flush",
           "data": [
             {
@@ -246,7 +246,7 @@
           "caption": false,
           "kind": "column",
           "size": "full",
-          "fit": "fill",
+          "fit": "ratio",
           "frame": "flush",
           "data": [
             {

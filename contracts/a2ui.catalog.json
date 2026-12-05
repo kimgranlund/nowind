@@ -801,7 +801,7 @@
             "ratio",
             "fill"
           ],
-          "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a widget).",
+          "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a box with a fixed height).",
           "default": "ratio"
         },
         "frame": {
@@ -3937,7 +3937,7 @@
             "medium",
             "large"
           ],
-          "description": "small (square, one cell), medium (twice as wide as tall, two cells) or large (square, two by two).",
+          "description": "small (one cell), medium (two cells wide) or large (two by two): how much a widget shows. Its height follows its content.",
           "default": "small"
         },
         "title": {
@@ -10735,7 +10735,7 @@
               "caption": false,
               "kind": "column",
               "size": "snapshot",
-              "fit": "fill",
+              "fit": "ratio",
               "frame": "flush",
               "data": [
                 {
@@ -10816,7 +10816,7 @@
               "caption": false,
               "kind": "column",
               "size": "snapshot",
-              "fit": "fill",
+              "fit": "ratio",
               "frame": "flush",
               "data": [
                 {
@@ -10944,7 +10944,7 @@
               "caption": false,
               "kind": "column",
               "size": "full",
-              "fit": "fill",
+              "fit": "ratio",
               "frame": "flush",
               "data": [
                 {
@@ -12153,7 +12153,7 @@
               "min": 200,
               "max": 214,
               "size": "snapshot",
-              "fit": "fill",
+              "fit": "ratio",
               "frame": "flush",
               "data": [
                 {
@@ -12311,7 +12311,7 @@
               "min": 200,
               "max": 214,
               "size": "snapshot",
-              "fit": "fill",
+              "fit": "ratio",
               "frame": "flush",
               "data": [
                 {

@@ -152,7 +152,7 @@
         "fill"
       ],
       "default": "ratio",
-      "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a widget)."
+      "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a box with a fixed height)."
     },
     "frame": {
       "type": "enum",

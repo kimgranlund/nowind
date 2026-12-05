@@ -19,7 +19,7 @@
           "min": 200,
           "max": 214,
           "size": "snapshot",
-          "fit": "fill",
+          "fit": "ratio",
           "frame": "flush",
           "data": [
             {
@@ -177,7 +177,7 @@
           "min": 200,
           "max": 214,
           "size": "snapshot",
-          "fit": "fill",
+          "fit": "ratio",
           "frame": "flush",
           "data": [
             {

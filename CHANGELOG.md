@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Widgets fit their content: the sizes no longer fix a shape (small and large were square, medium 2:1), so a short poll leaves no empty space. A size now says how much a widget shows and how many cells it spans. The Metric and Stocks charts take a 16:9 plot (`fit: ratio`), since a widget no longer gives them a height to fill.
+
 - The Code block component insets like a table: its caption starts `ps-4` and its code is `px-4 py-3` (was `ps-6` and `p-6`), as the docs' own code blocks do. The agent chat's code blocks follow.
 
 - A widget clips its content inside its border (`overflow-clip`, was `clip-rounded-md`, which clipped at the border's outer edge), so a photo or a fill at its edge no longer paints over the border's curve.
