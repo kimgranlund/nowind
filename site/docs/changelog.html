@@ -18,7 +18,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.32.0</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.33.0</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8"><a href="docs-home.html" aria-current="true" class="inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium">Docs</a><a href="components-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Playground</a></nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
@@ -77,14 +77,29 @@
             <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">index.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.32.0/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.33.0/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-33-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.33.0</h2>
+              <time datetime="2026-12-05" class="text-sm fg-neutral-11">2026-12-05</time>
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
+          <ul role="list" class="flex flex-col gap-4">
+                <li class="max-w-text"><p class="text-base break-words">The Command palette's filters work in A2UI: <code>filters</code> is a list of names and <code>filter</code> the one in force, bound, so a click presses it and writes it back without touching the chosen result. A component can now bind two marked choices; the second's options carry <code>data-for</code> with its prop.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">Widgets fit their content: the sizes no longer fix a shape (small and large were square, medium 2:1), so a short poll leaves no empty space. A size now says how much a widget shows and how many cells it spans. The Metric and Stocks charts take a 16:9 plot (<code class="whitespace-normal"><span class="whitespace-nowrap">fit:</span> <span class="whitespace-nowrap">ratio</span></code>), since a widget no longer gives them a height to fill.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">The Code block component insets like a table: its caption starts <code>ps-4</code> and its code is <code class="whitespace-normal"><span class="whitespace-nowrap">px-4</span> <span class="whitespace-nowrap">py-3</span></code> (was <code>ps-6</code> and <code>p-6</code>), as the docs' own code blocks do. The agent chat's code blocks follow.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">A widget clips its content inside its border (<code>overflow-clip</code>, was <code>clip-rounded-md</code>, which clipped at the border's outer edge), so a photo or a fill at its edge no longer paints over the border's curve.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">Alpha fills take hover and state variants: <code>bg-neutral-a2</code> to <code>-a5</code>, <code>bg-accent-1-a2</code> to <code>-a5</code> and <code>bg-danger-a2</code> to <code>-a5</code> (<code>hover:bg-accent-1-a3</code>, <code>active:bg-accent-1-a4</code>, <code>has-checked:</code> and the rest). Joined choice cards use them: hover tints the row with the accent (<code class="whitespace-normal"><span class="whitespace-nowrap">hover:bg-accent-1-a3</span> <span class="whitespace-nowrap">active:bg-accent-1-a4</span></code>) in place of the neutral <code>state</code> wash, which turned a row grey before it turned blue when chosen.</p></li>
+                <li class="max-w-text"><p class="text-base break-words"><code>rounded-2xs</code> (<code class="whitespace-nowrap">--radius-2xs</code>, half of <code>rounded-xs</code>), with its side and corner forms (<code>rounded-ee-2xs</code>), for a corner that almost points. A user message's tail corner uses it (was <code>rounded-ee-xs</code>), so the bubble points at its sender. The Message contract, its patterns, the app shell block and the agent chat follow.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">The composer's round keys (Attach, Dictate, Send) sit <code class="whitespace-normal"><span class="whitespace-nowrap">px-2</span> <span class="whitespace-nowrap">pb-2</span></code> from its edge, was <code class="whitespace-normal"><span class="whitespace-nowrap">px-inset</span> <span class="whitespace-nowrap">pb-inset</span></code>, so they follow the box's <code>rounded-lg</code> corner instead of crowding it (7.6px from the edge where the corner needs 7.3px; was 3.3px). The Composer contract, its docs, the app shell block and the agent chat follow.</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-32-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.32.0</h2>
-              <time datetime="2026-12-05" class="text-sm fg-neutral-11">2026-12-05</time>
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+              <time datetime="2026-12-05" class="text-sm fg-neutral-11">2026-12-05</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul role="list" class="flex flex-col gap-4">
                 <li class="max-w-text"><p class="text-base break-words">The docs' code blocks and callouts inset their content as the tables beside them inset their cells (<code class="whitespace-normal"><span class="whitespace-nowrap">px-2</span> <span class="whitespace-nowrap">md:px-4</span> <span class="whitespace-nowrap">py-3</span></code>, was <code>px-6</code> and <code>p-6</code>), so their text lines up with a table's first column.</p></li>
@@ -812,7 +827,7 @@
 </main>
 </div>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind 0.32.0. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.33.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="changelog.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>

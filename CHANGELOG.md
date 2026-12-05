@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.33.0 (2026-12-05)
+
 - The Command palette's filters work in A2UI: `filters` is a list of names and `filter` the one in force, bound, so a click presses it and writes it back without touching the chosen result. A component can now bind two marked choices; the second's options carry `data-for` with its prop.
 
 - Widgets fit their content: the sizes no longer fix a shape (small and large were square, medium 2:1), so a short poll leaves no empty space. A size now says how much a widget shows and how many cells it spans. The Metric and Stocks charts take a 16:9 plot (`fit: ratio`), since a widget no longer gives them a height to fill.
