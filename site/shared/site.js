@@ -429,7 +429,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // Shape: squares and circles.
-      if (e.matches(".aspect-square, .size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11") && !e.matches("[class*='clip-rounded-']") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
+      if (e.matches(".aspect-square, .size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11") && !e.matches("[class*='clip-rounded-'], .overflow-clip") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
       if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
         // A truncated label in a control is trimmed to its cap height and bleeds by --truncate-bleed (the reset), so its clip

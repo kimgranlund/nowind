@@ -1431,7 +1431,7 @@ def type_audit():
         if "sr-only" in n.toks: return None  # visually hidden: no size to check
         if n.tag == "input" and "aspect-square" in n.toks: return "code cell"  # one digit of a one-time code, read at a glance
         if "font-display" in n.toks and n.tag in ("h1", "h2") and n.attrs.get("id") and any(a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "display headline"  # a hero's headline
-        if "font-display" in n.toks and any(a.tag == "section" and "@container" in a.toks and "clip-rounded-md" in a.toks for a in n.ancestors()): return "widget figure"  # a widget may lead with its one figure at the display size
+        if "font-display" in n.toks and any(a.tag == "section" and "@container" in a.toks and "overflow-clip" in a.toks for a in n.ancestors()): return "widget figure"  # a widget may lead with its one figure at the display size
         if "font-display" in n.toks: return "figure"
         if "uppercase" in n.toks: return "kicker"
         if is_control(n):

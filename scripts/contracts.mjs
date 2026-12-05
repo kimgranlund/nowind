@@ -301,7 +301,7 @@ export function checkContracts(root = defaultRoot) {
     const all = combos(contract);
     if (all.length > 5000) errors.push(`${file}: ${all.length} combinations of its enum and boolean props, more than the 5,000 the check renders. Fix: fewer variant props, or split the component.`);
     // A hero figure belongs in a widget (the size contract allows text-5xl only there), so its fixture sits in a widget's frame.
-    const frame = (combo, html) => (contract.id === "text" && combo.variant === "hero" ? `<section class="@container clip-rounded-md">${html}</section>` : html);
+    const frame = (combo, html) => (contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
     for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${frame(combo, render(contract, { ...sample(contract), ...combo }))}</div>`);
     for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
     // The docs examples: every element a recipe part would render is a combination the recipe can make. An element

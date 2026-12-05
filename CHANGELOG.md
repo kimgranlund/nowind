@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A widget clips its content inside its border (`overflow-clip`, was `clip-rounded-md`, which clipped at the border's outer edge), so a photo or a fill at its edge no longer paints over the border's curve.
+
 - Alpha fills take hover and state variants: `bg-neutral-a2` to `-a5`, `bg-accent-1-a2` to `-a5` and `bg-danger-a2` to `-a5` (`hover:bg-accent-1-a3`, `active:bg-accent-1-a4`, `has-checked:` and the rest). Joined choice cards use them: hover tints the row with the accent (`hover:bg-accent-1-a3 active:bg-accent-1-a4`) in place of the neutral `state` wash, which turned a row grey before it turned blue when chosen.
 
 - A user message's tail corner is square (`rounded-ee-none`, was `rounded-ee-xs`), so the bubble points at its sender. The Message contract, its patterns, the app shell block and the agent chat follow.

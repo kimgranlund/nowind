@@ -74,7 +74,7 @@
   "root": {
     "part": "root",
     "element": "section",
-    "class": "@container relative flex flex-col min-w-0 rounded-md clip-rounded-md border border-neutral-4 bg-neutral-1",
+    "class": "@container relative flex flex-col min-w-0 rounded-md overflow-clip border border-neutral-4 bg-neutral-1",
     "attrs": {
       "aria-labelledby": "{?title:{id}-title:}",
       "aria-label": "{?title::Widget}"
