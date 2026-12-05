@@ -11,7 +11,7 @@
       "value": "selected"
     }
   },
-  "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it.",
+  "description": "A search field with a close button, an optional row of filters, results in groups, one line each, with the active result selected and marked with the Enter key, and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it; Tab moves to the filters.",
   "props": {
     "id": {
       "type": "id",
@@ -27,6 +27,21 @@
     "query": {
       "type": "string",
       "description": "What is typed, bound."
+    },
+    "filters": {
+      "type": "items",
+      "description": "Kinds to narrow the results to (All, Pages, Components), shown as a pressed group under the field.",
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The filter's name.",
+          "required": true
+        },
+        "pressed": {
+          "type": "boolean",
+          "description": "The filter in force."
+        }
+      }
     },
     "items": {
       "type": "items",
@@ -60,7 +75,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-4 shadow-lg",
+    "class": "flex flex-col rounded-lg bg-neutral-1 fg-neutral-12 border border-neutral-6 shadow-xl",
     "attrs": {
       "role": "dialog",
       "aria-label": "{label}"
@@ -69,7 +84,7 @@
       {
         "part": "search",
         "element": "div",
-        "class": "flex items-center gap-1 px-6 py-3 border-b border-neutral-4",
+        "class": "flex items-center gap-1 ps-6 pe-3 py-3",
         "children": [
           {
             "part": "search-icon",
@@ -88,13 +103,65 @@
               "placeholder": "{label}",
               "value": "{query}"
             }
+          },
+          {
+            "part": "close",
+            "element": "button",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "aria-label": "Close"
+            },
+            "children": [
+              {
+                "part": "close-icon",
+                "element": "i",
+                "class": "icon ph ph-x"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "filter-bar",
+        "element": "div",
+        "class": "px-6 pb-3 border-b border-neutral-6 overflow-x-auto",
+        "when": "filters",
+        "children": [
+          {
+            "part": "filter-group",
+            "element": "div",
+            "class": "inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
+            "attrs": {
+              "role": "group",
+              "aria-label": "Filter"
+            },
+            "children": [
+              {
+                "part": "filter",
+                "element": "button",
+                "each": "filters",
+                "class": "inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer",
+                "attrs": {
+                  "type": "button",
+                  "aria-pressed": "{?item.pressed:true:false}"
+                },
+                "children": [
+                  {
+                    "part": "filter-label",
+                    "element": "span",
+                    "text": "{item.label}"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
         "part": "results",
         "element": "ul",
-        "class": "flex flex-col p-inset list-none gap-inset",
+        "class": "flex flex-col px-3 py-inset list-none",
         "attrs": {
           "id": "{id}-results",
           "role": "listbox"
@@ -104,12 +171,12 @@
             "part": "row",
             "element": "li",
             "each": "items",
-            "class": "{?item.icon&item.kind!=heading:ps-1:} {?!item.icon&item.kind!=heading:ps-4:}",
+            "class": "",
             "variants": {
               "item.kind": {
-                "heading": "ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
-                "option": "flex items-center h-8 pe-4 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
-                "undefined": "flex items-center h-8 pe-4 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
+                "heading": "px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11",
+                "option": "flex items-center h-8 pe-1 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
+                "undefined": "flex items-center h-8 pe-1 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
               }
             },
             "attrs": {
@@ -136,31 +203,103 @@
                 "class": "grow",
                 "when": "item.kind!=heading",
                 "text": "{item.label}"
+              },
+              {
+                "part": "enter-mark",
+                "element": "i",
+                "class": "icon ph ph-arrow-elbow-down-left {?item.label=@value::invisible}",
+                "when": "item.kind!=heading",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
               }
-            ],
-            "class": ""
+            ]
           }
         ]
       },
       {
         "part": "footer",
         "element": "div",
-        "class": "flex flex-wrap items-center gap-6 px-6 py-3 border-t border-neutral-4 text-sm fg-neutral-11",
+        "class": "flex flex-wrap items-center gap-6 px-6 py-3 border-t border-neutral-6 text-sm fg-neutral-11",
         "children": [
           {
             "part": "key-move",
             "element": "span",
-            "text": "↑ ↓ to move"
+            "class": "inline-flex items-center gap-1",
+            "children": [
+              {
+                "part": "key-move-cap0",
+                "element": "kbd",
+                "class": "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 text-sm font-mono tabular-nums",
+                "text": "↑"
+              },
+              {
+                "part": "key-move-cap1",
+                "element": "kbd",
+                "class": "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 text-sm font-mono tabular-nums",
+                "text": "↓"
+              },
+              {
+                "part": "key-move-label",
+                "element": "span",
+                "text": "Navigate"
+              }
+            ]
           },
           {
             "part": "key-open",
             "element": "span",
-            "text": "↵ to open"
+            "class": "inline-flex items-center gap-1",
+            "children": [
+              {
+                "part": "key-open-cap0",
+                "element": "kbd",
+                "class": "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 text-sm font-mono tabular-nums",
+                "text": "↵"
+              },
+              {
+                "part": "key-open-label",
+                "element": "span",
+                "text": "Open"
+              }
+            ]
+          },
+          {
+            "part": "key-filter",
+            "element": "span",
+            "class": "inline-flex items-center gap-1",
+            "children": [
+              {
+                "part": "key-filter-cap0",
+                "element": "kbd",
+                "class": "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 text-sm font-mono tabular-nums",
+                "text": "Tab"
+              },
+              {
+                "part": "key-filter-label",
+                "element": "span",
+                "text": "Filter"
+              }
+            ],
+            "when": "filters"
           },
           {
             "part": "key-close",
             "element": "span",
-            "text": "Esc to close"
+            "class": "inline-flex items-center gap-1",
+            "children": [
+              {
+                "part": "key-close-cap0",
+                "element": "kbd",
+                "class": "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 text-sm font-mono tabular-nums",
+                "text": "Esc"
+              },
+              {
+                "part": "key-close-label",
+                "element": "span",
+                "text": "Close"
+              }
+            ]
           }
         ]
       }
@@ -180,7 +319,7 @@
   "a11y": {
     "role": "dialog holding a combobox and a listbox",
     "name": "Its label.",
-    "keyboard": "Typing searches; Up and Down move the active result; Enter opens it; Escape closes the palette."
+    "keyboard": "Typing searches; Up and Down move the active result; Enter opens it; Tab moves to the filters; Escape closes the palette."
   },
   "alternatives": [
     {
@@ -216,6 +355,18 @@
           {
             "label": "Invite a new member",
             "icon": "user-plus"
+          }
+        ],
+        "filters": [
+          {
+            "label": "All",
+            "pressed": true
+          },
+          {
+            "label": "Files"
+          },
+          {
+            "label": "People"
           }
         ]
       }

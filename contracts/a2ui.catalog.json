@@ -1132,7 +1132,7 @@
     },
     "CommandPalette": {
       "type": "object",
-      "description": "A search field over results in groups, one line each, with the active result selected and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it. Not for when it fills one field in a form: use Combobox.",
+      "description": "A search field with a close button, an optional row of filters, results in groups, one line each, with the active result selected and marked with the Enter key, and the keys in a footer. Typing filters the results (a group with none left hides its heading); Up and Down move the active one; Enter opens it; Tab moves to the filters. Not for when it fills one field in a form: use Combobox.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -1147,6 +1147,28 @@
         "query": {
           "$ref": "#/$defs/DynamicString",
           "description": "What is typed, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "filters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The filter's name."
+              },
+              "pressed": {
+                "type": "boolean",
+                "description": "The filter in force."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "Kinds to narrow the results to (All, Pages, Components), shown as a pressed group under the field."
         },
         "items": {
           "type": "array",
