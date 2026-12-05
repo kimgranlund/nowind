@@ -292,7 +292,7 @@ CALLOUT = {
 
 def callout(kind, body_html):
     pal, icon, label = CALLOUT[kind]
-    return f"""<aside role="note" class="flex gap-1 p-6 border-s-4 border-{pal}-7 bg-{pal}-3">
+    return f"""<aside role="note" class="flex gap-1 px-2 md:px-4 py-3 border-s-4 border-{pal}-7 bg-{pal}-3">
             <i class="icon ph {icon} fg-{pal}-11"></i>
             <div class="flex flex-col gap-1 min-w-0">
               <span class="text-sm font-medium fg-{pal}-12">{label}</span>
