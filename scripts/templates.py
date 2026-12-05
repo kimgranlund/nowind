@@ -886,7 +886,7 @@ def colour_page():
     nm = _m("nowind.manifest.json")
     ramps = []
     for name, pal in cm["palettes"].items():
-        sw = "".join(f'<span class="block aspect-square {"rounded-full" if n == 9 else "rounded-xs"} bg-{name}-{n}" title="--{name}-{n}"></span>' for n in range(1, 13))
+        sw = "".join(f'<span class="block aspect-square {"rounded-full" if n == 9 else "rounded-sm"} bg-{name}-{n}" title="--{name}-{n}"></span>' for n in range(1, 13))
         light = "contrast-white" in pal["contrast"] and "light-dark" not in pal["contrast"]
         ramps.append(f"""<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>{name}</code> · {E(pal['family'])}</span><span class="text-sm fg-neutral-11">{E(pal['use'])}</span></div>
