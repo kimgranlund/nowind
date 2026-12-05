@@ -302,10 +302,10 @@ def callout(kind, body_html):
 
 def code(filename, lang, src):
     return f"""<figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">{E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">{lang}</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
           </figure>"""
 
 def table(headers, rows, align=None):

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The docs' code blocks inset their caption and code as the tables beside them inset their cells (`px-2 md:px-4 py-3`, was `px-6` and `p-6`), so a block's text lines up with a table's first column.
+
 - **Command palette matches the site's own.** The component now has a close button, an optional row of filters (`filters`: items with a label and `pressed`), group headings at `px-4`, a ↵ mark on the active result, and key caps in the footer (↑ ↓ Navigate, ↵ Open, Tab Filter, Esc Close). Its frame is `rounded-lg` with `shadow-xl`, as the ⌘K palette is. The A2UI catalog follows.
 
 ## 0.31.2 (2026-12-05)

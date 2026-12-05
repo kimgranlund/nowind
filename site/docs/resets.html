@@ -85,10 +85,10 @@
 <p><input type="range" value="40" aria-label="Range"> <progress value="60" max="100">60%</progress> <meter value="0.8" min="0" max="1" low="0.3" high="0.7" optimum="0.2">80%</meter></p>
           </div>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">bare.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;h3&gt;A heading&lt;/h3&gt;
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;h3&gt;A heading&lt;/h3&gt;
 &lt;p&gt;A paragraph with &lt;a href=&quot;#&quot;&gt;a link&lt;/a&gt;, &lt;code&gt;inline code&lt;/code&gt; and a &lt;kbd&gt;⌘K&lt;/kbd&gt; key. Text wraps without leaving one word alone on the last line.&lt;/p&gt;
 &lt;ul&gt;&lt;li&gt;A list keeps its markers&lt;/li&gt;&lt;li&gt;and its indent&lt;/li&gt;&lt;/ul&gt;
 &lt;table&gt;&lt;tr&gt;&lt;th&gt;Plan&lt;/th&gt;&lt;th&gt;Seats&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Team&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
@@ -140,10 +140,10 @@
 </form>
           </div>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">defaults.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;form onsubmit=&quot;return false&quot;&gt;
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;form onsubmit=&quot;return false&quot;&gt;
   &lt;p role=&quot;status&quot;&gt;Your plan includes 10 seats. 3 are in use.&lt;/p&gt;
   &lt;div&gt;
     &lt;label for=&quot;df-name&quot;&gt;Team name&lt;/label&gt;
@@ -211,10 +211,10 @@
 </main></body></html>"></iframe>
           </div>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">page.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;main&gt;
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;main&gt;
   &lt;header&gt;
     &lt;h1&gt;Members&lt;/h1&gt;
     &lt;div&gt;
@@ -257,10 +257,10 @@
 </dialog>
           </div>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">dialog.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button type=&quot;button&quot; data-tone=&quot;danger&quot; commandfor=&quot;df-dialog&quot; command=&quot;show-modal&quot;&gt;Delete team…&lt;/button&gt;
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button type=&quot;button&quot; data-tone=&quot;danger&quot; commandfor=&quot;df-dialog&quot; command=&quot;show-modal&quot;&gt;Delete team…&lt;/button&gt;
 &lt;dialog id=&quot;df-dialog&quot; aria-labelledby=&quot;df-dialog-title&quot;&gt;
   &lt;h2 id=&quot;df-dialog-title&quot;&gt;Delete team?&lt;/h2&gt;
   &lt;p&gt;This removes the team for everyone. You can&#x27;t undo it.&lt;/p&gt;
@@ -347,18 +347,18 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Four ways, from widest to narrowest. A token on <code>:root</code> changes every element; on a region, only that region; a rule in <code class="whitespace-normal"><span class="whitespace-nowrap">@layer</span> <span class="whitespace-nowrap">styles</span></code> beats the defaults outright; a utility class changes one element.</p>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">override.css</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">CSS</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>:root { --button-radius: 9999px; }               /* everywhere */
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>:root { --button-radius: 9999px; }               /* everywhere */
 .settings { --field-border: var(--border); }       /* one region */
 @layer styles { button { font-weight: 600; } }     /* beats the defaults layer */</code></pre>
           </figure>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">override.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button class=&quot;rounded-none&quot;&gt;Square&lt;/button&gt;      &lt;!-- one element: the class wins --&gt;</code></pre>
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button class=&quot;rounded-none&quot;&gt;Square&lt;/button&gt;      &lt;!-- one element: the class wins --&gt;</code></pre>
           </figure>
           </div>
         </section>
@@ -367,10 +367,10 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Nowind declares <code class="whitespace-normal"><span class="whitespace-nowrap">@layer</span> <span class="whitespace-nowrap">reset,</span> <span class="whitespace-nowrap">defaults,</span> <span class="whitespace-nowrap">styles,</span> <span class="whitespace-nowrap">recipes,</span> <span class="whitespace-nowrap">nowind</span></code>. The reset sits in <code>reset</code> and the element defaults in <code>defaults</code>; put your own CSS in <code>styles</code>, where it beats both; the optional recipes fill <code>components</code>; the utilities in <code>nowind</code> win over all of them.</p>
           <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-6 py-2 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-4 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">layers.css</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">CSS</span>
             </figcaption>
-            <pre class="p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>@layer styles {
+            <pre class="px-2 md:px-4 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>@layer styles {
   .site-nav { display: flex; gap: var(--space-md); }
 }</code></pre>
           </figure>
