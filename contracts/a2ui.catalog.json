@@ -2398,6 +2398,59 @@
       ],
       "additionalProperties": false
     },
+    "Meter": {
+      "type": "object",
+      "description": "A measure within a known range (storage used, a score, a battery), drawn with the native <meter>: its fill turns from green to amber to red as the value crosses the range's low and high marks, by which side is good. Progress shows a task moving; a meter shows where a value stands. Not for when it shows a task moving toward done: use Progress. Not for when the number matters more than where it sits in a range: use Stat.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Meter"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it measures."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "Where it stands, between min and max."
+        },
+        "min": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The range's start.",
+          "default": 0
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The range's end.",
+          "default": 100
+        },
+        "low": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "Below this, the value is low."
+        },
+        "high": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "Above this, the value is high."
+        },
+        "optimum": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The best value: under low means low is good, over high means high is good."
+        },
+        "text": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The value as words (38 of 50 GB)."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
     "Navbar": {
       "type": "object",
       "description": "The app's top bar: a wordmark, the main links, then actions at the end. Narrower than lg (its own width, a container query) the links move into a menu behind a button at the start. With links set to menu the bar shows only the menu, for an app shell whose sidebar takes over from lg. Not for when there are more than five or six places: use SidebarNav.",
@@ -2709,6 +2762,55 @@
         "component",
         "label",
         "value"
+      ],
+      "additionalProperties": false
+    },
+    "Rating": {
+      "type": "object",
+      "description": "A score out of a few stars. Each star is a button named for what it means (Poor … Excellent); pressing one sets the score, and the stars up to it fill. Not for when the choices are words, not a scale: use ChoicePicker. Not for when the scale runs past ten steps: use Slider.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Rating"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What is rated."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The score, 0 to the number of stars; bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "stars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Each star's meaning, lowest first: their number is the scale.",
+          "default": [
+            "Poor",
+            "Fair",
+            "Good",
+            "Very good",
+            "Excellent"
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The score as words, after the stars (4 of 5)."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
       ],
       "additionalProperties": false
     },
@@ -3291,6 +3393,59 @@
         "label",
         "menuLabel",
         "options"
+      ],
+      "additionalProperties": false
+    },
+    "Split": {
+      "type": "object",
+      "description": "Two panes side by side with a handle between them that resizes them: drag it, or focus it and press Left and Right (Home and End go to the limits). The start pane's width is a share of the whole, kept between a minimum and a maximum. Not for when the second pane opens only on demand, over the first: use Drawer.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Split"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The handle's name (Resize sidebar).",
+          "default": "Resize"
+        },
+        "size": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The start pane's share of the width, in percent.",
+          "default": 40
+        },
+        "min": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The smallest share the start pane takes.",
+          "default": 20
+        },
+        "max": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The largest share the start pane takes.",
+          "default": 80
+        },
+        "start": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What the start pane holds."
+        },
+        "end": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "What the end pane holds."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "start",
+        "end"
       ],
       "additionalProperties": false
     },
@@ -3982,6 +4137,72 @@
         "id",
         "component",
         "name"
+      ],
+      "additionalProperties": false
+    },
+    "Toolbar": {
+      "type": "object",
+      "description": "A row of tools in one box: buttons that act, toggles that stay pressed (Bold, Italic), and dividers between groups. The arrow keys move between the tools, Home and End to the first and last. Not for when the tools are one choice among a few, only one at a time: use Segmented. Not for when the buttons are two or three actions of equal weight: use ButtonGroup.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Toolbar"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the tools work on (Text formatting)."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The tool's name: its text, or its accessible name when it shows only an icon."
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A Phosphor icon."
+              },
+              "iconOnly": {
+                "type": "boolean",
+                "description": "Show only the icon."
+              },
+              "kind": {
+                "enum": [
+                  "action",
+                  "toggle",
+                  "divider"
+                ],
+                "description": "action (the default), toggle, or a divider before the next group."
+              },
+              "pressed": {
+                "type": "boolean",
+                "description": "A toggle that is on."
+              }
+            },
+            "required": [
+              "label"
+            ]
+          },
+          "description": "The tools, in order."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "items"
       ],
       "additionalProperties": false
     },
@@ -14257,6 +14478,7 @@
     "MediaCard": "components/media-card.json",
     "Menu": "components/menu.json",
     "Message": "components/message.json",
+    "Meter": "components/meter.json",
     "Navbar": "components/navbar.json",
     "NumberField": "components/number-field.json",
     "OneTimeCode": "components/otp.json",
@@ -14264,6 +14486,7 @@
     "PopoverCard": "components/popover-card.json",
     "Popover": "components/popover.json",
     "Progress": "components/progress.json",
+    "Rating": "components/rating.json",
     "Region": "components/region.json",
     "ResponseActions": "components/response-actions.json",
     "Row": "components/row.json",
@@ -14274,6 +14497,7 @@
     "Slider": "components/slider.json",
     "Sources": "components/sources.json",
     "SplitButton": "components/split-button.json",
+    "Split": "components/split.json",
     "Stat": "components/stat.json",
     "Steps": "components/steps.json",
     "Suggestions": "components/suggestions.json",
@@ -14288,6 +14512,7 @@
     "Timeline": "components/timeline.json",
     "Toast": "components/toast.json",
     "ToolCall": "components/tool-call.json",
+    "Toolbar": "components/toolbar.json",
     "Tooltip": "components/tooltip.json",
     "Trace": "components/trace.json",
     "TreeFolder": "components/tree-folder.json",

@@ -14,6 +14,20 @@
 
 - The agent chat's components context holds up to 120,000 characters (was 90,000), so the new components reach the agent.
 
+- **Toolbar** (Actions): a row of tools in one box, built like the segmented control, with actions, toggles (`aria-pressed`) and dividers. Left and Right move between tools, Home and End to the ends.
+
+- **Rating** (Forms): a score out of a few stars, each a button named for what it means; the value binds in A2UI.
+
+- **Meter** (Status): a value within a range, drawn with the native `<meter>`, its fill green, amber or red by its `low`, `high` and `optimum` marks.
+
+- **Resizable split** (Layout): two panes and a handle that resizes them by drag or by the arrow keys (`behaviour: split`).
+
+- The A2UI runtime exports `controls(el)`: toolbar keys and toggles and the split handle, for a surface or any page.
+
+- `cursor-col-resize` and `cursor-row-resize`.
+
+- The site links Phosphor's fill weight (`ph-fill`) beside regular and bold; README lists it for filled glyphs such as Rating's stars.
+
 - Components can be documented straight from their contract: `drawn()` in `scripts/component_docs.py` renders a contract's example with `scripts/render.mjs`, so the snippet is written once, in the contract. Approval and Tool call are the first.
 
 ## 0.33.1 (2026-12-06)

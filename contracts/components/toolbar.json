@@ -1,0 +1,241 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "toolbar",
+  "name": "Toolbar",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Toolbar"
+  },
+  "description": "A row of tools in one box: buttons that act, toggles that stay pressed (Bold, Italic), and dividers between groups. The arrow keys move between the tools, Home and End to the first and last.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the tools work on (Text formatting)."
+    },
+    "items": {
+      "type": "items",
+      "required": true,
+      "description": "The tools, in order.",
+      "fields": {
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "The tool's name: its text, or its accessible name when it shows only an icon."
+        },
+        "icon": {
+          "type": "icon",
+          "description": "A Phosphor icon."
+        },
+        "iconOnly": {
+          "type": "boolean",
+          "description": "Show only the icon."
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "action",
+            "toggle",
+            "divider"
+          ],
+          "description": "action (the default), toggle, or a divider before the next group."
+        },
+        "pressed": {
+          "type": "boolean",
+          "description": "A toggle that is on."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-flex max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
+    "attrs": {
+      "role": "toolbar",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "slot",
+        "element": "span",
+        "each": "items",
+        "class": "contents",
+        "children": [
+          {
+            "part": "divider",
+            "element": "span",
+            "class": "mx-1 my-2 border-s border-neutral-4",
+            "when": "item.kind=divider",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "part": "tool",
+            "element": "button",
+            "class": "inline-flex items-center ps-1 pe-3.5 gap-0.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-accent-1-11",
+            "when": "item.kind!=divider&!item.iconOnly&item.icon",
+            "attrs": {
+              "type": "button",
+              "data-value": "{item.label}",
+              "aria-pressed": "{?item.kind=toggle&item.pressed:true:}{?item.kind=toggle&!item.pressed:false:}"
+            },
+            "children": [
+              {
+                "part": "tool-icon",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-{item.icon}",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              },
+              {
+                "part": "tool-label",
+                "element": "span",
+                "text": "{item.label}"
+              }
+            ],
+            "variants": {
+              "item.kind": {
+                "action": "",
+                "toggle": "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast",
+                "divider": "",
+                "undefined": ""
+              }
+            }
+          },
+          {
+            "part": "text-tool",
+            "element": "button",
+            "class": "inline-flex items-center px-3.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-accent-1-11",
+            "when": "item.kind!=divider&!item.icon",
+            "attrs": {
+              "type": "button",
+              "data-value": "{item.label}",
+              "aria-pressed": "{?item.kind=toggle&item.pressed:true:}{?item.kind=toggle&!item.pressed:false:}"
+            },
+            "children": [
+              {
+                "part": "text-tool-label",
+                "element": "span",
+                "text": "{item.label}"
+              }
+            ],
+            "variants": {
+              "item.kind": {
+                "action": "",
+                "toggle": "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast",
+                "divider": "",
+                "undefined": ""
+              }
+            }
+          },
+          {
+            "part": "icon-tool",
+            "element": "button",
+            "class": "inline-flex items-center justify-center aspect-square p-0 fg-neutral-11 h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-accent-1-11",
+            "when": "item.kind!=divider&item.iconOnly&item.icon",
+            "attrs": {
+              "type": "button",
+              "data-value": "{item.label}",
+              "aria-label": "{item.label}",
+              "aria-pressed": "{?item.kind=toggle&item.pressed:true:}{?item.kind=toggle&!item.pressed:false:}"
+            },
+            "children": [
+              {
+                "part": "icon-tool-icon",
+                "element": "i",
+                "class": "icon icon-sm ph-bold ph-{item.icon}",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              }
+            ],
+            "variants": {
+              "item.kind": {
+                "action": "",
+                "toggle": "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast",
+                "divider": "",
+                "undefined": ""
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "pressed": {
+      "trigger": "aria-pressed on a toggle"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click on a tool; the action's value is its label"
+  },
+  "a11y": {
+    "role": "toolbar",
+    "name": "Its label.",
+    "keyboard": "Tab reaches the tools; Left and Right move between them, Home and End to the first and last; Enter or Space presses one."
+  },
+  "alternatives": [
+    {
+      "use": "segmented",
+      "when": "the tools are one choice among a few, only one at a time"
+    },
+    {
+      "use": "button-group",
+      "when": "the buttons are two or three actions of equal weight"
+    }
+  ],
+  "examples": [
+    {
+      "id": "format",
+      "props": {
+        "label": "Text formatting",
+        "items": [
+          {
+            "label": "Bold",
+            "icon": "text-b",
+            "iconOnly": true,
+            "kind": "toggle",
+            "pressed": true
+          },
+          {
+            "label": "Italic",
+            "icon": "text-italic",
+            "iconOnly": true,
+            "kind": "toggle"
+          },
+          {
+            "label": "Underline",
+            "icon": "text-underline",
+            "iconOnly": true,
+            "kind": "toggle"
+          },
+          {
+            "label": "",
+            "kind": "divider"
+          },
+          {
+            "label": "Link",
+            "icon": "link",
+            "iconOnly": true
+          },
+          {
+            "label": "",
+            "kind": "divider"
+          },
+          {
+            "label": "Insert",
+            "icon": "plus"
+          }
+        ]
+      }
+    }
+  ]
+}

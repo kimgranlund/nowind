@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "rating",
+  "name": "Rating",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Rating",
+    "bind": {
+      "value": "pressed"
+    }
+  },
+  "description": "A score out of a few stars. Each star is a button named for what it means (Poor … Excellent); pressing one sets the score, and the stars up to it fill.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What is rated."
+    },
+    "value": {
+      "type": "number",
+      "description": "The score, 0 to the number of stars; bound."
+    },
+    "stars": {
+      "type": "options",
+      "default": [
+        "Poor",
+        "Fair",
+        "Good",
+        "Very good",
+        "Excellent"
+      ],
+      "description": "Each star's meaning, lowest first: their number is the scale."
+    },
+    "text": {
+      "type": "string",
+      "description": "The score as words, after the stars (4 of 5)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-flex items-center gap-3",
+    "children": [
+      {
+        "part": "stars",
+        "element": "div",
+        "class": "inline-flex items-center",
+        "attrs": {
+          "role": "group",
+          "aria-label": "{label}"
+        },
+        "children": [
+          {
+            "part": "star",
+            "element": "button",
+            "each": "stars",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent cursor-pointer fg-neutral-11 hover:fg-accent-1-11",
+            "attrs": {
+              "type": "button",
+              "data-value": "{ordinal}",
+              "aria-label": "{item}",
+              "aria-pressed": "{?ordinal=@value:true:false}"
+            },
+            "children": [
+              {
+                "part": "star-icon",
+                "element": "i",
+                "class": "icon ph-fill ph-star {?ordinal>@value:fg-neutral-7:fg-warning-9}",
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "text",
+        "element": "span",
+        "class": "text-sm fg-neutral-11 tabular-nums",
+        "when": "text",
+        "text": "{text}"
+      }
+    ]
+  },
+  "states": {
+    "pressed": {
+      "trigger": "aria-pressed on the chosen star"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click on a star; it writes the score back"
+  },
+  "a11y": {
+    "role": "group of buttons",
+    "name": "Its label; each star's name says what it means.",
+    "keyboard": "Tab reaches each star; Enter or Space sets the score."
+  },
+  "alternatives": [
+    {
+      "use": "choice-group",
+      "when": "the choices are words, not a scale"
+    },
+    {
+      "use": "slider",
+      "when": "the scale runs past ten steps"
+    }
+  ],
+  "examples": [
+    {
+      "id": "four",
+      "props": {
+        "label": "Rate this answer",
+        "value": 4,
+        "text": "4 of 5"
+      }
+    }
+  ]
+}

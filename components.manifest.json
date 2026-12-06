@@ -494,6 +494,64 @@
       ]
     },
     {
+      "slug": "toolbar",
+      "name": "Toolbar",
+      "group": "Actions",
+      "page": "site/docs/c-toolbar.html",
+      "summary": "A row of tools in one box, built like the segmented control (h-8 rounded-sm border-2 border-transparent, h-full rounded-inner items that touch): buttons that act, toggles that stay pressed, and dividers between groups. Left and Right move between the tools, Home and End to the first and last.",
+      "use": [
+        "Name it for what its tools work on (Text formatting).",
+        "Give an icon-only tool its name as aria-label, and a toggle aria-pressed.",
+        "Group related tools between dividers."
+      ],
+      "avoid": [
+        "A toolbar for one choice among a few; use a segmented control.",
+        "Hiding a tool someone needs often behind an icon nobody recognises; give it its label."
+      ],
+      "examples": [
+        "example"
+      ],
+      "classes": [
+        "aspect-square",
+        "bg-neutral-a2",
+        "bg-transparent",
+        "border-0",
+        "border-2",
+        "border-neutral-4",
+        "border-s",
+        "border-transparent",
+        "contents",
+        "cursor-pointer",
+        "fg-neutral-11",
+        "fg-neutral-12",
+        "font-medium",
+        "gap-0.5",
+        "h-8",
+        "h-full",
+        "hover:fg-accent-1-11",
+        "icon",
+        "icon-sm",
+        "inline-flex",
+        "items-center",
+        "justify-center",
+        "max-w-full",
+        "mx-1",
+        "my-2",
+        "p-0",
+        "pe-3.5",
+        "pressed:bg-accent-1-9",
+        "pressed:fg-accent-1-contrast",
+        "ps-1",
+        "rounded-inner",
+        "rounded-sm",
+        "state",
+        "text-base"
+      ],
+      "since": "unreleased",
+      "scripted": true,
+      "recipes": []
+    },
+    {
       "slug": "badge",
       "name": "Badge",
       "group": "Status",
@@ -747,6 +805,38 @@
       "recipes": [
         "badge"
       ]
+    },
+    {
+      "slug": "meter",
+      "name": "Meter",
+      "group": "Status",
+      "page": "site/docs/c-meter.html",
+      "summary": "A measure within a known range, drawn with the native <meter>. Its fill turns from green to amber to red as the value crosses the range's low and high marks, by which side optimum says is good.",
+      "use": [
+        "Set low, high and optimum, so the colour says whether the value is good.",
+        "Write the value out beside the label (38 of 50 GB)."
+      ],
+      "avoid": [
+        "A meter for a task moving toward done; use a progress bar."
+      ],
+      "examples": [
+        "example"
+      ],
+      "classes": [
+        "fg-neutral-11",
+        "flex",
+        "flex-col",
+        "font-medium",
+        "gap-2",
+        "gap-6",
+        "justify-between",
+        "max-w-form",
+        "tabular-nums",
+        "text-sm"
+      ],
+      "since": "unreleased",
+      "scripted": false,
+      "recipes": []
     },
     {
       "slug": "text-field",
@@ -1585,6 +1675,51 @@
       "recipes": []
     },
     {
+      "slug": "rating",
+      "name": "Rating",
+      "group": "Forms",
+      "page": "site/docs/c-rating.html",
+      "summary": "A score out of a few stars. Each star is a button named for what it means (Poor … Excellent); pressing one sets the score, the stars up to it fill, and the score is written out after them.",
+      "use": [
+        "Name each star for what it means, so a screen reader says Very good, not 4.",
+        "Write the score after the stars."
+      ],
+      "avoid": [
+        "A rating for a choice between words; use a choice group.",
+        "More than five or so stars; use a slider."
+      ],
+      "examples": [
+        "example"
+      ],
+      "classes": [
+        "bg-transparent",
+        "border",
+        "border-transparent",
+        "cursor-pointer",
+        "fg-neutral-11",
+        "fg-neutral-7",
+        "fg-warning-9",
+        "gap-3",
+        "hover:fg-accent-1-11",
+        "icon",
+        "inline-flex",
+        "items-center",
+        "justify-center",
+        "p-0",
+        "rounded-sm",
+        "shrink-0",
+        "size-8",
+        "state",
+        "tabular-nums",
+        "text-sm"
+      ],
+      "since": "unreleased",
+      "scripted": true,
+      "recipes": [
+        "icon-btn"
+      ]
+    },
+    {
       "slug": "card",
       "name": "Card",
       "group": "Layout",
@@ -1700,6 +1835,66 @@
       ],
       "since": "0.8.0",
       "scripted": false,
+      "recipes": []
+    },
+    {
+      "slug": "split",
+      "name": "Resizable split",
+      "group": "Layout",
+      "page": "site/docs/c-split.html",
+      "summary": "Two panes side by side with a handle between them that resizes them: drag it, or focus it and press Left and Right (Home and End go to the limits). The start pane's width is a share of the whole (--w), kept between a minimum and a maximum.",
+      "use": [
+        "Keep a minimum share, so neither pane can vanish.",
+        "Name the handle for the pane it resizes (Resize the file list)."
+      ],
+      "avoid": [
+        "A split on a phone; stack the panes, or open the second in a drawer."
+      ],
+      "examples": [
+        "example"
+      ],
+      "classes": [
+        "bg-neutral-4",
+        "border",
+        "border-neutral-6",
+        "border-transparent",
+        "cursor-col-resize",
+        "fg-neutral-11",
+        "fg-neutral-12",
+        "flex",
+        "flex-col",
+        "font-semibold",
+        "gap-1",
+        "grow",
+        "h-8",
+        "hover:fg-accent-1-11",
+        "icon",
+        "items-center",
+        "list-none",
+        "min-h-48",
+        "min-w-0",
+        "no-underline",
+        "overflow-auto",
+        "overflow-hidden",
+        "p-0",
+        "p-2",
+        "p-6",
+        "pe-4",
+        "ps-1",
+        "rounded-md",
+        "rounded-sm",
+        "shrink-0",
+        "space-y-2",
+        "state",
+        "text-base",
+        "text-lg",
+        "touch-none",
+        "truncate",
+        "w-(--w)",
+        "w-1.5"
+      ],
+      "since": "unreleased",
+      "scripted": true,
       "recipes": []
     },
     {

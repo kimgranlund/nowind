@@ -4974,6 +4974,8 @@
   .cursor-not-allowed { cursor: not-allowed; }
   .cursor-grab { cursor: grab; }
   .cursor-grabbing { cursor: grabbing; }
+  .cursor-col-resize { cursor: col-resize; }
+  .cursor-row-resize { cursor: row-resize; }
   .list-none { list-style-type: none; }
   .list-disc { list-style-type: disc; }
   .list-decimal { list-style-type: decimal; }
@@ -5541,6 +5543,8 @@
     .hover\:cursor-not-allowed:hover:where(:not(:disabled, [aria-disabled="true"])) { cursor: not-allowed; }
     .hover\:cursor-grab:hover:where(:not(:disabled, [aria-disabled="true"])) { cursor: grab; }
     .hover\:cursor-grabbing:hover:where(:not(:disabled, [aria-disabled="true"])) { cursor: grabbing; }
+    .hover\:cursor-col-resize:hover:where(:not(:disabled, [aria-disabled="true"])) { cursor: col-resize; }
+    .hover\:cursor-row-resize:hover:where(:not(:disabled, [aria-disabled="true"])) { cursor: row-resize; }
     .hover\:underline:hover:where(:not(:disabled, [aria-disabled="true"])) { text-decoration-line: underline; }
   }
   @media (hover: none) {
@@ -5694,6 +5698,8 @@
     .hover\:cursor-not-allowed:active:where(:not(:disabled, [aria-disabled="true"])) { cursor: not-allowed; }
     .hover\:cursor-grab:active:where(:not(:disabled, [aria-disabled="true"])) { cursor: grab; }
     .hover\:cursor-grabbing:active:where(:not(:disabled, [aria-disabled="true"])) { cursor: grabbing; }
+    .hover\:cursor-col-resize:active:where(:not(:disabled, [aria-disabled="true"])) { cursor: col-resize; }
+    .hover\:cursor-row-resize:active:where(:not(:disabled, [aria-disabled="true"])) { cursor: row-resize; }
     .hover\:underline:active:where(:not(:disabled, [aria-disabled="true"])) { text-decoration-line: underline; }
   }
   .active\:bg-accent-1-1:active { background-color: var(--accent-1-1); }
@@ -6378,6 +6384,8 @@
   .disabled\:cursor-not-allowed:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
   .disabled\:cursor-grab:is(:disabled, [aria-disabled="true"]) { cursor: grab; }
   .disabled\:cursor-grabbing:is(:disabled, [aria-disabled="true"]) { cursor: grabbing; }
+  .disabled\:cursor-col-resize:is(:disabled, [aria-disabled="true"]) { cursor: col-resize; }
+  .disabled\:cursor-row-resize:is(:disabled, [aria-disabled="true"]) { cursor: row-resize; }
   @media (hover: hover) {
     .group:hover .group-hover\:fg-inverse { color: var(--fg-inverse); }
     .group:hover .group-hover\:fg-inverse-weak { color: var(--fg-inverse-weak); }

@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "meter",
+  "name": "Meter",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Meter"
+  },
+  "description": "A measure within a known range (storage used, a score, a battery), drawn with the native <meter>: its fill turns from green to amber to red as the value crosses the range's low and high marks, by which side is good. Progress shows a task moving; a meter shows where a value stands.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What it measures."
+    },
+    "value": {
+      "type": "number",
+      "required": true,
+      "description": "Where it stands, between min and max."
+    },
+    "min": {
+      "type": "number",
+      "default": 0,
+      "description": "The range's start."
+    },
+    "max": {
+      "type": "number",
+      "default": 100,
+      "description": "The range's end."
+    },
+    "low": {
+      "type": "number",
+      "description": "Below this, the value is low."
+    },
+    "high": {
+      "type": "number",
+      "description": "Above this, the value is high."
+    },
+    "optimum": {
+      "type": "number",
+      "description": "The best value: under low means low is good, over high means high is good."
+    },
+    "text": {
+      "type": "string",
+      "description": "The value as words (38 of 50 GB)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2",
+    "children": [
+      {
+        "part": "header",
+        "element": "div",
+        "class": "flex justify-between text-sm font-medium",
+        "children": [
+          {
+            "part": "label",
+            "element": "label",
+            "attrs": {
+              "for": "{id}"
+            },
+            "text": "{label}"
+          },
+          {
+            "part": "text",
+            "element": "span",
+            "class": "fg-neutral-11 tabular-nums",
+            "when": "text",
+            "text": "{text}"
+          }
+        ]
+      },
+      {
+        "part": "bar",
+        "element": "meter",
+        "attrs": {
+          "id": "{id}",
+          "value": "{value}",
+          "min": "{min}",
+          "max": "{max}",
+          "low": "{low}",
+          "high": "{high}",
+          "optimum": "{optimum}"
+        }
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "meter",
+    "name": "Its label.",
+    "keyboard": "None: it shows a value."
+  },
+  "alternatives": [
+    {
+      "use": "progress",
+      "when": "it shows a task moving toward done"
+    },
+    {
+      "use": "stat",
+      "when": "the number matters more than where it sits in a range"
+    }
+  ],
+  "examples": [
+    {
+      "id": "storage",
+      "props": {
+        "id": "doc-meter-storage",
+        "label": "Storage",
+        "value": 38,
+        "max": 50,
+        "low": 30,
+        "high": 45,
+        "optimum": 0,
+        "text": "38 of 50 GB"
+      }
+    },
+    {
+      "id": "full",
+      "props": {
+        "id": "doc-meter-full",
+        "label": "Seats",
+        "value": 48,
+        "max": 50,
+        "low": 30,
+        "high": 45,
+        "optimum": 0,
+        "text": "48 of 50"
+      }
+    },
+    {
+      "id": "good",
+      "props": {
+        "id": "doc-meter-good",
+        "label": "Lighthouse score",
+        "value": 92,
+        "low": 50,
+        "high": 90,
+        "optimum": 100,
+        "text": "92"
+      }
+    }
+  ]
+}

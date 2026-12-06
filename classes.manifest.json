@@ -20437,6 +20437,20 @@
       "page": "site/docs/classes.html#class-cursor-grabbing"
     },
     {
+      "class": "cursor-col-resize",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "cursor: col-resize",
+      "page": "site/docs/classes.html#class-cursor-col-resize"
+    },
+    {
+      "class": "cursor-row-resize",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "cursor: row-resize",
+      "page": "site/docs/classes.html#class-cursor-row-resize"
+    },
+    {
       "class": "object-contain",
       "category": "Layout and misc",
       "role": false,

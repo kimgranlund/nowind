@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "split",
+  "name": "Resizable split",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Split"
+  },
+  "description": "Two panes side by side with a handle between them that resizes them: drag it, or focus it and press Left and Right (Home and End go to the limits). The start pane's width is a share of the whole, kept between a minimum and a maximum.",
+  "props": {
+    "id": {
+      "type": "id",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it.",
+      "required": true,
+      "a2ui": "omit"
+    },
+    "label": {
+      "type": "string",
+      "default": "Resize",
+      "description": "The handle's name (Resize sidebar)."
+    },
+    "size": {
+      "type": "number",
+      "default": 40,
+      "description": "The start pane's share of the width, in percent."
+    },
+    "min": {
+      "type": "number",
+      "default": 20,
+      "description": "The smallest share the start pane takes."
+    },
+    "max": {
+      "type": "number",
+      "default": 80,
+      "description": "The largest share the start pane takes."
+    },
+    "start": {
+      "type": "children",
+      "required": true,
+      "description": "What the start pane holds."
+    },
+    "end": {
+      "type": "children",
+      "required": true,
+      "description": "What the end pane holds."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex min-h-48 rounded-md border border-neutral-6 overflow-hidden",
+    "children": [
+      {
+        "part": "start-pane",
+        "element": "div",
+        "class": "w-(--w) min-w-0 shrink-0 overflow-auto",
+        "attrs": {
+          "id": "{id}-start",
+          "style": "--w: {size}%"
+        },
+        "slot": "start"
+      },
+      {
+        "part": "handle",
+        "element": "div",
+        "class": "w-1.5 shrink-0 state bg-neutral-4 cursor-col-resize touch-none",
+        "attrs": {
+          "role": "separator",
+          "tabindex": "0",
+          "aria-orientation": "vertical",
+          "aria-label": "{label}",
+          "aria-controls": "{id}-start",
+          "aria-valuenow": "{size}",
+          "aria-valuemin": "{min}",
+          "aria-valuemax": "{max}"
+        }
+      },
+      {
+        "part": "end-pane",
+        "element": "div",
+        "class": "grow min-w-0 overflow-auto",
+        "slot": "end"
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    },
+    "focus-visible": {
+      "trigger": ":focus-visible on the handle"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "separator (focusable) between two panes",
+    "name": "Its label.",
+    "keyboard": "Tab reaches the handle; Left and Right move it 5%, Home and End to the minimum and maximum."
+  },
+  "alternatives": [
+    {
+      "use": "drawer",
+      "when": "the second pane opens only on demand, over the first"
+    }
+  ],
+  "behaviour": "split",
+  "examples": [
+    {
+      "id": "panes",
+      "props": {
+        "id": "doc-split",
+        "label": "Resize the file list",
+        "start": [],
+        "end": []
+      }
+    }
+  ]
+}

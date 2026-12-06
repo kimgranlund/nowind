@@ -21,6 +21,54 @@ export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.js
   return { catalog, contracts };
 }
 
+// Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
+// and toggles, and a resizable split's handle (drag it, or Left, Right, Home and End on it).
+const WIRED = new WeakSet();
+export function controls(el) {
+  if (WIRED.has(el)) return;
+  WIRED.add(el);
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[role=toolbar] button[aria-pressed]");
+    if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+  });
+  el.addEventListener("keydown", (e) => {
+    const bar = e.target.closest?.("[role=toolbar]");
+    if (bar && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      const tools = [...bar.querySelectorAll("button:not([disabled])")], i = tools.indexOf(document.activeElement);
+      if (i < 0) return;
+      const step = (e.key === "ArrowRight") !== (getComputedStyle(bar).direction === "rtl") ? 1 : -1;
+      e.preventDefault();
+      (e.key === "Home" ? tools[0] : e.key === "End" ? tools.at(-1) : tools[(i + step + tools.length) % tools.length]).focus();
+      return;
+    }
+    const h = e.target.closest?.("[role=separator][aria-valuenow][aria-controls]");
+    if (!h || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const now = +h.getAttribute("aria-valuenow"), rtl = getComputedStyle(h).direction === "rtl";
+    const dir = (e.key === "ArrowRight") !== rtl ? 1 : -1;
+    resize(h, e.key === "Home" ? -Infinity : e.key === "End" ? Infinity : now + 5 * dir);
+  });
+  el.addEventListener("pointerdown", (e) => {
+    const h = e.target.closest?.("[role=separator][aria-valuenow][aria-controls]");
+    if (!h || e.button !== 0) return;
+    e.preventDefault();
+    h.setPointerCapture(e.pointerId);
+    h.focus();
+    const box = h.parentElement.getBoundingClientRect(), rtl = getComputedStyle(h).direction === "rtl";
+    const move = (m) => resize(h, ((rtl ? box.right - m.clientX : m.clientX - box.left) / box.width) * 100);
+    const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
+    h.addEventListener("pointermove", move);
+    h.addEventListener("pointerup", up);
+    h.addEventListener("pointercancel", up);
+  });
+}
+function resize(h, to) {
+  const min = +h.getAttribute("aria-valuemin") || 0, max = +(h.getAttribute("aria-valuemax") || 100);
+  const v = Math.round(Math.min(max, Math.max(min, to)));
+  h.setAttribute("aria-valuenow", v);
+  h.ownerDocument.getElementById(h.getAttribute("aria-controls"))?.style.setProperty("--w", `${v}%`);
+}
+
 const SAFE_URL = /^(https?:|data:|\/|\.{1,2}\/|#|[^:]*$)/i;
 // The attribute each marking binding moves, and the value that marks the chosen option.
 const MARKS = { pressed: "aria-pressed", selected: "aria-selected", current: "aria-current" };
@@ -53,6 +101,7 @@ export class Surface {
     this.nodes = new Map();
     this.data = {};
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); this.#closeMenu(e); });
+    controls(el);
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("contextmenu", (e) => this.#context(e));
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); this.#paletteKey(e); });

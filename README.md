@@ -239,11 +239,12 @@ Buttons and fields come three ways: a bare `<button>` or `<input>` takes the ele
 </div>
 ```
 
-Icons use [Phosphor](https://phosphoricons.com)'s web font; link the weights you use (`ph` regular, `ph-bold`):
+Icons use [Phosphor](https://phosphoricons.com)'s web font; link the weights you use (`ph` regular, `ph-bold`, and `ph-fill` for a filled glyph such as Rating's stars):
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
 ```
 
 Every glyph sits in an `icon` box, one slot square.

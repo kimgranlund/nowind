@@ -322,7 +322,7 @@ for (const lv of ["xs", "sm"]) add(`inset-shadow-${lv}`, `--_inset-shadow: var(-
 add("inset-shadow-none", `--_inset-shadow: 0 0 #0000; ${SHADOW_BOX}`);
 
 // Interaction and misc (as Prewind)
-for (const c of ["auto", "default", "pointer", "wait", "text", "move", "not-allowed", "grab", "grabbing"]) add(`cursor-${c}`, `cursor: ${c}`);
+for (const c of ["auto", "default", "pointer", "wait", "text", "move", "not-allowed", "grab", "grabbing", "col-resize", "row-resize"]) add(`cursor-${c}`, `cursor: ${c}`);
 add("list-none", "list-style-type: none");
 add("list-disc", "list-style-type: disc");
 add("list-decimal", "list-style-type: decimal");

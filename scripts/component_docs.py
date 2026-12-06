@@ -1838,3 +1838,66 @@ COMPONENTS += [
         "avoid": ["An attachment card for a form's files; use file upload, with its drop zone and list."],
     },
 ]
+
+
+# Toolbar and Resizable split take their keys and drag from the A2UI runtime's controls(), the same code a surface runs.
+CONTROLS_SCRIPT = """<script type="module">
+import { controls } from "../shared/a2ui.js";
+controls(document);
+</script>"""
+
+RATING_SCRIPT = """<script>
+document.querySelectorAll("[data-rating]:not([data-rating-ready])").forEach((r) => {
+  r.dataset.ratingReady = "";
+  const stars = [...r.querySelectorAll("button")], text = r.parentElement.querySelector("span");
+  stars.forEach((b, i) => b.addEventListener("click", () => {
+    stars.forEach((s, j) => {
+      s.setAttribute("aria-pressed", String(j === i));
+      s.firstElementChild.classList.toggle("fg-warning-9", j <= i);
+      s.firstElementChild.classList.toggle("fg-neutral-7", j > i);
+    });
+    if (text) text.textContent = `${i + 1} of ${stars.length}`;
+  }));
+});
+</script>"""
+
+_SPLIT_FILES = "\n".join(f'<li><a href="#" class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm state border border-transparent no-underline text-base fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-{i}"></i><span class="truncate">{n}</span></a></li>' for i, n in [("file-css", "theme.css"), ("file-css", "reset.css"), ("file-js", "site.js"), ("file-text", "README.md")])
+
+
+def _split():
+    html = drawn("split", "panes")
+    html = html.replace('style="--w: 40%"></div>', f'style="--w: 40%"><nav class="p-2" aria-label="Files"><ul class="flex flex-col list-none p-0">\n{_SPLIT_FILES}\n</ul></nav></div>', 1)
+    html = html.replace('<div class="grow min-w-0 overflow-auto"></div>', '<div class="grow min-w-0 overflow-auto"><div class="p-6 space-y-2"><h3 class="text-lg font-semibold">theme.css</h3><p class="text-base fg-neutral-11">Imports the four theme groups: colours, geometry, type roles and motion. Drag the handle, or focus it and press Left or Right.</p></div></div>', 1)
+    return html + "\n" + CONTROLS_SCRIPT
+
+
+COMPONENTS += [
+    {
+        "slug": "toolbar", "since": "unreleased", "name": "Toolbar", "icon": "ph-toolbox", "group": "Actions",
+        "summary": "A row of tools in one box, built like the segmented control (<code>h-8 rounded-sm border-2 border-transparent</code>, <code>h-full rounded-inner</code> items that touch): buttons that act, toggles that stay pressed, and dividers between groups. Left and Right move between the tools, Home and End to the first and last.",
+        "html": drawn("toolbar", "format") + "\n" + CONTROLS_SCRIPT,
+        "use": ["Name it for what its tools work on (Text formatting).", "Give an icon-only tool its name as <code>aria-label</code>, and a toggle <code>aria-pressed</code>.", "Group related tools between dividers."],
+        "avoid": ["A toolbar for one choice among a few; use a segmented control.", "Hiding a tool someone needs often behind an icon nobody recognises; give it its label."],
+    },
+    {
+        "slug": "rating", "since": "unreleased", "name": "Rating", "icon": "ph-star", "group": "Forms",
+        "summary": "A score out of a few stars. Each star is a button named for what it means (Poor … Excellent); pressing one sets the score, the stars up to it fill, and the score is written out after them.",
+        "html": drawn("rating", "four").replace('role="group"', 'data-rating role="group"', 1) + "\n" + RATING_SCRIPT,
+        "use": ["Name each star for what it means, so a screen reader says Very good, not 4.", "Write the score after the stars."],
+        "avoid": ["A rating for a choice between words; use a choice group.", "More than five or so stars; use a slider."],
+    },
+    {
+        "slug": "meter", "since": "unreleased", "name": "Meter", "icon": "ph-gauge", "group": "Status",
+        "summary": "A measure within a known range, drawn with the native <code>&lt;meter&gt;</code>. Its fill turns from green to amber to red as the value crosses the range's <code>low</code> and <code>high</code> marks, by which side <code>optimum</code> says is good.",
+        "html": f'<div class="flex flex-col gap-6 max-w-form">\n{drawn("meter", "storage")}\n{drawn("meter", "full")}\n{drawn("meter", "good")}\n</div>',
+        "use": ["Set low, high and optimum, so the colour says whether the value is good.", "Write the value out beside the label (38 of 50 GB)."],
+        "avoid": ["A meter for a task moving toward done; use a progress bar."],
+    },
+    {
+        "slug": "split", "since": "unreleased", "name": "Resizable split", "icon": "ph-columns", "group": "Layout",
+        "summary": "Two panes side by side with a handle between them that resizes them: drag it, or focus it and press Left and Right (Home and End go to the limits). The start pane's width is a share of the whole (<code>--w</code>), kept between a minimum and a maximum.",
+        "html": _split(),
+        "use": ["Keep a minimum share, so neither pane can vanish.", "Name the handle for the pane it resizes (Resize the file list)."],
+        "avoid": ["A split on a phone; stack the panes, or open the second in a drawer."],
+    },
+]
