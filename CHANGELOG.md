@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **`icon-line`.** A new icon size: in an `items-first-line` row its box and glyph are as tall as the row's line, so a status icon matches its heading (outside such a row it is `icon-lg`). The showcase's toasts use it, set `text-lg` on the row so the line is the title's.
+- **Showcase touches.** The rating's stars sit `gap-0.5` apart in their own group (`role="img"`, named), the activity timeline's rule is one border wide, and the toolbar ends in a More (•••) button that opens a menu.
 - **Vertical rhythm by relation.** Inside a card, the lines of one text group (kicker, title, body) sit `space-y-1` apart in their own block, and groups sit `space-y-4` apart (half a control height), so a card's actions no longer crowd its text. Card, Approval, the showcase's tier and material cards and the roles page follow; the examples lint flags an element that spaces text and controls at one text step (`[rule: rhythm]`). Card's content no longer adds `pt-3`.
 - **Agent chat model trigger.** The playground composer names its model and thinking level with a text trigger, as Composer does, instead of a pill button. Its menu heads the model list with a kicker (`text-xs font-mono uppercase tracking-widest`), in the playground and in Composer.
 - **Class lists keep their header row on phones.** On the class and role pages, the first row no longer draws its border on the list's edge at narrow widths; the layout audit's measure rule now skips grid and flex rows, which are not running text.

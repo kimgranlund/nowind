@@ -8,7 +8,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Controls and icons
 
-21 classes.
+22 classes.
 
 | Class | Declarations |
 |---|---|
@@ -30,6 +30,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.icon-md` | `font-size: var(--icon-md)` |
 | `.icon-lg` | `font-size: var(--icon-lg)` |
 | `.icon-xl` | `width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))` |
+| `.icon-line` | `width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg))` |
 | `.mark-sm` | `--_mark: var(--mark-sm)` |
 | `.mark-md` | `--_mark: var(--mark-md)` |
 | `.mark-lg` | `--_mark: var(--mark-lg)` |

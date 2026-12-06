@@ -758,14 +758,14 @@
           <li class="flex gap-4">
             <span class="flex flex-col items-center">
               <span class="inline-flex items-center justify-center p-1 rounded-full bg-success-3 fg-success-11"><i class="icon icon-sm ph-bold ph-rocket-launch"></i></span>
-              <span class="grow border-s-2 border-neutral-6"></span>
+              <span class="grow border-s border-neutral-6"></span>
             </span>
             <span class="flex flex-col gap-1 pb-6"><span class="text-base">Deployed <span class="font-mono">v0.3.0</span> to production</span><span class="text-sm fg-neutral-11">2 minutes ago</span></span>
           </li>
           <li class="flex gap-4">
             <span class="flex flex-col items-center">
               <span class="inline-flex items-center justify-center p-1 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-sm ph-bold ph-git-pull-request"></i></span>
-              <span class="grow border-s-2 border-neutral-6"></span>
+              <span class="grow border-s border-neutral-6"></span>
             </span>
             <span class="flex flex-col gap-1 pb-6"><span class="text-base">Grace opened a pull request</span><span class="text-sm fg-neutral-11">1 hour ago</span></span>
           </li>
@@ -823,7 +823,7 @@
         </div>
         <div class="flex flex-col gap-2">
           <span class="text-sm font-medium">Rating</span>
-          <div class="flex flex-wrap items-center gap-2"><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-neutral-6"></i><span class="text-sm fg-neutral-11 tabular-nums">4.0 from 128 reviews</span></div>
+          <div class="flex flex-wrap items-center gap-2"><span class="inline-flex items-center gap-0.5" role="img" aria-label="4 out of 5 stars"><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-warning-9"></i><i class="icon icon-sm ph-fill ph-star fg-neutral-6"></i></span><span class="text-sm fg-neutral-11 tabular-nums">4.0 from 128 reviews</span></div>
         </div>
       </div>
     </div>
@@ -864,8 +864,8 @@
       <div class="p-6 rounded-md bg-neutral-1 border border-neutral-4 shadow-xs space-y-6">
         <h3 class="text-lg font-semibold">Toast stack</h3>
         <div class="flex flex-col gap-2">
-          <div class="flex items-start gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-            <i class="icon icon-lg ph ph-check-circle fg-success-9"></i>
+          <div class="flex items-first-line gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 text-lg shadow-lg" role="status">
+            <i class="icon icon-line ph ph-check-circle fg-success-9"></i>
             <div class="grow min-w-0 flex flex-col gap-1">
               <span class="text-lg font-medium fg-neutral-1">Invite sent</span>
               <span class="text-sm fg-neutral-8 break-words">grace@example.com can now join the workspace.</span>
@@ -873,16 +873,16 @@
             </div>
             <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Dismiss"><i class="icon icon-sm ph-bold ph-x"></i></button>
           </div>
-          <div class="flex items-start gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-            <i class="icon icon-lg ph ph-warning fg-warning-9"></i>
+          <div class="flex items-first-line gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 text-lg shadow-lg" role="status">
+            <i class="icon icon-line ph ph-warning fg-warning-9"></i>
             <div class="grow min-w-0 flex flex-col gap-1">
               <span class="text-lg font-medium fg-neutral-1">You're offline</span>
               <span class="text-sm fg-neutral-8">Changes will sync when you reconnect.</span>
             </div>
             <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Dismiss"><i class="icon icon-sm ph-bold ph-x"></i></button>
           </div>
-          <div class="flex items-start gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
-            <i class="icon icon-lg ph ph-x-circle fg-danger-9"></i>
+          <div class="flex items-first-line gap-3 p-3 rounded-md bg-neutral-12 fg-neutral-1 text-lg shadow-lg" role="status">
+            <i class="icon icon-line ph ph-x-circle fg-danger-9"></i>
             <div class="grow min-w-0 flex flex-col gap-1">
               <span class="text-lg font-medium fg-neutral-1">Upload failed</span>
               <span class="text-sm fg-neutral-8">report.pdf is over the 10 MB limit.</span>
@@ -920,6 +920,16 @@
           <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Code"><i class="icon ph ph-code"></i></button>
           <span class="self-stretch my-2 border-s border-neutral-4" aria-hidden="true"></span>
           <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Undo"><i class="icon ph ph-arrow-counter-clockwise"></i></button>
+          <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-accent-1-11" popovertarget="sc-toolbar-more" aria-haspopup="menu" aria-label="More formatting"><i class="icon ph-bold ph-dots-three"></i></button>
+          <div id="sc-toolbar-more" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
+            <div class="flex flex-col gap-inset" role="menu" aria-label="More formatting">
+              <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11 gap-1" role="menuitem"><i class="icon ph ph-text-strikethrough"></i><span class="grow text-start">Strikethrough</span></button>
+              <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11 gap-1" role="menuitem"><i class="icon ph ph-quotes"></i><span class="grow text-start">Quote</span></button>
+              <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11 gap-1" role="menuitem"><i class="icon ph ph-list-bullets"></i><span class="grow text-start">Bulleted list</span></button>
+              <div class="py-1" role="separator"><div class="border-t border-neutral-4"></div></div>
+              <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11 gap-1" role="menuitem"><i class="icon ph ph-text-t-slash"></i><span class="grow text-start">Clear formatting</span></button>
+            </div>
+          </div>
         </div>
       </div>
 

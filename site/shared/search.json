@@ -1013,6 +1013,7 @@
 [".icon-md", "docs/classes.html#class-icon-md", "Class", "font-size: var(--icon-md)"],
 [".icon-lg", "docs/classes.html#class-icon-lg", "Class", "font-size: var(--icon-lg)"],
 [".icon-xl", "docs/classes.html#class-icon-xl", "Class", "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))"],
+[".icon-line", "docs/classes.html#class-icon-line", "Class", "width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg))"],
 [".mark-sm", "docs/roles.html#class-mark-sm", "Class", "--_mark: var(--mark-sm)"],
 [".mark-md", "docs/roles.html#class-mark-md", "Class", "--_mark: var(--mark-md)"],
 [".mark-lg", "docs/roles.html#class-mark-lg", "Class", "--_mark: var(--mark-lg)"],

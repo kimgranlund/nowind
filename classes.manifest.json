@@ -130,6 +130,13 @@
       "page": "site/docs/classes.html#class-icon-xl"
     },
     {
+      "class": "icon-line",
+      "category": "Controls and icons",
+      "role": false,
+      "declares": "width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg))",
+      "page": "site/docs/classes.html#class-icon-line"
+    },
+    {
       "class": "mark-sm",
       "category": "Controls and icons",
       "role": true,
