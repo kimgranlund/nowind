@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "sources",
+  "name": "Sources",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Sources"
+  },
+  "description": "The sources under an answer, one to a row: its number (the one its citations carry), its title and its site, each row a link.",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Sources",
+      "description": "The list's name."
+    },
+    "items": {
+      "type": "items",
+      "required": true,
+      "description": "The sources, in the order their numbers run.",
+      "fields": {
+        "title": {
+          "type": "string",
+          "required": true,
+          "description": "The page's title."
+        },
+        "site": {
+          "type": "string",
+          "description": "Where it is (developer.mozilla.org)."
+        },
+        "url": {
+          "type": "url",
+          "required": true,
+          "description": "Its address."
+        }
+      }
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "ol",
+    "class": "flex flex-col list-none p-0",
+    "attrs": {
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "row",
+        "element": "li",
+        "each": "items",
+        "class": "",
+        "children": [
+          {
+            "part": "link",
+            "element": "a",
+            "class": "flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm state border border-transparent no-underline fg-neutral-12 hover:fg-accent-1-11",
+            "attrs": {
+              "href": "{item.url}"
+            },
+            "children": [
+              {
+                "part": "cell",
+                "element": "span",
+                "class": "icon",
+                "attrs": {
+                  "aria-hidden": "true"
+                },
+                "children": [
+                  {
+                    "part": "number",
+                    "element": "span",
+                    "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-3 fg-neutral-11 text-xs font-medium tabular-nums leading-none",
+                    "text": "{ordinal}"
+                  }
+                ]
+              },
+              {
+                "part": "text",
+                "element": "span",
+                "class": "flex items-baseline gap-2 min-w-0",
+                "children": [
+                  {
+                    "part": "title",
+                    "element": "span",
+                    "class": "truncate",
+                    "text": "{item.title}"
+                  },
+                  {
+                    "part": "site",
+                    "element": "span",
+                    "class": "shrink-0 text-sm fg-neutral-11",
+                    "when": "item.site",
+                    "text": "{item.site}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "list of links",
+    "name": "Its label (Sources).",
+    "keyboard": "Tab reaches each source; Enter follows it."
+  },
+  "alternatives": [
+    {
+      "use": "media-card",
+      "when": "a source is worth a picture and a summary of its own"
+    }
+  ],
+  "examples": [
+    {
+      "id": "two",
+      "props": {
+        "items": [
+          {
+            "title": "Container queries",
+            "site": "developer.mozilla.org",
+            "url": "https://developer.mozilla.org/docs/Web/CSS/CSS_containment/Container_queries"
+          },
+          {
+            "title": "CSS container queries: browser support",
+            "site": "caniuse.com",
+            "url": "https://caniuse.com/css-container-queries"
+          }
+        ]
+      }
+    }
+  ]
+}

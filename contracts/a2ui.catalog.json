@@ -222,6 +222,59 @@
       ],
       "additionalProperties": false
     },
+    "Attachment": {
+      "type": "object",
+      "description": "A file in a message or the composer: a thumbnail or the file type's icon, its name and size, and a button that removes it. While it uploads it spins; if it fails, it says so. Not for when a form takes files, with a drop zone and a list: use FileUpload.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Attachment"
+        },
+        "name": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The file's name."
+        },
+        "meta": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Its size or type (2.4 MB · PDF)."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon for the file type (file-pdf, file-csv).",
+          "default": "file"
+        },
+        "image": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A thumbnail, in place of the icon."
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "uploading",
+            "failed"
+          ],
+          "description": "ready, uploading or failed.",
+          "default": "ready"
+        },
+        "removable": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Show the remove button."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "name"
+      ],
+      "additionalProperties": false
+    },
     "AudioPlayer": {
       "type": "object",
       "description": "Audio with the browser's controls, as wide as its column.",
@@ -1028,6 +1081,38 @@
         "id",
         "component",
         "label"
+      ],
+      "additionalProperties": false
+    },
+    "Citation": {
+      "type": "object",
+      "description": "A numbered mark in an answer's text that links to the source behind a claim. Its number matches the source's place in the Sources list under the answer. Not for when the source is named in the sentence itself: use Link.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Citation"
+        },
+        "index": {
+          "$ref": "#/$defs/DynamicNumber",
+          "description": "The source's number (1)."
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The source's title, read out with the number."
+        },
+        "url": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Where the source is."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "index",
+        "label",
+        "url"
       ],
       "additionalProperties": false
     },
@@ -3091,6 +3176,56 @@
       ],
       "additionalProperties": false
     },
+    "Sources": {
+      "type": "object",
+      "description": "The sources under an answer, one to a row: its number (the one its citations carry), its title and its site, each row a link. Not for when a source is worth a picture and a summary of its own: use MediaCard.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Sources"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The list's name.",
+          "default": "Sources"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "The page's title."
+              },
+              "site": {
+                "type": "string",
+                "description": "Where it is (developer.mozilla.org)."
+              },
+              "url": {
+                "type": "string",
+                "description": "Its address."
+              }
+            },
+            "required": [
+              "title",
+              "url"
+            ]
+          },
+          "description": "The sources, in the order their numbers run."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "SplitButton": {
       "type": "object",
       "description": "The usual action and, joined to it, a square key that opens the other ways to do it in a menu. Both halves share a tone. Not for when no action leads: they are all equal: use ActionMenu. Not for when each button is its own action, shown at once: use ButtonGroup.",
@@ -3238,6 +3373,41 @@
             ]
           },
           "description": "The steps, in order."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "Suggestions": {
+      "type": "object",
+      "description": "A row of follow-up prompts under an answer or over an empty composer. Pressing one sends it, as its action's value. Not for when the choices act on the answer (copy, retry) rather than ask something new: use ResponseActions.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Suggestions"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The group's name.",
+          "default": "Suggestions"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "The prompts, a few words each."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
         }
       },
       "required": [
@@ -14043,6 +14213,7 @@
     "ActionMenu": "components/action-menu.json",
     "Alert": "components/alert.json",
     "Approval": "components/approval.json",
+    "Attachment": "components/attachment.json",
     "AudioPlayer": "components/audio-player.json",
     "Avatar": "components/avatar.json",
     "Badge": "components/badge.json",
@@ -14057,6 +14228,7 @@
     "Chart": "components/chart.json",
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",
+    "Citation": "components/citation.json",
     "CodeBlock": "components/code-block.json",
     "ColorPicker": "components/color-picker.json",
     "Column": "components/column.json",
@@ -14100,9 +14272,11 @@
     "Select": "components/select.json",
     "SidebarNav": "components/sidebar-nav.json",
     "Slider": "components/slider.json",
+    "Sources": "components/sources.json",
     "SplitButton": "components/split-button.json",
     "Stat": "components/stat.json",
     "Steps": "components/steps.json",
+    "Suggestions": "components/suggestions.json",
     "Table": "components/table.json",
     "Tabs": "components/tabs.json",
     "TagInput": "components/tag-input.json",

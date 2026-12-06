@@ -1,0 +1,83 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "suggestions",
+  "name": "Suggestions",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Suggestions"
+  },
+  "description": "A row of follow-up prompts under an answer or over an empty composer. Pressing one sends it, as its action's value.",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Suggestions",
+      "description": "The group's name."
+    },
+    "items": {
+      "type": "options",
+      "required": true,
+      "description": "The prompts, a few words each."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-wrap gap-2",
+    "attrs": {
+      "role": "group",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "chip",
+        "element": "button",
+        "each": "items",
+        "class": "inline-flex items-center min-w-0 max-w-full h-8 px-4 rounded-sm state border border-neutral-6 bg-transparent fg-neutral-12 hover:fg-accent-1-11 text-base cursor-pointer",
+        "attrs": {
+          "type": "button",
+          "data-value": "{item}"
+        },
+        "children": [
+          {
+            "part": "chip-label",
+            "element": "span",
+            "class": "truncate",
+            "text": "{item}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click on a prompt; the action's value is its text"
+  },
+  "a11y": {
+    "role": "group of buttons",
+    "name": "Its label.",
+    "keyboard": "Tab reaches each prompt; Enter or Space sends it."
+  },
+  "alternatives": [
+    {
+      "use": "response-actions",
+      "when": "the choices act on the answer (copy, retry) rather than ask something new"
+    }
+  ],
+  "examples": [
+    {
+      "id": "follow-up",
+      "props": {
+        "items": [
+          "Show me an example",
+          "How does it compare with media queries?",
+          "Which browsers support it?"
+        ]
+      }
+    }
+  ]
+}

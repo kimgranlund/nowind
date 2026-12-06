@@ -1800,3 +1800,41 @@ COMPONENTS += [
         "avoid": ["Raw output pages long; trim it and link to the whole."],
     },
 ]
+
+
+def _cited():
+    """An answer's paragraph with its citation marks, and the Sources list under it."""
+    return (f'<div class="max-w-text space-y-4">\n<p class="text-base">Container queries size a component by its container, not the viewport{drawn("citation", "one")}, '
+            f'and every current engine supports them{drawn("citation", "two")}.</p>\n{drawn("sources", "two")}\n</div>')
+
+
+COMPONENTS += [
+    {
+        "slug": "citation", "since": "unreleased", "name": "Citation", "icon": "ph-quotes", "group": "Agent",
+        "summary": "A numbered mark in an answer's text that links to the source behind a claim. Its number is the source's place in the Sources list under the answer, and its name reads the source's title.",
+        "html": _cited(),
+        "use": ["Put the mark straight after the claim it backs, before the full stop.", "Number sources in the order they're first cited, and list them in that order."],
+        "avoid": ["A mark with no source listed under the answer.", "Citing the same source twice with two numbers."],
+    },
+    {
+        "slug": "sources", "since": "unreleased", "name": "Sources", "icon": "ph-books", "group": "Agent",
+        "summary": "The sources under an answer, one to a row: the number its citations carry, its title and its site, each row a link.",
+        "html": _cited(),
+        "use": ["Keep each row to its title and site; the page itself has the rest."],
+        "avoid": ["Listing pages the answer didn't use."],
+    },
+    {
+        "slug": "suggestions", "since": "unreleased", "name": "Suggestions", "icon": "ph-lightning", "group": "Agent",
+        "summary": "A row of follow-up prompts under an answer, or over an empty composer. Pressing one sends it as the action's value.",
+        "html": _max(drawn("suggestions", "follow-up")),
+        "use": ["Two to four prompts, each a question the reader might ask next, in their words.", "Clear them once a new message is sent."],
+        "avoid": ["Prompts that act on the answer (copy, retry); those are response actions."],
+    },
+    {
+        "slug": "attachment", "since": "unreleased", "name": "Attachment", "icon": "ph-paperclip", "group": "Agent",
+        "summary": "A file in a message or the composer: a thumbnail or its type's icon, its name and size, and a button that removes it. While it uploads it spins; if it fails, it says so.",
+        "html": f'<div class="flex flex-wrap gap-3">\n{drawn("attachment", "files")}\n{drawn("attachment", "uploading")}\n{drawn("attachment", "failed")}\n</div>',
+        "use": ["The file type's icon when there's no thumbnail (file-pdf, file-csv).", "Remove only before the message is sent."],
+        "avoid": ["An attachment card for a form's files; use file upload, with its drop zone and list."],
+    },
+]

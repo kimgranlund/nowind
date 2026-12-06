@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "citation",
+  "name": "Citation",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Citation"
+  },
+  "description": "A numbered mark in an answer's text that links to the source behind a claim. Its number matches the source's place in the Sources list under the answer.",
+  "props": {
+    "index": {
+      "type": "number",
+      "required": true,
+      "description": "The source's number (1)."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The source's title, read out with the number."
+    },
+    "url": {
+      "type": "url",
+      "required": true,
+      "description": "Where the source is."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "a",
+    "class": "inline-flex items-center justify-center h-5 min-w-5 px-1 rounded-xs bg-neutral-a3 state fg-neutral-11 hover:fg-accent-1-11 font-medium tabular-nums no-underline align-text-top",
+    "attrs": {
+      "href": "{url}",
+      "aria-label": "Source {index}: {label}"
+    },
+    "text": "{index}"
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "link",
+    "name": "Source, its number and its title.",
+    "keyboard": "Tab reaches it; Enter follows it."
+  },
+  "alternatives": [
+    {
+      "use": "link",
+      "when": "the source is named in the sentence itself"
+    }
+  ],
+  "examples": [
+    {
+      "id": "one",
+      "props": {
+        "index": 1,
+        "label": "Container queries, MDN",
+        "url": "https://developer.mozilla.org/docs/Web/CSS/CSS_containment/Container_queries"
+      }
+    },
+    {
+      "id": "two",
+      "props": {
+        "index": 2,
+        "label": "Can I use: container queries",
+        "url": "https://caniuse.com/css-container-queries"
+      }
+    }
+  ]
+}

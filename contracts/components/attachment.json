@@ -1,0 +1,209 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "attachment",
+  "name": "Attachment",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Attachment"
+  },
+  "description": "A file in a message or the composer: a thumbnail or the file type's icon, its name and size, and a button that removes it. While it uploads it spins; if it fails, it says so.",
+  "props": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "The file's name."
+    },
+    "meta": {
+      "type": "string",
+      "description": "Its size or type (2.4 MB · PDF)."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "file",
+      "description": "A Phosphor icon for the file type (file-pdf, file-csv)."
+    },
+    "image": {
+      "type": "url",
+      "description": "A thumbnail, in place of the icon."
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "ready",
+        "uploading",
+        "failed"
+      ],
+      "default": "ready",
+      "description": "ready, uploading or failed."
+    },
+    "removable": {
+      "type": "boolean",
+      "description": "Show the remove button."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "inline-flex items-center gap-3 max-w-full p-inset rounded-md border",
+    "variants": {
+      "state": {
+        "ready": "border-neutral-6",
+        "uploading": "border-neutral-6",
+        "failed": "border-danger-7"
+      }
+    },
+    "children": [
+      {
+        "part": "thumb",
+        "element": "img",
+        "class": "size-10 shrink-0 rounded-sm object-cover",
+        "when": "image",
+        "attrs": {
+          "src": "{image}",
+          "alt": ""
+        }
+      },
+      {
+        "part": "tile",
+        "element": "span",
+        "class": "inline-flex items-center justify-center size-10 shrink-0 rounded-sm",
+        "when": "!image",
+        "variants": {
+          "state": {
+            "ready": "bg-neutral-3 fg-neutral-11",
+            "uploading": "bg-accent-1-3 fg-accent-1-11",
+            "failed": "bg-danger-3 fg-danger-11"
+          }
+        },
+        "attrs": {
+          "aria-hidden": "true"
+        },
+        "children": [
+          {
+            "part": "tile-icon",
+            "element": "i",
+            "class": "icon icon-lg ph ph-{icon}",
+            "when": "state=ready"
+          },
+          {
+            "part": "tile-spin",
+            "element": "i",
+            "class": "icon icon-lg ph ph-circle-notch animate-spin",
+            "when": "state=uploading"
+          },
+          {
+            "part": "tile-warn",
+            "element": "i",
+            "class": "icon icon-lg ph ph-warning",
+            "when": "state=failed"
+          }
+        ]
+      },
+      {
+        "part": "text",
+        "element": "span",
+        "class": "flex flex-col min-w-0",
+        "children": [
+          {
+            "part": "name",
+            "element": "span",
+            "class": "text-base fg-neutral-12 truncate",
+            "text": "{name}"
+          },
+          {
+            "part": "meta",
+            "element": "span",
+            "class": "text-sm fg-neutral-11 truncate",
+            "when": "state=ready&meta",
+            "text": "{meta}"
+          },
+          {
+            "part": "uploading",
+            "element": "span",
+            "class": "text-sm fg-neutral-11 truncate",
+            "when": "state=uploading",
+            "text": "Uploading…"
+          },
+          {
+            "part": "failed",
+            "element": "span",
+            "class": "text-sm fg-danger-11 truncate",
+            "when": "state=failed",
+            "text": "Upload failed"
+          }
+        ]
+      },
+      {
+        "part": "remove",
+        "element": "button",
+        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer",
+        "when": "removable",
+        "attrs": {
+          "type": "button",
+          "data-action": "remove",
+          "aria-label": "Remove {name}"
+        },
+        "children": [
+          {
+            "part": "remove-icon",
+            "element": "i",
+            "class": "icon ph ph-x"
+          }
+        ]
+      }
+    ],
+    "attrs": {
+      "role": "group",
+      "aria-label": "{name}"
+    }
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click on Remove; the action's value is remove"
+  },
+  "a11y": {
+    "role": "group",
+    "name": "The file's name.",
+    "keyboard": "Tab reaches Remove; Enter or Space removes it."
+  },
+  "alternatives": [
+    {
+      "use": "file-upload",
+      "when": "a form takes files, with a drop zone and a list"
+    }
+  ],
+  "examples": [
+    {
+      "id": "files",
+      "props": {
+        "name": "Q3 report.pdf",
+        "meta": "2.4 MB · PDF",
+        "icon": "file-pdf",
+        "removable": true
+      }
+    },
+    {
+      "id": "uploading",
+      "props": {
+        "name": "survey-results.csv",
+        "icon": "file-csv",
+        "state": "uploading",
+        "removable": true
+      }
+    },
+    {
+      "id": "failed",
+      "props": {
+        "name": "onboarding-recording.mov",
+        "icon": "file-video",
+        "state": "failed",
+        "removable": true
+      }
+    }
+  ]
+}

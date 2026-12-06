@@ -6,6 +6,14 @@
 
 - **Tool call** (Agent): one call an agent made to a tool, its name, target and state (running, done, failed, waiting), with its input and output behind a `<details>`.
 
+- **Citation** and **Sources** (Agent): a numbered mark in an answer's text that links to its source, and the list of sources under the answer, each row its number, title and site.
+
+- **Suggestions** (Agent): a row of follow-up prompts; pressing one sends its text as the action's value.
+
+- **Attachment** (Agent): a file in a message or the composer, with its type's icon or a thumbnail, its name and size, a remove button (action `remove`), and uploading and failed states.
+
+- The agent chat's components context holds up to 120,000 characters (was 90,000), so the new components reach the agent.
+
 - Components can be documented straight from their contract: `drawn()` in `scripts/component_docs.py` renders a contract's example with `scripts/render.mjs`, so the snippet is written once, in the contract. Approval and Tool call are the first.
 
 ## 0.33.1 (2026-12-06)
