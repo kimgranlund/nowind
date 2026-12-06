@@ -636,13 +636,15 @@ COMPONENTS = [
     {
         "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
         "summary": "A surface that groups related content, padded at the surface level.",
-        "html": f"""<article class="p-6 rounded-md bg-neutral-1 border border-neutral-6 shadow-sm max-w-form space-y-2">
-  <span class="block text-xs font-mono uppercase tracking-widest fg-accent-1-11">Guide</span>
-  <h3 class="text-lg font-semibold">Designing with fluid type</h3>
-  <p class="text-base fg-neutral-11">Sizes that grow with the screen, without a single media query.</p>
-  <div class="flex gap-4 pt-3"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Read</span></button></div>
+        "html": f"""<article class="p-6 rounded-md bg-neutral-1 border border-neutral-6 shadow-sm max-w-form space-y-4">
+  <div class="space-y-1">
+    <span class="block text-xs font-mono uppercase tracking-widest fg-accent-1-11">Guide</span>
+    <h3 class="text-lg font-semibold">Designing with fluid type</h3>
+    <p class="text-base fg-neutral-11">Sizes that grow with the screen, without a single media query.</p>
+  </div>
+  <div class="flex gap-4"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Read</span></button></div>
 </article>""",
-        "use": ["<code>p-6</code> for padding, the same on every card."],
+        "use": ["<code>p-6</code> for padding, the same on every card.", "Space by relation: <code>space-y-1</code> between the lines of one text group (kicker, title, body), <code>space-y-4</code> between groups (the text and the actions)."],
         "avoid": ["Cards inside cards; use a divider or a subtle background instead."],
     },
     {

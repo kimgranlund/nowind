@@ -1012,9 +1012,11 @@ def _material_card(m):
     lens = " lens" if m == "glass" else ""
     label = ('<span class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">glass</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></span>'
              if m == "glass" else f'<span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">{m}</span>')
-    return f"""  <div class="material-{m}{lens} p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-6 space-y-1">
-    {label}
-    <span class="block text-lg font-semibold">Invite your team</span>
+    return f"""  <div class="material-{m}{lens} p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-6 space-y-4">
+    <div class="space-y-1">
+      {label}
+      <span class="block text-lg font-semibold">Invite your team</span>
+    </div>
     <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
     <div class="flex flex-wrap gap-3">
       <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Invite</span></button>
@@ -1026,7 +1028,7 @@ def _material_card(m):
 MATERIAL_DEMOS = {
     "materials": '<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>\n<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">\n'
                  + "\n".join(_material_card(m) for m in ["flat", "physical", "frosted", "glass", "outline"]) + "\n</div>",
-    "reliefs": """<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-6 max-w-form space-y-1">
+    "reliefs": """<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-6 max-w-form space-y-4">
   <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
   <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-3">
@@ -1744,6 +1746,10 @@ def lint_examples():
             if {"flex", "inline-flex"} & set(n.toks) and not any(t.startswith(("items-", "flex-col", "h-", "min-h-", "size-")) for t in n.toks) and n.tag not in ("button", "a", "label", "summary") \
                     and n.kids and n.kids[0].tag in ("i", "span") and "icon" in n.kids[0].toks and any("icon" not in k.toks for k in n.kids[1:]):
                 out.append(f"{where}: an icon leads a row of text with no alignment, so it sits at the top of the line box, not on the first line. Fix: items-first-line (and the text size on the row) for text that may wrap, items-center for one line.")
+            tight = {"space-y-1", "space-y-2"} & set(n.toks)  # a text step: the lines of one text group (kicker, title, body)
+            def holds(k): return k.tag in ("button", "input", "select", "textarea") or any(holds(x) for x in k.kids)
+            if tight and any(holds(k) for k in n.kids) and any(not holds(k) for k in n.kids):
+                out.append(f"{where}: <{n.tag} class=\"{' '.join(n.toks)[:80]}\"> spaces its text and its controls at one text step ({' '.join(tight)}), so the controls read as part of the text. Fix: space-y-1 within the text group, space-y-4 between it and the controls (nest the text in its own space-y-1). [rule: rhythm]")
             primaries = [k for k in n.kids if k.tag == "button" and "bg-accent-1-9" in k.toks]
             if len(primaries) > 1 and not any("aria-haspopup" in k.attrs or "popovertarget" in k.attrs for k in primaries):
                 out.append(f"{where}: {len(primaries)} primary buttons side by side, so nothing says which one matters. Fix: one primary; make the others secondary or ghost. [rule: one-primary]")

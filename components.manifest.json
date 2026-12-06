@@ -1727,7 +1727,8 @@
       "page": "site/docs/c-card.html",
       "summary": "A surface that groups related content, padded at the surface level.",
       "use": [
-        "p-6 for padding, the same on every card."
+        "p-6 for padding, the same on every card.",
+        "Space by relation: space-y-1 between the lines of one text group (kicker, title, body), space-y-4 between groups (the text and the actions)."
       ],
       "avoid": [
         "Cards inside cards; use a divider or a subtle background instead."
@@ -1758,12 +1759,12 @@
         "justify-center",
         "max-w-form",
         "p-6",
-        "pt-3",
         "px-4",
         "rounded-md",
         "rounded-sm",
         "shadow-sm",
-        "space-y-2",
+        "space-y-1",
+        "space-y-4",
         "state",
         "text-base",
         "text-lg",
@@ -4169,6 +4170,7 @@
         "rounded-md",
         "rounded-sm",
         "rounded-xs",
+        "space-y-1",
         "space-y-4",
         "state",
         "text-base",
@@ -6735,7 +6737,6 @@
         "lg:grid-cols-3",
         "p-0",
         "p-6",
-        "pt-3",
         "px-2",
         "rounded-full",
         "rounded-md",
@@ -6743,7 +6744,8 @@
         "shrink-0",
         "size-8",
         "sm:grid-cols-2",
-        "space-y-2",
+        "space-y-1",
+        "space-y-4",
         "text-lg",
         "text-sm"
       ],

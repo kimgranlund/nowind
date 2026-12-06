@@ -77,39 +77,46 @@
     },
     "children": [
       {
-        "part": "header",
+        "part": "text",
         "element": "div",
-        "class": "flex items-first-line gap-3 text-lg",
+        "class": "space-y-1",
         "children": [
           {
-            "part": "icon",
-            "element": "i",
-            "class": "icon icon-lg ph ph-{icon}",
-            "variants": {
-              "tone": {
-                "neutral": "fg-accent-1-11",
-                "warning": "fg-warning-11",
-                "danger": "fg-danger-11"
+            "part": "header",
+            "element": "div",
+            "class": "flex items-first-line gap-3 text-lg",
+            "children": [
+              {
+                "part": "icon",
+                "element": "i",
+                "class": "icon icon-lg ph ph-{icon}",
+                "variants": {
+                  "tone": {
+                    "neutral": "fg-accent-1-11",
+                    "warning": "fg-warning-11",
+                    "danger": "fg-danger-11"
+                  }
+                },
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              },
+              {
+                "part": "title",
+                "element": "h3",
+                "class": "text-lg font-semibold",
+                "text": "{title}"
               }
-            },
-            "attrs": {
-              "aria-hidden": "true"
-            }
+            ]
           },
           {
-            "part": "title",
-            "element": "h3",
-            "class": "text-lg font-semibold",
-            "text": "{title}"
+            "part": "body",
+            "element": "p",
+            "class": "text-base fg-neutral-11",
+            "when": "body",
+            "text": "{body}"
           }
         ]
-      },
-      {
-        "part": "body",
-        "element": "p",
-        "class": "text-base fg-neutral-11",
-        "when": "body",
-        "text": "{body}"
       },
       {
         "part": "detail",
