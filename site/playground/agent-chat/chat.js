@@ -11,7 +11,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   const ROUND = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer";
-  const TRIGGER = "inline-flex items-center gap-1 h-8 px-4 rounded-full state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
+  const TRIGGER = "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer transition-colors";
   const OPTION = "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast text-base text-start cursor-pointer";
   const HEAD = "block ps-4 pe-4 pt-3 pb-1 text-sm fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
@@ -136,7 +136,7 @@
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-4 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
-      <div class="flex flex-wrap items-center gap-0 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
+      <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
         <span class="grow"></span>
         <span data-mode role="status"></span>
         ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>
@@ -183,7 +183,7 @@
       form.querySelector("[data-level-name]").textContent = short(level);
       // As the Composer contract draws it: the model, then the level in its own span, spaced by the button's gap; the first
       // level (Off) goes unnamed.
-      trigger.innerHTML = `<span>${esc(m.label)}</span>${levels.length > 1 && levels.indexOf(level) > 0 ? `<span class="fg-neutral-11">${esc(short(level))}</span>` : ""}`;
+      trigger.innerHTML = `<span class="font-medium">${esc(m.label)}</span>${levels.length > 1 && levels.indexOf(level) > 0 ? `<span>${esc(short(level))}</span>` : ""}`;
     };
     form.querySelector("#pg-pick")?.addEventListener("click", (e) => {
       const o = e.target.closest('[role="option"]');
