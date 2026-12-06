@@ -13,7 +13,7 @@
   const ROUND = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer";
   const TRIGGER = "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer transition-colors";
   const OPTION = "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast text-base text-start cursor-pointer";
-  const HEAD = "block ps-4 pe-4 pt-3 pb-1 text-sm fg-neutral-11";
+  const HEAD = "block ps-4 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
 

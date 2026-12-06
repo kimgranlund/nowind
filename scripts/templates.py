@@ -841,7 +841,7 @@ def classes_page(role=False):
         prev = PREVIEW.get(title)
         span = ("md:col-span-4", "md:col-span-6", "md:col-span-2") if prev else ("md:col-span-4", "md:col-span-8", "")
         heads = ["Class", "Declarations"] + (["Preview"] if prev else [])
-        head_row = "".join(f'<span class="{sp} text-sm font-semibold fg-neutral-11">{h}</span>' for h, sp in zip(heads, span))
+        head_row = "".join(f'<span class="{"col-span-12" if i == 0 else "hidden md:block"} {sp} text-sm font-semibold fg-neutral-11">{h}</span>' for i, (h, sp) in enumerate(zip(heads, span)))
         rows_html = []
         for k, decl in rows:
             cells = [f'<code class="col-span-12 {span[0]} break-all text-sm font-mono tabular-nums fg-neutral-12">.{E(k)}</code>',
@@ -851,7 +851,7 @@ def classes_page(role=False):
             rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-6">{"".join(cells)}</li>')
         sections.append(block(sid, f'<h2 class="text-base font-semibold">{title}</h2><span class="text-sm fg-neutral-11">{len(rows)} classes</span>',
             f"""<ul role="list" class="rounded-md border border-neutral-6 overflow-hidden">
-            <li aria-hidden="true" class="hidden md:grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2">{head_row}</li>
+            <li aria-hidden="true" class="grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2">{head_row}</li>
 {chr(10).join(rows_html)}
           </ul>""", attrs=" data-classes"))
     head = page_head("Reference", title_,

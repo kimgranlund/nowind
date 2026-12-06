@@ -565,7 +565,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // measure: running text wider than max-w-text (68ch of its own font).
-      if (e.matches("p, li") && !e.closest("table, nav, [role=menu], [role=listbox]") && e.textContent.trim().length > 160) {
+      if (e.matches("p, li") && !/grid|flex/.test(c.display) && !e.closest("table, nav, [role=menu], [role=listbox]") && e.textContent.trim().length > 160) {
         ctx.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
         const ch = ctx.measureText("0").width, w = r.width - px(c.paddingLeft) - px(c.paddingRight);
         if (w > 68 * ch + 2) out.push({ rule: "measure", where: where(e), detail: `${(w / ch).toFixed(0)}ch wide (max-w-text is 68ch)` });
