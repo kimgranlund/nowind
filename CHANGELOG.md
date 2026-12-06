@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.33.1 (2026-12-06)
+
 - The display settings' theme icons (Light, Dark, System) are `icon`, the size step of their labels (were `icon-sm`).
 
 ## 0.33.0 (2026-12-05)
