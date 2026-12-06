@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The display settings' theme icons (Light, Dark, System) are `icon`, the size step of their labels (were `icon-sm`).
+
 ## 0.33.0 (2026-12-05)
 
 - The Command palette's filters work in A2UI: `filters` is a list of names and `filter` the one in force, bound, so a click presses it and writes it back without touching the chosen result. A component can now bind two marked choices; the second's options carry `data-for` with its prop.
