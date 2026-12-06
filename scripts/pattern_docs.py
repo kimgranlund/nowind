@@ -699,3 +699,35 @@ PATTERNS = [
         "avoid": ["Disconnecting from this list without a confirm; put that in the service's settings."],
     },
 ]
+
+
+# Patterns drawn from their trees: the snippet is contracts/patterns/{slug}.json rendered by scripts/render.mjs, so the
+# markup lives once, in the tree.
+from component_docs import drawn, CONTROLS_SCRIPT  # noqa: E402
+
+PATTERNS += [
+    {
+        "slug": "kanban", "since": "unreleased", "name": "Kanban board", "icon": "ph-kanban", "group": "Data",
+        "components": ["card", "badge", "avatar"],
+        "summary": "Work in columns by stage: each column's title and count, then a card per task with its title, a tag and who owns it. The columns stack on a narrow screen.",
+        "html": drawn("kanban"),
+        "use": ["Keep a card to its title, one tag and its owner; the task's page has the rest.", "Give each card a way to move that isn't a drag (a Move menu), for keyboards and screen readers."],
+        "avoid": ["A board for a list with no stages; use a table, which sorts and filters."],
+    },
+    {
+        "slug": "editable-grid", "since": "unreleased", "name": "Editable grid", "icon": "ph-grid-four", "group": "Data",
+        "components": ["toolbar", "table", "button"],
+        "summary": "A table edited in place: the cells that change are bare inputs where their text would be, each named for its column and row, a toolbar above adds, duplicates and deletes lines, and the totals and Save sit below.",
+        "html": drawn("editable-grid") + "\n" + CONTROLS_SCRIPT,
+        "use": ["Make only the cells people change inputs; work the rest out (a line's total).", "Name each input for its column and row (Quantity, Desk lamp), since it shows no label."],
+        "avoid": ["Editing in place when a change needs checking; open the line in a form instead."],
+    },
+    {
+        "slug": "text-editor", "since": "unreleased", "name": "Text editor", "icon": "ph-text-aa", "group": "Content",
+        "components": ["toolbar", "textarea"],
+        "summary": "A text area with a formatting toolbar over it: toggles for bold, italic and code, then headings, lists and a link. The tools send an action; the text is Markdown, so it reads the same anywhere it goes.",
+        "html": drawn("text-editor") + "\n" + CONTROLS_SCRIPT,
+        "use": ["Say the text is Markdown in the field's help.", "Keep the toolbar to the marks the text needs."],
+        "avoid": ["A formatting toolbar on a field that holds one line; use a text field."],
+    },
+]

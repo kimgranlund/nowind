@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "cell-input",
+  "docs": "none",
+  "name": "Cell input",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "CellInput",
+    "bind": {
+      "value": "value"
+    }
+  },
+  "description": "A bare text input that fills a table cell, for a grid whose cells are edited in place: no box of its own, so its text sits where the cell's text would, and the focus ring shows where you type. Its label is the column and row it edits, read out but not shown.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What it edits (Quantity, Desk lamp), read out but not shown."
+    },
+    "value": {
+      "type": "string",
+      "description": "The cell's value; bound."
+    },
+    "numeric": {
+      "type": "boolean",
+      "description": "A number: aligned to the end, in tabular figures, with a numeric keyboard."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "input",
+    "class": "w-full min-w-0 p-0 rounded-xs border-0 bg-transparent fg-neutral-12 text-base",
+    "variants": {
+      "numeric": {
+        "true": "text-end tabular-nums",
+        "false": ""
+      }
+    },
+    "attrs": {
+      "type": "text",
+      "aria-label": "{label}",
+      "value": "{value}",
+      "inputmode": "{?numeric:decimal:}"
+    }
+  },
+  "states": {
+    "focus-visible": {
+      "trigger": ":focus-visible"
+    }
+  },
+  "events": {
+    "change": "the value is edited; it writes back"
+  },
+  "a11y": {
+    "role": "textbox",
+    "name": "Its label.",
+    "keyboard": "Tab moves between cells; typing edits the value."
+  },
+  "examples": [
+    {
+      "id": "name",
+      "props": {
+        "label": "Item, row 1",
+        "value": "Desk lamp"
+      }
+    },
+    {
+      "id": "qty",
+      "props": {
+        "label": "Quantity, Desk lamp",
+        "value": "2",
+        "numeric": true
+      }
+    }
+  ]
+}

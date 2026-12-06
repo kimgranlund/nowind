@@ -770,6 +770,36 @@
       ],
       "additionalProperties": false
     },
+    "CellInput": {
+      "type": "object",
+      "description": "A bare text input that fills a table cell, for a grid whose cells are edited in place: no box of its own, so its text sits where the cell's text would, and the focus ring shows where you type. Its label is the column and row it edits, read out but not shown.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "CellInput"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it edits (Quantity, Desk lamp), read out but not shown."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The cell's value; bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "numeric": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "A number: aligned to the end, in tabular figures, with a numeric keyboard."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label"
+      ],
+      "additionalProperties": false
+    },
     "Chart": {
       "type": "object",
       "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Every kind runs to the edges of its box, with the tick values floating over the marks as pills; a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot. A caption names it, an optional summary says what it shows, and a table behind it reads every value. Not for when one figure matters more than its history: use Stat. Not for when people compare exact values more than they read a shape: use Table.",
@@ -5547,6 +5577,201 @@
         }
       ]
     },
+    "editable-grid": {
+      "name": "Editable grid",
+      "description": "A table edited in place: the cells that change are bare inputs (Cell input) where their text would be, a toolbar above adds, duplicates and deletes lines, and the totals and Save sit below.",
+      "data": {
+        "lines": [
+          {
+            "item": "Desk lamp",
+            "qty": "2"
+          },
+          {
+            "item": "Monitor arm",
+            "qty": "1"
+          },
+          {
+            "item": "Cable tray",
+            "qty": "3"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "sm",
+          "children": [
+            "tools",
+            "order",
+            "foot"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "tools",
+          "label": "Order lines",
+          "items": [
+            {
+              "label": "Add line",
+              "icon": "plus"
+            },
+            {
+              "label": "",
+              "kind": "divider"
+            },
+            {
+              "label": "Duplicate",
+              "icon": "copy",
+              "iconOnly": true
+            },
+            {
+              "label": "Delete",
+              "icon": "trash",
+              "iconOnly": true
+            }
+          ],
+          "action": {
+            "name": "edit-lines"
+          },
+          "component": "Toolbar"
+        },
+        {
+          "id": "order",
+          "label": "Order lines",
+          "columns": [
+            {
+              "label": "Item"
+            },
+            {
+              "label": "Quantity",
+              "align": "end"
+            },
+            {
+              "label": "Price",
+              "align": "end"
+            },
+            {
+              "label": "Total",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            [
+              {
+                "child": "item-0"
+              },
+              {
+                "child": "qty-0"
+              },
+              "$48.00",
+              "$96.00"
+            ],
+            [
+              {
+                "child": "item-1"
+              },
+              {
+                "child": "qty-1"
+              },
+              "$129.00",
+              "$129.00"
+            ],
+            [
+              {
+                "child": "item-2"
+              },
+              {
+                "child": "qty-2"
+              },
+              "$18.50",
+              "$55.50"
+            ]
+          ],
+          "component": "Table"
+        },
+        {
+          "id": "item-0",
+          "label": "Item, line 1",
+          "value": {
+            "path": "/lines/0/item"
+          },
+          "component": "CellInput"
+        },
+        {
+          "id": "qty-0",
+          "label": "Quantity, Desk lamp",
+          "numeric": true,
+          "value": {
+            "path": "/lines/0/qty"
+          },
+          "component": "CellInput"
+        },
+        {
+          "id": "item-1",
+          "label": "Item, line 2",
+          "value": {
+            "path": "/lines/1/item"
+          },
+          "component": "CellInput"
+        },
+        {
+          "id": "qty-1",
+          "label": "Quantity, Monitor arm",
+          "numeric": true,
+          "value": {
+            "path": "/lines/1/qty"
+          },
+          "component": "CellInput"
+        },
+        {
+          "id": "item-2",
+          "label": "Item, line 3",
+          "value": {
+            "path": "/lines/2/item"
+          },
+          "component": "CellInput"
+        },
+        {
+          "id": "qty-2",
+          "label": "Quantity, Cable tray",
+          "numeric": true,
+          "value": {
+            "path": "/lines/2/qty"
+          },
+          "component": "CellInput"
+        },
+        {
+          "id": "foot",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "sum",
+            "save"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "sum",
+          "text": "3 lines · $280.50",
+          "variant": "supporting",
+          "component": "Text"
+        },
+        {
+          "id": "save",
+          "label": "Save order",
+          "tone": "primary",
+          "action": {
+            "name": "save",
+            "context": {
+              "lines": {
+                "path": "/lines"
+              }
+            }
+          },
+          "component": "Button"
+        }
+      ]
+    },
     "faq": {
       "name": "FAQ",
       "description": "Questions as an accordion under a title, the first answer open, and a way to ask something the list doesn't cover.",
@@ -6046,6 +6271,275 @@
           "text": "Not now? Your other workspaces stay as they were.",
           "variant": "supporting",
           "component": "Text"
+        }
+      ]
+    },
+    "kanban": {
+      "name": "Kanban board",
+      "description": "Work in columns by stage: each column's title and count, then a card per task with its title, a tag and who owns it. The columns stack on a narrow screen.",
+      "data": {},
+      "components": [
+        {
+          "id": "root",
+          "columns": "3",
+          "gap": "sm",
+          "responsive": true,
+          "children": [
+            "col-todo",
+            "col-doing",
+            "col-done"
+          ],
+          "component": "Grid"
+        },
+        {
+          "id": "col-todo",
+          "gap": "xs",
+          "children": [
+            "todo-head",
+            "todo-0",
+            "todo-1"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "todo-head",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "todo-title",
+            "todo-count"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "todo-title",
+          "text": "To do",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "todo-count",
+          "label": "2",
+          "tone": "neutral",
+          "component": "Badge"
+        },
+        {
+          "id": "todo-0",
+          "title": "Write the release notes",
+          "children": [
+            "todo-0-meta"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "todo-0-meta",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "todo-0-tag",
+            "todo-0-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "todo-0-tag",
+          "label": "Docs",
+          "tone": "info",
+          "component": "Badge"
+        },
+        {
+          "id": "todo-0-who",
+          "initials": "AL",
+          "name": "Ada Lovelace",
+          "tone": "accent-1",
+          "component": "Avatar"
+        },
+        {
+          "id": "todo-1",
+          "title": "Audit the colour steps",
+          "children": [
+            "todo-1-meta"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "todo-1-meta",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "todo-1-tag",
+            "todo-1-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "todo-1-tag",
+          "label": "Design",
+          "tone": "accent",
+          "component": "Badge"
+        },
+        {
+          "id": "todo-1-who",
+          "initials": "GH",
+          "name": "Grace Hopper",
+          "tone": "accent-2",
+          "component": "Avatar"
+        },
+        {
+          "id": "col-doing",
+          "gap": "xs",
+          "children": [
+            "doing-head",
+            "doing-0"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "doing-head",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "doing-title",
+            "doing-count"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "doing-title",
+          "text": "In progress",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "doing-count",
+          "label": "1",
+          "tone": "neutral",
+          "component": "Badge"
+        },
+        {
+          "id": "doing-0",
+          "title": "Toolbar keyboard support",
+          "children": [
+            "doing-0-meta"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "doing-0-meta",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "doing-0-tag",
+            "doing-0-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "doing-0-tag",
+          "label": "Code",
+          "tone": "warning",
+          "component": "Badge"
+        },
+        {
+          "id": "doing-0-who",
+          "initials": "KJ",
+          "name": "Katherine Johnson",
+          "tone": "accent-3",
+          "component": "Avatar"
+        },
+        {
+          "id": "col-done",
+          "gap": "xs",
+          "children": [
+            "done-head",
+            "done-0",
+            "done-1"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "done-head",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "done-title",
+            "done-count"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "done-title",
+          "text": "Done",
+          "variant": "title",
+          "component": "Text"
+        },
+        {
+          "id": "done-count",
+          "label": "2",
+          "tone": "neutral",
+          "component": "Badge"
+        },
+        {
+          "id": "done-0",
+          "title": "Ship the Meter component",
+          "children": [
+            "done-0-meta"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "done-0-meta",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "done-0-tag",
+            "done-0-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "done-0-tag",
+          "label": "Code",
+          "tone": "success",
+          "component": "Badge"
+        },
+        {
+          "id": "done-0-who",
+          "initials": "AL",
+          "name": "Ada Lovelace",
+          "tone": "accent-1",
+          "component": "Avatar"
+        },
+        {
+          "id": "done-1",
+          "title": "Fix the composer's corner",
+          "children": [
+            "done-1-meta"
+          ],
+          "component": "Card"
+        },
+        {
+          "id": "done-1-meta",
+          "gap": "xs",
+          "justify": "between",
+          "children": [
+            "done-1-tag",
+            "done-1-who"
+          ],
+          "component": "Row"
+        },
+        {
+          "id": "done-1-tag",
+          "label": "Design",
+          "tone": "success",
+          "component": "Badge"
+        },
+        {
+          "id": "done-1-who",
+          "initials": "GH",
+          "name": "Grace Hopper",
+          "tone": "accent-2",
+          "component": "Avatar"
         }
       ]
     },
@@ -7739,6 +8233,90 @@
             }
           },
           "component": "Button"
+        }
+      ]
+    },
+    "text-editor": {
+      "name": "Text editor",
+      "description": "A text area with a formatting toolbar over it: toggles for bold, italic and code, then headings, lists and a link. The tools send an action; the text itself is Markdown, so it reads the same anywhere.",
+      "data": {
+        "notes": "## 0.34.0\n\n- **Toolbar**: tools in one box, with arrow keys.\n- **Meter**: a value within a range."
+      },
+      "components": [
+        {
+          "id": "root",
+          "gap": "xs",
+          "children": [
+            "format",
+            "body"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "format",
+          "label": "Formatting",
+          "items": [
+            {
+              "label": "Bold",
+              "icon": "text-b",
+              "iconOnly": true,
+              "kind": "toggle"
+            },
+            {
+              "label": "Italic",
+              "icon": "text-italic",
+              "iconOnly": true,
+              "kind": "toggle"
+            },
+            {
+              "label": "Code",
+              "icon": "code",
+              "iconOnly": true,
+              "kind": "toggle"
+            },
+            {
+              "label": "",
+              "kind": "divider"
+            },
+            {
+              "label": "Heading",
+              "icon": "text-h",
+              "iconOnly": true
+            },
+            {
+              "label": "Bulleted list",
+              "icon": "list-bullets",
+              "iconOnly": true
+            },
+            {
+              "label": "Numbered list",
+              "icon": "list-numbers",
+              "iconOnly": true
+            },
+            {
+              "label": "",
+              "kind": "divider"
+            },
+            {
+              "label": "Link",
+              "icon": "link",
+              "iconOnly": true
+            }
+          ],
+          "action": {
+            "name": "format"
+          },
+          "component": "Toolbar"
+        },
+        {
+          "id": "body",
+          "label": "Release notes",
+          "rows": 6,
+          "value": {
+            "path": "/notes"
+          },
+          "help": "Markdown: the tools insert its marks around the selection.",
+          "component": "TextArea"
         }
       ]
     },
@@ -14446,6 +15024,7 @@
     "Callout": "components/callout.json",
     "Card": "components/card.json",
     "Carousel": "components/carousel.json",
+    "CellInput": "components/cell-input.json",
     "Chart": "components/chart.json",
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",

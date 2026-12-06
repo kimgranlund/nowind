@@ -68,7 +68,8 @@
                 "element": "i",
                 "class": "icon ph-fill ph-star {?ordinal>@value:fg-neutral-7:fg-warning-9}",
                 "attrs": {
-                  "aria-hidden": "true"
+                  "aria-hidden": "true",
+                  "data-fill": "fg-warning-9 fg-neutral-7"
                 }
               }
             ]

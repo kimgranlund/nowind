@@ -28,6 +28,12 @@
 
 - The site links Phosphor's fill weight (`ph-fill`) beside regular and bold; README lists it for filled glyphs such as Rating's stars.
 
+- Three patterns, each drawn from its tree: **Kanban board** (columns by stage, a card per task with its tag and owner), **Editable grid** (a table whose cells are edited in place, with a toolbar and totals) and **Text editor** (a text area under a formatting toolbar, writing Markdown). `drawn(slug)` renders a pattern's tree for its docs.
+
+- **Cell input**, a catalog component with no page of its own: a bare input that fills a table cell, named for its column and row. A pattern that names Table may use it.
+
+- The A2UI runtime fills a scale's marks up to the chosen one (`data-fill` names the on and off classes), so Rating's stars follow a click. The A2UI demo's gallery gives a named slot (a split's start and end) a line of text.
+
 - Components can be documented straight from their contract: `drawn()` in `scripts/component_docs.py` renders a contract's example with `scripts/render.mjs`, so the snippet is written once, in the contract. Approval and Tool call are the first.
 
 ## 0.33.1 (2026-12-06)

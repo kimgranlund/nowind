@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "editable-grid",
+  "name": "Editable grid",
+  "since": "unreleased",
+  "description": "A table edited in place: the cells that change are bare inputs (Cell input) where their text would be, a toolbar above adds, duplicates and deletes lines, and the totals and Save sit below.",
+  "data": {
+    "lines": [
+      {
+        "item": "Desk lamp",
+        "qty": "2"
+      },
+      {
+        "item": "Monitor arm",
+        "qty": "1"
+      },
+      {
+        "item": "Cable tray",
+        "qty": "3"
+      }
+    ]
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "sm",
+      "children": [
+        "tools",
+        "order",
+        "foot"
+      ]
+    },
+    {
+      "id": "tools",
+      "component": "toolbar",
+      "label": "Order lines",
+      "items": [
+        {
+          "label": "Add line",
+          "icon": "plus"
+        },
+        {
+          "label": "",
+          "kind": "divider"
+        },
+        {
+          "label": "Duplicate",
+          "icon": "copy",
+          "iconOnly": true
+        },
+        {
+          "label": "Delete",
+          "icon": "trash",
+          "iconOnly": true
+        }
+      ],
+      "action": {
+        "name": "edit-lines"
+      }
+    },
+    {
+      "id": "order",
+      "component": "table",
+      "label": "Order lines",
+      "columns": [
+        {
+          "label": "Item"
+        },
+        {
+          "label": "Quantity",
+          "align": "end"
+        },
+        {
+          "label": "Price",
+          "align": "end"
+        },
+        {
+          "label": "Total",
+          "align": "end"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "child": "item-0"
+          },
+          {
+            "child": "qty-0"
+          },
+          "$48.00",
+          "$96.00"
+        ],
+        [
+          {
+            "child": "item-1"
+          },
+          {
+            "child": "qty-1"
+          },
+          "$129.00",
+          "$129.00"
+        ],
+        [
+          {
+            "child": "item-2"
+          },
+          {
+            "child": "qty-2"
+          },
+          "$18.50",
+          "$55.50"
+        ]
+      ]
+    },
+    {
+      "id": "item-0",
+      "component": "cell-input",
+      "label": "Item, line 1",
+      "value": {
+        "path": "/lines/0/item"
+      }
+    },
+    {
+      "id": "qty-0",
+      "component": "cell-input",
+      "label": "Quantity, Desk lamp",
+      "numeric": true,
+      "value": {
+        "path": "/lines/0/qty"
+      }
+    },
+    {
+      "id": "item-1",
+      "component": "cell-input",
+      "label": "Item, line 2",
+      "value": {
+        "path": "/lines/1/item"
+      }
+    },
+    {
+      "id": "qty-1",
+      "component": "cell-input",
+      "label": "Quantity, Monitor arm",
+      "numeric": true,
+      "value": {
+        "path": "/lines/1/qty"
+      }
+    },
+    {
+      "id": "item-2",
+      "component": "cell-input",
+      "label": "Item, line 3",
+      "value": {
+        "path": "/lines/2/item"
+      }
+    },
+    {
+      "id": "qty-2",
+      "component": "cell-input",
+      "label": "Quantity, Cable tray",
+      "numeric": true,
+      "value": {
+        "path": "/lines/2/qty"
+      }
+    },
+    {
+      "id": "foot",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "sum",
+        "save"
+      ]
+    },
+    {
+      "id": "sum",
+      "component": "text",
+      "text": "3 lines · $280.50",
+      "variant": "supporting"
+    },
+    {
+      "id": "save",
+      "component": "button",
+      "label": "Save order",
+      "tone": "primary",
+      "action": {
+        "name": "save",
+        "context": {
+          "lines": {
+            "path": "/lines"
+          }
+        }
+      }
+    }
+  ]
+}

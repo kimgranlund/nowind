@@ -45,7 +45,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "inline-flex items-center gap-3 max-w-full p-inset rounded-md border",
+    "class": "inline-flex items-center gap-2 max-w-full p-inset rounded-md border",
     "variants": {
       "state": {
         "ready": "border-neutral-6",
@@ -57,7 +57,7 @@
       {
         "part": "thumb",
         "element": "img",
-        "class": "size-10 shrink-0 rounded-sm object-cover",
+        "class": "size-8 shrink-0 rounded-sm object-cover",
         "when": "image",
         "attrs": {
           "src": "{image}",
@@ -67,7 +67,7 @@
       {
         "part": "tile",
         "element": "span",
-        "class": "inline-flex items-center justify-center size-10 shrink-0 rounded-sm",
+        "class": "inline-flex items-center justify-center size-8 shrink-0 rounded-sm",
         "when": "!image",
         "variants": {
           "state": {
@@ -83,19 +83,19 @@
           {
             "part": "tile-icon",
             "element": "i",
-            "class": "icon icon-lg ph ph-{icon}",
+            "class": "icon ph ph-{icon}",
             "when": "state=ready"
           },
           {
             "part": "tile-spin",
             "element": "i",
-            "class": "icon icon-lg ph ph-circle-notch animate-spin",
+            "class": "icon ph ph-circle-notch animate-spin",
             "when": "state=uploading"
           },
           {
             "part": "tile-warn",
             "element": "i",
-            "class": "icon icon-lg ph ph-warning",
+            "class": "icon ph ph-warning",
             "when": "state=failed"
           }
         ]
@@ -103,7 +103,7 @@
       {
         "part": "text",
         "element": "span",
-        "class": "flex flex-col min-w-0",
+        "class": "flex items-baseline gap-2 min-w-0",
         "children": [
           {
             "part": "name",
@@ -114,21 +114,21 @@
           {
             "part": "meta",
             "element": "span",
-            "class": "text-sm fg-neutral-11 truncate",
+            "class": "text-sm fg-neutral-11 shrink-0 whitespace-nowrap",
             "when": "state=ready&meta",
             "text": "{meta}"
           },
           {
             "part": "uploading",
             "element": "span",
-            "class": "text-sm fg-neutral-11 truncate",
+            "class": "text-sm fg-neutral-11 shrink-0 whitespace-nowrap",
             "when": "state=uploading",
             "text": "Uploading…"
           },
           {
             "part": "failed",
             "element": "span",
-            "class": "text-sm fg-danger-11 truncate",
+            "class": "text-sm fg-danger-11 shrink-0 whitespace-nowrap",
             "when": "state=failed",
             "text": "Upload failed"
           }

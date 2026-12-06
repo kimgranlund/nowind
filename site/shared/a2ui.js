@@ -389,6 +389,8 @@ export class Surface {
     if (hit.matches("a")) e.preventDefault();  // a link option chooses in place; the action, if any, tells the agent
     if (isPath(node[prop])) { setAt(this.data, node[prop].path, b.dataset.value); this.onData(this.data); } else node[prop] = b.dataset.value;
     for (const o of options) { mark(o, dom, o === b); o.querySelector("[data-check]")?.classList.toggle("invisible", o !== b); }
+    const at = options.indexOf(b);  // a scale (Rating) fills its marks up to the chosen one: data-fill names the on and off classes
+    options.forEach((o, i) => { const f = o.querySelector("[data-fill]"); if (!f) return; const [on, off] = f.dataset.fill.split(" "); f.classList.toggle(on, i <= at); f.classList.toggle(off, i > at); });
     for (const l of wrap.querySelectorAll("[data-chosen]")) l.textContent = b.dataset.value;  // a trigger that names the choice
     hit.closest("[popover]")?.hidePopover();
   }

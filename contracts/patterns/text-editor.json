@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "text-editor",
+  "name": "Text editor",
+  "since": "unreleased",
+  "description": "A text area with a formatting toolbar over it: toggles for bold, italic and code, then headings, lists and a link. The tools send an action; the text itself is Markdown, so it reads the same anywhere.",
+  "data": {
+    "notes": "## 0.34.0\n\n- **Toolbar**: tools in one box, with arrow keys.\n- **Meter**: a value within a range."
+  },
+  "tree": [
+    {
+      "id": "root",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "format",
+        "body"
+      ]
+    },
+    {
+      "id": "format",
+      "component": "toolbar",
+      "label": "Formatting",
+      "items": [
+        {
+          "label": "Bold",
+          "icon": "text-b",
+          "iconOnly": true,
+          "kind": "toggle"
+        },
+        {
+          "label": "Italic",
+          "icon": "text-italic",
+          "iconOnly": true,
+          "kind": "toggle"
+        },
+        {
+          "label": "Code",
+          "icon": "code",
+          "iconOnly": true,
+          "kind": "toggle"
+        },
+        {
+          "label": "",
+          "kind": "divider"
+        },
+        {
+          "label": "Heading",
+          "icon": "text-h",
+          "iconOnly": true
+        },
+        {
+          "label": "Bulleted list",
+          "icon": "list-bullets",
+          "iconOnly": true
+        },
+        {
+          "label": "Numbered list",
+          "icon": "list-numbers",
+          "iconOnly": true
+        },
+        {
+          "label": "",
+          "kind": "divider"
+        },
+        {
+          "label": "Link",
+          "icon": "link",
+          "iconOnly": true
+        }
+      ],
+      "action": {
+        "name": "format"
+      }
+    },
+    {
+      "id": "body",
+      "component": "textarea",
+      "label": "Release notes",
+      "rows": 6,
+      "value": {
+        "path": "/notes"
+      },
+      "help": "Markdown: the tools insert its marks around the selection."
+    }
+  ]
+}

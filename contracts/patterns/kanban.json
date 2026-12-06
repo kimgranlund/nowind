@@ -1,0 +1,272 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "schemaVersion": 1,
+  "id": "kanban",
+  "name": "Kanban board",
+  "since": "unreleased",
+  "description": "Work in columns by stage: each column's title and count, then a card per task with its title, a tag and who owns it. The columns stack on a narrow screen.",
+  "tree": [
+    {
+      "id": "root",
+      "component": "grid",
+      "columns": "3",
+      "gap": "sm",
+      "responsive": true,
+      "children": [
+        "col-todo",
+        "col-doing",
+        "col-done"
+      ]
+    },
+    {
+      "id": "col-todo",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "todo-head",
+        "todo-0",
+        "todo-1"
+      ]
+    },
+    {
+      "id": "todo-head",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "todo-title",
+        "todo-count"
+      ]
+    },
+    {
+      "id": "todo-title",
+      "component": "text",
+      "text": "To do",
+      "variant": "title"
+    },
+    {
+      "id": "todo-count",
+      "component": "badge",
+      "label": "2",
+      "tone": "neutral"
+    },
+    {
+      "id": "todo-0",
+      "component": "card",
+      "title": "Write the release notes",
+      "children": [
+        "todo-0-meta"
+      ]
+    },
+    {
+      "id": "todo-0-meta",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "todo-0-tag",
+        "todo-0-who"
+      ]
+    },
+    {
+      "id": "todo-0-tag",
+      "component": "badge",
+      "label": "Docs",
+      "tone": "info"
+    },
+    {
+      "id": "todo-0-who",
+      "component": "avatar",
+      "initials": "AL",
+      "name": "Ada Lovelace",
+      "tone": "accent-1"
+    },
+    {
+      "id": "todo-1",
+      "component": "card",
+      "title": "Audit the colour steps",
+      "children": [
+        "todo-1-meta"
+      ]
+    },
+    {
+      "id": "todo-1-meta",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "todo-1-tag",
+        "todo-1-who"
+      ]
+    },
+    {
+      "id": "todo-1-tag",
+      "component": "badge",
+      "label": "Design",
+      "tone": "accent"
+    },
+    {
+      "id": "todo-1-who",
+      "component": "avatar",
+      "initials": "GH",
+      "name": "Grace Hopper",
+      "tone": "accent-2"
+    },
+    {
+      "id": "col-doing",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "doing-head",
+        "doing-0"
+      ]
+    },
+    {
+      "id": "doing-head",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "doing-title",
+        "doing-count"
+      ]
+    },
+    {
+      "id": "doing-title",
+      "component": "text",
+      "text": "In progress",
+      "variant": "title"
+    },
+    {
+      "id": "doing-count",
+      "component": "badge",
+      "label": "1",
+      "tone": "neutral"
+    },
+    {
+      "id": "doing-0",
+      "component": "card",
+      "title": "Toolbar keyboard support",
+      "children": [
+        "doing-0-meta"
+      ]
+    },
+    {
+      "id": "doing-0-meta",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "doing-0-tag",
+        "doing-0-who"
+      ]
+    },
+    {
+      "id": "doing-0-tag",
+      "component": "badge",
+      "label": "Code",
+      "tone": "warning"
+    },
+    {
+      "id": "doing-0-who",
+      "component": "avatar",
+      "initials": "KJ",
+      "name": "Katherine Johnson",
+      "tone": "accent-3"
+    },
+    {
+      "id": "col-done",
+      "component": "column",
+      "gap": "xs",
+      "children": [
+        "done-head",
+        "done-0",
+        "done-1"
+      ]
+    },
+    {
+      "id": "done-head",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "done-title",
+        "done-count"
+      ]
+    },
+    {
+      "id": "done-title",
+      "component": "text",
+      "text": "Done",
+      "variant": "title"
+    },
+    {
+      "id": "done-count",
+      "component": "badge",
+      "label": "2",
+      "tone": "neutral"
+    },
+    {
+      "id": "done-0",
+      "component": "card",
+      "title": "Ship the Meter component",
+      "children": [
+        "done-0-meta"
+      ]
+    },
+    {
+      "id": "done-0-meta",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "done-0-tag",
+        "done-0-who"
+      ]
+    },
+    {
+      "id": "done-0-tag",
+      "component": "badge",
+      "label": "Code",
+      "tone": "success"
+    },
+    {
+      "id": "done-0-who",
+      "component": "avatar",
+      "initials": "AL",
+      "name": "Ada Lovelace",
+      "tone": "accent-1"
+    },
+    {
+      "id": "done-1",
+      "component": "card",
+      "title": "Fix the composer's corner",
+      "children": [
+        "done-1-meta"
+      ]
+    },
+    {
+      "id": "done-1-meta",
+      "component": "row",
+      "gap": "xs",
+      "justify": "between",
+      "children": [
+        "done-1-tag",
+        "done-1-who"
+      ]
+    },
+    {
+      "id": "done-1-tag",
+      "component": "badge",
+      "label": "Design",
+      "tone": "success"
+    },
+    {
+      "id": "done-1-who",
+      "component": "avatar",
+      "initials": "GH",
+      "name": "Grace Hopper",
+      "tone": "accent-2"
+    }
+  ]
+}

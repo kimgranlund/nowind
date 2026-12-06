@@ -58,6 +58,12 @@ function surfaceFor(name, surfaceId = "sample", example) {
     root.children = kids.map((k) => k.id);
     nodes.push(...kids);
   }
+  for (const [k, p] of Object.entries(contract.props)) {  // a named slot (a split's start and end) gets a line of text
+    if (p.type !== "children" || k === "children" || !(k in schema.properties)) continue;
+    const t = { id: `${k}-text`, component: "Text", text: `The ${k} pane.` };
+    root[k] = [t.id];
+    nodes.push(t);
+  }
   if (schema.properties.action) root.action = { name: "press" };
   if (["Image", "Video"].includes(name)) { root.url = PICTURE; if (name === "Video") root.poster = PICTURE; }
   for (const k of schema.required) if (root[k] === undefined && contract.props[k]?.type === "string") root[k] = name;

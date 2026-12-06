@@ -1753,19 +1753,19 @@ for _c in COMPONENTS:
 _DRAWN = None
 
 
-def drawn(cid, eid):
-    """The markup of contract cid's example eid, drawn by scripts/render.mjs."""
+def drawn(cid, eid=None):
+    """The markup of contract cid's example eid, drawn by scripts/render.mjs; with no eid, pattern cid's tree."""
     global _DRAWN
     if _DRAWN is None:
         import json, os, subprocess
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        js = ("import {readdirSync, readFileSync} from 'node:fs'; import {render} from './scripts/render.mjs'; const o = {};"
-              "for (const n of readdirSync('contracts/components').filter((n) => n.endsWith('.json'))) {"
-              " const c = JSON.parse(readFileSync('contracts/components/' + n, 'utf8'));"
-              " o[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)])); }"
+        js = ("import {readdirSync, readFileSync} from 'node:fs'; import {render, renderTree} from './scripts/render.mjs'; const o = {}, byId = {};"
+              "const read = (d) => readdirSync(d).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(readFileSync(d + '/' + n, 'utf8')));"
+              "for (const c of read('contracts/components')) { byId[c.id] = c; o[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)])); }"
+              "o._patterns = Object.fromEntries(read('contracts/patterns').map((p) => [p.id, renderTree(p.tree, byId, {prefix: 'doc-' + p.id + '-', data: p.data || {}})]));"
               "process.stdout.write(JSON.stringify(o));")
         _DRAWN = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=root, capture_output=True, text=True, check=True).stdout)
-    return _DRAWN[cid][eid]
+    return _DRAWN["_patterns"][cid] if eid is None else _DRAWN[cid][eid]
 
 
 def _max(html, width="max-w-form"):

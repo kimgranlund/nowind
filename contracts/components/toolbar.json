@@ -51,7 +51,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "inline-flex max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
+    "class": "inline-flex w-fit max-w-full h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
     "attrs": {
       "role": "toolbar",
       "aria-label": "{label}"

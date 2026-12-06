@@ -77,7 +77,7 @@ function sample(contract) {
 }
 
 // A docs entry whose component has no contract of its own maps to the contracts that draw it.
-const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sortable-table": ["table"], "rich-text": ["text", "code-block"] };
+const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sortable-table": ["table"], "table": ["table", "cell-input"], "rich-text": ["text", "code-block"] };
 // Layout and text primitives any pattern may use without naming them.
 const PRIMITIVES = new Set(["column", "row", "region", "grid", "section", "text", "message", "divider", "list", "link", "icon", "image", "popover", "widget", "dots", "event"]);
 
