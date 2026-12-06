@@ -151,6 +151,77 @@
       ],
       "additionalProperties": false
     },
+    "Approval": {
+      "type": "object",
+      "description": "An agent asks before it acts: what it wants to do, why, the exact command or change in code, and Allow and Deny. Once answered, the buttons give way to the answer, so the turn keeps a record of it. Not for when the request blocks the whole app, not one turn of a conversation: use Modal.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Approval"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the agent wants to do, as a question (Run npm install?)."
+        },
+        "body": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Why, and what it touches."
+        },
+        "detail": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The exact command, path or change, shown as code."
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "warning",
+            "danger"
+          ],
+          "description": "How much is at stake: neutral, warning (it changes files), danger (it can't be undone).",
+          "default": "neutral"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon for the request (terminal, pencil-simple, globe).",
+          "default": "shield-check"
+        },
+        "allowLabel": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The allow button's label.",
+          "default": "Allow"
+        },
+        "always": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Offer Always allow, for requests of this kind."
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "allowed",
+            "denied"
+          ],
+          "description": "pending shows the buttons; allowed or denied shows the answer in their place.",
+          "default": "pending"
+        },
+        "note": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Who answered and when, after the answer (by you, just now)."
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent when it is pressed."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
+      ],
+      "additionalProperties": false
+    },
     "AudioPlayer": {
       "type": "object",
       "description": "Audio with the browser's controls, as wide as its column.",
@@ -3683,6 +3754,64 @@
         "id",
         "component",
         "message"
+      ],
+      "additionalProperties": false
+    },
+    "ToolCall": {
+      "type": "object",
+      "description": "One call an agent made to a tool: the tool's icon and name, what it acted on, and where it stands (running, its time once done, failed, or waiting for approval), with the input it was given and the output it returned behind a <details>. Not for when it's one step of a run with several, which read better as one list: use Trace. Not for when the call waits for someone to allow it: use Approval.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ToolCall"
+        },
+        "name": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The tool's name, as the agent calls it (read_file)."
+        },
+        "target": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it acted on, in a few words (src/app.ts)."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon for the tool (file-text, terminal, globe).",
+          "default": "wrench"
+        },
+        "state": {
+          "enum": [
+            "running",
+            "done",
+            "failed",
+            "waiting"
+          ],
+          "description": "running, done, failed, or waiting (for an approval).",
+          "default": "done"
+        },
+        "status": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "Its time once done (0.4 s); the state's word otherwise."
+        },
+        "input": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The arguments it was called with, as code."
+        },
+        "output": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What it returned, or the error, as code."
+        },
+        "open": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Show the input and output."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "name"
       ],
       "additionalProperties": false
     },
@@ -13913,6 +14042,7 @@
     "Accordion": "components/accordion.json",
     "ActionMenu": "components/action-menu.json",
     "Alert": "components/alert.json",
+    "Approval": "components/approval.json",
     "AudioPlayer": "components/audio-player.json",
     "Avatar": "components/avatar.json",
     "Badge": "components/badge.json",
@@ -13983,6 +14113,7 @@
     "TextArea": "components/textarea.json",
     "Timeline": "components/timeline.json",
     "Toast": "components/toast.json",
+    "ToolCall": "components/tool-call.json",
     "Tooltip": "components/tooltip.json",
     "Trace": "components/trace.json",
     "TreeFolder": "components/tree-folder.json",

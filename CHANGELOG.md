@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Approval** (Agent): an agent asks before it acts, with what it wants to do, why, the exact command as code, and Allow, Deny and an optional Always allow, each sending its action (`allow`, `deny`, `always`). A tone says how much is at stake; once answered the buttons give way to the answer and who gave it.
+
+- **Tool call** (Agent): one call an agent made to a tool, its name, target and state (running, done, failed, waiting), with its input and output behind a `<details>`.
+
+- Components can be documented straight from their contract: `drawn()` in `scripts/component_docs.py` renders a contract's example with `scripts/render.mjs`, so the snippet is written once, in the contract. Approval and Tool call are the first.
+
 ## 0.33.1 (2026-12-06)
 
 - The display settings' theme icons (Light, Dark, System) are `icon`, the size step of their labels (were `icon-sm`).

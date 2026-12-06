@@ -1,0 +1,265 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "tool-call",
+  "name": "Tool call",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "ToolCall"
+  },
+  "description": "One call an agent made to a tool: the tool's icon and name, what it acted on, and where it stands (running, its time once done, failed, or waiting for approval), with the input it was given and the output it returned behind a <details>.",
+  "props": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "The tool's name, as the agent calls it (read_file)."
+    },
+    "target": {
+      "type": "string",
+      "description": "What it acted on, in a few words (src/app.ts)."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "wrench",
+      "description": "A Phosphor icon for the tool (file-text, terminal, globe)."
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "running",
+        "done",
+        "failed",
+        "waiting"
+      ],
+      "default": "done",
+      "description": "running, done, failed, or waiting (for an approval)."
+    },
+    "status": {
+      "type": "string",
+      "description": "Its time once done (0.4 s); the state's word otherwise."
+    },
+    "input": {
+      "type": "string",
+      "description": "The arguments it was called with, as code."
+    },
+    "output": {
+      "type": "string",
+      "description": "What it returned, or the error, as code."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Show the input and output."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "details",
+    "class": "group p-inset rounded-md bg-neutral-1 border border-neutral-6",
+    "attrs": {
+      "open": "{?open:open:}"
+    },
+    "children": [
+      {
+        "part": "summary",
+        "element": "summary",
+        "class": "flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+        "attrs": {
+          "aria-label": "{name} {target}, {state}"
+        },
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon ph ph-{icon} fg-neutral-11",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "part": "name",
+            "element": "span",
+            "class": "font-mono font-medium whitespace-nowrap",
+            "text": "{name}"
+          },
+          {
+            "part": "target",
+            "element": "span",
+            "class": "grow min-w-0 truncate fg-neutral-11",
+            "text": "{target}"
+          },
+          {
+            "part": "status",
+            "element": "span",
+            "class": "inline-flex items-center gap-1 text-sm tabular-nums whitespace-nowrap",
+            "variants": {
+              "state": {
+                "running": "fg-accent-1-11",
+                "done": "fg-neutral-11",
+                "failed": "fg-danger-11",
+                "waiting": "fg-warning-11"
+              }
+            },
+            "children": [
+              {
+                "part": "status-icon",
+                "element": "i",
+                "class": "icon icon-sm ph-bold",
+                "variants": {
+                  "state": {
+                    "running": "ph-circle-notch animate-spin",
+                    "done": "ph-check",
+                    "failed": "ph-x",
+                    "waiting": "ph-hand"
+                  }
+                },
+                "attrs": {
+                  "aria-hidden": "true"
+                }
+              },
+              {
+                "part": "status-text",
+                "element": "span",
+                "when": "status",
+                "text": "{status}"
+              },
+              {
+                "part": "status-running",
+                "element": "span",
+                "when": "!status&state=running",
+                "text": "Running"
+              },
+              {
+                "part": "status-done",
+                "element": "span",
+                "when": "!status&state=done",
+                "text": "Done"
+              },
+              {
+                "part": "status-failed",
+                "element": "span",
+                "when": "!status&state=failed",
+                "text": "Failed"
+              },
+              {
+                "part": "status-waiting",
+                "element": "span",
+                "when": "!status&state=waiting",
+                "text": "Waiting"
+              }
+            ]
+          },
+          {
+            "part": "caret",
+            "element": "i",
+            "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          }
+        ]
+      },
+      {
+        "part": "body",
+        "element": "div",
+        "class": "flex flex-col gap-2 pt-2",
+        "children": [
+          {
+            "part": "input-label",
+            "element": "span",
+            "class": "px-3 text-xs font-mono uppercase tracking-widest fg-neutral-11",
+            "when": "input",
+            "text": "Input"
+          },
+          {
+            "part": "input",
+            "element": "pre",
+            "class": "px-3 py-2 rounded-sm bg-neutral-2 fg-neutral-12 font-mono whitespace-pre-wrap",
+            "when": "input",
+            "text": "{input}"
+          },
+          {
+            "part": "output-label",
+            "element": "span",
+            "class": "px-3 text-xs font-mono uppercase tracking-widest fg-neutral-11",
+            "when": "output",
+            "text": "{?state=failed:Error:Output}"
+          },
+          {
+            "part": "output",
+            "element": "pre",
+            "class": "px-3 py-2 rounded-sm bg-neutral-2 font-mono whitespace-pre-wrap",
+            "variants": {
+              "state": {
+                "running": "fg-neutral-12",
+                "done": "fg-neutral-12",
+                "failed": "fg-danger-11",
+                "waiting": "fg-neutral-12"
+              }
+            },
+            "when": "output",
+            "text": "{output}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": "[open] on the details"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {},
+  "a11y": {
+    "role": "group (details)",
+    "name": "The tool's name, its target and its status.",
+    "keyboard": "Tab reaches the row; Enter opens the input and output."
+  },
+  "alternatives": [
+    {
+      "use": "trace",
+      "when": "it's one step of a run with several, which read better as one list"
+    },
+    {
+      "use": "approval",
+      "when": "the call waits for someone to allow it"
+    }
+  ],
+  "examples": [
+    {
+      "id": "read",
+      "props": {
+        "name": "read_file",
+        "target": "src/theme.css",
+        "icon": "file-text",
+        "status": "0.04 s",
+        "input": "{ \"path\": \"src/theme.css\" }",
+        "output": "412 lines, 9.8 KB",
+        "open": true
+      }
+    },
+    {
+      "id": "states",
+      "props": {
+        "name": "run_tests",
+        "target": "npm test",
+        "icon": "terminal",
+        "state": "failed",
+        "input": "{ \"command\": \"npm test\" }",
+        "output": "2 failing: button.test.ts, field.test.ts",
+        "open": true
+      }
+    },
+    {
+      "id": "running",
+      "props": {
+        "name": "web_search",
+        "target": "container queries support",
+        "icon": "globe",
+        "state": "running"
+      }
+    }
+  ]
+}

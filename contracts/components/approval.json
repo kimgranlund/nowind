@@ -1,0 +1,268 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "approval",
+  "name": "Approval",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "Approval"
+  },
+  "description": "An agent asks before it acts: what it wants to do, why, the exact command or change in code, and Allow and Deny. Once answered, the buttons give way to the answer, so the turn keeps a record of it.",
+  "props": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "What the agent wants to do, as a question (Run npm install?)."
+    },
+    "body": {
+      "type": "string",
+      "description": "Why, and what it touches."
+    },
+    "detail": {
+      "type": "string",
+      "description": "The exact command, path or change, shown as code."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "neutral",
+        "warning",
+        "danger"
+      ],
+      "default": "neutral",
+      "description": "How much is at stake: neutral, warning (it changes files), danger (it can't be undone)."
+    },
+    "icon": {
+      "type": "icon",
+      "default": "shield-check",
+      "description": "A Phosphor icon for the request (terminal, pencil-simple, globe)."
+    },
+    "allowLabel": {
+      "type": "string",
+      "default": "Allow",
+      "description": "The allow button's label."
+    },
+    "always": {
+      "type": "boolean",
+      "description": "Offer Always allow, for requests of this kind."
+    },
+    "state": {
+      "type": "enum",
+      "values": [
+        "pending",
+        "allowed",
+        "denied"
+      ],
+      "default": "pending",
+      "description": "pending shows the buttons; allowed or denied shows the answer in their place."
+    },
+    "note": {
+      "type": "string",
+      "description": "Who answered and when, after the answer (by you, just now)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "section",
+    "class": "p-6 rounded-md bg-neutral-1 border space-y-4",
+    "variants": {
+      "tone": {
+        "neutral": "border-neutral-6",
+        "warning": "border-warning-7",
+        "danger": "border-danger-7"
+      }
+    },
+    "attrs": {
+      "aria-label": "{title}"
+    },
+    "children": [
+      {
+        "part": "header",
+        "element": "div",
+        "class": "flex items-first-line gap-3 text-lg",
+        "children": [
+          {
+            "part": "icon",
+            "element": "i",
+            "class": "icon icon-lg ph ph-{icon}",
+            "variants": {
+              "tone": {
+                "neutral": "fg-accent-1-11",
+                "warning": "fg-warning-11",
+                "danger": "fg-danger-11"
+              }
+            },
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "part": "title",
+            "element": "h3",
+            "class": "text-lg font-semibold",
+            "text": "{title}"
+          }
+        ]
+      },
+      {
+        "part": "body",
+        "element": "p",
+        "class": "text-base fg-neutral-11",
+        "when": "body",
+        "text": "{body}"
+      },
+      {
+        "part": "detail",
+        "element": "pre",
+        "class": "px-4 py-3 rounded-sm bg-neutral-2 fg-neutral-12 font-mono whitespace-pre-wrap",
+        "when": "detail",
+        "text": "{detail}"
+      },
+      {
+        "part": "actions",
+        "element": "div",
+        "class": "flex flex-wrap items-center gap-3",
+        "when": "state=pending",
+        "children": [
+          {
+            "part": "allow",
+            "element": "button",
+            "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent text-base font-medium cursor-pointer",
+            "variants": {
+              "tone": {
+                "neutral": "bg-accent-1-9 fg-accent-1-contrast",
+                "warning": "bg-accent-1-9 fg-accent-1-contrast",
+                "danger": "bg-danger-9 fg-danger-contrast"
+              }
+            },
+            "attrs": {
+              "type": "button",
+              "data-action": "allow"
+            },
+            "children": [
+              {
+                "part": "allow-label",
+                "element": "span",
+                "text": "{allowLabel}"
+              }
+            ]
+          },
+          {
+            "part": "deny",
+            "element": "button",
+            "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer",
+            "attrs": {
+              "type": "button",
+              "data-action": "deny"
+            },
+            "children": [
+              {
+                "part": "deny-label",
+                "element": "span",
+                "text": "Deny"
+              }
+            ]
+          },
+          {
+            "part": "always",
+            "element": "button",
+            "class": "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer",
+            "when": "always",
+            "attrs": {
+              "type": "button",
+              "data-action": "always"
+            },
+            "children": [
+              {
+                "part": "always-label",
+                "element": "span",
+                "text": "Always allow"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "answer",
+        "element": "div",
+        "class": "flex items-center gap-1 text-sm fg-neutral-11",
+        "when": "state!=pending",
+        "attrs": {
+          "role": "status"
+        },
+        "children": [
+          {
+            "part": "answer-icon",
+            "element": "i",
+            "class": "icon icon-sm ph",
+            "variants": {
+              "state": {
+                "pending": "",
+                "allowed": "ph-check-circle fg-success-11",
+                "denied": "ph-x-circle fg-danger-11"
+              }
+            },
+            "attrs": {
+              "aria-hidden": "true"
+            }
+          },
+          {
+            "part": "answer-text",
+            "element": "span",
+            "text": "{?state=allowed:Allowed:Denied}"
+          },
+          {
+            "part": "answer-note",
+            "element": "span",
+            "when": "note",
+            "text": "· {note}"
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "press": "click on Allow, Deny or Always allow; the action's value is allow, deny or always"
+  },
+  "a11y": {
+    "role": "region named by its title; the answer is a status",
+    "name": "Its title.",
+    "keyboard": "Tab reaches each button; Enter or Space presses it."
+  },
+  "alternatives": [
+    {
+      "use": "dialog",
+      "when": "the request blocks the whole app, not one turn of a conversation"
+    }
+  ],
+  "examples": [
+    {
+      "id": "command",
+      "props": {
+        "title": "Run a command?",
+        "body": "The agent wants to install the packages the project lists, which writes to node_modules.",
+        "detail": "npm install",
+        "icon": "terminal",
+        "tone": "warning",
+        "always": true
+      }
+    },
+    {
+      "id": "answered",
+      "props": {
+        "title": "Delete 3 draft files?",
+        "detail": "drafts/intro.md\ndrafts/outline.md\ndrafts/notes.md",
+        "icon": "trash",
+        "tone": "danger",
+        "allowLabel": "Delete",
+        "state": "denied",
+        "note": "by you, just now"
+      }
+    }
+  ]
+}

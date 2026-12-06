@@ -1747,3 +1747,56 @@ for _c in COMPONENTS:
             "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base. The default is written in plain numeric classes (<code>h-8 px-4 rounded-sm</code>, <code>ps-1 gap-1</code> on an icon side, <code>size-8 p-0</code> for a square). Small and large are the default scaled by their height, each one class (<code>control-sm</code>, <code>control-lg</code>, or <code>control-square-sm</code>, <code>-lg</code> for a square) that sets height, text padding and gap, pads an icon side at its icon padding and sizes its icons' box, with a corner of its own (<code>rounded-control-sm</code>, <code>-lg</code>). The text stays at the body size and the glyph keeps its size; its box never drops below it.",
             "html": _sizes(_demo(_c), _keys),
         })
+
+# Components drawn from their contracts: the snippet is the contract's example rendered by scripts/render.mjs, so the
+# markup lives once, in the contract, and the docs, the A2UI catalog and the runtime draw the same thing.
+_DRAWN = None
+
+
+def drawn(cid, eid):
+    """The markup of contract cid's example eid, drawn by scripts/render.mjs."""
+    global _DRAWN
+    if _DRAWN is None:
+        import json, os, subprocess
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        js = ("import {readdirSync, readFileSync} from 'node:fs'; import {render} from './scripts/render.mjs'; const o = {};"
+              "for (const n of readdirSync('contracts/components').filter((n) => n.endsWith('.json'))) {"
+              " const c = JSON.parse(readFileSync('contracts/components/' + n, 'utf8'));"
+              " o[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)])); }"
+              "process.stdout.write(JSON.stringify(o));")
+        _DRAWN = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=root, capture_output=True, text=True, check=True).stdout)
+    return _DRAWN[cid][eid]
+
+
+def _max(html, width="max-w-form"):
+    return f'<div class="{width}">\n{html}\n</div>'
+
+
+COMPONENTS += [
+    {
+        "slug": "approval", "since": "unreleased", "name": "Approval", "icon": "ph-shield-check", "group": "Agent",
+        "summary": "An agent asks before it acts: what it wants to do, why, the exact command or change as code, and Allow and Deny. The tone says how much is at stake; once answered, the buttons give way to the answer, so the turn keeps a record.",
+        "html": _max(drawn("approval", "command")),
+        "examples": [
+            {"id": "answered", "label": "Answered",
+             "summary": "After an answer the buttons go, and a status line says what was chosen, by whom and when. A request that can't be undone takes the danger tone, and its allow button says what it does.",
+             "html": _max(drawn("approval", "answered"))},
+        ],
+        "use": ["Show the exact command or change, not a paraphrase of it.", "Name the allow button for what it does (Delete, Push) when the request can't be undone.", "Keep the answered card in the conversation, so the turn shows what was allowed."],
+        "avoid": ["Asking for a step that changes nothing; a read needs no approval.", "A dialog for a request inside a conversation; it blocks the whole app."],
+    },
+]
+COMPONENTS += [
+    {
+        "slug": "tool-call", "since": "unreleased", "name": "Tool call", "icon": "ph-wrench", "group": "Agent",
+        "summary": "One call an agent made to a tool: its icon and name, what it acted on, and where it stands, with the input it was given and the output it returned behind a <code>&lt;details&gt;</code>.",
+        "html": _max(drawn("tool-call", "read")),
+        "examples": [
+            {"id": "states", "label": "Failed and running",
+             "summary": "A failed call says so in its row and shows its error as the output; a running one spins until it returns. Waiting marks a call held for an approval.",
+             "html": _max(drawn("tool-call", "states") + "\n" + drawn("tool-call", "running"), "max-w-form flex flex-col gap-3")},
+        ],
+        "use": ["Name the tool as the agent calls it, and what it acted on in a few words.", "Open a failed call, so its error shows; keep finished ones closed.", "A run of several calls reads better as a trace."],
+        "avoid": ["Raw output pages long; trim it and link to the whole."],
+    },
+]
