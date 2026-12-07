@@ -1591,7 +1591,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     <li>Press <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">⌘+K</kbd> to search every page.</li>
     <li><code class="font-mono">text-sm-label</code> is now <code class="font-mono">text-label</code>.</li>
   </ul>
-  <blockquote class="ps-6 border-s-4 border-neutral-6 fg-neutral-11">Link one stylesheet and every class already exists.</blockquote>
+  <blockquote class="ps-5 border-s-4 border-neutral-6 fg-neutral-11">Link one stylesheet and every class already exists.</blockquote>
   <pre class="p-4 rounded-sm bg-neutral-2 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
 </article>""",
         "use": ["One column, <code>gap-4</code> between blocks, at <code>max-w-text</code>.", "Let code scroll sideways rather than wrap."],
