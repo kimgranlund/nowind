@@ -124,7 +124,7 @@ const COLLECT = `(async () => {
       const lead = rr.left - edge; if (lead < -0.5) continue;
       const kc = getComputedStyle(t.parentElement);
       if (kc.textAlign === "center" || kc.textAlign === "right" || kc.textAlign === "end") continue;
-      starts.push({ path: path(k), label: k.textContent.trim().replace(/\\s+/g, " ").slice(0, 28), off: Math.round((lead / u) * 4) / 4, px: lead });
+      starts.push({ path: path(k), label: k.textContent.trim().replace(/\\s+/g, " ").slice(0, 28), off: Math.round((lead / u) * 4) / 4, px: lead, u });
     }
     if (starts.length >= 2) columns.push({ path: path(p), section: section(p), starts });
   }
@@ -277,9 +277,11 @@ function analyse(samples) {
     const peaks = [...counts].filter(([, c]) => c >= Math.max(5, offs.length * 0.02)).map(([v]) => v);
     for (const c of cols) for (const x of c.starts) {
       if (peaks.includes(x.off)) continue;
-      const near = peaks.filter((p) => Math.abs(p - x.off) <= 1 && Math.abs(p - x.off) >= 0.5).sort((a, b) => Math.abs(a - x.off) - Math.abs(b - x.off))[0];
+      const unit = x.u;
+      const near = peaks.filter((p) => Math.abs(p - x.off) <= 1 && !(unit && Math.abs(x.px - p * unit) < 1.25)).sort((a, b) => Math.abs(a - x.off) - Math.abs(b - x.off))[0];
       if (near === undefined) continue;
-      // Under half a unit is a border width (a bordered card's text sits 1px in), not a misalignment.
+      // Within 1.25px of the peak is a border width (a bordered card's text sits 1px in), not a misalignment; measured in
+      // pixels, since offsets are rounded to quarter units.
       // A sibling in this column on the peak makes it a real misalignment, not a column of its own.
       if (!c.starts.some((y) => y.off === near)) continue;
       nearMiss.push({ ctx, section: c.section, column: c.path, label: x.label, off: x.off, peak: near, px: x.px.toFixed(1), peakCount: counts.get(near) });
