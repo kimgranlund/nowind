@@ -7,6 +7,7 @@
 - **Vertical rhythm by relation.** Inside a card, the lines of one text group (kicker, title, body) sit `space-y-1` apart in their own block, and groups sit `space-y-4` apart (half a control height), so a card's actions no longer crowd its text. Card, Approval, the showcase's tier and material cards and the roles page follow; the examples lint flags an element that spaces text and controls at one text step (`[rule: rhythm]`). Card's content no longer adds `pt-3`.
 - **Agent chat model trigger.** The playground composer names its model and thinking level with a text trigger, as Composer does, instead of a pill button. Its menu heads the model list with a kicker (`text-xs font-mono uppercase tracking-widest`), in the playground and in Composer.
 - **Class lists keep their header row on phones.** On the class and role pages, the first row no longer draws its border on the list's edge at narrow widths; the layout audit's measure rule now skips grid and flex rows, which are not running text.
+- **Progress bars take their height from the track.** The Progress bar snippet and the showcase set `h-2` on the track and `h-full` on the fill, instead of padding the fill (`py-1`). They look the same.
 
 - **Approval** (Agent): an agent asks before it acts, with what it wants to do, why, the exact command as code, and Allow, Deny and an optional Always allow, each sending its action (`allow`, `deny`, `always`). A tone says how much is at stake; once answered the buttons give way to the answer and who gave it.
 

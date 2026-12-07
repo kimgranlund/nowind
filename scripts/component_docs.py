@@ -758,8 +758,8 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <div class="flex justify-between text-sm font-medium"><span>Storage</span><span class="fg-neutral-11 tabular-nums">6.4 of 10 GB</span></div>
-    <div class="rounded-full bg-neutral-4 overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Storage used">
-      <div class="w-2/3 py-1 rounded-full bg-accent-1-9"></div>
+    <div class="h-2 rounded-full bg-neutral-4 overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Storage used">
+      <div class="w-2/3 h-full rounded-full bg-accent-1-9"></div>
     </div>
   </div>
 </div>""",
