@@ -9,6 +9,7 @@
 - **Class lists keep their header row on phones.** On the class and role pages, the first row no longer draws its border on the list's edge at narrow widths; the layout audit's measure rule now skips grid and flex rows, which are not running text.
 - **Progress bars take their height from the track.** The Progress bar snippet and the showcase set `h-2` on the track and `h-full` on the fill, instead of padding the fill (`py-1`). They look the same.
 - **Don't frames draw a 1px dashed border** (was 2px), so the text inside lines up with the examples' frames.
+- **Calendar and dot-grid columns line up.** Every dot carries a border width (transparent on a filled or current dot), so a row mixing past, today and future days no longer draws its columns up to 2px apart.
 
 - **Approval** (Agent): an agent asks before it acts, with what it wants to do, why, the exact command as code, and Allow, Deny and an optional Always allow, each sending its action (`allow`, `deny`, `always`). A tone says how much is at stake; once answered the buttons give way to the answer and who gave it.
 

@@ -106,13 +106,13 @@ const COLLECT = `(async () => {
       f: { ps: r(ps), pe: r(pe), pt: r(parseFloat(c.paddingTop)), pb: r(parseFloat(c.paddingBottom)), radius: rad >= Math.min(box.width, box.height) / 2 - 0.5 ? "full" : r(rad), gap: row ? r(parseFloat(c.columnGap) || 0) : null, font: K.control && e.textContent.trim() ? r(parseFloat(c.fontSize)) : null },
     });
   }
-  // Columns: a block or flex-column parent of >= 2 stacked children holding text; each child's text start from the
+  // Columns: a block or flex-column parent of >= 2 stacked (not inline) children holding text; each child's text start from the
   // parent's content edge, in units.
   for (const p of scope.querySelectorAll("*")) {
     if (!visible(p) || p.closest("[data-nwstat-skip]")) continue;
     const c = getComputedStyle(p);
     if (!(c.display === "block" || (c.display.includes("flex") && c.flexDirection.startsWith("column")))) continue;
-    const kids = [...p.children].filter(visible).filter((k) => getComputedStyle(k).position === "static" && k.textContent.trim());
+    const kids = [...p.children].filter(visible).filter((k) => { const kc = getComputedStyle(k); return kc.position === "static" && !kc.display.startsWith("inline") && k.textContent.trim(); });
     if (kids.length < 2) continue;
     const pr = p.getBoundingClientRect(), u = unitOf(p);
     const edge = pr.left + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft);
@@ -124,6 +124,8 @@ const COLLECT = `(async () => {
       const lead = rr.left - edge; if (lead < -0.5) continue;
       const kc = getComputedStyle(t.parentElement);
       if (kc.textAlign === "center" || kc.textAlign === "right" || kc.textAlign === "end") continue;
+      // Text centred in its own box (initials in an avatar, a date in a calendar dot) starts where its width puts it.
+      if (kc.display.includes("flex") && kc.justifyContent === "center") continue;
       starts.push({ path: path(k), label: k.textContent.trim().replace(/\\s+/g, " ").slice(0, 28), off: Math.round((lead / u) * 4) / 4, px: lead, u });
     }
     if (starts.length >= 2) columns.push({ path: path(p), section: section(p), starts });

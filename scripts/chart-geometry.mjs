@@ -181,12 +181,14 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
 
 // A dot grid (the days of a month, the weeks of a year) in rows of `columns`, each dot painted by its state: filled
 // (done, past: the neutral solid, quieter than the text so the past doesn't shout), current (today, now) or empty (to come). A short last row keeps its cells, so the dots stay one size.
-const DOT = { filled: "bg-neutral-5 fg-neutral-11", current: "bg-accent-1-9 fg-accent-1-contrast", empty: "border border-neutral-6" };
+// Every dot carries a border width (transparent on a fill): a flex-1 cell's border adds to its share, so a row mixing
+// bordered and borderless dots would draw its columns unevenly.
+const DOT = { filled: "border border-transparent bg-neutral-5 fg-neutral-11", current: "border border-transparent bg-accent-1-9 fg-accent-1-contrast", empty: "border border-neutral-6" };
 export function dots({ items = [], columns = "7", headers = [] } = {}) {
   const n = Number(columns) || 7, rows = [];
   for (let i = 0; i < items.length; i += n) {
     const cells = items.slice(i, i + n).map((d) => ({ ...d, text: d.text ?? "", paint: DOT[d.state] || DOT.empty, shown: true }));
-    while (cells.length < n) cells.push({ text: "", paint: "invisible", shown: false });
+    while (cells.length < n) cells.push({ text: "", paint: "border border-transparent invisible", shown: false });
     rows.push({ cells });
   }
   return { rows, headers: headers.map((h) => ({ text: h })), filled: items.filter((d) => d.state === "filled" || d.state === "current").length, total: items.length };

@@ -7920,6 +7920,7 @@
         "border",
         "border-neutral-4",
         "border-neutral-6",
+        "border-transparent",
         "fg-accent-1-contrast",
         "fg-neutral-11",
         "flex",
@@ -7972,7 +7973,9 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "recipes": []
+      "recipes": [
+        "btn-primary"
+      ]
     },
     {
       "slug": "year-progress",
@@ -7999,6 +8002,7 @@
         "border",
         "border-neutral-4",
         "border-neutral-6",
+        "border-transparent",
         "fg-accent-1-contrast",
         "fg-neutral-11",
         "flex",
@@ -8045,7 +8049,9 @@
       ],
       "since": "0.24.0",
       "scripted": false,
-      "recipes": []
+      "recipes": [
+        "btn-primary"
+      ]
     },
     {
       "slug": "choice",
