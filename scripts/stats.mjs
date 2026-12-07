@@ -277,8 +277,9 @@ function analyse(samples) {
     const peaks = [...counts].filter(([, c]) => c >= Math.max(5, offs.length * 0.02)).map(([v]) => v);
     for (const c of cols) for (const x of c.starts) {
       if (peaks.includes(x.off)) continue;
-      const near = peaks.filter((p) => Math.abs(p - x.off) <= 1).sort((a, b) => Math.abs(a - x.off) - Math.abs(b - x.off))[0];
+      const near = peaks.filter((p) => Math.abs(p - x.off) <= 1 && Math.abs(p - x.off) >= 0.5).sort((a, b) => Math.abs(a - x.off) - Math.abs(b - x.off))[0];
       if (near === undefined) continue;
+      // Under half a unit is a border width (a bordered card's text sits 1px in), not a misalignment.
       // A sibling in this column on the peak makes it a real misalignment, not a column of its own.
       if (!c.starts.some((y) => y.off === near)) continue;
       nearMiss.push({ ctx, section: c.section, column: c.path, label: x.label, off: x.off, peak: near, px: x.px.toFixed(1), peakCount: counts.get(near) });
