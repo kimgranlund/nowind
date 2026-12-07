@@ -3,7 +3,8 @@
 // rules, and ranks what is rare for its kind. Advisory: it never fails a run.
 //
 // Usage: node scripts/stats.mjs [--pages site/components.html] [--widths 375,1280] [--roots 12,16,18] [--top 25]
-//        node scripts/stats.mjs --self-test   plants two breaks in the showcase and confirms both rank in the top five
+//        node scripts/stats.mjs --self-test   plants two breaks in the showcase and confirms both are found, and that a
+//                                             value a contract sets (the choice cards' p-4) is not a near-miss
 //
 // 1. Collect: every painted or padded box in the page's main region, at each width and root, measured in units of
 //    --spacing (0.25 × the scope's F), so the renders stack into one sample.
@@ -11,13 +12,14 @@
 //    in units for controls. Asymmetry is stratified by what could explain it (a leading or trailing icon or control).
 // 3. Norms: per kind and feature, the mode, its share and n; a kind is judged only with n >= 8 from >= 3 sections.
 // 4. Outliers: a value off a mode that holds at least 60% of its kind, scored by the mode's share and the distance.
+//    A deviation every one of whose setting classes a component contract gives the part is listed as set by a contract.
 //    Learned explanations: an icon condition that moves a kind's inline asymmetry off zero in >= 90% of its cases.
 // 5. Alignment: each stacked column's text start offsets from the column's content edge; offsets that are common across
 //    the page are learned peaks, and a rare offset within one unit of a peak is a near-miss.
 // 6. Scaling: an element whose feature in units differs between roots does not scale with F.
 // Writes review/stats.json and review/stats.md (the review folder is not committed).
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,6 +94,7 @@ const COLLECT = `(async () => {
       path: path(e), section: section(e), kind: K.kind, control: K.control,
       label: (e.tagName.toLowerCase() + " " + (e.getAttribute("aria-label") || e.textContent.trim().replace(/\\s+/g, " ").slice(0, 28))).trim(),
       cls: e.className && typeof e.className === "string" ? e.className.split(/\\s+/).filter((x) => /^(-?[pm][xyseb]?|ps|pe|h|size|rounded|gap|text)-/.test(x) || /^(ps|pe|pt|pb)-/.test(x)).join(" ") : "",
+      all: typeof e.className === "string" ? e.className.trim().split(/\\s+/) : [],
       ctx: { lead: lead || "none", trail: trail || "none", row, joined, inset },
       f: { ps: r(ps), pe: r(pe), pt: r(parseFloat(c.paddingTop)), pb: r(parseFloat(c.paddingBottom)), radius: rad >= Math.min(box.width, box.height) / 2 - 0.5 ? "full" : r(rad), gap: row ? r(parseFloat(c.columnGap) || 0) : null, font: K.control ? r(parseFloat(c.fontSize)) : null },
     });
@@ -173,6 +176,34 @@ const FEATURES = ["ps", "pe", "pt", "pb", "radius", "gap", "font"];
 const MIN_N = 8, MIN_SECTIONS = 3, MIN_SHARE = 0.6;
 const modeOf = (vals) => { const m = new Map(); for (const v of vals) m.set(v, (m.get(v) || 0) + 1); let best = null, bc = 0; for (const [v, c] of m) if (c > bc) { best = v; bc = c; } return { mode: best, share: bc / vals.length, counts: m }; };
 
+// Contracts: a value a component's contract sets is the system's decision, not a slip. Each part with a base class of
+// three or more classes, one of them geometry, is matched to an element whose classes hold its whole base; the part's
+// classes are its base plus every variant's. A deviation is set by the contract when every class on the element that
+// sets the feature is one of the part's.
+const GEOM = /^-?(p[xysebt]?|ps|pe|pt|pb|rounded(-[se])?|gap|text|h|size)-/;
+const PARTS = (() => {
+  const out = [], dir = join(root, "contracts/components");
+  const strings = (x, acc) => { if (typeof x === "string") x.split(/\s+/).forEach((c) => c && acc.add(c)); else if (x && typeof x === "object") Object.values(x).forEach((v) => strings(v, acc)); return acc; };
+  const walk = (id, x) => {
+    if (Array.isArray(x)) return x.forEach((v) => walk(id, v));
+    if (!x || typeof x !== "object") return;
+    if (typeof x.class === "string" && !x.from) {
+      const base = x.class.split(/\s+/).filter(Boolean);
+      if (base.length >= 3 && base.some((c) => GEOM.test(c))) out.push({ id, base, all: strings(x.variants || {}, new Set(base)) });
+    }
+    for (const [k, v] of Object.entries(x)) if (k !== "variants") walk(id, v);
+  };
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".json"))) { const j = JSON.parse(readFileSync(join(dir, f), "utf8")); walk(j.id, j.root); }
+  return out;
+})();
+const SETS = { ps: /^(p|px|ps)-/, pe: /^(p|px|pe)-/, pt: /^(p|py|pt)-/, pb: /^(p|py|pb)-/, asym: /^(p|px|ps|pe)-/, radius: /^rounded/, gap: /^gap(-x)?-/, font: /^text-(xs|sm|base|lg|[0-9]?xl)$/ };
+function contractFor(all, feat) {
+  const has = new Set(all), setters = all.filter((c) => SETS[feat]?.test(c));
+  if (!setters.length) return null;
+  const part = PARTS.find((p) => p.base.every((c) => has.has(c)) && setters.every((c) => p.all.has(c)));
+  return part ? part.id : null;
+}
+
 function analyse(samples) {
   // One instance per element and render; norms are learned per render context (width and root), so wrapping and
   // breakpoints never mix, and an element's deviation counts once however many renders show it.
@@ -220,12 +251,13 @@ function analyse(samples) {
             const near = typeof v === "number" && num.length ? num.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : null;
             const dist = near === null ? Infinity : Math.abs(near - v);
             const rungShare = near === null ? 0 : counts.get(near) / vals.length;
-            const kindOf_ = dist <= 1 ? "near-miss" : "one-off";
-            const score = kindOf_ === "near-miss" ? rungShare * (1.25 - dist) * Math.min(1, vals.length / 12) * (1 - (counts.get(v) || 0) / vals.length) : 0;
+            const contract = contractFor(r.all || [], feat);
+            const kindOf_ = contract ? "contract" : dist <= 1 ? "near-miss" : "one-off";
+            const score = kindOf_ === "near-miss" || kindOf_ === "contract" ? rungShare * (1.25 - dist) * Math.min(1, vals.length / 12) * (1 - (counts.get(v) || 0) / vals.length) : 0;
             const e = byElement.get(r.path) || byElement.set(r.path, { path: r.path, label: r.label, section: r.section, kind, cls: r.cls, devs: new Map() }).get(r.path);
             const key = `${feat}${cond !== "*" ? ` [${cond}]` : ""}`;
             const prev = e.devs.get(key);
-            if (!prev || prev.score < score) e.devs.set(key, { feat: key, value: v, mode: near ?? mode, share: near === null ? share : rungShare, rungs, n: vals.length, score, type: kindOf_, renders: (prev?.renders || 0) + 1 });
+            if (!prev || prev.score < score) e.devs.set(key, { feat: key, value: v, mode: near ?? mode, share: near === null ? share : rungShare, rungs, n: vals.length, score, type: kindOf_, contract, renders: (prev?.renders || 0) + 1 });
             else prev.renders++;
           }
         }
@@ -287,6 +319,9 @@ function report(res, samples) {
   const near = fold(res.outliers.filter((o) => o.type === "near-miss")), one = fold(res.outliers.filter((o) => o.type === "one-off"));
   L.push(`## Near-miss values (${near.length})`, "", "Within a unit of a rung its kind uses often, but not on it: the likeliest mistakes. Each line: the value, the nearest rung and its share of n, the kind's rungs. \`asym\` is start minus end padding among elements with the same leading and trailing part.", "");
   for (const o of near.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`${o.cls ? `, ${o.cls}` : ""}): ${o.what}; nearest rung ${o.mode} (${Math.round(o.share * 100)}% of ${o.n}; rungs ${o.rungs.join(", ")}) [score ${o.score.toFixed(2)}, ${o.renders} render(s)]`);
+  const set = fold(res.outliers.filter((o) => o.type === "contract"));
+  L.push("", `## Set by a contract (${set.length})`, "", "Off the kind's rungs, but every class that sets the value is one a component contract gives this part: the system's choice, listed so a contract that disagrees with its neighbours can be weighed.", "");
+  for (const o of set.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`, ${o.cls}): ${o.what}, from \`${o.contract}\` (rungs ${o.rungs.join(", ")})`);
   L.push("", `## One-offs (${one.length})`, "", "Off every rung by more than a unit: deliberate, or a level the system lacks.", "");
   for (const o of one.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`): ${o.what} (rungs ${o.rungs.join(", ")})`);
   L.push("", `## Near-miss alignment (${res.nearMiss.length})`, "", "Text starting just off an offset the page uses often, in a column where a sibling sits on it.", "");
@@ -325,7 +360,9 @@ async function main() {
     const align = res.nearMiss.some((m) => m.label.includes("Planted indent"));
     console.log(`${pad ? "PASS" : "FAIL"}  planted px-3.5 button ranks in the top five outliers${pad ? "" : ` (top: ${top.join("; ")})`}`);
     console.log(`${align ? "PASS" : "FAIL"}  planted 0.5-unit indent is a near-miss`);
-    process.exit(pad && align ? 0 : 1);
+    const set = res.outliers.some((o) => o.type === "contract" && o.contract === "choice-group");
+    console.log(`${set ? "PASS" : "FAIL"}  the choice cards' p-4 is set by the choice-group contract, not a near-miss`);
+    process.exit(pad && align && set ? 0 : 1);
   }
   const dir = join(root, "review"); mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "stats.json"), JSON.stringify({ pages, widths, roots, ...res }, null, 1) + "\n");
