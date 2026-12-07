@@ -2,7 +2,7 @@
 // Statistical review (prototype): learns the system's norms from the rendered examples instead of checking hand-written
 // rules, and ranks what is rare for its kind. Advisory: it never fails a run.
 //
-// Usage: node scripts/stats.mjs [--pages site/components.html] [--widths 375,1280] [--roots 12,16,18] [--top 25]
+// Usage: node scripts/stats.mjs [--pages site/components.html | all] [--widths 375,1280] [--roots 12,16,18] [--top 25]
 //        node scripts/stats.mjs --self-test   plants two breaks in the showcase and confirms both are found, and that a
 //                                             value a contract sets (the choice cards' p-4) is not a near-miss
 //
@@ -28,7 +28,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const selfTest = args.includes("--self-test");
-const pages = opt("pages", "site/components.html").split(",");
+// --pages all: every site page the review loads (the A2UI demo as its gallery), less the specimen, whose own
+// stylesheet draws tokens rather than examples.
+const ALL = () => [
+  ...readdirSync(join(root, "site")).filter((n) => n.endsWith(".html") && n !== "specimen.html" && n !== "index.html").map((n) => `site/${n}`),
+  ...readdirSync(join(root, "site/docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
+  "site/playground/index.html", "site/playground/agent-chat/index.html", "site/playground/a2ui/index.html?gallery",
+];
+const pages = opt("pages", "site/components.html") === "all" ? ALL() : opt("pages", "site/components.html").split(",");
 const widths = opt("widths", selfTest ? "1280" : "375,1280").split(",").map(Number);
 const roots = opt("roots", selfTest ? "16" : "12,16,18").split(",").map(Number);
 const TOP = Number(opt("top", "25"));
@@ -96,7 +103,7 @@ const COLLECT = `(async () => {
       cls: e.className && typeof e.className === "string" ? e.className.split(/\\s+/).filter((x) => /^(-?[pm][xyseb]?|ps|pe|h|size|rounded|gap|text)-/.test(x) || /^(ps|pe|pt|pb)-/.test(x)).join(" ") : "",
       all: typeof e.className === "string" ? e.className.trim().split(/\\s+/) : [],
       ctx: { lead: lead || "none", trail: trail || "none", row, joined, inset },
-      f: { ps: r(ps), pe: r(pe), pt: r(parseFloat(c.paddingTop)), pb: r(parseFloat(c.paddingBottom)), radius: rad >= Math.min(box.width, box.height) / 2 - 0.5 ? "full" : r(rad), gap: row ? r(parseFloat(c.columnGap) || 0) : null, font: K.control ? r(parseFloat(c.fontSize)) : null },
+      f: { ps: r(ps), pe: r(pe), pt: r(parseFloat(c.paddingTop)), pb: r(parseFloat(c.paddingBottom)), radius: rad >= Math.min(box.width, box.height) / 2 - 0.5 ? "full" : r(rad), gap: row ? r(parseFloat(c.columnGap) || 0) : null, font: K.control && e.textContent.trim() ? r(parseFloat(c.fontSize)) : null },
     });
   }
   // Columns: a block or flex-column parent of >= 2 stacked children holding text; each child's text start from the
@@ -349,6 +356,8 @@ async function main() {
     await b.load(page, width, rootSize);
     if (selfTest) await b.ev(BREAKS);
     const { rows, columns } = JSON.parse(await b.ev(COLLECT));
+    // Across pages a section and a path are the page's: both repeat from page to page (every docs page has its examples).
+    if (pages.length > 1) { const tag = page.replace(/^site\//, "").replace(/(\/index)?\.html(\?.*)?$/, ""); for (const x of [...rows, ...columns]) { x.section = `${tag}#${x.section}`; x.path = `${tag}|${x.path}`; } }
     samples.push({ page, width, root: rootSize, ctx: `${width}/${rootSize}`, rows, columns });
   }
   if (process.stdout.isTTY) process.stdout.write("\n");
