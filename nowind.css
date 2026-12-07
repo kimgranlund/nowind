@@ -3056,6 +3056,7 @@
   .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }
   .caret::before, .select-base::picker-icon { content: ""; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }
   .select-base { min-inline-size: 0; }
+  :where(.select-base) { min-block-size: 0; padding-block: 0; }
   .select-base { gap: calc(var(--gutter) / 2); }
   .select-base::picker-icon { color: var(--fg-weak); inline-size: var(--icon-box); block-size: var(--icon-box); mask-size: var(--icon-sm); margin-inline: auto 0; }
   .select-base:is(.h-nested, .h-6)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }

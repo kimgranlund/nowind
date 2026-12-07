@@ -11,6 +11,9 @@
 - **Don't frames draw a 1px dashed border** (was 2px), so the text inside lines up with the examples' frames.
 - **Calendar and dot-grid columns line up.** Every dot carries a border width (transparent on a filled or current dot), so a row mixing past, today and future days no longer draws its columns up to 2px apart.
 - **Rich text's quote lines up with its list.** The blockquote pads `ps-5` inside its 4px rule (was `ps-6`), so its text starts where the list items' text does.
+- **A small select keeps its height.** A base select no longer takes the browser's own minimum height (24px) and block padding, so an `h-6` select in a field's slot is `h-6` at every root size instead of growing to the field's height at a small root.
+- **Badge recipe note.** `badge` says to add `ps-0 pe-2.5` for a badge with a leading icon, as the Badge contract draws it (it said `px-2.5`); the recipes page's Paid badge does.
+- **Showcase touches.** The media card's footer bar pads `py-3` like the other footer bars, with a `gap-4` between its two ends; the A2UI demo's data view pads `px-4 py-3` like a code block.
 
 - **Approval** (Agent): an agent asks before it acts, with what it wants to do, why, the exact command as code, and Allow, Deny and an optional Always allow, each sending its action (`allow`, `deny`, `always`). A tone says how much is at stake; once answered the buttons give way to the answer and who gave it.
 

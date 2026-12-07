@@ -86,8 +86,10 @@ const COLLECT = `(async () => {
     const rtl = c.direction === "rtl";
     const ps = parseFloat(rtl ? c.paddingRight : c.paddingLeft), pe = parseFloat(rtl ? c.paddingLeft : c.paddingRight);
     const r = (x) => Math.round((x / u) * 4) / 4;
-    const lead = first && (isIcon(first) ? "icon" : isCtl(first) ? "control" : "text");
-    const trail = last && (isIcon(last) ? "icon" : isCtl(last) ? "control" : "text");
+    // A control stretched to the box's height (h-full: a field's submit button) sits flush, so its side pads 0.
+    const part = (k) => (isIcon(k) ? "icon" : isCtl(k) ? (k.matches("button, [role=button], a") && k.classList.contains("h-full") ? "flush" : "control") : "text");
+    const lead = first && part(first);
+    const trail = last && part(last);
     const row = c.display.includes("flex") && !c.flexDirection.startsWith("column");
     const box = e.getBoundingClientRect(), rad = parseFloat(c.borderTopLeftRadius);
     // Joined: painted siblings touching it in a row or column (a segmented group, a list of option cards).
@@ -197,8 +199,9 @@ const PARTS = (() => {
     if (Array.isArray(x)) return x.forEach((v) => walk(id, v));
     if (!x || typeof x !== "object") return;
     if (typeof x.class === "string" && !x.from) {
-      const base = x.class.split(/\s+/).filter(Boolean);
-      if (base.length >= 3 && base.some((c) => GEOM.test(c))) out.push({ id, base, all: strings(x.variants || {}, new Set(base)) });
+      // Matched on its structure: state variants and paint vary between a contract and an example drawn from it.
+      const base = x.class.split(/\s+/).filter((c) => c && !c.includes(":") && !/^(bg|fg|cursor|transition|state$)/.test(c) && !/^border-[a-z]/.test(c));
+      { const all = strings(x.variants || {}, new Set(x.class.split(/\s+/).filter(Boolean))); if (base.length >= 3 && [...all].some((c) => GEOM.test(c))) out.push({ id, base, all }); }
     }
     for (const [k, v] of Object.entries(x)) if (k !== "variants") walk(id, v);
   };
@@ -206,9 +209,15 @@ const PARTS = (() => {
   return out;
 })();
 const SETS = { ps: /^(p|px|ps)-/, pe: /^(p|px|pe)-/, pt: /^(p|py|pt)-/, pb: /^(p|py|pb)-/, asym: /^(p|px|ps|pe)-/, radius: /^rounded/, gap: /^gap(-x)?-/, font: /^text-(xs|sm|base|lg|[0-9]?xl)$/ };
+// A recipe class (btn-lg, field, badge) is built from a contract, so what it sets is set by that contract.
+const RECIPES = new Set((() => { try { return JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8")); } catch { return {}; } })().classes?.map((r) => r.class) || []);
+const RADIUS_STEP = /^rounded(-(ss|se|es|ee|s|e|t|b))?-(2xs|xs|sm|md|lg|xl|2xl|3xl|inner|control-(sm|lg|xl))$/;
+const SIZE = /^control-(sm|lg|xl|square-(sm|lg|xl))$/;
 function contractFor(all, feat) {
-  const has = new Set(all), setters = all.filter((c) => SETS[feat]?.test(c));
-  if (!setters.length) return null;
+  const has = new Set(all), setters = all.filter((c) => SETS[feat]?.test(c) || (feat !== "radius" && feat !== "font" && SIZE.test(c)));
+  if (!setters.length) { const r = all.find((c) => RECIPES.has(c)); return r ? `recipe ${r}` : null; }
+  // The size ladder beside md (control-sm, control-lg) is the contracts' own scale.
+  if (setters.every((c) => SIZE.test(c))) return `size ${setters[0]}`;
   const part = PARTS.find((p) => p.base.every((c) => has.has(c)) && setters.every((c) => p.all.has(c)));
   return part ? part.id : null;
 }
@@ -261,7 +270,12 @@ function analyse(samples) {
             const dist = near === null ? Infinity : Math.abs(near - v);
             const rungShare = near === null ? 0 : counts.get(near) / vals.length;
             const contract = contractFor(r.all || [], feat);
-            const kindOf_ = contract ? "contract" : dist <= 1 ? "near-miss" : "one-off";
+            // A corner from the radius scale is a choice of level (the steps sit about a unit apart), never a slip.
+            const level = feat === "radius" && (r.all || []).some((c) => RADIUS_STEP.test(c));
+            // A row that bleeds past its container's padding pads by the same amount (-mx-3 px-3).
+            const bleed = /^(ps|pe|asym)$/.test(feat) && (r.all || []).some((c) => /^-mx-/.test(c) && (r.all || []).includes("px-" + c.slice(4)));
+            if (bleed) continue;
+            const kindOf_ = contract ? "contract" : level || dist > 1 ? "one-off" : "near-miss";
             const score = kindOf_ === "near-miss" || kindOf_ === "contract" ? rungShare * (1.25 - dist) * Math.min(1, vals.length / 12) * (1 - (counts.get(v) || 0) / vals.length) : 0;
             const e = byElement.get(r.path) || byElement.set(r.path, { path: r.path, label: r.label, section: r.section, kind, cls: r.cls, devs: new Map() }).get(r.path);
             const key = `${feat}${cond !== "*" ? ` [${cond}]` : ""}`;

@@ -917,6 +917,9 @@ out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-s
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
 out.push("  .select-base { min-inline-size: 0; }");
+// A base select's own minimum block size (24px in Chromium) and block padding would hold it above h-6 at a small root, taller than its
+// height class; under :where so a min-h- utility still wins.
+out.push("  :where(.select-base) { min-block-size: 0; padding-block: 0; }");
 // The browser sets 0.5em between a base select's value and its picker icon; the icon box already holds the glyph off the text, so the gap is half the gutter.
 out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
 out.push("  .select-base::picker-icon { color: var(--fg-weak); inline-size: var(--icon-box); block-size: var(--icon-box); mask-size: var(--icon-sm); margin-inline: auto 0; }");
