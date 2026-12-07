@@ -1,0 +1,336 @@
+#!/usr/bin/env node
+// Statistical review (prototype): learns the system's norms from the rendered examples instead of checking hand-written
+// rules, and ranks what is rare for its kind. Advisory: it never fails a run.
+//
+// Usage: node scripts/stats.mjs [--pages site/components.html] [--widths 375,1280] [--roots 12,16,18] [--top 25]
+//        node scripts/stats.mjs --self-test   plants two breaks in the showcase and confirms both rank in the top five
+//
+// 1. Collect: every painted or padded box in the page's main region, at each width and root, measured in units of
+//    --spacing (0.25 × the scope's F), so the renders stack into one sample.
+// 2. Kind: what the element is (tag, role, painted surface, chip, icon-only), never its geometry classes, plus its height
+//    in units for controls. Asymmetry is stratified by what could explain it (a leading or trailing icon or control).
+// 3. Norms: per kind and feature, the mode, its share and n; a kind is judged only with n >= 8 from >= 3 sections.
+// 4. Outliers: a value off a mode that holds at least 60% of its kind, scored by the mode's share and the distance.
+//    Learned explanations: an icon condition that moves a kind's inline asymmetry off zero in >= 90% of its cases.
+// 5. Alignment: each stacked column's text start offsets from the column's content edge; offsets that are common across
+//    the page are learned peaks, and a rare offset within one unit of a peak is a near-miss.
+// 6. Scaling: an element whose feature in units differs between roots does not scale with F.
+// Writes review/stats.json and review/stats.md (the review folder is not committed).
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
+const selfTest = args.includes("--self-test");
+const pages = opt("pages", "site/components.html").split(",");
+const widths = opt("widths", selfTest ? "1280" : "375,1280").split(",").map(Number);
+const roots = opt("roots", selfTest ? "16" : "12,16,18").split(",").map(Number);
+const TOP = Number(opt("top", "25"));
+
+// The in-page collector: one row per box, one row per stacked column. Runs after fonts load.
+const COLLECT = `(async () => {
+  await document.fonts.ready;
+  const scope = document.querySelector("main") || document.body;
+  const unitCache = new Map();
+  const unitOf = (e) => {
+    const host = e.closest(".scope, [class*='tier-']") || document.documentElement;
+    if (!unitCache.has(host)) { const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;width:var(--spacing)"; (host === document.documentElement ? document.body : host).append(p); unitCache.set(host, p.getBoundingClientRect().width); p.remove(); }
+    return unitCache.get(host);
+  };
+  const hidden = (e) => !!e.closest("dialog:not([open]), [popover]:not(:popover-open), [hidden], template, .sr-only, [data-role-demo], details:not([open]) > :not(summary)");
+  const visible = (e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && c.display !== "contents" && !hidden(e); };
+  const path = (e) => { const p = []; for (let n = e; n && n !== document.body; n = n.parentElement) { const i = [...(n.parentElement?.children || [])].indexOf(n); p.unshift(n.tagName.toLowerCase() + ":" + i); } return p.join("/"); };
+  const section = (e) => e.closest("section[id]")?.id || "page";
+  const ownText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || [...e.children].some((k) => !k.classList.contains("icon") && k.tagName !== "SVG" && k.textContent.trim() && getComputedStyle(k).display.startsWith("inline"));
+  const isIcon = (k) => k.classList.contains("icon") || k.tagName === "svg" || k.tagName === "IMG";
+  const isCtl = (k) => k.matches("button, input, select, a.inline-flex, [role=button]") || /^(h|size)-(6|8)\\b/.test(k.className);
+  const painted = (c) => (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== "none";
+  const kindOf = (e, c, u) => {
+    const tag = e.tagName.toLowerCase(), role = e.getAttribute("role");
+    const kids = [...e.children].filter(visible);
+    const iconOnly = kids.length > 0 && kids.every(isIcon) && !ownText(e) && !e.textContent.trim();
+    const hU = Math.round((e.getBoundingClientRect().height / u) * 2) / 2;
+    let k = null, control = false;
+    if (tag === "button" || role === "button" || tag === "summary") { k = "button"; control = true; }
+    else if (role && /^(tab|option|menuitem|menuitemradio|menuitemcheckbox|switch|radio|checkbox)$/.test(role)) { k = role; control = true; }
+    else if (tag === "a" && c.display.includes("flex")) { k = "link-control"; control = true; }
+    else if (tag === "select" || (tag === "input" && !/^(checkbox|radio|range|color|file|hidden)$/.test(e.type)) || tag === "textarea") { k = "field"; control = true; }
+    else if (/^(td|th)$/.test(tag)) k = tag;
+    else if (tag === "li" && painted(c)) k = "li-painted";
+    else if (painted(c) && e.getBoundingClientRect().height / u <= 7 && e.textContent.trim() && !e.querySelector("button, input, select, a")) { k = "chip"; control = true; }
+    else if (painted(c) && parseFloat(c.paddingTop) > 0 && parseFloat(c.paddingLeft) > 0) { const sides = ["Top", "Right", "Bottom", "Left"].filter((x) => parseFloat(c["border" + x + "Width"]) > 0).length; k = "surface:" + (sides === 4 ? "boxed" : sides ? "edged" : "filled"); }
+    else if (painted(c) && parseFloat(c.borderTopLeftRadius) > 0 && !ownText(e)) k = "frame";
+    if (!k) return null;
+    return { kind: k + (iconOnly ? ":square" : "") + (control || k === "chip" ? "@h" + hU : ""), control };
+  };
+  const rows = [], columns = [];
+  for (const e of scope.querySelectorAll("*")) {
+    if (!visible(e) || e.closest("[data-nwstat-skip]")) continue;
+    const c = getComputedStyle(e), u = unitOf(e), K = kindOf(e, c, u);
+    if (!K) continue;
+    const kids = [...e.children].filter(visible);
+    const first = kids[0], last = kids[kids.length - 1];
+    const rtl = c.direction === "rtl";
+    const ps = parseFloat(rtl ? c.paddingRight : c.paddingLeft), pe = parseFloat(rtl ? c.paddingLeft : c.paddingRight);
+    const r = (x) => Math.round((x / u) * 4) / 4;
+    const lead = first && (isIcon(first) ? "icon" : isCtl(first) ? "control" : "text");
+    const trail = last && (isIcon(last) ? "icon" : isCtl(last) ? "control" : "text");
+    const row = c.display.includes("flex") && !c.flexDirection.startsWith("column");
+    const box = e.getBoundingClientRect(), rad = parseFloat(c.borderTopLeftRadius);
+    // Joined: painted siblings touching it in a row or column (a segmented group, a list of option cards).
+    const pc = getComputedStyle(e.parentElement), pg = parseFloat(pc.columnGap) || 0, pr = parseFloat(pc.rowGap) || 0;
+    const sibs = [...e.parentElement.children].filter((k) => k !== e && visible(k) && painted(getComputedStyle(k)));
+    const joined = sibs.length > 0 && (pc.display.includes("flex") || pc.display.includes("grid")) && (pg < 2 && pr < 2);
+    // Inset: it sits inside a painted container whose padding is small (a toolbar, a segmented control, a field).
+    let anc = e.parentElement; while (anc && anc !== scope && !painted(getComputedStyle(anc))) anc = anc.parentElement;
+    const inset = !!anc && anc !== scope && parseFloat(getComputedStyle(anc).paddingLeft) / u <= 1.5;
+    rows.push({
+      path: path(e), section: section(e), kind: K.kind, control: K.control,
+      label: (e.tagName.toLowerCase() + " " + (e.getAttribute("aria-label") || e.textContent.trim().replace(/\\s+/g, " ").slice(0, 28))).trim(),
+      cls: e.className && typeof e.className === "string" ? e.className.split(/\\s+/).filter((x) => /^(-?[pm][xyseb]?|ps|pe|h|size|rounded|gap|text)-/.test(x) || /^(ps|pe|pt|pb)-/.test(x)).join(" ") : "",
+      ctx: { lead: lead || "none", trail: trail || "none", row, joined, inset },
+      f: { ps: r(ps), pe: r(pe), pt: r(parseFloat(c.paddingTop)), pb: r(parseFloat(c.paddingBottom)), radius: rad >= Math.min(box.width, box.height) / 2 - 0.5 ? "full" : r(rad), gap: row ? r(parseFloat(c.columnGap) || 0) : null, font: K.control ? r(parseFloat(c.fontSize)) : null },
+    });
+  }
+  // Columns: a block or flex-column parent of >= 2 stacked children holding text; each child's text start from the
+  // parent's content edge, in units.
+  for (const p of scope.querySelectorAll("*")) {
+    if (!visible(p) || p.closest("[data-nwstat-skip]")) continue;
+    const c = getComputedStyle(p);
+    if (!(c.display === "block" || (c.display.includes("flex") && c.flexDirection.startsWith("column")))) continue;
+    const kids = [...p.children].filter(visible).filter((k) => getComputedStyle(k).position === "static" && k.textContent.trim());
+    if (kids.length < 2) continue;
+    const pr = p.getBoundingClientRect(), u = unitOf(p);
+    const edge = pr.left + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft);
+    const starts = [];
+    for (const k of kids) {
+      const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() && visible(n.parentElement) ? 1 : 3 });
+      const t = w.nextNode(); if (!t) continue;
+      const rg = document.createRange(); rg.selectNodeContents(t); const rr = rg.getClientRects()[0]; if (!rr) continue;
+      const lead = rr.left - edge; if (lead < -0.5) continue;
+      const kc = getComputedStyle(t.parentElement);
+      if (kc.textAlign === "center" || kc.textAlign === "right" || kc.textAlign === "end") continue;
+      starts.push({ path: path(k), label: k.textContent.trim().replace(/\\s+/g, " ").slice(0, 28), off: Math.round((lead / u) * 4) / 4, px: lead });
+    }
+    if (starts.length >= 2) columns.push({ path: path(p), section: section(p), starts });
+  }
+  return JSON.stringify({ rows, columns });
+})()`;
+
+function chromePath() {
+  if (process.env.NOWIND_CHROME) return process.env.NOWIND_CHROME;
+  const cache = join(homedir(), process.platform === "darwin" ? "Library/Caches/ms-playwright" : ".cache/ms-playwright");
+  if (!existsSync(cache)) return null;
+  const shells = readdirSync(cache).filter((n) => n.startsWith("chromium_headless_shell-")).sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
+  for (const s of shells) for (const d of readdirSync(join(cache, s))) {
+    const bin = join(cache, s, d, process.platform === "win32" ? "chrome-headless-shell.exe" : "chrome-headless-shell");
+    if (existsSync(bin)) return bin;
+  }
+  return null;
+}
+async function probe(port) {
+  try { const r = await fetch(`http://localhost:${port}/site/index.html`, { method: "HEAD" }); return r.ok && decodeURIComponent(r.headers.get("x-nowind-root") || "") === root ? "ours" : "other"; } catch { return "none"; }
+}
+let chrome = null, server = null;
+process.on("exit", () => { try { chrome?.kill(); } catch {} try { server?.kill(); } catch {} });
+
+async function browser() {
+  let port = 8765, state = await probe(port);
+  while (state === "other" && port < 8799) state = await probe(++port);
+  if (state === "none") { server = spawn(process.execPath, [join(root, "scripts/serve.mjs"), String(port)], { stdio: "ignore" }); for (let i = 0; i < 50 && (await probe(port)) !== "ours"; i++) await new Promise((r) => setTimeout(r, 100)); }
+  const bin = chromePath();
+  if (!bin) { console.error("stats: no Chromium found. Fix: set NOWIND_CHROME."); process.exit(2); }
+  chrome = spawn(bin, ["--headless", "--remote-debugging-port=0", "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const wsUrl = await new Promise((res, rej) => { let b = ""; chrome.stderr.on("data", (d) => { b += d; const m = b.match(/DevTools listening on (ws:\/\/\S+)/); if (m) res(m[1]); }); chrome.on("exit", () => rej(new Error("Chromium exited"))); });
+  const ws = new WebSocket(wsUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+  let id = 0; const waiting = new Map(), listeners = [];
+  ws.addEventListener("message", (ev) => { const m = JSON.parse(ev.data); if (m.id && waiting.has(m.id)) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.rej(new Error(m.error.message)) : w.res(m.result); } else listeners.forEach((l) => l(m)); });
+  const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; waiting.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
+  const { browserContextId } = await send("Target.createBrowserContext");
+  const { targetId } = await send("Target.createTarget", { url: "about:blank", browserContextId });
+  const { sessionId: s } = await send("Target.attachToTarget", { targetId, flatten: true });
+  await send("Page.enable", {}, s);
+  const ev = async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
+  let script = null;
+  const load = async (page, width, rootSize) => {
+    if (script) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: script }, s);
+    ({ identifier: script } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.setItem("nowind-root-size","${rootSize}");localStorage.removeItem("nowind-tier");localStorage.removeItem("nowind-color-mode")}catch(e){}` }, s));
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 }, s);
+    const loaded = new Promise((res) => { const l = (m) => { if (m.method === "Page.loadEventFired" && m.sessionId === s) { listeners.splice(listeners.indexOf(l), 1); res(); } }; listeners.push(l); setTimeout(res, 15000); });
+    await send("Page.navigate", { url: `http://localhost:${port}/${page}` }, s); await loaded;
+    await ev(`(async () => { for (let i = 0; i < 100 && !(document.readyState === "complete" && window.nowindAudits); i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; return 1; })()`);
+  };
+  return { ev, load, close: () => ws.close() };
+}
+
+// ---- analysis ----
+const FEATURES = ["ps", "pe", "pt", "pb", "radius", "gap", "font"];
+const MIN_N = 8, MIN_SECTIONS = 3, MIN_SHARE = 0.6;
+const modeOf = (vals) => { const m = new Map(); for (const v of vals) m.set(v, (m.get(v) || 0) + 1); let best = null, bc = 0; for (const [v, c] of m) if (c > bc) { best = v; bc = c; } return { mode: best, share: bc / vals.length, counts: m }; };
+
+function analyse(samples) {
+  // One instance per element and render; norms are learned per render context (width and root), so wrapping and
+  // breakpoints never mix, and an element's deviation counts once however many renders show it.
+  const byElement = new Map(); // path -> { label, section, kind, devs: [] }
+  const norms = [], explanations = [], scaling = [], nearMiss = [];
+  const renders = [...new Set(samples.map((s) => s.ctx))];
+  for (const ctx of renders) {
+    const rows = samples.filter((s) => s.ctx === ctx).flatMap((s) => s.rows);
+    const kinds = new Map();
+    for (const r of rows) (kinds.get(r.kind) || kinds.set(r.kind, []).get(r.kind)).push(r);
+    for (const [kind, list] of kinds) {
+      if (list.length < MIN_N || new Set(list.map((r) => r.section)).size < MIN_SECTIONS) continue;
+      // Asymmetry, learned: inline difference (ps - pe) per lead/trail condition.
+      const strata = new Map();
+      for (const r of list) { const k = `${r.ctx.lead}|${r.ctx.trail}`; (strata.get(k) || strata.set(k, []).get(k)).push(r); }
+      for (const [cond, sl] of strata) {
+        if (sl.length < 4) continue;
+        const { mode, share } = modeOf(sl.map((r) => r.f.ps - r.f.pe));
+        if (mode !== 0 && share >= 0.9) explanations.push({ ctx, kind, cond, delta: mode, n: sl.length, share });
+      }
+      for (const feat of [...FEATURES, "asym"]) {
+        const get = feat === "asym" ? null : (r) => r.f[feat];
+        // For asymmetry, the norm is per stratum (what explains it); for the rest, per kind.
+        // Each feature is judged among elements alike in what could explain it: start padding by the leading part, end
+        // padding by the trailing part, the corner by whether the element is joined to its siblings or inset.
+        const COND = { asym: (r) => `${r.ctx.lead}|${r.ctx.trail}`, ps: (r) => `${r.ctx.lead}|${r.ctx.trail}`, pe: (r) => `${r.ctx.lead}|${r.ctx.trail}`, radius: (r) => (r.ctx.joined ? "joined" : r.ctx.inset ? "inset" : "free") };
+        const by = new Map();
+        for (const r of list) { const k = COND[feat] ? COND[feat](r) : "*"; (by.get(k) || by.set(k, []).get(k)).push(r); }
+        const groups = [...by.entries()].map(([k, sl]) => [k, sl, feat === "asym" ? (r) => (typeof r.f.ps === "number" ? r.f.ps - r.f.pe : null) : get]);
+        for (const [cond, gl, g] of groups) {
+          const vals = gl.map(g).filter((v) => v !== null && v !== undefined);
+          if (vals.length < (COND[feat] ? 4 : MIN_N)) continue;
+          const { mode, share, counts } = modeOf(vals);
+          // The ladder: values used at least 3 times from at least 2 sections are accepted rungs (p-6 cards, p-3 alerts,
+          // p-1 inset panels). A value off the ladder is a near-miss when it sits within a unit of a rung (it looks like
+          // the rung, mistyped) and a one-off when it is farther (deliberate, listed but not ranked).
+          const secs = new Map();
+          for (const r of gl) { const v = g(r); if (v !== null && v !== undefined) (secs.get(v) || secs.set(v, new Set()).get(v)).add(r.section); }
+          const rungs = [...counts].filter(([v, c]) => c >= 3 && secs.get(v).size >= 2).map(([v]) => v);
+          norms.push({ ctx, kind, feat, cond, mode, share, n: vals.length, rungs, values: Object.fromEntries([...counts].sort((a, b) => b[1] - a[1])) });
+          if (!rungs.length) continue;
+          for (const r of gl) {
+            const v = g(r); if (v === null || v === undefined || rungs.includes(v)) continue;
+            const num = rungs.filter((x) => typeof x === "number");
+            const near = typeof v === "number" && num.length ? num.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : null;
+            const dist = near === null ? Infinity : Math.abs(near - v);
+            const rungShare = near === null ? 0 : counts.get(near) / vals.length;
+            const kindOf_ = dist <= 1 ? "near-miss" : "one-off";
+            const score = kindOf_ === "near-miss" ? rungShare * (1.25 - dist) * Math.min(1, vals.length / 12) * (1 - (counts.get(v) || 0) / vals.length) : 0;
+            const e = byElement.get(r.path) || byElement.set(r.path, { path: r.path, label: r.label, section: r.section, kind, cls: r.cls, devs: new Map() }).get(r.path);
+            const key = `${feat}${cond !== "*" ? ` [${cond}]` : ""}`;
+            const prev = e.devs.get(key);
+            if (!prev || prev.score < score) e.devs.set(key, { feat: key, value: v, mode: near ?? mode, share: near === null ? share : rungShare, rungs, n: vals.length, score, type: kindOf_, renders: (prev?.renders || 0) + 1 });
+            else prev.renders++;
+          }
+        }
+      }
+    }
+    // Alignment: offsets across every column of this render; peaks are learned from the page.
+    const cols = samples.filter((s) => s.ctx === ctx).flatMap((s) => s.columns);
+    const offs = cols.flatMap((c) => c.starts.map((x) => x.off));
+    const { counts } = modeOf(offs);
+    const peaks = [...counts].filter(([, c]) => c >= Math.max(5, offs.length * 0.02)).map(([v]) => v);
+    for (const c of cols) for (const x of c.starts) {
+      if (peaks.includes(x.off)) continue;
+      const near = peaks.filter((p) => Math.abs(p - x.off) <= 1).sort((a, b) => Math.abs(a - x.off) - Math.abs(b - x.off))[0];
+      if (near === undefined) continue;
+      // A sibling in this column on the peak makes it a real misalignment, not a column of its own.
+      if (!c.starts.some((y) => y.off === near)) continue;
+      nearMiss.push({ ctx, section: c.section, column: c.path, label: x.label, off: x.off, peak: near, px: x.px.toFixed(1), peakCount: counts.get(near) });
+    }
+  }
+  // Scaling: the same element's feature in units, across roots at one width.
+  const byWidth = new Map();
+  for (const s of samples) for (const r of s.rows) { const k = `${s.width}|${r.path}`; (byWidth.get(k) || byWidth.set(k, []).get(k)).push({ root: s.root, r }); }
+  for (const [k, list] of byWidth) {
+    if (list.length < 2) continue;
+    for (const feat of ["ps", "pe", "pt", "pb", "radius", "gap"]) {
+      const vs = list.map((x) => x.r.f[feat]).filter((v) => v !== null);
+      if (vs.length < 2) continue;
+      const spread = Math.max(...vs) - Math.min(...vs);
+      if (spread >= 0.75) scaling.push({ width: k.split("|")[0], label: list[0].r.label, section: list[0].r.section, kind: list[0].r.kind, feat, values: list.map((x) => `${x.root}px:${x.r.f[feat]}`).join(" "), spread });
+    }
+  }
+  const outliers = [...byElement.values()].flatMap((e) => [...e.devs.values()].map((d) => ({ ...d, label: e.label, section: e.section, kind: e.kind, cls: e.cls, path: e.path }))).sort((a, b) => b.score - a.score || b.renders - a.renders);
+  return { norms, explanations, outliers, nearMiss, scaling };
+}
+
+// One line per element: equal sides fold into padding, px or py, so a card that is simply at another level reads once.
+function fold(list) {
+  const by = new Map();
+  for (const o of list) { const k = o.path + "|" + o.type; (by.get(k) || by.set(k, []).get(k)).push(o); }
+  return [...by.values()].map((os) => {
+    const side = (f) => os.find((o) => o.feat.split(" ")[0] === f);
+    const [ps, pe, pt, pb] = ["ps", "pe", "pt", "pb"].map(side);
+    const eq = (...xs) => xs.every((x) => x && x.value === xs[0].value);
+    const parts = [], used = new Set();
+    if (eq(ps, pe, pt, pb)) { parts.push(`padding ${ps.value}`); [ps, pe, pt, pb].forEach((x) => used.add(x)); }
+    else {
+      if (eq(ps, pe)) { parts.push(`px ${ps.value}`); used.add(ps); used.add(pe); }
+      if (eq(pt, pb)) { parts.push(`py ${pt.value}`); used.add(pt); used.add(pb); }
+    }
+    for (const o of os) if (!used.has(o)) parts.push(`${o.feat} ${o.value}`);
+    const top = os.reduce((a, b) => (b.score > a.score ? b : a));
+    return { ...top, what: parts.join(", "), score: Math.max(...os.map((o) => o.score)) };
+  }).sort((a, b) => b.score - a.score);
+}
+
+function report(res, samples) {
+  const n = (x) => (x > 0 ? "+" : "") + x;
+  const L = [`# Statistical review (prototype)`, "", `${pages.join(", ")} × widths ${widths.join(", ")} × roots ${roots.join(", ")}: ${samples.reduce((a, s) => a + s.rows.length, 0)} boxes, ${samples.reduce((a, s) => a + s.columns.length, 0)} columns. Lengths in units of --spacing (0.25 F).`, ""];
+  const near = fold(res.outliers.filter((o) => o.type === "near-miss")), one = fold(res.outliers.filter((o) => o.type === "one-off"));
+  L.push(`## Near-miss values (${near.length})`, "", "Within a unit of a rung its kind uses often, but not on it: the likeliest mistakes. Each line: the value, the nearest rung and its share of n, the kind's rungs. \`asym\` is start minus end padding among elements with the same leading and trailing part.", "");
+  for (const o of near.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`${o.cls ? `, ${o.cls}` : ""}): ${o.what}; nearest rung ${o.mode} (${Math.round(o.share * 100)}% of ${o.n}; rungs ${o.rungs.join(", ")}) [score ${o.score.toFixed(2)}, ${o.renders} render(s)]`);
+  L.push("", `## One-offs (${one.length})`, "", "Off every rung by more than a unit: deliberate, or a level the system lacks.", "");
+  for (const o of one.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`): ${o.what} (rungs ${o.rungs.join(", ")})`);
+  L.push("", `## Near-miss alignment (${res.nearMiss.length})`, "", "Text starting just off an offset the page uses often, in a column where a sibling sits on it.", "");
+  const seen = new Set();
+  for (const m of res.nearMiss) { const k = m.section + m.label + m.off; if (seen.has(k)) continue; seen.add(k); L.push(`- **${m.section}** “${m.label}” starts at ${m.off} (${m.px}px), its siblings at ${m.peak} [${m.ctx}]`); }
+  L.push("", `## Does not scale with F (${res.scaling.length})`, "", "", ...[...new Map(res.scaling.map((s) => [s.section + s.label + s.feat, s])).values()].slice(0, 40).map((s) => `- **${s.section}** ${s.label} (\`${s.kind}\`) ${s.feat}: ${s.values} at width ${s.width}`));
+  L.push("", `## Learned explanations (${res.explanations.length})`, "", "Conditions under which a kind's inline padding is uneven in at least 90% of cases: candidates for the geometry contract.", "");
+  for (const e of [...new Map(res.explanations.map((e) => [`${e.kind}|${e.cond}|${e.delta}`, e])).values()]) L.push(`- \`${e.kind}\` lead|trail = ${e.cond}: start − end = ${n(e.delta)} (${e.n}, ${Math.round(e.share * 100)}%)`);
+  L.push("", `## Proposed rules (${res.norms.filter((x) => x.share >= 0.98 && x.n >= 30 && x.feat !== "asym").length})`, "", "Features that hold in at least 98% of 30 or more cases.", "");
+  for (const x of [...new Map(res.norms.filter((x) => x.share >= 0.98 && x.n >= 30 && x.feat !== "asym").map((x) => [`${x.kind}|${x.feat}|${x.mode}`, x])).values()]) L.push(`- \`${x.kind}\` ${x.feat} = ${x.mode} (${x.n}, ${Math.round(x.share * 100)}%, ${x.ctx})`);
+  return L.join("\n") + "\n";
+}
+
+const BREAKS = `(() => {
+  const row = [...document.querySelectorAll("#buttons button.h-8")].find((b) => b.parentElement.querySelectorAll(":scope > button.h-8").length >= 3)?.parentElement;
+  const a = document.createElement("button"); a.className = "inline-flex items-center h-8 px-3.5 border border-neutral-7 rounded-sm text-base"; a.innerHTML = "<span>Planted padding</span>"; a.dataset.nwstatBreak = "padding"; row.append(a);
+  const col = document.querySelector("#data .p-6.rounded-md");
+  const d = document.createElement("div"); d.innerHTML = '<p>Aligned one</p><p class="ps-0.5">Planted indent</p><p>Aligned two</p>'; d.dataset.nwstatBreak = "align"; col.append(d);
+  return 1;
+})()`;
+
+async function main() {
+  const b = await browser(), samples = [];
+  for (const page of pages) for (const width of widths) for (const rootSize of roots) {
+    await b.load(page, width, rootSize);
+    if (selfTest) await b.ev(BREAKS);
+    const { rows, columns } = JSON.parse(await b.ev(COLLECT));
+    samples.push({ page, width, root: rootSize, ctx: `${width}/${rootSize}`, rows, columns });
+  }
+  if (process.stdout.isTTY) process.stdout.write("\n");
+  b.close();
+  const res = analyse(samples);
+  if (selfTest) {
+    const top = res.outliers.filter((o) => o.type === "near-miss").slice(0, 5).map((o) => o.label);
+    const pad = top.some((l) => l.includes("Planted padding"));
+    const align = res.nearMiss.some((m) => m.label.includes("Planted indent"));
+    console.log(`${pad ? "PASS" : "FAIL"}  planted px-3.5 button ranks in the top five outliers${pad ? "" : ` (top: ${top.join("; ")})`}`);
+    console.log(`${align ? "PASS" : "FAIL"}  planted 0.5-unit indent is a near-miss`);
+    process.exit(pad && align ? 0 : 1);
+  }
+  const dir = join(root, "review"); mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "stats.json"), JSON.stringify({ pages, widths, roots, ...res }, null, 1) + "\n");
+  writeFileSync(join(dir, "stats.md"), report(res, samples));
+  console.log(`stats: ${res.outliers.length} outliers, ${res.nearMiss.length} near-misses, ${res.scaling.length} scaling, ${res.explanations.length} learned explanations. Report: review/stats.md`);
+  for (const o of fold(res.outliers.filter((o) => o.type === "near-miss")).slice(0, TOP)) console.log(`  ${o.score.toFixed(2)}  ${o.section.padEnd(14)} ${o.label.slice(0, 34).padEnd(34)} ${o.kind.padEnd(16)} ${o.what} (rung ${o.mode}, ${Math.round(o.share * 100)}% of ${o.n})`);
+}
+main().then(() => process.exit(0)).catch((e) => { console.error(`stats: ${e.message}`); process.exit(1); });
