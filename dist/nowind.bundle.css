@@ -1,6 +1,5 @@
 @layer reset, defaults, styles, recipes, nowind;
 
-
 :root {
   color-scheme: light dark;
 }

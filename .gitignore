@@ -6,3 +6,4 @@ CLAUDE.local.md
 docs/loops/**/shots/
 .claude/settings.local.json
 review/
+__pycache__/

@@ -55,6 +55,7 @@ const GENERATED = [
   "theme/theme.materials.manifest.json",
   "dist/nowind.bundle.css",
   "dist/nowind.min.css",
+  "dist/nowind.fonts.css",
   "dist/nowind.theme.min.css",
   "dist/nowind.reset.min.css",
   "dist/nowind.defaults.min.css",

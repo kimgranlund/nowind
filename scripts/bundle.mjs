@@ -15,7 +15,7 @@ const dist = join(root, "dist");
 
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
-// Remote imports (the web fonts) stay as @import and move to the top, where CSS requires them.
+// A remote import (a web font) is collected only to fail the build: remote fonts belong in fonts.css.
 const remote = new Set();
 
 function inline(file, seen = new Set()) {
@@ -45,8 +45,7 @@ if (/@import/.test(theme + utilities)) throw new Error("A local @import was left
 if (remote.size) throw new Error(`theme.css imports from another host (${[...remote].join(", ")}); remote fonts belong in fonts.css`);
 
 const tidy = (css) => css.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
-const imports = [...remote].map((u) => `@import url("${u}");`).join("\n");
-const bundle = `${order[0]}\n${imports}\n\n${tidy(theme)}\n\n${tidy(utilities)}\n`;
+const bundle = `${order[0]}\n\n${tidy(theme)}\n\n${tidy(utilities)}\n`;
 
 function minify(css) {
   return css
@@ -73,7 +72,7 @@ mkdirSync(dist, { recursive: true });
 writeFileSync(join(dist, "nowind.bundle.css"), bundle);
 writeFileSync(join(dist, "nowind.min.css"), min);
 const pieces = {
-  theme: `${imports}\n\n${tidy(theme)}\n`,
+  theme: `${tidy(theme)}\n`,
   reset: `${order[0]}\n${tidy(parts.reset.body)}\n`,
   defaults: `${order[0]}\n${tidy(parts.defaults.body)}\n`,
   utilities: `${order[0]}\n${tidy(parts.utilities.body)}\n`,

@@ -150,7 +150,7 @@
     },
     {
       "token": "--font-mono",
-      "use": "Kicker, code and figures: IBM Plex Mono 400 and 500, loaded by theme.css."
+      "use": "Kicker, code and figures: IBM Plex Mono 400 and 500, loaded by fonts.css."
     }
   ],
   "features": {
