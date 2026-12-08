@@ -33,7 +33,7 @@ const suite = JSON.parse(readFileSync(join(root, "evals/studio/prompts.json"), "
 // ---- compare ------------------------------------------------------------------------------------------------------------
 if (args[0] === "compare") {
   const runs = existsSync(OUT) ? readdirSync(OUT).filter((d) => existsSync(join(OUT, d, "results.jsonl"))).sort() : [];
-  const [a, b] = args[1] && args[2] ? [args[1], args[2]] : runs.slice(-2);
+  const [a, b] = args[1] && args[2] ? [args[1], args[2]].map((r) => r.replace(/\/+$/, "").split("/").pop()) : runs.slice(-2);
   if (!a || !b) { console.error("compare: needs two runs in review/eval. Fix: run the eval twice, or name two runs."); process.exit(2); }
   const load = (r) => new Map(readFileSync(join(OUT, r, "results.jsonl"), "utf8").trim().split("\n").map(JSON.parse).map((x) => [`${x.id}#${x.seed}`, x]));
   const A = load(a), B = load(b);

@@ -1,5 +1,5 @@
 {
-  "description": "The design studio's test set: prompts the agent draws with render_ui, scored by scripts/studio-eval.mjs. A prompt marked holdout is never fixed against; its score shows whether a fix works in general. Ids are stable: a run compares with the last by id.",
+  "description": "The design studio's test set: prompts the agent draws with render_ui, scored by scripts/studio-eval.mjs. A prompt marked holdout is never fixed against; its score shows whether a fix works in general. A holdout that was fixed against loses the mark (retired says when) and a new prompt is held out in its place. Ids are stable: a run compares with the last by id.",
   "widths": [375, 768, 1280],
   "prompts": [
     { "id": "hero-csv", "kind": "marketing", "prompt": "A landing page hero for a tool that cleans CSV files." },
@@ -28,9 +28,10 @@
     { "id": "members-list", "kind": "data", "prompt": "The members of a team with their roles, and a way to invite someone.", "holdout": true },
     { "id": "notifications-feed", "kind": "data", "prompt": "A list of recent notifications, some unread, with a button to mark all read." },
     { "id": "delete-confirm", "kind": "feedback", "prompt": "Confirm deleting a project that has three collaborators." },
-    { "id": "app-shell-mail", "kind": "layout", "prompt": "A mail app: folders on the side, the message list, and the open message.", "holdout": true },
+    { "id": "app-shell-mail", "kind": "layout", "prompt": "A mail app: folders on the side, the message list, and the open message.", "retired": "holdout until 2026-12-08, when fixes were tuned against it" },
     { "id": "product-detail", "kind": "commerce", "prompt": "A product page for a backpack: photos, price, colour choice, size, and add to cart." },
     { "id": "mobile-weather", "kind": "data", "prompt": "A phone-first weather screen: now, the next hours, and the week." },
-    { "id": "admin-audit-log", "kind": "data", "prompt": "An audit log for admins: who did what and when, with a date range filter.", "holdout": true }
+    { "id": "admin-audit-log", "kind": "data", "prompt": "An audit log for admins: who did what and when, with a date range filter.", "holdout": true },
+    { "id": "app-shell-docs", "kind": "layout", "prompt": "A documentation site: the section navigation, the article, and the article's table of contents.", "holdout": true }
   ]
 }
