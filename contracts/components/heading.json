@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "heading",
+  "docs": "none",
+  "name": "Heading",
+  "since": "unreleased",
+  "description": "A section's heading group: an optional kicker, the heading, and an optional lead, a line apart, as one block. It goes first in a Container; the Container spaces it from what it introduces.",
+  "a2ui": {
+    "name": "Heading"
+  },
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "description": "Ids for the heading; the A2UI runtime derives it.",
+      "a2ui": "omit"
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "The heading (an h2)."
+    },
+    "kicker": {
+      "type": "string",
+      "description": "A small uppercase label over the heading."
+    },
+    "lead": {
+      "type": "string",
+      "description": "One sentence under the heading."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "heading",
+        "display"
+      ],
+      "default": "heading",
+      "description": "heading (text-3xl, a section heading) or display (text-5xl, the hero headline a page opens with)."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center"
+      ],
+      "default": "start",
+      "description": "start, or center (a hero)."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "accent"
+      ],
+      "default": "plain",
+      "description": "plain, or accent (on an accent Section: its text in the solid's contrast colour)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "hgroup",
+    "class": "block max-w-text space-y-3",
+    "variants": {
+      "align": {
+        "start": "",
+        "center": "mx-auto text-center"
+      }
+    },
+    "children": [
+      {
+        "part": "kicker",
+        "element": "p",
+        "when": "kicker",
+        "class": "text-xs font-mono uppercase tracking-widest",
+        "variants": {
+          "tone": {
+            "plain": "fg-accent-1-11",
+            "accent": "fg-accent-1-contrast"
+          }
+        },
+        "text": "{kicker}"
+      },
+      {
+        "part": "title",
+        "element": "h2",
+        "class": "tracking-tight text-balance",
+        "attrs": {
+          "id": "{id}-title"
+        },
+        "variants": {
+          "size": {
+            "heading": "text-3xl font-bold",
+            "display": "text-5xl font-display font-extrabold"
+          },
+          "tone": {
+            "plain": "",
+            "accent": "fg-accent-1-contrast"
+          }
+        },
+        "text": "{title}"
+      },
+      {
+        "part": "lead",
+        "element": "p",
+        "when": "lead",
+        "class": "text-base",
+        "variants": {
+          "tone": {
+            "plain": "fg-neutral-11",
+            "accent": "fg-accent-1-contrast"
+          }
+        },
+        "text": "{lead}"
+      }
+    ]
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "group",
+    "name": "The heading is an h2; the Section may be labelled by it."
+  },
+  "examples": [
+    {
+      "id": "section",
+      "props": {
+        "id": "ex-h",
+        "kicker": "Why Nowind",
+        "title": "Everything a page needs",
+        "lead": "Link one stylesheet."
+      }
+    },
+    {
+      "id": "hero",
+      "props": {
+        "id": "ex-hero",
+        "title": "One stylesheet",
+        "lead": "Link it and every class exists.",
+        "size": "display",
+        "align": "center"
+      }
+    }
+  ]
+}

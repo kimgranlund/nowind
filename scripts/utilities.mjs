@@ -53,7 +53,8 @@ for (const [side, ps] of Object.entries(box)) {
   for (const [s, v] of STEPS.slice(1)) add(`-m${side}-${s}`, ps.map((p) => `${p.replace("{p}", "margin")}: ${neg(v)}`).join("; "));
   add(`m${side}-auto`, ps.map((p) => `${p.replace("{p}", "margin")}: auto`).join("; "));
 }
-// space-y-*: Tailwind v4's stack spacing, a margin after each child but the last, so a block's parts (a card's) stack
+// space-y-*: Tailwind v4's stack spacing, a margin after each child but the last (and through a display: contents wrapper,
+// such as the A2UI runtime's, to the element inside it), so a block's parts (a card's) stack
 // in normal flow and their margins collapse. The class itself only records the step; the child rule is written below.
 for (const [s, v] of STEPS) add(`space-y-${s}`, `--_space-y: ${v}`);
 for (const [s, v] of STEPS) {
@@ -72,6 +73,12 @@ for (const [s, v] of STEPS.slice(1)) add(`scroll-pt-${s}`, `scroll-padding-block
 
 // Layout
 add("container", "width: min(100%, var(--container-max)); margin-inline: auto; padding-inline: var(--container-padding)");
+// The page model's container widths: each centres its content at a width and pads it at the page gutter. text and
+// form measure the content, so the gutter is added outside it; wide and full measure the box, as container does.
+add("container-text", "width: min(100%, calc(var(--max-w-text) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding)");
+add("container-form", "width: min(100%, calc(var(--max-w-form) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding)");
+add("container-wide", "width: min(100%, var(--container-wide)); margin-inline: auto; padding-inline: var(--container-padding)");
+add("container-full", "width: 100%; margin-inline: auto; padding-inline: var(--container-padding)");
 for (const d of ["block", "inline-block", "inline", "flex", "inline-flex", "grid", "inline-grid", "contents"]) add(d, `display: ${d}`);
 for (let n = 1; n <= 12; n++) add(`grid-cols-${n}`, `grid-template-columns: repeat(${n}, minmax(0, 1fr))`);
 add("grid-cols-none", "grid-template-columns: none");
@@ -1004,8 +1011,8 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 // An item that fills its control box takes the box's height, not a control height of its own (the defaults layer gives every
 // button one): without min-height: 0 a segmented control grows by its 2px inset on each side.
 // A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
-for (const [s, v] of STEPS) out.push(`  :where(.space-y-${s.replace(".", "\\.")} > :not(:last-child)) { margin-block-end: ${v}; }`);
-for (const [lv, v] of Object.entries(LEVEL_STACK)) out.push(`  :where(.space-y-${lv} > :not(:last-child)) { margin-block-end: ${v}; }`);
+for (const [s, v] of STEPS) { const c = `.space-y-${s.replace(".", "\\.")}`; out.push(`  :where(${c} > :not(:last-child), ${c} > .contents:not(:last-child) > *) { margin-block-end: ${v}; }`); }
+for (const [lv, v] of Object.entries(LEVEL_STACK)) out.push(`  :where(.space-y-${lv} > :not(:last-child), .space-y-${lv} > .contents:not(:last-child) > *) { margin-block-end: ${v}; }`);
 for (const c of [...H_ALL, "h-header", ...SIZE_ALL]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
 // anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
 // header instead (its base rule), never the browser's centred box over the bar.
@@ -1244,7 +1251,7 @@ const manifest = {
     radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full; rounded-control-sm and -lg, the corners of the sm and lg controls (the control corner scaled by their height). One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
-    layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, col-start-1…13 and col-end-1…13 (and -auto), flex, basis-0, basis fractions, position, inset, z-; reading-flow-normal, -flex-visual, -flex-flow, -grid-rows, -grid-columns, -grid-order and -source-order (with the breakpoint variants), so Tab and a screen reader follow a grid or flex container in the order it is drawn, not its source order, once col-start-* or order moves its items. The breakpoint variants (sm: to 2xl:) also cover w-12 to w-96 and max-w-12 to max-w-96, the named max-w-* (none, full, screen, text, prose, form, container, measure) and start-, end- and inset-0 and -auto (start-auto and end-auto release a side): a panel that spans a phone (fixed start-4 end-4) and is a fixed width from md up (md:end-auto md:w-96)",
+    layout: "container (and container-text, -form, -wide, -full: the page model's containers, centred at a width with the page gutter), display, grid-cols-1…12, col-span-1…12 and -full, col-start-1…13 and col-end-1…13 (and -auto), flex, basis-0, basis fractions, position, inset, z-; reading-flow-normal, -flex-visual, -flex-flow, -grid-rows, -grid-columns, -grid-order and -source-order (with the breakpoint variants), so Tab and a screen reader follow a grid or flex container in the order it is drawn, not its source order, once col-start-* or order moves its items. The breakpoint variants (sm: to 2xl:) also cover w-12 to w-96 and max-w-12 to max-w-96, the named max-w-* (none, full, screen, text, prose, form, container, measure) and start-, end- and inset-0 and -auto (start-auto and end-auto release a side): a panel that spans a phone (fixed start-4 end-4) and is a fixed width from md up (md:end-auto md:w-96)",
     corners: "corner-round, corner-squircle, corner-bevel, corner-scoop, corner-notch, corner-square: corner-shape, the curve drawn at each rounded-* radius (squircle: a superellipse, smoother into the straight side). A browser without corner-shape draws the round corner. clip-rounded-* clips with clip-path and stays round, and rounded-inner's nesting assumes round arcs: a squircle inside a squircle at one margin reads concentric but is not exact.",
     stagger: "stagger: each sibling waits its sibling-index() less one times --duration-stagger (40ms) before its transition or animation starts, so a list fades in one after another. Put it on each item. A browser without sibling-index() starts them together; prefers-reduced-motion cuts the delay.",
     scrollState: "scroll-state on a sticky bar or a snap target makes it a scroll-state container (container-type: scroll-state); stuck: and snapped: on a child apply shadow-xs, -sm, -md and -none, opacity-*, bg-neutral-1 to -3, bg-accent-1-9, border-neutral-2 to -8, border-transparent and fg-neutral-11, -12, fg-accent-1-11 and -contrast when the container is stuck to the start of its scroller (stuck: block-start) or is the snapped item (snapped: inline). A container can't query itself, so the class goes on a child: a sticky header's inner bar takes stuck:shadow-sm. scroll-state can't share an element with @container (one container-type); the examples lint fails a stuck: or snapped: class with no scroll-state ancestor.",

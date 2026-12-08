@@ -725,6 +725,14 @@
             "$ref": "#/$defs/ComponentId"
           },
           "description": "Content under the body, stacked: a form, a Row of actions."
+        },
+        "tone": {
+          "enum": [
+            "plain",
+            "accent"
+          ],
+          "description": "plain, or accent (on the brand solid, its text in the solid's contrast colour: the one call to action a page ends with, as a card inside a Container rather than a full-width accent Section).",
+          "default": "plain"
         }
       },
       "required": [
@@ -1471,6 +1479,70 @@
       ],
       "additionalProperties": false
     },
+    "Container": {
+      "type": "object",
+      "description": "The width and gutter of a page's content, inside a Section: centred at a width, padded at the page gutter on the sides and by space above and below. Its children are content, stacked in normal flow a space step apart (margins that collapse); put layout (Grid, Row, Column) inside it. A Section may hold several: a Heading at text width, then a grid at the default width.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Container"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The content, in order."
+        },
+        "width": {
+          "enum": [
+            "text",
+            "form",
+            "default",
+            "wide",
+            "full"
+          ],
+          "description": "text (a reading measure: a heading, an article), form (a form or a short list), default (the page's width), wide (a gallery, a wide table) or full (the screen's width, gutter only).",
+          "default": "default"
+        },
+        "space": {
+          "enum": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "The padding above and below: none (a Container that follows another in the same Section), sm (a navbar, a footer's last line), md (a band) or lg (a hero).",
+          "default": "md"
+        },
+        "gap": {
+          "enum": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "description": "The space between its children: sm (a group's parts), md, lg (a heading and what it introduces) or xl.",
+          "default": "lg"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center"
+          ],
+          "description": "start, or center (its text centred, for a hero).",
+          "default": "start"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "children"
+      ],
+      "additionalProperties": false
+    },
     "ContextMenu": {
       "type": "object",
       "description": "An area whose right-click (or Shift+F10 when focused) opens a menu at the pointer: the same items as an action menu, each with its shortcut. Not for when the actions belong to one item and need a visible button: use ActionMenu.",
@@ -2025,6 +2097,60 @@
         "id",
         "component",
         "children"
+      ],
+      "additionalProperties": false
+    },
+    "Heading": {
+      "type": "object",
+      "description": "A section's heading group: an optional kicker, the heading, and an optional lead, a line apart, as one block. It goes first in a Container; the Container spaces it from what it introduces.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "Heading"
+        },
+        "title": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The heading (an h2)."
+        },
+        "kicker": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "A small uppercase label over the heading."
+        },
+        "lead": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "One sentence under the heading."
+        },
+        "size": {
+          "enum": [
+            "heading",
+            "display"
+          ],
+          "description": "heading (text-3xl, a section heading) or display (text-5xl, the hero headline a page opens with).",
+          "default": "heading"
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center"
+          ],
+          "description": "start, or center (a hero).",
+          "default": "start"
+        },
+        "tone": {
+          "enum": [
+            "plain",
+            "accent"
+          ],
+          "description": "plain, or accent (on an accent Section: its text in the solid's contrast colour).",
+          "default": "plain"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "title"
       ],
       "additionalProperties": false
     },
@@ -3059,7 +3185,7 @@
     },
     "Section": {
       "type": "object",
-      "description": "A page section (a hero, a feature band, a call to action): an optional kicker, heading and lead, then its children, a space step apart, at the section padding. Plain on the page, or on the brand solid for the one action a page ends with. Blocks are built from sections. Without a title, give it a label.",
+      "description": "A band of a page (a hero, a feature band, the footer): the full width, with a background and nothing else. It has no padding, no width and no layout; its children are Containers, which give the gutter, the width and the space above and below. A page is Sections stacked with no gap: the bands meet and their Containers' padding is the rhythm. Name it with a label when it has no Heading.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -3072,62 +3198,26 @@
           "items": {
             "$ref": "#/$defs/ComponentId"
           },
-          "description": "The components under the heading, in order."
-        },
-        "kicker": {
-          "$ref": "#/$defs/DynamicString",
-          "description": "A small uppercase label over the heading."
-        },
-        "title": {
-          "$ref": "#/$defs/DynamicString",
-          "description": "The heading (an h2 the section is labelled by)."
-        },
-        "lead": {
-          "$ref": "#/$defs/DynamicString",
-          "description": "One sentence under the heading."
-        },
-        "label": {
-          "$ref": "#/$defs/DynamicString",
-          "description": "What the section is, for assistive technology, when it has no title."
-        },
-        "size": {
-          "enum": [
-            "heading",
-            "display"
-          ],
-          "description": "heading (text-3xl, a section heading) or display (text-5xl, the hero headline a page opens with).",
-          "default": "heading"
+          "description": "Containers, in order."
         },
         "tone": {
           "enum": [
             "plain",
+            "subtle",
             "accent"
           ],
-          "description": "plain (on the page) or accent (on the brand solid, rounded, its text in the solid’s contrast colour).",
+          "description": "plain (the page's own background), subtle (a quieter band: a footer, a band of figures) or accent (the brand solid, for the one action a page ends with; its Headings take tone accent).",
           "default": "plain"
         },
-        "align": {
-          "enum": [
-            "start",
-            "center"
-          ],
-          "description": "start, or center (the heading and the children centred).",
-          "default": "start"
-        },
-        "gap": {
-          "enum": [
-            "sm",
-            "md",
-            "lg",
-            "xl"
-          ],
-          "description": "The space between the heading and each child.",
-          "default": "lg"
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "What the band is, for assistive technology (Pricing, Key figures)."
         }
       },
       "required": [
         "id",
-        "component"
+        "component",
+        "children"
       ],
       "additionalProperties": false
     },
@@ -9037,22 +9127,37 @@
       "components": [
         {
           "id": "root",
-          "gap": "lg",
+          "gap": "none",
           "children": [
             "band",
-            "news"
+            "news-band"
           ],
           "component": "Column"
         },
         {
           "id": "band",
           "tone": "accent",
-          "title": "Start with one stylesheet",
-          "lead": "Free and open source. Link it from the CDN and start writing classes.",
+          "label": "Get started",
           "children": [
-            "actions"
+            "band-wrap"
           ],
           "component": "Section"
+        },
+        {
+          "id": "band-wrap",
+          "gap": "md",
+          "children": [
+            "band-head",
+            "actions"
+          ],
+          "component": "Container"
+        },
+        {
+          "id": "band-head",
+          "title": "Start with one stylesheet",
+          "lead": "Free and open source. Link it from the CDN and start writing classes.",
+          "tone": "accent",
+          "component": "Heading"
         },
         {
           "id": "actions",
@@ -9069,6 +9174,22 @@
             "name": "start"
           },
           "component": "Button"
+        },
+        {
+          "id": "news-band",
+          "label": "Newsletter",
+          "children": [
+            "news-wrap"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "news-wrap",
+          "width": "form",
+          "children": [
+            "news"
+          ],
+          "component": "Container"
         },
         {
           "id": "news",
@@ -9381,13 +9502,25 @@
       "components": [
         {
           "id": "root",
+          "children": [
+            "wrap"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "wrap",
+          "children": [
+            "head",
+            "features"
+          ],
+          "component": "Container"
+        },
+        {
+          "id": "head",
           "kicker": "Why Nowind",
           "title": "Everything a page needs, nothing to install",
           "lead": "The classes read tokens, so changing a token changes every page.",
-          "children": [
-            "features"
-          ],
-          "component": "Section"
+          "component": "Heading"
         },
         {
           "id": "features",
@@ -9458,16 +9591,31 @@
       "components": [
         {
           "id": "root",
-          "size": "display",
-          "align": "center",
+          "label": "Introduction",
+          "children": [
+            "wrap"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "wrap",
+          "space": "lg",
           "gap": "md",
+          "align": "center",
+          "children": [
+            "head",
+            "actions"
+          ],
+          "component": "Container"
+        },
+        {
+          "id": "head",
           "kicker": "New in 0.20",
           "title": "Design tokens and utilities in one plain CSS file",
           "lead": "Link one stylesheet and every class already exists. No build step, in any HTML.",
-          "children": [
-            "actions"
-          ],
-          "component": "Section"
+          "size": "display",
+          "align": "center",
+          "component": "Heading"
         },
         {
           "id": "actions",
@@ -9510,15 +9658,27 @@
       "components": [
         {
           "id": "root",
-          "kicker": "Pricing",
-          "title": "Pay per seat, cancel any time",
-          "lead": "Every plan has every class. Plans differ in support and sign-in.",
           "children": [
+            "wrap"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "wrap",
+          "children": [
+            "head",
             "plans",
             "more",
             "faq"
           ],
-          "component": "Section"
+          "component": "Container"
+        },
+        {
+          "id": "head",
+          "kicker": "Pricing",
+          "title": "Pay per seat, cancel any time",
+          "lead": "Every plan has every class. Plans differ in support and sign-in.",
+          "component": "Heading"
         },
         {
           "id": "plans",
@@ -9856,13 +10016,21 @@
       "components": [
         {
           "id": "root",
+          "label": "Site footer",
+          "children": [
+            "wrap"
+          ],
+          "component": "Section"
+        },
+        {
+          "id": "wrap",
           "gap": "lg",
           "children": [
             "columns",
             "rule",
             "legal"
           ],
-          "component": "Column"
+          "component": "Container"
         },
         {
           "id": "columns",
@@ -10085,9 +10253,16 @@
           "id": "root",
           "label": "Key figures",
           "children": [
-            "figures"
+            "wrap"
           ],
           "component": "Section"
+        },
+        {
+          "id": "wrap",
+          "children": [
+            "figures"
+          ],
+          "component": "Container"
         },
         {
           "id": "figures",
@@ -10145,9 +10320,16 @@
           "id": "root",
           "label": "What people say",
           "children": [
-            "quotes"
+            "wrap"
           ],
           "component": "Section"
+        },
+        {
+          "id": "wrap",
+          "children": [
+            "quotes"
+          ],
+          "component": "Container"
         },
         {
           "id": "quotes",
@@ -15138,6 +15320,7 @@
     "Combobox": "components/combobox.json",
     "CommandPalette": "components/command-palette.json",
     "Composer": "components/composer.json",
+    "Container": "components/container.json",
     "ContextMenu": "components/context-menu.json",
     "DateRange": "components/date-range.json",
     "DateTimeInput": "components/date-time-field.json",
@@ -15150,6 +15333,7 @@
     "Event": "components/event.json",
     "FileUpload": "components/file-upload.json",
     "Grid": "components/grid.json",
+    "Heading": "components/heading.json",
     "IconButton": "components/icon-button.json",
     "Icon": "components/icon.json",
     "Image": "components/image.json",

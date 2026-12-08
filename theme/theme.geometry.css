@@ -25,6 +25,7 @@
   --radius-units: 4;
   --corner-factor: 1;
   --container-max: 1280px;
+  --container-wide: 1600px;
   --max-w-text: 68ch;
   --max-w-form: 32rem;
   --grid-columns: 12;

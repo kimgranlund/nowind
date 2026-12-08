@@ -2300,7 +2300,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-883 classes.
+887 classes.
 
 | Class | Declarations |
 |---|---|
@@ -2846,6 +2846,10 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.scroll-pt-80` | `scroll-padding-block-start: calc(var(--spacing) * 80)` |
 | `.scroll-pt-96` | `scroll-padding-block-start: calc(var(--spacing) * 96)` |
 | `.container` | `width: min(100%, var(--container-max)); margin-inline: auto; padding-inline: var(--container-padding)` |
+| `.container-text` | `width: min(100%, calc(var(--max-w-text) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding)` |
+| `.container-form` | `width: min(100%, calc(var(--max-w-form) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding)` |
+| `.container-wide` | `width: min(100%, var(--container-wide)); margin-inline: auto; padding-inline: var(--container-padding)` |
+| `.container-full` | `width: 100%; margin-inline: auto; padding-inline: var(--container-padding)` |
 | `.block` | `display: block` |
 | `.inline-block` | `display: inline-block` |
 | `.inline` | `display: inline` |

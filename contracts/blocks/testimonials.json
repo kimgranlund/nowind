@@ -11,6 +11,13 @@
       "component": "section",
       "label": "What people say",
       "children": [
+        "wrap"
+      ]
+    },
+    {
+      "id": "wrap",
+      "component": "container",
+      "children": [
         "quotes"
       ]
     },

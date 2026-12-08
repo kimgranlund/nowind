@@ -1446,7 +1446,7 @@ def type_audit():
         if n.tag == "th" and not n.text.strip() and n.has(is_control): return None  # its button carries the kind
         if "sr-only" in n.toks: return None  # visually hidden: no size to check
         if n.tag == "input" and "aspect-square" in n.toks: return "code cell"  # one digit of a one-time code, read at a glance
-        if "font-display" in n.toks and n.tag in ("h1", "h2") and n.attrs.get("id") and any(a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "display headline"  # a hero's headline
+        if "font-display" in n.toks and n.tag in ("h1", "h2") and n.attrs.get("id") and any(a.tag == "hgroup" or a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "display headline"  # a hero's headline (in a section labelled by it, or a Heading's hgroup)
         if "font-display" in n.toks and any(a.tag == "section" and "@container" in a.toks and "overflow-clip" in a.toks for a in n.ancestors()): return "widget figure"  # a widget may lead with its one figure at the display size
         if "font-display" in n.toks: return "figure"
         if "uppercase" in n.toks: return "kicker"
@@ -1463,7 +1463,7 @@ def type_audit():
         if "rounded-full" in n.toks and {"size-nested", "size-6"} & set(n.toks) and n.alltext().strip(): return "count"
         if "rounded-full" in n.toks and n.alltext().strip(): return "badge"
         if n.tag == "h1": return None  # a page heading takes the heading roles, not a surface title
-        if n.tag == "h2" and n.attrs.get("id") and any(a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "section heading"  # names a whole section of a page
+        if n.tag == "h2" and n.attrs.get("id") and any(a.tag == "hgroup" or a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "section heading"  # names a whole section of a page (or heads one, in a Heading's hgroup)
         if n.tag in ("h2", "h3", "h4"):
             return "dialog title" if any(a.tag == "dialog" or a.attrs.get("role") == "dialog" for a in n.ancestors()) else "title"
         if n.tag == "p": return "body"

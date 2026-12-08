@@ -33,16 +33,29 @@
     "children": {
       "type": "children",
       "description": "Content under the body, stacked: a form, a Row of actions."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "plain",
+        "accent"
+      ],
+      "default": "plain",
+      "description": "plain, or accent (on the brand solid, its text in the solid's contrast colour: the one call to action a page ends with, as a card inside a Container rather than a full-width accent Section)."
     }
   },
   "root": {
     "part": "root",
     "element": "article",
-    "class": "p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4",
+    "class": "p-6 rounded-md border space-y-4",
     "variants": {
       "elevation": {
         "flat": "",
         "raised": "shadow-sm"
+      },
+      "tone": {
+        "plain": "bg-neutral-1 border-neutral-2",
+        "accent": "bg-accent-1-9 border-transparent fg-accent-1-contrast"
       }
     },
     "children": [
@@ -56,22 +69,40 @@
             "part": "kicker",
             "element": "span",
             "when": "kicker",
-            "class": "block text-xs font-mono uppercase tracking-widest fg-accent-1-11",
-            "text": "{kicker}"
+            "class": "block text-xs font-mono uppercase tracking-widest",
+            "text": "{kicker}",
+            "variants": {
+              "tone": {
+                "plain": "fg-accent-1-11",
+                "accent": "fg-accent-1-contrast"
+              }
+            }
           },
           {
             "part": "title",
             "element": "h3",
             "class": "text-lg font-semibold",
             "text": "{title}",
-            "when": "title"
+            "when": "title",
+            "variants": {
+              "tone": {
+                "plain": "",
+                "accent": "fg-accent-1-contrast"
+              }
+            }
           },
           {
             "part": "body",
             "element": "p",
             "when": "body",
-            "class": "text-base fg-neutral-11",
-            "text": "{body}"
+            "class": "text-base",
+            "text": "{body}",
+            "variants": {
+              "tone": {
+                "plain": "fg-neutral-11",
+                "accent": "fg-accent-1-contrast"
+              }
+            }
           }
         ]
       },
@@ -79,8 +110,14 @@
         "part": "lone-body",
         "element": "p",
         "when": "!title&body",
-        "class": "text-base fg-neutral-11",
-        "text": "{body}"
+        "class": "text-base",
+        "text": "{body}",
+        "variants": {
+          "tone": {
+            "plain": "fg-neutral-11",
+            "accent": "fg-accent-1-contrast"
+          }
+        }
       },
       {
         "part": "content",
@@ -96,7 +133,8 @@
       "name": "card",
       "part": "root",
       "from": [
-        "p-6 rounded-md border border-neutral-2 bg-neutral-1"
+        "p-6 rounded-md border",
+        "tone.plain"
       ],
       "use": "A card: surface padding and radius, border and fill."
     }

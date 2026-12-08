@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "container",
+  "docs": "none",
+  "name": "Container",
+  "since": "unreleased",
+  "description": "The width and gutter of a page's content, inside a Section: centred at a width, padded at the page gutter on the sides and by space above and below. Its children are content, stacked in normal flow a space step apart (margins that collapse); put layout (Grid, Row, Column) inside it. A Section may hold several: a Heading at text width, then a grid at the default width.",
+  "a2ui": {
+    "name": "Container"
+  },
+  "props": {
+    "children": {
+      "type": "children",
+      "required": true,
+      "description": "The content, in order."
+    },
+    "width": {
+      "type": "enum",
+      "values": [
+        "text",
+        "form",
+        "default",
+        "wide",
+        "full"
+      ],
+      "default": "default",
+      "description": "text (a reading measure: a heading, an article), form (a form or a short list), default (the page's width), wide (a gallery, a wide table) or full (the screen's width, gutter only)."
+    },
+    "space": {
+      "type": "enum",
+      "values": [
+        "none",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "The padding above and below: none (a Container that follows another in the same Section), sm (a navbar, a footer's last line), md (a band) or lg (a hero)."
+    },
+    "gap": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "lg",
+      "description": "The space between its children: sm (a group's parts), md, lg (a heading and what it introduces) or xl."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center"
+      ],
+      "default": "start",
+      "description": "start, or center (its text centred, for a hero)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "",
+    "variants": {
+      "width": {
+        "text": "container-text",
+        "form": "container-form",
+        "default": "container",
+        "wide": "container-wide",
+        "full": "container-full"
+      },
+      "space": {
+        "none": "",
+        "sm": "py-6",
+        "md": "py-12",
+        "lg": "py-20"
+      },
+      "gap": {
+        "sm": "space-y-4",
+        "md": "space-y-6",
+        "lg": "space-y-8",
+        "xl": "space-y-12"
+      },
+      "align": {
+        "start": "",
+        "center": "text-center"
+      }
+    },
+    "slot": "children"
+  },
+  "states": {},
+  "events": {},
+  "a11y": {
+    "role": "none",
+    "name": "None: a layout box."
+  },
+  "examples": [
+    {
+      "id": "band",
+      "props": {
+        "children": [
+          "<p class=\"text-base\">Heading</p>",
+          "<p class=\"text-base\">Body</p>"
+        ]
+      }
+    },
+    {
+      "id": "hero",
+      "props": {
+        "width": "text",
+        "space": "lg",
+        "align": "center",
+        "children": [
+          "<p class=\"text-base\">Hero</p>"
+        ]
+      }
+    }
+  ]
+}

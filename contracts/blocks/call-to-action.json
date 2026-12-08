@@ -9,21 +9,36 @@
     {
       "id": "root",
       "component": "column",
-      "gap": "lg",
+      "gap": "none",
       "children": [
         "band",
-        "news"
+        "news-band"
       ]
     },
     {
       "id": "band",
       "component": "section",
       "tone": "accent",
-      "title": "Start with one stylesheet",
-      "lead": "Free and open source. Link it from the CDN and start writing classes.",
+      "label": "Get started",
       "children": [
+        "band-wrap"
+      ]
+    },
+    {
+      "id": "band-wrap",
+      "component": "container",
+      "gap": "md",
+      "children": [
+        "band-head",
         "actions"
       ]
+    },
+    {
+      "id": "band-head",
+      "component": "heading",
+      "title": "Start with one stylesheet",
+      "lead": "Free and open source. Link it from the CDN and start writing classes.",
+      "tone": "accent"
     },
     {
       "id": "actions",
@@ -40,6 +55,22 @@
       "action": {
         "name": "start"
       }
+    },
+    {
+      "id": "news-band",
+      "component": "section",
+      "label": "Newsletter",
+      "children": [
+        "news-wrap"
+      ]
+    },
+    {
+      "id": "news-wrap",
+      "component": "container",
+      "width": "form",
+      "children": [
+        "news"
+      ]
     },
     {
       "id": "news",

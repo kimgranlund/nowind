@@ -49,14 +49,18 @@ BLOCKS = [
         "slug": "hero", "since": "0.20.0", "name": "Hero", "icon": "ph-flag-banner", "group": "Marketing",
         "components": ["button"],
         "summary": "The top of a landing page: a kicker, a headline at the display size, one sentence of what it is, and two actions, the primary first. Centred, at a readable measure.",
-        "html": f"""<section class="flex flex-col items-center text-center gap-6 py-16 px-6" aria-labelledby="blk-hero-title">
-  <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">New in 0.20</span>
-  <h2 id="blk-hero-title" class="text-5xl font-display font-extrabold tracking-tight text-balance max-w-text">Design tokens and utilities in one plain CSS file</h2>
-  <p class="text-base fg-neutral-11 max-w-text">Link one stylesheet and every class already exists. No build step, in any HTML.</p>
+        "html": f"""<section aria-labelledby="blk-hero-title">
+<div class="container py-20 space-y-6 text-center">
+  <hgroup class="block max-w-text space-y-3 mx-auto">
+    <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">New in 0.20</p>
+    <h2 id="blk-hero-title" class="text-5xl font-display font-extrabold tracking-tight text-balance">Design tokens and utilities in one plain CSS file</h2>
+    <p class="text-base fg-neutral-11">Link one stylesheet and every class already exists. No build step, in any HTML.</p>
+  </hgroup>
   <div class="flex flex-wrap justify-center gap-3">
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Get started</span></button>
     <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-book-open"></i><span>Read the docs</span></button>
   </div>
+</div>
 </section>""",
         "use": ["One headline and one sentence; the rest of the page explains.", "The primary action first, the secondary beside it."],
         "avoid": ["A carousel of headlines; people read the first."],
@@ -65,17 +69,19 @@ BLOCKS = [
         "slug": "feature-section", "since": "0.20.0", "name": "Feature section", "icon": "ph-squares-four", "group": "Marketing",
         "components": ["card"], "patterns": ["feature-grid"],
         "summary": "A section heading with a kicker and a lead, then the feature grid under it.",
-        "html": f"""<section class="flex flex-col gap-12 py-12 px-6" aria-labelledby="blk-feat-title">
-  <div class="flex flex-col gap-3 max-w-text">
-    <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Why Nowind</span>
+        "html": f"""<section aria-labelledby="blk-feat-title">
+<div class="container py-12 space-y-12">
+  <hgroup class="block max-w-text space-y-3">
+    <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Why Nowind</p>
     <h2 id="blk-feat-title" class="text-3xl font-bold tracking-tight">Everything a page needs, nothing to install</h2>
     <p class="text-base fg-neutral-11">The classes read tokens, so changing a token changes every page.</p>
-  </div>
+  </hgroup>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
     <div class="flex flex-col gap-3"><span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-sm bg-accent-1-3 fg-accent-1-11"><i class="icon ph ph-lightning"></i></span><span class="text-lg font-semibold">No build step</span><p class="text-base fg-neutral-11">Link one stylesheet; every class is already there.</p></div>
     <div class="flex flex-col gap-3"><span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-sm bg-accent-1-3 fg-accent-1-11"><i class="icon ph ph-moon"></i></span><span class="text-lg font-semibold">Light and dark</span><p class="text-base fg-neutral-11">Every colour is a pair, so both modes come for free.</p></div>
     <div class="flex flex-col gap-3"><span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-sm bg-accent-1-3 fg-accent-1-11"><i class="icon ph ph-text-aa"></i></span><span class="text-lg font-semibold">Fluid type</span><p class="text-base fg-neutral-11">Sizes grow with the screen, without a media query.</p></div>
   </div>
+</div>
 </section>""",
         "use": ["Lead with what the reader gets, not with what the product has."],
         "avoid": ["A feature section with no heading; the grid alone doesn't say why."],
@@ -84,11 +90,15 @@ BLOCKS = [
         "slug": "stats-band", "since": "0.20.0", "name": "Stats band", "icon": "ph-chart-bar", "group": "Marketing",
         "components": ["stat"],
         "summary": "Three or four figures in a row of cards from <code>md</code> up, each with what it counts and how it moved.",
-        "html": f"""<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" aria-label="Key figures">
+        "html": f"""<section aria-label="Key figures">
+<div class="container py-12">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 {stat("Active teams", "1,284", "8%")}
 {stat("Pages shipped", "48k", "12%")}
 {stat("Median load", "0.9 s", "0.1 s")}
 {stat("Support tickets", "37", "4%", up=False)}
+</div>
+</div>
 </section>""",
         "use": ["Figures people can check, with what they count."],
         "avoid": ["More than four figures; the band stops being read."],
@@ -97,9 +107,13 @@ BLOCKS = [
         "slug": "testimonials", "since": "0.20.0", "name": "Testimonials", "icon": "ph-quotes", "group": "Marketing",
         "components": ["card", "avatar"],
         "summary": "Quotes from people who use it, each a card with the quote and who said it, side by side from <code>md</code> up.",
-        "html": f"""<section class="grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="What people say">
+        "html": f"""<section aria-label="What people say">
+<div class="container py-12">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 {quote("We deleted our build step and nothing broke.", "GH", "accent-3", "Grace Hopper", "Engineer, Northwind")}
 {quote("Our CMS pages finally look like the app.", "KJ", "accent-4", "Katherine Johnson", "Design lead, Contoso")}
+</div>
+</div>
 </section>""",
         "use": ["A name and a role with every quote."],
         "avoid": ["Quotes nobody said."],
@@ -108,18 +122,24 @@ BLOCKS = [
         "slug": "call-to-action", "since": "0.20.0", "name": "Call to action", "icon": "ph-megaphone-simple", "group": "Marketing",
         "components": ["button"], "patterns": ["newsletter"],
         "summary": "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action, then a quieter way to keep in touch by email.",
-        "html": f"""<div class="flex flex-col gap-8">
-<section class="flex flex-col md:flex-row md:items-end gap-6 p-12 rounded-lg bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
-  <div class="grow flex flex-col gap-3">
+        "html": f"""<div>
+<section class="bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
+<div class="container py-12 flex flex-col md:flex-row md:items-end gap-6">
+  <hgroup class="grow space-y-3">
     <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-accent-1-contrast">Start with one stylesheet</h2>
     <p class="text-base fg-accent-1-contrast">Free and open source. Link it from the CDN and start writing classes.</p>
-  </div>
+  </hgroup>
   <button class="inline-flex items-center justify-center h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer gap-1"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
+</div>
 </section>
-<form class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
+<section aria-label="Newsletter">
+<div class="container-form py-12">
+<form class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>
+</div>
+</section>
 </div>""",
         "use": ["The same action as the hero's primary."],
         "avoid": ["A second, different action here; the page has asked once."],
@@ -128,19 +148,20 @@ BLOCKS = [
         "slug": "pricing-section", "since": "0.20.0", "name": "Pricing section", "icon": "ph-tag-chevron", "group": "Marketing",
         "components": ["card", "button"], "patterns": ["pricing", "faq"],
         "summary": "A centred heading and lead over the plans, a line under them for anything a plan doesn't answer, and the questions people ask before they buy.",
-        "html": f"""<section class="flex flex-col gap-12 py-12 px-6" aria-labelledby="blk-price-title">
-  <div class="flex flex-col items-center text-center gap-3">
-    <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Pricing</span>
+        "html": f"""<section aria-labelledby="blk-price-title">
+<div class="container py-12 space-y-12">
+  <hgroup class="block max-w-text space-y-3 mx-auto text-center">
+    <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Pricing</p>
     <h2 id="blk-price-title" class="text-3xl font-bold tracking-tight">Pay per seat, cancel any time</h2>
-    <p class="text-base fg-neutral-11 max-w-text">Every plan has every class. Plans differ in support and sign-in.</p>
-  </div>
+    <p class="text-base fg-neutral-11">Every plan has every class. Plans differ in support and sign-in.</p>
+  </hgroup>
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 {tier("Starter", "€0", "For one person trying it out.", ["3 projects", "Community support"], False)}
 {tier("Team", "€12", "For teams shipping every week.", ["Unlimited projects", "Shared libraries", "Email support"], True)}
 {tier("Business", "€24", "For companies with many teams.", ["Everything in Team", "Single sign-on", "Audit log"], False)}
   </div>
   <p class="text-base fg-neutral-11 text-center">Need more than 100 seats? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12 hover:underline">Talk to us</a>.</p>
-<section class="flex flex-col gap-6 max-w-form w-full self-center" aria-labelledby="blk-price-faq">
+<section class="space-y-6 max-w-form mx-auto" aria-labelledby="blk-price-faq">
   <h3 id="blk-price-faq" class="text-lg font-semibold">Questions</h3>
   <div class="flex flex-col">
   <details class="group border-b border-neutral-2" open>
@@ -158,6 +179,7 @@ BLOCKS = [
   </div>
   <p class="text-base fg-neutral-11">Something else? <a href="#" class="fg-accent-1-11 hover:fg-accent-1-12 hover:underline">Ask us</a>.</p>
 </section>
+</div>
 </section>""",
         "use": ["Prices in the reader's currency, with what the price is per."],
         "avoid": ["Hiding the price behind a contact form for every plan."],
@@ -166,7 +188,8 @@ BLOCKS = [
         "slug": "site-footer", "since": "0.20.0", "name": "Site footer", "icon": "ph-rows", "group": "Marketing",
         "components": [],
         "summary": "The foot of every page: the wordmark and one line, columns of links that stack on a phone, and a last row with the year and the legal links.",
-        "html": f"""<footer class="flex flex-col gap-12 pt-12 px-6 border-t border-neutral-2">
+        "html": f"""<footer class="border-t border-neutral-2">
+<div class="container pt-12 space-y-12">
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
     <div class="flex flex-col gap-3">
       <a href="#" class="inline-flex items-center gap-1 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Nowind</span></a>
@@ -180,6 +203,7 @@ BLOCKS = [
     <span>© 2027 Nowind</span>
     <div class="flex flex-wrap gap-6"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Privacy</a><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Terms</a></div>
   </div>
+</div>
 </footer>""",
         "use": ["The same footer on every page.", "Column titles as small labels, not headings."],
         "avoid": ["Links people need often; those belong in the header."],

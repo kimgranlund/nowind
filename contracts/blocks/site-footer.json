@@ -8,7 +8,15 @@
   "tree": [
     {
       "id": "root",
-      "component": "column",
+      "component": "section",
+      "label": "Site footer",
+      "children": [
+        "wrap"
+      ]
+    },
+    {
+      "id": "wrap",
+      "component": "container",
       "gap": "lg",
       "children": [
         "columns",

@@ -9,12 +9,24 @@
     {
       "id": "root",
       "component": "section",
-      "kicker": "Why Nowind",
-      "title": "Everything a page needs, nothing to install",
-      "lead": "The classes read tokens, so changing a token changes every page.",
       "children": [
+        "wrap"
+      ]
+    },
+    {
+      "id": "wrap",
+      "component": "container",
+      "children": [
+        "head",
         "features"
       ]
+    },
+    {
+      "id": "head",
+      "component": "heading",
+      "kicker": "Why Nowind",
+      "title": "Everything a page needs, nothing to install",
+      "lead": "The classes read tokens, so changing a token changes every page."
     },
     {
       "id": "features",

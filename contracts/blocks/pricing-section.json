@@ -9,14 +9,26 @@
     {
       "id": "root",
       "component": "section",
-      "kicker": "Pricing",
-      "title": "Pay per seat, cancel any time",
-      "lead": "Every plan has every class. Plans differ in support and sign-in.",
       "children": [
+        "wrap"
+      ]
+    },
+    {
+      "id": "wrap",
+      "component": "container",
+      "children": [
+        "head",
         "plans",
         "more",
         "faq"
       ]
+    },
+    {
+      "id": "head",
+      "component": "heading",
+      "kicker": "Pricing",
+      "title": "Pay per seat, cancel any time",
+      "lead": "Every plan has every class. Plans differ in support and sign-in."
     },
     {
       "id": "plans",

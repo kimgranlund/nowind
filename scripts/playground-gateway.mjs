@@ -100,6 +100,14 @@ export function checkSurface(input, catalog) {
     for (const r of cols) if (r.width !== "grow" && (r.show ?? "always") === "always") problems.push(`${r.id}: a column region beside another always shows and squeezes the shell on a phone; give it show: "wide" (a sidebar) or "wider" (a side panel), or make it the one with width: "grow"`);
   }
   const byId = new Map(input.components.map((c) => [c.id, c]));
+  // The page model: a page is Sections (bands) stacked with no gap, each holding Containers (width, gutter and the space
+  // above and below), which hold the content. A gap between bands, or content straight in a band, loses the gutter.
+  for (const c of input.components) {
+    const kids = childIds(c).map((id) => byId.get(id)).filter(Boolean);
+    if (/^section$/i.test(c.component)) { for (const k of kids) if (!/^container$/i.test(k.component)) problems.push(`${c.id}: a Section is a band and holds Containers, but ${k.id} is a ${k.component}; put it in a Container (width default, or text for a heading or an article)`); }
+    else if (kids.length > 1 && kids.every((k) => /^section$/i.test(k.component)) && (c.gap ?? "sm") !== "none") problems.push(`${c.id}: Sections stack with no gap (their Containers' padding is the rhythm), but ${c.id} has gap ${c.gap ?? "sm"}; give it gap none`);
+    else if (/^container$/i.test(c.component)) { for (const k of kids) if (/^(section|container)$/i.test(k.component)) problems.push(`${c.id}: a Container holds content, but ${k.id} is a ${k.component}; put Sections side by side under the page's root and Containers side by side in their Section`); }
+  }
   // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
   for (const c of input.components) {
     if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;

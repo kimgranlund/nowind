@@ -9,15 +9,30 @@
     {
       "id": "root",
       "component": "section",
-      "size": "display",
-      "align": "center",
+      "label": "Introduction",
+      "children": [
+        "wrap"
+      ]
+    },
+    {
+      "id": "wrap",
+      "component": "container",
+      "space": "lg",
       "gap": "md",
+      "align": "center",
+      "children": [
+        "head",
+        "actions"
+      ]
+    },
+    {
+      "id": "head",
+      "component": "heading",
       "kicker": "New in 0.20",
       "title": "Design tokens and utilities in one plain CSS file",
       "lead": "Link one stylesheet and every class already exists. No build step, in any HTML.",
-      "children": [
-        "actions"
-      ]
+      "size": "display",
+      "align": "center"
     },
     {
       "id": "actions",

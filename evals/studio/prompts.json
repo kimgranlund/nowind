@@ -20,6 +20,7 @@
     { "id": "file-upload", "kind": "form", "prompt": "Upload receipts for an expense claim, with the files already added and their progress." },
     { "id": "chat-support", "kind": "agent", "prompt": "A support chat with a few messages and a composer at the bottom." },
     { "id": "plan-compare", "kind": "marketing", "prompt": "Compare the Free and Pro plans feature by feature.", "holdout": true },
+    { "id": "homepage", "kind": "marketing", "prompt": "A marketing website homepage." },
     { "id": "faq-billing", "kind": "marketing", "prompt": "A billing FAQ with five questions." },
     { "id": "footer-saas", "kind": "marketing", "prompt": "A site footer for a SaaS product with four link columns and a newsletter signup." },
     { "id": "stats-band", "kind": "data", "prompt": "Four headline numbers for an annual report: users, countries, uptime and revenue growth.", "holdout": true },

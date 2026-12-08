@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A page model: Section, Container, content.** Section is now a band: the full width and a background (`plain`, `subtle`, `accent`), with no padding, width or heading. A new Container gives a band's content the page gutter, a width (`text`, `form`, `default`, `wide`, `full`) and the space above and below, and stacks it on collapsing margins. A new Heading holds a section's kicker, title and lead. Section's `kicker`, `title`, `lead`, `size`, `align` and `gap` are removed. The hero, feature, stats, testimonials, call-to-action, pricing and footer blocks are rebuilt on it, and a drawn page now gets a gutter at every width.
+- **Container classes.** `container-text`, `container-form`, `container-wide` and `container-full` centre content at a width with the page gutter; `--container-wide` (1600px) sets the widest.
+- **`space-y-*` reaches through `display: contents`.** The margin goes on the element inside a `contents` wrapper, so a stack drawn by the A2UI runtime spaces like a hand-written one.
+- **Card takes an accent tone.** `tone: accent` puts a card on the brand solid, for a call to action inside a Container.
+- **The gateway checks the page model.** A Section holds only Containers, a Container holds no Section or Container, and Sections stack with no gap; the layout audit's new `gutter` rule finds text or a bordered box against the viewport's side.
 - **An eval for the design studio.** `node scripts/studio-eval.mjs run` draws 30 test prompts (`evals/studio/prompts.json`, a third held out) through the studio agent, checks each drawing at 375, 768 and 1280px, and reports the pass rate; `compare` shows what a change improved or made worse. `--replay` runs it offline.
 - **App shells work on a phone.** The gateway's surface check sends back a shell whose side column always shows beside the one that grows, so the agent gives it `show: "wide"` or `"wider"`; Region's catalog entry and the studio's instructions say a drawing must work at 375, 768 and 1280px.
 - **A title keeps its supporting line.** The gateway sends back a surface that spaces a title and the supporting line under it at a group's gap, and Text's catalog entry says the two go in their own Column at gap `3xs`.

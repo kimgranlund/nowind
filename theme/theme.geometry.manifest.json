@@ -103,6 +103,11 @@
       "use": "Widest the .container class gets."
     },
     {
+      "token": "--container-wide",
+      "value": "1600px",
+      "use": "Widest .container-wide gets: a band of content wider than the page's default width (a gallery, a wide table)."
+    },
+    {
       "token": "--max-w-text",
       "value": "68ch",
       "use": "Reading measure for .max-w-text."
@@ -836,6 +841,11 @@
       {
         "id": "proximity",
         "rule": "A value and the smaller line that qualifies it (a price and its unit, a figure and its label) sit closer than two groups: one block spaced space-y-1, or a baseline row. Two such lines four spacing units or more apart read as two groups. A heading and its lead are a group of their own and keep their spacing.",
+        "status": "decided"
+      },
+      {
+        "id": "gutter",
+        "rule": "A page's content sits at least two spacing units in from the viewport's sides: text and bordered boxes are in a Container (container, container-text, container-form, container-wide, container-full), which pads them at the page gutter. A Section's fill may run to the edges; what is on it may not. Content that scrolls sideways is exempt.",
         "status": "decided"
       }
     ]

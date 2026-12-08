@@ -5,158 +5,49 @@
   "docs": "none",
   "name": "Section",
   "since": "0.24.0",
-  "description": "A page section (a hero, a feature band, a call to action): an optional kicker, heading and lead, then its children, a space step apart, at the section padding. Plain on the page, or on the brand solid for the one action a page ends with. Blocks are built from sections. Without a title, give it a label.",
+  "description": "A band of a page (a hero, a feature band, the footer): the full width, with a background and nothing else. It has no padding, no width and no layout; its children are Containers, which give the gutter, the width and the space above and below. A page is Sections stacked with no gap: the bands meet and their Containers' padding is the rhythm. Name it with a label when it has no Heading.",
   "a2ui": {
     "name": "Section"
   },
   "props": {
-    "id": {
-      "type": "id",
-      "required": true,
-      "description": "Ids for the heading the section is labelled by; the A2UI runtime derives it.",
-      "a2ui": "omit"
-    },
     "children": {
       "type": "children",
-      "description": "The components under the heading, in order."
-    },
-    "kicker": {
-      "type": "string",
-      "description": "A small uppercase label over the heading."
-    },
-    "title": {
-      "type": "string",
-      "description": "The heading (an h2 the section is labelled by)."
-    },
-    "lead": {
-      "type": "string",
-      "description": "One sentence under the heading."
-    },
-    "label": {
-      "type": "string",
-      "description": "What the section is, for assistive technology, when it has no title."
-    },
-    "size": {
-      "type": "enum",
-      "values": [
-        "heading",
-        "display"
-      ],
-      "default": "heading",
-      "description": "heading (text-3xl, a section heading) or display (text-5xl, the hero headline a page opens with)."
+      "required": true,
+      "description": "Containers, in order."
     },
     "tone": {
       "type": "enum",
       "values": [
         "plain",
+        "subtle",
         "accent"
       ],
       "default": "plain",
-      "description": "plain (on the page) or accent (on the brand solid, rounded, its text in the solid’s contrast colour)."
+      "description": "plain (the page's own background), subtle (a quieter band: a footer, a band of figures) or accent (the brand solid, for the one action a page ends with; its Headings take tone accent)."
     },
-    "align": {
-      "type": "enum",
-      "values": [
-        "start",
-        "center"
-      ],
-      "default": "start",
-      "description": "start, or center (the heading and the children centred)."
-    },
-    "gap": {
-      "type": "enum",
-      "values": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
-      "default": "lg",
-      "description": "The space between the heading and each child."
+    "label": {
+      "type": "string",
+      "description": "What the band is, for assistive technology (Pricing, Key figures)."
     }
   },
   "root": {
     "part": "root",
     "element": "section",
-    "class": "flex flex-col",
+    "class": "block w-full",
     "attrs": {
-      "aria-labelledby": "{?title:{id}-title:}",
-      "aria-label": "{?title::{label}}"
+      "aria-label": "{label}"
     },
     "variants": {
       "tone": {
-        "plain": "py-12",
-        "accent": "p-12 rounded-lg bg-accent-1-9 fg-accent-1-contrast"
-      },
-      "align": {
-        "start": "",
-        "center": "items-center text-center"
-      },
-      "gap": {
-        "sm": "gap-4",
-        "md": "gap-6",
-        "lg": "gap-8",
-        "xl": "gap-12"
+        "plain": "",
+        "subtle": "bg-neutral-2",
+        "accent": "bg-accent-1-9 fg-accent-1-contrast"
       }
     },
     "children": [
       {
-        "part": "head",
-        "element": "div",
-        "when": "title",
-        "class": "flex flex-col gap-3 max-w-text",
-        "variants": {
-          "align": {
-            "start": "",
-            "center": "items-center"
-          }
-        },
-        "children": [
-          {
-            "part": "kicker",
-            "element": "span",
-            "when": "kicker",
-            "class": "text-xs font-mono uppercase tracking-widest fg-accent-1-11",
-            "text": "{kicker}"
-          },
-          {
-            "part": "title",
-            "element": "h2",
-            "class": "tracking-tight text-balance",
-            "attrs": {
-              "id": "{id}-title"
-            },
-            "variants": {
-              "size": {
-                "heading": "text-3xl font-bold",
-                "display": "text-5xl font-display font-extrabold"
-              },
-              "tone": {
-                "plain": "",
-                "accent": "fg-accent-1-contrast"
-              }
-            },
-            "text": "{title}"
-          },
-          {
-            "part": "lead",
-            "element": "p",
-            "when": "lead",
-            "class": "text-base",
-            "variants": {
-              "tone": {
-                "plain": "fg-neutral-11",
-                "accent": "fg-accent-1-contrast"
-              }
-            },
-            "text": "{lead}"
-          }
-        ]
-      },
-      {
         "part": "content",
         "element": "div",
-        "when": "children",
         "class": "contents",
         "slot": "children"
       }
@@ -166,42 +57,25 @@
   "events": {},
   "a11y": {
     "role": "region",
-    "name": "Its title, or its label."
+    "name": "Its label."
   },
   "examples": [
     {
-      "id": "hero",
+      "id": "band",
       "props": {
-        "id": "ex-hero",
-        "kicker": "New",
-        "title": "One stylesheet",
-        "lead": "Link it and every class exists.",
-        "size": "display",
-        "align": "center",
+        "label": "Key figures",
         "children": [
-          "<p class=\"text-base\">Actions</p>"
+          "<div class=\"container py-12\"><p class=\"text-base\">Figures</p></div>"
         ]
       }
     },
     {
       "id": "cta",
       "props": {
-        "id": "ex-cta",
-        "title": "Start today",
-        "lead": "Free and open source.",
+        "label": "Get started",
         "tone": "accent",
         "children": [
-          "<p class=\"text-base\">Action</p>"
-        ]
-      }
-    },
-    {
-      "id": "band",
-      "props": {
-        "id": "ex-band",
-        "label": "Key figures",
-        "children": [
-          "<p class=\"text-base\">Figures</p>"
+          "<div class=\"container py-12\"><p class=\"text-base\">Action</p></div>"
         ]
       }
     }

@@ -79,7 +79,7 @@ function sample(contract) {
 // A docs entry whose component has no contract of its own maps to the contracts that draw it.
 const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sortable-table": ["table"], "table": ["table", "cell-input"], "rich-text": ["text", "code-block"] };
 // Layout and text primitives any pattern may use without naming them.
-const PRIMITIVES = new Set(["column", "row", "region", "grid", "section", "text", "message", "divider", "list", "link", "icon", "image", "popover", "widget", "dots", "event"]);
+const PRIMITIVES = new Set(["column", "row", "region", "grid", "section", "container", "heading", "text", "message", "divider", "list", "link", "icon", "image", "popover", "widget", "dots", "event"]);
 
 // A block's tree (contracts/blocks/{slug}.json) may embed a pattern: a node {id, pattern, set, drop} stands for that
 // pattern's tree, its root taking the node's id and every other node the id prefixed with it (hero-f1). set changes a

@@ -1408,6 +1408,7 @@
   --radius-units: 4;
   --corner-factor: 1;
   --container-max: 1280px;
+  --container-wide: 1600px;
   --max-w-text: 68ch;
   --max-w-form: 32rem;
   --grid-columns: 12;
@@ -4065,6 +4066,10 @@
   .scroll-pt-80 { scroll-padding-block-start: calc(var(--spacing) * 80); }
   .scroll-pt-96 { scroll-padding-block-start: calc(var(--spacing) * 96); }
   .container { width: min(100%, var(--container-max)); margin-inline: auto; padding-inline: var(--container-padding); }
+  .container-text { width: min(100%, calc(var(--max-w-text) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding); }
+  .container-form { width: min(100%, calc(var(--max-w-form) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding); }
+  .container-wide { width: min(100%, var(--container-wide)); margin-inline: auto; padding-inline: var(--container-padding); }
+  .container-full { width: 100%; margin-inline: auto; padding-inline: var(--container-padding); }
   .block { display: block; }
   .inline-block { display: inline-block; }
   .inline { display: inline; }
@@ -5304,55 +5309,55 @@
   .scroll-markers > *::scroll-marker:hover { background-color: var(--neutral-11); }
   .scroll-markers > *::scroll-marker:target-current { background-color: var(--accent-1-9); }
   .icon.animate-spin::before { display: block; animation: nw-spin 1s linear infinite; }
-  :where(.space-y-0 > :not(:last-child)) { margin-block-end: 0; }
-  :where(.space-y-3xs > :not(:last-child)) { margin-block-end: var(--space-3xs); }
-  :where(.space-y-2xs > :not(:last-child)) { margin-block-end: var(--space-2xs); }
-  :where(.space-y-xs > :not(:last-child)) { margin-block-end: var(--space-xs); }
-  :where(.space-y-sm > :not(:last-child)) { margin-block-end: var(--space-sm); }
-  :where(.space-y-md > :not(:last-child)) { margin-block-end: var(--space-md); }
-  :where(.space-y-lg > :not(:last-child)) { margin-block-end: var(--space-lg); }
-  :where(.space-y-xl > :not(:last-child)) { margin-block-end: var(--space-xl); }
-  :where(.space-y-2xl > :not(:last-child)) { margin-block-end: var(--space-2xl); }
-  :where(.space-y-3xl > :not(:last-child)) { margin-block-end: var(--space-3xl); }
-  :where(.space-y-4xl > :not(:last-child)) { margin-block-end: var(--space-4xl); }
-  :where(.space-y-px > :not(:last-child)) { margin-block-end: 1px; }
-  :where(.space-y-0\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 0.5); }
-  :where(.space-y-1 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 1); }
-  :where(.space-y-1\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 1.5); }
-  :where(.space-y-2 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 2); }
-  :where(.space-y-2\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 2.5); }
-  :where(.space-y-3 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 3); }
-  :where(.space-y-3\.5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 3.5); }
-  :where(.space-y-4 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 4); }
-  :where(.space-y-5 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 5); }
-  :where(.space-y-6 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 6); }
-  :where(.space-y-7 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 7); }
-  :where(.space-y-8 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 8); }
-  :where(.space-y-9 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 9); }
-  :where(.space-y-10 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 10); }
-  :where(.space-y-11 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 11); }
-  :where(.space-y-12 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 12); }
-  :where(.space-y-14 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 14); }
-  :where(.space-y-16 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 16); }
-  :where(.space-y-20 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 20); }
-  :where(.space-y-24 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 24); }
-  :where(.space-y-28 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 28); }
-  :where(.space-y-32 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 32); }
-  :where(.space-y-36 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 36); }
-  :where(.space-y-40 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 40); }
-  :where(.space-y-44 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 44); }
-  :where(.space-y-48 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 48); }
-  :where(.space-y-52 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 52); }
-  :where(.space-y-56 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 56); }
-  :where(.space-y-60 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 60); }
-  :where(.space-y-64 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 64); }
-  :where(.space-y-72 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 72); }
-  :where(.space-y-80 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 80); }
-  :where(.space-y-96 > :not(:last-child)) { margin-block-end: calc(var(--spacing) * 96); }
-  :where(.space-y-field > :not(:last-child)) { margin-block-end: var(--field-gap); }
-  :where(.space-y-row > :not(:last-child)) { margin-block-end: var(--row-gap); }
-  :where(.space-y-group > :not(:last-child)) { margin-block-end: var(--group-gap); }
-  :where(.space-y-section > :not(:last-child)) { margin-block-end: var(--section-gap); }
+  :where(.space-y-0 > :not(:last-child), .space-y-0 > .contents:not(:last-child) > *) { margin-block-end: 0; }
+  :where(.space-y-3xs > :not(:last-child), .space-y-3xs > .contents:not(:last-child) > *) { margin-block-end: var(--space-3xs); }
+  :where(.space-y-2xs > :not(:last-child), .space-y-2xs > .contents:not(:last-child) > *) { margin-block-end: var(--space-2xs); }
+  :where(.space-y-xs > :not(:last-child), .space-y-xs > .contents:not(:last-child) > *) { margin-block-end: var(--space-xs); }
+  :where(.space-y-sm > :not(:last-child), .space-y-sm > .contents:not(:last-child) > *) { margin-block-end: var(--space-sm); }
+  :where(.space-y-md > :not(:last-child), .space-y-md > .contents:not(:last-child) > *) { margin-block-end: var(--space-md); }
+  :where(.space-y-lg > :not(:last-child), .space-y-lg > .contents:not(:last-child) > *) { margin-block-end: var(--space-lg); }
+  :where(.space-y-xl > :not(:last-child), .space-y-xl > .contents:not(:last-child) > *) { margin-block-end: var(--space-xl); }
+  :where(.space-y-2xl > :not(:last-child), .space-y-2xl > .contents:not(:last-child) > *) { margin-block-end: var(--space-2xl); }
+  :where(.space-y-3xl > :not(:last-child), .space-y-3xl > .contents:not(:last-child) > *) { margin-block-end: var(--space-3xl); }
+  :where(.space-y-4xl > :not(:last-child), .space-y-4xl > .contents:not(:last-child) > *) { margin-block-end: var(--space-4xl); }
+  :where(.space-y-px > :not(:last-child), .space-y-px > .contents:not(:last-child) > *) { margin-block-end: 1px; }
+  :where(.space-y-0\.5 > :not(:last-child), .space-y-0\.5 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 0.5); }
+  :where(.space-y-1 > :not(:last-child), .space-y-1 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 1); }
+  :where(.space-y-1\.5 > :not(:last-child), .space-y-1\.5 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 1.5); }
+  :where(.space-y-2 > :not(:last-child), .space-y-2 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 2); }
+  :where(.space-y-2\.5 > :not(:last-child), .space-y-2\.5 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 2.5); }
+  :where(.space-y-3 > :not(:last-child), .space-y-3 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 3); }
+  :where(.space-y-3\.5 > :not(:last-child), .space-y-3\.5 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 3.5); }
+  :where(.space-y-4 > :not(:last-child), .space-y-4 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 4); }
+  :where(.space-y-5 > :not(:last-child), .space-y-5 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 5); }
+  :where(.space-y-6 > :not(:last-child), .space-y-6 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 6); }
+  :where(.space-y-7 > :not(:last-child), .space-y-7 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 7); }
+  :where(.space-y-8 > :not(:last-child), .space-y-8 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 8); }
+  :where(.space-y-9 > :not(:last-child), .space-y-9 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 9); }
+  :where(.space-y-10 > :not(:last-child), .space-y-10 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 10); }
+  :where(.space-y-11 > :not(:last-child), .space-y-11 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 11); }
+  :where(.space-y-12 > :not(:last-child), .space-y-12 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 12); }
+  :where(.space-y-14 > :not(:last-child), .space-y-14 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 14); }
+  :where(.space-y-16 > :not(:last-child), .space-y-16 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 16); }
+  :where(.space-y-20 > :not(:last-child), .space-y-20 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 20); }
+  :where(.space-y-24 > :not(:last-child), .space-y-24 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 24); }
+  :where(.space-y-28 > :not(:last-child), .space-y-28 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 28); }
+  :where(.space-y-32 > :not(:last-child), .space-y-32 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 32); }
+  :where(.space-y-36 > :not(:last-child), .space-y-36 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 36); }
+  :where(.space-y-40 > :not(:last-child), .space-y-40 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 40); }
+  :where(.space-y-44 > :not(:last-child), .space-y-44 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 44); }
+  :where(.space-y-48 > :not(:last-child), .space-y-48 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 48); }
+  :where(.space-y-52 > :not(:last-child), .space-y-52 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 52); }
+  :where(.space-y-56 > :not(:last-child), .space-y-56 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 56); }
+  :where(.space-y-60 > :not(:last-child), .space-y-60 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 60); }
+  :where(.space-y-64 > :not(:last-child), .space-y-64 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 64); }
+  :where(.space-y-72 > :not(:last-child), .space-y-72 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 72); }
+  :where(.space-y-80 > :not(:last-child), .space-y-80 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 80); }
+  :where(.space-y-96 > :not(:last-child), .space-y-96 > .contents:not(:last-child) > *) { margin-block-end: calc(var(--spacing) * 96); }
+  :where(.space-y-field > :not(:last-child), .space-y-field > .contents:not(:last-child) > *) { margin-block-end: var(--field-gap); }
+  :where(.space-y-row > :not(:last-child), .space-y-row > .contents:not(:last-child) > *) { margin-block-end: var(--row-gap); }
+  :where(.space-y-group > :not(:last-child), .space-y-group > .contents:not(:last-child) > *) { margin-block-end: var(--group-gap); }
+  :where(.space-y-section > :not(:last-child), .space-y-section > .contents:not(:last-child) > *) { margin-block-end: var(--section-gap); }
   .h-control > .h-full { height: auto; align-self: stretch; }
   .h-control > .h-full:not(.aspect-square) { min-height: 0; }
   .h-nested > .h-full { height: auto; align-self: stretch; }
