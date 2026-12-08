@@ -10,6 +10,7 @@
   --duration-snappy: 448ms;
   --duration-bouncy: 656ms;
   --duration-fade: 160ms;
+  --duration-stagger: 40ms;
 
   --motion-duration: var(--duration-fade);
   --motion-easing: var(--ease-standard);

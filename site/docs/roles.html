@@ -6,7 +6,7 @@
 <title>Role classes · Nowind</title>
 <meta name="description" content="Role classes name a role in the design rather than a value: a container level (p-surface, gap-field), a colour role (fg-weak, bg-solid-accent-1), a type…">
 <link rel="icon" href="data:,">
-<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}</script>
+<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}var v=document.createElement("style");v.textContent="@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";document.head.append(v);</script>
 <link rel="stylesheet" href="../../fonts.css">
 <link rel="stylesheet" href="../../theme.css">
 <link rel="stylesheet" href="../../reset.css">
@@ -70,7 +70,7 @@
         <header class="col-span-12 flex flex-col gap-1 pt-8 pb-12">
             <span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Reference</span>
             <h1 class="text-4xl font-extrabold font-display tracking-tight text-balance">Role classes</h1>
-            <p class="text-base fg-neutral-11 max-w-text">Role classes name a role in the design rather than a value: a container level (<code>p-surface</code>, <code>gap-field</code>), a colour role (<code>fg-weak</code>, <code>bg-solid-accent-1</code>), a type role (<code>text-heading-md</code>), a control length, a material or a tier. Their values follow the theme. 150 of them, with what each declares, read from <code>classes.md</code>. The rest are in <a href="classes.html">Regular classes</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>.</p>
+            <p class="text-base fg-neutral-11 max-w-text">Role classes name a role in the design rather than a value: a container level (<code>p-surface</code>, <code>gap-field</code>), a colour role (<code>fg-weak</code>, <code>bg-solid-accent-1</code>), a type role (<code>text-heading-md</code>), a control length, a material or a tier. Their values follow the theme. 153 of them, with what each declares, read from <code>classes.md</code>. The rest are in <a href="classes.html">Regular classes</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>.</p>
             <span class="text-sm fg-neutral-11">Nowind 0.37.0 · generated from classes.md</span>
           </header>
         <section id="groups" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
@@ -87,7 +87,7 @@
               <span class="text-base font-semibold">Materials</span><span class="text-sm fg-neutral-11 whitespace-nowrap">12</span>
             </a>
             <a href="#motion-anchors-and-select" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
-              <span class="text-base font-semibold">Motion, anchors and select</span><span class="text-sm fg-neutral-11 whitespace-nowrap">7</span>
+              <span class="text-base font-semibold">Motion, anchors and select</span><span class="text-sm fg-neutral-11 whitespace-nowrap">10</span>
             </a>
             <a href="#page-grid-and-shell" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">Page grid and shell</span><span class="text-sm fg-neutral-11 whitespace-nowrap">13</span>
@@ -115,7 +115,7 @@
         </section>
         <div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border hover:border-accent-1-7 bg-neutral-1 text-base font-medium transition-colors">
-          <span id="class-count" data-all="150 classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">150 classes</span>
+          <span id="class-count" data-all="153 classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">153 classes</span>
         </div>
         <section id="controls-and-icons" data-classes class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">Controls and icons</h2><span class="text-sm fg-neutral-11">3 classes</span></div>
@@ -177,10 +177,13 @@
           </div>
         </section>
         <section id="motion-anchors-and-select" data-classes class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
-          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">Motion, anchors and select</h2><span class="text-sm fg-neutral-11">7 classes</span></div>
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">Motion, anchors and select</h2><span class="text-sm fg-neutral-11">10 classes</span></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul role="list" class="rounded-md border border-neutral-4 overflow-hidden">
             <li aria-hidden="true" class="grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2"><span class="col-span-12 md:col-span-4 text-sm font-semibold fg-neutral-11">Class</span><span class="hidden md:block md:col-span-8 text-sm font-semibold fg-neutral-11">Declarations</span></li>
+            <li id="class-reading-flow-grid-rows" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4"><code class="col-span-12 md:col-span-4 break-all text-sm font-mono tabular-nums fg-neutral-12">.reading-flow-grid-rows</code><span class="col-span-12 md:col-span-8 break-words text-sm font-mono tabular-nums fg-neutral-11">reading-flow: grid-rows</span></li>
+            <li id="class-reading-flow-grid-columns" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4"><code class="col-span-12 md:col-span-4 break-all text-sm font-mono tabular-nums fg-neutral-12">.reading-flow-grid-columns</code><span class="col-span-12 md:col-span-8 break-words text-sm font-mono tabular-nums fg-neutral-11">reading-flow: grid-columns</span></li>
+            <li id="class-reading-flow-grid-order" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4"><code class="col-span-12 md:col-span-4 break-all text-sm font-mono tabular-nums fg-neutral-12">.reading-flow-grid-order</code><span class="col-span-12 md:col-span-8 break-words text-sm font-mono tabular-nums fg-neutral-11">reading-flow: grid-order</span></li>
             <li id="class-duration-fade" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4"><code class="col-span-12 md:col-span-4 break-all text-sm font-mono tabular-nums fg-neutral-12">.duration-fade</code><span class="col-span-12 md:col-span-8 break-words text-sm font-mono tabular-nums fg-neutral-11">--_duration: var(--duration-fade); transition-duration: var(--duration-fade)</span></li>
             <li id="class-duration-snappy" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4"><code class="col-span-12 md:col-span-4 break-all text-sm font-mono tabular-nums fg-neutral-12">.duration-snappy</code><span class="col-span-12 md:col-span-8 break-words text-sm font-mono tabular-nums fg-neutral-11">--_duration: var(--duration-snappy); transition-duration: var(--duration-snappy)</span></li>
             <li id="class-duration-smooth" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4"><code class="col-span-12 md:col-span-4 break-all text-sm font-mono tabular-nums fg-neutral-12">.duration-smooth</code><span class="col-span-12 md:col-span-8 break-words text-sm font-mono tabular-nums fg-neutral-11">--_duration: var(--duration-smooth); transition-duration: var(--duration-smooth)</span></li>

@@ -382,6 +382,55 @@
       "page": "site/docs/roles.html#class-material-outline"
     },
     {
+      "class": "reading-flow-normal",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "reading-flow: normal",
+      "page": "site/docs/classes.html#class-reading-flow-normal"
+    },
+    {
+      "class": "reading-flow-flex-visual",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "reading-flow: flex-visual",
+      "page": "site/docs/classes.html#class-reading-flow-flex-visual"
+    },
+    {
+      "class": "reading-flow-flex-flow",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "reading-flow: flex-flow",
+      "page": "site/docs/classes.html#class-reading-flow-flex-flow"
+    },
+    {
+      "class": "reading-flow-grid-rows",
+      "category": "Motion, anchors and select",
+      "role": true,
+      "declares": "reading-flow: grid-rows",
+      "page": "site/docs/roles.html#class-reading-flow-grid-rows"
+    },
+    {
+      "class": "reading-flow-grid-columns",
+      "category": "Motion, anchors and select",
+      "role": true,
+      "declares": "reading-flow: grid-columns",
+      "page": "site/docs/roles.html#class-reading-flow-grid-columns"
+    },
+    {
+      "class": "reading-flow-grid-order",
+      "category": "Motion, anchors and select",
+      "role": true,
+      "declares": "reading-flow: grid-order",
+      "page": "site/docs/roles.html#class-reading-flow-grid-order"
+    },
+    {
+      "class": "reading-flow-source-order",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "reading-flow: source-order",
+      "page": "site/docs/classes.html#class-reading-flow-source-order"
+    },
+    {
       "class": "anchor-name-(--anchor)",
       "category": "Motion, anchors and select",
       "role": false,
@@ -562,6 +611,20 @@
       "role": false,
       "declares": "appearance: base-select; align-items: center",
       "page": "site/docs/classes.html#class-select-base"
+    },
+    {
+      "class": "stagger",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))",
+      "page": "site/docs/classes.html#class-stagger"
+    },
+    {
+      "class": "scroll-state",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "container-type: scroll-state",
+      "page": "site/docs/classes.html#class-scroll-state"
     },
     {
       "class": "duration-fade",
@@ -5357,6 +5420,48 @@
       "role": false,
       "declares": "--_shadow: 0 0 #0000; box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000)",
       "page": "site/docs/classes.html#class-shadow-none"
+    },
+    {
+      "class": "corner-round",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "corner-shape: round",
+      "page": "site/docs/classes.html#class-corner-round"
+    },
+    {
+      "class": "corner-squircle",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "corner-shape: squircle",
+      "page": "site/docs/classes.html#class-corner-squircle"
+    },
+    {
+      "class": "corner-bevel",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "corner-shape: bevel",
+      "page": "site/docs/classes.html#class-corner-bevel"
+    },
+    {
+      "class": "corner-scoop",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "corner-shape: scoop",
+      "page": "site/docs/classes.html#class-corner-scoop"
+    },
+    {
+      "class": "corner-notch",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "corner-shape: notch",
+      "page": "site/docs/classes.html#class-corner-notch"
+    },
+    {
+      "class": "corner-square",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "corner-shape: square",
+      "page": "site/docs/classes.html#class-corner-square"
     },
     {
       "class": "inset-shadow-xs",

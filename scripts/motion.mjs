@@ -20,6 +20,7 @@ const CURVES = {
 };
 const SPEED = 0.8;
 const FADE = "160ms";
+const STAGGER = "40ms";
 const POINTS = 40;
 
 // Position (0 → 1) of a unit spring at time t, SwiftUI's parameterisation: ω = 2π / response, ζ = 1 − bounce.
@@ -54,6 +55,7 @@ ${Object.entries(CURVES).map(([n, c]) => `  --ease-${n}: ${c.value};`).join("\n"
 
 ${springs.map((s) => `  --duration-${s.name}: ${s.duration};`).join("\n")}
   --duration-fade: ${FADE};
+  --duration-stagger: ${STAGGER};
 
   --motion-duration: var(--duration-fade);
   --motion-easing: var(--ease-standard);
@@ -76,10 +78,11 @@ const manifest = {
   curves: Object.entries(CURVES).map(([n, c]) => ({ token: `--ease-${n}`, value: c.value, use: c.use })),
   state: [
     { token: "--duration-fade", value: FADE, use: "Color and opacity changes." },
+    { token: "--duration-stagger", value: STAGGER, use: "The step between siblings in a stagger: each waits its index less one times this (stagger, read from sibling-index()), a quarter of the fade, so a list of eight starts within a fade and a half." },
     { token: "--motion-duration", value: "var(--duration-fade)", use: "Affine's one state-change length; what the transition classes use by default." },
     { token: "--motion-easing", value: "var(--ease-standard)", use: "Affine's one state-change easing." },
   ],
-  reducedMotion: "The reset cuts every animation and transition to 0.01ms under prefers-reduced-motion: reduce.",
+  reducedMotion: "The reset cuts every animation and transition to 0.01ms, and their delays to 0, under prefers-reduced-motion: reduce.",
 };
 writeFileSync(join(root, "theme/theme.motion.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(springs.map((s) => `--ease-${s.name}: settles in ${s.settle}s, runs ${s.duration}`).join("\n"));

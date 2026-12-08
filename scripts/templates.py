@@ -119,8 +119,9 @@ HEAD = """<!doctype html>
 <body class="bg-neutral-1 fg-neutral-12">
 """
 
-# The head script applies a saved light or dark choice before the page paints.
-HEAD_EXTRA = '<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}</script>\n'
+# The head script applies a saved light or dark choice before the page paints, and opts the site into cross-document
+# view transitions (a cross-fade between pages, none under reduced motion); the site's own, not the library's.
+HEAD_EXTRA = '<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}var v=document.createElement("style");v.textContent="@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";document.head.append(v);</script>\n'
 
 # The lens: a displacement map that bends a band along the rim (red = x, green = y, 50% = none; the centre is neutral),
 # displaced three times for an R/G/B fringe and recombined. Box units, so it fits any element. Used by the lens class.
@@ -1767,6 +1768,9 @@ def lint_examples():
             if {"flex", "inline-flex"} & set(n.toks) and not any(t.startswith(("items-", "flex-col", "h-", "min-h-", "size-")) for t in n.toks) and n.tag not in ("button", "a", "label", "summary") \
                     and n.kids and n.kids[0].tag in ("i", "span") and "icon" in n.kids[0].toks and any("icon" not in k.toks for k in n.kids[1:]):
                 out.append(f"{where}: an icon leads a row of text with no alignment, so it sits at the top of the line box, not on the first line. Fix: items-first-line (and the text size on the row) for text that may wrap, items-center for one line.")
+            ss = [t for t in n.toks if t.startswith(("stuck:", "snapped:"))]
+            if ss and not any("scroll-state" in x.toks for x in n.ancestors()):
+                out.append(f"{where}: {ss[0]} has no scroll-state container above it, so it never applies (a container can't query itself). Fix: scroll-state on the sticky bar or snap target that holds it. [rule: scroll-state]")
             tight = {"space-y-1", "space-y-2"} & set(n.toks)  # a text step: the lines of one text group (kicker, title, body)
             def holds(k): return k.tag in ("button", "input", "select", "textarea") or any(holds(x) for x in k.kids)
             if tight and any(holds(k) for k in n.kids) and any(not holds(k) for k in n.kids):

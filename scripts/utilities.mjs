@@ -81,6 +81,7 @@ for (let n = 1; n <= 13; n++) add(`col-start-${n}`, `grid-column-start: ${n}`);
 add("col-start-auto", "grid-column-start: auto");
 for (let n = 1; n <= 13; n++) add(`col-end-${n}`, `grid-column-end: ${n}`);
 add("col-end-auto", "grid-column-end: auto");
+for (const f of ["normal", "flex-visual", "flex-flow", "grid-rows", "grid-columns", "grid-order", "source-order"]) add(`reading-flow-${f}`, `reading-flow: ${f}`);
 add("hidden", "display: none");
 for (const d of ["row", "col", "row-reverse", "col-reverse"]) add(`flex-${d}`, `flex-direction: ${d.replace("col", "column")}`);
 add("flex-wrap", "flex-wrap: wrap");
@@ -320,6 +321,9 @@ add("anchor-below", "max-width: none; max-height: none; inset: var(--shell-heade
 
 // The customizable select (appearance: base-select): the picker takes the theme's overlay look.
 add("select-base", "appearance: base-select; align-items: center");
+for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) add(`corner-${k}`, `corner-shape: ${k}`);
+add("stagger", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))");
+add("scroll-state", "container-type: scroll-state");
 for (const d of ["fade", "snappy", "smooth", "bouncy"]) add(`duration-${d}`, `--_duration: var(--duration-${d}); transition-duration: var(--duration-${d})`);
 for (const e of ["smooth", "snappy", "bouncy", "standard", "out", "in"]) add(`ease-${e}`, `--_ease: var(--ease-${e}); transition-timing-function: var(--ease-${e})`);
 for (const lv of ["xs", "sm"]) add(`inset-shadow-${lv}`, `--_inset-shadow: var(--inset-shadow-${lv}); ${SHADOW_BOX}`);
@@ -520,7 +524,7 @@ const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface
 // band, bg-neutral-12). The state class covers tints elsewhere.
 const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10|a[2-5])|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
-const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
+const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|reading-flow-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
 const CQ_LAYOUT = LAYOUT.filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|grid-cols-|col-(span|start|end)-|basis-|gap-|items-|justify-|text-(start|center|end)$)/.test(c));
 const geometryCss = read("theme/theme.geometry.css");
@@ -896,6 +900,8 @@ const reset = `@layer reset {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
@@ -1177,6 +1183,16 @@ for (const [cq, w] of CONTAINERS) {
   for (const c of CQ_LAYOUT) out.push(`  ${rule(`@${cq}:${c}`, D.get(c))}`);
   out.push("  }");
 }
+// Scroll-state queries: a child of a scroll-state container (a sticky bar, a snap target) changes when the container
+// sticks to the start of its scroller (stuck:) or is the snapped item (snapped:). Shadows, the neutral and accent-1
+// fills, borders and text, and opacity: a bar that lifts when it sticks, a slide that brightens when it lands.
+const SCROLL_STATE_CLASSES = [...D.keys()].filter((c) => /^shadow-(xs|sm|md|none)$|^opacity-|^bg-neutral-[1-3]$|^bg-accent-1-9$|^border-(neutral-[2-8]|transparent)$|^fg-(neutral-(11|12)|accent-1-(11|contrast))$/.test(c));
+const SCROLL_STATES = [["stuck", "stuck: block-start"], ["snapped", "snapped: inline"]];
+for (const [prefix, q] of SCROLL_STATES) {
+  out.push(`  @container scroll-state(${q}) {`);
+  for (const c of SCROLL_STATE_CLASSES) out.push(`  ${rule(`${prefix}:${c}`, D.get(c))}`);
+  out.push("  }");
+}
 out.push("}");
 const css = out.join("\n") + "\n";
 // One file per layer: reset.css, defaults.css and nowind.css (the utilities). Each opens with the full layer order, so
@@ -1225,7 +1241,10 @@ const manifest = {
     radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full; rounded-control-sm and -lg, the corners of the sm and lg controls (the control corner scaled by their height). One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
-    layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, col-start-1…13 and col-end-1…13 (and -auto), flex, basis-0, basis fractions, position, inset, z-",
+    layout: "container, display, grid-cols-1…12, col-span-1…12 and -full, col-start-1…13 and col-end-1…13 (and -auto), flex, basis-0, basis fractions, position, inset, z-; reading-flow-normal, -flex-visual, -flex-flow, -grid-rows, -grid-columns, -grid-order and -source-order (with the breakpoint variants), so Tab and a screen reader follow a grid or flex container in the order it is drawn, not its source order, once col-start-* or order moves its items",
+    corners: "corner-round, corner-squircle, corner-bevel, corner-scoop, corner-notch, corner-square: corner-shape, the curve drawn at each rounded-* radius (squircle: a superellipse, smoother into the straight side). A browser without corner-shape draws the round corner. clip-rounded-* clips with clip-path and stays round, and rounded-inner's nesting assumes round arcs: a squircle inside a squircle at one margin reads concentric but is not exact.",
+    stagger: "stagger: each sibling waits its sibling-index() less one times --duration-stagger (40ms) before its transition or animation starts, so a list fades in one after another. Put it on each item. A browser without sibling-index() starts them together; prefers-reduced-motion cuts the delay.",
+    scrollState: "scroll-state on a sticky bar or a snap target makes it a scroll-state container (container-type: scroll-state); stuck: and snapped: on a child apply shadow-xs, -sm, -md and -none, opacity-*, bg-neutral-1 to -3, bg-accent-1-9, border-neutral-2 to -8, border-transparent and fg-neutral-11, -12, fg-accent-1-11 and -contrast when the container is stuck to the start of its scroller (stuck: block-start) or is the snapped item (snapped: inline). A container can't query itself, so the class goes on a child: a sticky header's inner bar takes stuck:shadow-sm. scroll-state can't share an element with @container (one container-type); the examples lint fails a stuck: or snapped: class with no scroll-state ancestor.",
     data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 2xs space; w-mark the width of an upright one (an agenda entry's bar), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
     controls: "control-sm and control-lg (a labelled control on the scaled ladder: md's h-8 px-4 scaled by its height, 28 and 36px at a 16px base, setting height, text padding and gap, with an edge icon's side at its icon padding and its icons in its icon box), control-square-sm and -lg (the square, for an icon button), rounded-control-sm and -lg (their corners); h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; space-y-field, space-y-row, space-y-group, space-y-section (the same levels as a card's stack); mt-section, mb-section. After Affine's container levels.",
@@ -1267,13 +1286,13 @@ const GROUPS = [
   ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|ps-control|pe-control|gap-gutter|gap-px)/.test(c)],
   ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
   ["Materials", (c) => /^(material|relief)-/.test(c)],
-  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-)/.test(c)],
+  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$|reading-flow-)/.test(c)],
   ["Page grid and shell", (c) => /^(gap-(x-)?grid|p-grid-inset|px-grid|w-sidebar|w-rail|(min-)?h-header|top-header|(max-)?h-below-header|h-command|max-w-measure)/.test(c)],
   ["Type", (c, d) => /font-size/.test(d)],
   ["Text color", (c, d) => /^color:/.test(d)],
   ["Background color", (c, d) => /^background-color:/.test(d)],
   ["Border color", (c, d) => /^border-color:/.test(d)],
-  ["Borders, radius, shadow", (c, d) => /border|outline|box-shadow/.test(d)],
+  ["Borders, radius, shadow", (c, d) => /border|outline|box-shadow|corner-shape/.test(d)],
   ["Spacing", (c, d) => /^(padding|margin|gap|column-gap|row-gap)/.test(d) && c !== "container"],
   ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d)],
   ["Layout and misc", () => true],

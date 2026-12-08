@@ -62,6 +62,11 @@
       "use": "Color and opacity changes."
     },
     {
+      "token": "--duration-stagger",
+      "value": "40ms",
+      "use": "The step between siblings in a stagger: each waits its index less one times this (stagger, read from sibling-index()), a quarter of the fade, so a list of eight starts within a fade and a half."
+    },
+    {
       "token": "--motion-duration",
       "value": "var(--duration-fade)",
       "use": "Affine's one state-change length; what the transition classes use by default."
@@ -72,5 +77,5 @@
       "use": "Affine's one state-change easing."
     }
   ],
-  "reducedMotion": "The reset cuts every animation and transition to 0.01ms under prefers-reduced-motion: reduce."
+  "reducedMotion": "The reset cuts every animation and transition to 0.01ms, and their delays to 0, under prefers-reduced-motion: reduce."
 }
