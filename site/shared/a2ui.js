@@ -100,8 +100,8 @@ export class Surface {
     this.id = null;
     this.nodes = new Map();
     this.data = {};
+    controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); this.#closeMenu(e); });
-    controls(el);
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("contextmenu", (e) => this.#context(e));
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); this.#paletteKey(e); });
