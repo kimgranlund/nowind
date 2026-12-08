@@ -832,9 +832,9 @@ const reset = `@layer reset {
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select):focus-visible { outline-offset: -1px; }
   :where(.cursor-text:focus-within) { outline: 2px solid var(--border-accent-1-strong); outline-offset: -1px; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible) { outline: none; position: relative; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::after { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::after { inset-inline-start: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-md)) / 2); }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::after { inset-inline-end: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-sm)) / 2); }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-md)) / 2); }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-sm)) / 2); }
   :where(.cursor-text) :where(input, select, textarea):focus-visible { outline: none; }
   :where(:target) { scroll-margin-block: 5ex; }
   :where([hidden]:not([hidden="until-found"])) { display: none !important; }
@@ -1114,7 +1114,7 @@ const STATES = [
   ["active", ":active", interactive],
   ["focus-visible", ":focus-visible", ROLE_STATE.filter((c) => /^border-/.test(c)).filter(inPalettes(["neutral", "accent-1", "accent-2", "accent-3", "accent-4"]))],
   ["focus-within", ":focus-within", ROLE_STATE.filter((c) => /^border-/.test(c)).filter(inPalettes(["neutral", "accent-1", "accent-2", "accent-3", "accent-4"]))],
-  ["has-focus", ":has(:is(input, textarea):focus)", ROLE_STATE.filter((c) => /^border-/.test(c)).filter(inPalettes(["neutral", "accent-1", "accent-2", "accent-3", "accent-4"]))],
+  ["has-focus", ':has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus)', ROLE_STATE.filter((c) => /^border-/.test(c)).filter(inPalettes(["neutral", "accent-1", "accent-2", "accent-3", "accent-4"]))],
   ["selected", '[aria-selected="true"]', lifted],
   ["current", ':is([aria-current]:not([aria-current="false"]))', lifted],
   ["pressed", '[aria-pressed="true"]', lifted],

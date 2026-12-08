@@ -3643,16 +3643,16 @@
   .focus-within\:border-default:focus-within { border-color: var(--border); }
   .focus-within\:border-strong:focus-within { border-color: var(--border-strong); }
   .focus-within\:border-accent-1:focus-within { border-color: var(--border-accent-1); }
-  .has-focus\:border-accent-1-6:has(:is(input, textarea):focus) { border-color: var(--accent-1-6); }
-  .has-focus\:border-accent-1-7:has(:is(input, textarea):focus) { border-color: var(--accent-1-7); }
-  .has-focus\:border-accent-1-8:has(:is(input, textarea):focus) { border-color: var(--accent-1-8); }
-  .has-focus\:border-neutral-6:has(:is(input, textarea):focus) { border-color: var(--neutral-6); }
-  .has-focus\:border-neutral-7:has(:is(input, textarea):focus) { border-color: var(--neutral-7); }
-  .has-focus\:border-neutral-8:has(:is(input, textarea):focus) { border-color: var(--neutral-8); }
-  .has-focus\:border-weak:has(:is(input, textarea):focus) { border-color: var(--border-weak); }
-  .has-focus\:border-default:has(:is(input, textarea):focus) { border-color: var(--border); }
-  .has-focus\:border-strong:has(:is(input, textarea):focus) { border-color: var(--border-strong); }
-  .has-focus\:border-accent-1:has(:is(input, textarea):focus) { border-color: var(--border-accent-1); }
+  .has-focus\:border-accent-1-6:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--accent-1-6); }
+  .has-focus\:border-accent-1-7:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--accent-1-7); }
+  .has-focus\:border-accent-1-8:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--accent-1-8); }
+  .has-focus\:border-neutral-6:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--neutral-6); }
+  .has-focus\:border-neutral-7:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--neutral-7); }
+  .has-focus\:border-neutral-8:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--neutral-8); }
+  .has-focus\:border-weak:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--border-weak); }
+  .has-focus\:border-default:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--border); }
+  .has-focus\:border-strong:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--border-strong); }
+  .has-focus\:border-accent-1:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea):focus) { border-color: var(--border-accent-1); }
   .selected\:bg-accent-1-1[aria-selected="true"] { background-color: var(--accent-1-1); }
   .selected\:bg-accent-1-2[aria-selected="true"] { background-color: var(--accent-1-2); }
   .selected\:bg-accent-1-3[aria-selected="true"] { background-color: var(--accent-1-3); }
