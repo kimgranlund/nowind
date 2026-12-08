@@ -24,8 +24,8 @@
     },
     {
       "token": "--radius-units",
-      "value": "4.5",
-      "use": "A control's corner (rounded-sm) in spacing units, 18px at a 16px base; the other radius steps are a margin apart (xs one in, md one out). Past half a control's height (a 32px control's 16px) the corner caps there, so md and sm controls read as pills with flat-free ends."
+      "value": "4",
+      "use": "A control's corner (rounded-sm) in spacing units: half the control height (8 units), 16px at a 16px base, so a control is a pill with no clamped corner; the other radius steps are a margin apart (xs one in, md one out), so each nests concentrically around the one inside it as drawn, not as the browser clamps it. A corner over half its box's height is clamped to it and breaks the nesting: at 4.5 a 32px control drew 16px while the picker around its options drew 22px, 2px rounder than concentric. The small controls follow (control-sm 14px on 28px, control-lg 18px on 36px, rounded-xs 12px on h-6's 24px)."
     },
     {
       "token": "--icon-box-units",

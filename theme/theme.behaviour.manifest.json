@@ -14,7 +14,8 @@
   "motion": [
     {"id": "animated", "rule": "A change in colour, opacity, shadow or transform between states transitions: interactive elements get it from the reset, anything else names a transition class."},
     {"id": "tokens", "rule": "Durations and easings come from the motion tokens (--motion-duration, --motion-easing and the duration-* and ease-* classes); no other durations."},
-    {"id": "properties", "rule": "Never transition all, and never a layout property (width, height, margin, padding, inset)."},
+    {"id": "properties", "rule": "Never transition all, and never a layout property (width, height, margin, padding, inset). The one exception is the reset's ::details-content, which grows a disclosure's block-size open and shut, clipped 4px outside its box (room for a focus ring)."},
+    {"id": "enter-exit", "rule": "A dialog, a popover and their ::backdrop fade in and out over --duration-fade on --ease-out: the reset starts them at opacity 0 (@starting-style) and keeps them in the top layer while they fade out (display and overlay with transition-behavior: allow-discrete). A details grows open and shut the same way through ::details-content. Only under prefers-reduced-motion: no-preference; scripts/review.mjs freezes both so it audits an overlay at rest."},
     {"id": "reduced", "rule": "Under prefers-reduced-motion: reduce every transition and animation is cut to a moment (the reset)."}
   ],
   "rules": [

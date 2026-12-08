@@ -1405,7 +1405,7 @@
   --tier-brand: 2;
   --tier-content-text: 2px;
   --tier-brand-text: 4px;
-  --radius-units: 4.5;
+  --radius-units: 4;
   --corner-factor: 1;
   --container-max: 1280px;
   --max-w-text: 68ch;
@@ -1893,6 +1893,13 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     :where(html) { scroll-behavior: smooth; }
+    :where(dialog, [popover]), :where(dialog, [popover])::backdrop { transition-property: opacity, display, overlay; transition-duration: var(--duration-fade); transition-timing-function: var(--ease-out); transition-behavior: allow-discrete; }
+    :where(dialog:not([open], :popover-open), [popover]:not(:popover-open, [open])), :where(dialog:not([open], :popover-open), [popover]:not(:popover-open, [open]))::backdrop { opacity: 0; }
+    @starting-style {
+      :where(dialog[open], :popover-open), :where(dialog[open], :popover-open)::backdrop { opacity: 0; }
+    }
+    :where(details)::details-content { block-size: 0; overflow: clip; overflow-clip-margin: 4px; transition-property: block-size, content-visibility; transition-duration: var(--duration-fade); transition-timing-function: var(--ease-out); transition-behavior: allow-discrete; }
+    :where(details[open])::details-content { block-size: auto; }
   }
 
   :where(body) {

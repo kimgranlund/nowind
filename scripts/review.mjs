@@ -180,6 +180,8 @@ const OVERLAYS = `(() => {
   const OVER = "dialog, [popover]", shut = (e) => e.matches("dialog") ? !e.open : !e.matches(":popover-open");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const list = [], atLoad = new Set([...document.querySelectorAll(OVER)].filter((e) => !shut(e)));
+  // Overlays and disclosures fade and grow in (the reset's entry motion): audit them at rest, not mid-fade.
+  if (!document.getElementById("nwo-still")) document.head.insertAdjacentHTML("beforeend", "<style id='nwo-still'>dialog, [popover], dialog::backdrop, [popover]::backdrop, details::details-content { transition: none !important; }</style>");
   const invoker = (e) => e.id && document.querySelector('[popovertarget="' + e.id + '"], [commandfor="' + e.id + '"], [interestfor="' + e.id + '"]');
   const show = async (e) => {
     const up = e.parentElement && e.parentElement.closest(OVER);

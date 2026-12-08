@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Corners nest as drawn.** `--radius-units` is 4, half the control height, instead of 4.5. A 4.5-unit corner was over half a 32px control and the browser clamped it to 16px, while the steps above it were measured from 18px: a select's picker drew 22px around options that drew 16px, visibly rounder than its field. Now `rounded-sm` is 16px at a 16px base, `rounded-md` 20px, `rounded-lg` 24px, `rounded-xs` 12px, and the sm and lg controls 14px and 18px; every step is 2px (at 16px) tighter, and controls still read as pills.
+- **Dialogs, popovers and disclosures move.** The reset fades a dialog, a popover and its backdrop in and out (`@starting-style` with `transition-behavior: allow-discrete`, `--duration-fade` on `--ease-out`), and grows a `<details>` open and shut through `::details-content` (`interpolate-size` was already on). Both apply only under `prefers-reduced-motion: no-preference`, and a browser without them opens at once as before. This changes every page's defaults: to turn one off, set `transition: none` on the element (or on `details::details-content`). An open details' content is clipped 4px outside its box while it grows, enough for a focus ring; a shadow wider than that is cut.
 - **The Select examples' inner button carries `type="button"`**, so markup copied from the docs passes lint rules that ask every button for a type (Biome's `useButtonType`). The class reference now says `select-base` needs the Select structure: alone, its caret follows the text and the box is shorter than a control.
 
 ## 0.37.0 (2026-12-08)
