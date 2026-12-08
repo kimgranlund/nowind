@@ -2,6 +2,8 @@
 // Bundles theme.css (with every @import inlined), reset.css, defaults.css and nowind.css into one file, plus a minified
 // copy, and writes each part minified on its own (dist/nowind.{theme,reset,defaults,utilities}.min.css) for pages that
 // take only some: classless (theme, reset, defaults) or with their own components (theme, reset, utilities).
+// The web fonts stay apart: fonts.css (Google's stylesheet and the Inter Field face) is copied to dist/nowind.fonts.css,
+// linked on its own, so the bundle and the parts make no request to another host.
 // Usage: node scripts/bundle.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,6 +42,7 @@ if (new Set(Object.values(parts).map((x) => x.order)).size !== 1) throw new Erro
 const utilities = [parts.reset.body, parts.defaults.body, parts.utilities.body].join("\n");
 
 if (/@import/.test(theme + utilities)) throw new Error("A local @import was left unresolved");
+if (remote.size) throw new Error(`theme.css imports from another host (${[...remote].join(", ")}); remote fonts belong in fonts.css`);
 
 const tidy = (css) => css.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
 const imports = [...remote].map((u) => `@import url("${u}");`).join("\n");
@@ -76,6 +79,7 @@ const pieces = {
   utilities: `${order[0]}\n${tidy(parts.utilities.body)}\n`,
 };
 for (const [name, css] of Object.entries(pieces)) writeFileSync(join(dist, `nowind.${name}.min.css`), minify(css));
+writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(root, "fonts.css"), "utf8")).trim() + "\n");
 
 const kib = (s) => (Buffer.byteLength(s) / 1024).toFixed(1);
 const gz = (s) => (gzipSync(s).length / 1024).toFixed(1);

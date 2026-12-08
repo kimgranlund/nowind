@@ -107,7 +107,8 @@ HEAD = """<!doctype html>
 <title>{title} · Nowind</title>
 <meta name="description" content="{description}">
 <link rel="icon" href="data:,">
-{head_extra}<link rel="stylesheet" href="../../theme.css">
+{head_extra}<link rel="stylesheet" href="../../fonts.css">
+<link rel="stylesheet" href="../../theme.css">
 <link rel="stylesheet" href="../../reset.css">
 <link rel="stylesheet" href="../../defaults.css">
 <link rel="stylesheet" href="../../nowind.css">
@@ -596,6 +597,7 @@ def changelog():
     blocks = [page_head("Changelog", "Release notes",
                         "What changed in each release of Nowind, newest first. Pin a release in the CDN link and your site changes only when you change the version.")]
     blocks.append(section("pin", "Pin a release", code("index.html", "HTML", """
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">""")))
     for v, date, latest, intro, groups in RELEASES:
         badge = '\n <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span>' if latest else ""
@@ -646,7 +648,7 @@ def docs_home():
         section("sections", "Where to go", f'<div class="grid grid-cols-1 md:grid-cols-2 gap-3">\n{cards}\n          </div>'),
         section("start", "Start in one line",
             p("Link the minified bundle from the CDN. The link pins release __VERSION__, so your site won't change until you change the version."),
-            code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">'),
+            code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.fonts.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">'),
             callout("note", "Put your own CSS in <code>@layer styles</code>, so a utility class always wins over it.")),
         section("inside", "In the box", f'<dl class="flex flex-col max-w-text">\n{figs}\n          </dl>',
             '<p class="text-sm fg-neutral-11">Read from <code>nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
@@ -982,7 +984,7 @@ def live_page(name, html_, height):
     """A whole classless page, rendered in its own document (a page's main can't sit inside the docs page's main),
     linking the same stylesheets and following the docs page's colour mode and root size."""
     doc = ('<!doctype html><html><head><meta charset="utf-8">'
-           + "".join(f'<link rel="stylesheet" href="../../{f}">' for f in ("theme.css", "reset.css", "defaults.css"))
+           + "".join(f'<link rel="stylesheet" href="../../{f}">' for f in ("fonts.css", "theme.css", "reset.css", "defaults.css"))
            + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">'
            + '<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>'
            + '</head><body>' + html_ + '</body></html>')
@@ -1188,7 +1190,7 @@ def recipes_page():
         page_head("Docs", "Recipes",
                   "The stacks that repeat most in the examples, as single classes in an optional second file. Each is written from its utility recipe and checked to render the same in every state, and any utility you add still wins. The rest of these docs show the utilities, so you can always see what a class is made of."),
         section("link", "Link it", p("After the main stylesheet. The classes sit in a <code>recipes</code> layer that comes before the utilities."),
-                code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.recipes.min.css">')),
+                code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.fonts.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.recipes.min.css">')),
         *demos,
         section("defaults", "Element defaults", p('For markup with no classes at all, the <a href="resets.html#defaults">Resets</a> page shows the <code>defaults</code> layer, which styles bare buttons, fields and tables from overridable tokens.')),
         section("all", "Every recipe", p("Every class and the utility stack it is. A size lists only the classes it swaps in for the base\'s medium size. A utility on the element overrides any part: <code>btn btn-primary rounded-full</code> is a pill."),

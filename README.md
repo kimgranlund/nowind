@@ -39,23 +39,26 @@ Markup drives state, too: set `aria-pressed`, `aria-selected`, `aria-current`, `
 
 ## Getting started
 
-Link one file:
+Link the fonts and the bundle:
 
 ```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.min.css">
 ```
 
-The link pins release `v0.35.0`. Or copy `dist/nowind.min.css` into your project. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
+The links pin release `v0.35.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project. The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. Leave it out to self-host your fonts or use others (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`), and no request goes to Google; without it every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
 
-Most pages want that one link. Nowind also ships each layer on its own, for pages that need only some:
+Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
 <!-- Classless: plain HTML looks finished (theme, reset, element defaults; about 21 KiB gzipped) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.theme.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.reset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.defaults.min.css">
 
 <!-- With your own components: tokens and utilities, no element defaults to fight your buttons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.theme.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.reset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.utilities.min.css">
@@ -87,7 +90,7 @@ Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults
 Nowind is a stylesheet, not a package: there is nothing to install from npm and nothing to build.
 
 1. **Get the file.** Link it from the CDN as above, or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
-2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Its first line imports the fonts from Google Fonts; bundlers leave that remote import as it is.
+2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
 5. **Optional recipes.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)).
@@ -101,7 +104,7 @@ Nowind is a stylesheet, not a package: there is nothing to install from npm and 
 
 `theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `theme/`. The bundle inlines it. To retune, override tokens in `@layer styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
 
-Fonts load with the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, each with a system fallback.
+Fonts load from their own file, `fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, and Inter Field (`--font-field`), each with a system fallback. Without it the theme makes no request to another host.
 
 ### The included reset
 

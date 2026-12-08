@@ -26,6 +26,7 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
 // The CSS Nowind owns: everything except the copied colour library.
 const ownCss = (root) => [
   join(root, "theme.css"),
+  join(root, "fonts.css"),
   join(root, "reset.css"),
   join(root, "defaults.css"),
   join(root, "nowind.css"),
@@ -76,17 +77,17 @@ const GENERATED = [
   "contracts/a2ui.catalog.json",
 ];
 
-// Inter Field (theme.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
+// Inter Field (fonts.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
 // caret is as tall as its line and the baseline stays where Inter's is (ascent less descent stays Inter's).
 const INTER_SPREAD = 96.875 - 24.21875;
 const fieldFace = (css) => (css.match(/@font-face\s*\{[^}]*font-family:\s*"Inter Field"[^}]*\}/) || [])[0];
 function fieldFaceErrors(themeCss) {
   const face = fieldFace(themeCss);
-  if (!face) return ['theme.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the imports (AGENTS.md, Fonts).'];
+  if (!face) return ['fonts.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the import (AGENTS.md, Fonts).'];
   const pct = (p) => Number((face.match(new RegExp(`${p}:\\s*([\\d.]+)%`)) || [])[1]);
   const a = pct("ascent-override"), d = pct("descent-override"), out = [];
-  if (!(Math.abs(a - d - INTER_SPREAD) < 1e-6)) out.push(`theme.css: Inter Field's ascent-override (${a}%) less its descent-override (${d}%) isn't Inter's ${INTER_SPREAD}%, so typed text sits off the placeholder's baseline. Fix: raise both by the same amount.`);
-  if (!/src:\s*url\("https:\/\/fonts\.gstatic\.com\/s\/inter\/v\d+\/[\w-]+\.woff2"\)/.test(face)) out.push("theme.css: Inter Field's src isn't an Inter file on fonts.gstatic.com. Fix: pin the latin, normal Inter file Google's stylesheet serves.");
+  if (!(Math.abs(a - d - INTER_SPREAD) < 1e-6)) out.push(`fonts.css: Inter Field's ascent-override (${a}%) less its descent-override (${d}%) isn't Inter's ${INTER_SPREAD}%, so typed text sits off the placeholder's baseline. Fix: raise both by the same amount.`);
+  if (!/src:\s*url\("https:\/\/fonts\.gstatic\.com\/s\/inter\/v\d+\/[\w-]+\.woff2"\)/.test(face)) out.push("fonts.css: Inter Field's src isn't an Inter file on fonts.gstatic.com. Fix: pin the latin, normal Inter file Google's stylesheet serves.");
   return out;
 }
 // Online (--font-link, which release.mjs runs): the file Google serves today for latin, normal Inter is the one Inter
@@ -95,8 +96,8 @@ function fieldFaceLinkErrors(themeCss, googleCss) {
   const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
   const block = googleCss.split("/* latin */").slice(1).map((b) => b.slice(0, b.indexOf("}"))).find((b) => /font-family:\s*'Inter';/.test(b) && /font-style:\s*normal/.test(b));
   const served = block && (block.match(/url\(([^)]+)\)/) || [])[1];
-  if (!served) return ["theme.css: Google's stylesheet serves no latin, normal Inter file. Fix: check the font import URL."];
-  return served === pinned ? [] : [`theme.css: Inter Field pins ${pinned}, but Google now serves ${served} for latin Inter. Fix: pin the new file (and its unicode-range).`];
+  if (!served) return ["fonts.css: Google's stylesheet serves no latin, normal Inter file. Fix: check the font import URL."];
+  return served === pinned ? [] : [`fonts.css: Inter Field pins ${pinned}, but Google now serves ${served} for latin Inter. Fix: pin the new file (and its unicode-range).`];
 }
 
 function check(root) {
@@ -118,7 +119,9 @@ function check(root) {
 
   // The Inter Field face keeps Inter's baseline, and the online link check fails on a stylesheet that serves another file.
   {
-    const themeCss = readFileSync(join(root, "theme.css"), "utf8");
+    const theme = readFileSync(join(root, "theme.css"), "utf8");
+    if (/@import\s+(url\()?["']?(https?:)?\/\//.test(theme) || /@font-face/.test(theme)) errors.push("theme.css: imports or declares a font from another host, so the bundle makes an external request. Fix: keep web fonts in fonts.css (AGENTS.md, Fonts).");
+    const themeCss = readFileSync(join(root, "fonts.css"), "utf8");
     errors.push(...fieldFaceErrors(themeCss));
     const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
     const sheet = (url) => `/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  src: url(${url}) format('woff2');\n}`;
@@ -387,7 +390,8 @@ const BREAKS = [
   ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon icon-sm ph ph-x"></i></button>'), "sits beside larger controls"],
-  ["Inter Field off Inter's baseline", "theme.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
+  ["web font back in the theme", "theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
+  ["Inter Field off Inter's baseline", "fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["ladder corner off its height", "site/components.html", (s) => s.replace("control-sm rounded-control-sm", "control-sm rounded-sm"), "control sm: corner rounded-sm"],
   ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
   ["role class in the chrome", "site/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],
@@ -440,10 +444,10 @@ function runBreak([name, file, mutate, expect]) {
 const single = process.argv.indexOf("--self-test-break");
 if (process.argv.includes("--font-link")) {
   // Online: compare Inter Field's pinned file with the one Google's stylesheet serves today.
-  const themeCss = readFileSync(join(repo, "theme.css"), "utf8");
+  const themeCss = readFileSync(join(repo, "fonts.css"), "utf8");
   const url = (themeCss.match(/@import url\("(https:\/\/fonts\.googleapis\.com[^"]+)"\)/) || [])[1];
   const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36" } });
-  const errors = res.ok ? fieldFaceLinkErrors(themeCss, await res.text()) : [`theme.css: Google's font stylesheet answered ${res.status}. Fix: check the import URL, or the network.`];
+  const errors = res.ok ? fieldFaceLinkErrors(themeCss, await res.text()) : [`fonts.css: Google's font stylesheet answered ${res.status}. Fix: check the import URL, or the network.`];
   for (const e of errors) console.log(e);
   console.log(`font link: ${errors.length ? "stale" : "Inter Field pins the file Google serves"}`);
   process.exitCode = errors.length ? 1 : 0;

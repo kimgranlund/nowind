@@ -1,6 +1,6 @@
 # Nowind: agent guide
 
-Nowind is a plain-CSS design system: theme tokens plus Prewind-style utility classes with Tailwind v4 names where they overlap. People link one file, `dist/nowind.min.css`. There is no build step for them; the scripts here are for maintaining Nowind.
+Nowind is a plain-CSS design system: theme tokens plus Prewind-style utility classes with Tailwind v4 names where they overlap. People link `dist/nowind.min.css`, and `dist/nowind.fonts.css` for the default faces. There is no build step for them; the scripts here are for maintaining Nowind.
 
 Read `README.md` for what Nowind is and how people use it. This file says how to change it.
 
@@ -12,6 +12,7 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `README.md` | How people use Nowind | yes, in the same change as what it describes |
 | `CHANGELOG.md` | Releases; `## Unreleased` collects changes until a release dates it | yes, with every change people would notice |
 | `theme.css` | Entry: imports the four `theme/theme.*.css` groups | yes |
+| `fonts.css` | The web fonts: the Google Fonts import and the Inter Field face, kept out of the theme so the bundle makes no external request; copied to `dist/nowind.fonts.css` | yes |
 | `theme/theme.colors.css` | Colour usage roles for every palette, Radix companions, shadows | yes |
 | `theme/colors-semantic/*.css` | One file per palette: steps, alpha steps, contrast | yes |
 | `theme/colors-raw/` | The radix-hct-colors library | no, copied in |
@@ -24,7 +25,7 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `reset.css` | The `reset` layer | no, `scripts/utilities.mjs` |
 | `defaults.css` | The `defaults` layer: element defaults | no, `scripts/utilities.mjs` |
 | `nowind.css` | The `nowind` layer: utility classes | no, `scripts/utilities.mjs` |
-| `dist/` | One-file bundle and its minified copy, and each part minified on its own (`nowind.theme`, `.reset`, `.defaults`, `.utilities`.min.css) (`scripts/bundle.mjs`); and the optional recipes, `dist/nowind.recipes.css` and its minified copy (`scripts/recipes.mjs`) | no |
+| `dist/` | One-file bundle and its minified copy, and each part minified on its own (`nowind.theme`, `.reset`, `.defaults`, `.utilities`.min.css), and the fonts, `nowind.fonts.css` (`scripts/bundle.mjs`); and the optional recipes, `dist/nowind.recipes.css` and its minified copy (`scripts/recipes.mjs`) | no |
 | `scripts/release.mjs` | Cuts a release locally: with `--reviewed`, dates the changelog, moves the links to the new tag, regenerates, runs `check.mjs --font-link` (online: Inter Field pins the Inter file Google serves), `check.mjs`, its self-test and `review.mjs all`, and only then commits and tags; on any failure it puts every file back. Never pushes | yes |
 | `scripts/recipes.mjs` | The recipes: `RECIPES`, each read from the contract that lists it (btn, its tones and its sizes from Button; icon-btn and its sizes from Icon button; field and its sizes from Text field; card, badge and its tones, segmented and segment from theirs), a stack of utility classes, written by copying every rule the stack uses under the new class: its reset, defaults (any rule keyed on one of its classes) and utility rules, and a rule between two classes of one contract's stacks (`.h-control > .h-full` becomes `.segmented > .segment`). A size recipe (`of` and `replaces` in its contract entry) goes with its base (`btn btn-lg`) and stands for the base's stack with its md size classes swapped for its own; it reverts (`revert-layer`) whatever those md classes set that its own don't | yes |
 | `nowind.defaults.manifest.json` | The element defaults: every token the `defaults` layer reads, its fallback and its use | no, `scripts/utilities.mjs` (`DEFAULT_TOKENS`) |
@@ -114,7 +115,7 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 
 - **No comments in the CSS.** Notes, reasons and formulas go in the manifests. (checked)
 - **Every theme value uses a token.** Utilities read tokens; tokens read other tokens or a palette.
-- **Fonts load in `theme.css`.** Its first line imports Inter, Inter Tight and IBM Plex Mono from Google Fonts; `scripts/bundle.mjs` keeps that remote import and moves it to the top of the bundle. After the imports it declares "Inter Field", Inter's latin file with its ascent and descent raised by the same amount (`--font-field`, the text inputs' face), so a field's caret is as tall as its line; the file URL is pinned to Google's version, so update it with the import. The stacks live in the `scripts/utopia.mjs` template.
+- **Fonts load in `fonts.css`, apart from the theme.** It imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and then declares "Inter Field", Inter's latin file with its ascent and descent raised by the same amount (`--font-field`, the text inputs' face), so a field's caret is as tall as its line; the file URL is pinned to Google's version, so update it with the import. `scripts/bundle.mjs` copies it to `dist/nowind.fonts.css` and fails if `theme.css` imports from another host (and `check.mjs` fails on a font import or face in `theme.css`), so the bundle and its parts make no external request; pages link `fonts.css` before `theme.css`. The stacks live in the `scripts/utopia.mjs` template.
 - **Colours are `light-dark()`.** Never add a separate dark theme or a `dark:` variant.
 - **No `color-mix()`.** Use the alpha steps (`--{palette}-a{1..12}`) for transparency. (checked)
 - **Text on a solid uses `--on-solid-{palette}`.** The library's `solidLabel` is the starting point, but Nowind overrides it where the owner chose: the accents and every status (danger, warning, success, info) take light text in both modes; only neutral follows the library (light, then dark). Each palette's choice is in `palettes[].contrast` in the colors manifest.

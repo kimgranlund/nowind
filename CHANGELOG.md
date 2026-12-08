@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Breaking: the fonts are a file of their own** ([#1](https://github.com/kimgranlund/nowind/issues/1)). The Google Fonts import and the Inter Field face move out of `theme.css` into `fonts.css`, shipped as `dist/nowind.fonts.css`. The bundle and every part (`nowind.min.css`, `nowind.theme.min.css` and the rest) now make no request to another host. Add `<link rel="stylesheet" href="…/dist/nowind.fonts.css">` before the bundle to keep Inter, Inter Tight, IBM Plex Mono and Inter Field; leave it out to self-host or use other faces, and nothing is sent to Google. A page that links only the bundle now draws in the system fonts.
+
 - **A colour input's swatch fills its box.** The reset drops the browser's swatch padding and border and gives the swatch its input's corner, so a rounded colour input shows one round swatch instead of a square inside a circle.
 
 ## 0.35.0 (2026-12-07)
