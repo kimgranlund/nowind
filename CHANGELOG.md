@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.37.0 (2026-12-08)
+
 - **Grid items can start and end on a chosen line.** `col-start-1` … `col-start-13`, `col-end-1` … `col-end-13` and `col-start-auto`, `col-end-auto` (Tailwind v4 names), with the breakpoint and container-query variants `col-span-*` has, so `md:col-start-4 md:col-span-9` places a block on columns 4–12 with nothing beside it, without an empty cell to push it.
 - **Monospace text never hangs punctuation.** The reset hangs opening and closing punctuation into the margin (`hanging-punctuation: first last`, which Safari follows); `code`, `kbd`, `samp`, `pre` and `.font-mono` now set it to `none`, so a mono line that starts with a bracket or quote keeps the same left edge as the lines around it.
 
