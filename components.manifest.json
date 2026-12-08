@@ -548,7 +548,7 @@
         "text-base",
         "w-fit"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": true,
       "recipes": []
     },
@@ -835,7 +835,7 @@
         "tabular-nums",
         "text-sm"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": []
     },
@@ -1714,7 +1714,7 @@
         "tabular-nums",
         "text-sm"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": true,
       "recipes": [
         "icon-btn"
@@ -1895,7 +1895,7 @@
         "w-(--w)",
         "w-1.5"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": true,
       "recipes": []
     },
@@ -4185,7 +4185,7 @@
         "text-sm",
         "whitespace-pre-wrap"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": [
         "btn",
@@ -4262,7 +4262,7 @@
         "whitespace-nowrap",
         "whitespace-pre-wrap"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": []
     },
@@ -4327,7 +4327,7 @@
         "text-xs",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": []
     },
@@ -4390,7 +4390,7 @@
         "text-xs",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": []
     },
@@ -4432,7 +4432,7 @@
         "text-base",
         "truncate"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": []
     },
@@ -4491,7 +4491,7 @@
         "truncate",
         "whitespace-nowrap"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": [
         "icon-btn"
@@ -6758,7 +6758,7 @@
         "text-lg",
         "text-sm"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": false,
       "recipes": [
         "badge",
@@ -6851,7 +6851,7 @@
         "w-fit",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": true,
       "recipes": [
         "btn",
@@ -6920,7 +6920,7 @@
         "w-fit",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.34.0",
       "scripted": true,
       "recipes": []
     }

@@ -4,7 +4,7 @@
   "id": "cell-input",
   "docs": "none",
   "name": "Cell input",
-  "since": "unreleased",
+  "since": "0.34.0",
   "a2ui": {
     "name": "CellInput",
     "bind": {

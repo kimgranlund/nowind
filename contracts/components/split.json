@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "split",
   "name": "Resizable split",
-  "since": "unreleased",
+  "since": "0.34.0",
   "a2ui": {
     "name": "Split"
   },

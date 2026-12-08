@@ -707,7 +707,7 @@ from component_docs import drawn, CONTROLS_SCRIPT  # noqa: E402
 
 PATTERNS += [
     {
-        "slug": "kanban", "since": "unreleased", "name": "Kanban board", "icon": "ph-kanban", "group": "Data",
+        "slug": "kanban", "since": "0.34.0", "name": "Kanban board", "icon": "ph-kanban", "group": "Data",
         "components": ["card", "badge", "avatar"],
         "summary": "Work in columns by stage: each column's title and count, then a card per task with its title, a tag and who owns it. The columns stack on a narrow screen.",
         "html": drawn("kanban"),
@@ -715,7 +715,7 @@ PATTERNS += [
         "avoid": ["A board for a list with no stages; use a table, which sorts and filters."],
     },
     {
-        "slug": "editable-grid", "since": "unreleased", "name": "Editable grid", "icon": "ph-grid-four", "group": "Data",
+        "slug": "editable-grid", "since": "0.34.0", "name": "Editable grid", "icon": "ph-grid-four", "group": "Data",
         "components": ["toolbar", "table", "button"],
         "summary": "A table edited in place: the cells that change are bare inputs where their text would be, each named for its column and row, a toolbar above adds, duplicates and deletes lines, and the totals and Save sit below.",
         "html": drawn("editable-grid") + "\n" + CONTROLS_SCRIPT,
@@ -723,7 +723,7 @@ PATTERNS += [
         "avoid": ["Editing in place when a change needs checking; open the line in a form instead."],
     },
     {
-        "slug": "text-editor", "since": "unreleased", "name": "Text editor", "icon": "ph-text-aa", "group": "Content",
+        "slug": "text-editor", "since": "0.34.0", "name": "Text editor", "icon": "ph-text-aa", "group": "Content",
         "components": ["toolbar", "textarea"],
         "summary": "A text area with a formatting toolbar over it: toggles for bold, italic and code, then headings, lists and a link. The tools send an action; the text is Markdown, so it reads the same anywhere it goes.",
         "html": drawn("text-editor") + "\n" + CONTROLS_SCRIPT,

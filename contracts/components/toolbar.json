@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "toolbar",
   "name": "Toolbar",
-  "since": "unreleased",
+  "since": "0.34.0",
   "a2ui": {
     "name": "Toolbar"
   },

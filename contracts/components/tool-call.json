@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "tool-call",
   "name": "Tool call",
-  "since": "unreleased",
+  "since": "0.34.0",
   "a2ui": {
     "name": "ToolCall"
   },

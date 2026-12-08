@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "kanban",
   "name": "Kanban board",
-  "since": "unreleased",
+  "since": "0.34.0",
   "description": "Work in columns by stage: each column's title and count, then a card per task with its title, a tag and who owns it. The columns stack on a narrow screen.",
   "tree": [
     {

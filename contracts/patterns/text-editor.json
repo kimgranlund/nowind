@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "text-editor",
   "name": "Text editor",
-  "since": "unreleased",
+  "since": "0.34.0",
   "description": "A text area with a formatting toolbar over it: toggles for bold, italic and code, then headings, lists and a link. The tools send an action; the text itself is Markdown, so it reads the same anywhere.",
   "data": {
     "notes": "## 0.34.0\n\n- **Toolbar**: tools in one box, with arrow keys.\n- **Meter**: a value within a range."

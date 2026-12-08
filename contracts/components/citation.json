@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "citation",
   "name": "Citation",
-  "since": "unreleased",
+  "since": "0.34.0",
   "a2ui": {
     "name": "Citation"
   },

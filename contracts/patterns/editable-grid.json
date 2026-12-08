@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "editable-grid",
   "name": "Editable grid",
-  "since": "unreleased",
+  "since": "0.34.0",
   "description": "A table edited in place: the cells that change are bare inputs (Cell input) where their text would be, a toolbar above adds, duplicates and deletes lines, and the totals and Save sit below.",
   "data": {
     "lines": [

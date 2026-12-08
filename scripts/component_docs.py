@@ -1776,7 +1776,7 @@ def _max(html, width="max-w-form"):
 
 COMPONENTS += [
     {
-        "slug": "approval", "since": "unreleased", "name": "Approval", "icon": "ph-shield-check", "group": "Agent",
+        "slug": "approval", "since": "0.34.0", "name": "Approval", "icon": "ph-shield-check", "group": "Agent",
         "summary": "An agent asks before it acts: what it wants to do, why, the exact command or change as code, and Allow and Deny. The tone says how much is at stake; once answered, the buttons give way to the answer, so the turn keeps a record.",
         "html": _max(drawn("approval", "command")),
         "examples": [
@@ -1790,7 +1790,7 @@ COMPONENTS += [
 ]
 COMPONENTS += [
     {
-        "slug": "tool-call", "since": "unreleased", "name": "Tool call", "icon": "ph-wrench", "group": "Agent",
+        "slug": "tool-call", "since": "0.34.0", "name": "Tool call", "icon": "ph-wrench", "group": "Agent",
         "summary": "One call an agent made to a tool: its icon and name, what it acted on, and where it stands, with the input it was given and the output it returned behind a <code>&lt;details&gt;</code>.",
         "html": _max(drawn("tool-call", "read")),
         "examples": [
@@ -1812,28 +1812,28 @@ def _cited():
 
 COMPONENTS += [
     {
-        "slug": "citation", "since": "unreleased", "name": "Citation", "icon": "ph-quotes", "group": "Agent",
+        "slug": "citation", "since": "0.34.0", "name": "Citation", "icon": "ph-quotes", "group": "Agent",
         "summary": "A numbered mark in an answer's text that links to the source behind a claim. Its number is the source's place in the Sources list under the answer, and its name reads the source's title.",
         "html": _cited(),
         "use": ["Put the mark straight after the claim it backs, before the full stop.", "Number sources in the order they're first cited, and list them in that order."],
         "avoid": ["A mark with no source listed under the answer.", "Citing the same source twice with two numbers."],
     },
     {
-        "slug": "sources", "since": "unreleased", "name": "Sources", "icon": "ph-books", "group": "Agent",
+        "slug": "sources", "since": "0.34.0", "name": "Sources", "icon": "ph-books", "group": "Agent",
         "summary": "The sources under an answer, one to a row: the number its citations carry, its title and its site, each row a link.",
         "html": _cited(),
         "use": ["Keep each row to its title and site; the page itself has the rest."],
         "avoid": ["Listing pages the answer didn't use."],
     },
     {
-        "slug": "suggestions", "since": "unreleased", "name": "Suggestions", "icon": "ph-lightning", "group": "Agent",
+        "slug": "suggestions", "since": "0.34.0", "name": "Suggestions", "icon": "ph-lightning", "group": "Agent",
         "summary": "A row of follow-up prompts under an answer, or over an empty composer. Pressing one sends it as the action's value.",
         "html": _max(drawn("suggestions", "follow-up")),
         "use": ["Two to four prompts, each a question the reader might ask next, in their words.", "Clear them once a new message is sent."],
         "avoid": ["Prompts that act on the answer (copy, retry); those are response actions."],
     },
     {
-        "slug": "attachment", "since": "unreleased", "name": "Attachment", "icon": "ph-paperclip", "group": "Agent",
+        "slug": "attachment", "since": "0.34.0", "name": "Attachment", "icon": "ph-paperclip", "group": "Agent",
         "summary": "A file in a message or the composer: a thumbnail or its type's icon, its name and size, and a button that removes it. While it uploads it spins; if it fails, it says so.",
         "html": f'<div class="flex flex-wrap gap-3">\n{drawn("attachment", "files")}\n{drawn("attachment", "uploading")}\n{drawn("attachment", "failed")}\n</div>',
         "use": ["The file type's icon when there's no thumbnail (file-pdf, file-csv).", "Remove only before the message is sent."],
@@ -1875,28 +1875,28 @@ def _split():
 
 COMPONENTS += [
     {
-        "slug": "toolbar", "since": "unreleased", "name": "Toolbar", "icon": "ph-toolbox", "group": "Actions",
+        "slug": "toolbar", "since": "0.34.0", "name": "Toolbar", "icon": "ph-toolbox", "group": "Actions",
         "summary": "A row of tools in one box, built like the segmented control (<code>h-8 rounded-sm border-2 border-transparent</code>, <code>h-full rounded-inner</code> items that touch): buttons that act, toggles that stay pressed, and dividers between groups. Left and Right move between the tools, Home and End to the first and last.",
         "html": drawn("toolbar", "format") + "\n" + CONTROLS_SCRIPT,
         "use": ["Name it for what its tools work on (Text formatting).", "Give an icon-only tool its name as <code>aria-label</code>, and a toggle <code>aria-pressed</code>.", "Group related tools between dividers."],
         "avoid": ["A toolbar for one choice among a few; use a segmented control.", "Hiding a tool someone needs often behind an icon nobody recognises; give it its label."],
     },
     {
-        "slug": "rating", "since": "unreleased", "name": "Rating", "icon": "ph-star", "group": "Forms",
+        "slug": "rating", "since": "0.34.0", "name": "Rating", "icon": "ph-star", "group": "Forms",
         "summary": "A score out of a few stars. Each star is a button named for what it means (Poor … Excellent); pressing one sets the score, the stars up to it fill, and the score is written out after them.",
         "html": drawn("rating", "four").replace('role="group"', 'data-rating role="group"', 1) + "\n" + RATING_SCRIPT,
         "use": ["Name each star for what it means, so a screen reader says Very good, not 4.", "Write the score after the stars."],
         "avoid": ["A rating for a choice between words; use a choice group.", "More than five or so stars; use a slider."],
     },
     {
-        "slug": "meter", "since": "unreleased", "name": "Meter", "icon": "ph-gauge", "group": "Status",
+        "slug": "meter", "since": "0.34.0", "name": "Meter", "icon": "ph-gauge", "group": "Status",
         "summary": "A measure within a known range, drawn with the native <code>&lt;meter&gt;</code>. Its fill turns from green to amber to red as the value crosses the range's <code>low</code> and <code>high</code> marks, by which side <code>optimum</code> says is good.",
         "html": f'<div class="flex flex-col gap-6 max-w-form">\n{drawn("meter", "storage")}\n{drawn("meter", "full")}\n{drawn("meter", "good")}\n</div>',
         "use": ["Set low, high and optimum, so the colour says whether the value is good.", "Write the value out beside the label (38 of 50 GB)."],
         "avoid": ["A meter for a task moving toward done; use a progress bar."],
     },
     {
-        "slug": "split", "since": "unreleased", "name": "Resizable split", "icon": "ph-columns", "group": "Layout",
+        "slug": "split", "since": "0.34.0", "name": "Resizable split", "icon": "ph-columns", "group": "Layout",
         "summary": "Two panes side by side with a handle between them that resizes them: drag it, or focus it and press Left and Right (Home and End go to the limits). The start pane's width is a share of the whole (<code>--w</code>), kept between a minimum and a maximum.",
         "html": _split(),
         "use": ["Keep a minimum share, so neither pane can vanish.", "Name the handle for the pane it resizes (Resize the file list)."],
