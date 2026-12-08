@@ -29,7 +29,16 @@
         "starter-choose"
       ]
     },
-    {"id": "starter-cost", "component": "row", "gap": "3xs", "align": "baseline", "children": ["starter-price", "starter-unit"]},
+    {
+      "id": "starter-cost",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "starter-price",
+        "starter-unit"
+      ]
+    },
     {
       "id": "starter-price",
       "component": "text",
@@ -48,7 +57,8 @@
       "children": [
         "starter-item-0",
         "starter-item-1"
-      ]
+      ],
+      "spacing": "lines"
     },
     {
       "id": "starter-item-0",
@@ -84,7 +94,16 @@
         "team-choose"
       ]
     },
-    {"id": "team-cost", "component": "row", "gap": "3xs", "align": "baseline", "children": ["team-price", "team-unit"]},
+    {
+      "id": "team-cost",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "team-price",
+        "team-unit"
+      ]
+    },
     {
       "id": "team-price",
       "component": "text",
@@ -104,7 +123,8 @@
         "team-item-0",
         "team-item-1",
         "team-item-2"
-      ]
+      ],
+      "spacing": "lines"
     },
     {
       "id": "team-item-0",
@@ -145,7 +165,16 @@
         "business-choose"
       ]
     },
-    {"id": "business-cost", "component": "row", "gap": "3xs", "align": "baseline", "children": ["business-price", "business-unit"]},
+    {
+      "id": "business-cost",
+      "component": "row",
+      "gap": "3xs",
+      "align": "baseline",
+      "children": [
+        "business-price",
+        "business-unit"
+      ]
+    },
     {
       "id": "business-price",
       "component": "text",
@@ -165,7 +194,8 @@
         "business-item-0",
         "business-item-1",
         "business-item-2"
-      ]
+      ],
+      "spacing": "lines"
     },
     {
       "id": "business-item-0",

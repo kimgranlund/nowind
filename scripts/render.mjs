@@ -102,7 +102,8 @@ function renderPart(contract, part, props, item) {
     if (!part.wrap) return html;
     const at = { ...props, index: i };
     const extra = Object.entries(part.wrap.attrs || {}).map(([k, t]) => [k, t === true ? true : fill(t, at, item)]).filter(([, v]) => v !== "");
-    return `<${part.wrap.element}${part.wrap.class ? ` class="${esc(part.wrap.class)}"` : ""}${extra.map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("")}>${html}</${part.wrap.element}>`;
+    const cls = part.wrap.class ? fill(part.wrap.class, at, item) : "";
+    return `<${part.wrap.element}${cls ? ` class="${esc(cls)}"` : ""}${extra.map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("")}>${html}</${part.wrap.element}>`;
   };
   const kids = part.slot ? (props[part.slot] || []).map(wrap).join("") : (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
   return `${open}${text}${raw}${kids}</${part.element}>`;

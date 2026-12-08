@@ -59,7 +59,7 @@
     },
     "children": {
       "type": "children",
-      "description": "The actions at the end: icon buttons, an avatar."
+      "description": "The actions at the end: icon buttons, an avatar, and at most one labelled button (Get started). A phone has room for the menu, the wordmark and one such button; a second (Sign in) goes in items, so it folds into the menu."
     }
   },
   "root": {
@@ -139,7 +139,7 @@
           {
             "part": "brand",
             "element": "a",
-            "class": "inline-flex items-center gap-1 px-3 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
+            "class": "inline-flex items-center gap-1 px-3 min-w-0 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
               "href": "#"
             },
@@ -152,7 +152,8 @@
               {
                 "part": "brand-label",
                 "element": "span",
-                "text": "{brand}"
+                "text": "{brand}",
+                "class": "truncate"
               }
             ]
           },
@@ -193,7 +194,7 @@
           {
             "part": "actions",
             "element": "div",
-            "class": "flex items-center gap-3",
+            "class": "flex items-center gap-3 shrink-0",
             "slot": "children"
           }
         ]

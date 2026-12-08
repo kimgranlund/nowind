@@ -22,6 +22,15 @@
       ],
       "default": "vertical",
       "description": "vertical stacks the items; horizontal sets them in a wrapping row."
+    },
+    "spacing": {
+      "type": "enum",
+      "values": [
+        "rows",
+        "lines"
+      ],
+      "default": "rows",
+      "description": "rows (each item padded as a row, for items of more than a line or with controls: results, messages) or lines (short items a line apart: a plan's features, a footer's links)."
     }
   },
   "root": {
@@ -40,7 +49,7 @@
     "slot": "children",
     "wrap": {
       "element": "li",
-      "class": "py-3"
+      "class": "{?spacing=lines:py-1:py-3}"
     }
   },
   "states": {},

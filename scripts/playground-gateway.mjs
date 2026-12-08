@@ -108,6 +108,11 @@ export function checkSurface(input, catalog) {
     else if (kids.length > 1 && kids.every((k) => /^section$/i.test(k.component)) && (c.gap ?? "sm") !== "none") problems.push(`${c.id}: Sections stack with no gap (their Containers' padding is the rhythm), but ${c.id} has gap ${c.gap ?? "sm"}; give it gap none`);
     else if (/^container$/i.test(c.component)) { for (const k of kids) if (/^(section|container)$/i.test(k.component)) problems.push(`${c.id}: a Container holds content, but ${k.id} is a ${k.component}; put Sections side by side under the page's root and Containers side by side in their Section`); }
   }
+  // A navbar on a phone holds its menu, its wordmark and one labelled button; a second labelled action overflows it.
+  for (const c of input.components.filter((x) => /^navbar$/i.test(x.component))) {
+    const labelled = childIds(c).map((id) => byId.get(id)).filter((k) => k && /^button$/i.test(k.component) && k.label);
+    if (labelled.length > 1) problems.push(`${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
+  }
   // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
   for (const c of input.components) {
     if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;

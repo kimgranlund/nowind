@@ -47,10 +47,9 @@
     },
     {
       "id": "brand-name",
-      "component": "link",
-      "label": "Nowind",
-      "href": "#",
-      "kind": "standalone"
+      "component": "text",
+      "text": "Nowind",
+      "variant": "title"
     },
     {
       "id": "brand-line",
@@ -79,28 +78,32 @@
         "product-0",
         "product-1",
         "product-2"
-      ]
+      ],
+      "spacing": "lines"
     },
     {
       "id": "product-0",
       "component": "link",
       "label": "Docs",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "product-1",
       "component": "link",
       "label": "Components",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "product-2",
       "component": "link",
       "label": "Changelog",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "company",
@@ -124,28 +127,32 @@
         "company-0",
         "company-1",
         "company-2"
-      ]
+      ],
+      "spacing": "lines"
     },
     {
       "id": "company-0",
       "component": "link",
       "label": "About",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "company-1",
       "component": "link",
       "label": "Blog",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "company-2",
       "component": "link",
       "label": "Careers",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "help",
@@ -169,28 +176,32 @@
         "help-0",
         "help-1",
         "help-2"
-      ]
+      ],
+      "spacing": "lines"
     },
     {
       "id": "help-0",
       "component": "link",
       "label": "Support",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "help-1",
       "component": "link",
       "label": "Status",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "help-2",
       "component": "link",
       "label": "Contact",
       "href": "#",
-      "kind": "standalone"
+      "kind": "standalone",
+      "tone": "quiet"
     },
     {
       "id": "rule",
@@ -225,13 +236,15 @@
       "id": "privacy",
       "component": "link",
       "label": "Privacy",
-      "href": "#"
+      "href": "#",
+      "tone": "quiet"
     },
     {
       "id": "terms-link",
       "component": "link",
       "label": "Terms",
-      "href": "#"
+      "href": "#",
+      "tone": "quiet"
     }
   ]
 }

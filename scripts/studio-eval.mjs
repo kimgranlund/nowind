@@ -216,7 +216,7 @@ async function main() {
             got = { text: r.events.filter((e) => e.type === "delta").map((e) => e.text).join(""), ui, tokens: r.events.find((e) => e.type === "complete")?.tokens || 0, error: null, catalogFails: 0, seconds: 0 };
           } else got = await agent(base, messages);
           const r = { round, tokens: got.tokens, seconds: got.seconds, catalogFails: got.catalogFails, error: got.error, findings: [] };
-          if (!got.ui) r.findings.push({ audit: "surface", rule: "no-surface", detail: got.error || "the agent answered without drawing" });
+          if (!got.ui) { r.text = got.text.slice(0, 2000); r.findings.push({ audit: "surface", rule: "no-surface", detail: got.error || "the agent answered without drawing" }); }
           else {
             const comps = got.ui.messages.find((m) => m.updateComponents)?.updateComponents.components || [];
             r.surfaceId = got.ui.surfaceId; r.components = comps.length; r.messages = got.ui.messages;

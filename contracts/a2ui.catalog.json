@@ -699,6 +699,11 @@
         "component": {
           "const": "Card"
         },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "A Phosphor icon that leads the card, in a small tinted square above its title (a feature)."
+        },
         "title": {
           "$ref": "#/$defs/DynamicString",
           "description": "What the card is. Optional: a quote card leads with its body."
@@ -2358,6 +2363,14 @@
           "description": "Leaves the site: opens in a new tab, with rel=noopener.",
           "default": false
         },
+        "tone": {
+          "enum": [
+            "accent",
+            "quiet"
+          ],
+          "description": "accent (the brand's link colour) or quiet (the supporting text colour, for a footer's or a list's links, many at once).",
+          "default": "accent"
+        },
         "action": {
           "$ref": "#/$defs/Action",
           "description": "Sent instead of following the link when it is set."
@@ -2395,6 +2408,14 @@
           ],
           "description": "vertical stacks the items; horizontal sets them in a wrapping row.",
           "default": "vertical"
+        },
+        "spacing": {
+          "enum": [
+            "rows",
+            "lines"
+          ],
+          "description": "rows (each item padded as a row, for items of more than a line or with controls: results, messages) or lines (short items a line apart: a plan's features, a footer's links).",
+          "default": "rows"
         }
       },
       "required": [
@@ -2675,7 +2696,7 @@
           "items": {
             "$ref": "#/$defs/ComponentId"
           },
-          "description": "The actions at the end: icon buttons, an avatar."
+          "description": "The actions at the end: icon buttons, an avatar, and at most one labelled button (Get started). A phone has room for the menu, the wordmark and one such button; a second (Sign in) goes in items, so it folds into the menu."
         },
         "action": {
           "$ref": "#/$defs/Action",
@@ -5997,48 +6018,24 @@
           "title": "No build step",
           "body": "Link one stylesheet; every class is already there.",
           "elevation": "flat",
-          "children": [
-            "f1-icon"
-          ],
+          "icon": "lightning",
           "component": "Card"
-        },
-        {
-          "id": "f1-icon",
-          "name": "lightning",
-          "size": "lg",
-          "component": "Icon"
         },
         {
           "id": "f2",
           "title": "Light and dark",
           "body": "Every colour is a pair, so both modes come for free.",
           "elevation": "flat",
-          "children": [
-            "f2-icon"
-          ],
+          "icon": "circle-half",
           "component": "Card"
-        },
-        {
-          "id": "f2-icon",
-          "name": "circle-half",
-          "size": "lg",
-          "component": "Icon"
         },
         {
           "id": "f3",
           "title": "Fluid type",
           "body": "Sizes grow with the screen, without a media query.",
           "elevation": "flat",
-          "children": [
-            "f3-icon"
-          ],
+          "icon": "text-aa",
           "component": "Card"
-        },
-        {
-          "id": "f3-icon",
-          "name": "text-aa",
-          "size": "lg",
-          "component": "Icon"
         }
       ]
     },
@@ -7563,6 +7560,7 @@
             "starter-item-0",
             "starter-item-1"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -7628,6 +7626,7 @@
             "team-item-1",
             "team-item-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -7698,6 +7697,7 @@
             "business-item-1",
             "business-item-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -9538,48 +9538,24 @@
           "title": "No build step",
           "body": "Link one stylesheet; every class is already there.",
           "elevation": "flat",
-          "children": [
-            "features-f1-icon"
-          ],
+          "icon": "lightning",
           "component": "Card"
-        },
-        {
-          "id": "features-f1-icon",
-          "name": "lightning",
-          "size": "lg",
-          "component": "Icon"
         },
         {
           "id": "features-f2",
           "title": "Light and dark",
           "body": "Every colour is a pair, so both modes come for free.",
           "elevation": "flat",
-          "children": [
-            "features-f2-icon"
-          ],
+          "icon": "circle-half",
           "component": "Card"
-        },
-        {
-          "id": "features-f2-icon",
-          "name": "circle-half",
-          "size": "lg",
-          "component": "Icon"
         },
         {
           "id": "features-f3",
           "title": "Fluid type",
           "body": "Sizes grow with the screen, without a media query.",
           "elevation": "flat",
-          "children": [
-            "features-f3-icon"
-          ],
+          "icon": "text-aa",
           "component": "Card"
-        },
-        {
-          "id": "features-f3-icon",
-          "name": "text-aa",
-          "size": "lg",
-          "component": "Icon"
         }
       ]
     },
@@ -9731,6 +9707,7 @@
             "plans-starter-item-0",
             "plans-starter-item-1"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -9796,6 +9773,7 @@
             "plans-team-item-1",
             "plans-team-item-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -9866,6 +9844,7 @@
             "plans-business-item-1",
             "plans-business-item-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -10055,10 +10034,9 @@
         },
         {
           "id": "brand-name",
-          "label": "Nowind",
-          "href": "#",
-          "kind": "standalone",
-          "component": "Link"
+          "text": "Nowind",
+          "variant": "title",
+          "component": "Text"
         },
         {
           "id": "brand-line",
@@ -10087,6 +10065,7 @@
             "product-1",
             "product-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -10094,6 +10073,7 @@
           "label": "Docs",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10101,6 +10081,7 @@
           "label": "Components",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10108,6 +10089,7 @@
           "label": "Changelog",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10132,6 +10114,7 @@
             "company-1",
             "company-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -10139,6 +10122,7 @@
           "label": "About",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10146,6 +10130,7 @@
           "label": "Blog",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10153,6 +10138,7 @@
           "label": "Careers",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10177,6 +10163,7 @@
             "help-1",
             "help-2"
           ],
+          "spacing": "lines",
           "component": "List"
         },
         {
@@ -10184,6 +10171,7 @@
           "label": "Support",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10191,6 +10179,7 @@
           "label": "Status",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10198,6 +10187,7 @@
           "label": "Contact",
           "href": "#",
           "kind": "standalone",
+          "tone": "quiet",
           "component": "Link"
         },
         {
@@ -10233,12 +10223,14 @@
           "id": "privacy",
           "label": "Privacy",
           "href": "#",
+          "tone": "quiet",
           "component": "Link"
         },
         {
           "id": "terms-link",
           "label": "Terms",
           "href": "#",
+          "tone": "quiet",
           "component": "Link"
         }
       ]

@@ -36,16 +36,29 @@
       "type": "boolean",
       "default": false,
       "description": "Leaves the site: opens in a new tab, with rel=noopener."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "accent",
+        "quiet"
+      ],
+      "default": "accent",
+      "description": "accent (the brand's link colour) or quiet (the supporting text colour, for a footer's or a list's links, many at once)."
     }
   },
   "root": {
     "part": "root",
     "element": "a",
-    "class": "fg-accent-1-11 hover:fg-accent-1-12",
+    "class": "",
     "variants": {
       "kind": {
         "inline": "underline",
         "standalone": "inline-flex items-center gap-0.5 no-underline text-base font-medium"
+      },
+      "tone": {
+        "accent": "fg-accent-1-11 hover:fg-accent-1-12",
+        "quiet": "fg-neutral-11 hover:fg-neutral-12"
       }
     },
     "attrs": {

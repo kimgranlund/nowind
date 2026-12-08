@@ -23,15 +23,7 @@
       "title": "No build step",
       "body": "Link one stylesheet; every class is already there.",
       "elevation": "flat",
-      "children": [
-        "f1-icon"
-      ]
-    },
-    {
-      "id": "f1-icon",
-      "component": "icon",
-      "name": "lightning",
-      "size": "lg"
+      "icon": "lightning"
     },
     {
       "id": "f2",
@@ -39,15 +31,7 @@
       "title": "Light and dark",
       "body": "Every colour is a pair, so both modes come for free.",
       "elevation": "flat",
-      "children": [
-        "f2-icon"
-      ]
-    },
-    {
-      "id": "f2-icon",
-      "component": "icon",
-      "name": "circle-half",
-      "size": "lg"
+      "icon": "circle-half"
     },
     {
       "id": "f3",
@@ -55,15 +39,7 @@
       "title": "Fluid type",
       "body": "Sizes grow with the screen, without a media query.",
       "elevation": "flat",
-      "children": [
-        "f3-icon"
-      ]
-    },
-    {
-      "id": "f3-icon",
-      "component": "icon",
-      "name": "text-aa",
-      "size": "lg"
+      "icon": "text-aa"
     }
   ]
 }

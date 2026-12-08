@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Card takes a leading icon.** `icon` draws a glyph in an accent tile above the card's text, so a feature grid's icon leads its card instead of trailing it; the feature-grid pattern uses it.
+- **List rows and quiet links.** List takes `spacing: lines` for a tight list of links or plan features (`py-1` a row instead of `py-3`), and Link takes `tone: quiet` (neutral text, accent on hover) for a footer's columns; the site footer and pricing blocks use both.
+- **A navbar fits a phone.** Its brand truncates and its actions never shrink, and the gateway sends back a navbar holding more than one labelled button, so Sign in goes in its items.
+- **The studio canvas draws to the edge.** Its `main` carried no class, so the defaults layer gave it the page's padding and width and every drawing (and every eval screenshot) sat inset by a page gutter; Sections now reach the viewport's sides as they do on a page.
 - **A page model: Section, Container, content.** Section is now a band: the full width and a background (`plain`, `subtle`, `accent`), with no padding, width or heading. A new Container gives a band's content the page gutter, a width (`text`, `form`, `default`, `wide`, `full`) and the space above and below, and stacks it on collapsing margins. A new Heading holds a section's kicker, title and lead. Section's `kicker`, `title`, `lead`, `size`, `align` and `gap` are removed. The hero, feature, stats, testimonials, call-to-action, pricing and footer blocks are rebuilt on it, and a drawn page now gets a gutter at every width.
 - **Container classes.** `container-text`, `container-form`, `container-wide` and `container-full` centre content at a width with the page gutter; `--container-wide` (1600px) sets the widest.
 - **`space-y-*` reaches through `display: contents`.** The margin goes on the element inside a `contents` wrapper, so a stack drawn by the A2UI runtime spaces like a hand-written one.
