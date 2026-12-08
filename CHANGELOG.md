@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Bare table cells pad the table's edges like the examples.** The defaults layer gives the first cell's start and the last cell's end `--cell-padding-edge` (5 spacing units, the examples' `ps-5` and `pe-5`), so a classless table lines up with a styled one.
+
+- The docs pages' own tables, code frames, cards and rules take `border-neutral-4`, two steps lighter than step 6.
+
 ## 0.36.0 (2026-12-07)
 
 - **Container borders are lighter: step 2.** Cards, panels, tables, regions, menus and dialogs, and the rules between their parts, take `border-neutral-2` instead of step 4, and framed example surfaces that used step 6 join them. The paint lint now allows a border at step 2 on a container or rule, and rejects step 4. Overlays drawn at step 6 and dashed drop zones keep step 6.

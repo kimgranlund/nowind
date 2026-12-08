@@ -2121,6 +2121,8 @@
   :where(label:not([class]):not(:has(input[type="checkbox"], input[type="radio"])):not(:is(input[type="checkbox"], input[type="radio"]) + label)) { margin-block-end: var(--label-gap, var(--space-3xs)); }
   :where(th, td) { padding: var(--cell-padding-block, var(--space-xs)) var(--cell-padding, var(--space-sm)); border-block-end: var(--border-width) solid var(--cell-border, var(--border-weak)); text-align: start; }
   :where(table > tr:last-child, tbody:last-child > tr:last-child, tfoot > tr:last-child) > :where(th, td) { border-block-end-width: 0; }
+  :where(th, td):where(:first-child) { padding-inline-start: var(--cell-padding-edge, calc(var(--spacing) * 5)); }
+  :where(th, td):where(:last-child) { padding-inline-end: var(--cell-padding-edge, calc(var(--spacing) * 5)); }
   :where(th) { font-size: var(--text-sm); font-weight: var(--font-weight-medium); color: var(--fg-weak); }
   :where(main:not([class])) { display: block; max-inline-size: var(--page-width, var(--container-max)); margin-inline: auto; padding: var(--page-padding, var(--page-margin)); }
   :where(main, article, section, dialog):where(:not([class])) > :where(* + *) { margin-block-start: var(--flow-gap, var(--space-md)); }

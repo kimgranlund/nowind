@@ -77,7 +77,7 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Every element gets <code class="whitespace-normal"><span class="whitespace-nowrap">box-sizing:</span> <span class="whitespace-nowrap">border-box</span></code> and zero-width solid borders, so a <code>border</code> class sets only the width. Headings take the heading roles unless a <code>text-*</code> class sizes them. Links keep their underline, and text wraps with balanced headings and pretty paragraphs. Checkboxes, radios, switches, sliders, progress and meter are drawn from the theme. Buttons start transparent and unpadded; the element defaults below then style them. Focus draws a ring, interactive elements transition, and reduced motion turns that off.</p>
           <p class="text-base max-w-text break-words">The example below has no classes: it is what the reset and the element defaults give you together.</p>
-          <div data-example data-role-demo class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2">
+          <div data-example data-role-demo class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
 <h3>A heading</h3>
 <p>A paragraph with <a href="#">a link</a>, <code class="whitespace-normal"><span class="whitespace-nowrap">inline</span> <span class="whitespace-nowrap">code</span></code> and a <kbd>⌘K</kbd> key. Text wraps without leaving one word alone on the last line.</p>
 <ul><li>A list keeps its markers</li><li>and its indent</li></ul>
@@ -86,8 +86,8 @@
 <p><label><input type="checkbox" checked> Checkbox</label> <label><input type="radio" checked> Radio</label> <label><input type="checkbox" role="switch" checked> Switch</label></p>
 <p><input type="range" value="40" aria-label="Range"> <progress value="60" max="100">60%</progress> <meter value="0.8" min="0" max="1" low="0.3" high="0.7" optimum="0.2">80%</meter></p>
           </div>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">bare.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;h3&gt;A heading&lt;/h3&gt;
@@ -105,7 +105,7 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">The <code>defaults</code> layer gives bare elements a finished look: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells. Structure does the rest, with no class anywhere: a <code>form</code> stacks its parts; a <code>div</code> of buttons becomes a row; <code>small</code> after a field is its help text; <code>role="status"</code>, <code>"alert"</code> and <code>"note"</code> become info, danger and neutral notes; a <code>role="group"</code> of <code>aria-pressed</code> buttons becomes a segmented control; and a classless <code>main</code> centres the page. <code>data-tone</code> (danger, accent, success, warning, info) tints a button or a note. A button with <code>type="submit"</code> takes the primary fill. Nothing below carries a class.</p>
           <p class="text-base max-w-text break-words">The defaults fill only what an element's classes leave unset, so a utility class still wins, and a utility-built control picks up a default for any property it doesn't set.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
 <form onsubmit="return false">
   <p role="status">Your plan includes 10 seats. 3 are in use.</p>
   <div>
@@ -141,8 +141,8 @@
   </div>
 </form>
           </div>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">defaults.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;form onsubmit=&quot;return false&quot;&gt;
@@ -186,7 +186,7 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Pages</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">A classless <code>main</code> centres the page and spaces its sections; a <code>header</code> in it is a row, title at the start and actions at the end; a <code>div</code> holding only a table scrolls sideways when narrow; and a button with an <code>aria-label</code> holding only an icon is square.</p>
-          <div class="rounded-md border border-neutral-6 overflow-hidden">
+          <div class="rounded-md border border-neutral-4 overflow-hidden">
 <iframe title="page.html" class="block w-full border-0" height="520" srcdoc="<!doctype html><html><head><meta charset=&quot;utf-8&quot;><link rel=&quot;stylesheet&quot; href=&quot;../../fonts.css&quot;><link rel=&quot;stylesheet&quot; href=&quot;../../theme.css&quot;><link rel=&quot;stylesheet&quot; href=&quot;../../reset.css&quot;><link rel=&quot;stylesheet&quot; href=&quot;../../defaults.css&quot;><link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css&quot;><script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty(&quot;--fluid&quot;,p.style.getPropertyValue(&quot;--fluid&quot;))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script></head><body><main>
   <header>
     <h1>Members</h1>
@@ -212,8 +212,8 @@
   </section>
 </main></body></html>"></iframe>
           </div>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">page.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;main&gt;
@@ -247,7 +247,7 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Dialogs</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">A bare <code>dialog</code> takes the dialog padding, corner, width and shadow, its heading takes the dialog title size, and its row of buttons sits at the end. Open this one.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
 <button type="button" data-tone="danger" commandfor="df-dialog" command="show-modal">Delete team…</button>
 <dialog id="df-dialog" aria-labelledby="df-dialog-title">
   <h2 id="df-dialog-title">Delete team?</h2>
@@ -258,8 +258,8 @@
   </div>
 </dialog>
           </div>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">dialog.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button type=&quot;button&quot; data-tone=&quot;danger&quot; commandfor=&quot;df-dialog&quot; command=&quot;show-modal&quot;&gt;Delete team…&lt;/button&gt;
@@ -278,9 +278,9 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Default tokens</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">No token is declared, so each one is free to set. Its fallback resolves at the element, so it follows the element's scope and tier.</p>
-          <div class="rounded-md border border-neutral-6 overflow-x-auto">
+          <div class="rounded-md border border-neutral-4 overflow-x-auto">
             <table class="w-full text-base">
-              <thead class="bg-neutral-2"><tr><th scope="col" class="text-start ps-5 pe-4 py-3 border-b text-sm font-semibold fg-neutral-8">Token</th><th scope="col" class="text-start px-4 py-3 border-b text-sm font-semibold fg-neutral-8">Fallback</th><th scope="col" class="text-start ps-4 pe-5 py-3 border-b text-sm font-semibold fg-neutral-8">Use</th></tr></thead>
+              <thead class="bg-neutral-2"><tr><th scope="col" class="text-start ps-5 pe-4 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Token</th><th scope="col" class="text-start px-4 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Fallback</th><th scope="col" class="text-start ps-4 pe-5 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Use</th></tr></thead>
               <tbody>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>button-<wbr>height</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--control-height)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Button block size, for a button whose classes set no height (h-*, min-h-*, size-* or a recipe)</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>button-<wbr>padding</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--control-padding)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Button inline padding</td></tr>
@@ -315,6 +315,7 @@
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>label-<wbr>gap</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--space-3xs)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Space below a field label that has no class (a classed label is spaced by its stack)</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>cell-<wbr>padding</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--space-sm)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Table cell inline padding</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>cell-<wbr>padding-<wbr>block</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--space-xs)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Table cell block padding</td></tr>
+                <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>cell-<wbr>padding-<wbr>edge</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">calc(var(--spacing) * 5)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Inline padding at the table&#x27;s edges (the first cell&#x27;s start, the last cell&#x27;s end), as the examples&#x27; ps-5 and pe-5</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>cell-<wbr>border</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--border-weak)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Rule under each table row but the last</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>table-<wbr>width</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">100%</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Width of a classless table</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>section-<wbr>gap</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">var(--space-xl)</code></td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Space before each section of a classless main after the first</td></tr>
@@ -348,16 +349,16 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Override a default</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Four ways, from widest to narrowest. A token on <code>:root</code> changes every element; on a region, only that region; a rule in <code class="whitespace-normal"><span class="whitespace-nowrap">@layer</span> <span class="whitespace-nowrap">styles</span></code> beats the defaults outright; a utility class changes one element.</p>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">override.css</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">CSS</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>:root { --button-radius: 9999px; }               /* everywhere */
 .settings { --field-border: var(--border); }       /* one region */
 @layer styles { button { font-weight: 600; } }     /* beats the defaults layer */</code></pre>
           </figure>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">override.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button class=&quot;rounded-none&quot;&gt;Square&lt;/button&gt;      &lt;!-- one element: the class wins --&gt;</code></pre>
@@ -368,8 +369,8 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Layers</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Nowind declares <code class="whitespace-normal"><span class="whitespace-nowrap">@layer</span> <span class="whitespace-nowrap">reset,</span> <span class="whitespace-nowrap">defaults,</span> <span class="whitespace-nowrap">styles,</span> <span class="whitespace-nowrap">recipes,</span> <span class="whitespace-nowrap">nowind</span></code>. The reset sits in <code>reset</code> and the element defaults in <code>defaults</code>; put your own CSS in <code>styles</code>, where it beats both; the optional recipes fill <code>components</code>; the utilities in <code>nowind</code> win over all of them.</p>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">layers.css</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">CSS</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>@layer styles {
@@ -379,11 +380,11 @@
           </div>
         </section>
         <nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-3 py-8 border-t border-neutral-8">
-          <a href="reference.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline transition-colors">
+          <a href="reference.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">Page grid and shell</span>
           </a>
-          <a href="recipes.html" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline text-end transition-colors">
+          <a href="recipes.html" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline text-end transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">Recipes</span>
           </a>

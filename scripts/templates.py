@@ -273,14 +273,14 @@ def prev_next(path):
     nxt = ORDER[i + 1] if i < len(ORDER) - 1 else None
     cells = []
     if prev:
-        cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline transition-colors">
+        cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(prev, LABELS[prev])}</span>
           </a>""")
     else:
         cells.append('          <span></span>')
     if nxt:
-        cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline text-end transition-colors">
+        cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline text-end transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(nxt, LABELS[nxt])}</span>
           </a>""")
@@ -303,8 +303,8 @@ def callout(kind, body_html):
           </aside>"""
 
 def code(filename, lang, src):
-    return f"""<figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+    return f"""<figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">{E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">{lang}</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
@@ -315,7 +315,7 @@ def table(headers, rows, align=None):
     # Cells pad px-4 between columns and the table's outer sides one step below a card (ps-5, pe-5), as Table does.
     last_col = len(headers) - 1
     pad = lambda k: "px-5" if last_col == 0 else "ps-5 pe-4" if k == 0 else "ps-4 pe-5" if k == last_col else "px-4"
-    ths = "".join(f'<th scope="col" class="text-{a} {pad(k)} py-3 border-b text-sm font-semibold fg-neutral-8">{h}</th>' for k, (h, a) in enumerate(zip(headers, align)))
+    ths = "".join(f'<th scope="col" class="text-{a} {pad(k)} py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">{h}</th>' for k, (h, a) in enumerate(zip(headers, align)))
     trs = []
     for n, r in enumerate(rows):
         last = n == len(rows) - 1
@@ -326,7 +326,7 @@ def table(headers, rows, align=None):
         r = [joint(c) if k == 0 else c.replace("<code>", '<code class="whitespace-normal break-all">') for k, c in enumerate(r)]
         tds = "".join(f'<td class="text-{a} align-top {pad(k)} py-3 break-words{b}">{c}</td>' for k, (c, a) in enumerate(zip(r, align)))
         trs.append(f"                <tr>{tds}</tr>")
-    return f"""<div class="rounded-md border border-neutral-6 overflow-x-auto">
+    return f"""<div class="rounded-md border border-neutral-4 overflow-x-auto">
             <table class="w-full text-base">
               <thead class="bg-neutral-2"><tr>{ths}</tr></thead>
               <tbody>
@@ -628,7 +628,7 @@ def docs_home():
         ("patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."),
         ("blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."),
     ]
-    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-1 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 transition-colors">
+    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-1 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph {i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">{t}</span>
               <span class="text-base fg-neutral-11">{d}</span>
@@ -639,7 +639,7 @@ def docs_home():
     figures = [(f"{counts['classes']:,}", "utility classes"), (f"{counts['hover']:,}", "hover variants"),
                (f"{counts['state']:,}", "state variants"), (f"{counts['group']:,}", "group variants"),
                (f"{counts['responsive']:,}", "breakpoint variants"), (str(len(roles)), "type roles"), (str(len(palettes)), "colour palettes")]
-    figs = "\n".join(f"""            <div class="flex items-baseline justify-between gap-3 py-3 border-b border-neutral-6">
+    figs = "\n".join(f"""            <div class="flex items-baseline justify-between gap-3 py-3 border-b border-neutral-4">
               <dt class="text-base fg-neutral-11">{l}</dt><dd class="text-xl font-bold font-display tracking-tight tabular-nums">{n}</dd>
             </div>""" for n, l in figures)
     art = "\n        ".join([
@@ -668,7 +668,7 @@ def index():
     frame_diagram = """<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: an inverse band with the sections, a bar with the site map and search under a heavy rule, then blocks with a label column of three and content of nine">
             <div class="flex items-center px-4 py-3 bg-neutral-12 fg-neutral-1 text-sm font-semibold">band · sections · search</div>
             <div class="px-4 py-3 border-b-2 border-neutral-8 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
-            <div class="grid grid-cols-12 border-b border-neutral-6">
+            <div class="grid grid-cols-12 border-b border-neutral-4">
               <div class="col-span-3 p-4 text-sm font-semibold">label · 3</div>
               <div class="col-span-9 p-4 text-sm font-semibold fg-neutral-11">content · 9</div>
             </div>
@@ -704,7 +704,7 @@ def index():
         ("reference.html", "Reference", "Tables of classes and declarations, with code."),
         ("changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."),
     ]
-    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-6 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">{t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>""" for h, t, d in tpls)
+    tpl_list = "\n".join(f"""            <li><a href="{h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">{t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">{d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>""" for h, t, d in tpls)
     art = "\n        ".join([
         page_head("Templates", "A documentation system for Nowind",
                   "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.",
@@ -738,7 +738,7 @@ def index():
             table(["Part", "Classes"], parts),
         ),
         section("templates", "The templates",
-            f'<ul role="list" class="flex flex-col border-t border-neutral-6">\n{tpl_list}\n          </ul>',
+            f'<ul role="list" class="flex flex-col border-t border-neutral-4">\n{tpl_list}\n          </ul>',
         ),
         section("limits", "Known limits",
             ul([
@@ -853,9 +853,9 @@ def classes_page(role=False):
                      f'<span class="col-span-12 {span[1]} break-words text-sm font-mono tabular-nums fg-neutral-11">{E(decl)}</span>']
             if prev:
                 cells.append(f'<span class="col-span-12 {span[2]}">{prev(k)}</span>')
-            rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-6">{"".join(cells)}</li>')
+            rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4">{"".join(cells)}</li>')
         sections.append(block(sid, f'<h2 class="text-base font-semibold">{title}</h2><span class="text-sm fg-neutral-11">{len(rows)} classes</span>',
-            f"""<ul role="list" class="rounded-md border border-neutral-6 overflow-hidden">
+            f"""<ul role="list" class="rounded-md border border-neutral-4 overflow-hidden">
             <li aria-hidden="true" class="grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2">{head_row}</li>
 {chr(10).join(rows_html)}
           </ul>""", attrs=" data-classes"))
@@ -869,7 +869,7 @@ def classes_page(role=False):
           <span id="class-count" data-all="{total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">{total} classes</span>
         </div>"""
     cards = "\n".join(
-        f"""            <a href="#{sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+        f"""            <a href="#{sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">{title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">{len(rows)}</span>
             </a>""" for (sid, title), (_, rows) in zip(toc_items, cats))
     groups = section("groups", "Groups", f"""<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -975,7 +975,7 @@ def _snip(slug, ex=None):
 def live(name, html_, role_demo=False, frame=""):
     """A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
     lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop)."""
-    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2{' ' + frame if frame else ''}">
+    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2{' ' + frame if frame else ''}">
 {html_}
           </div>""", code(name, "HTML", html_))
 
@@ -989,7 +989,7 @@ def live_page(name, html_, height):
            + '<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>'
            + '</head><body>' + html_ + '</body></html>')
     srcdoc = doc.replace("&", "&amp;").replace('"', "&quot;")
-    return (f"""<div class="rounded-md border border-neutral-6 overflow-hidden">
+    return (f"""<div class="rounded-md border border-neutral-4 overflow-hidden">
 <iframe title="{name}" class="block w-full border-0" height="{height}" srcdoc="{srcdoc}"></iframe>
           </div>""", code(name, "HTML", html_))
 
@@ -1017,7 +1017,7 @@ def _material_card(m):
     lens = " lens" if m == "glass" else ""
     label = ('<span class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">glass</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></span>'
              if m == "glass" else f'<span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">{m}</span>')
-    return f"""  <div class="material-{m}{lens} p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-6 space-y-4">
+    return f"""  <div class="material-{m}{lens} p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-4 space-y-4">
     <div class="space-y-1">
       {label}
       <span class="block text-lg font-semibold">Invite your team</span>
@@ -1033,7 +1033,7 @@ def _material_card(m):
 MATERIAL_DEMOS = {
     "materials": '<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>\n<div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">\n'
                  + "\n".join(_material_card(m) for m in ["flat", "physical", "frosted", "glass", "outline"]) + "\n</div>",
-    "reliefs": """<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-6 max-w-form space-y-4">
+    "reliefs": """<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-4 max-w-form space-y-4">
   <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
   <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-3">
@@ -1182,7 +1182,7 @@ def recipes_page():
     m = _m("nowind.recipes.manifest.json")
     rows = [[f"<code>{E(c['class'])}</code>", f"<code>{E(c['recipe'])}</code>", E(c["use"])] for c in m["classes"]]
     demos = [section(sid, label, p(intro),
-                     f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2">
+                     f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
 {html_}
           </div>""",
                      code(f"{sid}.html", "HTML", html_)) for sid, label, intro, html_ in RECIPE_DEMOS]
@@ -1275,7 +1275,7 @@ def component_page(c, prefix="c"):
     chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
     def example(sid, label, html_, summary=None):
         return section(sid, label, *([p(summary)] if summary else []),
-            f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2">
+            f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
 {html_}
           </div>""",
             code(f"{c['slug']}-{sid}.html" if sid != "example" else f"{c['slug']}.html", "HTML", html_))
@@ -1335,7 +1335,7 @@ def kind_index(items, prefix, name, intro):
     groups = []
     for g in dict.fromkeys(x["group"] for x in items):
         cards = "\n".join(
-            f"""            <a href="{prefix}-{x['slug']}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+            f"""            <a href="{prefix}-{x['slug']}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph {x['icon']} fg-accent-1-11"></i><span>{x['name']}</span></span>
               <span class="text-sm fg-neutral-11 break-words">{x['summary']}</span>
             </a>""" for x in items if x["group"] == g)
@@ -1362,7 +1362,7 @@ def components_index():
     groups = []
     for g in dict.fromkeys(c["group"] for c in COMPONENTS):
         cards = "\n".join(
-            f"""            <a href="c-{c['slug']}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+            f"""            <a href="c-{c['slug']}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph {c['icon']} fg-accent-1-11"></i><span>{c['name']}</span></span>
               <span class="text-sm fg-neutral-11 break-words">{c['summary']}</span>
             </a>""" for c in COMPONENTS if c["group"] == g)

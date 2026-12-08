@@ -127,9 +127,9 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Roles</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">A role is a step chosen for a use. Moving a role moves every part that uses it, and nothing that names a step.</p>
-          <div class="rounded-md border border-neutral-6 overflow-x-auto">
+          <div class="rounded-md border border-neutral-4 overflow-x-auto">
             <table class="w-full text-base">
-              <thead class="bg-neutral-2"><tr><th scope="col" class="text-start ps-5 pe-4 py-3 border-b text-sm font-semibold fg-neutral-8">Neutral</th><th scope="col" class="text-start px-4 py-3 border-b text-sm font-semibold fg-neutral-8">Per palette</th><th scope="col" class="text-start px-4 py-3 border-b text-sm font-semibold fg-neutral-8">Step</th><th scope="col" class="text-start ps-4 pe-5 py-3 border-b text-sm font-semibold fg-neutral-8">Use</th></tr></thead>
+              <thead class="bg-neutral-2"><tr><th scope="col" class="text-start ps-5 pe-4 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Neutral</th><th scope="col" class="text-start px-4 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Per palette</th><th scope="col" class="text-start px-4 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Step</th><th scope="col" class="text-start ps-4 pe-5 py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">Use</th></tr></thead>
               <tbody>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>bg</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">--bg-accent-N</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6">1</td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Page background.</td></tr>
                 <tr><td class="text-start align-top ps-5 pe-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal">-<wbr>-<wbr>bg-<wbr>strong</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6"><code class="whitespace-normal break-all">--bg-accent-N-strong</code></td><td class="text-start align-top px-4 py-3 break-words border-b border-neutral-6">2</td><td class="text-start align-top ps-4 pe-5 py-3 break-words border-b border-neutral-6">Subtle areas: sidebars, striped rows, code blocks.</td></tr>
@@ -161,8 +161,8 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Text on a solid</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Text on a step-9 fill takes that palette's contrast colour: <code>fg-accent-1-contrast</code> in primitives, <code>fg-on-solid-accent-1</code> as a role. The accents and every status take light text in both modes; neutral is light, then dark.</p>
-          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
+          <figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">solid.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;button class=&quot;py-3 px-4 rounded-sm border border-transparent bg-accent-1-9 hover:bg-accent-1-10 fg-accent-1-contrast&quot;&gt;Save&lt;/button&gt;</code></pre>
@@ -176,11 +176,11 @@
           </div>
         </section>
         <nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-3 py-8 border-t border-neutral-8">
-          <a href="guide.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline transition-colors">
+          <a href="guide.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">Page layout</span>
           </a>
-          <a href="type-space.html" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-6 hover:border-accent-1-7 no-underline text-end transition-colors">
+          <a href="type-space.html" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline text-end transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">Type and space</span>
           </a>

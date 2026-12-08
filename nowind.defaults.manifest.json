@@ -169,6 +169,11 @@
       "use": "Table cell block padding"
     },
     {
+      "token": "--cell-padding-edge",
+      "fallback": "calc(var(--spacing) * 5)",
+      "use": "Inline padding at the table's edges (the first cell's start, the last cell's end), as the examples' ps-5 and pe-5"
+    },
+    {
       "token": "--cell-border",
       "fallback": "var(--border-weak)",
       "use": "Rule under each table row but the last"
