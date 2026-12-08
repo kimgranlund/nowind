@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A short word never breaks.** Text breaks a word only when it would overflow its box (`break-words`, in place of `wrap-anywhere`), so a time or a name beside a long line keeps to one line instead of shrinking to a letter a line. The layout audit's new `word-break` rule finds a word of fourteen characters or fewer split across lines; it found the chart docs' three-across row too tight below 1024px, Connections' rows squeezing their names on a phone, and the docs' previous and next cards, which now stack on a phone.
 - **Card takes a leading icon.** `icon` draws a glyph in an accent tile above the card's text, so a feature grid's icon leads its card instead of trailing it; the feature-grid pattern uses it.
 - **List rows and quiet links.** List takes `spacing: lines` for a tight list of links or plan features (`py-1` a row instead of `py-3`), and Link takes `tone: quiet` (neutral text, accent on hover) for a footer's columns; the site footer and pricing blocks use both.
 - **A navbar fits a phone.** Its brand truncates and its actions never shrink, and the gateway sends back a navbar holding more than one labelled button, so Sign in goes in its items.

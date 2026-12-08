@@ -155,9 +155,9 @@ def connection(icon, tone, name, connected):
     badge = ('<span class="absolute bottom-0 end-0 inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon icon-sm ph-bold ph-check"></i></span>' if connected else "")
     state = (f'<span class="text-sm fg-success-11">Connected</span>' if connected else f'<span class="text-sm fg-neutral-11">Not connected</span>')
     btn = (f'<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Use</span></button>' if connected else f'<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Connect</span></button>')
-    return f"""    <li class="flex items-center gap-4 px-6 py-4 border-t border-neutral-2">
+    return f"""    <li class="flex flex-wrap items-center gap-4 px-6 py-4 border-t border-neutral-2">
       <span class="relative inline-block shrink-0 pe-2 pb-2"><span class="inline-flex items-center justify-center size-8 p-0 rounded-sm {tone}"><i class="icon ph-bold {icon}"></i></span>{badge}</span>
-      <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base">{name}</span>{state}</div>
+      <div class="grow min-w-32 flex flex-col gap-1"><span class="text-base">{name}</span>{state}</div>
       {btn}
     </li>"""
 

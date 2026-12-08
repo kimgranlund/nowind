@@ -285,7 +285,7 @@ def prev_next(path):
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(nxt, LABELS[nxt])}</span>
           </a>""")
-    return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-2 gap-3 py-8 border-t border-neutral-8">\n' + "\n".join(cells) + "\n        </nav>\n"
+    return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3 py-8 border-t border-neutral-8">\n' + "\n".join(cells) + "\n        </nav>\n"
 
 CALLOUT = {
     "note": ("info", "ph-info", "Note"),

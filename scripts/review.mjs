@@ -97,6 +97,7 @@ const SELF_TEST = `(async () => {
     "margin-gap": () => add('<div class="flex flex-col gap-3"><p class="mb-3">One</p><p>Two</p></div>'),
     "stretch": () => add('<div class="flex flex-col"><span class="inline-flex items-center h-6 px-2 rounded-full border bg-neutral-3 border-neutral-6 text-sm">Stretched</span></div>'),
     "proximity": () => add('<div class="flex flex-col gap-4"><span class="block text-lg font-semibold">€12</span><span class="block text-sm fg-neutral-11">per seat a month</span></div>'),
+    "word-break": () => add('<div class="flex gap-2"><p class="grow text-base">A line long enough to take the whole row and squeeze what sits beside it</p><p class="w-6 break-words text-sm">14:05</p></div>'),
     "gutter": () => { const d = document.createElement("p"); d.textContent = "Flush to the edge"; d.style.cssText = "position:absolute;inset-inline-start:0;top:0"; document.body.append(d); return () => d.remove(); },
   };
   const out = {};

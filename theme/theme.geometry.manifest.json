@@ -847,6 +847,11 @@
         "id": "gutter",
         "rule": "A page's content sits at least two spacing units in from the viewport's sides: text and bordered boxes are in a Container (container, container-text, container-form, container-wide, container-full), which pads them at the page gutter. A Section's fill may run to the edges; what is on it may not. Content that scrolls sideways is exempt.",
         "status": "decided"
+      },
+      {
+        "id": "word-break",
+        "rule": "A short word (fourteen characters or fewer: a time, a name, a label) never breaks across lines. A box squeezed narrower than its words gets room, or the word keeps to one line (whitespace-nowrap, shrink-0 on its column). A long token (a URL, an address, a hash) may break, and any word may break at its hyphen, dash or slash.",
+        "status": "decided"
       }
     ]
   }

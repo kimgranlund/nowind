@@ -3360,6 +3360,7 @@
         "justify-between",
         "justify-center",
         "leading-none",
+        "lg:grid-cols-3",
         "mask-fade",
         "min-w-0",
         "min-w-8",
@@ -3397,7 +3398,6 @@
         "rounded-xs",
         "shadow-md",
         "shrink-0",
-        "sm:grid-cols-3",
         "sr-only",
         "start-(--lo)",
         "start-(--x)",
@@ -6662,6 +6662,7 @@
         "fg-success-contrast",
         "flex",
         "flex-col",
+        "flex-wrap",
         "font-medium",
         "font-semibold",
         "gap-1",
@@ -6677,7 +6678,7 @@
         "justify-center",
         "list-none",
         "max-w-form",
-        "min-w-0",
+        "min-w-32",
         "p-0",
         "pb-2",
         "pe-2",
@@ -6746,6 +6747,7 @@
         "border-neutral-6",
         "border-success-6",
         "border-warning-6",
+        "break-words",
         "fg-accent-1-11",
         "fg-accent-1-contrast",
         "fg-accent-2-contrast",
@@ -6783,8 +6785,7 @@
         "space-y-4",
         "text-lg",
         "text-sm",
-        "w-fit",
-        "wrap-anywhere"
+        "w-fit"
       ],
       "since": "0.34.0",
       "scripted": false,
@@ -6831,6 +6832,7 @@
         "border-neutral-2",
         "border-s",
         "border-transparent",
+        "break-words",
         "contents",
         "cursor-pointer",
         "fg-accent-1-contrast",
@@ -6879,8 +6881,7 @@
         "text-start",
         "transition",
         "w-fit",
-        "w-full",
-        "wrap-anywhere"
+        "w-full"
       ],
       "since": "0.34.0",
       "scripted": true,
@@ -7743,6 +7744,7 @@
         "border-neutral-1",
         "border-neutral-2",
         "bottom-0",
+        "break-words",
         "fg-accent-1-11",
         "fg-accent-1-12",
         "fg-neutral-11",
@@ -7812,8 +7814,7 @@
         "truncate",
         "w-(--span)",
         "w-0",
-        "w-1/5",
-        "wrap-anywhere"
+        "w-1/5"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -7862,6 +7863,7 @@
         "bottom-(--y)",
         "bottom-(--y0)",
         "bottom-0",
+        "break-words",
         "cursor-default",
         "end-0",
         "fg-accent-1-11",
@@ -7944,7 +7946,6 @@
         "w-(--w)",
         "w-0",
         "whitespace-nowrap",
-        "wrap-anywhere",
         "z-10"
       ],
       "since": "0.24.0",
@@ -7978,6 +7979,7 @@
         "border-neutral-2",
         "border-neutral-6",
         "border-transparent",
+        "break-words",
         "fg-accent-1-contrast",
         "fg-neutral-11",
         "flex",
@@ -8027,8 +8029,7 @@
         "text-sm",
         "tracking-tight",
         "truncate",
-        "w-mark",
-        "wrap-anywhere"
+        "w-mark"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8062,6 +8063,7 @@
         "border-neutral-2",
         "border-neutral-6",
         "border-transparent",
+        "break-words",
         "fg-accent-1-contrast",
         "fg-neutral-11",
         "flex",
@@ -8104,8 +8106,7 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate",
-        "wrap-anywhere"
+        "truncate"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8242,6 +8243,7 @@
         "border-neutral-2",
         "border-neutral-5",
         "border-transparent",
+        "break-words",
         "contents",
         "cursor-pointer",
         "fg-accent-1-contrast",
@@ -8310,8 +8312,7 @@
         "text-sm",
         "tracking-tight",
         "truncate",
-        "w-fit",
-        "wrap-anywhere"
+        "w-fit"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8354,6 +8355,7 @@
         "border-neutral-2",
         "border-success-6",
         "border-transparent",
+        "break-words",
         "cursor-pointer",
         "fg-accent-1-contrast",
         "fg-neutral-11",
@@ -8412,8 +8414,7 @@
         "text-sm",
         "tracking-tight",
         "w-fit",
-        "w-full",
-        "wrap-anywhere"
+        "w-full"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8457,6 +8458,7 @@
         "border-neutral-2",
         "border-neutral-6",
         "border-transparent",
+        "break-words",
         "cursor-pointer",
         "fg-accent-1-contrast",
         "fg-neutral-11",
@@ -8515,8 +8517,7 @@
         "text-sm",
         "tracking-tight",
         "w-fit",
-        "w-full",
-        "wrap-anywhere"
+        "w-full"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8658,6 +8659,7 @@
         "border-success-6",
         "bottom-(--y)",
         "bottom-0",
+        "break-words",
         "clip-(--shape)",
         "cursor-default",
         "end-0",
@@ -8757,7 +8759,6 @@
         "w-0",
         "w-fit",
         "whitespace-nowrap",
-        "wrap-anywhere",
         "z-10"
       ],
       "since": "0.25.0",
@@ -8868,6 +8869,7 @@
         "block",
         "border",
         "border-neutral-2",
+        "break-words",
         "fg-accent-1-11",
         "fg-neutral-11",
         "flex",
@@ -8917,8 +8919,7 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate",
-        "wrap-anywhere"
+        "truncate"
       ],
       "since": "0.25.0",
       "scripted": false,
@@ -8955,6 +8956,7 @@
         "border",
         "border-neutral-2",
         "border-transparent",
+        "break-words",
         "cursor-pointer",
         "fg-accent-1-11",
         "fg-accent-1-contrast",
@@ -9008,8 +9010,7 @@
         "text-lg",
         "text-sm",
         "truncate",
-        "w-full",
-        "wrap-anywhere"
+        "w-full"
       ],
       "since": "0.25.0",
       "scripted": false,
@@ -9048,6 +9049,7 @@
         "border-2",
         "border-neutral-1",
         "border-neutral-2",
+        "break-words",
         "fg-accent-1-11",
         "fg-accent-1-contrast",
         "fg-accent-2-contrast",
@@ -9103,8 +9105,7 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate",
-        "wrap-anywhere"
+        "truncate"
       ],
       "since": "0.25.0",
       "scripted": false,
@@ -9136,6 +9137,7 @@
         "block",
         "border",
         "border-neutral-2",
+        "break-words",
         "fg-accent-1-11",
         "fg-neutral-11",
         "flex",
@@ -9181,8 +9183,7 @@
         "text-lg",
         "text-sm",
         "truncate",
-        "w-full",
-        "wrap-anywhere"
+        "w-full"
       ],
       "since": "0.25.0",
       "scripted": false,

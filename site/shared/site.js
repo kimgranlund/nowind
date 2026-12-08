@@ -588,6 +588,18 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           if (n >= 2) for (const x of rows) if (Math.abs(x.x - mode) > 1.5 && Math.abs(x.x - mode) < 40) { out.push({ rule: "start-edge", where: where(x.k), detail: `text starts ${(x.x - mode).toFixed(0)}px off the column's edge` }); }
         }
       }
+      // word-break: a short word (a time, a name, a label) split across two lines because its box was squeezed narrower
+      // than the word. A long token (a URL, a hash) may break, and any word at its hyphen or dash; a box narrower than twelve of its ems is the only place it can.
+      if (r.width && r.width < 12 * px(c.fontSize) && c.hyphens !== "auto" && !e.matches("code, kbd, pre") && !e.closest(".sr-only")) {
+        hit: for (const n of e.childNodes) {
+          if (n.nodeType !== 3) continue;
+          for (const w of n.textContent.matchAll(/\S+/g)) if (w[0].length <= 14) for (const m of w[0].matchAll(/[^-‐–—/]{2,}/g)) {
+            const rg = document.createRange(); rg.setStart(n, w.index + m.index); rg.setEnd(n, w.index + m.index + m[0].length);
+            const tops = new Set([...rg.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top)));
+            if (tops.size > 1) { out.push({ rule: "word-break", where: where(e), detail: `“${m[0]}” breaks across ${tops.size} lines in a ${r.width.toFixed(0)}px box: keep it on one line (whitespace-nowrap, shrink-0 on its column) or give the box room` }); break hit; }
+          }
+        }
+      }
       // gutter: text, or a bordered box, against the viewport's side, where a page's content has no gutter (a Section's
       // content outside a Container). A band's own fill may bleed; what is on it sits at least two units in. Overlays (a
       // dialog, a popover, an anchored menu) and text that clips or truncates place themselves and are exempt.
