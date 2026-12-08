@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A judged score for the studio eval.** `node scripts/studio-judge.mjs [run]` has a model score each drawing's screenshots on fit, hierarchy, spacing, alignment, polish and the phone, names its worst problems with a fix, and writes a contact sheet to check the judge against; it is advisory until its scores match a person's.
 - **The studio keeps app screens off the canvas's edges.** Its brief now says a form, card or list goes in a Container even when it needs no Section, so the agent draws the page gutter the first time instead of on repair.
 - **A short word never breaks.** Text breaks a word only when it would overflow its box (`break-words`, in place of `wrap-anywhere`), so a time or a name beside a long line keeps to one line instead of shrinking to a letter a line. The layout audit's new `word-break` rule finds a word of fourteen characters or fewer split across lines; it found the chart docs' three-across row too tight below 1024px, Connections' rows squeezing their names on a phone, and the docs' previous and next cards, which now stack on a phone.
 - **Card takes a leading icon.** `icon` draws a glyph in an accent tile above the card's text, so a feature grid's icon leads its card instead of trailing it; the feature-grid pattern uses it.
