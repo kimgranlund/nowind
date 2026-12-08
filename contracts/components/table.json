@@ -87,7 +87,7 @@
           {
             "part": "head",
             "element": "thead",
-            "class": "bg-neutral-2",
+            "class": "",
             "children": [
               {
                 "part": "head-row",
@@ -222,6 +222,11 @@
                       },
                       "column.mono": {
                         "true": "font-mono",
+                        "false": "",
+                        "undefined": ""
+                      },
+                      "column.mono|column.align!=end": {
+                        "true": "whitespace-nowrap",
                         "false": "",
                         "undefined": ""
                       },

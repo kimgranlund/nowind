@@ -173,7 +173,7 @@ async function main() {
     const l = loaded(); await send("Page.navigate", { url: `${base}/site/playground/studio/canvas.html` }, s); await l;
     await ev(`(async () => { for (let i = 0; i < 100 && !window.canvasReady; i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; return 1; })()`);
     const errors = await ev(`(async () => { const errs = []; window.draw(${JSON.stringify(messages)}, { onError: (e) => errs.push(...e) }); await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return errs; })()`);
-    await ev(`(async () => { const d = document.querySelector("[data-root] dialog:not([open])"); if (d) { d.showModal(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); } return 1; })()`);
+    await ev(`(async () => { const d = document.querySelector("[data-root] dialog:not([open])"); if (d) { d.showModal(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => 0))); } return 1; })()`);
     const audits = await ev(`window.audit().flatMap((r) => r.findings.map((f) => ({ audit: r.id, rule: f.rule || r.id, detail: [f.detail, f.where].filter(Boolean).join(" · ") })))`);
     const canvas = await ev(CANVAS_CHECKS);
     const { cssContentSize } = await send("Page.getLayoutMetrics", {}, s);

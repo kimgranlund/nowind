@@ -28,7 +28,11 @@
     "children": {
       "type": "children",
       "required": true,
-      "description": "What it holds: text, a form, a Row of actions."
+      "description": "What it holds: text, a form, a list. Its actions go in actions, so they share the footer with Cancel."
+    },
+    "actions": {
+      "type": "children",
+      "description": "The dialog's actions (the Button that does the thing), drawn in its footer after a Cancel that closes it. Without them the footer holds one Close."
     }
   },
   "root": {
@@ -100,9 +104,16 @@
                       {
                         "part": "close-label",
                         "element": "span",
-                        "text": "Close"
+                        "text": "{?actions:Cancel:Close}"
                       }
                     ]
+                  },
+                  {
+                    "part": "action-slot",
+                    "element": "div",
+                    "class": "contents",
+                    "when": "actions",
+                    "slot": "actions"
                   }
                 ]
               }
@@ -142,6 +153,9 @@
         "title": "Delete project?",
         "children": [
           "<p class=\"text-base fg-neutral-11\">This removes the project for everyone.</p>"
+        ],
+        "actions": [
+          "<button class=\"inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
         ]
       }
     }

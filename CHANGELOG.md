@@ -9,6 +9,11 @@
   - Table's columns take `wide`, hidden below md (`md:table-cell`, a new class), and an end-aligned cell never wraps, so a phone keeps the key columns and a date on one line.
   - Stat takes `good: down` for a figure that should fall (cost, churn, errors), so a fall is green and a rise red.
   - The navbar's brand no longer truncates to a letter on a phone.
+  - Modal takes `actions`: its buttons share the footer with a Cancel that closes it (Close when there are none), instead of a second row above a stray Close.
+  - Container takes `space: screen`, which centres a lone card (sign-in, a confirmation) in the viewport's height; `align: center` is for a hero's heading, not around a form.
+  - A Table's mono column (an id, a code) never wraps, and the studio's brief says which columns a phone keeps.
+  - A rendered part never repeats a class two variants both give it.
+  - A table's header row takes no fill, so the table reads as one surface on the new page ground instead of a header that merges into it; the eval waits for a dialog's fade before its screenshot.
   - The studio's brief says a hero shows the product, a lone card sits in the middle of its Container, and names the new props; the eval opens a surface's first dialog before it checks and screenshots it.
 - **A judged score for the studio eval.** `node scripts/studio-judge.mjs [run]` has a model score each drawing's screenshots on fit, hierarchy, spacing, alignment, polish and the phone, names its worst problems with a fix, and writes a contact sheet to check the judge against; it is advisory until its scores match a person's.
 - **The studio keeps app screens off the canvas's edges.** Its brief now says a form, card or list goes in a Container even when it needs no Section, so the agent draws the page gutter the first time instead of on repair.

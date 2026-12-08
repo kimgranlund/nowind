@@ -771,12 +771,12 @@ COMPONENTS = [
         "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
         "html": """<div class="rounded-md bg-neutral-1 border border-neutral-2 overflow-x-auto">
   <table class="w-full">
-    <thead class="bg-neutral-2">
+    <thead>
       <tr><th class="text-start py-2 ps-5 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Invoice</th><th class="text-start py-2 ps-4 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Status</th><th class="text-end py-2 ps-4 pe-5 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Amount</th></tr>
     </thead>
     <tbody>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono border-b border-neutral-2">INV-1042</td><td class="py-2 ps-4 pe-4 border-b border-neutral-2">Paid</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">$1,280.00</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono">INV-1043</td><td class="py-2 ps-4 pe-4">Pending</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">$640.50</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono border-b border-neutral-2 whitespace-nowrap">INV-1042</td><td class="py-2 ps-4 pe-4 border-b border-neutral-2">Paid</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">$1,280.00</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono whitespace-nowrap">INV-1043</td><td class="py-2 ps-4 pe-4">Pending</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">$640.50</td></tr>
     </tbody>
   </table>
 </div>""",
@@ -858,7 +858,7 @@ COMPONENTS = [
         "summary": "Column headers hold buttons; <code>aria-sort</code> on the header says which column sorts the rows and in which order.",
         "html": """<div class="rounded-md bg-neutral-1 border border-neutral-2 overflow-x-auto">
   <table class="w-full">
-    <thead class="bg-neutral-2">
+    <thead>
       <tr>
         <th aria-sort="ascending" class="text-start py-2 ps-5 pe-4 border-b border-neutral-2"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><span>Name</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
         <th aria-sort="none" class="text-end py-2 ps-4 pe-5 border-b border-neutral-2"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>

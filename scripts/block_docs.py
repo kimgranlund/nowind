@@ -462,7 +462,7 @@ BLOCKS = [
       <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
       <div class="overflow-x-auto rounded-md border border-neutral-2">
         <table class="w-full">
-          <thead class="bg-neutral-2"><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
+          <thead><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
           <tbody>
             <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1042</td><td class="py-2 px-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
             <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1041</td><td class="py-2 px-4">Contoso</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€860</td></tr>

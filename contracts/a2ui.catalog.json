@@ -1522,9 +1522,10 @@
             "none",
             "sm",
             "md",
-            "lg"
+            "lg",
+            "screen"
           ],
-          "description": "The padding above and below: none (a Container that follows another in the same Section), sm (a navbar, a footer's last line), md (a band) or lg (a hero).",
+          "description": "The padding above and below: none (a Container that follows another in the same Section), sm (a navbar, a footer's last line), md (a band) or lg (a hero). screen centres the content in the viewport's height (a lone card: sign-in, a confirmation).",
           "default": "md"
         },
         "gap": {
@@ -1542,7 +1543,7 @@
             "start",
             "center"
           ],
-          "description": "start, or center (its text centred, for a hero).",
+          "description": "start, or center (its text centred, for a hero's heading; never around a form or card, whose text keeps to its start: centre a lone card with space screen).",
           "default": "start"
         }
       },
@@ -1779,7 +1780,14 @@
           "items": {
             "$ref": "#/$defs/ComponentId"
           },
-          "description": "What it holds: text, a form, a Row of actions."
+          "description": "What it holds: text, a form, a list. Its actions go in actions, so they share the footer with Cancel."
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ComponentId"
+          },
+          "description": "The dialog's actions (the Button that does the thing), drawn in its footer after a Cancel that closes it. Without them the footer holds one Close."
         }
       },
       "required": [

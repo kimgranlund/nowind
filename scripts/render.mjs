@@ -72,7 +72,7 @@ export function partClasses(part, props) {
     const v = values[String(get(props, prop))];
     if (v) out.push(...v.split(/\s+/).filter(Boolean));
   }
-  return out;
+  return [...new Set(out)];
 }
 
 function renderPart(contract, part, props, item) {

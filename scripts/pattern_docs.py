@@ -318,7 +318,7 @@ PATTERNS = [
   <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
   <div class="overflow-x-auto rounded-md border border-neutral-2">
     <table class="w-full">
-      <thead class="bg-neutral-2"><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
+      <thead><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
       <tbody>
         <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1042</td><td class="py-2 px-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
         <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1041</td><td class="py-2 px-4">Contoso</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€860</td></tr>
@@ -458,7 +458,7 @@ PATTERNS = [
     <button class="inline-flex items-center justify-center control-sm rounded-control-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash"></i><span>Delete</span></button>
   </div>
   <table class="w-full">
-    <thead class="bg-neutral-2"><tr><td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Folder</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Files</th></tr></thead>
+    <thead><tr><td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Folder</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Files</th></tr></thead>
     <tbody>
 {check_row("a", "Invoices", True, "128")}
 {check_row("b", "Contracts", True, "42")}
@@ -480,7 +480,7 @@ PATTERNS = [
   </div>
   <div class="overflow-x-auto">
     <table class="w-full">
-      <thead class="bg-neutral-2"><tr>
+      <thead><tr>
         <td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select all customers"></td>
         <th aria-sort="ascending" class="py-2 px-4 text-start"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><span>Customer</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
         <th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Status</th>

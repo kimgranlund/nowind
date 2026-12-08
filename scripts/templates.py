@@ -329,7 +329,7 @@ def table(headers, rows, align=None):
         trs.append(f"                <tr>{tds}</tr>")
     return f"""<div class="rounded-md border border-neutral-4 overflow-x-auto">
             <table class="w-full text-base">
-              <thead class="bg-neutral-2"><tr>{ths}</tr></thead>
+              <thead><tr>{ths}</tr></thead>
               <tbody>
 {chr(10).join(trs)}
               </tbody>
