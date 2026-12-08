@@ -562,7 +562,7 @@ const DEFAULT_TOKENS = [
   ["label-gap", "var(--space-3xs)", "Space below a field label that has no class (a classed label is spaced by its stack)"],
   ["cell-padding", "var(--space-sm)", "Table cell inline padding"],
   ["cell-padding-block", "var(--space-xs)", "Table cell block padding"],
-  ["cell-padding-edge", "calc(var(--spacing) * 5)", "Inline padding at the table's edges (the first cell's start, the last cell's end), as the examples' ps-5 and pe-5"],
+  ["cell-padding-edge", "calc(var(--cell-padding, var(--space-sm)) + var(--spacing))", "Inline padding at the table's edges (the first cell's start, the last cell's end): one spacing unit more than --cell-padding, 5 units by default, as the examples' ps-5 and pe-5. A cell under a rowspan counts as first by its place in its row"],
   ["cell-border", "var(--border-weak)", "Rule under each table row but the last"],
   ["table-width", "100%", "Width of a classless table"],
   ["section-gap", "var(--space-xl)", "Space before each section of a classless main after the first"],

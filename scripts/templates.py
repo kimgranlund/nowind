@@ -319,7 +319,7 @@ def table(headers, rows, align=None):
     trs = []
     for n, r in enumerate(rows):
         last = n == len(rows) - 1
-        b = "" if last else " border-b border-neutral-6"
+        b = "" if last else " border-b border-neutral-4"
         # A class name in the first column breaks only after a hyphen, colon, slash or dot, never mid-word; code in the
         # other columns may break anywhere, so a wide table still fits a phone.
         joint = lambda c: re.sub(r"<code>(.*?)</code>", lambda m: '<code class="whitespace-normal">' + re.sub(r"([-:/.])(?=[^<>]*?(?:<|$))", r"\1<wbr>", m.group(1)) + "</code>", c)
