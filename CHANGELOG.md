@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **README: For coding agents.** One route for an agent writing markup with Nowind: link the CSS, find the part in `components.manifest.json`, read its contract in `contracts/`, generate from the A2UI catalog, check with the linter; and the rules that keep generated markup on the system.
 - **`icon-line`.** A new icon size: in an `items-first-line` row its box and glyph are as tall as the row's line, so a status icon matches its heading (outside such a row it is `icon-lg`). The showcase's toasts use it, set `text-lg` on the row so the line is the title's.
 - **Showcase touches.** The rating's stars sit `gap-0.5` apart in their own group (`role="img"`, named), the activity timeline's rule is one border wide, and the toolbar ends in a More (•••) button that opens a menu.
 - **Vertical rhythm by relation.** Inside a card, the lines of one text group (kicker, title, body) sit `space-y-1` apart in their own block, and groups sit `space-y-4` apart (half a control height), so a card's actions no longer crowd its text. Card, Approval, the showcase's tier and material cards and the roles page follow; the examples lint flags an element that spaces text and controls at one text step (`[rule: rhythm]`). Card's content no longer adds `pt-3`.

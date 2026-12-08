@@ -92,6 +92,27 @@ Fonts load with the theme: Inter (`--font-body`), Inter Tight (`--font-heading`,
 
 The reset (`reset.css`, the `reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons and links a focus ring and text fields an accent border, themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
 
+## For coding agents
+
+If you are an agent writing markup with Nowind, this is the route. `AGENTS.md` and `CLAUDE.md` in this repository are for changing Nowind itself; you don't need them to use it.
+
+1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
+2. **Find the part you need** in [`components.manifest.json`](components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
+3. **Read its contract** before you write it. [`contracts/components/`](contracts/components) holds one JSON file per component: its props, its parts with their base classes, a class set per variant (size, tone, state), its states and events, its accessibility, examples, the don'ts (each with why and what to use instead) and the alternatives. [`contracts/patterns/`](contracts/patterns), [`contracts/blocks/`](contracts/blocks) and [`contracts/widgets/`](contracts/widgets) hold whole tasks, page sections and glanceable cards as trees of those components. The schemas are in [`contracts/schema/`](contracts/schema).
+4. **Generating UI as data?** [`contracts/a2ui.catalog.json`](contracts/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. [`site/shared/a2ui.js`](site/shared/a2ui.js) renders A2UI messages against it in the browser.
+5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 scripts/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
+
+Rules that keep generated markup on the system:
+
+- Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
+- A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-1 pe-4 gap-1`; an icon-only control is `size-8 p-0`. Wrap a label in a `<span>`.
+- A card is `p-6 rounded-md border`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
+- Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (4 for a card's or a rule's quiet edge), text 11–12. There is no `dark:`; every colour already switches with the mode.
+- State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
+- Recipes (`btn`, `field`, `card`…) are optional shorthands from [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
+
+Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path.
+
 ## Theming
 
 ### Colors
@@ -264,7 +285,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |
 | Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
 | Dialog | `<dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full">`, title `text-lg font-semibold`, actions `flex justify-end gap-xs`. Open it with `commandfor` and `command="show-modal"`; a button with `commandfor` and `command="close"` closes it |
-| Table | Wrapper `rounded-md border border-neutral-4 overflow-x-auto`; cells `h-8 px-4`, headers add `text-sm font-medium fg-neutral-11`, rows `border-b border-neutral-4`, numbers `text-end tabular-nums` |
+| Table | Wrapper `rounded-md border border-neutral-4 overflow-x-auto`; cells `h-8 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-11`, rows `border-b border-neutral-4`, numbers `text-end tabular-nums` |
 
 Status colours follow one pattern across every palette: step 3 fills, 6 draws the border, 11 is text and icons, 12 is strong text, and 9 is the solid fill with `fg-{palette}-contrast` on it.
 
