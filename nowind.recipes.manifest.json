@@ -127,7 +127,7 @@
     },
     {
       "class": "segmented",
-      "recipe": "inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
+      "recipe": "inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
       "use": "A segmented control's group: control height, inset border, soft fill. Holds segment buttons with aria-pressed."
     },
     {

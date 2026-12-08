@@ -166,7 +166,7 @@
     },
     "children": {
       "type": "children",
-      "description": "Actions at the end of a large chart's header: a period select."
+      "description": "Actions at the end of a large chart's header: a period select, a menu button. Controls only, one or two: never the chart's values or labels, which go in data."
     }
   },
   "derive": {
@@ -258,7 +258,7 @@
           {
             "part": "end",
             "element": "div",
-            "class": "flex items-center gap-4 shrink-0",
+            "class": "flex flex-wrap items-center gap-4 min-w-0",
             "when": "size=full",
             "children": [
               {
@@ -1271,7 +1271,7 @@
         "kind": "stacked",
         "frame": "card",
         "children": [
-          "<div class=\"inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
+          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
         ],
         "data": [
           {

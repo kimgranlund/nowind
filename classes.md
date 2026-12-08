@@ -2223,7 +2223,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Typography
 
-69 classes.
+70 classes.
 
 | Class | Declarations |
 |---|---|
@@ -2293,6 +2293,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.whitespace-pre-line` | `white-space: pre-line` |
 | `.break-normal` | `overflow-wrap: normal; word-break: normal` |
 | `.break-words` | `overflow-wrap: break-word` |
+| `.wrap-anywhere` | `overflow-wrap: anywhere` |
 | `.break-all` | `word-break: break-all` |
 | `.truncate` | `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` |
 | `.not-sr-only` | `position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal` |

@@ -3208,6 +3208,7 @@
 [".whitespace-pre-line", "docs/classes.html#class-whitespace-pre-line", "Class", "white-space: pre-line"],
 [".break-normal", "docs/classes.html#class-break-normal", "Class", "overflow-wrap: normal; word-break: normal"],
 [".break-words", "docs/classes.html#class-break-words", "Class", "overflow-wrap: break-word"],
+[".wrap-anywhere", "docs/classes.html#class-wrap-anywhere", "Class", "overflow-wrap: anywhere"],
 [".break-all", "docs/classes.html#class-break-all", "Class", "word-break: break-all"],
 [".truncate", "docs/classes.html#class-truncate", "Class", "overflow: hidden; text-overflow: ellipsis; white-space: nowrap"],
 [".not-sr-only", "docs/classes.html#class-not-sr-only", "Class", "position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal"],

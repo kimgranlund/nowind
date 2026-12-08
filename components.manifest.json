@@ -261,7 +261,8 @@
         "px-3.5",
         "rounded-inner",
         "rounded-sm",
-        "text-base"
+        "text-base",
+        "w-fit"
       ],
       "since": "0.6.0",
       "scripted": false,
@@ -2797,6 +2798,7 @@
         "tracking-widest",
         "transition",
         "uppercase",
+        "w-fit",
         "whitespace-nowrap"
       ],
       "since": "0.20.0",
@@ -3414,6 +3416,7 @@
         "w-(--w)",
         "w-0",
         "w-1/5",
+        "w-fit",
         "w-full",
         "whitespace-nowrap",
         "z-10"
@@ -4174,6 +4177,7 @@
         "items-first-line",
         "justify-center",
         "max-w-form",
+        "overflow-x-auto",
         "p-6",
         "px-0",
         "px-4",
@@ -5200,6 +5204,7 @@
         "text-sm",
         "text-start",
         "transition",
+        "w-fit",
         "w-full"
       ],
       "since": "0.20.0",
@@ -6778,7 +6783,8 @@
         "space-y-4",
         "text-lg",
         "text-sm",
-        "w-fit"
+        "w-fit",
+        "wrap-anywhere"
       ],
       "since": "0.34.0",
       "scripted": false,
@@ -6873,7 +6879,8 @@
         "text-start",
         "transition",
         "w-fit",
-        "w-full"
+        "w-full",
+        "wrap-anywhere"
       ],
       "since": "0.34.0",
       "scripted": true,
@@ -7677,6 +7684,7 @@
         "text-start",
         "tracking-tight",
         "transition",
+        "w-fit",
         "w-full"
       ],
       "since": "0.20.0",
@@ -7795,7 +7803,8 @@
         "truncate",
         "w-(--span)",
         "w-0",
-        "w-1/5"
+        "w-1/5",
+        "wrap-anywhere"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -7926,6 +7935,7 @@
         "w-(--w)",
         "w-0",
         "whitespace-nowrap",
+        "wrap-anywhere",
         "z-10"
       ],
       "since": "0.24.0",
@@ -8008,7 +8018,8 @@
         "text-sm",
         "tracking-tight",
         "truncate",
-        "w-mark"
+        "w-mark",
+        "wrap-anywhere"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8084,7 +8095,8 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate"
+        "truncate",
+        "wrap-anywhere"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8288,7 +8300,9 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate"
+        "truncate",
+        "w-fit",
+        "wrap-anywhere"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8389,7 +8403,8 @@
         "text-sm",
         "tracking-tight",
         "w-fit",
-        "w-full"
+        "w-full",
+        "wrap-anywhere"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8491,7 +8506,8 @@
         "text-sm",
         "tracking-tight",
         "w-fit",
-        "w-full"
+        "w-full",
+        "wrap-anywhere"
       ],
       "since": "0.24.0",
       "scripted": false,
@@ -8732,6 +8748,7 @@
         "w-0",
         "w-fit",
         "whitespace-nowrap",
+        "wrap-anywhere",
         "z-10"
       ],
       "since": "0.25.0",
@@ -8891,7 +8908,8 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate"
+        "truncate",
+        "wrap-anywhere"
       ],
       "since": "0.25.0",
       "scripted": false,
@@ -8981,7 +8999,8 @@
         "text-lg",
         "text-sm",
         "truncate",
-        "w-full"
+        "w-full",
+        "wrap-anywhere"
       ],
       "since": "0.25.0",
       "scripted": false,
@@ -9075,7 +9094,8 @@
         "text-lg",
         "text-sm",
         "tracking-tight",
-        "truncate"
+        "truncate",
+        "wrap-anywhere"
       ],
       "since": "0.25.0",
       "scripted": false,
@@ -9152,7 +9172,8 @@
         "text-lg",
         "text-sm",
         "truncate",
-        "w-full"
+        "w-full",
+        "wrap-anywhere"
       ],
       "since": "0.25.0",
       "scripted": false,

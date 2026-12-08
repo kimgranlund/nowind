@@ -980,7 +980,7 @@
           "items": {
             "$ref": "#/$defs/ComponentId"
           },
-          "description": "Actions at the end of a large chart's header: a period select."
+          "description": "Actions at the end of a large chart's header: a period select, a menu button. Controls only, one or two: never the chart's values or labels, which go in data."
         }
       },
       "required": [

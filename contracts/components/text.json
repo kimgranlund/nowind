@@ -43,7 +43,7 @@
       }
     },
     "text": "{text}",
-    "class": "block"
+    "class": "block wrap-anywhere"
   },
   "states": {},
   "events": {},

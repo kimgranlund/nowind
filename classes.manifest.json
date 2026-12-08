@@ -15432,6 +15432,13 @@
       "page": "site/docs/classes.html#class-break-words"
     },
     {
+      "class": "wrap-anywhere",
+      "category": "Typography",
+      "role": false,
+      "declares": "overflow-wrap: anywhere",
+      "page": "site/docs/classes.html#class-wrap-anywhere"
+    },
+    {
       "class": "break-all",
       "category": "Typography",
       "role": false,

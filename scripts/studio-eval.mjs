@@ -108,10 +108,16 @@ async function agent(base, messages) {
 }
 
 // Tree checks: what the A2UI tree says, before anything is drawn.
+// One primary action per region: a surface's regions are its Regions, Sections, Cards and overlays (an app shell's
+// sidebar and its reading pane each may have one), or the surface itself.
+const REGIONS = new Set(["Region", "Section", "Card", "Modal", "Drawer", "Popover"]);
 function treeChecks(components) {
-  const out = [];
-  const primaries = components.filter((c) => c.component === "Button" && c.tone === "primary").length;
-  if (primaries > 1) out.push({ audit: "tree", rule: "one-primary", detail: `${primaries} primary buttons on one surface` });
+  const out = [], byId = new Map(components.map((c) => [c.id, c])), parent = new Map();
+  for (const c of components) for (const k of [].concat(c.children || [], c.child || [], c.trigger || [], c.content || [])) if (typeof k === "string") parent.set(k, c.id);
+  const regionOf = (id) => { for (let p = parent.get(id); p; p = parent.get(p)) if (REGIONS.has(byId.get(p)?.component)) return p; return "the surface"; };
+  const count = {};
+  for (const c of components) if (c.component === "Button" && c.tone === "primary") { const r = regionOf(c.id); count[r] = (count[r] || 0) + 1; }
+  for (const [r, n] of Object.entries(count)) if (n > 1) out.push({ audit: "tree", rule: "one-primary", detail: `${n} primary buttons in ${r}` });
   return out;
 }
 

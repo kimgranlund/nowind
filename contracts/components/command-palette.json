@@ -125,7 +125,7 @@
           {
             "part": "filter-group",
             "element": "div",
-            "class": "inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
+            "class": "inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
             "attrs": {
               "role": "group",
               "aria-label": "Filter"

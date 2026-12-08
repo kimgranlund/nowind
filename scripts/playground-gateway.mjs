@@ -7,7 +7,7 @@
 // trace's one-line summary, and the facts behind its row, one a line.
 // When the session's A2UI catalog source is attached, the agent gets a render_ui tool: each call is checked against the
 // catalog (problems go back to the model to fix, up to maxRounds), and a surface that passes is streamed as {type: "ui"}.
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { validate } from "./schema.mjs";
@@ -50,9 +50,12 @@ async function readTurn(body, onText, onError) {
 }
 
 const catalogs = new Map();
+// Read again when the file changes, so a regenerated catalog reaches the agent without restarting the server.
 async function loadCatalog(path) {
-  if (!catalogs.has(path)) catalogs.set(path, JSON.parse(await readFile(path, "utf8")));
-  return catalogs.get(path);
+  const { mtimeMs } = await stat(path);
+  const hit = catalogs.get(path);
+  if (!hit || hit.mtimeMs !== mtimeMs) catalogs.set(path, { mtimeMs, catalog: JSON.parse(await readFile(path, "utf8")) });
+  return catalogs.get(path).catalog;
 }
 
 // The tool the agent draws with: a surface as a flat list of catalog components and its starting data.

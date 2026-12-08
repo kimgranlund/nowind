@@ -484,6 +484,7 @@ add("invisible", "visibility: hidden");
 for (const w of ["normal", "nowrap", "pre", "pre-wrap", "pre-line"]) add(`whitespace-${w}`, `white-space: ${w}`);
 add("break-normal", "overflow-wrap: normal; word-break: normal");
 add("break-words", "overflow-wrap: break-word");
+add("wrap-anywhere", "overflow-wrap: anywhere");
 add("break-all", "word-break: break-all");
 add("truncate", "overflow: hidden; text-overflow: ellipsis; white-space: nowrap");
 add("aspect-square", "aspect-ratio: 1 / 1");
