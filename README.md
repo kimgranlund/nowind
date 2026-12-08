@@ -82,6 +82,21 @@ Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults
 }
 ```
 
+### Use it in your project
+
+Nowind is a stylesheet, not a package: there is nothing to install from npm and nothing to build.
+
+1. **Get the file.** Link it from the CDN as above, or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
+2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Its first line imports the fonts from Google Fonts; bundlers leave that remote import as it is.
+3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
+4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
+5. **Optional recipes.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)).
+6. **Check a page** with the linter ([Check your page](#check-your-page)).
+
+**Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer styles`, so a utility class wins over them. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
+
+**Beside Tailwind.** Don't load both on one page: the class names overlap (`p-4`, `h-8`, `rounded-sm`) but Nowind's lengths are fluid, and whichever stylesheet comes later wins. Move a page at a time, or keep Tailwind and read Nowind's tokens from `theme.css` only.
+
 ### The theme
 
 `theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `theme/`. The bundle inlines it. To retune, override tokens in `@layer styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).

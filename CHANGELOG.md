@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **README: Use it in your project.** How to add Nowind to a project: get the file, load it once before your own CSS (a bundler import works), the icons, classes in any framework, the optional recipes; and how it sits beside CSS you already have and beside Tailwind.
 - **README: For coding agents.** One route for an agent writing markup with Nowind: link the CSS, find the part in `components.manifest.json`, read its contract in `contracts/`, generate from the A2UI catalog, check with the linter; and the rules that keep generated markup on the system.
 - **`icon-line`.** A new icon size: in an `items-first-line` row its box and glyph are as tall as the row's line, so a status icon matches its heading (outside such a row it is `icon-lg`). The showcase's toasts use it, set `text-lg` on the row so the line is the title's.
 - **Showcase touches.** The rating's stars sit `gap-0.5` apart in their own group (`role="img"`, named), the activity timeline's rule is one border wide, and the toolbar ends in a More (•••) button that opens a menu.
