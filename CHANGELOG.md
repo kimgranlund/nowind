@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.36.1 (2026-12-07)
+
 - **Bare table cells pad the table's edges like the examples.** The defaults layer gives the first cell's start and the last cell's end `--cell-padding-edge` (one spacing unit more than `--cell-padding`, 5 units by default: the examples' `ps-5` and `pe-5`), so a classless table lines up with a styled one.
 
 - The docs pages' own tables, code frames, cards and rules take `border-neutral-4`, two steps lighter than step 6.
