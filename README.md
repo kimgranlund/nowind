@@ -392,7 +392,7 @@ It reads the page's classes only (no browser). It treats each button, field, lab
 | Prefix | Covers | Example |
 |---|---|---|
 | `hover:` | Colour roles, the control steps of neutral, accent-1 and danger, opacity, cursor (only on devices that can hover). For hover and press tints use `state` with `hover:fg-accent-1-11`; `hover:underline` only for a link inside running text; keep `hover:bg-*` for an element whose pressed or selected state changes its fill | `hover:fg-accent-1-11` |
-| `active:`, `focus-visible:`, `focus-within:` | Colors; borders for focus | `focus-within:border-accent-1-8` |
+| `active:`, `focus-visible:`, `focus-within:`, `has-focus:` | Colors; borders for focus (`has-focus:` when a text input inside has focus, not a button) | `focus-within:border-accent-1-8` |
 | `selected:`, `current:`, `pressed:`, `expanded:`, `open:`, `has-checked:` | Colors, and `shadow-xs`/`-sm`/`-none` to lift a chosen item | `pressed:bg-white pressed:fg-black` |
 | `invalid:`, `has-invalid:`, `disabled:` | Colors; opacity and cursor for disabled | `has-invalid:border-danger-7` |
 | `group-hover:`, `group-focus-within:`, `group-open:` | Opacity, visibility, rotation, text color | `group-open:rotate-180` |
