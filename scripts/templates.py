@@ -628,7 +628,7 @@ def docs_home():
         ("patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."),
         ("blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."),
     ]
-    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-1 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline fg-neutral-12 transition-colors">
+    cards = "\n".join(f"""            <a href="{h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph {i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">{t}</span>
               <span class="text-base fg-neutral-11">{d}</span>
