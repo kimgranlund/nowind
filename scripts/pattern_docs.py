@@ -474,8 +474,8 @@ PATTERNS = [
         "components": ["text-field", "button", "sortable-table", "form-controls", "badge", "pagination"],
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
         "html": f"""<div class="flex flex-col rounded-md border border-neutral-4 bg-neutral-1">
-  <div class="flex items-center ps-5 pe-5 py-1 border-b border-neutral-4">
-    <i class="icon ph ph-magnifying-glass me-1 fg-neutral-11" aria-hidden="true"></i><input class="grow self-stretch min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base" type="search" placeholder="Search customers" aria-label="Search customers">
+  <div class="flex items-center ps-5 pe-5 py-1 border-b border-neutral-4 focus-within:border-accent-1-8 transition">
+    <i class="icon ph ph-magnifying-glass me-1 fg-neutral-11" aria-hidden="true"></i><input class="grow self-stretch min-w-0 p-0 border-0 outline-0 bg-transparent fg-neutral-12 text-base" type="search" placeholder="Search customers" aria-label="Search customers">
     <button class="inline-flex items-center gap-0.5 h-8 px-0 ms-4 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer" type="button" aria-haspopup="menu"><i class="icon ph ph-funnel" aria-hidden="true"></i><span class="font-medium">Filter</span></button>
   </div>
   <div class="overflow-x-auto">

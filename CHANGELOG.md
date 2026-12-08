@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Table headers are quieter.** Every table header, sorted or not, takes text step 8 (`fg-neutral-8`); the caret marks the sort, and a sortable header turns the accent on hover. The Table contract, its snippets, the patterns, blocks, showcase and docs tables follow.
-- **Data table's toolbar and footer sit on the table's columns.** The toolbar pads like a table row (`ps-5 pe-5`): the search icon lines up with the checkbox column and Filter, now a text trigger, ends where the last column's text does. The footer's count starts on the same edge and the pager's last glyph ends on it (`ps-5 pe-3.5`).
+- **Data table's toolbar and footer sit on the table's columns.** The toolbar pads like a table row (`ps-5 pe-5`): the search icon lines up with the checkbox column and Filter, now a text trigger, ends where the last column's text does. The search draws no ring of its own: while it has focus, the toolbar's bottom rule turns accent (`focus-within:border-accent-1-8`). The footer's count starts on the same edge and the pager's last glyph ends on it (`ps-5 pe-3.5`).
 
 ## 0.34.0 (2026-12-07)
 
