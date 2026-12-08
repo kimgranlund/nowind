@@ -43,7 +43,7 @@
         }
       }
       if (parts[i + 2] !== undefined) {
-        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-4 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-4"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
+        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-2 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-2"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
       }
     }
     return out.join("");
@@ -133,18 +133,18 @@
   const composer = () => {
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
-    slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-4 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
+    slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-neutral-2 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition" aria-label="Message">
       <div data-chips class="flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
         <span class="grow"></span>
         <span data-mode role="status"></span>
         ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>
-        <div id="pg-pick" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
+        <div id="pg-pick" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
           <div class="flex flex-col">
             <span class="${HEAD}" id="pg-pick-model">Model</span>
             <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="pg-pick-model" data-list="model"></div>
-            <div class="flex flex-col gap-2 px-4 pt-3 pb-3 border-t border-neutral-4" data-thinking>
+            <div class="flex flex-col gap-2 px-4 pt-3 pb-3 border-t border-neutral-2" data-thinking>
               <div class="flex justify-between text-sm font-medium"><label for="pg-level">Thinking</label><span class="fg-accent-1-11" data-level-name></span></div>
               <input id="pg-level" type="range" min="0" step="1" class="w-full" data-level>
             </div>
@@ -220,7 +220,7 @@
       const s = contextFile.sources.find((x) => x.id === id);
       return `<span class="inline-flex items-center h-6 ps-0 pe-0 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium gap-0.5">
         <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
-        <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-6 select-text rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
+        <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-6 select-text rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
           <div class="flex flex-col gap-3"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-sm font-mono tabular-nums">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
         </div>
         <span>${esc(s.label)}</span>
@@ -229,7 +229,7 @@
     }).join("");
     const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
     if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer hover:fg-accent-1-11 gap-0"><i class="icon icon-sm ph ph-plus" aria-hidden="true"></i><span>Add context</span></button>
-      <div id="pg-add" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg">
+      <div id="pg-add" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
         <div class="flex flex-col gap-inset" role="menu" aria-label="Add context">${avail.map((s) => `<button type="button" role="menuitem" data-source="${esc(s.id)}" class="${OPTION.replace("justify-between ", "")}"><i class="icon ph ${ICON[s.type] || "ph-file"}" aria-hidden="true"></i><span>${esc(s.label)}</span></button>`).join("")}</div>
       </div>`);
     box.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => { attached = attached.filter((x) => x !== b.dataset.remove); chips(); }));

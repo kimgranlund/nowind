@@ -226,7 +226,7 @@ def top(path):
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-4 shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-2 shadow-lg">
   <div class="flex flex-col gap-4">
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Theme</span>
@@ -471,7 +471,7 @@ def radius_section():
                     return r
     rows = [[f"<code>rounded-{x['token'][9:]}</code>", E(x["formula"]), E(x["use"])] for x in find(gm) if x.get("token", "").startswith("--radius-") and len(x["token"]) <= 11]
     return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows),
-                   code("nest.html", "HTML", '<div popover class="rounded-md p-inset border border-neutral-4 …">\n  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − inset − border = sm -->\n</div>\n<div class="rounded-lg p-4 border border-neutral-4">\n  <div class="rounded-inner …">…</div>   <!-- any other padding -->\n</div>'))
+                   code("nest.html", "HTML", '<div popover class="rounded-md p-inset border border-neutral-2 …">\n  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − inset − border = sm -->\n</div>\n<div class="rounded-lg p-4 border border-neutral-2">\n  <div class="rounded-inner …">…</div>   <!-- any other padding -->\n</div>'))
 
 
 def lengths_section():
@@ -999,7 +999,7 @@ def _stack(html_):
     return '<div class="flex flex-col gap-6">\n' + "\n".join(f"<div>\n{h}\n</div>" for h in html_) + "\n</div>"
 
 
-_STAT = '<div class="p-6 rounded-md bg-neutral-1 border border-neutral-4 space-y-1">\n    <span class="block text-sm fg-neutral-11">{label}</span>\n    <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>\n  </div>'
+_STAT = '<div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1">\n    <span class="block text-sm fg-neutral-11">{label}</span>\n    <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>\n  </div>'
 STATE_DEMOS = {
     "selected": _stack([_snip("tabs"), _snip("segmented"), _snip("pagination")]),
     "native": _stack([_snip("form-controls"), _snip("text-field", "states")]),
@@ -1593,8 +1593,8 @@ def paint_audit():
                     if not ok: out.append((where, "step-by-job", f"fill {t} (fills take 1–5, 9–10, a1–a5; 11–12 only as an inverse surface with fg 1–2)", label))
                 elif prop == "border":
                     frame = any(re.fullmatch(r"rounded-(md|lg|xl)|border-[btyse]", x) for x in n.toks)
-                    ok = (5 <= k <= 8) or (k <= 2 and not alpha and ring) or (k == 4 and not alpha and frame)
-                    if not ok: out.append((where, "step-by-job", f"border {t} (borders take 5–8; 4 on a container or a rule; 1–2 only as a cut-out ring)", label))
+                    ok = (5 <= k <= 8) or (k <= 2 and not alpha and ring) or (k == 2 and not alpha and frame)
+                    if not ok: out.append((where, "step-by-job", f"border {t} (borders take 5–8; 2 on a container or a rule; 1–2 only as a cut-out ring)", label))
                 else:
                     ok = k >= 6 if icon else (k in (8, 11, 12) or (k <= 2 and (inverse or bool(variant))))
                     if not ok: out.append((where, "step-by-job", f"{'icon' if icon else 'text'} {t} ({'icons take 6–12' if icon else 'text takes 11–12, 8 when quiet, 1–2 on an inverse surface'})", label))

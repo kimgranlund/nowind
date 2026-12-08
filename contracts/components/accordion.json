@@ -28,7 +28,7 @@
   "root": {
     "part": "root",
     "element": "details",
-    "class": "group border-b border-neutral-4",
+    "class": "group border-b border-neutral-2",
     "attrs": {
       "open": "{open}"
     },

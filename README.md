@@ -67,7 +67,7 @@ Most pages want those two links. Nowind also ships each layer on its own, for pa
 Always include the theme, or your own replacement for it: every other part reads its tokens. Each layer file declares the same layer order, so the parts can come in any order after it.
 
 ```html
-<article class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-4 shadow-sm">
+<article class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-2 shadow-sm">
   <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Release</span>
   <h3 class="text-base font-semibold">Nowind 0.35</h3>
   <p class="fg-neutral-11">Fluid type, Radix palettes and one geometric system.</p>
@@ -125,7 +125,7 @@ Rules that keep generated markup on the system:
 - Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
 - A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-1 pe-4 gap-1`; an icon-only control is `size-8 p-0`. Wrap a label in a `<span>`.
 - A card is `p-6 rounded-md border`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
-- Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (4 for a card's or a rule's quiet edge), text 11–12. There is no `dark:`; every colour already switches with the mode.
+- Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge), text 11–12. There is no `dark:`; every colour already switches with the mode.
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
 - Recipes (`btn`, `field`, `card`…) are optional shorthands from [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
 
@@ -294,7 +294,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 
 | Pattern | Classes |
 |---|---|
-| Card | `p-md rounded-md border border-neutral-4 bg-neutral-1`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-4` |
+| Card | `p-md rounded-md border border-neutral-2 bg-neutral-1`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-2` |
 | Segmented control | Group `<div role="group">` with `inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
 | Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none` with the initials; `size-6` for a small one |
 | Badge | `inline-flex items-center h-6 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; with an icon first, `ps-0 pe-2.5` and `icon icon-sm` |
@@ -303,7 +303,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |
 | Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
 | Dialog | `<dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full">`, title `text-lg font-semibold`, actions `flex justify-end gap-xs`. Open it with `commandfor` and `command="show-modal"`; a button with `commandfor` and `command="close"` closes it |
-| Table | Wrapper `rounded-md border border-neutral-4 overflow-x-auto`; cells `py-2 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-8`; controls in a table, its toolbar or footer on the small ladder (`control-sm`), rows `border-b border-neutral-4`, numbers `text-end tabular-nums` |
+| Table | Wrapper `rounded-md border border-neutral-2 overflow-x-auto`; cells `py-2 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-8`; controls in a table, its toolbar or footer on the small ladder (`control-sm`), rows `border-b border-neutral-2`, numbers `text-end tabular-nums` |
 
 Status colours follow one pattern across every palette: step 3 fills, 6 draws the border, 11 is text and icons, 12 is strong text, and 9 is the solid fill with `fg-{palette}-contrast` on it.
 
@@ -373,7 +373,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `field` | `flex items-center gap-1 h-8 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition`, with your padding (`px-4`, `ps-1` before an icon), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
 | `field-sm`, `field-lg` | A size for `field`: `field field-lg` |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
-| `card` | `p-6 rounded-md border border-neutral-4 bg-neutral-1` |
+| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 
 Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json) lists every recipe. They sit in a `recipes` layer that comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.

@@ -43,7 +43,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "w-fit p-6 rounded-md bg-neutral-1 border border-neutral-4 space-y-4",
+    "class": "w-fit p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4",
     "children": [
       {
         "part": "head",

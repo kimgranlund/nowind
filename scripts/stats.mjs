@@ -404,7 +404,7 @@ const BREAKS = `(() => {
   const a = document.createElement("button"); a.className = "inline-flex items-center h-8 px-3.5 border border-neutral-7 rounded-sm text-base"; a.innerHTML = "<span>Planted padding</span>"; a.dataset.nwstatBreak = "padding"; row.append(a);
   const col = document.querySelector("#data .p-6.rounded-md");
   const d = document.createElement("div"); d.innerHTML = '<p>Aligned one</p><p class="ps-0.5">Planted indent</p><p>Aligned two</p>'; d.dataset.nwstatBreak = "align"; col.append(d);
-  const lv = document.createElement("div"); lv.className = "p-10 rounded-md border border-neutral-4"; lv.innerHTML = "<p>Planted level</p>"; col.append(lv);
+  const lv = document.createElement("div"); lv.className = "p-10 rounded-md border border-neutral-2"; lv.innerHTML = "<p>Planted level</p>"; col.append(lv);
   return 1;
 })()`;
 

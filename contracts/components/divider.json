@@ -33,8 +33,8 @@
         "element": "div",
         "variants": {
           "axis": {
-            "horizontal": "border-t border-neutral-4",
-            "vertical": "self-stretch border-s border-neutral-4"
+            "horizontal": "border-t border-neutral-2",
+            "vertical": "self-stretch border-s border-neutral-2"
           }
         },
         "attrs": {
@@ -56,7 +56,7 @@
           {
             "part": "before",
             "element": "span",
-            "class": "grow border-t border-neutral-4",
+            "class": "grow border-t border-neutral-2",
             "attrs": {
               "aria-hidden": "true"
             }
@@ -69,7 +69,7 @@
           {
             "part": "after",
             "element": "span",
-            "class": "grow border-t border-neutral-4",
+            "class": "grow border-t border-neutral-2",
             "attrs": {
               "aria-hidden": "true"
             }

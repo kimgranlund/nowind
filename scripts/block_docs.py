@@ -13,7 +13,7 @@ NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-u
 
 def stat(label, value, delta, up=True):
     tone, icon = ("fg-success-11", "ph-trend-up") if up else ("fg-danger-11", "ph-trend-down")
-    return f"""    <div class="p-6 rounded-md bg-neutral-1 border border-neutral-4 space-y-1">
+    return f"""    <div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1">
       <span class="block text-sm fg-neutral-11">{label}</span>
       <div class="flex flex-wrap items-baseline gap-3">
         <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>
@@ -35,7 +35,7 @@ def footer_col(title, links):
 
 
 def quote(text, initials, tone, name, role):
-    return f"""  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-1 border border-neutral-4">
+    return f"""  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-1 border border-neutral-2">
     <blockquote><p class="text-base">“{text}”</p></blockquote>
     <figcaption class="flex items-center gap-4">
       <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
@@ -116,7 +116,7 @@ BLOCKS = [
   </div>
   <button class="inline-flex items-center justify-center h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer gap-1"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
 </section>
-<form class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-4 space-y-4">
+<form class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>
@@ -143,15 +143,15 @@ BLOCKS = [
 <section class="flex flex-col gap-6 max-w-form w-full self-center" aria-labelledby="blk-price-faq">
   <h3 id="blk-price-faq" class="text-lg font-semibold">Questions</h3>
   <div class="flex flex-col">
-  <details class="group border-b border-neutral-4" open>
+  <details class="group border-b border-neutral-2" open>
     <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">No. Link one stylesheet and every class already exists.</p>
   </details>
-  <details class="group border-b border-neutral-4">
+  <details class="group border-b border-neutral-2">
     <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">Yes. Any class works in any HTML, including what an editor writes.</p>
   </details>
-  <details class="group border-b border-neutral-4">
+  <details class="group border-b border-neutral-2">
     <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Can I change the colours?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">Set the palette tokens in your own stylesheet; every class follows.</p>
   </details>
@@ -166,7 +166,7 @@ BLOCKS = [
         "slug": "site-footer", "since": "0.20.0", "name": "Site footer", "icon": "ph-rows", "group": "Marketing",
         "components": [],
         "summary": "The foot of every page: the wordmark and one line, columns of links that stack on a phone, and a last row with the year and the legal links.",
-        "html": f"""<footer class="flex flex-col gap-12 pt-12 px-6 border-t border-neutral-4">
+        "html": f"""<footer class="flex flex-col gap-12 pt-12 px-6 border-t border-neutral-2">
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
     <div class="flex flex-col gap-3">
       <a href="#" class="inline-flex items-center gap-1 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Nowind</span></a>
@@ -176,7 +176,7 @@ BLOCKS = [
 {footer_col("Company", ["About", "Blog", "Careers"])}
 {footer_col("Help", ["Support", "Status", "Contact"])}
   </div>
-  <div class="flex flex-wrap items-center justify-between gap-4 py-6 border-t border-neutral-4 text-sm fg-neutral-11">
+  <div class="flex flex-wrap items-center justify-between gap-4 py-6 border-t border-neutral-2 text-sm fg-neutral-11">
     <span>© 2027 Nowind</span>
     <div class="flex flex-wrap gap-6"><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Privacy</a><a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Terms</a></div>
   </div>
@@ -191,8 +191,8 @@ BLOCKS = [
         "html": """<div class="border border-neutral-6 bg-neutral-1">
 <div class="flex flex-col @container">
 <div class="flex items-stretch flex-nowrap min-w-0">
-<div class="flex-col border-e border-neutral-4 shrink-0 hidden @lg:flex">
-<div class="flex-row items-center gap-3 px-3 py-3 border-b border-neutral-4 flex">
+<div class="flex-col border-e border-neutral-2 shrink-0 hidden @lg:flex">
+<div class="flex-row items-center gap-3 px-3 py-3 border-b border-neutral-2 flex">
 <button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
 <i class="icon ph ph-wind">
 </i>
@@ -228,7 +228,7 @@ BLOCKS = [
 <span class="grow">Settings</span>
 </a>
 </nav>
-<div class="flex-row items-center gap-3 px-3 py-3 border-t border-neutral-4 flex">
+<div class="flex-row items-center gap-3 px-3 py-3 border-t border-neutral-2 flex">
 <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium bg-accent-2-9 fg-accent-2-contrast leading-none" title="Ada Lovelace">AL</span>
 <span class="block text-base">Ada Lovelace</span>
 <div class="inline-block">
@@ -236,7 +236,7 @@ BLOCKS = [
 <i class="icon ph-bold ph-dots-three-vertical">
 </i>
 </button>
-<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg" id="blk-shell-account" popover>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg" id="blk-shell-account" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
 <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Profile">
@@ -253,7 +253,7 @@ BLOCKS = [
 </button>
 </div>
 <div class="contents" role="none">
-<div class="py-1" role="separator"><div class="border-t border-neutral-4"></div></div>
+<div class="py-1" role="separator"><div class="border-t border-neutral-2"></div></div>
 <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Sign out">
 <i class="icon ph ph-sign-out">
 </i>
@@ -266,7 +266,7 @@ BLOCKS = [
 </div>
 </div>
 <div class="flex-col grow basis-0 min-w-0 min-h-0 flex">
-<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-4 flex">
+<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-2 flex">
 <div class="flex gap-3 items-center flex-nowrap min-w-0 grow basis-0 min-h-0">
 <div class="flex-row items-center flex @lg:hidden">
 <div class="inline-block">
@@ -274,7 +274,7 @@ BLOCKS = [
 <i class="icon ph-bold ph-list">
 </i>
 </button>
-<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-lg" id="blk-shell-menu" popover>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg" id="blk-shell-menu" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
 <button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Home">
@@ -354,7 +354,7 @@ BLOCKS = [
 </div>
 <span class="block text-sm fg-neutral-11">The page goes here: its header, its body and its footer.</span>
 </div>
-<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-t border-neutral-4 flex">
+<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-t border-neutral-2 flex">
 <span class="block text-sm fg-neutral-11">© 2027 Acme</span>
 <button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
 <i class="icon ph ph-question">
@@ -363,8 +363,8 @@ BLOCKS = [
 </button>
 </div>
 </div>
-<div class="flex-col border-s border-neutral-4 w-1/3 shrink-0 min-w-0 hidden @2xl:flex">
-<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-4 flex">
+<div class="flex-col border-s border-neutral-2 w-1/3 shrink-0 min-w-0 hidden @2xl:flex">
+<div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-2 flex">
 <button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
 <i class="icon ph ph-sparkle">
 </i>
@@ -436,13 +436,13 @@ BLOCKS = [
         </div>
       </div>
       <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
-      <div class="overflow-x-auto rounded-md border border-neutral-4">
+      <div class="overflow-x-auto rounded-md border border-neutral-2">
         <table class="w-full">
           <thead class="bg-neutral-2"><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
           <tbody>
-            <tr class="border-t border-neutral-4"><td class="py-2 ps-5 pe-4 tabular-nums">1042</td><td class="py-2 px-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
-            <tr class="border-t border-neutral-4"><td class="py-2 ps-5 pe-4 tabular-nums">1041</td><td class="py-2 px-4">Contoso</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€860</td></tr>
-            <tr class="border-t border-neutral-4"><td class="py-2 ps-5 pe-4 tabular-nums">1040</td><td class="py-2 px-4">Fabrikam</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€2,450</td></tr>
+            <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1042</td><td class="py-2 px-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
+            <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1041</td><td class="py-2 px-4">Contoso</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€860</td></tr>
+            <tr class="border-t border-neutral-2"><td class="py-2 ps-5 pe-4 tabular-nums">1040</td><td class="py-2 px-4">Fabrikam</td><td class="py-2 ps-4 pe-5 text-end tabular-nums">€2,450</td></tr>
           </tbody>
         </table>
       </div>

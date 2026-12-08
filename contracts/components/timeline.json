@@ -82,7 +82,7 @@
               {
                 "part": "rule",
                 "element": "span",
-                "class": "grow border-s border-neutral-4",
+                "class": "grow border-s border-neutral-2",
                 "when": "!last",
                 "attrs": {
                   "aria-hidden": "true"

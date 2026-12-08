@@ -2905,7 +2905,7 @@
             "start",
             "end"
           ],
-          "description": "A rule on one side (border-neutral-4), where one region meets the next.",
+          "description": "A rule on one side (border-neutral-2), where one region meets the next.",
           "default": "none"
         },
         "width": {

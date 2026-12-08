@@ -112,7 +112,7 @@
       {
         "part": "panel",
         "element": "div",
-        "class": "w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-4 shadow-xl",
+        "class": "w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-xl",
         "variants": {
           "placement": {
             "bottom": "anchor-bottom",

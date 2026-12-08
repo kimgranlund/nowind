@@ -23,12 +23,12 @@
   "root": {
     "part": "root",
     "element": "figure",
-    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-4 overflow-hidden max-w-form",
+    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden max-w-form",
     "children": [
       {
         "part": "caption",
         "element": "figcaption",
-        "class": "flex items-center justify-between gap-4 ps-5 pe-3 py-1 border-b border-neutral-4",
+        "class": "flex items-center justify-between gap-4 ps-5 pe-3 py-1 border-b border-neutral-2",
         "children": [
           {
             "part": "file",

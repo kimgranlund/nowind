@@ -150,7 +150,7 @@
     {
       "id": "unnamed",
       "label": "A dialog with no name",
-      "html": "<div role=\"dialog\" class=\"flex flex-col gap-6 max-w-form p-8 rounded-lg bg-neutral-1 border border-neutral-4 shadow-xl\"><p class=\"text-base\">Are you sure?</p></div>",
+      "html": "<div role=\"dialog\" class=\"flex flex-col gap-6 max-w-form p-8 rounded-lg bg-neutral-1 border border-neutral-2 shadow-xl\"><p class=\"text-base\">Are you sure?</p></div>",
       "why": "A screen reader announces a dialog by its name; with none, people hear only that a dialog opened. Give it a title and point aria-labelledby at it.",
       "rule": "named-dialog"
     },

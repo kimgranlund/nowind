@@ -59,7 +59,7 @@
         "end"
       ],
       "default": "none",
-      "description": "A rule on one side (border-neutral-4), where one region meets the next."
+      "description": "A rule on one side (border-neutral-2), where one region meets the next."
     },
     "width": {
       "type": "enum",
@@ -113,10 +113,10 @@
       },
       "rule": {
         "none": "",
-        "top": "border-t border-neutral-4",
-        "bottom": "border-b border-neutral-4",
-        "start": "border-s border-neutral-4",
-        "end": "border-e border-neutral-4"
+        "top": "border-t border-neutral-2",
+        "bottom": "border-b border-neutral-2",
+        "start": "border-s border-neutral-2",
+        "end": "border-e border-neutral-2"
       },
       "width": {
         "auto": "",

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Framed example surfaces (the form patterns' cards, the Card snippet, the hero and app-shell frames, the materials and tiers demos) take Card's `border-neutral-4` instead of step 6. Overlays and dashed drop zones keep step 6.
+- **Container borders are lighter: step 2.** Cards, panels, tables, regions, menus and dialogs, and the rules between their parts, take `border-neutral-2` instead of step 4, and framed example surfaces that used step 6 join them. The paint lint now allows a border at step 2 on a container or rule, and rejects step 4. Overlays drawn at step 6 and dashed drop zones keep step 6.
 
 - **Breaking: the fonts are a file of their own** ([#1](https://github.com/kimgranlund/nowind/issues/1)). The Google Fonts import and the Inter Field face move out of `theme.css` into `fonts.css`, shipped as `dist/nowind.fonts.css`. The bundle and every part (`nowind.min.css`, `nowind.theme.min.css` and the rest) now make no request to another host. Add `<link rel="stylesheet" href="…/dist/nowind.fonts.css">` before the bundle to keep Inter, Inter Tight, IBM Plex Mono and Inter Field; leave it out to self-host or use other faces, and nothing is sent to Google. A page that links only the bundle now draws in the system fonts.
 
