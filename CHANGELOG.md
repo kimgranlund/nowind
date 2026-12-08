@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Table cells pad their block; controls in a table go small.** A cell takes `py-2` instead of a fixed `h-8`, so a row is its line plus its padding (40px at a 16px base) and grows when its text wraps; a badge cell pads `px-4` like its column's header. Every control inside a table, its cells, its toolbar or its footer, takes the small ladder (`control-sm`, `control-square-sm`, `rounded-control-sm`, 28px), so it fits that row; the examples lint flags a full-size one (`[rule: table-control]`). Pagination gains a `size` (`md`, `sm`); the data table's pager is `sm`, and Bulk actions' bar pads to the table's edge with small buttons. The Table contract, its snippets, the patterns, blocks and showcase follow.
+
 - **Text triggers' focus ring has room.** A text trigger (`px-0 border-0 bg-transparent`) has no inline padding, so its ring hugged its icon and label. The reset now draws its ring on a pseudo-element 1.5 spacing units wider on each side (less on an icon side, by the room the icon box already leaves round its glyph) and as tall as the trigger, with the small radius; the trigger's box and alignment don't move.
 
 - **Table headers are quieter.** Every table header, sorted or not, takes text step 8 (`fg-neutral-8`); the caret marks the sort, and a sortable header turns the accent on hover. The Table contract, its snippets, the patterns, blocks, showcase and docs tables follow.

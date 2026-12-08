@@ -193,7 +193,8 @@
       ],
       "value": {
         "path": "/page"
-      }
+      },
+      "size": "sm"
     }
   ]
 }

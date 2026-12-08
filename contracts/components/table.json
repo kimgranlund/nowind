@@ -93,7 +93,7 @@
                     "part": "header",
                     "element": "th",
                     "each": "columns",
-                    "class": "h-8 border-b border-neutral-4",
+                    "class": "py-2 border-b border-neutral-4",
                     "variants": {
                       "first": {
                         "true": "ps-5",
@@ -109,7 +109,7 @@
                         "undefined": "text-start"
                       },
                       "sortable|!item.child": {
-                        "true": "py-0",
+                        "true": "",
                         "false": "text-sm font-medium fg-neutral-8"
                       }
                     },
@@ -191,7 +191,7 @@
                     "element": "td",
                     "each": "item",
                     "along": "columns",
-                    "class": "h-8",
+                    "class": "py-2",
                     "text": "{item}",
                     "variants": {
                       "first": {

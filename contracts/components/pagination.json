@@ -21,6 +21,15 @@
       "type": "string",
       "description": "The current page, bound.",
       "required": true
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "description": "md beside other controls; sm (28px at a 16px base) inside a table's frame, its footer, so it sits in a py-2 row."
     }
   },
   "root": {
@@ -34,7 +43,7 @@
       {
         "part": "previous",
         "element": "a",
-        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center shrink-0 state border border-transparent fg-neutral-11 no-underline hover:fg-accent-1-11",
         "attrs": {
           "href": "#",
           "aria-label": "Previous",
@@ -46,24 +55,36 @@
             "element": "i",
             "class": "icon icon-sm ph ph-caret-left"
           }
-        ]
+        ],
+        "variants": {
+          "size": {
+            "md": "size-8 p-0 rounded-sm",
+            "sm": "control-square-sm rounded-control-sm"
+          }
+        }
       },
       {
         "part": "page",
         "element": "a",
         "each": "pages",
-        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none",
+        "class": "inline-flex items-center justify-center shrink-0 border border-transparent fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none",
         "attrs": {
           "href": "#",
           "data-value": "{item}",
           "aria-current": "{?item=@value:page:false}"
         },
-        "text": "{item}"
+        "text": "{item}",
+        "variants": {
+          "size": {
+            "md": "size-8 p-0 rounded-sm",
+            "sm": "control-square-sm rounded-control-sm"
+          }
+        }
       },
       {
         "part": "next",
         "element": "a",
-        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center shrink-0 state border border-transparent fg-neutral-11 no-underline hover:fg-accent-1-11",
         "attrs": {
           "href": "#",
           "aria-label": "Next",
@@ -75,7 +96,13 @@
             "element": "i",
             "class": "icon icon-sm ph ph-caret-right"
           }
-        ]
+        ],
+        "variants": {
+          "size": {
+            "md": "size-8 p-0 rounded-sm",
+            "sm": "control-square-sm rounded-control-sm"
+          }
+        }
       }
     ]
   },

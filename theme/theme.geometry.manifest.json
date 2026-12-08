@@ -633,7 +633,7 @@
       {
         "kind": "cell",
         "identify": "td, th",
-        "height": "h-8",
+        "height": "none: py-2 above and below, so a row is its line plus 2 spacing units a side (40px at a 16px base) and grows when its text wraps. What a cell holds fits that row: a badge (h-6), a checkbox, text; a control takes the small ladder (control-sm, control-square-sm). A table's toolbar and footer pad to the same row: 40px, with ps-5 and pe-5 on the table's edges",
         "padding": "px-4 between columns; the first and last cells pad their outer side one step below a card's padding (ps-5 pe-4, ps-4 pe-5), between a control's px-4 and a card's p-6, the inset a code block takes too",
         "gap": "none",
         "corner": "none",
@@ -652,7 +652,7 @@
       },
       {
         "kind": "control sm",
-        "identify": "a control at control-sm or control-square-sm: a compact action anywhere: a card header, a dense row, a toolbar",
+        "identify": "a control at control-sm or control-square-sm: a compact action anywhere: a card header, a dense row, a toolbar; and every control inside a table, its cells, its toolbar and its footer (checked: [rule: table-control])",
         "height": "control-sm, 7 spacing units (icon only: control-square-sm)",
         "padding": "set by control-sm: half the height on a side with text, an eighth on an icon side",
         "gap": "set by control-sm: an eighth of the height",

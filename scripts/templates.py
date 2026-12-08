@@ -1697,6 +1697,13 @@ def geometry_audit():
         "dialog": (None, {"p-8", "p-inset"}, {"gap-6"}, {"rounded-lg", "rounded-md"}),
     }
     REQUIRED = {"control": "h", "control sm": "h", "control lg": "h", "text trigger": "h", "tab": "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", "keycap": "h", "round marker": "h", "card": "r", "popover": "r", "tooltip": "r", "alert": "r", "toast": "r", "dialog": "r", "badge": "r", "option card": "r"}
+    def holds_table(a):
+        return any(k.tag == "table" or holds_table(k) for k in a.kids)
+
+    def in_table(n):
+        # A cell, or a framed box (rounded and bordered) that also holds a table: its toolbar and footer belong to the table.
+        return any(a.tag in ("td", "th") or (any(RAD(t) for t in a.toks) and "border" in a.toks and holds_table(a)) for a in n.ancestors())
+
     out = []
     for where, html_ in example_sources():
         for n in parse_tree(html_):
@@ -1709,6 +1716,8 @@ def geometry_audit():
                     if LADDER[z]["h"] & set(n.toks): hs, ps, gs, rs = LADDER[z]["h"], LADDER[z]["pad"], LADDER[z]["gap"] | {"gap-gutter"}, LADDER[z]["r"]  # a field box on the ladder: its corner tracks its height
             if k == "control" and any("border-2" in a.toks and a.toks for a in n.ancestors()):
                 rs = rs | {"rounded-inner"}  # an item in a 2px-inset box nests its corner
+            if k in ("control", "field box") and in_table(n):
+                out.append((where, k, "a full-size control inside a table (a cell, or the toolbar or footer of a table's frame) (contract: the small ladder, control-sm or control-square-sm with rounded-control-sm, so it sits in a py-2 row) [rule: table-control]", label))
             fams = [("height", H, hs), ("padding", PAD, ps), ("gap", GAP, gs), ("corner", RAD, rs)]
             for name, test, allowed in fams:
                 have = [t for t in n.toks if test(t)]

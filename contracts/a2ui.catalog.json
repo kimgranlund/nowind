@@ -2645,6 +2645,14 @@
           "$ref": "#/$defs/DynamicString",
           "description": "The current page, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
         },
+        "size": {
+          "enum": [
+            "sm",
+            "md"
+          ],
+          "description": "md beside other controls; sm (28px at a 16px base) inside a table's frame, its footer, so it sits in a py-2 row.",
+          "default": "md"
+        },
         "action": {
           "$ref": "#/$defs/Action",
           "description": "Sent instead of following the link when it is set."
@@ -5532,6 +5540,7 @@
           "value": {
             "path": "/page"
           },
+          "size": "sm",
           "component": "Pagination"
         }
       ]
