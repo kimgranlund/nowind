@@ -19429,6 +19429,202 @@
       "page": "site/docs/classes.html#class-col-span-full"
     },
     {
+      "class": "col-start-1",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 1",
+      "page": "site/docs/classes.html#class-col-start-1"
+    },
+    {
+      "class": "col-start-2",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 2",
+      "page": "site/docs/classes.html#class-col-start-2"
+    },
+    {
+      "class": "col-start-3",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 3",
+      "page": "site/docs/classes.html#class-col-start-3"
+    },
+    {
+      "class": "col-start-4",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 4",
+      "page": "site/docs/classes.html#class-col-start-4"
+    },
+    {
+      "class": "col-start-5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 5",
+      "page": "site/docs/classes.html#class-col-start-5"
+    },
+    {
+      "class": "col-start-6",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 6",
+      "page": "site/docs/classes.html#class-col-start-6"
+    },
+    {
+      "class": "col-start-7",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 7",
+      "page": "site/docs/classes.html#class-col-start-7"
+    },
+    {
+      "class": "col-start-8",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 8",
+      "page": "site/docs/classes.html#class-col-start-8"
+    },
+    {
+      "class": "col-start-9",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 9",
+      "page": "site/docs/classes.html#class-col-start-9"
+    },
+    {
+      "class": "col-start-10",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 10",
+      "page": "site/docs/classes.html#class-col-start-10"
+    },
+    {
+      "class": "col-start-11",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 11",
+      "page": "site/docs/classes.html#class-col-start-11"
+    },
+    {
+      "class": "col-start-12",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 12",
+      "page": "site/docs/classes.html#class-col-start-12"
+    },
+    {
+      "class": "col-start-13",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: 13",
+      "page": "site/docs/classes.html#class-col-start-13"
+    },
+    {
+      "class": "col-start-auto",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-start: auto",
+      "page": "site/docs/classes.html#class-col-start-auto"
+    },
+    {
+      "class": "col-end-1",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 1",
+      "page": "site/docs/classes.html#class-col-end-1"
+    },
+    {
+      "class": "col-end-2",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 2",
+      "page": "site/docs/classes.html#class-col-end-2"
+    },
+    {
+      "class": "col-end-3",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 3",
+      "page": "site/docs/classes.html#class-col-end-3"
+    },
+    {
+      "class": "col-end-4",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 4",
+      "page": "site/docs/classes.html#class-col-end-4"
+    },
+    {
+      "class": "col-end-5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 5",
+      "page": "site/docs/classes.html#class-col-end-5"
+    },
+    {
+      "class": "col-end-6",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 6",
+      "page": "site/docs/classes.html#class-col-end-6"
+    },
+    {
+      "class": "col-end-7",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 7",
+      "page": "site/docs/classes.html#class-col-end-7"
+    },
+    {
+      "class": "col-end-8",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 8",
+      "page": "site/docs/classes.html#class-col-end-8"
+    },
+    {
+      "class": "col-end-9",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 9",
+      "page": "site/docs/classes.html#class-col-end-9"
+    },
+    {
+      "class": "col-end-10",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 10",
+      "page": "site/docs/classes.html#class-col-end-10"
+    },
+    {
+      "class": "col-end-11",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 11",
+      "page": "site/docs/classes.html#class-col-end-11"
+    },
+    {
+      "class": "col-end-12",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 12",
+      "page": "site/docs/classes.html#class-col-end-12"
+    },
+    {
+      "class": "col-end-13",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: 13",
+      "page": "site/docs/classes.html#class-col-end-13"
+    },
+    {
+      "class": "col-end-auto",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-column-end: auto",
+      "page": "site/docs/classes.html#class-col-end-auto"
+    },
+    {
       "class": "hidden",
       "category": "Layout and misc",
       "role": false,
