@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.38.0 (2026-12-08)
+
 - **Sticky bars and snapped slides can react.** `scroll-state` makes a sticky bar or a snap target a scroll-state container, and `stuck:` and `snapped:` on a child apply a shadow, a neutral or accent-1 fill, border or text colour, or an opacity while it is stuck to the start of its scroller or is the snapped item: a header's inner bar takes `stuck:shadow-sm` and lifts only once the page scrolls under it. The examples lint fails a `stuck:` or `snapped:` class with no `scroll-state` ancestor, since a container can't query itself. Chromium only for now; elsewhere the class never applies.
 - **Reading order follows the drawing.** `reading-flow-grid-rows`, `-grid-columns`, `-grid-order`, `-flex-visual`, `-flex-flow`, `-source-order` and `-normal`, with the breakpoint variants, so after `md:col-start-*` or `order-*` move a grid's items, Tab and a screen reader go through them as drawn. Chromium only for now; elsewhere the source order holds.
 - **Corner shapes.** `corner-squircle`, `corner-round`, `corner-bevel`, `corner-scoop`, `corner-notch` and `corner-square` set `corner-shape`, the curve drawn at each `rounded-*` radius. A browser without it draws the round corner. `clip-rounded-*` stays round, and `rounded-inner`'s nesting assumes round arcs.
