@@ -381,6 +381,8 @@ const BREAKS = [
   ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4"', '"flex flex-col gap-4 p-6 rounded-md bg-neutral-1 border border-neutral-2"'), "card: gap gap-4"],
   ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('style="--x: ', 'style="left: 2px; --x: '), "style sets left"],
   ["block tree embedding a pattern its docs entry doesn't name", "contracts/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
+  ["title spaced from its supporting line", "contracts/patterns/settings-section.json", (s) => s.replace('"id": "head",\n      "component": "column",\n      "gap": "3xs",', '"id": "head",\n      "component": "column",\n      "gap": "md",'), "a title and its supporting line are one group"],
+  ["shell column region that always shows", "contracts/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
   ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
   ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",', ""), "has no class set for tone=soft"],
   ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],

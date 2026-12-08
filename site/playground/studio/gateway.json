@@ -21,7 +21,7 @@
         "anthropic-version": "2023-06-01"
       },
       "request": {
-        "max_tokens": 8192,
+        "max_tokens": 16000,
         "stream": true
       },
       "environmentHeaders": {

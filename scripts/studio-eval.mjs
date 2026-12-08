@@ -100,6 +100,7 @@ async function agent(base, messages) {
       if (e.type === "delta") text += e.text;
       else if (e.type === "ui") ui = e;
       else if (e.type === "complete") tokens = e.tokens;
+      else if (e.type === "step" && /token limit/.test(e.detail || "")) error = "the answer stopped at the token limit before a surface was drawn";
       else if (e.type === "error") error = e.message;
       else if (e.type === "step" && e.status === "failed" && /catalog/.test(e.label)) catalogFails++;
     }

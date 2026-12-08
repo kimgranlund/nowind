@@ -5,7 +5,7 @@
   "docs": "none",
   "name": "Text",
   "since": "0.21.0",
-  "description": "A run of text at a size-contract role: a title, body or a supporting line.",
+  "description": "A run of text at a size-contract role: a title, body or a supporting line. A title and the supporting line under it are one group: put them in their own Column with gap 3xs, and space that group from the next with the parent's gap.",
   "a2ui": {
     "name": "Text"
   },

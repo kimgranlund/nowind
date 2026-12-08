@@ -92,10 +92,24 @@ export function checkSurface(input, catalog) {
   if (!ids.has("root")) problems.push("no component has id root");
   for (const c of input.components) for (const child of childIds(c)) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
   if (input.data !== undefined && (typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
+  // A shell is read on a phone too: beside the region that grows, a column region that always shows squeezes it, so
+  // each says when it shows (wide: a sidebar, wider: a side panel) and below @lg one column fills the screen.
+  for (const c of input.components) {
+    const cols = childIds(c).map((id) => input.components.find((x) => x.id === id)).filter((x) => x && /^region$/i.test(x.component) && x.direction === "column");
+    if (cols.length < 2) continue;
+    for (const r of cols) if (r.width !== "grow" && (r.show ?? "always") === "always") problems.push(`${r.id}: a column region beside another always shows and squeezes the shell on a phone; give it show: "wide" (a sidebar) or "wider" (a side panel), or make it the one with width: "grow"`);
+  }
+  const byId = new Map(input.components.map((c) => [c.id, c]));
+  // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
+  for (const c of input.components) {
+    if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;
+    const kids = childIds(c).map((id) => byId.get(id));
+    for (let i = 0; i + 1 < kids.length; i++) if (/^text$/i.test(kids[i]?.component) && kids[i].variant === "title" && /^text$/i.test(kids[i + 1]?.component) && kids[i + 1].variant === "supporting")
+      problems.push(`${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
+  }
   // A chart that is a widget's body runs to the widget's edges under the widget's own header: it takes no caption of
   // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
   // large widget the full size, so its axis labels show. A range chart is rows, and sits in the inset like a list.
-  const byId = new Map(input.components.map((c) => [c.id, c]));
   // The chart may sit anywhere under the widget (in a Column with its figure): walk the widget's whole subtree.
   const under = (w) => { const out = [], seen = new Set(); const go = (id) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); out.push(c); childIds(c).forEach(go); }; childIds(w).forEach(go); return out; };
   for (const w of input.components.filter((c) => /^widget$/i.test(c.component))) {

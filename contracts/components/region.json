@@ -5,7 +5,7 @@
   "docs": "none",
   "name": "Region",
   "since": "0.25.0",
-  "description": "A layout primitive for the parts of an app shell: a bar, a footer, a sidebar or a side panel. A row or a column with a rule on one side, bar padding so every bar of controls is one height, a width, and when it shows by the nearest container.",
+  "description": "A layout primitive for the parts of an app shell: a bar, a footer, a sidebar or a side panel. A row or a column with a rule on one side, bar padding so every bar of controls is one height, a width, and when it shows by the nearest container. A shell is read on a phone too: beside the region that grows, every column region says when it shows (wide, wider), so below @lg one column fills the screen; give the shell's root container: true, and start from the App shell block.",
   "a2ui": {
     "name": "Region"
   },
@@ -81,7 +81,7 @@
         "narrow"
       ],
       "default": "always",
-      "description": "When it shows, by the nearest container: always, wide (from @lg: a sidebar), wider (from @2xl: a side panel) or narrow (below @lg: the menu that holds the sidebar's links)."
+      "description": "When it shows, by the nearest container (always is for bars and for the one region that grows): always, wide (from @lg: a sidebar), wider (from @2xl: a side panel) or narrow (below @lg: the menu that holds the sidebar's links)."
     },
     "children": {
       "type": "children",
