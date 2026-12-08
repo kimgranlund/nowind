@@ -120,7 +120,7 @@ const CANVAS_CHECKS = `(() => {
   const out = [], root = document.querySelector("[data-root]");
   for (const e of root.querySelectorAll("*")) {
     const c = getComputedStyle(e);
-    if (/hidden|clip/.test(c.overflowX + c.overflowY) && !/auto|scroll/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) && !e.matches(".truncate, .line-clamp-1, .line-clamp-2, .line-clamp-3, img, video, [class*=aspect-]")) {
+    if (/hidden|clip/.test(c.overflowX + c.overflowY) && !/auto|scroll/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) && !e.matches(".truncate, .line-clamp-1, .line-clamp-2, .line-clamp-3, img, video, [class*=aspect-]") && !e.closest(".sr-only")) {
       out.push({ audit: "canvas", rule: "clipped", detail: e.tagName.toLowerCase() + "." + [...e.classList].slice(0, 4).join(".") + " hides " + Math.max(e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight) + "px of its content" });
     }
   }
@@ -212,9 +212,13 @@ async function main() {
           if (!got.ui) r.findings.push({ audit: "surface", rule: "no-surface", detail: got.error || "the agent answered without drawing" });
           else {
             const comps = got.ui.messages.find((m) => m.updateComponents)?.updateComponents.components || [];
-            r.surfaceId = got.ui.surfaceId; r.components = comps.length;
+            r.surfaceId = got.ui.surfaceId; r.components = comps.length; r.messages = got.ui.messages;
             r.findings.push(...treeChecks(comps));
-            for (const w of widths) for (const f of await render(got.ui.messages, w, join(dir, `${p.id}-${seed}-r${round}-${w}.png`))) r.findings.push({ ...f, width: w });
+            // A drawing the runtime can't render is a finding of its own, with the surface kept to reproduce it.
+            for (const w of widths) {
+              try { for (const f of await render(got.ui.messages, w, join(dir, `${p.id}-${seed}-r${round}-${w}.png`))) r.findings.push({ ...f, width: w }); }
+              catch (e) { r.findings.push({ audit: "surface", rule: "render-error", detail: String(e.message || e), width: w }); }
+            }
           }
           rec.rounds.push(r);
           const distinct = [...new Set(r.findings.map((f) => `${f.rule}: ${f.detail}`))];

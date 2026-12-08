@@ -13,7 +13,7 @@ import { loadContracts, loadPatterns, expandBlock } from "./contracts.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ref = (n) => ({ $ref: `#/$defs/${n}` });
 const TYPES = {
-  string: () => ref("DynamicString"),
+  string: (p) => (p.pattern ? { anyOf: [{ type: "string", pattern: p.pattern }, ref("Path")] } : ref("DynamicString")),
   boolean: () => ref("DynamicBoolean"),
   enum: (p) => ({ enum: p.values }),
   icon: () => ({ type: "string", pattern: "^[a-z0-9-]+$", description: "A Phosphor icon name, without ph-." }),

@@ -623,8 +623,16 @@
           "const": "Calendar"
         },
         "month": {
-          "$ref": "#/$defs/DynamicString",
-          "description": "The month shown, as YYYY-MM."
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            {
+              "$ref": "#/$defs/Path"
+            }
+          ],
+          "description": "The month shown, as YYYY-MM (2026-06), never a name."
         },
         "value": {
           "$ref": "#/$defs/DynamicString",

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **An eval for the design studio.** `node scripts/studio-eval.mjs run` draws 30 test prompts (`evals/studio/prompts.json`, a third held out) through the studio agent, checks each drawing at 375, 768 and 1280px, and reports the pass rate; `compare` shows what a change improved or made worse. `--replay` runs it offline.
+- **A string prop can declare its format.** A contract prop takes `pattern`, and the A2UI catalog checks it, so an agent that writes a month as `June 2026` gets the error back to fix. Calendar's `month` is the first (`YYYY-MM`), and the runtime draws this month for one it doesn't understand instead of failing.
 - **Badges and tags hug their label.** Badge and Tag carry `w-fit`, so a column never stretches them across a card; every example badge and tag has it too.
 - **Two new layout checks.** `stretch` finds a pill holding text pulled wider than its content, and `proximity` finds a value and the smaller line that qualifies it (a price and its unit) spaced as far apart as two groups. Both run in `?audit=layout`, `review.mjs form` and the studio's canvas, and the review's self-test breaks each.
 - **Pricing plans put the price and its unit on one baseline.** The pricing pattern's tree, and the blocks and replay built from it, group them in a baseline row with the price at figure size, as the docs example does. The settings section and newsletter patterns group their title with its hint, and the calendar widget its date with its month, the same way.

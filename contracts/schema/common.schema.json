@@ -85,6 +85,10 @@
               }
             }
           }
+        },
+        "pattern": {
+          "type": "string",
+          "description": "For type string: a regular expression a literal value must match (YYYY-MM for a month); the A2UI catalog checks it, so an agent's wrong format goes back to it to fix."
         }
       }
     },
