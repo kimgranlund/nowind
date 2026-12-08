@@ -20,7 +20,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.35.0</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.36.0</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8"><a href="docs-home.html" aria-current="true" class="inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium">Docs</a><a href="components-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Playground</a></nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
@@ -79,15 +79,26 @@
             <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">index.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.fonts.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.35.0/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.36.0/dist/nowind.fonts.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.36.0/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-36-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.36.0</h2>
+              <time datetime="2026-12-07" class="text-sm fg-neutral-11">2026-12-07</time>
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
+          <ul role="list" class="flex flex-col gap-4">
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Container borders are lighter: step 2.</span><p class="text-base break-words">Cards, panels, tables, regions, menus and dialogs, and the rules between their parts, take <code>border-neutral-2</code> instead of step 4, and framed example surfaces that used step 6 join them. The paint lint now allows a border at step 2 on a container or rule, and rejects step 4. Overlays drawn at step 6 and dashed drop zones keep step 6.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Breaking: the fonts are a file of their own</span><p class="text-base break-words">([#1](https://github.com/kimgranlund/nowind/issues/1)). The Google Fonts import and the Inter Field face move out of <code>theme.css</code> into <code>fonts.css</code>, shipped as <code class="whitespace-normal"><span class="whitespace-nowrap">dist/</span><span class="whitespace-nowrap">nowind.fonts.css</span></code>. The bundle and every part (<code>nowind.min.css</code>, <code>nowind.theme.min.css</code> and the rest) now make no request to another host. Add <code class="whitespace-normal"><span class="whitespace-nowrap">&lt;link</span> <span class="whitespace-nowrap">rel="stylesheet"</span> <span class="whitespace-nowrap">href="…/</span><span class="whitespace-nowrap">dist/</span><span class="whitespace-nowrap">nowind.fonts.css"&gt;</span></code> before the bundle to keep Inter, Inter Tight, IBM Plex Mono and Inter Field; leave it out to self-host or use other faces, and nothing is sent to Google. A page that links only the bundle now draws in the system fonts.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A colour input's swatch fills its box.</span><p class="text-base break-words">The reset drops the browser's swatch padding and border and gives the swatch its input's corner, so a rounded colour input shows one round swatch instead of a square inside a circle.</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-35-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.35.0</h2>
-              <time datetime="2026-12-07" class="text-sm fg-neutral-11">2026-12-07</time>
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+              <time datetime="2026-12-07" class="text-sm fg-neutral-11">2026-12-07</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul role="list" class="flex flex-col gap-4">
                 <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Table cells pad their block; controls in a table go small.</span><p class="text-base break-words">A cell takes <code>py-2</code> instead of a fixed <code>h-8</code>, so a row is its line plus its padding (40px at a 16px base) and grows when its text wraps; a badge cell pads <code>px-4</code> like its column's header. Every control inside a table, its cells, its toolbar or its footer, takes the small ladder (<code>control-sm</code>, <code>control-square-sm</code>, <code>rounded-control-sm</code>, 28px), so it fits that row; the examples lint flags a full-size one (<code class="whitespace-normal"><span class="whitespace-nowrap">[rule:</span> <span class="whitespace-nowrap">table-control]</span></code>). Pagination gains a <code>size</code> (<code>md</code>, <code>sm</code>); the data table's pager is <code>sm</code>, and Bulk actions' bar pads to the table's edge with small buttons. The Table contract, its snippets, the patterns, blocks and showcase follow.</p></li>
@@ -891,7 +902,7 @@
 </main>
 </div>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind 0.35.0. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.36.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="changelog.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
