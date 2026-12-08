@@ -127,6 +127,9 @@ const COLLECT = `(async () => {
       label: (e.tagName.toLowerCase() + " " + (e.getAttribute("aria-label") || e.textContent.trim().replace(/\\s+/g, " ").slice(0, 28))).trim(),
       cls: e.className && typeof e.className === "string" ? e.className.split(/\\s+/).filter((x) => /^(-?[pm][xyseb]?|ps|pe|h|size|rounded|gap|text)-/.test(x) || /^(ps|pe|pt|pb)-/.test(x)).join(" ") : "",
       levels: levelsOf(e),
+      // A table's toolbar or footer (a sibling of the table, or of the box that scrolls it) pads to the table: its edge
+      // cells' ps-5/pe-5 at the sides, and a block padding that makes it as tall as a row.
+      tableBar: [...e.parentElement.children].some((k) => k !== e && (k.tagName === "TABLE" || !!k.querySelector?.(":scope > table"))),
       all: typeof e.className === "string" ? e.className.trim().split(/\\s+/) : [],
       // A row drawn only by a rule above or below (no fill, no side borders) is a divider inside its container's padding.
       ctx: { lead: lead || "none", trail: trail || "none", row, joined, inset, rule: clear(c.backgroundColor) && c.boxShadow === "none" && !(parseFloat(c.borderLeftWidth) > 0 && !clear(c.borderLeftColor)) && !(parseFloat(c.borderRightWidth) > 0 && !clear(c.borderRightColor)) },
@@ -308,6 +311,7 @@ function analyse(samples) {
             if (/^(ps|pe|asym)$/.test(feat) && r.ctx.rule && r.f.ps === 0 && r.f.pe === 0) continue;
             const bleed = /^(ps|pe|asym)$/.test(feat) && (r.all || []).some((c) => /^-mx-/.test(c) && (r.all || []).includes("px-" + c.slice(4)));
             if (bleed) continue;
+            if (r.tableBar && /^(ps|pe|pt|pb|asym)$/.test(feat)) continue;
             const kindOf_ = contract ? "contract" : level ? "level" : dist > 1 ? "one-off" : "near-miss";
             const score = kindOf_ === "near-miss" || kindOf_ === "contract" ? rungShare * (1.25 - dist) * Math.min(1, vals.length / 12) * (1 - (counts.get(v) || 0) / vals.length) : 0;
             const e = byElement.get(r.path) || byElement.set(r.path, { path: r.path, label: r.label, section: r.section, kind, cls: r.cls, devs: new Map() }).get(r.path);
