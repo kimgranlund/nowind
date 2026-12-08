@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Geometry jig in the Playground.** `site/playground/geometry/` turns the geometry inputs (base size, corner units, margin, border, slot, corner factor, tier, corner shape) on a live screen of a form card, a toolbar and a dialog, lists every derived length, checks that each container's corner nests around the one inside it as the browser draws it (set 4.5 corner units to see the picker go 2.5px off), and copies the changed inputs as `:root` overrides.
 - **Widths and sides change at a breakpoint.** `sm:` to `2xl:` now take `w-12` to `w-96`, `max-w-12` to `max-w-96`, the named `max-w-*` (`none`, `full`, `screen`, `text`, `prose`, `form`, `container`, `measure`) and `start-`, `end-` and `inset-0` and `-auto`, with the new `start-auto` and `end-auto`. A panel that spans a phone and is a fixed width from md up is `fixed start-4 end-4 md:end-auto md:w-96`, with no wrapper.
 ## 0.38.0 (2026-12-08)
 

@@ -156,6 +156,7 @@
 ["All demos", "playground/index.html", "Page", "Playground"],
 ["Agent chat", "playground/agent-chat/index.html", "Page", "Playground"],
 ["A2UI surface", "playground/a2ui/index.html", "Page", "Playground"],
+["Geometry jig", "playground/geometry/index.html", "Page", "Playground"],
 ["Button", "docs/c-button.html", "Component", "Starts an action. One control height tall by default, with a small and a large size beside it. Plain numeric classes set the default: h-8 px-4 rounded-sm. A side with an icon pads less (ps-1) and the icon meets the label at the same step (gap-1)."],
 ["Icon button", "docs/c-icon-button.html", "Component", "A button with only an icon. size-8 p-0 makes it square and the same height as a text button; control-square-sm and control-square-lg are the small and large sizes (28 and 36px at a 16px base), and size-6 is the small size for inside a toolbar or field."],
 ["Text trigger", "docs/c-text-trigger.html", "Component", "A label that opens something, with no box. It has no fill, border or side padding, so its text lines up with the text above and below; h-8 keeps the tap target, and the caret says it opens."],
