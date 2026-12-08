@@ -15775,6 +15775,13 @@
       "page": "site/docs/classes.html#class-space-y-96"
     },
     {
+      "class": "push-last",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "--_push-last: auto",
+      "page": "site/docs/classes.html#class-push-last"
+    },
+    {
       "class": "h-px",
       "category": "Layout and misc",
       "role": false,
@@ -19336,6 +19343,13 @@
       "role": false,
       "declares": "display: contents",
       "page": "site/docs/classes.html#class-contents"
+    },
+    {
+      "class": "table-cell",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "display: table-cell",
+      "page": "site/docs/classes.html#class-table-cell"
     },
     {
       "class": "grid-cols-1",

@@ -1261,6 +1261,7 @@
   .space-y-72 { --_space-y: calc(var(--spacing) * 72); }
   .space-y-80 { --_space-y: calc(var(--spacing) * 80); }
   .space-y-96 { --_space-y: calc(var(--spacing) * 96); }
+  .push-last { --_push-last: auto; }
   .gap-0 { gap: 0; }
   .gap-x-0 { column-gap: 0; }
   .gap-y-0 { row-gap: 0; }
@@ -1905,6 +1906,7 @@
   .grid { display: grid; }
   .inline-grid { display: inline-grid; }
   .contents { display: contents; }
+  .table-cell { display: table-cell; }
   .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
   .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3185,6 +3187,7 @@
   :where(.space-y-row > :not(:last-child), .space-y-row > .contents:not(:last-child) > *) { margin-block-end: var(--row-gap); }
   :where(.space-y-group > :not(:last-child), .space-y-group > .contents:not(:last-child) > *) { margin-block-end: var(--group-gap); }
   :where(.space-y-section > :not(:last-child), .space-y-section > .contents:not(:last-child) > *) { margin-block-end: var(--section-gap); }
+  :where(.push-last > :last-child, .push-last > .contents:last-child > :last-child) { margin-block-start: auto; }
   .h-control > .h-full { height: auto; align-self: stretch; }
   .h-control > .h-full:not(.aspect-square) { min-height: 0; }
   .h-nested > .h-full { height: auto; align-self: stretch; }
@@ -4722,6 +4725,7 @@
     .sm\:grid { display: grid; }
     .sm\:inline-grid { display: inline-grid; }
     .sm\:contents { display: contents; }
+    .sm\:table-cell { display: table-cell; }
     .sm\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -5209,6 +5213,7 @@
     .md\:grid { display: grid; }
     .md\:inline-grid { display: inline-grid; }
     .md\:contents { display: contents; }
+    .md\:table-cell { display: table-cell; }
     .md\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -5696,6 +5701,7 @@
     .lg\:grid { display: grid; }
     .lg\:inline-grid { display: inline-grid; }
     .lg\:contents { display: contents; }
+    .lg\:table-cell { display: table-cell; }
     .lg\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -6183,6 +6189,7 @@
     .xl\:grid { display: grid; }
     .xl\:inline-grid { display: inline-grid; }
     .xl\:contents { display: contents; }
+    .xl\:table-cell { display: table-cell; }
     .xl\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .xl\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .xl\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -6670,6 +6677,7 @@
     .\32 xl\:grid { display: grid; }
     .\32 xl\:inline-grid { display: inline-grid; }
     .\32 xl\:contents { display: contents; }
+    .\32 xl\:table-cell { display: table-cell; }
     .\32 xl\:grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .\32 xl\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .\32 xl\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

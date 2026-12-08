@@ -166,12 +166,14 @@ async function main() {
   const ev = async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   const loaded = () => new Promise((r) => { const l = (m) => { if (m.method === "Page.loadEventFired" && m.sessionId === s) { listeners.splice(listeners.indexOf(l), 1); r(); } }; listeners.push(l); });
 
-  // Draw a surface at one width and read what the checks find; the canvas page is loaded fresh each time.
+  // Draw a surface at one width, open its first dialog so the shot and the checks see it, and read what the checks find;
+  // the canvas page is loaded fresh each time.
   async function render(messages, width, shot) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 }, s);
     const l = loaded(); await send("Page.navigate", { url: `${base}/site/playground/studio/canvas.html` }, s); await l;
     await ev(`(async () => { for (let i = 0; i < 100 && !window.canvasReady; i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; return 1; })()`);
     const errors = await ev(`(async () => { const errs = []; window.draw(${JSON.stringify(messages)}, { onError: (e) => errs.push(...e) }); await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return errs; })()`);
+    await ev(`(async () => { const d = document.querySelector("[data-root] dialog:not([open])"); if (d) { d.showModal(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); } return 1; })()`);
     const audits = await ev(`window.audit().flatMap((r) => r.findings.map((f) => ({ audit: r.id, rule: f.rule || r.id, detail: [f.detail, f.where].filter(Boolean).join(" · ") })))`);
     const canvas = await ev(CANVAS_CHECKS);
     const { cssContentSize } = await send("Page.getLayoutMetrics", {}, s);

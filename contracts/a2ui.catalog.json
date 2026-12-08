@@ -724,6 +724,11 @@
           "description": "raised lifts it off the page with a small shadow.",
           "default": "raised"
         },
+        "fill": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Fill the row's height and put the last child at the bottom, so the actions of cards side by side (plans, offers) line up however long each card is. The row takes align stretch.",
+          "default": false
+        },
         "children": {
           "type": "array",
           "items": {
@@ -3227,7 +3232,7 @@
             "subtle",
             "accent"
           ],
-          "description": "plain (the page's own background), subtle (a quieter band: a footer, a band of figures) or accent (the brand solid, for the one action a page ends with; its Headings take tone accent).",
+          "description": "plain (the page's ground, neutral step 2, one step below a card so a card stands off it), subtle (a band one step deeper: a footer, a band of figures) or accent (the brand solid, for the one action a page ends with; its Headings take tone accent).",
           "default": "plain"
         },
         "label": {
@@ -3633,7 +3638,15 @@
             "up",
             "down"
           ],
-          "description": "Which way it moved: up is good (green), down is bad (red).",
+          "description": "Which way it moved; its colour says whether that is good, by good.",
+          "default": "up"
+        },
+        "good": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "description": "Which way is good news: up (revenue, members) or down (load time, open tickets, churn). A change in the good direction is green, the other red.",
           "default": "up"
         },
         "note": {
@@ -3768,6 +3781,10 @@
               "child": {
                 "$ref": "#/$defs/ComponentId",
                 "description": "A component in the header instead of text (a select-all checkbox)."
+              },
+              "wide": {
+                "type": "boolean",
+                "description": "Shown only from the md breakpoint (768px): a column a phone can do without (an id, a date, a secondary figure), so the columns that matter fit without scrolling."
               }
             },
             "required": [
@@ -7512,7 +7529,7 @@
         {
           "id": "root",
           "gap": "md",
-          "align": "start",
+          "align": "stretch",
           "children": [
             "starter",
             "team",
@@ -7530,6 +7547,7 @@
             "starter-items",
             "starter-choose"
           ],
+          "fill": true,
           "component": "Card"
         },
         {
@@ -7595,6 +7613,7 @@
             "team-items",
             "team-choose"
           ],
+          "fill": true,
           "component": "Card"
         },
         {
@@ -7666,6 +7685,7 @@
             "business-items",
             "business-choose"
           ],
+          "fill": true,
           "component": "Card"
         },
         {
@@ -9677,6 +9697,7 @@
             "plans-starter-items",
             "plans-starter-choose"
           ],
+          "fill": true,
           "component": "Card"
         },
         {
@@ -9742,6 +9763,7 @@
             "plans-team-items",
             "plans-team-choose"
           ],
+          "fill": true,
           "component": "Card"
         },
         {
@@ -9813,6 +9835,7 @@
             "plans-business-items",
             "plans-business-choose"
           ],
+          "fill": true,
           "component": "Card"
         },
         {

@@ -34,6 +34,11 @@
       "default": "raised",
       "description": "raised lifts it off the page with a small shadow."
     },
+    "fill": {
+      "type": "boolean",
+      "default": false,
+      "description": "Fill the row's height and put the last child at the bottom, so the actions of cards side by side (plans, offers) line up however long each card is. The row takes align stretch."
+    },
     "children": {
       "type": "children",
       "description": "Content under the body, stacked: a form, a Row of actions."
@@ -60,6 +65,10 @@
       "tone": {
         "plain": "bg-neutral-1 border-neutral-2",
         "accent": "bg-accent-1-9 border-transparent fg-accent-1-contrast"
+      },
+      "fill": {
+        "true": "h-full flex flex-col",
+        "false": ""
       }
     },
     "children": [
@@ -150,7 +159,13 @@
         "element": "div",
         "when": "children",
         "class": "flex flex-col gap-4",
-        "slot": "children"
+        "slot": "children",
+        "variants": {
+          "fill": {
+            "true": "grow push-last",
+            "false": ""
+          }
+        }
       }
     ]
   },

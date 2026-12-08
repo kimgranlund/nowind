@@ -10,7 +10,7 @@
       "id": "root",
       "component": "row",
       "gap": "md",
-      "align": "start",
+      "align": "stretch",
       "children": [
         "starter",
         "team",
@@ -27,7 +27,8 @@
         "starter-cost",
         "starter-items",
         "starter-choose"
-      ]
+      ],
+      "fill": true
     },
     {
       "id": "starter-cost",
@@ -92,7 +93,8 @@
         "team-cost",
         "team-items",
         "team-choose"
-      ]
+      ],
+      "fill": true
     },
     {
       "id": "team-cost",
@@ -163,7 +165,8 @@
         "business-cost",
         "business-items",
         "business-choose"
-      ]
+      ],
+      "fill": true
     },
     {
       "id": "business-cost",

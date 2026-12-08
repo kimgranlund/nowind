@@ -1601,8 +1601,8 @@ def paint_audit():
                     if not ok: out.append((where, "step-by-job", f"fill {t} (fills take 1–5, 9–10, a1–a5; 11–12 only as an inverse surface with fg 1–2)", label))
                 elif prop == "border":
                     frame = any(re.fullmatch(r"rounded-(md|lg|xl)|border-[btyse]", x) for x in n.toks)
-                    ok = (5 <= k <= 8) or (k <= 2 and not alpha and ring) or (k == 2 and not alpha and frame)
-                    if not ok: out.append((where, "step-by-job", f"border {t} (borders take 5–8; 2 on a container or a rule; 1–2 only as a cut-out ring)", label))
+                    ok = (5 <= k <= 8) or (k <= 2 and not alpha and ring) or (k in (2, 3) and not alpha and frame)
+                    if not ok: out.append((where, "step-by-job", f"border {t} (borders take 5–8; 2 or 3 on a container or a rule; 1–2 only as a cut-out ring)", label))
                 else:
                     ok = k >= 6 if icon else (k in (8, 11, 12) or (k <= 2 and (inverse or bool(variant))))
                     if not ok: out.append((where, "step-by-job", f"{'icon' if icon else 'text'} {t} ({'icons take 6–12' if icon else 'text takes 11–12, 8 when quiet, 1–2 on an inverse surface'})", label))

@@ -57,6 +57,9 @@ for (const [side, ps] of Object.entries(box)) {
 // such as the A2UI runtime's, to the element inside it), so a block's parts (a card's) stack
 // in normal flow and their margins collapse. The class itself only records the step; the child rule is written below.
 for (const [s, v] of STEPS) add(`space-y-${s}`, `--_space-y: ${v}`);
+// push-last: in a flex column, the last child (through a display: contents wrapper too) goes to the bottom, so the
+// actions of cards in one row line up however long each card's content is. The child rule is written below.
+add("push-last", "--_push-last: auto");
 for (const [s, v] of STEPS) {
   add(`gap-${s}`, `gap: ${v}`);
   add(`gap-x-${s}`, `column-gap: ${v}`);
@@ -79,7 +82,7 @@ add("container-text", "width: min(100%, calc(var(--max-w-text) + 2 * var(--conta
 add("container-form", "width: min(100%, calc(var(--max-w-form) + 2 * var(--container-padding))); margin-inline: auto; padding-inline: var(--container-padding)");
 add("container-wide", "width: min(100%, var(--container-wide)); margin-inline: auto; padding-inline: var(--container-padding)");
 add("container-full", "width: 100%; margin-inline: auto; padding-inline: var(--container-padding)");
-for (const d of ["block", "inline-block", "inline", "flex", "inline-flex", "grid", "inline-grid", "contents"]) add(d, `display: ${d}`);
+for (const d of ["block", "inline-block", "inline", "flex", "inline-flex", "grid", "inline-grid", "contents", "table-cell"]) add(d, `display: ${d}`);
 for (let n = 1; n <= 12; n++) add(`grid-cols-${n}`, `grid-template-columns: repeat(${n}, minmax(0, 1fr))`);
 add("grid-cols-none", "grid-template-columns: none");
 for (let n = 1; n <= 12; n++) add(`col-span-${n}`, `grid-column: span ${n} / span ${n}`);
@@ -534,7 +537,7 @@ const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface
 // band, bg-neutral-12). The state class covers tints elsewhere.
 const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10|a[2-5])|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
-const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|reading-flow-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|(max-)?w-(1[2-9]|[2-9]\d)$|max-w-(none|full|screen|text|prose|form|container|measure)$|(start|end|inset)-(0|auto)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
+const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|table-cell|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|reading-flow-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|(max-)?w-(1[2-9]|[2-9]\d)$|max-w-(none|full|screen|text|prose|form|container|measure)$|(start|end|inset)-(0|auto)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
 const CQ_LAYOUT = LAYOUT.filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|grid-cols-|col-(span|start|end)-|basis-|gap-|items-|justify-|text-(start|center|end)$)/.test(c));
 const geometryCss = read("theme/theme.geometry.css");
@@ -1013,6 +1016,7 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 // A square item (aspect-square) keeps the minimum: its width comes from it, and stretching can't give it one.
 for (const [s, v] of STEPS) { const c = `.space-y-${s.replace(".", "\\.")}`; out.push(`  :where(${c} > :not(:last-child), ${c} > .contents:not(:last-child) > *) { margin-block-end: ${v}; }`); }
 for (const [lv, v] of Object.entries(LEVEL_STACK)) out.push(`  :where(.space-y-${lv} > :not(:last-child), .space-y-${lv} > .contents:not(:last-child) > *) { margin-block-end: ${v}; }`);
+out.push("  :where(.push-last > :last-child, .push-last > .contents:last-child > :last-child) { margin-block-start: auto; }");
 for (const c of [...H_ALL, "h-header", ...SIZE_ALL]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
 // anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
 // header instead (its base rule), never the browser's centred box over the bar.
@@ -1237,7 +1241,7 @@ const manifest = {
     none: "No group- or dark: variants. Dark mode comes from the theme's light-dark() tokens.",
   },
   categories: {
-    spacing: `p-, px-, py-, pt-, pr-, pb-, pl-, m-*, -m-*, m*-auto, gap-, gap-x-, gap-y-, space-y- (a margin after each child but the last, as Tailwind v4: how a card's parts stack, since a card takes no gap) with 0 and ${SPACE.join(", ")}, and Tailwind's numeric steps ${NUM.join(", ")} (each × --spacing, a quarter of the base size; px is 1px), which also size h-, w-, size-, min-w-, min-h-, max-w-, max-h-, inset-, top-, bottom-, start- and end- (height and width, not min-height); p-inset (margin − border, the padding between radius levels); scroll-mt-*, scroll-pt-* (where a linked element stops under sticky bars) with the same steps, no 0`,
+    spacing: `p-, px-, py-, pt-, pr-, pb-, pl-, m-*, -m-*, m*-auto, gap-, gap-x-, gap-y-, push-last (in a flex column, its last child goes to the bottom: the actions of cards in a row line up), space-y- (a margin after each child but the last, as Tailwind v4: how a card's parts stack, since a card takes no gap) with 0 and ${SPACE.join(", ")}, and Tailwind's numeric steps ${NUM.join(", ")} (each × --spacing, a quarter of the base size; px is 1px), which also size h-, w-, size-, min-w-, min-h-, max-w-, max-h-, inset-, top-, bottom-, start- and end- (height and width, not min-height); p-inset (margin − border, the padding between radius levels); scroll-mt-*, scroll-pt-* (where a linked element stops under sticky bars) with the same steps, no 0`,
     typeScale: `text-{${SIZES.join(", ")}} (sets size and line height)`,
     kicker: `text-{${KICKERS.filter((k) => D.has(`text-${k}`)).join(", ")}} (size and the kicker style)`,
     typeRoles: `text-{${ROLES.filter((r) => !KICKERS.includes(r)).join(", ")}} (every role companion)`,

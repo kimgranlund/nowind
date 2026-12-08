@@ -40,6 +40,10 @@
         "child": {
           "type": "id",
           "description": "A component in the header instead of text (a select-all checkbox)."
+        },
+        "wide": {
+          "type": "boolean",
+          "description": "Shown only from the md breakpoint (768px): a column a phone can do without (an id, a date, a secondary figure), so the columns that matter fit without scrolling."
         }
       }
     },
@@ -111,6 +115,11 @@
                       "sortable|!item.child": {
                         "true": "",
                         "false": "text-sm font-medium fg-neutral-8"
+                      },
+                      "item.wide": {
+                        "true": "hidden md:table-cell",
+                        "false": "",
+                        "undefined": ""
                       }
                     },
                     "attrs": {
@@ -208,11 +217,16 @@
                       },
                       "column.align": {
                         "start": "",
-                        "end": "text-end tabular-nums",
+                        "end": "text-end tabular-nums whitespace-nowrap",
                         "undefined": ""
                       },
                       "column.mono": {
                         "true": "font-mono",
+                        "false": "",
+                        "undefined": ""
+                      },
+                      "column.wide": {
+                        "true": "hidden md:table-cell",
                         "false": "",
                         "undefined": ""
                       }

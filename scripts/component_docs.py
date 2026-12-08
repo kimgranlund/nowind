@@ -775,8 +775,8 @@ COMPONENTS = [
       <tr><th class="text-start py-2 ps-5 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Invoice</th><th class="text-start py-2 ps-4 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Status</th><th class="text-end py-2 ps-4 pe-5 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Amount</th></tr>
     </thead>
     <tbody>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono border-b border-neutral-2">INV-1042</td><td class="py-2 ps-4 pe-4 border-b border-neutral-2">Paid</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2">$1,280.00</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono">INV-1043</td><td class="py-2 ps-4 pe-4">Pending</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums">$640.50</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono border-b border-neutral-2">INV-1042</td><td class="py-2 ps-4 pe-4 border-b border-neutral-2">Paid</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">$1,280.00</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono">INV-1043</td><td class="py-2 ps-4 pe-4">Pending</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">$640.50</td></tr>
     </tbody>
   </table>
 </div>""",
@@ -865,9 +865,9 @@ COMPONENTS = [
       </tr>
     </thead>
     <tbody>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 border-b border-neutral-2">Contoso</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2">48</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4 border-b border-neutral-2">Fabrikam</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2">12</td></tr>
-      <tr class="transition state"><td class="py-2 ps-5 pe-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums">7</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4 border-b border-neutral-2">Contoso</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">48</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4 border-b border-neutral-2">Fabrikam</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-2 whitespace-nowrap">12</td></tr>
+      <tr class="transition state"><td class="py-2 ps-5 pe-4">Northwind</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">7</td></tr>
     </tbody>
   </table>
 </div>""",

@@ -506,7 +506,7 @@
       {
         "job": "border",
         "classes": "border-{palette}-N",
-        "steps": "5–8, a5–a8; 2 on a container (a card, panel, table or region) or a rule between its parts, the lighter frame",
+        "steps": "5–8, a5–a8; 2 on a container (a card, panel, table or region) or a rule between its parts, the lighter frame; 3 for a rule that may sit on the page ground (step 2), such as a divider, so it shows there too",
         "exception": "1–2 as a cut-out ring the colour of the surface (rounded-full, border-2)"
       },
       {

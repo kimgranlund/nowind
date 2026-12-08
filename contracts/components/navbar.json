@@ -139,7 +139,7 @@
           {
             "part": "brand",
             "element": "a",
-            "class": "inline-flex items-center gap-1 px-3 min-w-0 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
+            "class": "inline-flex items-center gap-1 px-3 shrink-0 whitespace-nowrap no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
               "href": "#"
             },
@@ -152,8 +152,7 @@
               {
                 "part": "brand-label",
                 "element": "span",
-                "text": "{brand}",
-                "class": "truncate"
+                "text": "{brand}"
               }
             ]
           },

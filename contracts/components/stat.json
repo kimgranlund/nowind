@@ -25,7 +25,16 @@
     },
     "trend": {
       "type": "enum",
-      "description": "Which way it moved: up is good (green), down is bad (red).",
+      "description": "Which way it moved; its colour says whether that is good, by good.",
+      "values": [
+        "up",
+        "down"
+      ],
+      "default": "up"
+    },
+    "good": {
+      "type": "enum",
+      "description": "Which way is good news: up (revenue, members) or down (load time, open tickets, churn). A change in the good direction is green, the other red.",
       "values": [
         "up",
         "down"
@@ -65,9 +74,13 @@
             "class": "inline-flex items-baseline text-sm",
             "when": "change",
             "variants": {
-              "trend": {
+              "trend|good=up": {
                 "up": "fg-success-11",
                 "down": "fg-danger-11"
+              },
+              "trend|good=down": {
+                "up": "fg-danger-11",
+                "down": "fg-success-11"
               }
             },
             "children": [

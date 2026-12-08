@@ -56,7 +56,7 @@
           {
             "part": "before",
             "element": "span",
-            "class": "grow border-t border-neutral-2",
+            "class": "grow border-t border-neutral-3",
             "attrs": {
               "aria-hidden": "true"
             }
@@ -69,7 +69,7 @@
           {
             "part": "after",
             "element": "span",
-            "class": "grow border-t border-neutral-2",
+            "class": "grow border-t border-neutral-3",
             "attrs": {
               "aria-hidden": "true"
             }
