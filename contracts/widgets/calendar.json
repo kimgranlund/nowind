@@ -16,8 +16,7 @@
           "header": false,
           "children": [
             "c-day",
-            "c-date",
-            "c-month"
+            "c-when"
           ]
         },
         {
@@ -25,6 +24,15 @@
           "component": "text",
           "text": "Monday",
           "variant": "title"
+        },
+        {
+          "id": "c-when",
+          "component": "column",
+          "gap": "3xs",
+          "children": [
+            "c-date",
+            "c-month"
+          ]
         },
         {
           "id": "c-date",

@@ -24,17 +24,17 @@
       "body": "For one person trying it out.",
       "elevation": "flat",
       "children": [
-        "starter-price",
-        "starter-unit",
+        "starter-cost",
         "starter-items",
         "starter-choose"
       ]
     },
+    {"id": "starter-cost", "component": "row", "gap": "3xs", "align": "baseline", "children": ["starter-price", "starter-unit"]},
     {
       "id": "starter-price",
       "component": "text",
       "text": "€0",
-      "variant": "title"
+      "variant": "figure"
     },
     {
       "id": "starter-unit",
@@ -79,17 +79,17 @@
       "body": "For teams shipping every week.",
       "elevation": "raised",
       "children": [
-        "team-price",
-        "team-unit",
+        "team-cost",
         "team-items",
         "team-choose"
       ]
     },
+    {"id": "team-cost", "component": "row", "gap": "3xs", "align": "baseline", "children": ["team-price", "team-unit"]},
     {
       "id": "team-price",
       "component": "text",
       "text": "€12",
-      "variant": "title"
+      "variant": "figure"
     },
     {
       "id": "team-unit",
@@ -140,17 +140,17 @@
       "body": "For companies with many teams.",
       "elevation": "flat",
       "children": [
-        "business-price",
-        "business-unit",
+        "business-cost",
         "business-items",
         "business-choose"
       ]
     },
+    {"id": "business-cost", "component": "row", "gap": "3xs", "align": "baseline", "children": ["business-price", "business-unit"]},
     {
       "id": "business-price",
       "component": "text",
       "text": "€24",
-      "variant": "title"
+      "variant": "figure"
     },
     {
       "id": "business-unit",

@@ -469,6 +469,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     const visible = (e) => { const c = cs(e); return c.display !== "none" && c.visibility !== "hidden" && R(e).width > 0; };
     const skip = (e) => !!e.closest(".scope, [data-role-demo], dialog:not([open]), [popover]:not(:popover-open), script, style, template, svg, pre");
     const ctx = document.createElement("canvas").getContext("2d");
+    const unit = (() => { const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;inline-size:var(--spacing)"; document.body.append(p); const w = p.getBoundingClientRect().width || 4; p.remove(); return w; })();
     const metrics = (el) => { const c = cs(el); ctx.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const m = ctx.measureText("H"); return { asc: m.fontBoundingBoxAscent, desc: m.fontBoundingBoxDescent, cap: m.actualBoundingBoxAscent }; };
     const firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest(".icon, [aria-hidden=true], .sr-only, select, option, datalist, template")) return n; return null; };
     const lineRect = (n) => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getClientRects()[0]; };
@@ -584,6 +585,26 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           const counts = {}; rows.forEach((x) => counts[x.x] = (counts[x.x] || 0) + 1);
           const [mode, n] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
           if (n >= 2) for (const x of rows) if (Math.abs(x.x - mode) > 1.5 && Math.abs(x.x - mode) < 40) { out.push({ rule: "start-edge", where: where(x.k), detail: `text starts ${(x.x - mode).toFixed(0)}px off the column's edge` }); }
+        }
+      }
+      // stretch: a painted pill holding text (a badge, a tag) pulled wider than its content by a column's stretch.
+      if (e.matches(".rounded-full") && !e.matches("button, a, input, select, textarea, progress, meter, [role=progressbar], [role=slider]") && r.height < 48 && firstText(e) && (bg || px(c.borderTopWidth) > 0)) {
+        const rg = document.createRange(); rg.selectNodeContents(e);
+        const natural = rg.getBoundingClientRect().width + px(c.paddingInlineStart) + px(c.paddingInlineEnd) + px(c.borderLeftWidth) + px(c.borderRightWidth);
+        if (r.width > natural + 12 && Math.abs(r.width - r.height) > 2) out.push({ rule: "stretch", where: where(e), detail: `${r.width.toFixed(0)}px wide around ${natural.toFixed(0)}px of content: give it w-fit, or put it in a row` });
+      }
+      // proximity: a value and the smaller line that qualifies it (a price and its unit, a figure and its label) spaced as
+      // far apart as two groups; a heading and its lead are a group of their own and keep their spacing. Lines of one group sit space-y-1 apart in their own block; groups sit space-y-4 apart.
+      if ((c.display === "block" || (c.display.includes("flex") && c.flexDirection.startsWith("column"))) && e.children.length >= 2 && !e.matches("ul, ol, table, tbody, nav, dl")) {
+        const leaf = (k) => visible(k) && !isControl(k) && !k.matches("pre, code, kbd") && !px(cs(k).paddingTop) && !px(cs(k).borderTopWidth) && !k.querySelector(":not(span, strong, em, b, i, code, abbr, time, small, br)") && firstText(k) && cs(k).position !== "absolute";
+        const flat = (el) => [...el.children].flatMap((k) => cs(k).display === "contents" ? flat(k) : [k]);  // a runtime wraps each child in a display: contents box
+        const kids = flat(e).filter(visible);
+        for (let i = 1; i < kids.length; i++) {
+          const a = kids[i - 1], b = kids[i];
+          if (!leaf(a) || !leaf(b)) continue;
+          const fa = px(cs(firstText(a).parentElement).fontSize), fb = px(cs(firstText(b).parentElement).fontSize);
+          const space = R(b).top - R(a).bottom;
+          if (!a.matches("h1, h2, h3, h4, h5, h6, legend") && fb < 0.9 * fa && fb <= 0.9 * px(cs(document.body).fontSize) && space >= 4 * unit - 0.5) { out.push({ rule: "proximity", where: where(b), detail: `“${a.textContent.trim().slice(0, 16)}” and the smaller line under it sit ${space.toFixed(0)}px apart, a group's spacing: put them in one block spaced space-y-1, or in a baseline row` }); break; }
         }
       }
     }

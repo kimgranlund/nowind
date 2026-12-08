@@ -6857,9 +6857,17 @@
           "id": "root",
           "gap": "sm",
           "children": [
-            "title",
-            "hint",
+            "head",
             "form"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "head",
+          "gap": "3xs",
+          "children": [
+            "title",
+            "hint"
           ],
           "component": "Column"
         },
@@ -7423,17 +7431,26 @@
           "body": "For one person trying it out.",
           "elevation": "flat",
           "children": [
-            "starter-price",
-            "starter-unit",
+            "starter-cost",
             "starter-items",
             "starter-choose"
           ],
           "component": "Card"
         },
         {
+          "id": "starter-cost",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "starter-price",
+            "starter-unit"
+          ],
+          "component": "Row"
+        },
+        {
           "id": "starter-price",
           "text": "€0",
-          "variant": "title",
+          "variant": "figure",
           "component": "Text"
         },
         {
@@ -7478,17 +7495,26 @@
           "body": "For teams shipping every week.",
           "elevation": "raised",
           "children": [
-            "team-price",
-            "team-unit",
+            "team-cost",
             "team-items",
             "team-choose"
           ],
           "component": "Card"
         },
         {
+          "id": "team-cost",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "team-price",
+            "team-unit"
+          ],
+          "component": "Row"
+        },
+        {
           "id": "team-price",
           "text": "€12",
-          "variant": "title",
+          "variant": "figure",
           "component": "Text"
         },
         {
@@ -7539,17 +7565,26 @@
           "body": "For companies with many teams.",
           "elevation": "flat",
           "children": [
-            "business-price",
-            "business-unit",
+            "business-cost",
             "business-items",
             "business-choose"
           ],
           "component": "Card"
         },
         {
+          "id": "business-cost",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "business-price",
+            "business-unit"
+          ],
+          "component": "Row"
+        },
+        {
           "id": "business-price",
           "text": "€24",
-          "variant": "title",
+          "variant": "figure",
           "component": "Text"
         },
         {
@@ -7609,14 +7644,22 @@
           "id": "root",
           "gap": "sm",
           "children": [
-            "title",
-            "hint",
+            "head",
             "mentions",
             "rule-1",
             "summary",
             "rule-2",
             "language",
             "actions"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "head",
+          "gap": "3xs",
+          "children": [
+            "title",
+            "hint"
           ],
           "component": "Column"
         },
@@ -9023,9 +9066,17 @@
           "id": "news",
           "gap": "sm",
           "children": [
-            "news-title",
-            "news-hint",
+            "news-head",
             "news-form"
+          ],
+          "component": "Column"
+        },
+        {
+          "id": "news-head",
+          "gap": "3xs",
+          "children": [
+            "news-title",
+            "news-hint"
           ],
           "component": "Column"
         },
@@ -9478,17 +9529,26 @@
           "body": "For one person trying it out.",
           "elevation": "flat",
           "children": [
-            "plans-starter-price",
-            "plans-starter-unit",
+            "plans-starter-cost",
             "plans-starter-items",
             "plans-starter-choose"
           ],
           "component": "Card"
         },
         {
+          "id": "plans-starter-cost",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "plans-starter-price",
+            "plans-starter-unit"
+          ],
+          "component": "Row"
+        },
+        {
           "id": "plans-starter-price",
           "text": "€0",
-          "variant": "title",
+          "variant": "figure",
           "component": "Text"
         },
         {
@@ -9533,17 +9593,26 @@
           "body": "For teams shipping every week.",
           "elevation": "raised",
           "children": [
-            "plans-team-price",
-            "plans-team-unit",
+            "plans-team-cost",
             "plans-team-items",
             "plans-team-choose"
           ],
           "component": "Card"
         },
         {
+          "id": "plans-team-cost",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "plans-team-price",
+            "plans-team-unit"
+          ],
+          "component": "Row"
+        },
+        {
           "id": "plans-team-price",
           "text": "€12",
-          "variant": "title",
+          "variant": "figure",
           "component": "Text"
         },
         {
@@ -9594,17 +9663,26 @@
           "body": "For companies with many teams.",
           "elevation": "flat",
           "children": [
-            "plans-business-price",
-            "plans-business-unit",
+            "plans-business-cost",
             "plans-business-items",
             "plans-business-choose"
           ],
           "component": "Card"
         },
         {
+          "id": "plans-business-cost",
+          "gap": "3xs",
+          "align": "baseline",
+          "children": [
+            "plans-business-price",
+            "plans-business-unit"
+          ],
+          "component": "Row"
+        },
+        {
           "id": "plans-business-price",
           "text": "€24",
-          "variant": "title",
+          "variant": "figure",
           "component": "Text"
         },
         {
@@ -10181,8 +10259,7 @@
               "header": false,
               "children": [
                 "c-day",
-                "c-date",
-                "c-month"
+                "c-when"
               ],
               "component": "Widget"
             },
@@ -10191,6 +10268,15 @@
               "text": "Monday",
               "variant": "title",
               "component": "Text"
+            },
+            {
+              "id": "c-when",
+              "gap": "3xs",
+              "children": [
+                "c-date",
+                "c-month"
+              ],
+              "component": "Column"
             },
             {
               "id": "c-date",

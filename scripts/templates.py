@@ -1280,7 +1280,7 @@ def component_page(c, prefix="c"):
                  + ([("donts", "Don't")] if cx["donts"] else []) + ([("built-from", "Built from")] if built else []) + [("classes", "Classes")])
     extras = c.get("examples", [])
     all_html = c["html"] + "".join(x["html"] for x in extras)
-    chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
+    chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
     def example(sid, label, html_, summary=None):
         return section(sid, label, *([p(summary)] if summary else []),
             f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
@@ -1317,9 +1317,9 @@ def component_page(c, prefix="c"):
         *([section("built-from", "Built from",
             p(f"The components{' and patterns' if c.get('patterns') else ''} this {({'b': 'block', 'w': 'widget'}).get(prefix, 'pattern')} puts together. Each page has the parts on their own, with what to use them for."),
             '<div class="flex flex-wrap gap-2">' + " ".join(
-                f'<a href="c-{s}.html" class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {cc["icon"]} fg-accent-1-11"></i><span>{cc["name"]}</span></a>'
+                f'<a href="c-{s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {cc["icon"]} fg-accent-1-11"></i><span>{cc["name"]}</span></a>'
                 for s in c.get("components", []) for cc in COMPONENTS if cc["slug"] == s) + " ".join(
-                f'<a href="p-{s}.html" class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {pp["icon"]} fg-accent-1-11"></i><span>{pp["name"]}</span></a>'
+                f'<a href="p-{s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {pp["icon"]} fg-accent-1-11"></i><span>{pp["name"]}</span></a>'
                 for s in c.get("patterns", []) for pp in PATTERNS if pp["slug"] == s) + "</div>")] if built else []),
         section("classes", "Classes",
             p(f"Every class in the examples, {len(classes_of(all_html))} in all. Each one links to its declarations in <a href=\"classes.html\">Classes</a> or <a href=\"roles.html\">Role classes</a>."),

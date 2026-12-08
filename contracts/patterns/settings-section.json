@@ -16,14 +16,22 @@
       "component": "column",
       "gap": "sm",
       "children": [
-        "title",
-        "hint",
+        "head",
         "mentions",
         "rule-1",
         "summary",
         "rule-2",
         "language",
         "actions"
+      ]
+    },
+    {
+      "id": "head",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "title",
+        "hint"
       ]
     },
     {

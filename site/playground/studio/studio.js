@@ -9,6 +9,10 @@ const summary = document.querySelector("[data-check-summary]");
 const note = document.querySelector("[data-export-note]");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let last = null, errors = [], look = { scheme: "", tier: "product" };
+// The repair loop: the first check of a new drawing sends what it found back to the agent (chat.js's repair), at most
+// ROUNDS times in a row, so a drawing that keeps failing stops and shows its findings instead of spending more turns.
+const ROUNDS = 2;
+let fresh = false, rounds = 0, awaiting = false;
 
 const ready = new Promise((resolve) => {
   const done = () => frame.contentWindow?.canvasReady && resolve(frame.contentWindow);
@@ -41,11 +45,17 @@ function check(win) {
   const ran = runs.map((r) => r.id);
   summary.textContent = found.length ? `${found.length} finding${found.length === 1 ? "" : "s"}` : `No findings: catalog, ${ran.join(", ")}`;
   list.hidden = false;
+  if (fresh && found.length && rounds < ROUNDS && last.repair) {
+    const width = frame.style.inlineSize || "the full width";
+    const text = `The canvas checks found ${found.length} problem${found.length === 1 ? "" : "s"} in surface ${last.surfaceId} at ${width}, tier ${look.tier}. Redraw the same surface with render_ui so none remain; keep everything else as it is.\n${found.map((f) => `- ${f.kind} ${f.rule}: ${f.detail}`).join("\n")}`;
+    if (last.repair(text, `Fix ${found.length} canvas finding${found.length === 1 ? "" : "s"}`)) { rounds++; awaiting = true; }
+  }
+  fresh = false;
   list.innerHTML = (found.length ? found : [{ kind: "All clear", rule: "", detail: `The drawing passes the catalog check and the ${ran.join(", ")} audits at this width.` }]).map((f, i) =>
     `<li class="flex items-first-line gap-2 px-5 py-3 text-base${i ? " border-t border-neutral-4" : ""}"><i class="icon ph ${found.length ? "ph-warning fg-warning-11" : "ph-check-circle fg-success-11"}"></i><div class="flex flex-col gap-0.5 grow min-w-0"><span class="font-medium">${esc(f.kind)}${f.rule ? ` <code class="text-sm font-mono fg-neutral-11">${esc(f.rule)}</code>` : ""}</span><span class="text-sm fg-neutral-11 break-words">${esc(f.detail)}</span></div></li>`).join("");
 }
 
-host.addEventListener("nowind:surface", (e) => { last = e.detail; draw(); });
+host.addEventListener("nowind:surface", (e) => { last = e.detail; fresh = true; if (awaiting) awaiting = false; else rounds = 0; draw(); });
 
 const press = (attr, value) => { for (const b of document.querySelectorAll(`[${attr}]`)) b.setAttribute("aria-pressed", String(b.getAttribute(attr) === value)); };
 document.addEventListener("click", async (e) => {

@@ -14,9 +14,17 @@
       "component": "column",
       "gap": "sm",
       "children": [
-        "title",
-        "hint",
+        "head",
         "form"
+      ]
+    },
+    {
+      "id": "head",
+      "component": "column",
+      "gap": "3xs",
+      "children": [
+        "title",
+        "hint"
       ]
     },
     {

@@ -95,6 +95,8 @@ const SELF_TEST = `(async () => {
     "measure": () => add('<p style="width:1200px">' + "Long running text. ".repeat(20) + "</p>"),
     "double-edge": () => add('<div class="border rounded-md"><div class="border-b border-neutral-6 p-4">Footer</div></div>'),
     "margin-gap": () => add('<div class="flex flex-col gap-3"><p class="mb-3">One</p><p>Two</p></div>'),
+    "stretch": () => add('<div class="flex flex-col"><span class="inline-flex items-center h-6 px-2 rounded-full border bg-neutral-3 border-neutral-6 text-sm">Stretched</span></div>'),
+    "proximity": () => add('<div class="flex flex-col gap-4"><span class="block text-lg font-semibold">€12</span><span class="block text-sm fg-neutral-11">per seat a month</span></div>'),
   };
   const out = {};
   for (const [k, f] of Object.entries(breaks)) {

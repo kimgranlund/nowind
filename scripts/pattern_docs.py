@@ -337,9 +337,9 @@ PATTERNS = [
         "html": f"""<section class="flex flex-col gap-4 max-w-form" aria-labelledby="pat-members">
   <div class="flex items-center justify-between gap-4"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-user-plus"></i><span>Invite</span></button></div>
   <ul class="flex flex-col list-none p-0">
-{person_row("AL", "accent-2", "Ada Lovelace", "ada@example.com", f'<span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>Owner</span></span>')}
-{person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", f'<span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-neutral-3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>')}
-{person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", f'<span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-warning-3 border-warning-6 fg-warning-11"><span>Pending</span></span>')}
+{person_row("AL", "accent-2", "Ada Lovelace", "ada@example.com", f'<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-medium bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>Owner</span></span>')}
+{person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", f'<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-medium bg-neutral-3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>')}
+{person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", f'<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-medium bg-warning-3 border-warning-6 fg-warning-11"><span>Pending</span></span>')}
   </ul>
 </section>""",
         "use": ["Truncate the name and the supporting line, so the badge and actions stay on the row."],
@@ -490,19 +490,19 @@ PATTERNS = [
       <tr class="border-t border-neutral-2 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
         <td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select Contoso" checked></td>
         <td class="py-2 px-4">Contoso</td>
-        <td class="py-2 px-4"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><span>Active</span></span></td>
+        <td class="py-2 px-4"><span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><span>Active</span></span></td>
         <td class="py-2 ps-4 pe-5 text-end tabular-nums">48</td>
       </tr>
       <tr class="border-t border-neutral-2 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
         <td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select Fabrikam"></td>
         <td class="py-2 px-4">Fabrikam</td>
-        <td class="py-2 px-4"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-info-3 border-info-6 fg-info-11"><span>Trial</span></span></td>
+        <td class="py-2 px-4"><span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-medium bg-info-3 border-info-6 fg-info-11"><span>Trial</span></span></td>
         <td class="py-2 ps-4 pe-5 text-end tabular-nums">12</td>
       </tr>
       <tr class="border-t border-neutral-2 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
         <td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select Northwind"></td>
         <td class="py-2 px-4">Northwind</td>
-        <td class="py-2 px-4"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-danger-3 border-danger-6 fg-danger-11"><span>Overdue</span></span></td>
+        <td class="py-2 px-4"><span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-medium bg-danger-3 border-danger-6 fg-danger-11"><span>Overdue</span></span></td>
         <td class="py-2 ps-4 pe-5 text-end tabular-nums">7</td>
       </tr>
       </tbody>
@@ -527,7 +527,7 @@ PATTERNS = [
         "components": ["card", "description-list", "badge"],
         "summary": "One record's facts in a card: its name and status, then terms and values that stack on a phone and sit side by side from <code>sm</code> up.",
         "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-6" aria-labelledby="pat-inv">
-  <div class="flex flex-wrap items-center gap-4"><h3 id="pat-inv" class="grow text-lg font-semibold">Invoice 1042</h3><span class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span></div>
+  <div class="flex flex-wrap items-center gap-4"><h3 id="pat-inv" class="grow text-lg font-semibold">Invoice 1042</h3><span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span></div>
   <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3">
 {detail("Client", "Northwind Traders")}
 {detail("Issued", "2 March 2027")}

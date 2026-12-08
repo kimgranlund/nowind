@@ -827,6 +827,16 @@
         "id": "margin-gap",
         "rule": "A child of a flex or grid container with a gap carries no margin in that direction: the gap is the spacing, and a margin on top of it doubles up.",
         "status": "decided"
+      },
+      {
+        "id": "stretch",
+        "rule": "A painted pill holding text (a badge, a tag) is as wide as its content: a column's stretch never pulls it wider. Badge and Tag carry w-fit; a square marker sized on purpose (an avatar, a step number) is exempt.",
+        "status": "decided"
+      },
+      {
+        "id": "proximity",
+        "rule": "A value and the smaller line that qualifies it (a price and its unit, a figure and its label) sit closer than two groups: one block spaced space-y-1, or a baseline row. Two such lines four spacing units or more apart read as two groups. A heading and its lead are a group of their own and keep their spacing.",
+        "status": "decided"
       }
     ]
   }

@@ -117,7 +117,7 @@
           notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents)?.updateComponents.components)}]`);
           el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p class="inline-flex items-center gap-1 text-sm fg-neutral-11"><i class="icon icon-sm ph ph-frame-corners"></i><span>Drew ${esc(e.surfaceId)} on the canvas</span></p>`);
           const { lib, Surface } = await a2ui();
-          canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { surfaceId: e.surfaceId, messages: e.messages, lib, Surface, onAction: (a) => act(a, e.surfaceId) } }));
+          canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { surfaceId: e.surfaceId, messages: e.messages, lib, Surface, onAction: (a) => act(a, e.surfaceId), repair } }));
           return;
         }
         const box = el.querySelector("[data-surfaces]");
@@ -264,6 +264,15 @@
   let a2uiLib = null;
   const a2ui = () => (a2uiLib ||= import(new URL("../../shared/a2ui.js", here)).then(async (mod) => ({ lib: await mod.loadCatalog(), Surface: mod.Surface })).catch((e) => { a2uiLib = null; throw e; }));
 
+  // The canvas's checks found something in a drawing: with a live gateway the findings go back to the agent as the next
+  // turn, once the current one ends, so it redraws. Returns false in the replay, which has no agent to ask.
+  let pending = null;
+  function repair(text, shown) {
+    if (mode !== "live") return false;
+    if (busy) pending = [text, shown]; else ask(text, shown);
+    return true;
+  }
+
   // A pressed button on a surface: the action becomes the next user turn, as A2UI hosts do.
   function act(a, surfaceId) {
     if (busy) return;
@@ -291,6 +300,7 @@
       busy = null;
       held.forEach((s) => (s.disabled = false));
       if (mode === "replay") prefill();
+      if (pending) { const p = pending; pending = null; setTimeout(() => ask(...p)); }
     }
   }
 

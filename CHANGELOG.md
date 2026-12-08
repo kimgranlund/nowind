@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Badges and tags hug their label.** Badge and Tag carry `w-fit`, so a column never stretches them across a card; every example badge and tag has it too.
+- **Two new layout checks.** `stretch` finds a pill holding text pulled wider than its content, and `proximity` finds a value and the smaller line that qualifies it (a price and its unit) spaced as far apart as two groups. Both run in `?audit=layout`, `review.mjs form` and the studio's canvas, and the review's self-test breaks each.
+- **Pricing plans put the price and its unit on one baseline.** The pricing pattern's tree, and the blocks and replay built from it, group them in a baseline row with the price at figure size, as the docs example does. The settings section and newsletter patterns group their title with its hint, and the calendar widget its date with its month, the same way.
+- **The design studio repairs its drawings.** With a live gateway, what the canvas checks find in a new drawing goes back to the agent as its next turn, at most twice in a row.
 - **Design studio in the Playground.** `site/playground/studio/`: describe a screen and the agent draws it with `render_ui` from the A2UI catalog's blocks and patterns on a canvas beside the chat: a page of its own in a frame, so the drawing's breakpoints answer to the canvas width. The studio checks the drawing against the type, geometry and layout contracts at the width (full, 768, 375), colour mode and tier you pick, and copies it as HTML or as A2UI messages. Without a gateway it replays a sample session built from the hero, pricing and dashboard blocks. Pages can now ask for the audits themselves with `data-audit` on the root, as well as `?audit=`.
 ## 0.39.0 (2026-12-08)
 
