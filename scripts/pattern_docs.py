@@ -318,7 +318,7 @@ PATTERNS = [
   <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
   <div class="overflow-x-auto rounded-md border border-neutral-4">
     <table class="w-full">
-      <thead class="bg-neutral-2"><tr><th class="h-8 ps-5 pe-4 text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
+      <thead class="bg-neutral-2"><tr><th class="h-8 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
       <tbody>
         <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1042</td><td class="h-8 px-4">Northwind</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
         <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1041</td><td class="h-8 px-4">Contoso</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€860</td></tr>
@@ -458,7 +458,7 @@ PATTERNS = [
     <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-trash"></i><span>Delete</span></button>
   </div>
   <table class="w-full">
-    <thead class="bg-neutral-2"><tr><td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Folder</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-11">Files</th></tr></thead>
+    <thead class="bg-neutral-2"><tr><td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-8">Folder</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Files</th></tr></thead>
     <tbody>
 {check_row("a", "Invoices", True, "128")}
 {check_row("b", "Contracts", True, "42")}
@@ -474,17 +474,17 @@ PATTERNS = [
         "components": ["text-field", "button", "sortable-table", "form-controls", "badge", "pagination"],
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
         "html": f"""<div class="flex flex-col rounded-md border border-neutral-4 bg-neutral-1">
-  <div class="flex flex-wrap items-center gap-3 p-inset border-b border-neutral-4">
-    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" placeholder="Search customers" aria-label="Search customers"></div>
-    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11 gap-1"><i class="icon ph ph-funnel"></i><span>Filter</span></button>
+  <div class="flex items-center ps-5 pe-5 py-1 border-b border-neutral-4">
+    <i class="icon ph ph-magnifying-glass me-1 fg-neutral-11" aria-hidden="true"></i><input class="grow self-stretch min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base" type="search" placeholder="Search customers" aria-label="Search customers">
+    <button class="inline-flex items-center gap-0.5 h-8 px-0 ms-4 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer" type="button" aria-haspopup="menu"><i class="icon ph ph-funnel" aria-hidden="true"></i><span class="font-medium">Filter</span></button>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full">
       <thead class="bg-neutral-2"><tr>
         <td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select all customers"></td>
-        <th aria-sort="ascending" class="h-8 px-4 py-0 text-start"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><span>Customer</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
-        <th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Status</th>
-        <th aria-sort="none" class="h-8 ps-4 pe-5 py-0 text-end"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
+        <th aria-sort="ascending" class="h-8 px-4 py-0 text-start"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><span>Customer</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
+        <th class="h-8 px-4 text-start text-sm font-medium fg-neutral-8">Status</th>
+        <th aria-sort="none" class="h-8 ps-4 pe-5 py-0 text-end"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-8 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
       </tr></thead>
       <tbody>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
@@ -508,8 +508,8 @@ PATTERNS = [
       </tbody>
     </table>
   </div>
-  <div class="flex flex-wrap items-center justify-between gap-4 p-inset border-t border-neutral-4">
-    <span class="ps-4 text-sm fg-neutral-11 tabular-nums">1–3 of 48</span>
+  <div class="flex flex-wrap items-center justify-between gap-4 ps-5 pe-3.5 py-1 border-t border-neutral-4">
+    <span class="text-sm fg-neutral-11 tabular-nums">1–3 of 48</span>
     <nav aria-label="Pagination" class="inline-flex items-center gap-1">
       <a href="#" class="inline-flex items-center justify-center size-8 p-0 shrink-0 state border border-transparent rounded-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Previous"><i class="icon icon-sm ph ph-caret-left"></i></a>
       <a href="#" aria-current="page" class="inline-flex items-center justify-center size-8 p-0 shrink-0 border border-transparent rounded-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">1</a>

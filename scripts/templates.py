@@ -314,7 +314,7 @@ def table(headers, rows, align=None):
     # Cells pad px-4 between columns and the table's outer sides one step below a card (ps-5, pe-5), as Table does.
     last_col = len(headers) - 1
     pad = lambda k: "px-5" if last_col == 0 else "ps-5 pe-4" if k == 0 else "ps-4 pe-5" if k == last_col else "px-4"
-    ths = "".join(f'<th scope="col" class="text-{a} {pad(k)} py-3 border-b text-sm font-semibold fg-neutral-11">{h}</th>' for k, (h, a) in enumerate(zip(headers, align)))
+    ths = "".join(f'<th scope="col" class="text-{a} {pad(k)} py-3 border-b text-sm font-semibold fg-neutral-8">{h}</th>' for k, (h, a) in enumerate(zip(headers, align)))
     trs = []
     for n, r in enumerate(rows):
         last = n == len(rows) - 1

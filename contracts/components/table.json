@@ -110,7 +110,7 @@
                       },
                       "sortable|!item.child": {
                         "true": "py-0",
-                        "false": "text-sm font-medium fg-neutral-11"
+                        "false": "text-sm font-medium fg-neutral-8"
                       }
                     },
                     "attrs": {
@@ -129,11 +129,11 @@
                         },
                         "variants": {
                           "sortable|item.label=@sort": {
-                            "true": "fg-neutral-12",
+                            "true": "fg-neutral-8 hover:fg-accent-1-11",
                             "false": ""
                           },
                           "sortable|item.label!=@sort": {
-                            "true": "fg-neutral-11 hover:fg-accent-1-11",
+                            "true": "fg-neutral-8 hover:fg-accent-1-11",
                             "false": ""
                           }
                         },

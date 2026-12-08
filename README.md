@@ -50,7 +50,7 @@ The link pins release `v0.34.0`. Or copy `dist/nowind.min.css` into your project
 Most pages want that one link. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
-<!-- Classless: plain HTML looks finished (theme, reset, element defaults; about 19 KiB gzipped) -->
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults; about 21 KiB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.34.0/dist/nowind.theme.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.34.0/dist/nowind.reset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.34.0/dist/nowind.defaults.min.css">
