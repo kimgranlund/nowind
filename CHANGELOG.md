@@ -11,6 +11,7 @@
 - **Don't frames draw a 1px dashed border** (was 2px), so the text inside lines up with the examples' frames.
 - **Calendar and dot-grid columns line up.** Every dot carries a border width (transparent on a filled or current dot), so a row mixing past, today and future days no longer draws its columns up to 2px apart.
 - **Rich text's quote lines up with its list.** The blockquote pads `ps-5` inside its 4px rule (was `ps-6`), so its text starts where the list items' text does.
+- **Tables and code blocks inset one step below cards.** A table's first and last cells pad their outer side `ps-5`/`pe-5` (was 6), and a code block's caption and code pad `5` (was 4), between a control's `px-4` and a card's `p-6`; the docs' code frames follow. The layout audit's `shared-edge` rule, which held a table's text to a card's edge, is retired.
 - **A small select keeps its height.** A base select no longer takes the browser's own minimum height (24px) and block padding, so an `h-6` select in a field's slot is `h-6` at every root size instead of growing to the field's height at a small root.
 - **Badge recipe note.** `badge` says to add `ps-0 pe-2.5` for a badge with a leading icon, as the Badge contract draws it (it said `px-2.5`); the recipes page's Paid badge does.
 - **Showcase touches.** The media card's footer bar pads `py-3` like the other footer bars, with a `gap-4` between its two ends; the A2UI demo's data view pads `px-4 py-3` like a code block; the showcase's formatting toolbar pads `p-inset`, as a `rounded-md` container holding `rounded-sm` buttons does.

@@ -139,7 +139,9 @@ const COLLECT = `(async () => {
     if (!visible(p) || p.closest("[data-nwstat-skip]")) continue;
     const c = getComputedStyle(p);
     if (!(c.display === "block" || (c.display.includes("flex") && c.flexDirection.startsWith("column")))) continue;
-    const kids = [...p.children].filter(visible).filter((k) => { const kc = getComputedStyle(k); return kc.position === "static" && !kc.display.startsWith("inline") && k.textContent.trim(); });
+    // A painted child (a card, a table's box, a code frame) insets its text at its own level, and those levels differ on
+    // purpose (a card at the surface padding, a table or code block one step below), so only plain text starts compare.
+    const kids = [...p.children].filter(visible).filter((k) => { const kc = getComputedStyle(k); return kc.position === "static" && !kc.display.startsWith("inline") && !painted(kc) && k.textContent.trim(); });
     if (kids.length < 2) continue;
     const pr = p.getBoundingClientRect(), u = unitOf(p);
     const edge = pr.left + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft);

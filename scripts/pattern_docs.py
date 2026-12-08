@@ -70,9 +70,9 @@ def comment(initials, tone, name, when, text):
 
 def check_row(id_, label, done, files):
     return f"""    <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-      <td class="h-8 px-4"><input type="checkbox" aria-label="Select {label}"{" checked" if done else ""}></td>
+      <td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select {label}"{" checked" if done else ""}></td>
       <td class="h-8 px-4">{label}</td>
-      <td class="h-8 ps-4 pe-6 text-end tabular-nums">{files}</td>
+      <td class="h-8 ps-4 pe-5 text-end tabular-nums">{files}</td>
     </tr>"""
 
 
@@ -318,11 +318,11 @@ PATTERNS = [
   <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
   <div class="overflow-x-auto rounded-md border border-neutral-4">
     <table class="w-full">
-      <thead class="bg-neutral-2"><tr><th class="h-8 ps-6 pe-4 text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-8 ps-4 pe-6 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
+      <thead class="bg-neutral-2"><tr><th class="h-8 ps-5 pe-4 text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
       <tbody>
-        <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1042</td><td class="h-8 px-4">Northwind</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€1,200</td></tr>
-        <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1041</td><td class="h-8 px-4">Contoso</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€860</td></tr>
-        <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1040</td><td class="h-8 px-4">Fabrikam</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€2,450</td></tr>
+        <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1042</td><td class="h-8 px-4">Northwind</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
+        <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1041</td><td class="h-8 px-4">Contoso</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€860</td></tr>
+        <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1040</td><td class="h-8 px-4">Fabrikam</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€2,450</td></tr>
       </tbody>
     </table>
   </div>
@@ -458,7 +458,7 @@ PATTERNS = [
     <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-trash"></i><span>Delete</span></button>
   </div>
   <table class="w-full">
-    <thead class="bg-neutral-2"><tr><td class="h-8 px-4"><input type="checkbox" aria-label="Select all folders"></td><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Folder</th><th class="h-8 ps-4 pe-6 text-end text-sm font-medium fg-neutral-11">Files</th></tr></thead>
+    <thead class="bg-neutral-2"><tr><td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Folder</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-11">Files</th></tr></thead>
     <tbody>
 {check_row("a", "Invoices", True, "128")}
 {check_row("b", "Contracts", True, "42")}
@@ -481,29 +481,29 @@ PATTERNS = [
   <div class="overflow-x-auto">
     <table class="w-full">
       <thead class="bg-neutral-2"><tr>
-        <td class="h-8 px-4"><input type="checkbox" aria-label="Select all customers"></td>
+        <td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select all customers"></td>
         <th aria-sort="ascending" class="h-8 px-4 py-0 text-start"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><span>Customer</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
         <th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Status</th>
-        <th aria-sort="none" class="h-8 ps-4 pe-6 py-0 text-end"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
+        <th aria-sort="none" class="h-8 ps-4 pe-5 py-0 text-end"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
       </tr></thead>
       <tbody>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-        <td class="h-8 px-4"><input type="checkbox" aria-label="Select Contoso" checked></td>
+        <td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select Contoso" checked></td>
         <td class="h-8 px-4">Contoso</td>
         <td class="h-8 ps-1 pe-1 gap-1"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><span>Active</span></span></td>
-        <td class="h-8 ps-4 pe-6 text-end tabular-nums">48</td>
+        <td class="h-8 ps-4 pe-5 text-end tabular-nums">48</td>
       </tr>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-        <td class="h-8 px-4"><input type="checkbox" aria-label="Select Fabrikam"></td>
+        <td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select Fabrikam"></td>
         <td class="h-8 px-4">Fabrikam</td>
         <td class="h-8 ps-1 pe-1 gap-1"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-info-3 border-info-6 fg-info-11"><span>Trial</span></span></td>
-        <td class="h-8 ps-4 pe-6 text-end tabular-nums">12</td>
+        <td class="h-8 ps-4 pe-5 text-end tabular-nums">12</td>
       </tr>
       <tr class="border-t border-neutral-4 hover:bg-accent-1-3 has-checked:bg-accent-1-4 transition">
-        <td class="h-8 px-4"><input type="checkbox" aria-label="Select Northwind"></td>
+        <td class="h-8 ps-5 pe-4"><input type="checkbox" aria-label="Select Northwind"></td>
         <td class="h-8 px-4">Northwind</td>
         <td class="h-8 ps-1 pe-1 gap-1"><span class="inline-flex items-center h-6 px-2.5 rounded-full border text-sm font-medium bg-danger-3 border-danger-6 fg-danger-11"><span>Overdue</span></span></td>
-        <td class="h-8 ps-4 pe-6 text-end tabular-nums">7</td>
+        <td class="h-8 ps-4 pe-5 text-end tabular-nums">7</td>
       </tr>
       </tbody>
     </table>

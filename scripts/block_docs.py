@@ -438,11 +438,11 @@ BLOCKS = [
       <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
       <div class="overflow-x-auto rounded-md border border-neutral-4">
         <table class="w-full">
-          <thead class="bg-neutral-2"><tr><th class="h-8 ps-6 pe-4 text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-8 ps-4 pe-6 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
+          <thead class="bg-neutral-2"><tr><th class="h-8 ps-5 pe-4 text-start text-sm font-medium fg-neutral-11">Invoice</th><th class="h-8 px-4 text-start text-sm font-medium fg-neutral-11">Client</th><th class="h-8 ps-4 pe-5 text-end text-sm font-medium fg-neutral-11">Amount</th></tr></thead>
           <tbody>
-            <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1042</td><td class="h-8 px-4">Northwind</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€1,200</td></tr>
-            <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1041</td><td class="h-8 px-4">Contoso</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€860</td></tr>
-            <tr class="border-t border-neutral-4"><td class="h-8 ps-6 pe-4 tabular-nums">1040</td><td class="h-8 px-4">Fabrikam</td><td class="h-8 ps-4 pe-6 text-end tabular-nums">€2,450</td></tr>
+            <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1042</td><td class="h-8 px-4">Northwind</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€1,200</td></tr>
+            <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1041</td><td class="h-8 px-4">Contoso</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€860</td></tr>
+            <tr class="border-t border-neutral-4"><td class="h-8 ps-5 pe-4 tabular-nums">1040</td><td class="h-8 px-4">Fabrikam</td><td class="h-8 ps-4 pe-5 text-end tabular-nums">€2,450</td></tr>
           </tbody>
         </table>
       </div>

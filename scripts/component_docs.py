@@ -772,11 +772,11 @@ COMPONENTS = [
         "html": """<div class="rounded-md bg-neutral-1 border border-neutral-4 overflow-x-auto">
   <table class="w-full">
     <thead class="bg-neutral-2">
-      <tr><th class="text-start h-8 ps-6 pe-4 text-sm font-medium fg-neutral-11 border-b border-neutral-4">Invoice</th><th class="text-start h-8 ps-4 pe-4 text-sm font-medium fg-neutral-11 border-b border-neutral-4">Status</th><th class="text-end h-8 ps-4 pe-6 text-sm font-medium fg-neutral-11 border-b border-neutral-4">Amount</th></tr>
+      <tr><th class="text-start h-8 ps-5 pe-4 text-sm font-medium fg-neutral-11 border-b border-neutral-4">Invoice</th><th class="text-start h-8 ps-4 pe-4 text-sm font-medium fg-neutral-11 border-b border-neutral-4">Status</th><th class="text-end h-8 ps-4 pe-5 text-sm font-medium fg-neutral-11 border-b border-neutral-4">Amount</th></tr>
     </thead>
     <tbody>
-      <tr class="transition state"><td class="h-8 ps-6 pe-4 font-mono border-b border-neutral-4">INV-1042</td><td class="h-8 ps-4 pe-4 border-b border-neutral-4">Paid</td><td class="h-8 ps-4 pe-6 text-end font-mono tabular-nums border-b border-neutral-4">$1,280.00</td></tr>
-      <tr class="transition state"><td class="h-8 ps-6 pe-4 font-mono">INV-1043</td><td class="h-8 ps-4 pe-4">Pending</td><td class="h-8 ps-4 pe-6 text-end font-mono tabular-nums">$640.50</td></tr>
+      <tr class="transition state"><td class="h-8 ps-5 pe-4 font-mono border-b border-neutral-4">INV-1042</td><td class="h-8 ps-4 pe-4 border-b border-neutral-4">Paid</td><td class="h-8 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-4">$1,280.00</td></tr>
+      <tr class="transition state"><td class="h-8 ps-5 pe-4 font-mono">INV-1043</td><td class="h-8 ps-4 pe-4">Pending</td><td class="h-8 ps-4 pe-5 text-end font-mono tabular-nums">$640.50</td></tr>
     </tbody>
   </table>
 </div>""",
@@ -860,14 +860,14 @@ COMPONENTS = [
   <table class="w-full">
     <thead class="bg-neutral-2">
       <tr>
-        <th aria-sort="ascending" class="text-start h-8 ps-6 pe-4 py-0 border-b border-neutral-4"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><span>Name</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
-        <th aria-sort="none" class="text-end h-8 ps-4 pe-6 py-0 border-b border-neutral-4"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
+        <th aria-sort="ascending" class="text-start h-8 ps-5 pe-4 py-0 border-b border-neutral-4"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-12 text-sm font-medium cursor-pointer"><span>Name</span><i class="icon icon-sm ph-bold ph-caret-up"></i></button></th>
+        <th aria-sort="none" class="text-end h-8 ps-4 pe-5 py-0 border-b border-neutral-4"><button class="inline-flex items-center align-middle gap-0.5 min-h-0 p-0 border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-sm font-medium cursor-pointer"><i class="icon icon-sm ph-bold ph-caret-up-down"></i><span>Seats</span></button></th>
       </tr>
     </thead>
     <tbody>
-      <tr class="transition state"><td class="h-8 ps-6 pe-4 border-b border-neutral-4">Contoso</td><td class="h-8 ps-4 pe-6 text-end font-mono tabular-nums border-b border-neutral-4">48</td></tr>
-      <tr class="transition state"><td class="h-8 ps-6 pe-4 border-b border-neutral-4">Fabrikam</td><td class="h-8 ps-4 pe-6 text-end font-mono tabular-nums border-b border-neutral-4">12</td></tr>
-      <tr class="transition state"><td class="h-8 ps-6 pe-4">Northwind</td><td class="h-8 ps-4 pe-6 text-end font-mono tabular-nums">7</td></tr>
+      <tr class="transition state"><td class="h-8 ps-5 pe-4 border-b border-neutral-4">Contoso</td><td class="h-8 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-4">48</td></tr>
+      <tr class="transition state"><td class="h-8 ps-5 pe-4 border-b border-neutral-4">Fabrikam</td><td class="h-8 ps-4 pe-5 text-end font-mono tabular-nums border-b border-neutral-4">12</td></tr>
+      <tr class="transition state"><td class="h-8 ps-5 pe-4">Northwind</td><td class="h-8 ps-4 pe-5 text-end font-mono tabular-nums">7</td></tr>
     </tbody>
   </table>
 </div>""",
@@ -1344,11 +1344,11 @@ COMPONENTS = [
         "slug": "code-block", "since": "0.20.0", "name": "Code block", "icon": "ph-code", "group": "Data display",
         "summary": "A <code>&lt;figure&gt;</code> with a caption naming the file and a copy button, over a <code>&lt;pre&gt;</code> that scrolls sideways rather than wrap.",
         "html": f"""<figure class="flex flex-col rounded-md bg-neutral-1 border border-neutral-4 overflow-hidden max-w-form">
-  <figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-4">
+  <figcaption class="flex items-center justify-between gap-4 ps-5 pe-3 py-1 border-b border-neutral-4">
     <span class="text-sm font-mono fg-neutral-11">index.html</span>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Copy code"><i class="icon ph ph-copy"></i></button>
   </figcaption>
-  <pre class="px-4 py-3 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
+  <pre class="px-5 py-3 overflow-x-auto"><code class="font-mono">&lt;link rel="stylesheet" href="nowind.min.css"&gt;</code></pre>
 </figure>""",
         "use": ["Name the file or language in the caption.", "Let long lines scroll (<code>overflow-x-auto</code>) so the code keeps its shape."],
         "avoid": ["Wrapping code lines; it changes what the code looks like."],
