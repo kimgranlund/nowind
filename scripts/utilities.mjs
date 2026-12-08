@@ -806,6 +806,9 @@ const reset = `@layer reset {
   :where(textarea) { field-sizing: content; resize: vertical; }
   :where(textarea:not([rows])) { min-block-size: 6lh; }
   :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }
+  :where(input[type="color"])::-webkit-color-swatch-wrapper { padding: 0; border-radius: inherit; }
+  :where(input[type="color"])::-webkit-color-swatch { border: 0; border-radius: inherit; }
+  :where(input[type="color"])::-moz-color-swatch { border: 0; border-radius: inherit; }
   :where(input[type="file"]) { max-inline-size: 100%; color: var(--fg-weak); }
   :where(input[type="file"])::file-selector-button { font: inherit; font-weight: var(--title-sm--font-weight); color: var(--fg); min-block-size: var(--control-height); padding-inline: var(--control-padding); margin-inline-end: var(--gutter); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--neutral-a2); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }
   :where(input[type="file"])::file-selector-button:hover { background: var(--neutral-a3); }
