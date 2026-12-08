@@ -166,7 +166,7 @@ const BEHAVIOUR_SETUP = `(() => {
     if (a.content !== "none" && +a.opacity) { const w = rgba(a.backgroundColor); w[3] *= +a.opacity; fill = over(w, fill); }
     const edge = parseFloat(c.borderBottomWidth) > 0 ? over(rgba(c.borderBottomColor), fill) : fill;
     return JSON.stringify({ fill: lab(fill), text: lab(over(rgba(c.color), fill)), border: lab(edge), underline: c.textDecorationLine.includes("underline"), shadow: c.boxShadow + c.transform + c.opacity }); };
-  window.__nwRing = (i) => { const e = document.querySelector('[data-nwb="' + i + '"]'), c = getComputedStyle(e); return JSON.stringify({ outline: c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0, shadow: c.boxShadow }); };
+  window.__nwRing = (i) => { const e = document.querySelector('[data-nwb="' + i + '"]'), c = getComputedStyle(e); const a = getComputedStyle(e, "::after"), on = (x) => x.outlineStyle !== "none" && parseFloat(x.outlineWidth) > 0; return JSON.stringify({ outline: on(c) || (a.content !== "none" && on(a)), shadow: c.boxShadow }); };
   return JSON.stringify({ info, durs: [...durs], eases: [...eases] });
 })()`;
 
