@@ -303,15 +303,18 @@ def callout(kind, body_html):
 
 def code(filename, lang, src):
     return f"""<figure class="flex flex-col min-w-0 rounded-md border border-neutral-6 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-2 md:px-5 py-3 border-b border-neutral-6">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-6">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">{E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">{lang}</span>
             </figcaption>
-            <pre class="px-2 md:px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
+            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>{E(src.strip(chr(10)))}</code></pre>
           </figure>"""
 
 def table(headers, rows, align=None):
     align = [{"left": "start", "right": "end"}.get(x, x) for x in (align or ["left"] * len(headers))]
-    ths = "".join(f'<th scope="col" class="text-{a} px-2 md:px-4 py-3 border-b text-sm font-semibold fg-neutral-11">{h}</th>' for h, a in zip(headers, align))
+    # Cells pad px-4 between columns and the table's outer sides one step below a card (ps-5, pe-5), as Table does.
+    last_col = len(headers) - 1
+    pad = lambda k: "px-5" if last_col == 0 else "ps-5 pe-4" if k == 0 else "ps-4 pe-5" if k == last_col else "px-4"
+    ths = "".join(f'<th scope="col" class="text-{a} {pad(k)} py-3 border-b text-sm font-semibold fg-neutral-11">{h}</th>' for k, (h, a) in enumerate(zip(headers, align)))
     trs = []
     for n, r in enumerate(rows):
         last = n == len(rows) - 1
@@ -320,7 +323,7 @@ def table(headers, rows, align=None):
         # other columns may break anywhere, so a wide table still fits a phone.
         joint = lambda c: re.sub(r"<code>(.*?)</code>", lambda m: '<code class="whitespace-normal">' + re.sub(r"([-:/.])(?=[^<>]*?(?:<|$))", r"\1<wbr>", m.group(1)) + "</code>", c)
         r = [joint(c) if k == 0 else c.replace("<code>", '<code class="whitespace-normal break-all">') for k, c in enumerate(r)]
-        tds = "".join(f'<td class="text-{a} align-top px-2 md:px-4 py-3 break-words{b}">{c}</td>' for c, a in zip(r, align))
+        tds = "".join(f'<td class="text-{a} align-top {pad(k)} py-3 break-words{b}">{c}</td>' for k, (c, a) in enumerate(zip(r, align)))
         trs.append(f"                <tr>{tds}</tr>")
     return f"""<div class="rounded-md border border-neutral-6 overflow-x-auto">
             <table class="w-full text-base">
