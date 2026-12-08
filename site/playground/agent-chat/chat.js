@@ -111,6 +111,15 @@
         paint();
         el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-3 p-3 rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
       async ui(e) {
+        // A page with a canvas (the design studio) draws each surface there, larger, and keeps a link to it in the feed.
+        const canvas = document.querySelector("[data-canvas]");
+        if (canvas) {
+          notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents)?.updateComponents.components)}]`);
+          el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p class="inline-flex items-center gap-1 text-sm fg-neutral-11"><i class="icon icon-sm ph ph-frame-corners"></i><span>Drew ${esc(e.surfaceId)} on the canvas</span></p>`);
+          const { lib, Surface } = await a2ui();
+          canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { surfaceId: e.surfaceId, messages: e.messages, lib, Surface, onAction: (a) => act(a, e.surfaceId) } }));
+          return;
+        }
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;
         // A surface drawn again replaces the earlier drawing, so its derived ids (a dialog's, a tab's) stay unique on the page.

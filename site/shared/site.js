@@ -293,7 +293,8 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
 })();
 
 // Audits: ?audit= takes one name or a comma list (type, geometry, layout); "form" runs all three.
-window.nowindAudits = () => (new URLSearchParams(location.search).get("audit") || "").split(",").flatMap((a) => a === "form" ? ["type", "geometry", "layout"] : [a]);
+// A page may also ask for them itself (data-audit on the root, as the design studio does, to check what an agent draws).
+window.nowindAudits = () => (new URLSearchParams(location.search).get("audit") || document.documentElement.dataset.audit || "").split(",").flatMap((a) => a === "form" ? ["type", "geometry", "layout"] : [a]);
 // What an audit looks at: the whole page, or only one element of it (the overlay review.mjs has just opened).
 window.nowindWithin = null;
 window.nowindQuery = (selector) => [...document.querySelectorAll(selector)].filter((e) => !window.nowindWithin || window.nowindWithin.contains(e));

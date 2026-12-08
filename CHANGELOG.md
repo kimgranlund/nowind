@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Design studio in the Playground.** `site/playground/studio/`: describe a screen and the agent draws it with `render_ui` from the A2UI catalog's blocks and patterns on a canvas beside the chat: a page of its own in a frame, so the drawing's breakpoints answer to the canvas width. The studio checks the drawing against the type, geometry and layout contracts at the width (full, 768, 375), colour mode and tier you pick, and copies it as HTML or as A2UI messages. Without a gateway it replays a sample session built from the hero, pricing and dashboard blocks. Pages can now ask for the audits themselves with `data-audit` on the root, as well as `?audit=`.
 ## 0.39.0 (2026-12-08)
 
 - **Geometry jig in the Playground.** `site/playground/geometry/` turns the geometry inputs (base size, corner units, margin, border, slot, corner factor, tier, corner shape) on a live screen of a form card, a toolbar and a dialog, lists every derived length, checks that each container's corner nests around the one inside it as the browser draws it (set 4.5 corner units to see the picker go 2.5px off), and copies the changed inputs as `:root` overrides.

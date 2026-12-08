@@ -76,6 +76,7 @@ const GENERATED = [
   "site/playground/agent-chat/index.html",
   "site/playground/a2ui/index.html",
   "site/playground/geometry/index.html",
+  "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
 ];
 
@@ -215,8 +216,8 @@ function check(root) {
   {
     const roleSet = new Set(JSON.parse(readFileSync(join(root, "classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
     const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || c === "text-chrome" || c === "caret";
-    const chrome = [...pages, ...["agent-chat", "a2ui", "geometry", ""].map((d) => join(root, "site", "playground", d, "index.html")),
-      ...["site/shared/site.js", "site/playground/a2ui/demo.js", "site/playground/agent-chat/chat.js", "site/playground/geometry/jig.js"].map((f) => join(root, f))]
+    const chrome = [...pages, ...["agent-chat", "a2ui", "geometry", "studio", ""].map((d) => join(root, "site", "playground", d, "index.html")),
+      ...["site/shared/site.js", "site/playground/a2ui/demo.js", "site/playground/agent-chat/chat.js", "site/playground/geometry/jig.js", "site/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
     for (const file of chrome) {
       const text = readFileSync(file, "utf8");

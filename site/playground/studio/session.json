@@ -1,0 +1,48 @@
+{
+  "$schema": "../schemas/session.schema.json",
+  "schemaVersion": 1,
+  "id": "studio",
+  "title": "Design studio",
+  "description": "Describe a screen and the agent draws it from Nowind's A2UI catalog on a canvas; the studio checks what it drew against Nowind's type, geometry and layout contracts.",
+  "presentation": "agent",
+  "labels": {
+    "user": "You",
+    "agent": "Studio agent",
+    "feed": "Conversation",
+    "empty": "Describe a screen or a section of a page. The agent draws it on the canvas from Nowind's components, patterns and blocks, and the checks run on what it drew.",
+    "live": "Live",
+    "replay": "Replay",
+    "replayNote": "No gateway answered, so this plays a sample session written for the demo, through the same interface. Run node scripts/serve.mjs with ANTHROPIC_API_KEY set to design live.",
+    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node scripts/serve.mjs.",
+    "action": "Pressed"
+  },
+  "composer": {
+    "placeholder": "Describe a screen",
+    "model": "sonnet-5.5",
+    "thinking": "off",
+    "suggestions": [
+      "A landing page hero for a tool that cleans CSV files.",
+      "A pricing section with three plans, the middle one recommended.",
+      "A dashboard for a support team: open tickets, response time, and the queue.",
+      "A settings page for notifications."
+    ]
+  },
+  "connection": {
+    "gateway": "./gateway.json",
+    "context": "./context.json",
+    "replay": "./replay.jsonl"
+  },
+  "context": {
+    "sources": [
+      "classes",
+      "components",
+      "theme",
+      "a2ui"
+    ]
+  },
+  "a2ui": {
+    "source": "a2ui",
+    "catalog": "../../../contracts/a2ui.catalog.json",
+    "maxRounds": 4
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "../schemas/gateway.schema.json",
+  "schemaVersion": 1,
+  "defaults": {
+    "model": "sonnet-5.5",
+    "thinking": "off"
+  },
+  "limits": {
+    "maxRequestBytes": 262144,
+    "maxMessages": 100,
+    "maxMessageChars": 20000,
+    "timeoutMs": 120000
+  },
+  "providers": [
+    {
+      "id": "anthropic",
+      "adapter": "anthropic-messages",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "keyVariable": "ANTHROPIC_API_KEY",
+      "headers": {
+        "anthropic-version": "2023-06-01"
+      },
+      "request": {
+        "max_tokens": 8192,
+        "stream": true
+      },
+      "environmentHeaders": {
+        "anthropic-workspace-id": "ANTHROPIC_WORKSPACE_ID"
+      }
+    }
+  ],
+  "models": [
+    {
+      "value": "sonnet-5.5",
+      "label": "Sonnet 5.5",
+      "provider": "anthropic",
+      "upstreamModel": "claude-sonnet-5-5",
+      "thinkingOptions": [
+        {
+          "value": "off",
+          "label": "Thinking: Off",
+          "request": {}
+        },
+        {
+          "value": "low",
+          "label": "Thinking: Low",
+          "request": {
+            "thinking": {
+              "type": "adaptive"
+            },
+            "output_config": {
+              "effort": "low"
+            }
+          }
+        },
+        {
+          "value": "medium",
+          "label": "Thinking: Medium",
+          "request": {
+            "thinking": {
+              "type": "adaptive"
+            },
+            "output_config": {
+              "effort": "medium"
+            }
+          }
+        },
+        {
+          "value": "high",
+          "label": "Thinking: High",
+          "request": {
+            "thinking": {
+              "type": "adaptive"
+            },
+            "output_config": {
+              "effort": "high"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "value": "haiku-5.5",
+      "label": "Haiku 5.5",
+      "provider": "anthropic",
+      "upstreamModel": "claude-haiku-5-5",
+      "thinkingOptions": [
+        {
+          "value": "off",
+          "label": "Thinking: Off",
+          "request": {}
+        }
+      ]
+    }
+  ]
+}
