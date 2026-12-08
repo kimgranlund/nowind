@@ -13,7 +13,7 @@ NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-u
 
 def stat(label, value, delta, up=True):
     tone, icon = ("fg-success-11", "ph-trend-up") if up else ("fg-danger-11", "ph-trend-down")
-    return f"""    <div class="p-6 rounded-md bg-neutral-1 border border-neutral-6 space-y-1">
+    return f"""    <div class="p-6 rounded-md bg-neutral-1 border border-neutral-4 space-y-1">
       <span class="block text-sm fg-neutral-11">{label}</span>
       <div class="flex flex-wrap items-baseline gap-3">
         <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>
@@ -35,7 +35,7 @@ def footer_col(title, links):
 
 
 def quote(text, initials, tone, name, role):
-    return f"""  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-1 border border-neutral-6">
+    return f"""  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-1 border border-neutral-4">
     <blockquote><p class="text-base">“{text}”</p></blockquote>
     <figcaption class="flex items-center gap-4">
       <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium bg-{tone}-9 fg-{tone}-contrast">{initials}</span>

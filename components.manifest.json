@@ -1572,6 +1572,7 @@
         "bg-warning-9",
         "border",
         "border-2",
+        "border-neutral-4",
         "border-neutral-6",
         "border-transparent",
         "cursor-pointer",
@@ -1618,7 +1619,8 @@
       "recipes": [
         "btn",
         "btn-primary",
-        "btn-secondary"
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -1741,7 +1743,7 @@
         "bg-neutral-a2",
         "block",
         "border",
-        "border-neutral-6",
+        "border-neutral-4",
         "border-transparent",
         "cursor-pointer",
         "fg-accent-1-11",
@@ -1776,7 +1778,8 @@
       "scripted": false,
       "recipes": [
         "btn",
-        "btn-secondary"
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -4524,7 +4527,6 @@
         "border-0",
         "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-t",
         "border-transparent",
         "cursor-pointer",
@@ -4578,6 +4580,7 @@
         "btn",
         "btn-primary",
         "btn-secondary",
+        "card",
         "field"
       ]
     },
@@ -4605,8 +4608,8 @@
         "bg-transparent",
         "border",
         "border-0",
+        "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-transparent",
         "cursor-pointer",
         "cursor-text",
@@ -4658,6 +4661,7 @@
       "recipes": [
         "btn",
         "btn-primary",
+        "card",
         "field"
       ]
     },
@@ -4684,8 +4688,8 @@
         "bg-accent-1-9",
         "bg-neutral-1",
         "border",
+        "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-transparent",
         "cursor-pointer",
         "fg-accent-1-contrast",
@@ -4736,7 +4740,8 @@
       "scripted": true,
       "recipes": [
         "btn",
-        "btn-primary"
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -4765,7 +4770,6 @@
         "border-0",
         "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-t",
         "border-transparent",
         "cursor-pointer",
@@ -4819,6 +4823,7 @@
         "btn",
         "btn-primary",
         "btn-secondary",
+        "card",
         "field"
       ]
     },
@@ -4847,8 +4852,8 @@
         "bg-transparent",
         "border",
         "border-0",
+        "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-transparent",
         "cursor-pointer",
         "cursor-text",
@@ -4895,6 +4900,7 @@
       "recipes": [
         "btn",
         "btn-primary",
+        "card",
         "field"
       ]
     },
@@ -4920,8 +4926,8 @@
         "bg-accent-1-9",
         "bg-neutral-1",
         "border",
+        "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-transparent",
         "cursor-pointer",
         "fg-accent-1-contrast",
@@ -4972,7 +4978,8 @@
       "scripted": true,
       "recipes": [
         "btn",
-        "btn-primary"
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -5002,7 +5009,7 @@
         "border",
         "border-2",
         "border-neutral-1",
-        "border-neutral-6",
+        "border-neutral-4",
         "border-transparent",
         "cursor-pointer",
         "fg-accent-1-contrast",
@@ -5040,7 +5047,8 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn-primary"
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -5935,7 +5943,7 @@
         "bg-neutral-1",
         "bg-success-3",
         "border",
-        "border-neutral-6",
+        "border-neutral-4",
         "border-success-6",
         "fg-neutral-11",
         "fg-success-11",
@@ -5970,7 +5978,8 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "badge-success"
+        "badge-success",
+        "card"
       ]
     },
     {
@@ -5996,7 +6005,6 @@
         "bg-success-9",
         "border",
         "border-neutral-4",
-        "border-neutral-6",
         "border-neutral-7",
         "border-t",
         "border-transparent",
@@ -6046,7 +6054,8 @@
       "scripted": false,
       "recipes": [
         "btn",
-        "btn-secondary"
+        "btn-secondary",
+        "card"
       ]
     },
     {
@@ -6294,7 +6303,7 @@
         "border",
         "border-0",
         "border-2",
-        "border-neutral-6",
+        "border-neutral-4",
         "border-transparent",
         "cursor-pointer",
         "fg-accent-1-contrast",
@@ -6333,7 +6342,8 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
-        "btn-primary"
+        "btn-primary",
+        "card"
       ]
     },
     {
@@ -6481,6 +6491,7 @@
       "recipes": [
         "btn-ghost",
         "btn-primary",
+        "card",
         "icon-btn",
         "segment",
         "segmented"
@@ -7078,7 +7089,7 @@
         "bg-neutral-1",
         "block",
         "border",
-        "border-neutral-6",
+        "border-neutral-4",
         "fg-danger-11",
         "fg-neutral-11",
         "fg-success-11",
@@ -7106,7 +7117,9 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "recipes": []
+      "recipes": [
+        "card"
+      ]
     },
     {
       "slug": "testimonials",
@@ -7130,7 +7143,7 @@
         "bg-accent-4-9",
         "bg-neutral-1",
         "border",
-        "border-neutral-6",
+        "border-neutral-4",
         "fg-accent-3-contrast",
         "fg-accent-4-contrast",
         "fg-neutral-11",
@@ -7159,7 +7172,9 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "recipes": []
+      "recipes": [
+        "card"
+      ]
     },
     {
       "slug": "call-to-action",
@@ -7586,7 +7601,6 @@
         "border-2",
         "border-neutral-4",
         "border-neutral-5",
-        "border-neutral-6",
         "border-t",
         "border-transparent",
         "cursor-pointer",
@@ -7662,6 +7676,7 @@
       "scripted": false,
       "recipes": [
         "btn-secondary",
+        "card",
         "field",
         "segment",
         "segmented"

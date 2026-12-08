@@ -636,7 +636,7 @@ COMPONENTS = [
     {
         "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
         "summary": "A surface that groups related content, padded at the surface level.",
-        "html": f"""<article class="p-6 rounded-md bg-neutral-1 border border-neutral-6 shadow-sm max-w-form space-y-4">
+        "html": f"""<article class="p-6 rounded-md bg-neutral-1 border border-neutral-4 shadow-sm max-w-form space-y-4">
   <div class="space-y-1">
     <span class="block text-xs font-mono uppercase tracking-widest fg-accent-1-11">Guide</span>
     <h3 class="text-lg font-semibold">Designing with fluid type</h3>
@@ -1600,7 +1600,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     {
         "slug": "color-picker", "since": "0.20.0", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
         "summary": "The platform colour input as the swatch, a row of presets that are pressed when chosen, and the hue and lightness as labelled sliders with their values printed.",
-        "html": f"""<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-6" role="group" aria-labelledby="doc-colour-label">
+        "html": f"""<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-4" role="group" aria-labelledby="doc-colour-label">
   <div class="flex items-center gap-4">
     <input id="doc-colour" type="color" value="#3e63dd" class="size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer">
     <div class="flex flex-col gap-1"><label id="doc-colour-label" for="doc-colour" class="text-sm font-semibold">Accent colour</label><span class="text-sm fg-neutral-11 font-mono">#3e63dd</span></div>
