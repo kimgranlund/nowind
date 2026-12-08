@@ -757,6 +757,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 def class_id(name):
     return "class-" + re.sub(r"[^a-z0-9-]", "_", name)
 
+CLASS_NOTES = {}
+
 def read_classes():
     """Categories from classes.md, the generated list: (title, [(class, declarations)])."""
     cats, cur = [], None
@@ -765,9 +767,11 @@ def read_classes():
             cur = (line[3:].strip(), [])
             cats.append(cur)
         elif cur and line.startswith("| `."):
-            m = re.match(r"\| `\.([^`]+)` \| `(.*)` \|$", line.strip())
+            m = re.match(r"\| `\.([^`]+)` \| `(.*?)`(?: — (.*))? \|$", line.strip())
             if m:
                 cur[1].append((m.group(1), m.group(2)))
+                if m.group(3):
+                    CLASS_NOTES[m.group(1)] = m.group(3)
     return cats
 
 PREVIEW = {
@@ -851,6 +855,9 @@ def classes_page(role=False):
         for k, decl in rows:
             cells = [f'<code class="col-span-12 {span[0]} break-all text-sm font-mono tabular-nums fg-neutral-12">.{E(k)}</code>',
                      f'<span class="col-span-12 {span[1]} break-words text-sm font-mono tabular-nums fg-neutral-11">{E(decl)}</span>']
+            if k in CLASS_NOTES:
+                note = E(CLASS_NOTES[k]).replace("site/docs/c-select.html", '<a href="c-select.html">Select</a>')
+                cells.append(f'<span class="col-span-12 md:col-start-5 {span[1]} text-sm fg-neutral-11">{note}</span>')
             if prev:
                 cells.append(f'<span class="col-span-12 {span[2]}">{prev(k)}</span>')
             rows_html.append(f'            <li id="{class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4">{"".join(cells)}</li>')

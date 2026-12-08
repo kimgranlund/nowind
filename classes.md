@@ -112,7 +112,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.anchor-center` | `position-area: block-end center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width)` |
 | `.anchor-top-center` | `position-area: block-start center; position-try-fallbacks: flip-block, flip-inline; position-try-order: normal; inset: auto; margin: 0; margin-block: var(--space-xs)` |
 | `.anchor-below` | `max-width: none; max-height: none; inset: var(--shell-header-height) 0 0; margin: 0` |
-| `.select-base` | `appearance: base-select; align-items: center` |
+| `.select-base` | `appearance: base-select; align-items: center` — Not a select on its own: it expects the Select structure, a growing <button type="button"> holding <selectedcontent>, with the field's height, padding and border classes (site/docs/c-select.html). Alone, the caret follows the text and the box is shorter than a control. |
 | `.duration-fade` | `--_duration: var(--duration-fade); transition-duration: var(--duration-fade)` |
 | `.duration-snappy` | `--_duration: var(--duration-snappy); transition-duration: var(--duration-snappy)` |
 | `.duration-smooth` | `--_duration: var(--duration-smooth); transition-duration: var(--duration-smooth)` |

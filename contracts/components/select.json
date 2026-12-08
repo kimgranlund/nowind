@@ -65,6 +65,9 @@
             "part": "button",
             "element": "button",
             "class": "grow min-w-0 p-0 border-0 bg-transparent text-start",
+            "attrs": {
+              "type": "button"
+            },
             "children": [
               {
                 "part": "value",

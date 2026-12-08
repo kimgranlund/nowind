@@ -1271,6 +1271,9 @@ const GROUPS = [
   ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d)],
   ["Layout and misc", () => true],
 ];
+const CLASS_NOTES = {
+  "select-base": "Not a select on its own: it expects the Select structure, a growing <button type=\"button\"> holding <selectedcontent>, with the field's height, padding and border classes (site/docs/c-select.html). Alone, the caret follows the text and the box is shorter than a control.",
+};
 const buckets = new Map(GROUPS.map(([g]) => [g, []]));
 for (const [c, d] of D) buckets.get(GROUPS.find(([, f]) => f(c, d))[0]).push([c, d]);
 const md = [
@@ -1286,7 +1289,7 @@ const md = [
 for (const [g] of GROUPS) {
   const list = buckets.get(g);
   md.push("", `## ${g}`, "", `${list.length} classes.`, "", "| Class | Declarations |", "|---|---|");
-  for (const [c, d] of list) md.push(`| \`.${c}\` | \`${d.replace(/\|/g, "\\|")}\` |`);
+  for (const [c, d] of list) md.push(`| \`.${c}\` | \`${d.replace(/\|/g, "\\|")}\`${CLASS_NOTES[c] ? ` — ${CLASS_NOTES[c]}` : ""} |`);
 }
 writeFileSync(join(root, "classes.md"), md.join("\n") + "\n");
 console.log(`nowind.css and classes.md: ${D.size} classes, ${HOVER.length} hover, ${STATES.reduce((n, [, , l]) => n + l.length, 0)} state, ${LAYOUT.length * BREAKPOINTS.length} responsive, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB`);

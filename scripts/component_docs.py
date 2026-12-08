@@ -611,7 +611,7 @@ COMPONENTS = [
         "html": f"""<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-tz" class="text-sm font-semibold">Time zone</label>
   <select id="doc-tz" class="select-base h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full">
-    <button class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
+    <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
     <option>Europe/Helsinki (UTC+2)</option>
     <option>Europe/London (UTC+0)</option>
     <option>America/New_York (UTC−5)</option>
