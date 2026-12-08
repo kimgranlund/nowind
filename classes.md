@@ -83,17 +83,10 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Motion, anchors and select
 
-45 classes.
+38 classes.
 
 | Class | Declarations |
 |---|---|
-| `.reading-flow-normal` | `reading-flow: normal` |
-| `.reading-flow-flex-visual` | `reading-flow: flex-visual` |
-| `.reading-flow-flex-flow` | `reading-flow: flex-flow` |
-| `.reading-flow-grid-rows` | `reading-flow: grid-rows` |
-| `.reading-flow-grid-columns` | `reading-flow: grid-columns` |
-| `.reading-flow-grid-order` | `reading-flow: grid-order` |
-| `.reading-flow-source-order` | `reading-flow: source-order` |
 | `.anchor-name-(--anchor)` | `anchor-name: var(--anchor)` |
 | `.transition` | `transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing))` |
 | `.transition-colors` | `transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing))` |
@@ -2306,7 +2299,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Layout and misc
 
-874 classes.
+881 classes.
 
 | Class | Declarations |
 |---|---|
@@ -2914,6 +2907,13 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.col-end-12` | `grid-column-end: 12` |
 | `.col-end-13` | `grid-column-end: 13` |
 | `.col-end-auto` | `grid-column-end: auto` |
+| `.reading-flow-normal` | `reading-flow: normal` |
+| `.reading-flow-flex-visual` | `reading-flow: flex-visual` |
+| `.reading-flow-flex-flow` | `reading-flow: flex-flow` |
+| `.reading-flow-grid-rows` | `reading-flow: grid-rows` |
+| `.reading-flow-grid-columns` | `reading-flow: grid-columns` |
+| `.reading-flow-grid-order` | `reading-flow: grid-order` |
+| `.reading-flow-source-order` | `reading-flow: source-order` |
 | `.hidden` | `display: none` |
 | `.flex-row` | `flex-direction: row` |
 | `.flex-col` | `flex-direction: column` |

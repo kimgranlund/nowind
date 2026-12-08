@@ -382,55 +382,6 @@
       "page": "site/docs/roles.html#class-material-outline"
     },
     {
-      "class": "reading-flow-normal",
-      "category": "Motion, anchors and select",
-      "role": false,
-      "declares": "reading-flow: normal",
-      "page": "site/docs/classes.html#class-reading-flow-normal"
-    },
-    {
-      "class": "reading-flow-flex-visual",
-      "category": "Motion, anchors and select",
-      "role": false,
-      "declares": "reading-flow: flex-visual",
-      "page": "site/docs/classes.html#class-reading-flow-flex-visual"
-    },
-    {
-      "class": "reading-flow-flex-flow",
-      "category": "Motion, anchors and select",
-      "role": false,
-      "declares": "reading-flow: flex-flow",
-      "page": "site/docs/classes.html#class-reading-flow-flex-flow"
-    },
-    {
-      "class": "reading-flow-grid-rows",
-      "category": "Motion, anchors and select",
-      "role": true,
-      "declares": "reading-flow: grid-rows",
-      "page": "site/docs/roles.html#class-reading-flow-grid-rows"
-    },
-    {
-      "class": "reading-flow-grid-columns",
-      "category": "Motion, anchors and select",
-      "role": true,
-      "declares": "reading-flow: grid-columns",
-      "page": "site/docs/roles.html#class-reading-flow-grid-columns"
-    },
-    {
-      "class": "reading-flow-grid-order",
-      "category": "Motion, anchors and select",
-      "role": true,
-      "declares": "reading-flow: grid-order",
-      "page": "site/docs/roles.html#class-reading-flow-grid-order"
-    },
-    {
-      "class": "reading-flow-source-order",
-      "category": "Motion, anchors and select",
-      "role": false,
-      "declares": "reading-flow: source-order",
-      "page": "site/docs/classes.html#class-reading-flow-source-order"
-    },
-    {
       "class": "anchor-name-(--anchor)",
       "category": "Motion, anchors and select",
       "role": false,
@@ -19728,6 +19679,55 @@
       "role": false,
       "declares": "grid-column-end: auto",
       "page": "site/docs/classes.html#class-col-end-auto"
+    },
+    {
+      "class": "reading-flow-normal",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: normal",
+      "page": "site/docs/classes.html#class-reading-flow-normal"
+    },
+    {
+      "class": "reading-flow-flex-visual",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: flex-visual",
+      "page": "site/docs/classes.html#class-reading-flow-flex-visual"
+    },
+    {
+      "class": "reading-flow-flex-flow",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: flex-flow",
+      "page": "site/docs/classes.html#class-reading-flow-flex-flow"
+    },
+    {
+      "class": "reading-flow-grid-rows",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: grid-rows",
+      "page": "site/docs/classes.html#class-reading-flow-grid-rows"
+    },
+    {
+      "class": "reading-flow-grid-columns",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: grid-columns",
+      "page": "site/docs/classes.html#class-reading-flow-grid-columns"
+    },
+    {
+      "class": "reading-flow-grid-order",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: grid-order",
+      "page": "site/docs/classes.html#class-reading-flow-grid-order"
+    },
+    {
+      "class": "reading-flow-source-order",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "reading-flow: source-order",
+      "page": "site/docs/classes.html#class-reading-flow-source-order"
     },
     {
       "class": "hidden",
