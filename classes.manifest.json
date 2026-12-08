@@ -20171,6 +20171,20 @@
       "page": "site/docs/classes.html#class-z-100"
     },
     {
+      "class": "start-auto",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "inset-inline-start: auto",
+      "page": "site/docs/classes.html#class-start-auto"
+    },
+    {
+      "class": "end-auto",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "inset-inline-end: auto",
+      "page": "site/docs/classes.html#class-end-auto"
+    },
+    {
       "class": "start-(--x)",
       "category": "Layout and misc",
       "role": false,

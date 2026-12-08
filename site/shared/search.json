@@ -3882,6 +3882,8 @@
 [".z-80", "docs/classes.html#class-z-80", "Class", "z-index: 80"],
 [".z-90", "docs/classes.html#class-z-90", "Class", "z-index: 90"],
 [".z-100", "docs/classes.html#class-z-100", "Class", "z-index: 100"],
+[".start-auto", "docs/classes.html#class-start-auto", "Class", "inset-inline-start: auto"],
+[".end-auto", "docs/classes.html#class-end-auto", "Class", "inset-inline-end: auto"],
 [".start-(--x)", "docs/classes.html#class-start-_--x_", "Class", "inset-inline-start: var(--x)"],
 [".start-(--lo)", "docs/classes.html#class-start-_--lo_", "Class", "inset-inline-start: var(--lo)"],
 [".bottom-(--y)", "docs/classes.html#class-bottom-_--y_", "Class", "bottom: var(--y)"],

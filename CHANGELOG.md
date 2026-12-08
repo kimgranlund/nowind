@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Widths and sides change at a breakpoint.** `sm:` to `2xl:` now take `w-12` to `w-96`, `max-w-12` to `max-w-96`, the named `max-w-*` (`none`, `full`, `screen`, `text`, `prose`, `form`, `container`, `measure`) and `start-`, `end-` and `inset-0` and `-auto`, with the new `start-auto` and `end-auto`. A panel that spans a phone and is a fixed width from md up is `fixed start-4 end-4 md:end-auto md:w-96`, with no wrapper.
 ## 0.38.0 (2026-12-08)
 
 - **Sticky bars and snapped slides can react.** `scroll-state` makes a sticky bar or a snap target a scroll-state container, and `stuck:` and `snapped:` on a child apply a shadow, a neutral or accent-1 fill, border or text colour, or an opacity while it is stuck to the start of its scroller or is the snapped item: a header's inner bar takes `stuck:shadow-sm` and lifts only once the page scrolls under it. The examples lint fails a `stuck:` or `snapped:` class with no `scroll-state` ancestor, since a container can't query itself. Chromium only for now; elsewhere the class never applies.
