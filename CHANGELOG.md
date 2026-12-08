@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Skip links.** `focus:not-sr-only` and `focus-visible:not-sr-only` show an `sr-only` element while it has focus, so a skip link needs no script: `<a class="sr-only focus-visible:not-sr-only" href="#main">Skip to content</a>` before a long navigation.
 - **Fixes from the judged score.** The judge's recurring problems, each fixed at its source:
   - The page ground is neutral 2 and a card stays neutral 1, so a card stands off the page in both modes: Section's `plain` tone is `bg-neutral-2` and `subtle` `bg-neutral-3`, as are the studio canvas and the blocks' docs bands. A rule that may sit on that ground (Divider) takes border step 3, which the paint lint now allows on a container or rule.
   - Card takes `fill`: it fills its row's height and pushes its last part to the bottom, so pricing plans' buttons line up; the pricing pattern uses it. The new `push-last` class does this for any column (the last child, through a `contents` wrapper, takes `margin-block-start: auto`).
