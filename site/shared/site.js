@@ -589,8 +589,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // gutter: text, or a bordered box, against the viewport's side, where a page's content has no gutter (a Section's
-      // content outside a Container). A band's own fill may bleed; what is on it sits at least two units in.
-      if (!gutterHit && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], [class*=overflow-hidden], [class*=overflow-clip], .sr-only")) {
+      // content outside a Container). A band's own fill may bleed; what is on it sits at least two units in. Overlays (a
+      // dialog, a popover, an anchored menu) and text that clips or truncates place themselves and are exempt.
+      if (!gutterHit && c.overflowX === "visible" && !e.closest("[class*=overflow-x-auto], [class*=overflow-auto], [class*=overflow-hidden], [class*=overflow-clip], .truncate, .sr-only, dialog, [popover], [class*=anchor-]")) {
         const own = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
         const box = own ? (() => { const rg = document.createRange(); rg.selectNodeContents(own); return rg.getBoundingClientRect(); })() : (px(c.borderLeftWidth) && px(c.borderTopLeftRadius) ? r : null);
         if (box && box.width && (box.left < 2 * unit - 0.5 || box.right > vw - 2 * unit + 0.5)) { gutterHit = true; out.push({ rule: "gutter", where: where(e), detail: `${own ? "text" : "a bordered box"} ${box.left < 2 * unit - 0.5 ? `starts ${box.left.toFixed(0)}px from the viewport's start` : `ends ${(vw - box.right).toFixed(0)}px from the viewport's end`}: put a page's content in a Container (container, container-text, …), which pads it at the page gutter` }); }
