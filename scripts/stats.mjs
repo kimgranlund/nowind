@@ -3,8 +3,9 @@
 // rules, and ranks what is rare for its kind. Advisory: it never fails a run.
 //
 // Usage: node scripts/stats.mjs [--pages site/components.html | all] [--widths 375,1280] [--roots 12,16,18] [--top 25]
-//        node scripts/stats.mjs --self-test   plants two breaks in the showcase and confirms both are found, and that a
-//                                             value a contract sets (the choice cards' p-4) is not a near-miss
+//        node scripts/stats.mjs --self-test   plants three breaks in the showcase (an off-rung button, a half-unit indent,
+//                                             a p-10 card) and confirms each is found, and that a contract's value (the
+//                                             choice cards' p-4) and a container level (a dialog's p-8) are not
 //
 // 1. Collect: every painted or padded box in the page's main region, at each width and root, measured in units of
 //    --spacing (0.25 × the scope's F), so the renders stack into one sample.
@@ -50,14 +51,33 @@ const COLLECT = `(async () => {
     if (!unitCache.has(host)) { const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;width:var(--spacing)"; (host === document.documentElement ? document.body : host).append(p); unitCache.set(host, p.getBoundingClientRect().width); p.remove(); }
     return unitCache.get(host);
   };
-  const hidden = (e) => !!e.closest("dialog:not([open]), [popover]:not(:popover-open), [hidden], template, .sr-only, [data-role-demo], details:not([open]) > :not(summary)");
+  // Container levels in units, per scope: a padding equal to one is the system's level, not a one-off.
+  const levelCache = new Map();
+  const levelsOf = (e) => {
+    const host = e.closest(".scope, [class*='tier-']") || document.documentElement;
+    if (!levelCache.has(host)) {
+      const u = unitOf(e), out = [];
+      for (const v of ["--inset", "--surface-padding", "--dialog-padding", "--region-padding", "--page-margin"]) {
+        const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;width:var(" + v + ")";
+        (host === document.documentElement ? document.body : host).append(p); out.push(Math.round((p.getBoundingClientRect().width / u) * 4) / 4); p.remove();
+      }
+      // A band (a hero section, a slide, a footer's top) pads twice the surface level.
+      out.push(out[1] * 2);
+      levelCache.set(host, out);
+    }
+    return levelCache.get(host);
+  };
+  // Don'ts are drawn wrong on purpose.
+  const hidden = (e) => !!e.closest("dialog:not([open]), [popover]:not(:popover-open), [hidden], template, .sr-only, [data-role-demo], [data-dont], [role=img], details:not([open]) > :not(summary)");
   const visible = (e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && c.display !== "contents" && !hidden(e); };
   const path = (e) => { const p = []; for (let n = e; n && n !== document.body; n = n.parentElement) { const i = [...(n.parentElement?.children || [])].indexOf(n); p.unshift(n.tagName.toLowerCase() + ":" + i); } return p.join("/"); };
   const section = (e) => e.closest("section[id]")?.id || "page";
   const ownText = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || [...e.children].some((k) => !k.classList.contains("icon") && k.tagName !== "SVG" && k.textContent.trim() && getComputedStyle(k).display.startsWith("inline"));
   const isIcon = (k) => k.classList.contains("icon") || k.tagName === "svg" || k.tagName === "IMG";
   const isCtl = (k) => k.matches("button, input, select, a.inline-flex, [role=button]") || /^(h|size)-(6|8)\\b/.test(k.className);
-  const painted = (c) => (c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.backgroundColor !== "transparent") || parseFloat(c.borderTopWidth) > 0 || c.boxShadow !== "none";
+  // A transparent border only reserves width (so a part sizes like its bordered neighbours); it paints nothing.
+  const clear = (x) => x === "rgba(0, 0, 0, 0)" || x === "transparent";
+  const painted = (c) => !clear(c.backgroundColor) || (parseFloat(c.borderTopWidth) > 0 && !clear(c.borderTopColor)) || c.boxShadow !== "none";
   const kindOf = (e, c, u) => {
     const tag = e.tagName.toLowerCase(), role = e.getAttribute("role");
     const kids = [...e.children].filter(visible);
@@ -71,7 +91,7 @@ const COLLECT = `(async () => {
     else if (/^(td|th)$/.test(tag)) k = tag;
     else if (tag === "li" && painted(c)) k = "li-painted";
     else if (painted(c) && e.getBoundingClientRect().height / u <= 7 && e.textContent.trim() && !e.querySelector("button, input, select, a")) { k = "chip"; control = true; }
-    else if (painted(c) && parseFloat(c.paddingTop) > 0 && parseFloat(c.paddingLeft) > 0) { const sides = ["Top", "Right", "Bottom", "Left"].filter((x) => parseFloat(c["border" + x + "Width"]) > 0).length; k = "surface:" + (sides === 4 ? "boxed" : sides ? "edged" : "filled"); }
+    else if (painted(c) && parseFloat(c.paddingTop) > 0 && parseFloat(c.paddingLeft) > 0) { const sides = ["Top", "Right", "Bottom", "Left"].filter((x) => parseFloat(c["border" + x + "Width"]) > 0 && !clear(c["border" + x + "Color"])).length; k = "surface:" + (sides === 4 ? "boxed" : sides ? "edged" : "filled"); }
     else if (painted(c) && parseFloat(c.borderTopLeftRadius) > 0 && !ownText(e)) k = "frame";
     if (!k) return null;
     return { kind: k + (iconOnly ? ":square" : "") + (control || k === "chip" ? "@h" + hU : ""), control };
@@ -88,9 +108,12 @@ const COLLECT = `(async () => {
     const r = (x) => Math.round((x / u) * 4) / 4;
     // A control stretched to the box's height (h-full: a field's submit button) sits flush, so its side pads 0.
     const part = (k) => (isIcon(k) ? "icon" : isCtl(k) ? (k.matches("button, [role=button], a") && k.classList.contains("h-full") ? "flush" : "control") : "text");
-    const lead = first && part(first);
-    const trail = last && part(last);
-    const row = c.display.includes("flex") && !c.flexDirection.startsWith("column");
+    // A table's first and last cells pad to the container's edge; a base select's end holds its picker icon.
+    const cell = /^(TD|TH)$/.test(e.tagName);
+    const lead = cell && !e.previousElementSibling ? "edge" : first ? part(first) : null;
+    const trail = cell && !e.nextElementSibling ? "edge" : e.matches(".select-base") ? "icon" : last ? part(last) : null;
+    // A gap only means something between two or more parts.
+    const row = c.display.includes("flex") && !c.flexDirection.startsWith("column") && kids.length >= 2;
     const box = e.getBoundingClientRect(), rad = parseFloat(c.borderTopLeftRadius);
     // Joined: painted siblings touching it in a row or column (a segmented group, a list of option cards).
     const pc = getComputedStyle(e.parentElement), pg = parseFloat(pc.columnGap) || 0, pr = parseFloat(pc.rowGap) || 0;
@@ -103,8 +126,10 @@ const COLLECT = `(async () => {
       path: path(e), section: section(e), kind: K.kind, control: K.control,
       label: (e.tagName.toLowerCase() + " " + (e.getAttribute("aria-label") || e.textContent.trim().replace(/\\s+/g, " ").slice(0, 28))).trim(),
       cls: e.className && typeof e.className === "string" ? e.className.split(/\\s+/).filter((x) => /^(-?[pm][xyseb]?|ps|pe|h|size|rounded|gap|text)-/.test(x) || /^(ps|pe|pt|pb)-/.test(x)).join(" ") : "",
+      levels: levelsOf(e),
       all: typeof e.className === "string" ? e.className.trim().split(/\\s+/) : [],
-      ctx: { lead: lead || "none", trail: trail || "none", row, joined, inset },
+      // A row drawn only by a rule above or below (no fill, no side borders) is a divider inside its container's padding.
+      ctx: { lead: lead || "none", trail: trail || "none", row, joined, inset, rule: clear(c.backgroundColor) && c.boxShadow === "none" && !(parseFloat(c.borderLeftWidth) > 0 && !clear(c.borderLeftColor)) && !(parseFloat(c.borderRightWidth) > 0 && !clear(c.borderRightColor)) },
       f: { ps: r(ps), pe: r(pe), pt: r(parseFloat(c.paddingTop)), pb: r(parseFloat(c.paddingBottom)), radius: rad >= Math.min(box.width, box.height) / 2 - 0.5 ? "full" : r(rad), gap: row ? r(parseFloat(c.columnGap) || 0) : null, font: K.control && e.textContent.trim() ? r(parseFloat(c.fontSize)) : null },
     });
   }
@@ -215,7 +240,8 @@ const RADIUS_STEP = /^rounded(-(ss|se|es|ee|s|e|t|b))?-(2xs|xs|sm|md|lg|xl|2xl|3
 const SIZE = /^control-(sm|lg|xl|square-(sm|lg|xl))$/;
 function contractFor(all, feat) {
   const has = new Set(all), setters = all.filter((c) => SETS[feat]?.test(c) || (feat !== "radius" && feat !== "font" && SIZE.test(c)));
-  if (!setters.length) { const r = all.find((c) => RECIPES.has(c)); return r ? `recipe ${r}` : null; }
+  // No class sets it: the value is the defaults layer's (a bare table cell, a plain button), the system's own default.
+  if (!setters.length) { const r = all.find((c) => RECIPES.has(c)); return r ? `recipe ${r}` : feat === "font" || feat === "radius" || feat === "gap" ? null : "defaults"; }
   // The size ladder beside md (control-sm, control-lg) is the contracts' own scale.
   if (setters.every((c) => SIZE.test(c))) return `size ${setters[0]}`;
   const part = PARTS.find((p) => p.base.every((c) => has.has(c)) && setters.every((c) => p.all.has(c)));
@@ -271,11 +297,16 @@ function analyse(samples) {
             const rungShare = near === null ? 0 : counts.get(near) / vals.length;
             const contract = contractFor(r.all || [], feat);
             // A corner from the radius scale is a choice of level (the steps sit about a unit apart), never a slip.
-            const level = feat === "radius" && (r.all || []).some((c) => RADIUS_STEP.test(c));
+            // So is a padding equal to a container level of its scope (inset, surface, dialog, region, page).
+            const level = (feat === "radius" && (r.all || []).some((c) => RADIUS_STEP.test(c))) || (/^p[setb]$/.test(feat) && typeof v === "number" && (r.levels || []).some((l) => Math.abs(l - v) <= 0.25));
             // A row that bleeds past its container's padding pads by the same amount (-mx-3 px-3).
+            // A table cell's inline asymmetry at the table's edge is the edge's, not the cell's.
+            if (feat === "asym" && (r.ctx.lead === "edge" || r.ctx.trail === "edge")) continue;
+            // A divider row (only a rule above or below) takes its container's inline padding.
+            if (/^(ps|pe|asym)$/.test(feat) && r.ctx.rule && r.f.ps === 0 && r.f.pe === 0) continue;
             const bleed = /^(ps|pe|asym)$/.test(feat) && (r.all || []).some((c) => /^-mx-/.test(c) && (r.all || []).includes("px-" + c.slice(4)));
             if (bleed) continue;
-            const kindOf_ = contract ? "contract" : level || dist > 1 ? "one-off" : "near-miss";
+            const kindOf_ = contract ? "contract" : level ? "level" : dist > 1 ? "one-off" : "near-miss";
             const score = kindOf_ === "near-miss" || kindOf_ === "contract" ? rungShare * (1.25 - dist) * Math.min(1, vals.length / 12) * (1 - (counts.get(v) || 0) / vals.length) : 0;
             const e = byElement.get(r.path) || byElement.set(r.path, { path: r.path, label: r.label, section: r.section, kind, cls: r.cls, devs: new Map() }).get(r.path);
             const key = `${feat}${cond !== "*" ? ` [${cond}]` : ""}`;
@@ -348,6 +379,7 @@ function report(res, samples) {
   const set = fold(res.outliers.filter((o) => o.type === "contract"));
   L.push("", `## Set by a contract (${set.length})`, "", "Off the kind's rungs, but every class that sets the value is one a component contract gives this part: the system's choice, listed so a contract that disagrees with its neighbours can be weighed.", "");
   for (const o of set.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`, ${o.cls}): ${o.what}, from \`${o.contract}\` (rungs ${o.rungs.join(", ")})`);
+  L.push("", `Container levels and radius steps off a kind's rungs are the system's own levels, not listed: ${fold(res.outliers.filter((o) => o.type === "level")).length}.`);
   L.push("", `## One-offs (${one.length})`, "", "Off every rung by more than a unit: deliberate, or a level the system lacks.", "");
   for (const o of one.slice(0, TOP * 2)) L.push(`- **${o.section}** ${o.label} (\`${o.kind}\`): ${o.what} (rungs ${o.rungs.join(", ")})`);
   L.push("", `## Near-miss alignment (${res.nearMiss.length})`, "", "Text starting just off an offset the page uses often, in a column where a sibling sits on it.", "");
@@ -366,6 +398,7 @@ const BREAKS = `(() => {
   const a = document.createElement("button"); a.className = "inline-flex items-center h-8 px-3.5 border border-neutral-7 rounded-sm text-base"; a.innerHTML = "<span>Planted padding</span>"; a.dataset.nwstatBreak = "padding"; row.append(a);
   const col = document.querySelector("#data .p-6.rounded-md");
   const d = document.createElement("div"); d.innerHTML = '<p>Aligned one</p><p class="ps-0.5">Planted indent</p><p>Aligned two</p>'; d.dataset.nwstatBreak = "align"; col.append(d);
+  const lv = document.createElement("div"); lv.className = "p-10 rounded-md border border-neutral-4"; lv.innerHTML = "<p>Planted level</p>"; col.append(lv);
   return 1;
 })()`;
 
@@ -390,7 +423,9 @@ async function main() {
     console.log(`${align ? "PASS" : "FAIL"}  planted 0.5-unit indent is a near-miss`);
     const set = res.outliers.some((o) => o.type === "contract" && o.contract === "choice-group");
     console.log(`${set ? "PASS" : "FAIL"}  the choice cards' p-4 is set by the choice-group contract, not a near-miss`);
-    process.exit(pad && align && set ? 0 : 1);
+    const lvl = res.outliers.some((o) => o.type === "one-off" && o.label.includes("Planted level")) && !res.outliers.some((o) => o.type === "one-off" && /^div Delete project/.test(o.label));
+    console.log(`${lvl ? "PASS" : "FAIL"}  a p-10 card is a one-off, while a dialog at the dialog level (p-8) is not`);
+    process.exit(pad && align && set && lvl ? 0 : 1);
   }
   const dir = join(root, "review"); mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "stats.json"), JSON.stringify({ pages, widths, roots, ...res }, null, 1) + "\n");
