@@ -154,6 +154,20 @@ export function checkSurface(input, catalog) {
     const kids = childIds(g).map((id) => byId.get(id)).filter(Boolean);
     if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component))) problems.push(`${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
   }
+  // A page's own title outranks its sections: when the first title on the surface (in reading order, outside a Card or
+  // Widget) is followed by other titles, it is the page's, and takes variant page (text-2xl, a level 1 heading).
+  {
+    const order = [], seen = new Set(), boxed = new Set();
+    const go = (id, inBox) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); order.push(c); if (inBox) boxed.add(id); childIds(c).forEach((k) => go(k, inBox || /^(card|widget|stat|modal|popover|drawer)$/i.test(c.component))); };
+    go("root", false);
+    const titles = order.filter((c) => /^text$/i.test(c.component) && (c.variant === "title" || c.variant === "page"));
+    const pageVariant = titles.some((c) => c.variant === "page") || order.some((c) => /^heading$/i.test(c.component));
+    // Titles side by side in one Row or Grid (a board's columns) are peers, not a page over its sections.
+    const parent = new Map(); for (const c of order) for (const k of childIds(c)) if (!parent.has(k)) parent.set(k, c.id);
+    const lanes = (id) => { const out = []; for (let p = parent.get(id); p; p = parent.get(p)) if (/^(row|grid)$/i.test(byId.get(p)?.component)) out.push(p); return out; };
+    const peers = titles.length > 1 && lanes(titles[0].id).some((g) => titles.slice(1).some((t) => lanes(t.id).includes(g)));
+    if (!pageVariant && titles.length > 1 && !boxed.has(titles[0].id) && !peers) problems.push(`${titles[0].id}: "${String(titles[0].text).slice(0, 40)}" names the page, over ${titles.length - 1} section title(s) at the same size; give it variant: "page", so the page's title outranks its sections`);
+  }
   // A chart inside a Card sits in the card's padding already: a card frame would draw a card in a card, and flush
   // (the insets of a widget whose body bleeds) would pad it twice. It takes frame none.
   for (const card of input.components.filter((c) => /^card$/i.test(c.component))) for (const c of under(card)) if (c && /^chart$/i.test(c.component) && (c.frame ?? "none") !== "none") problems.push(`${c.id}: a chart inside a Card takes frame: "none"; the card's padding is its inset (frame ${c.frame} pads it again)`);

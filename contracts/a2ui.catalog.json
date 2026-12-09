@@ -4128,6 +4128,7 @@
         },
         "variant": {
           "enum": [
+            "page",
             "title",
             "body",
             "supporting",
@@ -4135,7 +4136,7 @@
             "figure-sm",
             "hero"
           ],
-          "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures; figure-sm is the same a size down, for a list of figures with their names (a large world clock). hero is the one figure a widget leads with (the temperature, the date), at the display size.",
+          "description": "page (text-2xl semibold, the page's own title, a level 1 heading: one per surface, over the section titles), title (text-lg semibold, a section or card heading, level 2), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures; figure-sm is the same a size down, for a list of figures with their names (a large world clock). hero is the one figure a widget leads with (the temperature, the date), at the display size.",
           "default": "body"
         }
       },
@@ -7492,7 +7493,7 @@
         {
           "id": "title",
           "text": "Q3 report",
-          "variant": "title",
+          "variant": "page",
           "component": "Text"
         },
         {
@@ -9025,7 +9026,7 @@
         {
           "id": "header-title",
           "text": "Release notes",
-          "variant": "title",
+          "variant": "page",
           "component": "Text"
         },
         {
@@ -9362,7 +9363,7 @@
         {
           "id": "header-title",
           "text": "Overview",
-          "variant": "title",
+          "variant": "page",
           "component": "Text"
         },
         {

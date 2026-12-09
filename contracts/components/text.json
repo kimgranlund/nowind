@@ -18,6 +18,7 @@
     "variant": {
       "type": "enum",
       "values": [
+        "page",
         "title",
         "body",
         "supporting",
@@ -26,7 +27,7 @@
         "hero"
       ],
       "default": "body",
-      "description": "title (text-lg semibold, a heading), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures; figure-sm is the same a size down, for a list of figures with their names (a large world clock). hero is the one figure a widget leads with (the temperature, the date), at the display size."
+      "description": "page (text-2xl semibold, the page's own title, a level 1 heading: one per surface, over the section titles), title (text-lg semibold, a section or card heading, level 2), body, or supporting (text-sm, quieter). figure: a headline number (a temperature, a total) in the display face with tabular figures; figure-sm is the same a size down, for a list of figures with their names (a large world clock). hero is the one figure a widget leads with (the temperature, the date), at the display size."
     }
   },
   "root": {
@@ -34,6 +35,7 @@
     "element": "span",
     "variants": {
       "variant": {
+        "page": "text-2xl font-semibold tracking-tight",
         "title": "text-lg font-semibold",
         "body": "text-base",
         "supporting": "text-sm fg-neutral-11",
@@ -43,7 +45,11 @@
       }
     },
     "text": "{text}",
-    "class": "block break-words"
+    "class": "block break-words",
+    "attrs": {
+      "role": "{?variant=page:heading:}{?variant=title:heading:}",
+      "aria-level": "{?variant=page:1:}{?variant=title:2:}"
+    }
   },
   "states": {},
   "events": {},

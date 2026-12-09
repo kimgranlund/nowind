@@ -502,6 +502,14 @@
         "current": "text-5xl"
       },
       {
+        "kind": "page title",
+        "identify": "role heading at aria-level 1 on a span or div: an app page's own title (Text variant page), over its section and card titles",
+        "size": "text-2xl font-semibold tracking-tight: two steps over a surface title (text-lg), so the page's name outranks its sections; a marketing page's h1 takes the heading roles instead",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-2xl"
+      },
+      {
         "kind": "section heading",
         "identify": "an h2 that names a whole section of a page (its section's aria-labelledby): a feature, pricing or call-to-action block",
         "size": "text-3xl font-bold tracking-tight",

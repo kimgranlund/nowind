@@ -436,7 +436,7 @@ PATTERNS = [
     </ol>
   </nav>
   <div class="flex flex-wrap items-center gap-4">
-    <div class="grow min-w-0 flex flex-col gap-1"><h2 class="text-lg font-semibold">Q3 report</h2><span class="text-sm fg-neutral-11">Edited 2 hours ago by Ada Lovelace</span></div>
+    <div class="grow min-w-0 flex flex-col gap-1"><h1 class="text-2xl font-semibold tracking-tight">Q3 report</h1><span class="text-sm fg-neutral-11">Edited 2 hours ago by Ada Lovelace</span></div>
     <div class="flex items-center gap-3">
       <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-share-network"></i><span>Share</span></button>
       <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Publish</span></button>

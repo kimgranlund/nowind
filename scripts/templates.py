@@ -1410,7 +1410,7 @@ def type_audit():
     text-* class, else the nearest ancestor's, else text-base) must be the kind's size. Returns (findings, unclassified)."""
     VOID = {"input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"}
     WANT = {"inline": set(), "navigation": {"base"}, "control": {"base"}, "code cell": {"xl"}, "option label": {"base"}, "cell": {"base"}, "header": {"sm"}, "label": {"sm"}, "supporting": {"sm"}, "link": {"base", "sm"},
-            "body": {"base"}, "title": {"lg"}, "section heading": {"3xl"}, "byline": {"base"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"2xl", "3xl"}, "widget figure": {"2xl", "3xl", "5xl"}}
+            "body": {"base"}, "title": {"lg"}, "page title": {"2xl"}, "section heading": {"3xl"}, "byline": {"base"}, "display headline": {"5xl"}, "dialog title": {"lg"}, "badge": {"sm"}, "count": {"xs"}, "keycap": {"sm"}, "kicker": {"xs"}, "figure": {"2xl", "3xl"}, "widget figure": {"2xl", "3xl", "5xl"}}
 
     class Node:
         def __init__(self, tag, attrs, parent):
@@ -1462,7 +1462,8 @@ def type_audit():
         if n.tag in ("label", "legend", "dt") or (n.tag == "dl" and n.own): return "label"
         if "rounded-full" in n.toks and {"size-nested", "size-6"} & set(n.toks) and n.alltext().strip(): return "count"
         if "rounded-full" in n.toks and n.alltext().strip(): return "badge"
-        if n.tag == "h1": return None  # a page heading takes the heading roles, not a surface title
+        if n.tag == "h1": return "page title" if "text-2xl" in n.toks else None  # an app page's title at text-2xl; any other page heading takes the heading roles, not a surface title
+        if n.attrs.get("role") == "heading" and n.attrs.get("aria-level") == "1": return "page title"  # a page's own title drawn as a span (Text variant page)
         if n.tag == "h2" and n.attrs.get("id") and any(a.tag == "hgroup" or a.tag == "section" and a.attrs.get("aria-labelledby") == n.attrs["id"] for a in n.ancestors()): return "section heading"  # names a whole section of a page (or heads one, in a Heading's hgroup)
         if n.tag in ("h2", "h3", "h4"):
             return "dialog title" if any(a.tag == "dialog" or a.attrs.get("role") == "dialog" for a in n.ancestors()) else "title"

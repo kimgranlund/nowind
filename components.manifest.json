@@ -5748,9 +5748,10 @@
         "shrink-0",
         "size-8",
         "state",
+        "text-2xl",
         "text-base",
-        "text-lg",
-        "text-sm"
+        "text-sm",
+        "tracking-tight"
       ],
       "since": "0.20.0",
       "scripted": false,

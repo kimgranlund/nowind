@@ -49,7 +49,7 @@
       "id": "title",
       "component": "text",
       "text": "Q3 report",
-      "variant": "title"
+      "variant": "page"
     },
     {
       "id": "edited",
