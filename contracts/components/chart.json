@@ -152,7 +152,7 @@
         "fill"
       ],
       "default": "ratio",
-      "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a box with a fixed height)."
+      "description": "ratio (the plot is 16:9 of its width, at most 18 spacing units tall (288px at a 16px root), so a chart across a wide page stays a band, not a screen) or fill (it takes the height its container gives it: a box with a fixed height)."
     },
     "frame": {
       "type": "enum",
@@ -336,7 +336,7 @@
       {
         "part": "empty",
         "element": "div",
-        "class": "flex items-center justify-center aspect-video",
+        "class": "flex items-center justify-center aspect-video max-h-72",
         "when": "plot.empty",
         "children": [
           {
@@ -357,7 +357,7 @@
         },
         "variants": {
           "fit": {
-            "ratio": "aspect-video grow",
+            "ratio": "aspect-video max-h-72 grow",
             "fill": "grow min-h-0"
           },
           "frame": {

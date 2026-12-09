@@ -108,6 +108,16 @@ export function checkSurface(input, catalog) {
     else if (kids.length > 1 && kids.every((k) => /^section$/i.test(k.component)) && (c.gap ?? "sm") !== "none") problems.push(`${c.id}: Sections stack with no gap (their Containers' padding is the rhythm), but ${c.id} has gap ${c.gap ?? "sm"}; give it gap none`);
     else if (/^container$/i.test(c.component)) { for (const k of kids) if (/^(section|container)$/i.test(k.component)) problems.push(`${c.id}: a Container holds content, but ${k.id} is a ${k.component}; put Sections side by side under the page's root and Containers side by side in their Section`); }
   }
+  // A table read on a phone: a primary column only means something with stack. Without stack, more than three text
+  // columns squeeze a phone (a checkbox column and end-aligned figures are narrow), and two or more wide columns hide
+  // that much of each row there: stack the rows instead, so every column shows.
+  for (const c of input.components.filter((x) => /^table$/i.test(x.component) && Array.isArray(x.columns))) {
+    if (c.stack) continue;
+    const cols = c.columns.filter(Boolean), text = cols.filter((k) => !k.wide && !k.child && k.align !== "end"), hidden = cols.filter((k) => k.wide);
+    if (cols.some((k) => k.primary)) problems.push(`${c.id}: a primary column only takes effect with stack: true; give the table stack: true, so a phone shows that cell first and the others as a line under it`);
+    else if (text.length > 3) problems.push(`${c.id}: ${text.length} text columns squeeze a phone; give the table stack: true and mark the column a phone shows first primary (a subject, a name), or mark the ones a phone can do without wide`);
+    else if (hidden.length > 1) problems.push(`${c.id}: ${hidden.map((k) => k.label).join(" and ")} are wide, so a phone loses them; give the table stack: true and mark the column a phone shows first primary, so every column shows there, or keep one wide`);
+  }
   // A navbar on a phone holds its menu, its wordmark and one labelled button; a second labelled action overflows it.
   for (const c of input.components.filter((x) => /^navbar$/i.test(x.component))) {
     const labelled = childIds(c).map((id) => byId.get(id)).filter((k) => k && /^button$/i.test(k.component) && k.label);

@@ -981,7 +981,7 @@
             "ratio",
             "fill"
           ],
-          "description": "ratio (the plot is 16:9 of its width) or fill (it takes the height its container gives it: a box with a fixed height).",
+          "description": "ratio (the plot is 16:9 of its width, at most 18 spacing units tall (288px at a 16px root), so a chart across a wide page stays a band, not a screen) or fill (it takes the height its container gives it: a box with a fixed height).",
           "default": "ratio"
         },
         "frame": {
