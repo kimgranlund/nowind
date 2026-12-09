@@ -1311,7 +1311,7 @@ COMPONENTS = [
         "summary": "One figure in a card: what it counts, the value in tabular figures, and how it moved.",
         "html": f"""<div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 max-w-form space-y-1">
   <span class="block text-sm fg-neutral-11">Monthly revenue</span>
-  <div class="flex flex-wrap items-baseline gap-3">
+  <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-3">
     <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
     <span class="inline-flex items-baseline text-sm fg-success-11"><i class="icon icon-sm ph-bold ph-trend-up"></i><span>12%</span></span>
   </div>

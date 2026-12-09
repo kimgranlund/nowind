@@ -60,7 +60,7 @@
       {
         "part": "figures",
         "element": "div",
-        "class": "flex flex-wrap items-baseline gap-3",
+        "class": "flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-3",
         "children": [
           {
             "part": "value",
