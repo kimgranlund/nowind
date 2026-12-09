@@ -656,7 +656,7 @@ COMPONENTS = [
     {
         "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
         "summary": "A surface that groups related content, padded at the surface level.",
-        "html": f"""<article class="p-6 rounded-md bg-neutral-1 border border-neutral-2 shadow-sm max-w-form space-y-4">
+        "html": f"""<article class="p-6 rounded-md bg-neutral-0 border border-neutral-2 shadow-sm max-w-form space-y-4">
   <div class="space-y-1">
     <span class="block text-xs font-mono uppercase tracking-widest fg-accent-1-11">Guide</span>
     <h3 class="text-lg font-semibold">Designing with fluid type</h3>
@@ -912,7 +912,7 @@ COMPONENTS = [
         "slug": "media-card", "since": "0.8.0", "name": "Media card", "icon": "ph-image", "group": "Layout",
         "summary": "A card led by a 16:9 media area, then a title, a line of detail and its author.",
         "html": f"""<div class="@container">
-<article class="flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden">
+<article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden">
   <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i class="icon icon-lg ph-light ph-mountains"></i></div>
   <div class="flex flex-col gap-2 p-6">
     <span class="text-xs font-mono uppercase tracking-widest fg-accent-2-11">Case study</span>
@@ -1309,7 +1309,7 @@ COMPONENTS = [
     {
         "slug": "stat", "since": "0.20.0", "name": "Stat", "icon": "ph-chart-line-up", "group": "Data display",
         "summary": "One figure in a card: what it counts, the value in tabular figures, and how it moved.",
-        "html": f"""<div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 max-w-form space-y-1">
+        "html": f"""<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2 max-w-form space-y-1">
   <span class="block text-sm fg-neutral-11">Monthly revenue</span>
   <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-3">
     <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
@@ -1364,7 +1364,7 @@ COMPONENTS = [
     {
         "slug": "code-block", "since": "0.20.0", "name": "Code block", "icon": "ph-code", "group": "Data display",
         "summary": "A <code>&lt;figure&gt;</code> with a caption naming the file and a copy button, over a <code>&lt;pre&gt;</code> that scrolls sideways rather than wrap.",
-        "html": f"""<figure class="flex flex-col rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden max-w-form">
+        "html": f"""<figure class="flex flex-col rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden max-w-form">
   <figcaption class="flex items-center justify-between gap-4 ps-5 pe-3 py-1 border-b border-neutral-2">
     <span class="text-sm font-mono fg-neutral-11">index.html</span>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Copy code"><i class="icon ph ph-copy"></i></button>
@@ -1505,7 +1505,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     {
         "slug": "calendar", "since": "0.20.0", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
         "summary": "A month as a seven-column grid of day buttons. The chosen day is <code>aria-pressed</code>, today carries <code>aria-current=\"date\"</code>, and days from the next month are quieter.",
-        "html": f"""<div class="w-fit p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
+        "html": f"""<div class="w-fit p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4">
   <div class="flex items-center justify-between gap-4">
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Previous month"><i class="icon icon-sm ph-bold ph-caret-left"></i></button>
     <span class="text-lg font-semibold">March 2027</span>
@@ -1621,7 +1621,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     {
         "slug": "color-picker", "since": "0.20.0", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
         "summary": "The platform colour input as the swatch, a row of presets that are pressed when chosen, and the hue and lightness as labelled sliders with their values printed.",
-        "html": f"""<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2" role="group" aria-labelledby="doc-colour-label">
+        "html": f"""<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2" role="group" aria-labelledby="doc-colour-label">
   <div class="flex items-center gap-4">
     <input id="doc-colour" type="color" value="#3e63dd" class="size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer">
     <div class="flex flex-col gap-1"><label id="doc-colour-label" for="doc-colour" class="text-sm font-semibold">Accent colour</label><span class="text-sm fg-neutral-11 font-mono">#3e63dd</span></div>

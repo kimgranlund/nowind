@@ -13,7 +13,7 @@ NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-u
 
 def stat(label, value, delta, up=True):
     tone, icon = ("fg-success-11", "ph-trend-up") if up else ("fg-danger-11", "ph-trend-down")
-    return f"""    <div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1">
+    return f"""    <div class="p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-1">
       <span class="block text-sm fg-neutral-11">{label}</span>
       <div class="flex flex-wrap items-baseline gap-3">
         <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>
@@ -35,7 +35,7 @@ def footer_col(title, links):
 
 
 def quote(text, initials, tone, name, role):
-    return f"""  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-1 border border-neutral-2">
+    return f"""  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-0 border border-neutral-2">
     <blockquote><p class="text-base">“{text}”</p></blockquote>
     <figcaption class="flex items-center gap-4">
       <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium bg-{tone}-9 fg-{tone}-contrast">{initials}</span>
@@ -134,7 +134,7 @@ BLOCKS = [
 </section>
 <section aria-label="Newsletter">
 <div class="container-form py-12">
-<form class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
+<form class="p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>

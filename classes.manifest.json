@@ -1544,6 +1544,13 @@
       "page": "site/docs/classes.html#class-fg-info-contrast"
     },
     {
+      "class": "fg-neutral-0",
+      "category": "Text color",
+      "role": false,
+      "declares": "color: var(--neutral-0)",
+      "page": "site/docs/classes.html#class-fg-neutral-0"
+    },
+    {
       "class": "fg-neutral-1",
       "category": "Text color",
       "role": false,
@@ -3007,6 +3014,13 @@
       "page": "site/docs/classes.html#class-bg-info-a12"
     },
     {
+      "class": "bg-neutral-0",
+      "category": "Background color",
+      "role": false,
+      "declares": "background-color: var(--neutral-0)",
+      "page": "site/docs/classes.html#class-bg-neutral-0"
+    },
+    {
       "class": "bg-neutral-1",
       "category": "Background color",
       "role": false,
@@ -4272,6 +4286,13 @@
       "role": false,
       "declares": "border-color: var(--info-12)",
       "page": "site/docs/classes.html#class-border-info-12"
+    },
+    {
+      "class": "border-neutral-0",
+      "category": "Border color",
+      "role": false,
+      "declares": "border-color: var(--neutral-0)",
+      "page": "site/docs/classes.html#class-border-neutral-0"
     },
     {
       "class": "border-neutral-1",

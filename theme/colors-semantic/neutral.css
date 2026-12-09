@@ -1,6 +1,7 @@
 @import "../colors-raw/slate.css";
 
 :root {
+  --neutral-0: light-dark(oklch(0.992 0.002 278), var(--colors-slate-2-dark));
   --neutral-1: var(--colors-slate-1);
   --neutral-2: var(--colors-slate-2);
   --neutral-3: var(--colors-slate-3);

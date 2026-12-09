@@ -616,6 +616,7 @@
 }
 
 :root {
+  --neutral-0: light-dark(oklch(0.992 0.002 278), var(--colors-slate-2-dark));
   --neutral-1: var(--colors-slate-1);
   --neutral-2: var(--colors-slate-2);
   --neutral-3: var(--colors-slate-3);
@@ -4602,6 +4603,9 @@
   .bg-info-a11 { background-color: var(--info-a11); }
   .bg-info-a12 { background-color: var(--info-a12); }
   .fg-info-contrast { color: var(--info-contrast); --_wash: var(--neutral-contrast-black); }
+  .fg-neutral-0 { color: var(--neutral-0); }
+  .bg-neutral-0 { background-color: var(--neutral-0); }
+  .border-neutral-0 { border-color: var(--neutral-0); }
   .fg-neutral-1 { color: var(--neutral-1); }
   .bg-neutral-1 { background-color: var(--neutral-1); }
   .border-neutral-1 { border-color: var(--neutral-1); }

@@ -50,7 +50,7 @@ def tier(name, price, blurb, feats, primary):
     lis = "".join(f'<li class="flex items-first-line gap-1"><i class="icon ph-bold ph-check fg-success-11"></i><span>{f}</span></li>' for f in feats)
     btn = BTN_PRIMARY if primary else BTN_SECONDARY
     ring = "border-accent-1-8" if primary else "border-neutral-6"
-    return f"""  <div class="p-6 rounded-md bg-neutral-1 border {ring} space-y-6">
+    return f"""  <div class="p-6 rounded-md bg-neutral-0 border {ring} space-y-6">
     <div class="flex flex-col gap-1"><span class="text-lg font-semibold">{name}</span><span class="text-sm fg-neutral-11">{blurb}</span></div>
     <div class="flex items-baseline gap-1"><span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{price}</span><span class="text-sm fg-neutral-11">per seat a month</span></div>
     <ul class="flex flex-col gap-3 list-none p-0 text-base">{lis}</ul>
@@ -129,7 +129,7 @@ LINK = "fg-accent-1-11 hover:fg-accent-1-12"
 
 def auth(fid, title, lead, body, form=True):
     tag = "form" if form else "div"
-    return f"""<{tag} class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-6" aria-labelledby="{fid}-title">
+    return f"""<{tag} class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-6" aria-labelledby="{fid}-title">
   <div class="flex flex-col gap-1"><h3 id="{fid}-title" class="text-lg font-semibold">{title}</h3><span class="text-sm fg-neutral-11">{lead}</span></div>
 {body}
 </{tag}>"""
@@ -526,7 +526,7 @@ PATTERNS = [
         "slug": "details-panel", "since": "0.20.0", "name": "Details panel", "icon": "ph-info", "group": "Data",
         "components": ["card", "description-list", "badge"],
         "summary": "One record's facts in a card: its name and status, then terms and values that stack on a phone and sit side by side from <code>sm</code> up.",
-        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-6" aria-labelledby="pat-inv">
+        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-6" aria-labelledby="pat-inv">
   <div class="flex flex-wrap items-center gap-4"><h3 id="pat-inv" class="grow text-lg font-semibold">Invoice 1042</h3><span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span></div>
   <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3">
 {detail("Client", "Northwind Traders")}
@@ -541,7 +541,7 @@ PATTERNS = [
         "slug": "onboarding-checklist", "since": "0.20.0", "name": "Onboarding checklist", "icon": "ph-list-checks", "group": "Account",
         "components": ["card", "progress", "button"],
         "summary": "The first things to do, with how far along you are: done steps checked and struck through, the next one with its button.",
-        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4" aria-labelledby="pat-start">
+        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4" aria-labelledby="pat-start">
   <div class="flex flex-col gap-2">
     <div class="flex items-baseline justify-between gap-4"><h3 id="pat-start" class="text-lg font-semibold">Get started</h3><span class="text-sm fg-neutral-11 tabular-nums">1 of 3 done</span></div>
     <progress value="1" max="3" aria-labelledby="pat-start">1 of 3</progress>
@@ -617,7 +617,7 @@ PATTERNS = [
         "slug": "newsletter", "since": "0.20.0", "name": "Newsletter sign-up", "icon": "ph-envelope", "group": "Marketing",
         "components": ["text-field", "button"],
         "summary": "A title, what people get and how often, and an email field that holds its own Subscribe button, at the small size in the field's trailing slot.",
-        "html": f"""<form class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
+        "html": f"""<form class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>""",
@@ -628,7 +628,7 @@ PATTERNS = [
         "slug": "agent-session", "since": "0.20.0", "name": "Agent session", "icon": "ph-chats-circle", "group": "Agent",
         "components": ["card", "segmented", "rich-text", "trace", "response-actions", "composer"],
         "summary": "A conversation with an agent in one card: a header with the thread choice, the messages (yours at the end edge on the accent, the agent's as rich text with its trace and actions), and the composer last.",
-        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-6" aria-labelledby="pat-agent-title">
+        "html": f"""<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-6" aria-labelledby="pat-agent-title">
   <div class="flex flex-wrap items-center gap-4">
     <h3 id="pat-agent-title" class="grow text-lg font-semibold">Release review</h3>
     <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Threads">

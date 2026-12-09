@@ -119,7 +119,7 @@ if (new URLSearchParams(location.search).has("gallery")) {
   for (const [id, name, messages] of frames) {
     const figure = document.createElement("figure");
     figure.className = "flex flex-col gap-3 min-w-0";
-    figure.innerHTML = `<figcaption class="text-sm fg-neutral-11">${esc(name)}</figcaption><div data-example="${id}" class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-2"></div>`;
+    figure.innerHTML = `<figcaption class="text-sm fg-neutral-11">${esc(name)}</figcaption><div data-example="${id}" class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-1"></div>`;
     section.querySelector("[data-gallery-frames]").append(figure);
     const s = new Surface(figure.querySelector("[data-example]"), lib, { onError: (e) => failed.push(`${name}: ${e.join("; ")}`) });
     for (const m of messages) s.apply(m);

@@ -186,7 +186,7 @@
       },
       "frame": {
         "none": "",
-        "card": "rounded-md border border-neutral-2 bg-neutral-1 overflow-hidden",
+        "card": "rounded-md border border-neutral-2 bg-neutral-0 overflow-hidden",
         "flush": ""
       }
     },
@@ -733,7 +733,7 @@
             "part": "row",
             "element": "div",
             "each": "plot.points",
-            "class": "flex items-center gap-3 py-1 {?item.current:-mx-3 px-3 rounded-sm bg-neutral-2:}",
+            "class": "flex items-center gap-3 py-1 {?item.current:-mx-3 px-3 rounded-sm bg-neutral-3:}",
             "children": [
               {
                 "part": "row-label",

@@ -641,7 +641,8 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 // Paint audit (open any page with ?audit=paint): checks the paint contract's rendered rules (paintContract in
 // theme/theme.colors.manifest.json); window.nowindPaintAudit holds the list. Parity: a part that stands apart from its
 // surface by at least half a step in one mode does in the other. Each fill is composited over its surface and mapped to
-// the nearest neutral step in that mode (by OKLab lightness), so the check counts steps, not contrast. Relief: a
+// the nearest neutral step in that mode (by OKLab lightness), so the check counts steps, not contrast; a fill past step 1 (the raised
+// surface, neutral 0, in light) counts on from it by step 1's distance to step 2. Relief: a
 // relief-* part sits inside a material-* region.
 (() => {
   if (!window.nowindAudits().includes("paint")) return;
@@ -664,7 +665,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       const probe = document.createElement("div"); document.body.append(probe);
       const steps = Array.from({ length: 12 }, (_, i) => { probe.style.background = `var(--neutral-${i + 1})`; return L(rgba(getComputedStyle(probe).backgroundColor)); });
       probe.remove();
-      const toStep = (l) => { let best = 0, bd = Infinity; steps.forEach((s, i) => { const d = Math.abs(s - l); if (d < bd) { bd = d; best = i; } }); const n = best + (best < 11 && Math.sign(steps[best + 1] - steps[best]) === Math.sign(l - steps[best]) ? Math.abs(l - steps[best]) / Math.abs(steps[best + 1] - steps[best] || 1) : best > 0 && Math.sign(steps[best - 1] - steps[best]) === Math.sign(l - steps[best]) ? -Math.abs(l - steps[best]) / Math.abs(steps[best - 1] - steps[best] || 1) : 0); return n + 1; };
+      const toStep = (l) => { let best = 0, bd = Infinity; steps.forEach((s, i) => { const d = Math.abs(s - l); if (d < bd) { bd = d; best = i; } }); const n = best + (best < 11 && Math.sign(steps[best + 1] - steps[best]) === Math.sign(l - steps[best]) ? Math.abs(l - steps[best]) / Math.abs(steps[best + 1] - steps[best] || 1) : best > 0 && Math.sign(steps[best - 1] - steps[best]) === Math.sign(l - steps[best]) ? -Math.abs(l - steps[best]) / Math.abs(steps[best - 1] - steps[best] || 1) : best === 0 && l !== steps[0] ? -Math.abs(l - steps[0]) / Math.abs(steps[1] - steps[0] || 1) : 0); return n + 1; };
       const eff = new Map();
       const colourOf = (e) => { if (!e || e === root) return rgba(getComputedStyle(document.body).backgroundColor); if (eff.has(e)) return eff.get(e); const c = over(rgba(getComputedStyle(e).backgroundColor), colourOf(e.parentElement)); eff.set(e, c); return c; };
       const res = new Map();

@@ -495,7 +495,7 @@
     "derivation": "After Material's state layers, then raised well past them (hover 30%, press 46%) so every hover and press is unmistakable. The wash is black on a solid and a palette's step 9 under its step 11 text."
   },
   "paintContract": {
-    "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds, 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node scripts/review.mjs paint runs the rendered pass over every page in light and dark.",
+    "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds (and neutral 0, the raised surface a card stands on: near white in light, neutral 2's value in dark, so a card stands apart from the page in both modes and the fills inside it start at step 3), 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node scripts/review.mjs paint runs the rendered pass over every page in light and dark.",
     "jobs": [
       {
         "job": "fill",

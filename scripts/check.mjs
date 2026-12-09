@@ -407,7 +407,7 @@ const BREAKS = [
   ["role class in the chrome", "site/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],
   ["control with no border width", "site/components.html", (s) => s.replace("control-sm rounded-control-sm state border border-transparent", "control-sm rounded-control-sm state"), "no border width"],
   ["badge off the geometry contract", "site/components.html", (s) => s.replace(/(class="inline-flex items-center w-fit h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
-  ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-1 border border-neutral-2', '<div class="p-6 rounded-sm bg-neutral-1 border border-neutral-2'), "card: corner rounded-sm"],
+  ["card off the geometry contract", "site/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2', '<div class="p-6 rounded-sm bg-neutral-0 border border-neutral-2'), "card: corner rounded-sm"],
   ["class that doesn't exist", "site/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
   ["state variant without its attribute", "site/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-3.5', '<button class="inline-flex items-center h-full px-3.5'), "pressed: variants without aria-pressed"],
   ["palette step off its job", "site/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>'), "fg-neutral-5"],

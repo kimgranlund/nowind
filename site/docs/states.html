@@ -101,7 +101,7 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Selected, pressed and current</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">Tabs read <code>aria-selected</code>, segments <code>aria-pressed</code>, the current page <code>aria-current</code>. Hover any of them: a chosen item never looks hovered.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="flex flex-col gap-6">
 <div>
 <div class="flex gap-6 border-b border-neutral-2 overflow-x-auto" role="tablist">
@@ -164,7 +164,7 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Checked, invalid and disabled</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">These follow the browser's own state: tick a box, flip the switch, or leave a field invalid and move on (<code>:user-invalid</code>).</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="flex flex-col gap-6">
 <div>
 <div class="flex flex-col gap-3">
@@ -279,7 +279,7 @@
               </tbody>
             </table>
           </div>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="flex flex-col gap-6">
 <div>
 <span class="group relative inline-block">
@@ -331,7 +331,7 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">sm:, md:, lg:, xl:, 2xl: (read from the --breakpoint-* tokens) apply to layout: display, grid columns and spans, flex direction, wrap, basis, justify, align, text alignment, widths, inline and all-side padding and gaps. Margins, colours, type, position, heights and overflow have no breakpoint variants.</p>
           <p class="text-base max-w-text break-words">Resize the window: one column, two from 640px, four from 1536px.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
   <div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1">
     <span class="block text-sm fg-neutral-11">Visitors</span>
@@ -381,11 +381,11 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">@sm:, @md:, @lg: (384, 448 and 512px, read from the --container-* tokens) apply a component&#x27;s layout classes (display, flex direction and wrap, grid columns and spans, basis, gaps, alignment, text alignment) when the nearest ancestor with @container (container-type: inline-size) is at least that wide, so a component lays itself out by its own width rather than the viewport&#x27;s.</p>
           <p class="text-base max-w-text break-words">The same card in two equal columns. Each reads its own column's width, not the window's: in two columns they stack, and in one wide column, on a narrower window, they turn into rows.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 <div class="min-w-0">
 <div class="@container">
-<article class="flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden">
+<article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden">
   <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i class="icon icon-lg ph-light ph-mountains"></i></div>
   <div class="flex flex-col gap-2 p-6">
     <span class="text-xs font-mono uppercase tracking-widest fg-accent-2-11">Case study</span>
@@ -400,7 +400,7 @@
 </div>
 <div class="min-w-0">
 <div class="@container">
-<article class="flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden">
+<article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden">
   <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i class="icon icon-lg ph-light ph-mountains"></i></div>
   <div class="flex flex-col gap-2 p-6">
     <span class="text-xs font-mono uppercase tracking-widest fg-accent-2-11">Case study</span>
@@ -422,7 +422,7 @@
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;div class=&quot;grid grid-cols-1 md:grid-cols-2 gap-6&quot;&gt;
 &lt;div class=&quot;min-w-0&quot;&gt;
 &lt;div class=&quot;@container&quot;&gt;
-&lt;article class=&quot;flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden&quot;&gt;
+&lt;article class=&quot;flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden&quot;&gt;
   &lt;div class=&quot;aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11&quot;&gt;&lt;i class=&quot;icon icon-lg ph-light ph-mountains&quot;&gt;&lt;/i&gt;&lt;/div&gt;
   &lt;div class=&quot;flex flex-col gap-2 p-6&quot;&gt;
     &lt;span class=&quot;text-xs font-mono uppercase tracking-widest fg-accent-2-11&quot;&gt;Case study&lt;/span&gt;
@@ -437,7 +437,7 @@
 &lt;/div&gt;
 &lt;div class=&quot;min-w-0&quot;&gt;
 &lt;div class=&quot;@container&quot;&gt;
-&lt;article class=&quot;flex flex-col @md:flex-row rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden&quot;&gt;
+&lt;article class=&quot;flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden&quot;&gt;
   &lt;div class=&quot;aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11&quot;&gt;&lt;i class=&quot;icon icon-lg ph-light ph-mountains&quot;&gt;&lt;/i&gt;&lt;/div&gt;
   &lt;div class=&quot;flex flex-col gap-2 p-6&quot;&gt;
     &lt;span class=&quot;text-xs font-mono uppercase tracking-widest fg-accent-2-11&quot;&gt;Case study&lt;/span&gt;
@@ -459,7 +459,7 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette&#x27;s step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.</p>
           <p class="text-base max-w-text break-words">Hover and press each: one layer tints every fill, in its own text colour.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="flex flex-wrap items-center gap-4">
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes</span></button>
   <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-download-simple"></i><span>Export</span></button>
@@ -486,7 +486,7 @@
           <p class="text-base max-w-text break-words">Every interactive element (links, buttons, summaries, fields, labels, and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing. Reduced motion cuts it. Anything else that changes with state names <code>transition</code>.</p>
           <p class="text-base max-w-text break-words">Focus: buttons, links and checkable controls get a 2px accent ring on <code>:focus-visible</code>. A text field draws the ring over its own border, so a border class can't hide it, and a field box (<code>cursor-text</code>) draws it on the box while its bare input draws none.</p>
           <p class="text-base max-w-text break-words">Hover to see the fade, then press Tab to walk the ring along the toolbar.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
   <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-funnel"></i><span>Filter</span></button>
   <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><i class="icon icon-sm ph-bold ph-sort-ascending"></i><span>Sort</span></button>
@@ -512,7 +512,7 @@
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">An indicator follows the state it shows. A caret turns over when its disclosure or menu opens: put <code>group</code> on the <code>details</code> or on the wrapper holding the button and its popover.</p>
           <p class="text-base max-w-text break-words">Open each row: its caret turns with it.</p>
-          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+          <div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 <div class="max-w-form">
   <details class="group border-b border-neutral-2" open>
     <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>

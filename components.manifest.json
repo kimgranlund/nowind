@@ -1504,7 +1504,7 @@
         "example"
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-transparent",
         "border",
         "border-neutral-2",
@@ -1573,6 +1573,7 @@
         "bg-accent-1-9",
         "bg-accent-2-9",
         "bg-accent-3-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-neutral-a2",
         "bg-success-9",
@@ -1746,7 +1747,7 @@
         "example"
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-a2",
         "block",
         "border",
@@ -1812,7 +1813,7 @@
         "aspect-video",
         "bg-accent-2-a4",
         "bg-accent-3-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "border",
         "border-neutral-2",
         "fg-accent-2-11",
@@ -3240,7 +3241,7 @@
         "example"
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "block",
         "border",
         "border-neutral-2",
@@ -3311,9 +3312,8 @@
         "bg-accent-1-9",
         "bg-accent-1-a5",
         "bg-dash",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-12",
-        "bg-neutral-2",
         "bg-neutral-3",
         "bg-neutral-a2",
         "bg-success-9",
@@ -3511,7 +3511,7 @@
         "example"
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-transparent",
         "border",
         "border-b",
@@ -4547,6 +4547,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-neutral-a2",
         "bg-transparent",
@@ -4631,6 +4632,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-transparent",
         "border",
@@ -4713,6 +4715,7 @@
       "classes": [
         "aspect-square",
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "border",
         "border-neutral-2",
@@ -4790,6 +4793,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-neutral-a2",
         "bg-transparent",
@@ -4875,6 +4879,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-transparent",
         "border",
@@ -4951,6 +4956,7 @@
       "classes": [
         "aspect-square",
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "border",
         "border-neutral-2",
@@ -5031,7 +5037,7 @@
         "bg-accent-1-9",
         "bg-accent-2-9",
         "bg-accent-3-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-4",
         "border",
         "border-2",
@@ -5565,7 +5571,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-a2",
         "border",
         "border-accent-1-8",
@@ -5968,7 +5974,7 @@
         "Editing in place in a details panel; open a form."
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-success-3",
         "border",
         "border-neutral-2",
@@ -6029,7 +6035,7 @@
         "Hiding the product until the list is done."
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-a2",
         "bg-success-9",
         "border",
@@ -6326,7 +6332,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-3",
         "bg-transparent",
         "border",
@@ -6401,6 +6407,7 @@
         "active:bg-accent-1-5",
         "anchor-bottom-end",
         "bg-accent-1-9",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-neutral-a2",
         "bg-success-3",
@@ -6751,7 +6758,7 @@
         "bg-accent-2-9",
         "bg-accent-3-9",
         "bg-info-3",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-3",
         "bg-success-3",
         "bg-warning-3",
@@ -7124,7 +7131,7 @@
         "More than four figures; the band stops being read."
       ],
       "classes": [
-        "bg-neutral-1",
+        "bg-neutral-0",
         "block",
         "border",
         "border-neutral-2",
@@ -7181,7 +7188,7 @@
       "classes": [
         "bg-accent-3-9",
         "bg-accent-4-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "border",
         "border-neutral-2",
         "container",
@@ -7238,7 +7245,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-3",
         "bg-transparent",
         "bg-white",
@@ -7323,7 +7330,7 @@
       ],
       "classes": [
         "bg-accent-1-9",
-        "bg-neutral-1",
+        "bg-neutral-0",
         "bg-neutral-a2",
         "block",
         "border",
@@ -7634,6 +7641,7 @@
       ],
       "classes": [
         "active:bg-accent-1-5",
+        "bg-neutral-0",
         "bg-neutral-1",
         "bg-neutral-a2",
         "bg-transparent",
@@ -7754,7 +7762,6 @@
         "bg-accent-1-9",
         "bg-neutral-1",
         "bg-neutral-12",
-        "bg-neutral-2",
         "bg-neutral-3",
         "block",
         "border",

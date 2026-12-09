@@ -114,7 +114,7 @@ const PAINT_SELF_TEST = `(async () => {
   const host = document.querySelector("#data .p-6.rounded-md");
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; host.append(d); return () => d.remove(); };
   const breaks = {
-    "parity": () => add('<span class="block p-4 bg-black">gone in dark</span>'),
+    "parity": () => add('<span class="block p-4 bg-neutral-2">gone in dark</span>'),
     "relief": () => add('<div class="relief-raised p-4">no material</div>'),
   };
   const out = {};

@@ -192,7 +192,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Text color
 
-143 classes.
+144 classes.
 
 | Class | Declarations |
 |---|---|
@@ -274,6 +274,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.fg-info-11` | `color: var(--info-11); --_wash: var(--info-9)` |
 | `.fg-info-12` | `color: var(--info-12)` |
 | `.fg-info-contrast` | `color: var(--info-contrast); --_wash: var(--neutral-contrast-black)` |
+| `.fg-neutral-0` | `color: var(--neutral-0)` |
 | `.fg-neutral-1` | `color: var(--neutral-1)` |
 | `.fg-neutral-2` | `color: var(--neutral-2)` |
 | `.fg-neutral-3` | `color: var(--neutral-3)` |
@@ -342,7 +343,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Background color
 
-253 classes.
+254 classes.
 
 | Class | Declarations |
 |---|---|
@@ -490,6 +491,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.bg-info-a10` | `background-color: var(--info-a10)` |
 | `.bg-info-a11` | `background-color: var(--info-a11)` |
 | `.bg-info-a12` | `background-color: var(--info-a12)` |
+| `.bg-neutral-0` | `background-color: var(--neutral-0)` |
 | `.bg-neutral-1` | `background-color: var(--neutral-1)` |
 | `.bg-neutral-2` | `background-color: var(--neutral-2)` |
 | `.bg-neutral-3` | `background-color: var(--neutral-3)` |
@@ -602,7 +604,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Border color
 
-117 classes.
+118 classes.
 
 | Class | Declarations |
 |---|---|
@@ -678,6 +680,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.border-info-10` | `border-color: var(--info-10)` |
 | `.border-info-11` | `border-color: var(--info-11)` |
 | `.border-info-12` | `border-color: var(--info-12)` |
+| `.border-neutral-0` | `border-color: var(--neutral-0)` |
 | `.border-neutral-1` | `border-color: var(--neutral-1)` |
 | `.border-neutral-2` | `border-color: var(--neutral-2)` |
 | `.border-neutral-3` | `border-color: var(--neutral-3)` |

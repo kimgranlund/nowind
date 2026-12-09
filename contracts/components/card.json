@@ -63,7 +63,7 @@
         "raised": "shadow-sm"
       },
       "tone": {
-        "plain": "bg-neutral-1 border-neutral-2",
+        "plain": "bg-neutral-0 border-neutral-2",
         "accent": "bg-accent-1-9 border-transparent fg-accent-1-contrast"
       },
       "fill": {

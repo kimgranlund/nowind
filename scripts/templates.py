@@ -983,7 +983,7 @@ def _snip(slug, ex=None):
 def live(name, html_, role_demo=False, frame=""):
     """A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
     lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop)."""
-    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2{' ' + frame if frame else ''}">
+    return (f"""<div data-example{' data-role-demo' if role_demo else ''} class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1{' ' + frame if frame else ''}">
 {html_}
           </div>""", code(name, "HTML", html_))
 
@@ -1190,7 +1190,7 @@ def recipes_page():
     m = _m("nowind.recipes.manifest.json")
     rows = [[f"<code>{E(c['class'])}</code>", f"<code>{E(c['recipe'])}</code>", E(c["use"])] for c in m["classes"]]
     demos = [section(sid, label, p(intro),
-                     f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+                     f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 {html_}
           </div>""",
                      code(f"{sid}.html", "HTML", html_)) for sid, label, intro, html_ in RECIPE_DEMOS]
@@ -1283,7 +1283,7 @@ def component_page(c, prefix="c"):
     chips = " ".join(f'<a href="{class_page_of(k.split(":")[-1])}#{class_id(k.split(":")[-1])}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">{E(k)}</a>' for k in classes_of(all_html))
     def example(sid, label, html_, summary=None):
         return section(sid, label, *([p(summary)] if summary else []),
-            f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-2">
+            f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
 {html_}
           </div>""",
             code(f"{c['slug']}-{sid}.html" if sid != "example" else f"{c['slug']}.html", "HTML", html_))
