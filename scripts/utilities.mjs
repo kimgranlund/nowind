@@ -337,7 +337,7 @@ for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) add(
 add("stagger", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))");
 add("scroll-state", "container-type: scroll-state");
 // A table that stacks on a phone: below md each row is one item, its primary cell (data-primary, else the first) a
-// line of its own and the other cells a line of supporting text after it, each after a middle dot.
+// line of its own and the other cells a line of supporting text after it, a gap apart, so a line that wraps starts on a cell.
 add("table-stack", "border-collapse: collapse");
 for (const d of ["fade", "snappy", "smooth", "bouncy"]) add(`duration-${d}`, `--_duration: var(--duration-${d}); transition-duration: var(--duration-${d})`);
 for (const e of ["smooth", "snappy", "bouncy", "standard", "out", "in"]) add(`ease-${e}`, `--_ease: var(--ease-${e}); transition-timing-function: var(--ease-${e})`);
@@ -980,11 +980,10 @@ out.push("  .select-base option:checked { background: var(--component-accent-1-w
   out.push(`  @media (width < ${md}px) {`);
   out.push("    .table-stack, .table-stack > tbody { display: block; }");
   out.push("    .table-stack > thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }");
-  out.push("    .table-stack > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: calc(var(--spacing) * 2); row-gap: var(--spacing); padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5); }");
+  out.push("    .table-stack > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: calc(var(--spacing) * 4); row-gap: var(--spacing); padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5); }");
   out.push("    .table-stack > tbody > tr:not(:last-child) { border-block-end: var(--border-width) solid var(--neutral-2); }");
   out.push("    .table-stack > tbody > tr > td { display: block; padding: 0; border: 0; color: var(--neutral-11); font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: normal; }");
   out.push(`    .table-stack > tbody > tr > td${P} { order: -1; flex-basis: 100%; color: var(--neutral-12); font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-medium); }`);
-  out.push(`    .table-stack > tbody > tr > td:not(${P}) ~ td:not(${P})::before { content: "\\00b7"; margin-inline-end: calc(var(--spacing) * 2); color: var(--neutral-8); }`);
   out.push("    .table-stack > tbody > tr > td:empty { display: none; }");
   out.push("  }");
 }
@@ -1330,7 +1329,7 @@ const GROUPS = [
   ["Layout and misc", () => true],
 ];
 const CLASS_NOTES = {
-  "table-stack": "On a <table> of rows and cells (the Table component with stack). Below md (768px) each row stacks: the cell marked data-primary (else the first) is a line of its own, at the body size and medium weight, and the other cells follow as one supporting line, small and weak, each after a middle dot; the header row is kept for screen readers only, so give the table role attributes (role=\"table\", \"row\", \"cell\") so it still reads as one.",
+  "table-stack": "On a <table> of rows and cells (the Table component with stack). Below md (768px) each row stacks: the cell marked data-primary (else the first) is a line of its own, at the body size and medium weight, and the other cells follow as one supporting line, small and weak, a gap apart (a wrapped line starts on a cell, with no separator to strand); the header row is kept for screen readers only, so give the table role attributes (role=\"table\", \"row\", \"cell\") so it still reads as one.",
   "select-base": "Not a select on its own: it expects the Select structure, a growing <button type=\"button\"> holding <selectedcontent>, with the field's height, padding and border classes (site/docs/c-select.html). Alone, the caret follows the text and the box is shorter than a control.",
 };
 const buckets = new Map(GROUPS.map(([g]) => [g, []]));

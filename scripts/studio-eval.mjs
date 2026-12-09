@@ -127,7 +127,7 @@ const CANVAS_CHECKS = `(() => {
   const out = [], root = document.querySelector("[data-root]");
   for (const e of root.querySelectorAll("*")) {
     const c = getComputedStyle(e);
-    if (/hidden|clip/.test(c.overflowX + c.overflowY) && !/auto|scroll/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) && !e.matches(".truncate, .line-clamp-1, .line-clamp-2, .line-clamp-3, img, video, [class*=aspect-]") && !e.closest(".sr-only")) {
+    if (/hidden|clip/.test(c.overflowX + c.overflowY) && !/auto|scroll/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) && !e.matches(".truncate, .line-clamp-1, .line-clamp-2, .line-clamp-3, img, video, [class*=aspect-]") && !e.closest(".sr-only, .table-stack > thead")) {
       out.push({ audit: "canvas", rule: "clipped", detail: e.tagName.toLowerCase() + "." + [...e.classList].slice(0, 4).join(".") + " hides " + Math.max(e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight) + "px of its content" });
     }
   }
