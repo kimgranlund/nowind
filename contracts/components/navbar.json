@@ -168,7 +168,7 @@
                 "part": "link",
                 "element": "a",
                 "each": "items",
-                "class": "inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
+                "class": "inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-3 current:fg-accent-1-11",
                 "attrs": {
                   "href": "{item.href}",
                   "data-value": "{item.label}",

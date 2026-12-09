@@ -44,7 +44,7 @@
   "root": {
     "part": "root",
     "element": "span",
-    "class": "inline-flex items-center w-fit h-6 rounded-full border text-sm font-medium",
+    "class": "inline-flex items-center w-fit h-6 shrink-0 rounded-full border text-sm font-medium whitespace-nowrap",
     "variants": {
       "style|!icon": {
         "soft": "px-2",

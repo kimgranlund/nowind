@@ -76,6 +76,11 @@
       "type": "boolean",
       "default": false,
       "description": "Leave out the text size so a scope's size applies."
+    },
+    "grow": {
+      "type": "boolean",
+      "default": false,
+      "description": "Take the free width of the Row it sits in (a search field in a filter row), never narrower than 48 spacing units (12 times the base size), so its placeholder shows whole."
     }
   },
   "root": {
@@ -193,7 +198,13 @@
         },
         "text": "{error}"
       }
-    ]
+    ],
+    "variants": {
+      "grow": {
+        "true": "grow min-w-48",
+        "false": ""
+      }
+    }
   },
   "recipes": [
     {

@@ -13,6 +13,10 @@
   - Container takes `space: screen`, which centres a lone card (sign-in, a confirmation) in the viewport's height; `align: center` is for a hero's heading, not around a form.
   - A Table's mono column (an id, a code) never wraps, and the studio's brief says which columns a phone keeps.
   - A rendered part never repeats a class two variants both give it.
+  - A Badge or Tag never wraps or shrinks (`whitespace-nowrap shrink-0`), so a status in a narrow table cell stays one pill.
+  - The navbar's current link is a tint (`current:bg-accent-1-3 current:fg-accent-1-11`), not the solid accent, so it no longer reads as a second call to action beside the bar's button.
+  - TextField takes `grow`: it takes the free width of its Row, at least `min-w-48`, so a search field's placeholder shows whole.
+  - The studio's brief pairs parts of like height in a Grid (a short table beside a tall chart goes in a Row with align start), gives a filter row's search field grow and puts a soft Button on an accent band.
   - A table's header row takes no fill, so the table reads as one surface; the eval waits for a dialog's fade before its screenshot.
   - The studio's brief says a hero shows the product, a lone card sits in the middle of its Container, and names the new props; the eval opens a surface's first dialog before it checks and screenshots it.
 - **A judged score for the studio eval.** `node scripts/studio-judge.mjs [run]` has a model score each drawing's screenshots on fit, hierarchy, spacing, alignment, polish and the phone, names its worst problems with a fix, and writes a contact sheet to check the judge against; it is advisory until its scores match a person's.

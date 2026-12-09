@@ -4026,6 +4026,11 @@
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Leave out the text size so a scope's size applies.",
           "default": false
+        },
+        "grow": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "Take the free width of the Row it sits in (a search field in a filter row), never narrower than 48 spacing units (12 times the base size), so its placeholder shows whole.",
+          "default": false
         }
       },
       "required": [
