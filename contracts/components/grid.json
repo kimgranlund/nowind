@@ -25,6 +25,15 @@
       "default": "2",
       "description": "Columns on a wide screen."
     },
+    "phone": {
+      "type": "enum",
+      "values": [
+        "1",
+        "2"
+      ],
+      "default": "1",
+      "description": "Columns on a phone, with responsive: 2 for compact items that read side by side (Stats, small figures), two to a row where each has 38 spacing units (152px at a 16px root) and one where it hasn't; 1 for anything with a paragraph or controls."
+    },
     "gap": {
       "type": "enum",
       "values": [
@@ -80,12 +89,16 @@
         "4": "grid-cols-1 @sm:grid-cols-4"
       },
       "responsive": {
-        "true": "grid-cols-1",
+        "true": "",
         "false": ""
       },
       "stack": {
         "true": "",
         "false": ""
+      },
+      "phone|responsive": {
+        "1": "grid-cols-1",
+        "2": "grid-cols-fit-38"
       }
     },
     "slot": "children"

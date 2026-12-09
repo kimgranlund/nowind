@@ -1919,6 +1919,10 @@
   .grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
   .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+  .grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+  .grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+  .grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
   .grid-cols-none { grid-template-columns: none; }
   .col-span-1 { grid-column: span 1 / span 1; }
   .col-span-2 { grid-column: span 2 / span 2; }
@@ -4749,6 +4753,10 @@
     .sm\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .sm\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .sm\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .sm\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .sm\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .sm\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .sm\:grid-cols-none { grid-template-columns: none; }
     .sm\:col-span-1 { grid-column: span 1 / span 1; }
     .sm\:col-span-2 { grid-column: span 2 / span 2; }
@@ -5237,6 +5245,10 @@
     .md\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .md\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .md\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .md\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .md\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .md\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .md\:grid-cols-none { grid-template-columns: none; }
     .md\:col-span-1 { grid-column: span 1 / span 1; }
     .md\:col-span-2 { grid-column: span 2 / span 2; }
@@ -5725,6 +5737,10 @@
     .lg\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .lg\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .lg\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .lg\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .lg\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .lg\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .lg\:grid-cols-none { grid-template-columns: none; }
     .lg\:col-span-1 { grid-column: span 1 / span 1; }
     .lg\:col-span-2 { grid-column: span 2 / span 2; }
@@ -6213,6 +6229,10 @@
     .xl\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .xl\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .xl\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .xl\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .xl\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .xl\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .xl\:grid-cols-none { grid-template-columns: none; }
     .xl\:col-span-1 { grid-column: span 1 / span 1; }
     .xl\:col-span-2 { grid-column: span 2 / span 2; }
@@ -6701,6 +6721,10 @@
     .\32 xl\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .\32 xl\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .\32 xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .\32 xl\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .\32 xl\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .\32 xl\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .\32 xl\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .\32 xl\:grid-cols-none { grid-template-columns: none; }
     .\32 xl\:col-span-1 { grid-column: span 1 / span 1; }
     .\32 xl\:col-span-2 { grid-column: span 2 / span 2; }
@@ -7012,6 +7036,10 @@
     .\@sm\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .\@sm\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .\@sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .\@sm\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .\@sm\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .\@sm\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .\@sm\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .\@sm\:grid-cols-none { grid-template-columns: none; }
     .\@sm\:col-span-1 { grid-column: span 1 / span 1; }
     .\@sm\:col-span-2 { grid-column: span 2 / span 2; }
@@ -7256,6 +7284,10 @@
     .\@md\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .\@md\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .\@md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .\@md\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .\@md\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .\@md\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .\@md\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .\@md\:grid-cols-none { grid-template-columns: none; }
     .\@md\:col-span-1 { grid-column: span 1 / span 1; }
     .\@md\:col-span-2 { grid-column: span 2 / span 2; }
@@ -7500,6 +7532,10 @@
     .\@lg\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .\@lg\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .\@lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .\@lg\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .\@lg\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .\@lg\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .\@lg\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .\@lg\:grid-cols-none { grid-template-columns: none; }
     .\@lg\:col-span-1 { grid-column: span 1 / span 1; }
     .\@lg\:col-span-2 { grid-column: span 2 / span 2; }
@@ -7744,6 +7780,10 @@
     .\@xl\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .\@xl\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .\@xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .\@xl\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .\@xl\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .\@xl\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .\@xl\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .\@xl\:grid-cols-none { grid-template-columns: none; }
     .\@xl\:col-span-1 { grid-column: span 1 / span 1; }
     .\@xl\:col-span-2 { grid-column: span 2 / span 2; }
@@ -7988,6 +8028,10 @@
     .\@2xl\:grid-cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
     .\@2xl\:grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
     .\@2xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .\@2xl\:grid-cols-fit-32 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr)); }
+    .\@2xl\:grid-cols-fit-38 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr)); }
+    .\@2xl\:grid-cols-fit-48 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr)); }
+    .\@2xl\:grid-cols-fit-64 { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr)); }
     .\@2xl\:grid-cols-none { grid-template-columns: none; }
     .\@2xl\:col-span-1 { grid-column: span 1 / span 1; }
     .\@2xl\:col-span-2 { grid-column: span 2 / span 2; }

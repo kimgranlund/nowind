@@ -2087,6 +2087,14 @@
           "description": "Columns on a wide screen.",
           "default": "2"
         },
+        "phone": {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "description": "Columns on a phone, with responsive: 2 for compact items that read side by side (Stats, small figures), two to a row where each has 38 spacing units (152px at a 16px root) and one where it hasn't; 1 for anything with a paragraph or controls.",
+          "default": "1"
+        },
         "gap": {
           "enum": [
             "none",
@@ -9383,6 +9391,7 @@
         },
         {
           "id": "figures",
+          "phone": "2",
           "columns": "3",
           "gap": "md",
           "children": [
@@ -10303,6 +10312,7 @@
         },
         {
           "id": "figures",
+          "phone": "2",
           "columns": "4",
           "gap": "md",
           "children": [

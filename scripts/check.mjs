@@ -384,6 +384,7 @@ const BREAKS = [
   ["title spaced from its supporting line", "contracts/patterns/settings-section.json", (s) => s.replace('"id": "head",\n      "component": "column",\n      "gap": "3xs",', '"id": "head",\n      "component": "column",\n      "gap": "md",'), "a title and its supporting line are one group"],
   ["section holding content straight", "contracts/blocks/stats-band.json", (s) => s.replace('"component": "container"', '"component": "column"'), "a Section is a band and holds Containers"],
   ["gap between stacked sections", "contracts/blocks/call-to-action.json", (s) => s.replace('"gap": "none"', '"gap": "md"'), "Sections stack with no gap"],
+  ["stats one per row on a phone", "contracts/blocks/stats-band.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
   ["table primary column without stack", "contracts/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
   ["shell column region that always shows", "contracts/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
   ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],

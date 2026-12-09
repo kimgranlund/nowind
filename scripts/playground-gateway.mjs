@@ -148,6 +148,12 @@ export function checkSurface(input, catalog) {
       if (w.size === "large" && (c.size ?? "full") !== "full") problems.push(`${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
     }
   }
+  // Stats are compact: three or more in a responsive Grid stacked one per row leave a phone a column of mostly empty
+  // cards before the content, so they sit two to a row there.
+  for (const g of input.components.filter((c) => /^grid$/i.test(c.component) && c.responsive !== false && (c.phone ?? "1") === "1")) {
+    const kids = childIds(g).map((id) => byId.get(id)).filter(Boolean);
+    if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component))) problems.push(`${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
+  }
   // A chart inside a Card sits in the card's padding already: a card frame would draw a card in a card, and flush
   // (the insets of a widget whose body bleeds) would pad it twice. It takes frame none.
   for (const card of input.components.filter((c) => /^card$/i.test(c.component))) for (const c of under(card)) if (c && /^chart$/i.test(c.component) && (c.frame ?? "none") !== "none") problems.push(`${c.id}: a chart inside a Card takes frame: "none"; the card's padding is its inset (frame ${c.frame} pads it again)`);

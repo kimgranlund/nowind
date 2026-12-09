@@ -84,6 +84,9 @@ add("container-wide", "width: min(100%, var(--container-wide)); margin-inline: a
 add("container-full", "width: 100%; margin-inline: auto; padding-inline: var(--container-padding)");
 for (const d of ["block", "inline-block", "inline", "flex", "inline-flex", "grid", "inline-grid", "contents", "table-cell"]) add(d, `display: ${d}`);
 for (let n = 1; n <= 12; n++) add(`grid-cols-${n}`, `grid-template-columns: repeat(${n}, minmax(0, 1fr))`);
+// As many columns as fit, each at least n spacing units (and never wider than the grid): compact items two or more to
+// a row where they fit, one per row where they don't (a large root on a phone).
+for (const n of [32, 38, 48, 64]) add(`grid-cols-fit-${n}`, `grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * ${n})), 1fr))`);
 add("grid-cols-none", "grid-template-columns: none");
 for (let n = 1; n <= 12; n++) add(`col-span-${n}`, `grid-column: span ${n} / span ${n}`);
 add("col-span-full", "grid-column: 1 / -1");

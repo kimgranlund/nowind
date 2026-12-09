@@ -44,6 +44,7 @@
     {
       "id": "figures",
       "component": "grid",
+      "phone": "2",
       "columns": "3",
       "gap": "md",
       "children": [

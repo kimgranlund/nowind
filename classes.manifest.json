@@ -19443,6 +19443,34 @@
       "page": "site/docs/classes.html#class-grid-cols-12"
     },
     {
+      "class": "grid-cols-fit-32",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 32)), 1fr))",
+      "page": "site/docs/classes.html#class-grid-cols-fit-32"
+    },
+    {
+      "class": "grid-cols-fit-38",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 38)), 1fr))",
+      "page": "site/docs/classes.html#class-grid-cols-fit-38"
+    },
+    {
+      "class": "grid-cols-fit-48",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 48)), 1fr))",
+      "page": "site/docs/classes.html#class-grid-cols-fit-48"
+    },
+    {
+      "class": "grid-cols-fit-64",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing) * 64)), 1fr))",
+      "page": "site/docs/classes.html#class-grid-cols-fit-64"
+    },
+    {
       "class": "grid-cols-none",
       "category": "Layout and misc",
       "role": false,
