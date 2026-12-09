@@ -389,7 +389,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const e of all) {
       const c = cs(e), r = R(e);
       // Nesting: e tucked into the corner of its nearest painted, rounded ancestor.
-      if (radius(e) > 0 && painted(e) && !(radius(e) >= Math.min(r.width, r.height) / 2 - 0.5)) {  // a circle or pill is its own shape: it never nests concentrically
+      if (radius(e) > 0 && painted(e) && !(radius(e) >= Math.min(r.width, r.height) / 2 - 0.5) && !e.matches("[popover]")) {  // a circle or pill is its own shape, and a popover draws in the top layer: neither nests concentrically
         let a = e.parentElement;
         while (a && !(radius(a) > 0 && painted(a))) a = a.parentElement;
         if (a && inScope(a)) {

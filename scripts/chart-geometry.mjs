@@ -76,12 +76,13 @@ export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
 // runs (a missing value splits them; a run of one is a dot), the x labels in density tiers, and the table rows.
 // Card floor (native-dom-charts): a full-size cartesian chart whose scale starts at zero takes the bottom of its box as
 // zero, drops the zero tick and floats its x labels over the plot; any other floor keeps its lowest tick and labels below.
+// Only an unframed chart does: a card or flush frame insets the plot, so it keeps its zero tick and labels below.
 // The paint of each part of a stacked column, bottom up, and of its legend swatch: shades of the chart's tone, its
 // solid (9), then 11 and 12 (a mark holds no text, so the paint contract allows them), then 5.
 const TONES = { accent: "accent-1", success: "success", danger: "danger" };
 export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
 
-export function chart({ kind = "column", data = [], stack = [], tone = "accent", reference, referenceLabel, min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2 } = {}) {
+export function chart({ kind = "column", data = [], stack = [], tone = "accent", reference, referenceLabel, min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2, frame = "none" } = {}) {
   const fmt = (v) => format(v, { prefix, unit });
   const range = kind === "range", curve = kind === "line" || kind === "area", stacked = kind === "stacked";
   const bars = kind === "column" || kind === "histogram" || stacked;
@@ -93,7 +94,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const s = scale(values, { kind: bars ? "column" : kind, min, max, nice: size !== "snapshot" });
   const n = data.length, slot = 100 / n;
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
-  const cardFloor = size === "full" && !range && s.min === 0;
+  const cardFloor = size === "full" && !range && s.min === 0 && frame === "none";
   // Labels: about three in a narrow box, about six from the @md container width up. A curve's end labels sit on the
   // box's edges, so they go, and the tiers spread over its inner points. The current label always shows: the tiers count
   // from it, so no label sits closer to it than to the next, and at a curve's end it leans inward, off the edge.

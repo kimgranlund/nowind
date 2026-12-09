@@ -16,6 +16,7 @@
   - A Badge or Tag never wraps or shrinks (`whitespace-nowrap shrink-0`), so a status in a narrow table cell stays one pill.
   - The navbar's current link is a tint (`current:bg-accent-1-3 current:fg-accent-1-11`), not the solid accent, so it no longer reads as a second call to action beside the bar's button.
   - TextField takes `grow`: it takes the free width of its Row, at least `min-w-48`, so a search field's placeholder shows whole.
+  - A Chart in a card or flush frame keeps the card's padding: its plot and x labels inset to the title's edge (`mx-6`, `px-6`), a snapshot's marks stop short of the bottom edge (`mb-6`), and the card floor (zero at the box's bottom, labels floating over the marks) is only for an unframed chart, so a framed one shows its zero line and its labels below. The Chart page's examples are now drawn from the contract.
   - The studio's brief pairs parts of like height in a Grid (a short table beside a tall chart goes in a Row with align start), gives a filter row's search field grow and puts a soft Button on an accent band.
   - A table's header row takes no fill, so the table reads as one surface; the eval waits for a dialog's fade before its screenshot.
   - The studio's brief says a hero shows the product, a lone card sits in the middle of its Container, and names the new props; the eval opens a surface's first dialog before it checks and screenshots it.

@@ -828,7 +828,7 @@
     },
     "Chart": {
       "type": "object",
-      "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Every kind runs to the edges of its box, with the tick values floating over the marks as pills; a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot. A caption names it, an optional summary says what it shows, and a table behind it reads every value. Not for when one figure matters more than its history: use Stat. Not for when people compare exact values more than they read a shape: use Table.",
+      "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Unframed, every kind runs to the edges of its box, with the tick values floating over the marks as pills, and a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot; in a card or flush frame the plot keeps the card's padding, its zero tick and its labels below. A caption names it, an optional summary says what it shows, and a table behind it reads every value. Not for when one figure matters more than its history: use Stat. Not for when people compare exact values more than they read a shape: use Table.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -990,7 +990,7 @@
             "card",
             "flush"
           ],
-          "description": "none, card (a bordered surface the plot bleeds to and its corners clip), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one).",
+          "description": "none, card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one).",
           "default": "none"
         },
         "children": {

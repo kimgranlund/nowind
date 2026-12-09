@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Chart"
   },
-  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Every kind runs to the edges of its box, with the tick values floating over the marks as pills; a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
+  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Unframed, every kind runs to the edges of its box, with the tick values floating over the marks as pills, and a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot; in a card or flush frame the plot keeps the card's padding, its zero tick and its labels below. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
   "props": {
     "id": {
       "type": "id",
@@ -162,7 +162,7 @@
         "flush"
       ],
       "default": "none",
-      "description": "none, card (a bordered surface the plot bleeds to and its corners clip), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one)."
+      "description": "none, card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one)."
     },
     "children": {
       "type": "children",
@@ -359,6 +359,16 @@
           "fit": {
             "ratio": "aspect-video grow",
             "fill": "grow min-h-0"
+          },
+          "frame": {
+            "none": "",
+            "card": "mx-6",
+            "flush": "mx-6"
+          },
+          "frame|size=snapshot": {
+            "none": "",
+            "card": "mb-6",
+            "flush": "mb-6"
           }
         },
         "children": [
@@ -609,8 +619,8 @@
             "variants": {
               "frame": {
                 "none": "",
-                "card": "ms-6",
-                "flush": "ms-6"
+                "card": "",
+                "flush": ""
               }
             }
           },
@@ -625,8 +635,8 @@
             "variants": {
               "frame": {
                 "none": "",
-                "card": "ps-6",
-                "flush": "ps-6"
+                "card": "",
+                "flush": ""
               }
             },
             "children": [
@@ -705,8 +715,8 @@
         "variants": {
           "frame": {
             "none": "",
-            "card": "pb-4",
-            "flush": "pb-4"
+            "card": "px-6 pb-4",
+            "flush": "px-6 pb-4"
           }
         }
       },
@@ -1271,7 +1281,7 @@
         "kind": "stacked",
         "frame": "card",
         "children": [
-          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 pressed:bg-white fg-neutral-11 pressed:fg-black text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
+          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
         ],
         "data": [
           {
