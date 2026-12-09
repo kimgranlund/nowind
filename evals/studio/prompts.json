@@ -4,7 +4,7 @@
   "prompts": [
     { "id": "hero-csv", "kind": "marketing", "prompt": "A landing page hero for a tool that cleans CSV files." },
     { "id": "pricing-three", "kind": "marketing", "prompt": "A pricing section with three plans, the middle one recommended." },
-    { "id": "dashboard-support", "kind": "data", "prompt": "A dashboard for a support team: open tickets, response time, and the queue.", "holdout": true },
+    { "id": "dashboard-support", "kind": "data", "prompt": "A dashboard for a support team: open tickets, response time, and the queue.", "retired": "holdout until 2026-12-09, when the phone table and chart fixes were tuned against it" },
     { "id": "settings-notifications", "kind": "settings", "prompt": "A settings page for notifications." },
     { "id": "sign-in", "kind": "auth", "prompt": "A sign-in screen with email and password, and a link for a forgotten password." },
     { "id": "sign-up-team", "kind": "auth", "prompt": "Sign up for a team workspace: name, work email, team size, and accepting the terms.", "holdout": true },
@@ -33,6 +33,8 @@
     { "id": "product-detail", "kind": "commerce", "prompt": "A product page for a backpack: photos, price, colour choice, size, and add to cart." },
     { "id": "mobile-weather", "kind": "data", "prompt": "A phone-first weather screen: now, the next hours, and the week." },
     { "id": "admin-audit-log", "kind": "data", "prompt": "An audit log for admins: who did what and when, with a date range filter.", "holdout": true },
-    { "id": "app-shell-docs", "kind": "layout", "prompt": "A documentation site: the section navigation, the article, and the article's table of contents.", "holdout": true }
+    { "id": "app-shell-docs", "kind": "layout", "prompt": "A documentation site: the section navigation, the article, and the article's table of contents.", "holdout": true },
+    { "id": "revenue-trend", "kind": "data", "prompt": "A card showing monthly revenue for the last twelve months as a line chart, with this month's figure and the change from last month." },
+    { "id": "analytics-traffic", "kind": "data", "prompt": "Website traffic for the last 30 days: visitors over time, the top pages, and where visitors come from.", "holdout": true }
   ]
 }

@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Chart"
   },
-  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Unframed, every kind runs to the edges of its box, with the tick values floating over the marks as pills, and a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot; in a card or flush frame the plot keeps the card's padding, its tick values sit as plain text in a gutter at its start, off the marks, and its x labels sit below. A line's scale starts at zero only when its data sits near zero; otherwise it fits the data. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
+  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Its tick values sit as plain text in a gutter at the plot's start, off the marks, and its x labels below; unframed, the gutter and plot run to the edges of its box (inside a Card, which pads it), and in a card or flush frame they keep the card's padding. A line's scale starts at zero only when its data sits near zero; otherwise it fits the data. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
   "props": {
     "id": {
       "type": "id",
@@ -162,7 +162,7 @@
         "flush"
       ],
       "default": "none",
-      "description": "none, card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one)."
+      "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges)."
     },
     "children": {
       "type": "children",
@@ -376,7 +376,7 @@
             "part": "gutter",
             "element": "div",
             "class": "relative flex flex-col justify-end shrink-0",
-            "when": "size=full&frame!=none",
+            "when": "size=full",
             "children": [
               {
                 "part": "gutter-value",
@@ -396,7 +396,7 @@
             "class": "relative overflow-clip grow min-w-0",
             "variants": {
               "fit": {
-                "ratio": "aspect-video max-h-72",
+                "ratio": "aspect-video min-h-40 max-h-72",
                 "fill": ""
               }
             },
@@ -629,24 +629,6 @@
                 ]
               },
               {
-                "part": "tick",
-                "element": "span",
-                "each": "plot.values",
-                "when": "size=full&frame=none",
-                "class": "absolute start-0 bottom-(--y) h-0 flex items-center pointer-events-none",
-                "attrs": {
-                  "style": "--y: {item.y}%"
-                },
-                "children": [
-                  {
-                    "part": "tick-pill",
-                    "element": "span",
-                    "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
-                    "text": "{item.text}"
-                  }
-                ]
-              },
-              {
                 "part": "reference",
                 "element": "div",
                 "class": "absolute start-0 end-0 bottom-(--y) h-0 flex items-center border-b border-dashed border-neutral-8 pointer-events-none",
@@ -669,38 +651,6 @@
                     "text": "{plot.refText}"
                   }
                 ]
-              },
-              {
-                "part": "axis-float",
-                "element": "div",
-                "class": "absolute start-0 end-0 bottom-0 pb-4",
-                "children": [
-                  {
-                    "part": "axis-float-track",
-                    "element": "div",
-                    "class": "relative py-4",
-                    "children": [
-                      {
-                        "part": "axis-float-label",
-                        "element": "span",
-                        "each": "plot.points",
-                        "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center {item.lean} {item.show}",
-                        "attrs": {
-                          "style": "--x: {item.cx}%"
-                        },
-                        "children": [
-                          {
-                            "part": "axis-float-pill",
-                            "element": "span",
-                            "class": "px-1 py-1 rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
-                            "text": "{item.label}"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ],
-                "when": "size=full&plot.cardFloor"
               }
             ]
           }
@@ -714,7 +664,6 @@
             "part": "axis-gutter",
             "element": "div",
             "class": "flex flex-col shrink-0 invisible",
-            "when": "frame!=none",
             "children": [
               {
                 "part": "axis-gutter-value",
@@ -750,7 +699,7 @@
             ]
           }
         ],
-        "when": "size=full&kind!=range&!plot.empty&!plot.cardFloor",
+        "when": "size=full&kind!=range&!plot.empty",
         "variants": {
           "frame": {
             "none": "",

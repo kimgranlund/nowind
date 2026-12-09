@@ -828,7 +828,7 @@
     },
     "Chart": {
       "type": "object",
-      "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Unframed, every kind runs to the edges of its box, with the tick values floating over the marks as pills, and a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot; in a card or flush frame the plot keeps the card's padding, its tick values sit as plain text in a gutter at its start, off the marks, and its x labels sit below. A line's scale starts at zero only when its data sits near zero; otherwise it fits the data. A caption names it, an optional summary says what it shows, and a table behind it reads every value. Not for when one figure matters more than its history: use Stat. Not for when people compare exact values more than they read a shape: use Table.",
+      "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Its tick values sit as plain text in a gutter at the plot's start, off the marks, and its x labels below; unframed, the gutter and plot run to the edges of its box (inside a Card, which pads it), and in a card or flush frame they keep the card's padding. A line's scale starts at zero only when its data sits near zero; otherwise it fits the data. A caption names it, an optional summary says what it shows, and a table behind it reads every value. Not for when one figure matters more than its history: use Stat. Not for when people compare exact values more than they read a shape: use Table.",
       "properties": {
         "id": {
           "$ref": "#/$defs/ComponentId"
@@ -990,7 +990,7 @@
             "card",
             "flush"
           ],
-          "description": "none, card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: a chart inside a widget or card that already draws one).",
+          "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges).",
           "default": "none"
         },
         "children": {

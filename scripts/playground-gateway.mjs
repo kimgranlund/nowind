@@ -148,6 +148,9 @@ export function checkSurface(input, catalog) {
       if (w.size === "large" && (c.size ?? "full") !== "full") problems.push(`${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
     }
   }
+  // A chart inside a Card sits in the card's padding already: a card frame would draw a card in a card, and flush
+  // (the insets of a widget whose body bleeds) would pad it twice. It takes frame none.
+  for (const card of input.components.filter((c) => /^card$/i.test(c.component))) for (const c of under(card)) if (c && /^chart$/i.test(c.component) && (c.frame ?? "none") !== "none") problems.push(`${c.id}: a chart inside a Card takes frame: "none"; the card's padding is its inset (frame ${c.frame} pads it again)`);
   // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.
   const paths = [];
   const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) paths.push(v.path); else Object.values(v).forEach(walk); } };

@@ -34,7 +34,7 @@ export function scale(values, { kind = "column", min, max, nice = true } = {}) {
   // the next whole step, so the marks take the height; a snapshot ends at the data itself. Ticks fall on whole steps
   // inside it. Zero stays the floor where the kind includes it.
   const pad = nice ? (hi - lo) / 20 : 0;
-  lo = min ?? (lo === 0 ? 0 : lo - pad);
+  lo = min ?? (lo === 0 ? 0 : nice ? Math.floor((lo - pad) / step) * step : lo);  // a floor off zero drops to a whole step, a labelled baseline
   hi = max ?? hi + pad;
   if (hi === lo) hi = lo + step;
   const at = (v) => r(((v - lo) / (hi - lo)) * 100);  // percent from the bottom (or the start, for a range)
@@ -74,15 +74,12 @@ export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
 
 // Everything a chart contract draws, from its props: the scale and its ticks, one point per datum, the line and area
 // runs (a missing value splits them; a run of one is a dot), the x labels in density tiers, and the table rows.
-// Card floor (native-dom-charts): a full-size cartesian chart whose scale starts at zero takes the bottom of its box as
-// zero, drops the zero tick and floats its x labels over the plot; any other floor keeps its lowest tick and labels below.
-// Only an unframed chart does: a card or flush frame insets the plot, so it keeps its zero tick and labels below.
 // The paint of each part of a stacked column, bottom up, and of its legend swatch: shades of the chart's tone, its
 // solid (9), then 11 and 12 (a mark holds no text, so the paint contract allows them), then 5.
 const TONES = { accent: "accent-1", success: "success", danger: "danger" };
 export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
 
-export function chart({ kind = "column", data = [], stack = [], tone = "accent", reference, referenceLabel, min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2, frame = "none" } = {}) {
+export function chart({ kind = "column", data = [], stack = [], tone = "accent", reference, referenceLabel, min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2 } = {}) {
   const fmt = (v) => format(v, { prefix, unit });
   const range = kind === "range", curve = kind === "line" || kind === "area", stacked = kind === "stacked";
   const bars = kind === "column" || kind === "histogram" || stacked;
@@ -90,11 +87,10 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const valueOf = (d) => (stacked ? sum(d) : Number(d.value));
   const known = (d) => (range ? finite(d.low) && finite(d.high) : stacked ? Array.isArray(d.parts) && d.parts.length > 0 : finite(d.value));
   const values = data.filter(known).flatMap((d) => (range ? [Number(d.low), Number(d.high)] : [valueOf(d)])).concat(finite(reference) ? [Number(reference)] : []);
-  if (!values.length) return { empty: true, ticks: [], values: [], points: [], runs: [], dots: [], bridges: [], legend: [] };
+  if (!values.length) return { empty: true, ticks: [], gutter: [], points: [], runs: [], dots: [], bridges: [], legend: [] };
   const s = scale(values, { kind: bars ? "column" : kind, min, max, nice: size !== "snapshot" });
   const n = data.length, slot = 100 / n;
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
-  const cardFloor = size === "full" && !range && s.min === 0 && frame === "none";
   // Labels: about three in a narrow box, and from the @md container width up every label to eight, about six past it.
   // Each width keeps one even step that counts from the current label (which always shows), so the ends show when the
   // step reaches them; a curve's end label leans inward, off the box's edge.
@@ -108,12 +104,11 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const xOf = (i) => r(curve ? (n === 1 ? 50 : (i / (n - 1)) * 100) : bars ? colX(i) + cw / 2 : (i + 0.5) * slot);
   const at = data.findIndex((d) => d.current === true);
   const from = at >= 0 ? at : 0;
-  const leans = curve && (at === 0 || at === n - 1);
   const points = data.map((d, i) => {
     const edge = curve && (i === 0 || i === n - 1);
     const k = Math.abs(i - from);
     // Each width keeps one even step. A current label leaning off a curve's end reaches over its neighbour's place in the closer, wide step.
-    const narrow = k % every === 0, wide = k % half === 0 && !(leans && half > 1 && k <= half);
+    const narrow = k % every === 0, wide = k % half === 0;
     const show = d.current === true || (narrow && wide) ? "flex" : wide ? "hidden @md:flex" : narrow ? "flex @md:hidden" : "hidden";
     const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: edge && n > 1 ? (i ? "justify-end" : "justify-start") : "justify-center", nudge: edge && n > 1 ? (i ? "me-2" : "ms-2") : "" };
     if (!p.known) return { ...p, text: "No data" };
@@ -158,6 +153,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     };
     points.forEach((p) => (p.known ? cur.push({ x: p.cx, y: p.top }) : flush()));
     flush();
+    // The current point is marked on the line, so the value the card is about shows where it sits.
+    for (const p of points) if (p.current && p.known) dots.push({ x: p.cx, y: p.top });
     // A gap is bridged by a faint dashed ribbon from the last point before it to the first after it.
     let prev = null, gap = false;
     for (const p of points) {
@@ -166,19 +163,16 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
       prev = { x: p.cx, y: p.top }; gap = false;
     }
   }
-  const ticks = s.ticks.filter((t) => !(cardFloor && t.y === 0)).map((t) => ({ ...t, text: fmt(t.value) }));
-  // Tick values print between the ends only: the x labels own the bottom edge and the top one would meet the header.
-  // With a reference line, its pill is the one value on the plot; the tick values would crowd it.
-  // In a card or flush frame the values sit in a gutter beside the plot, every tick from the floor up, off the marks.
+  const ticks = s.ticks.map((t) => ({ ...t, text: fmt(t.value) }));
+  // The values sit in a gutter beside the plot, every tick from the floor up, off the marks.
   const gutter = s.ticks.map((t) => ({ ...t, text: t.value === 0 ? "0" : fmt(t.value) }));  // zero needs no unit
-  const values_ = finite(reference) ? [] : s.ticks.map((t) => ({ ...t, text: fmt(t.value) })).filter((t) => t.y > 0 && t.y < 100);
   // A reference line (an average, a target) across the plot, with its value and label in a pill at the start.
   const ref = finite(reference) && !range ? { y: s.at(Number(reference)), text: `${fmt(Number(reference))}${referenceLabel ? " " + referenceLabel : ""}` } : null;
   // With a current datum, the others step back, so the eye lands on it.
   const anyCurrent = points.some((p) => p.current);
   points.forEach((p) => { p.dim = anyCurrent && !p.current; p.pill = p.current ? "bg-accent-1-3 fg-accent-1-11" : "fg-neutral-11"; });
   const legend = stacked ? stack.map((label, j) => ({ label, paint: parts(tone)[j % 4] })) : [];
-  return { empty: false, cardFloor, curve, legend, ref: !!ref, refY: ref?.y, refText: ref?.text, values: values_, gutter, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
+  return { empty: false, curve, legend, ref: !!ref, refY: ref?.y, refText: ref?.text, gutter, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
 }
 
 // A dot grid (the days of a month, the weeks of a year) in rows of `columns`, each dot painted by its state: filled
