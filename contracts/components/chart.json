@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Chart"
   },
-  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Unframed, every kind runs to the edges of its box, with the tick values floating over the marks as pills, and a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot; in a card or flush frame the plot keeps the card's padding, its zero tick and its labels below. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
+  "description": "One series drawn in HTML and CSS, after native-dom-charts: columns, a line, an area or low-to-high ranges. Each mark is an element placed by custom properties (--x, --h, --shape) that a geometry function computes from the data, so the chart fills whatever container holds it, with no SVG and no script. Unframed, every kind runs to the edges of its box, with the tick values floating over the marks as pills, and a scale that starts at zero takes the bottom of the box as zero and floats its labels over the plot; in a card or flush frame the plot keeps the card's padding, its tick values sit as plain text in a gutter at its start, off the marks, and its x labels sit below. A line's scale starts at zero only when its data sits near zero; otherwise it fits the data. A caption names it, an optional summary says what it shows, and a table behind it reads every value.",
   "props": {
     "id": {
       "type": "id",
@@ -348,16 +348,16 @@
         ]
       },
       {
-        "part": "plot",
+        "part": "plot-row",
         "element": "div",
-        "class": "relative overflow-clip",
+        "class": "flex items-stretch gap-3",
         "when": "kind!=range&!plot.empty",
         "attrs": {
           "aria-hidden": "true"
         },
         "variants": {
           "fit": {
-            "ratio": "aspect-video max-h-72 grow",
+            "ratio": "",
             "fill": "grow min-h-0"
           },
           "frame": {
@@ -373,153 +373,145 @@
         },
         "children": [
           {
-            "part": "grid",
-            "element": "i",
-            "each": "plot.ticks",
-            "when": "size=full",
-            "class": "absolute start-0 end-0 bottom-(--y) border-b border-neutral-5",
-            "attrs": {
-              "style": "--y: min({item.y}%, 100% - 1px)"
-            }
-          },
-          {
-            "part": "marks",
+            "part": "gutter",
             "element": "div",
-            "class": "relative h-full",
+            "class": "relative flex flex-col justify-end shrink-0",
+            "when": "size=full&frame!=none",
             "children": [
               {
-                "part": "column",
-                "element": "i",
-                "each": "plot.points",
-                "when": "item.bar",
-                "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} {?item.dim:opacity-40:}",
-                "variants": {
-                  "tone": {
-                    "accent": "bg-accent-1-9",
-                    "success": "bg-success-9",
-                    "danger": "bg-danger-9"
-                  }
-                },
+                "part": "gutter-value",
+                "element": "span",
+                "each": "plot.gutter",
+                "class": "relative bottom-(--y) h-0 flex items-center justify-end text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
                 "attrs": {
-                  "style": "--x: {item.x}%; --y0: {item.y0}%; --w: {item.w}%; --h: {item.h}%"
+                  "style": "--y: {item.y}%"
+                },
+                "text": "{item.text}"
+              }
+            ]
+          },
+          {
+            "part": "plot",
+            "element": "div",
+            "class": "relative overflow-clip grow min-w-0",
+            "variants": {
+              "fit": {
+                "ratio": "aspect-video max-h-72",
+                "fill": ""
+              }
+            },
+            "children": [
+              {
+                "part": "grid",
+                "element": "i",
+                "each": "plot.ticks",
+                "when": "size=full",
+                "class": "absolute start-0 end-0 bottom-(--y) border-b border-neutral-5",
+                "attrs": {
+                  "style": "--y: min({item.y}%, 100% - 1px)"
                 }
               },
               {
-                "part": "stack",
-                "element": "span",
-                "each": "plot.points",
-                "when": "item.stack&item.known",
-                "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} overflow-hidden flex flex-col-reverse",
-                "attrs": {
-                  "style": "--x: {item.x}%; --y0: {item.y0}%; --w: {item.w}%; --h: {item.h}%"
-                },
+                "part": "marks",
+                "element": "div",
+                "class": "relative h-full",
                 "children": [
                   {
-                    "part": "segment",
+                    "part": "column",
                     "element": "i",
-                    "each": "item.segments",
-                    "class": "shrink-0 h-(--h) {item.paint}",
-                    "attrs": {
-                      "style": "--h: {item.h}%"
-                    }
-                  }
-                ]
-              },
-              {
-                "part": "fill",
-                "element": "i",
-                "each": "plot.runs",
-                "when": "kind=area",
-                "class": "absolute inset-0 clip-(--shape) mask-fade",
-                "variants": {
-                  "tone": {
-                    "accent": "bg-accent-1-a5",
-                    "success": "bg-success-a5",
-                    "danger": "bg-danger-a5"
-                  }
-                },
-                "attrs": {
-                  "style": "--shape: {item.area}"
-                }
-              },
-              {
-                "part": "bridge",
-                "element": "i",
-                "each": "plot.bridges",
-                "when": "plot.curve",
-                "class": "absolute inset-0 clip-(--shape) bg-dash fg-neutral-8",
-                "attrs": {
-                  "style": "--shape: {item.shape}"
-                }
-              },
-              {
-                "part": "stroke",
-                "element": "i",
-                "each": "plot.runs",
-                "when": "plot.curve",
-                "class": "absolute inset-0 clip-(--shape)",
-                "variants": {
-                  "tone": {
-                    "accent": "bg-accent-1-9",
-                    "success": "bg-success-9",
-                    "danger": "bg-danger-9"
-                  }
-                },
-                "attrs": {
-                  "style": "--shape: {item.stroke}"
-                }
-              },
-              {
-                "part": "dot",
-                "element": "span",
-                "each": "plot.dots",
-                "when": "plot.curve",
-                "class": "absolute start-(--x) top-(--y) w-0 h-0 flex items-center justify-center",
-                "attrs": {
-                  "style": "--x: {item.x}%; --y: {item.y}%"
-                },
-                "children": [
-                  {
-                    "part": "dot-mark",
-                    "element": "i",
-                    "class": "shrink-0 p-1 rounded-full",
+                    "each": "plot.points",
+                    "when": "item.bar",
+                    "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} {?item.dim:opacity-40:}",
                     "variants": {
                       "tone": {
                         "accent": "bg-accent-1-9",
                         "success": "bg-success-9",
                         "danger": "bg-danger-9"
                       }
-                    }
-                  }
-                ]
-              },
-              {
-                "part": "hit",
-                "element": "button",
-                "each": "plot.points",
-                "when": "kind!=range&item.known",
-                "class": "group absolute top-0 bottom-0 start-(--x) w-(--w) z-10 p-0 border-0 rounded-none bg-transparent cursor-default interest-delay-0",
-                "attrs": {
-                  "type": "button",
-                  "tabindex": "-1",
-                  "interestfor": "{id}-tip-{index}",
-                  "aria-label": "{item.label}: {item.text}",
-                  "style": "--x: {item.hx}%; --w: {item.hw}%"
-                },
-                "children": [
-                  {
-                    "part": "point",
-                    "element": "span",
-                    "class": "absolute start-(--x) bottom-(--y) w-0 h-0 flex items-center justify-center anchor-name-(--anchor)",
+                    },
                     "attrs": {
-                      "style": "--x: {item.tx}%; --y: {item.ty}%; --anchor: --{id}-p{index}"
+                      "style": "--x: {item.x}%; --y0: {item.y0}%; --w: {item.w}%; --h: {item.h}%"
+                    }
+                  },
+                  {
+                    "part": "stack",
+                    "element": "span",
+                    "each": "plot.points",
+                    "when": "item.stack&item.known",
+                    "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} overflow-hidden flex flex-col-reverse",
+                    "attrs": {
+                      "style": "--x: {item.x}%; --y0: {item.y0}%; --w: {item.w}%; --h: {item.h}%"
                     },
                     "children": [
                       {
-                        "part": "focus-mark",
+                        "part": "segment",
                         "element": "i",
-                        "when": "plot.curve",
-                        "class": "shrink-0 p-1 rounded-full border-2 border-neutral-1 opacity-0 group-hover:opacity-100 transition",
+                        "each": "item.segments",
+                        "class": "shrink-0 h-(--h) {item.paint}",
+                        "attrs": {
+                          "style": "--h: {item.h}%"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "fill",
+                    "element": "i",
+                    "each": "plot.runs",
+                    "when": "kind=area",
+                    "class": "absolute inset-0 clip-(--shape) mask-fade",
+                    "variants": {
+                      "tone": {
+                        "accent": "bg-accent-1-a5",
+                        "success": "bg-success-a5",
+                        "danger": "bg-danger-a5"
+                      }
+                    },
+                    "attrs": {
+                      "style": "--shape: {item.area}"
+                    }
+                  },
+                  {
+                    "part": "bridge",
+                    "element": "i",
+                    "each": "plot.bridges",
+                    "when": "plot.curve",
+                    "class": "absolute inset-0 clip-(--shape) bg-dash fg-neutral-8",
+                    "attrs": {
+                      "style": "--shape: {item.shape}"
+                    }
+                  },
+                  {
+                    "part": "stroke",
+                    "element": "i",
+                    "each": "plot.runs",
+                    "when": "plot.curve",
+                    "class": "absolute inset-0 clip-(--shape)",
+                    "variants": {
+                      "tone": {
+                        "accent": "bg-accent-1-9",
+                        "success": "bg-success-9",
+                        "danger": "bg-danger-9"
+                      }
+                    },
+                    "attrs": {
+                      "style": "--shape: {item.stroke}"
+                    }
+                  },
+                  {
+                    "part": "dot",
+                    "element": "span",
+                    "each": "plot.dots",
+                    "when": "plot.curve",
+                    "class": "absolute start-(--x) top-(--y) w-0 h-0 flex items-center justify-center",
+                    "attrs": {
+                      "style": "--x: {item.x}%; --y: {item.y}%"
+                    },
+                    "children": [
+                      {
+                        "part": "dot-mark",
+                        "element": "i",
+                        "class": "shrink-0 p-1 rounded-full",
                         "variants": {
                           "tone": {
                             "accent": "bg-accent-1-9",
@@ -531,63 +523,102 @@
                     ]
                   },
                   {
-                    "part": "tooltip",
-                    "element": "span",
-                    "class": "anchor-top-center position-anchor-(--anchor) px-3 py-2 rounded-sm bg-neutral-12 fg-neutral-1 border-0 shadow-md text-sm whitespace-nowrap pointer-events-none",
+                    "part": "hit",
+                    "element": "button",
+                    "each": "plot.points",
+                    "when": "kind!=range&item.known",
+                    "class": "group absolute top-0 bottom-0 start-(--x) w-(--w) z-10 p-0 border-0 rounded-none bg-transparent cursor-default interest-delay-0",
                     "attrs": {
-                      "popover": "hint",
-                      "id": "{id}-tip-{index}",
-                      "role": "tooltip",
-                      "style": "--anchor: --{id}-p{index}"
+                      "type": "button",
+                      "tabindex": "-1",
+                      "interestfor": "{id}-tip-{index}",
+                      "aria-label": "{item.label}: {item.text}",
+                      "style": "--x: {item.hx}%; --w: {item.hw}%"
                     },
                     "children": [
                       {
-                        "part": "tip-body",
+                        "part": "point",
                         "element": "span",
-                        "class": "flex items-baseline gap-3",
+                        "class": "absolute start-(--x) bottom-(--y) w-0 h-0 flex items-center justify-center anchor-name-(--anchor)",
+                        "attrs": {
+                          "style": "--x: {item.tx}%; --y: {item.ty}%; --anchor: --{id}-p{index}"
+                        },
                         "children": [
                           {
-                            "part": "tip-label",
-                            "element": "span",
-                            "text": "{item.heading}"
-                          },
-                          {
-                            "part": "tip-value",
-                            "element": "strong",
-                            "class": "font-semibold tabular-nums",
-                            "text": "{item.text}"
+                            "part": "focus-mark",
+                            "element": "i",
+                            "when": "plot.curve",
+                            "class": "shrink-0 p-1 rounded-full border-2 border-neutral-1 opacity-0 group-hover:opacity-100 transition",
+                            "variants": {
+                              "tone": {
+                                "accent": "bg-accent-1-9",
+                                "success": "bg-success-9",
+                                "danger": "bg-danger-9"
+                              }
+                            }
                           }
-                        ],
-                        "when": "!item.stack"
+                        ]
                       },
                       {
-                        "part": "tip-stack",
+                        "part": "tooltip",
                         "element": "span",
-                        "class": "flex flex-col gap-1",
-                        "when": "item.stack",
+                        "class": "anchor-top-center position-anchor-(--anchor) px-3 py-2 rounded-sm bg-neutral-12 fg-neutral-1 border-0 shadow-md text-sm whitespace-nowrap pointer-events-none",
+                        "attrs": {
+                          "popover": "hint",
+                          "id": "{id}-tip-{index}",
+                          "role": "tooltip",
+                          "style": "--anchor: --{id}-p{index}"
+                        },
                         "children": [
                           {
-                            "part": "tip-heading",
-                            "element": "strong",
-                            "class": "font-semibold",
-                            "text": "{item.heading}"
-                          },
-                          {
-                            "part": "tip-row",
+                            "part": "tip-body",
                             "element": "span",
-                            "each": "item.segments",
-                            "class": "flex items-center gap-2",
+                            "class": "flex items-baseline gap-3",
                             "children": [
                               {
-                                "part": "tip-swatch",
-                                "element": "i",
-                                "class": "shrink-0 p-1 rounded-full border border-neutral-8 {item.paint}"
+                                "part": "tip-label",
+                                "element": "span",
+                                "text": "{item.heading}"
                               },
                               {
-                                "part": "tip-part",
+                                "part": "tip-value",
+                                "element": "strong",
+                                "class": "font-semibold tabular-nums",
+                                "text": "{item.text}"
+                              }
+                            ],
+                            "when": "!item.stack"
+                          },
+                          {
+                            "part": "tip-stack",
+                            "element": "span",
+                            "class": "flex flex-col gap-1",
+                            "when": "item.stack",
+                            "children": [
+                              {
+                                "part": "tip-heading",
+                                "element": "strong",
+                                "class": "font-semibold",
+                                "text": "{item.heading}"
+                              },
+                              {
+                                "part": "tip-row",
                                 "element": "span",
-                                "class": "tabular-nums",
-                                "text": "{item.name}: {item.value}"
+                                "each": "item.segments",
+                                "class": "flex items-center gap-2",
+                                "children": [
+                                  {
+                                    "part": "tip-swatch",
+                                    "element": "i",
+                                    "class": "shrink-0 p-1 rounded-full border border-neutral-8 {item.paint}"
+                                  },
+                                  {
+                                    "part": "tip-part",
+                                    "element": "span",
+                                    "class": "tabular-nums",
+                                    "text": "{item.name}: {item.value}"
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -596,89 +627,82 @@
                     ]
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "part": "tick",
-            "element": "span",
-            "each": "plot.values",
-            "when": "size=full",
-            "class": "absolute start-0 bottom-(--y) h-0 flex items-center pointer-events-none",
-            "attrs": {
-              "style": "--y: {item.y}%"
-            },
-            "children": [
+              },
               {
-                "part": "tick-pill",
+                "part": "tick",
                 "element": "span",
-                "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
-                "text": "{item.text}"
-              }
-            ],
-            "variants": {
-              "frame": {
-                "none": "",
-                "card": "",
-                "flush": ""
-              }
-            }
-          },
-          {
-            "part": "reference",
-            "element": "div",
-            "class": "absolute start-0 end-0 bottom-(--y) h-0 flex items-center border-b border-dashed border-neutral-8 pointer-events-none",
-            "when": "plot.ref",
-            "attrs": {
-              "style": "--y: {plot.refY}%"
-            },
-            "variants": {
-              "frame": {
-                "none": "",
-                "card": "",
-                "flush": ""
-              }
-            },
-            "children": [
-              {
-                "part": "reference-pill",
-                "element": "span",
-                "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
-                "text": "{plot.refText}"
-              }
-            ]
-          },
-          {
-            "part": "axis-float",
-            "element": "div",
-            "class": "absolute start-0 end-0 bottom-0 pb-4",
-            "children": [
-              {
-                "part": "axis-float-track",
-                "element": "div",
-                "class": "relative py-4",
+                "each": "plot.values",
+                "when": "size=full&frame=none",
+                "class": "absolute start-0 bottom-(--y) h-0 flex items-center pointer-events-none",
+                "attrs": {
+                  "style": "--y: {item.y}%"
+                },
                 "children": [
                   {
-                    "part": "axis-float-label",
+                    "part": "tick-pill",
                     "element": "span",
-                    "each": "plot.points",
-                    "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center {item.lean} {item.show}",
-                    "attrs": {
-                      "style": "--x: {item.cx}%"
-                    },
+                    "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                    "text": "{item.text}"
+                  }
+                ]
+              },
+              {
+                "part": "reference",
+                "element": "div",
+                "class": "absolute start-0 end-0 bottom-(--y) h-0 flex items-center border-b border-dashed border-neutral-8 pointer-events-none",
+                "when": "plot.ref",
+                "attrs": {
+                  "style": "--y: {plot.refY}%"
+                },
+                "variants": {
+                  "frame": {
+                    "none": "",
+                    "card": "",
+                    "flush": ""
+                  }
+                },
+                "children": [
+                  {
+                    "part": "reference-pill",
+                    "element": "span",
+                    "class": "px-1 py-1 rounded-xs bg-neutral-3 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                    "text": "{plot.refText}"
+                  }
+                ]
+              },
+              {
+                "part": "axis-float",
+                "element": "div",
+                "class": "absolute start-0 end-0 bottom-0 pb-4",
+                "children": [
+                  {
+                    "part": "axis-float-track",
+                    "element": "div",
+                    "class": "relative py-4",
                     "children": [
                       {
-                        "part": "axis-float-pill",
+                        "part": "axis-float-label",
                         "element": "span",
-                        "class": "px-1 py-1 rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
-                        "text": "{item.label}"
+                        "each": "plot.points",
+                        "class": "absolute start-(--x) top-0 bottom-0 w-0 items-center {item.lean} {item.show}",
+                        "attrs": {
+                          "style": "--x: {item.cx}%"
+                        },
+                        "children": [
+                          {
+                            "part": "axis-float-pill",
+                            "element": "span",
+                            "class": "px-1 py-1 rounded-xs text-sm leading-none tabular-nums whitespace-nowrap {item.pill} {item.nudge}",
+                            "text": "{item.label}"
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
+                ],
+                "when": "size=full&plot.cardFloor"
               }
-            ],
-            "when": "size=full&plot.cardFloor"
+            ]
           }
         ]
       },
@@ -687,9 +711,24 @@
         "element": "div",
         "children": [
           {
+            "part": "axis-gutter",
+            "element": "div",
+            "class": "flex flex-col shrink-0 invisible",
+            "when": "frame!=none",
+            "children": [
+              {
+                "part": "axis-gutter-value",
+                "element": "span",
+                "each": "plot.gutter",
+                "class": "h-0 text-sm leading-none fg-neutral-11 tabular-nums whitespace-nowrap",
+                "text": "{item.text}"
+              }
+            ]
+          },
+          {
             "part": "axis-track",
             "element": "div",
-            "class": "relative py-4",
+            "class": "relative grow min-w-0 py-4",
             "children": [
               {
                 "part": "axis-label",
@@ -718,7 +757,8 @@
             "card": "px-6 pb-4",
             "flush": "px-6 pb-4"
           }
-        }
+        },
+        "class": "flex items-stretch gap-3"
       },
       {
         "part": "rows",

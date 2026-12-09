@@ -22,11 +22,11 @@ export function format(v, { prefix = "", unit = "" } = {}) {
 }
 
 // The domain: min and max given, else from the data. Columns and areas show magnitude, so they include zero, as in
-// native-dom-charts; a line includes it too unless the data sits far from it (a share price), where the scale fits the
-// data and the floor is not zero.
+// native-dom-charts; a line includes it only when the data sits near it (its low end within half its span of zero),
+// and otherwise fits the data, so its shape takes the height (a response time from 15 to 24 minutes, a share price).
 export function scale(values, { kind = "column", min, max, nice = true } = {}) {
   let lo = Math.min(...values), hi = Math.max(...values);
-  const near = lo >= 0 ? lo <= (hi - lo) * 2 : hi >= 0 || -hi <= (hi - lo) * 2;
+  const near = lo >= 0 ? lo <= (hi - lo) / 2 : hi >= 0 || -hi <= (hi - lo) / 2;
   if (kind === "column" || kind === "area" || (kind === "line" && near)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
   lo = min ?? lo; hi = max ?? hi;  // a given bound wins before the step is chosen, so the ticks fit what is drawn
   const step = niceStep(hi - lo || Math.abs(hi) || 1);
@@ -95,11 +95,10 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const n = data.length, slot = 100 / n;
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
   const cardFloor = size === "full" && !range && s.min === 0 && frame === "none";
-  // Labels: about three in a narrow box, about six from the @md container width up. A curve's end labels sit on the
-  // box's edges, so they go, and the tiers spread over its inner points. The current label always shows: the tiers count
-  // from it, so no label sits closer to it than to the next, and at a curve's end it leans inward, off the edge.
-  const inner = curve ? Math.max(1, n - 2) : n;
-  const every = Math.max(1, Math.ceil(inner / 3)), half = Math.max(1, Math.ceil(inner / 6));
+  // Labels: about three in a narrow box, and from the @md container width up every label to eight, about six past it.
+  // Each width keeps one even step that counts from the current label (which always shows), so the ends show when the
+  // step reaches them; a curve's end label leans inward, off the box's edge.
+  const every = Math.max(1, Math.ceil((n - 1) / 3)), half = n <= 8 ? 1 : Math.ceil(n / 6);
   // Bars share the width evenly. Columns and stacked columns keep one gap, 0.7 of a bar, between bars and at both
   // edges, so the spacing reads the same everywhere; a histogram's bins sit flush to the edges with a narrow gap, so
   // the distribution reads as one shape.
@@ -108,13 +107,13 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const colX = (i) => edge * cg + i * (cw + cg);
   const xOf = (i) => r(curve ? (n === 1 ? 50 : (i / (n - 1)) * 100) : bars ? colX(i) + cw / 2 : (i + 0.5) * slot);
   const at = data.findIndex((d) => d.current === true);
-  const from = at >= 0 ? at : curve ? 1 : 0;  // without a current point a curve counts from its first inner point
+  const from = at >= 0 ? at : 0;
   const leans = curve && (at === 0 || at === n - 1);
   const points = data.map((d, i) => {
     const edge = curve && (i === 0 || i === n - 1);
     const k = Math.abs(i - from);
     // Each width keeps one even step. A current label leaning off a curve's end reaches over its neighbour's place in the closer, wide step.
-    const narrow = !edge && k % every === 0, wide = !edge && k % half === 0 && !(leans && k <= half);
+    const narrow = k % every === 0, wide = k % half === 0 && !(leans && half > 1 && k <= half);
     const show = d.current === true || (narrow && wide) ? "flex" : wide ? "hidden @md:flex" : narrow ? "flex @md:hidden" : "hidden";
     const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: edge && n > 1 ? (i ? "justify-end" : "justify-start") : "justify-center", nudge: edge && n > 1 ? (i ? "me-2" : "ms-2") : "" };
     if (!p.known) return { ...p, text: "No data" };
@@ -170,14 +169,16 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const ticks = s.ticks.filter((t) => !(cardFloor && t.y === 0)).map((t) => ({ ...t, text: fmt(t.value) }));
   // Tick values print between the ends only: the x labels own the bottom edge and the top one would meet the header.
   // With a reference line, its pill is the one value on the plot; the tick values would crowd it.
+  // In a card or flush frame the values sit in a gutter beside the plot, every tick from the floor up, off the marks.
+  const gutter = s.ticks.map((t) => ({ ...t, text: t.value === 0 ? "0" : fmt(t.value) }));  // zero needs no unit
   const values_ = finite(reference) ? [] : s.ticks.map((t) => ({ ...t, text: fmt(t.value) })).filter((t) => t.y > 0 && t.y < 100);
   // A reference line (an average, a target) across the plot, with its value and label in a pill at the start.
   const ref = finite(reference) && !range ? { y: s.at(Number(reference)), text: `${fmt(Number(reference))}${referenceLabel ? " " + referenceLabel : ""}` } : null;
   // With a current datum, the others step back, so the eye lands on it.
   const anyCurrent = points.some((p) => p.current);
-  points.forEach((p) => { p.dim = anyCurrent && !p.current; p.pill = p.current ? "bg-accent-1-3 fg-accent-1-11" : "bg-neutral-3 fg-neutral-11"; });
+  points.forEach((p) => { p.dim = anyCurrent && !p.current; p.pill = p.current ? "bg-accent-1-3 fg-accent-1-11" : "fg-neutral-11"; });
   const legend = stacked ? stack.map((label, j) => ({ label, paint: parts(tone)[j % 4] })) : [];
-  return { empty: false, cardFloor, curve, legend, ref: !!ref, refY: ref?.y, refText: ref?.text, values: values_, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
+  return { empty: false, cardFloor, curve, legend, ref: !!ref, refY: ref?.y, refText: ref?.text, values: values_, gutter, min: s.min, max: s.max, ticks, points, runs, dots, bridges };
 }
 
 // A dot grid (the days of a month, the weeks of a year) in rows of `columns`, each dot painted by its state: filled
