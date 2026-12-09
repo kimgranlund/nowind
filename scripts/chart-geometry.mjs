@@ -30,12 +30,12 @@ export function scale(values, { kind = "column", min, max, nice = true } = {}) {
   if (kind === "column" || kind === "area" || (kind === "line" && near)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
   lo = min ?? lo; hi = max ?? hi;  // a given bound wins before the step is chosen, so the ticks fit what is drawn
   const step = niceStep(hi - lo || Math.abs(hi) || 1);
-  // The scale ends just past the data (a twentieth of the span: room for the tallest mark under the header), not at
-  // the next whole step, so the marks take the height; a snapshot ends at the data itself. Ticks fall on whole steps
-  // inside it. Zero stays the floor where the kind includes it.
+  // A full chart's scale ends on whole steps around the data (with at least a fortieth of the span above the peak),
+  // so its top and floor are labelled gridlines in the gutter; a snapshot ends at the data itself. Zero stays the
+  // floor where the kind includes it.
   const pad = nice ? (hi - lo) / 20 : 0;
   lo = min ?? (lo === 0 ? 0 : nice ? Math.floor((lo - pad) / step) * step : lo);  // a floor off zero drops to a whole step, a labelled baseline
-  hi = max ?? hi + pad;
+  hi = max ?? (nice ? Math.ceil((hi + pad / 2) / step) * step : hi);  // a full chart's top is a whole step too: a labelled gridline over the peak
   if (hi === lo) hi = lo + step;
   const at = (v) => r(((v - lo) / (hi - lo)) * 100);  // percent from the bottom (or the start, for a range)
   const ticks = [];
@@ -93,7 +93,9 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
   // Labels: about three in a narrow box, and from the @md container width up every label to eight, about six past it.
   // Each width keeps one even step that counts from the current label (which always shows), so the ends show when the
-  // step reaches them; a curve's end label leans inward, off the box's edge.
+  // step reaches them. Every label centres under its point, a curve's end labels too (the gutter and the frame's
+  // padding give a short one room past the plot's edge); a curve's last label longer than four characters (Sep 30)
+  // ends at its point instead, so it stays inside the padding.
   const every = Math.max(1, Math.ceil((n - 1) / 3)), half = n <= 8 ? 1 : Math.ceil(n / 6);
   // Bars share the width evenly. Columns and stacked columns keep one gap, 0.7 of a bar, between bars and at both
   // edges, so the spacing reads the same everywhere; a histogram's bins sit flush to the edges with a narrow gap, so
@@ -105,12 +107,10 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const at = data.findIndex((d) => d.current === true);
   const from = at >= 0 ? at : 0;
   const points = data.map((d, i) => {
-    const edge = curve && (i === 0 || i === n - 1);
     const k = Math.abs(i - from);
-    // Each width keeps one even step. A current label leaning off a curve's end reaches over its neighbour's place in the closer, wide step.
     const narrow = k % every === 0, wide = k % half === 0;
     const show = d.current === true || (narrow && wide) ? "flex" : wide ? "hidden @md:flex" : narrow ? "flex @md:hidden" : "hidden";
-    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: edge && n > 1 ? (i ? "justify-end" : "justify-start") : "justify-center", nudge: edge && n > 1 ? (i ? "me-2" : "ms-2") : "" };
+    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: curve && i === n - 1 && n > 1 && String(d.label ?? "").length > 4 ? "justify-end" : "justify-center", nudge: "" };
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));

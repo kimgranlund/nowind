@@ -393,7 +393,7 @@
           {
             "part": "plot",
             "element": "div",
-            "class": "relative overflow-clip grow min-w-0",
+            "class": "relative grow min-w-0",
             "variants": {
               "fit": {
                 "ratio": "aspect-video min-h-40 max-h-72",
