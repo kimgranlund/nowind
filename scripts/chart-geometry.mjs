@@ -100,9 +100,8 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const zero = s.at(Math.min(Math.max(0, s.min), s.max));
   // Labels: about three in a narrow box, and from the @md container width up every label to eight, about six past it.
   // Each width keeps one even step that counts from the current label (which always shows), so the ends show when the
-  // step reaches them. Every label centres under its point, a curve's end labels too (the gutter and the frame's
-  // padding give a short one room past the plot's edge); a curve's last label longer than four characters (Sep 30)
-  // ends at its point instead, so it stays inside the padding.
+  // step reaches them. Every label centres under its point but a curve's last, which ends at it, so it stays inside the
+  // plot's edge (the first has the gutter beside it).
   const every = Math.max(1, Math.ceil((n - 1) / 3)), half = n <= 8 ? 1 : Math.ceil(n / 6);
   // Bars share the width evenly. Columns and stacked columns keep one gap, 0.7 of a bar, between bars and at both
   // edges, so the spacing reads the same everywhere; a histogram's bins sit flush to the edges with a narrow gap, so
@@ -117,7 +116,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
     const k = Math.abs(i - from);
     const narrow = k % every === 0, wide = k % half === 0;
     const show = d.current === true || (narrow && wide) ? "flex" : wide ? "hidden @md:flex" : narrow ? "flex @md:hidden" : "hidden";
-    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: curve && i === n - 1 && n > 1 && String(d.label ?? "").length > 4 ? "justify-end" : "justify-center", nudge: "" };
+    const p = { label: d.label, icon: d.icon, heading: d.title || d.label, current: d.current === true, cx: xOf(i), x: r(colX(i)), w: r(cw), show, known: known(d), lean: curve && i === n - 1 && n > 1 ? "justify-end" : "justify-center", nudge: "" };
     if (!p.known) return { ...p, text: "No data" };
     if (range) {
       const lo = s.at(Number(d.low)), hi = s.at(Number(d.high));
