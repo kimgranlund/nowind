@@ -29,11 +29,18 @@ export function scale(values, { kind = "column", min, max, nice = true } = {}) {
   const near = lo >= 0 ? lo <= (hi - lo) / 2 : hi >= 0 || -hi <= (hi - lo) / 2;
   if (kind === "column" || kind === "area" || (kind === "line" && near)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
   lo = min ?? lo; hi = max ?? hi;  // a given bound wins before the step is chosen, so the ticks fit what is drawn
-  const step = niceStep(hi - lo || Math.abs(hi) || 1);
+  let step = niceStep(hi - lo || Math.abs(hi) || 1);
   // A full chart's scale ends on whole steps around the data (with at least a fortieth of the span above the peak),
   // so its top and floor are labelled gridlines in the gutter; a snapshot ends at the data itself. Zero stays the
   // floor where the kind includes it.
   const pad = nice ? (hi - lo) / 20 : 0;
+  // Rounding out to whole steps may leave a third of the plot empty (data to 2,050 on a step of 1,000 tops out at
+  // 3,000): then the step drops a rung on the 1, 2, 2.5, 5 ladder until the rounded domain overshoots the data by at
+  // most a quarter of its span, while it keeps six intervals or fewer.
+  const over = (st) => (Math.ceil((hi + pad / 2) / st) * st - hi) + (lo === 0 ? 0 : lo - Math.floor((lo - pad) / st) * st);
+  const down = (st) => { const mag = 10 ** Math.floor(Math.log10(st) + 1e-9), k = STEPS.indexOf(Math.round((st / mag) * 10) / 10); return k > 0 ? STEPS[k - 1] * mag : 5 * mag / 10; };
+  const intervals = (st) => (Math.ceil((hi + pad / 2) / st) * st - (lo === 0 ? 0 : Math.floor((lo - pad) / st) * st)) / st;
+  while (nice && over(step) > (hi - lo) / 4 && intervals(down(step)) <= 6) step = down(step);  // at most six intervals
   lo = min ?? (lo === 0 ? 0 : nice ? Math.floor((lo - pad) / step) * step : lo);  // a floor off zero drops to a whole step, a labelled baseline
   hi = max ?? (nice ? Math.ceil((hi + pad / 2) / step) * step : hi);  // a full chart's top is a whole step too: a labelled gridline over the peak
   if (hi === lo) hi = lo + step;
