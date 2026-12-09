@@ -326,7 +326,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const row of window.nowindQuery("main *")) {
       if (!inScope(row)) continue;
       const cs = getComputedStyle(row);
-      if (!cs.display.includes("flex") || cs.flexDirection !== "row" || cs.alignItems === "baseline" || isControl(row) || row.closest("button, a, summary, [role=option], [role=menuitem]")) continue;
+      if (!cs.display.includes("flex") || cs.flexDirection !== "row" || cs.alignItems === "baseline" || isControl(row) || row.closest("button, a, summary, [role=option], [role=menuitem]") || row.matches(".table-stack tr")) continue;  // a stacked table's row puts its cells on lines of their own
       const kids = [...row.children].filter((k) => texty(k) && !isControl(k) && !isMark(k) && getComputedStyle(k).display !== "none");
       const sizes = [...new Set(kids.map((k) => px(k).toFixed(1)))];
       if (kids.length > 1 && sizes.length > 1) out.push({ rule: "row", where: where(row), detail: kids.map((k) => `${px(k).toFixed(1)}px “${k.textContent.trim().slice(0, 16)}”`).join(" | ") });
@@ -432,7 +432,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       // Shape: squares and circles.
       if (e.matches(".aspect-square, .size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11") && !e.matches("[class*='clip-rounded-'], .overflow-clip") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
-      if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only")) {  // visually hidden on purpose
+      if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only, .table-stack > thead")) {  // visually hidden on purpose (a stacked table keeps its header row for screen readers)
         // A truncated label in a control is trimmed to its cap height and bleeds by --truncate-bleed (the reset), so its clip
         // keeps descenders and accents while the line box stays taller: only its width counts.
         const bled = c.textOverflow === "ellipsis" && e.parentElement?.matches(".h-control, .h-8, .min-h-8, .h-nested, .h-6, .min-h-6, .size-control, .size-8, .size-nested, .size-6, .h-7, .min-h-7, .control-sm, .control-lg, .h-10, .min-h-10, .h-11, .min-h-11, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11") && px(c.paddingTop) > 0 && px(c.marginTop) < 0;

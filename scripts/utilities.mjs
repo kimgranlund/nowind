@@ -336,6 +336,9 @@ add("select-base", "appearance: base-select; align-items: center");
 for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) add(`corner-${k}`, `corner-shape: ${k}`);
 add("stagger", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))");
 add("scroll-state", "container-type: scroll-state");
+// A table that stacks on a phone: below md each row is one item, its primary cell (data-primary, else the first) a
+// line of its own and the other cells a line of supporting text after it, each after a middle dot.
+add("table-stack", "border-collapse: collapse");
 for (const d of ["fade", "snappy", "smooth", "bouncy"]) add(`duration-${d}`, `--_duration: var(--duration-${d}); transition-duration: var(--duration-${d})`);
 for (const e of ["smooth", "snappy", "bouncy", "standard", "out", "in"]) add(`ease-${e}`, `--_ease: var(--ease-${e}); transition-timing-function: var(--ease-${e})`);
 for (const lv of ["xs", "sm"]) add(`inset-shadow-${lv}`, `--_inset-shadow: var(--inset-shadow-${lv}); ${SHADOW_BOX}`);
@@ -971,6 +974,20 @@ out.push("  .select-base.px-nested { padding-inline-end: var(--nested-icon-paddi
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");
 out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }");
 out.push("  .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }");
+{
+  const md = BREAKPOINTS.find(([b]) => b === "md")[1];
+  const P = ":is(td[data-primary], tr:not(:has(> [data-primary])) > td:first-child)";
+  out.push(`  @media (width < ${md}px) {`);
+  out.push("    .table-stack, .table-stack > tbody { display: block; }");
+  out.push("    .table-stack > thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }");
+  out.push("    .table-stack > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: calc(var(--spacing) * 2); row-gap: var(--spacing); padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5); }");
+  out.push("    .table-stack > tbody > tr:not(:last-child) { border-block-end: var(--border-width) solid var(--neutral-2); }");
+  out.push("    .table-stack > tbody > tr > td { display: block; padding: 0; border: 0; color: var(--neutral-11); font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: normal; }");
+  out.push(`    .table-stack > tbody > tr > td${P} { order: -1; flex-basis: 100%; color: var(--neutral-12); font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-medium); }`);
+  out.push(`    .table-stack > tbody > tr > td:not(${P}) ~ td:not(${P})::before { content: "\\00b7"; margin-inline-end: calc(var(--spacing) * 2); color: var(--neutral-8); }`);
+  out.push("    .table-stack > tbody > tr > td:empty { display: none; }");
+  out.push("  }");
+}
 // A square sits centred on the cross axis rather than stretching, at zero specificity so any self-* on it wins (a square in a column takes self-start).
 out.push(`  :where(${SIZE_ALL.map((c) => "." + c).join(", ")}) { align-self: center; }`);
 // A spinning icon turns its glyph, not its box: the glyph sits on the font's metrics a hair off the box's centre, so
@@ -1301,7 +1318,7 @@ const GROUPS = [
   ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|ps-control|pe-control|gap-gutter|gap-px)/.test(c)],
   ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
   ["Materials", (c) => /^(material|relief)-/.test(c)],
-  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$)/.test(c)],
+  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$|table-stack$)/.test(c)],
   ["Page grid and shell", (c) => /^(gap-(x-)?grid|p-grid-inset|px-grid|w-sidebar|w-rail|(min-)?h-header|top-header|(max-)?h-below-header|h-command|max-w-measure)/.test(c)],
   ["Type", (c, d) => /font-size/.test(d)],
   ["Text color", (c, d) => /^color:/.test(d)],
@@ -1313,6 +1330,7 @@ const GROUPS = [
   ["Layout and misc", () => true],
 ];
 const CLASS_NOTES = {
+  "table-stack": "On a <table> of rows and cells (the Table component with stack). Below md (768px) each row stacks: the cell marked data-primary (else the first) is a line of its own, at the body size and medium weight, and the other cells follow as one supporting line, small and weak, each after a middle dot; the header row is kept for screen readers only, so give the table role attributes (role=\"table\", \"row\", \"cell\") so it still reads as one.",
   "select-base": "Not a select on its own: it expects the Select structure, a growing <button type=\"button\"> holding <selectedcontent>, with the field's height, padding and border classes (site/docs/c-select.html). Alone, the caret follows the text and the box is shorter than a control.",
 };
 const buckets = new Map(GROUPS.map(([g]) => [g, []]));

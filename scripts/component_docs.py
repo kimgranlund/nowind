@@ -789,7 +789,7 @@ COMPONENTS = [
     {
         "slug": "table", "since": "0.6.0", "name": "Table", "icon": "ph-table", "group": "Data display",
         "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
-        "html": """<div class="rounded-md bg-neutral-1 border border-neutral-2 overflow-x-auto">
+        "html": f"""<div class="rounded-md bg-neutral-1 border border-neutral-2 overflow-x-auto">
   <table class="w-full">
     <thead>
       <tr><th class="text-start py-2 ps-5 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Invoice</th><th class="text-start py-2 ps-4 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Status</th><th class="text-end py-2 ps-4 pe-5 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Amount</th></tr>
@@ -799,8 +799,9 @@ COMPONENTS = [
       <tr class="transition state"><td class="py-2 ps-5 pe-4 font-mono whitespace-nowrap">INV-1043</td><td class="py-2 ps-4 pe-4">Pending</td><td class="py-2 ps-4 pe-5 text-end font-mono tabular-nums whitespace-nowrap">$640.50</td></tr>
     </tbody>
   </table>
-</div>""",
-        "use": ["<code>font-mono tabular-nums</code> for figures so columns line up."],
+</div>
+<div class="mt-8">{drawn('table', 'queue')}</div>""",
+        "use": ["<code>font-mono tabular-nums</code> for figures so columns line up.", "<code>stack</code> when a phone needs every column (a queue, a list of people): below 768px each row stacks, the <code>primary</code> cell first and the others as one supporting line. Narrow the window to see it."],
         "avoid": ["A table for layout."],
     },
     {

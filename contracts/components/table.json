@@ -35,7 +35,7 @@
         },
         "mono": {
           "type": "boolean",
-          "description": "Cells in the mono face (ids, amounts)."
+          "description": "Cells in the mono face: ids and codes. Times, counts and amounts take align end, which sets tabular figures in the body face."
         },
         "child": {
           "type": "id",
@@ -43,7 +43,11 @@
         },
         "wide": {
           "type": "boolean",
-          "description": "Shown only from the md breakpoint (768px): a column a phone can do without (an id, a date, a secondary figure), so the columns that matter fit without scrolling."
+          "description": "Shown only from the md breakpoint (768px): a column a phone can do without (an id, a date, a secondary figure), so the columns that matter fit without scrolling. With stack, a wide column shows on the phone too, in the row's supporting line."
+        },
+        "primary": {
+          "type": "boolean",
+          "description": "With stack, the cell a phone shows first, on a line of its own (a subject, a name); the first column when no column says."
         }
       }
     },
@@ -51,6 +55,11 @@
       "type": "rows",
       "description": "The rows: each a list of cells in column order, text or {child: id} for a component (a checkbox, a badge).",
       "required": true
+    },
+    "stack": {
+      "type": "boolean",
+      "description": "On a phone (below md, 768px) each row stacks: the primary cell on a line of its own, the other cells as one supporting line. Use it when a phone needs every column (a queue, a list of people); use wide instead to drop a column a phone can do without.",
+      "default": false
     },
     "sortable": {
       "type": "boolean",
@@ -81,7 +90,8 @@
         "element": "table",
         "class": "w-full",
         "attrs": {
-          "aria-label": "{label}"
+          "aria-label": "{label}",
+          "role": "{?stack:table:}"
         },
         "children": [
           {
@@ -116,14 +126,15 @@
                         "true": "",
                         "false": "text-sm font-medium fg-neutral-8"
                       },
-                      "item.wide": {
+                      "item.wide|!stack": {
                         "true": "hidden md:table-cell",
                         "false": "",
                         "undefined": ""
                       }
                     },
                     "attrs": {
-                      "aria-sort": "{?sortable&item.label=@sort:{direction}:}{?sortable&item.label!=@sort:none:}"
+                      "aria-sort": "{?sortable&item.label=@sort:{direction}:}{?sortable&item.label!=@sort:none:}",
+                      "role": "{?stack:columnheader:}"
                     },
                     "text": "{item.label|!sortable}",
                     "children": [
@@ -181,9 +192,15 @@
                     ],
                     "html": "item.html"
                   }
-                ]
+                ],
+                "attrs": {
+                  "role": "{?stack:row:}"
+                }
               }
-            ]
+            ],
+            "attrs": {
+              "role": "{?stack:rowgroup:}"
+            }
           },
           {
             "part": "body",
@@ -230,19 +247,35 @@
                         "false": "",
                         "undefined": ""
                       },
-                      "column.wide": {
+                      "column.wide|!stack": {
                         "true": "hidden md:table-cell",
                         "false": "",
                         "undefined": ""
                       }
                     },
-                    "html": "item.html"
+                    "html": "item.html",
+                    "attrs": {
+                      "role": "{?stack:cell:}",
+                      "data-primary": "{?stack&column.primary:true:}"
+                    }
                   }
-                ]
+                ],
+                "attrs": {
+                  "role": "{?stack:row:}"
+                }
               }
-            ]
+            ],
+            "attrs": {
+              "role": "{?stack:rowgroup:}"
+            }
           }
-        ]
+        ],
+        "variants": {
+          "stack": {
+            "true": "table-stack",
+            "false": ""
+          }
+        }
       }
     ]
   },
@@ -333,6 +366,51 @@
           [
             "Northwind",
             "7"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "queue",
+      "props": {
+        "label": "Ticket queue",
+        "stack": true,
+        "columns": [
+          {
+            "label": "Ticket",
+            "mono": true,
+            "wide": true
+          },
+          {
+            "label": "Subject",
+            "primary": true
+          },
+          {
+            "label": "Waiting",
+            "align": "end"
+          },
+          {
+            "label": "Assignee"
+          }
+        ],
+        "rows": [
+          [
+            "T-4821",
+            "Refund not received after cancellation",
+            "2h 10m",
+            "Unassigned"
+          ],
+          [
+            "T-4817",
+            "Cannot reset two-factor authentication",
+            "1h 48m",
+            "Grace Hopper"
+          ],
+          [
+            "T-4819",
+            "Export to CSV stops at 1,000 rows",
+            "52m",
+            "Ada Lovelace"
           ]
         ]
       }

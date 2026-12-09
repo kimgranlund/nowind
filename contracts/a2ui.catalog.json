@@ -3784,7 +3784,7 @@
               },
               "mono": {
                 "type": "boolean",
-                "description": "Cells in the mono face (ids, amounts)."
+                "description": "Cells in the mono face: ids and codes. Times, counts and amounts take align end, which sets tabular figures in the body face."
               },
               "child": {
                 "$ref": "#/$defs/ComponentId",
@@ -3792,7 +3792,11 @@
               },
               "wide": {
                 "type": "boolean",
-                "description": "Shown only from the md breakpoint (768px): a column a phone can do without (an id, a date, a secondary figure), so the columns that matter fit without scrolling."
+                "description": "Shown only from the md breakpoint (768px): a column a phone can do without (an id, a date, a secondary figure), so the columns that matter fit without scrolling. With stack, a wide column shows on the phone too, in the row's supporting line."
+              },
+              "primary": {
+                "type": "boolean",
+                "description": "With stack, the cell a phone shows first, on a line of its own (a subject, a name); the first column when no column says."
               }
             },
             "required": [
@@ -3826,6 +3830,11 @@
             }
           },
           "description": "The rows: each a list of cells in column order, text or {child: id} for a component (a checkbox, a badge)."
+        },
+        "stack": {
+          "$ref": "#/$defs/DynamicBoolean",
+          "description": "On a phone (below md, 768px) each row stacks: the primary cell on a line of its own, the other cells as one supporting line. Use it when a phone needs every column (a queue, a list of people); use wide instead to drop a column a phone can do without.",
+          "default": false
         },
         "sortable": {
           "$ref": "#/$defs/DynamicBoolean",

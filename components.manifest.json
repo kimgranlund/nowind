@@ -2945,7 +2945,8 @@
       "page": "site/docs/c-table.html",
       "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
       "use": [
-        "font-mono tabular-nums for figures so columns line up."
+        "font-mono tabular-nums for figures so columns line up.",
+        "stack when a phone needs every column (a queue, a list of people): below 768px each row stacks, the primary cell first and the others as one supporting line. Narrow the window to see it."
       ],
       "avoid": [
         "A table for layout."
@@ -2961,6 +2962,7 @@
         "fg-neutral-8",
         "font-medium",
         "font-mono",
+        "mt-8",
         "overflow-x-auto",
         "pe-4",
         "pe-5",
@@ -2969,6 +2971,7 @@
         "py-2",
         "rounded-md",
         "state",
+        "table-stack",
         "tabular-nums",
         "text-end",
         "text-sm",

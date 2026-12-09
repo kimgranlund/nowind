@@ -1086,6 +1086,7 @@
 [".select-base", "docs/classes.html#class-select-base", "Class", "appearance: base-select; align-items: center"],
 [".stagger", "docs/classes.html#class-stagger", "Class", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))"],
 [".scroll-state", "docs/classes.html#class-scroll-state", "Class", "container-type: scroll-state"],
+[".table-stack", "docs/classes.html#class-table-stack", "Class", "border-collapse: collapse"],
 [".duration-fade", "docs/roles.html#class-duration-fade", "Class", "--_duration: var(--duration-fade); transition-duration: var(--duration-fade)"],
 [".duration-snappy", "docs/roles.html#class-duration-snappy", "Class", "--_duration: var(--duration-snappy); transition-duration: var(--duration-snappy)"],
 [".duration-smooth", "docs/roles.html#class-duration-smooth", "Class", "--_duration: var(--duration-smooth); transition-duration: var(--duration-smooth)"],

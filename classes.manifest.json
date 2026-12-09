@@ -578,6 +578,13 @@
       "page": "site/docs/classes.html#class-scroll-state"
     },
     {
+      "class": "table-stack",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "declares": "border-collapse: collapse",
+      "page": "site/docs/classes.html#class-table-stack"
+    },
+    {
       "class": "duration-fade",
       "category": "Motion, anchors and select",
       "role": true,
