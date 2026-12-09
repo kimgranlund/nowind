@@ -49,7 +49,7 @@ BLOCKS = [
         "slug": "hero", "since": "0.20.0", "name": "Hero", "icon": "ph-flag-banner", "group": "Marketing",
         "components": ["button"],
         "summary": "The top of a landing page: a kicker, a headline at the display size, one sentence of what it is, and two actions, the primary first. Centred, at a readable measure.",
-        "html": f"""<section class="bg-neutral-2" aria-labelledby="blk-hero-title">
+        "html": f"""<section aria-labelledby="blk-hero-title">
 <div class="container py-20 space-y-6 text-center">
   <hgroup class="block max-w-text space-y-3 mx-auto">
     <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">New in 0.20</p>
@@ -69,7 +69,7 @@ BLOCKS = [
         "slug": "feature-section", "since": "0.20.0", "name": "Feature section", "icon": "ph-squares-four", "group": "Marketing",
         "components": ["card"], "patterns": ["feature-grid"],
         "summary": "A section heading with a kicker and a lead, then the feature grid under it.",
-        "html": f"""<section class="bg-neutral-2" aria-labelledby="blk-feat-title">
+        "html": f"""<section aria-labelledby="blk-feat-title">
 <div class="container py-12 space-y-12">
   <hgroup class="block max-w-text space-y-3">
     <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Why Nowind</p>
@@ -90,7 +90,7 @@ BLOCKS = [
         "slug": "stats-band", "since": "0.20.0", "name": "Stats band", "icon": "ph-chart-bar", "group": "Marketing",
         "components": ["stat"],
         "summary": "Three or four figures in a row of cards from <code>md</code> up, each with what it counts and how it moved.",
-        "html": f"""<section class="bg-neutral-2" aria-label="Key figures">
+        "html": f"""<section aria-label="Key figures">
 <div class="container py-12">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 {stat("Active teams", "1,284", "8%")}
@@ -107,7 +107,7 @@ BLOCKS = [
         "slug": "testimonials", "since": "0.20.0", "name": "Testimonials", "icon": "ph-quotes", "group": "Marketing",
         "components": ["card", "avatar"],
         "summary": "Quotes from people who use it, each a card with the quote and who said it, side by side from <code>md</code> up.",
-        "html": f"""<section class="bg-neutral-2" aria-label="What people say">
+        "html": f"""<section aria-label="What people say">
 <div class="container py-12">
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 {quote("We deleted our build step and nothing broke.", "GH", "accent-3", "Grace Hopper", "Engineer, Northwind")}
@@ -132,7 +132,7 @@ BLOCKS = [
   <button class="inline-flex items-center justify-center h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer gap-1"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
 </div>
 </section>
-<section class="bg-neutral-2" aria-label="Newsletter">
+<section aria-label="Newsletter">
 <div class="container-form py-12">
 <form class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
@@ -148,7 +148,7 @@ BLOCKS = [
         "slug": "pricing-section", "since": "0.20.0", "name": "Pricing section", "icon": "ph-tag-chevron", "group": "Marketing",
         "components": ["card", "button"], "patterns": ["pricing", "faq"],
         "summary": "A centred heading and lead over the plans, a line under them for anything a plan doesn't answer, and the questions people ask before they buy.",
-        "html": f"""<section class="bg-neutral-2" aria-labelledby="blk-price-title">
+        "html": f"""<section aria-labelledby="blk-price-title">
 <div class="container py-12 space-y-12">
   <hgroup class="block max-w-text space-y-3 mx-auto text-center">
     <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Pricing</p>

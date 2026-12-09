@@ -4,7 +4,7 @@
 
 - **Skip links.** `focus:not-sr-only` and `focus-visible:not-sr-only` show an `sr-only` element while it has focus, so a skip link needs no script: `<a class="sr-only focus-visible:not-sr-only" href="#main">Skip to content</a>` before a long navigation.
 - **Fixes from the judged score.** The judge's recurring problems, each fixed at its source:
-  - The page ground is neutral 2 and a card stays neutral 1, so a card stands off the page in both modes: Section's `plain` tone is `bg-neutral-2` and `subtle` `bg-neutral-3`, as are the studio canvas and the blocks' docs bands. A rule that may sit on that ground (Divider) takes border step 3, which the paint lint now allows on a container or rule.
+  - A rule that may sit on a subtle band (Divider) takes border step 3, which the paint lint now allows on a container or rule. (The page ground moved to neutral 2 for a time and is back on neutral 1: neutral 1 is already grey in light mode, so cards on step 2 read as grey on grey.)
   - Card takes `fill`: it fills its row's height and pushes its last part to the bottom, so pricing plans' buttons line up; the pricing pattern uses it. The new `push-last` class does this for any column (the last child, through a `contents` wrapper, takes `margin-block-start: auto`).
   - Table's columns take `wide`, hidden below md (`md:table-cell`, a new class), and an end-aligned cell never wraps, so a phone keeps the key columns and a date on one line.
   - Stat takes `good: down` for a figure that should fall (cost, churn, errors), so a fall is green and a rise red.
@@ -13,7 +13,7 @@
   - Container takes `space: screen`, which centres a lone card (sign-in, a confirmation) in the viewport's height; `align: center` is for a hero's heading, not around a form.
   - A Table's mono column (an id, a code) never wraps, and the studio's brief says which columns a phone keeps.
   - A rendered part never repeats a class two variants both give it.
-  - A table's header row takes no fill, so the table reads as one surface on the new page ground instead of a header that merges into it; the eval waits for a dialog's fade before its screenshot.
+  - A table's header row takes no fill, so the table reads as one surface; the eval waits for a dialog's fade before its screenshot.
   - The studio's brief says a hero shows the product, a lone card sits in the middle of its Container, and names the new props; the eval opens a surface's first dialog before it checks and screenshots it.
 - **A judged score for the studio eval.** `node scripts/studio-judge.mjs [run]` has a model score each drawing's screenshots on fit, hierarchy, spacing, alignment, polish and the phone, names its worst problems with a fix, and writes a contact sheet to check the judge against; it is advisory until its scores match a person's.
 - **The studio keeps app screens off the canvas's edges.** Its brief now says a form, card or list goes in a Container even when it needs no Section, so the agent draws the page gutter the first time instead of on repair.

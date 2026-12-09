@@ -3240,7 +3240,7 @@
             "subtle",
             "accent"
           ],
-          "description": "plain (the page's ground, neutral step 2, one step below a card so a card stands off it), subtle (a band one step deeper: a footer, a band of figures) or accent (the brand solid, for the one action a page ends with; its Headings take tone accent).",
+          "description": "plain (the page's own background, neutral step 1; a card on it stands off by its border and shadow), subtle (a band one step deeper: a footer, a band of figures) or accent (the brand solid, for the one action a page ends with; its Headings take tone accent).",
           "default": "plain"
         },
         "label": {

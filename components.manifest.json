@@ -6974,7 +6974,6 @@
       ],
       "classes": [
         "bg-accent-1-9",
-        "bg-neutral-2",
         "bg-neutral-a2",
         "block",
         "border",
@@ -7046,7 +7045,6 @@
       ],
       "classes": [
         "bg-accent-1-3",
-        "bg-neutral-2",
         "block",
         "container",
         "fg-accent-1-11",
@@ -7105,7 +7103,6 @@
       ],
       "classes": [
         "bg-neutral-1",
-        "bg-neutral-2",
         "block",
         "border",
         "border-neutral-2",
@@ -7163,7 +7160,6 @@
         "bg-accent-3-9",
         "bg-accent-4-9",
         "bg-neutral-1",
-        "bg-neutral-2",
         "border",
         "border-neutral-2",
         "container",
@@ -7221,7 +7217,6 @@
       "classes": [
         "bg-accent-1-9",
         "bg-neutral-1",
-        "bg-neutral-2",
         "bg-neutral-3",
         "bg-transparent",
         "bg-white",
@@ -7307,7 +7302,6 @@
       "classes": [
         "bg-accent-1-9",
         "bg-neutral-1",
-        "bg-neutral-2",
         "bg-neutral-a2",
         "block",
         "border",
