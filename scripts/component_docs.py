@@ -492,7 +492,7 @@ COMPONENTS = [
   <div class="flex flex-col gap-2">
     <label for="doc-amount" class="text-sm font-semibold">Amount <span class="fg-neutral-11">· prefix and trailing select</span></label>
     <div class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
-      <span class="fg-neutral-11" aria-hidden="true">$</span>
+      <span class="fg-neutral-8" aria-hidden="true">$</span>
       <input id="doc-amount" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" placeholder="0.00">
       <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 fg-neutral-12 text-base cursor-pointer" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
     </div>
@@ -540,7 +540,7 @@ COMPONENTS = [
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-scales fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-weight" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" value="72.5">
-      <span class="fg-neutral-11" aria-hidden="true">kg</span>
+      <span class="fg-neutral-8" aria-hidden="true">kg</span>
     </div>
   </div>
   <div class="flex flex-col gap-2">
@@ -548,7 +548,7 @@ COMPONENTS = [
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-tag fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-discount" type="number" min="0" max="100" step="5" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="15">
-      <span class="fg-neutral-11" aria-hidden="true">%</span>
+      <span class="fg-neutral-8" aria-hidden="true">%</span>
     </div>
   </div>
   <div class="flex flex-col gap-2">
@@ -556,14 +556,14 @@ COMPONENTS = [
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-hash fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-quantity" type="number" min="1" step="1" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="3">
-      <span class="fg-neutral-11" aria-hidden="true">seats</span>
+      <span class="fg-neutral-8" aria-hidden="true">seats</span>
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-hex" class="text-sm font-semibold">Brand colour</label>
     <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-palette fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
-      <span class="fg-neutral-11" aria-hidden="true">#</span>
+      <span class="fg-neutral-8" aria-hidden="true">#</span>
       <input id="doc-hex" type="text" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" spellcheck="false" maxlength="6" value="0090FF">
       <input type="color" class="size-6 p-0 shrink-0 rounded-xs border-0 bg-transparent cursor-pointer" value="#0090ff" aria-label="Pick a colour">
     </div>
@@ -580,7 +580,7 @@ COMPONENTS = [
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-timer fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-duration" type="number" min="0" step="15" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="45">
-      <span class="fg-neutral-11" aria-hidden="true">min</span>
+      <span class="fg-neutral-8" aria-hidden="true">min</span>
     </div>
   </div>
 </div>"""},

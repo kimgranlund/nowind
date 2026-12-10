@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A field's prefix and suffix are faint.** Units and prefixes beside a field's value (`$`, `kg`, `#`, `https://`) take `fg-neutral-8`, so the value reads first.
+
 - **Fields and selects are flat (breaking look).** A field, select or text area rests on a translucent wash (`bg-neutral-a2`) with no visible border (`border-transparent`; the width stays, so nothing moves), in every example, the `field`, `select` and `textarea` recipes, and the defaults layer for bare inputs (`--field-bg` now falls back to `--neutral-a2`, `--field-border` to `transparent`). Hover, focus and errors still colour the border. A read-only field shows an outline and no fill. Set `--field-border` and `--field-bg` to bring the outlined look back.
 - **A field's caret shows whole.** A bare input inside a field box (`cursor-text`) steps out by one pixel and indents its text by one, so the caret at the start of an empty field is no longer cut off at the input's edge.
 
