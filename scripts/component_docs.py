@@ -1311,11 +1311,11 @@ COMPONENTS = [
         "summary": "One figure in a card: what it counts, the value in tabular figures, and how it moved.",
         "html": f"""<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2 max-w-form space-y-1">
   <span class="block text-sm fg-neutral-11">Monthly revenue</span>
-  <div class="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-3">
-    <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
-    <span class="inline-flex items-baseline text-sm fg-success-11"><i class="icon icon-sm ph-bold ph-trend-up"></i><span>12%</span></span>
+  <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
+  <div class="flex flex-wrap items-baseline gap-x-1.5">
+    <span class="inline-flex items-baseline text-sm fg-success-11"><i class="icon icon-sm -ms-1 ph-bold ph-trend-up"></i><span>12%</span></span>
+    <span class="text-sm fg-neutral-11 text-pretty">vs. last month</span>
   </div>
-  <span class="block text-sm fg-neutral-11 text-pretty">vs. last month</span>
 </div>""",
         "use": ["Say what the change compares against.", "Put the direction in an icon as well as the colour."],
         "avoid": ["More than four stats in a row; people stop reading them."],
