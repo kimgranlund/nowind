@@ -346,7 +346,7 @@ async function vocabularyPage(send, sessionId) {
   await ev(`(() => {
     const pairs = ${JSON.stringify(pairs)};
     const box = document.createElement("div"); box.id = "nwv"; box.className = "flex flex-wrap items-start gap-4 p-inset rounded-md border";
-    const inner = (p) => p.n.startsWith("icon-btn") ? '<i class="icon ph ph-gear"></i>' : p.tag === "div" ? '<span>Body</span>' : '<i class="icon icon-sm ph ph-check"></i><span>Label</span>';
+    const inner = (p) => p.n.startsWith("icon-btn") ? '<i class="icon ph ph-gear"></i>' : p.tag === "div" ? '<span>Body</span>' : '<i class="icon p-0.5 ph ph-check"></i><span>Label</span>';
     pairs.forEach((p, i) => {
       for (const [side, cls] of [["a", p.a], ["c", p.c]]) {
         const wrap = document.createElement("div"); wrap.className = p.n.startsWith("segment") ? "inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" : "";

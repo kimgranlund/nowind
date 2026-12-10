@@ -60,12 +60,12 @@ _NUM = {"xs": ("6", "2.5", "0"), "md": ("8", "4", "1")}
 _OLD = {"xs": ("h-nested", "size-nested", "px-nested"), "md": ("h-control", "size-control", "px-control")}
 _CORNER = {"xs": {"rounded-inner", "rounded-xs"}, "md": {"rounded-sm"}}
 LADDER = {z: {"h": {_OLD[z][0], f"h-{h}", f"min-h-{h}"}, "sq": {_OLD[z][1], f"size-{h}"},
-              "pad": {_OLD[z][2], f"px-{p}", f"ps-{p}", f"pe-{p}", f"ps-{i}", f"pe-{i}", "p-0"},
+              "pad": {_OLD[z][2], f"px-{p}", f"ps-{p}", f"pe-{p}", f"ps-{i}", f"pe-{i}", "ps-0", "pe-0", "p-0"},
               "gap": {f"gap-{i}"}, "r": _CORNER[z]} for z, (h, p, i) in _NUM.items()}
 # sm and lg are md scaled by their height: one class sets height, padding and gap (control-sm), or the square
 # (control-square-sm), and the corner is its own (rounded-control-sm).
 for z in ("sm", "lg"):
-    LADDER[z] = {"h": {f"control-{z}"}, "sq": {f"control-square-{z}"}, "pad": set(), "gap": set(), "r": {f"rounded-control-{z}"}}
+    LADDER[z] = {"h": {f"control-{z}"}, "sq": {f"control-square-{z}"}, "pad": {"ps-0", "pe-0"}, "gap": {"gap-1"}, "r": {f"rounded-control-{z}"}}
 SIZED_CLASSES = {c for v in LADDER.values() for c in v["h"] | v["sq"]}
 SQUARE_CLASSES = {c for v in LADDER.values() for c in v["sq"]}
 SMALL_CLASSES = LADDER["xs"]["h"] | LADDER["xs"]["sq"]
@@ -189,7 +189,7 @@ def site_map(path):
 <div class="flex flex-col h-full">
   <div class="flex items-center justify-between gap-4 px-6 py-2 border-b-2 border-neutral-8">
     <div class="tier-content"><h2 id="site-map-title" class="text-base font-semibold">Site map</h2></div>
-    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-neutral-7 state bg-transparent fg-neutral-12 hover:fg-accent-1-11 hover:border-accent-1-7 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x"></i></button>
+    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-neutral-7 state bg-transparent fg-neutral-12 hover:fg-accent-1-11 hover:border-accent-1-7 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
   <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-3 grow min-h-0 px-6">
     <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-6"><div class="tier-content flex sm:flex-col items-start gap-6 sm:gap-0" role="tablist" aria-label="Sections">{tabs}</div></div>
@@ -223,8 +223,8 @@ def top(path):
   <div class="flex items-stretch gap-8 px-6">
     <a href="{rel("index.html", path)}" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">__VERSION__</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8">{secs}</nav>
-    <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal"></i></button>
-    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo"></i></a></span>
+    <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
+    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
   </div>
 </header>
 <div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-2 shadow-lg">
@@ -248,8 +248,8 @@ def top(path):
   </div>
 </div>
 <div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">
-  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-1 ms-auto sm:ms-0 sm:grow min-w-0 h-8 ps-1 pe-4 rounded-sm border hover:border-accent-1-7 bg-neutral-2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
+  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-1 ms-auto sm:ms-0 sm:grow min-w-0 h-8 ps-0 pe-4 rounded-sm border hover:border-accent-1-7 bg-neutral-2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
   {step}
 </div>
 </div>
@@ -275,14 +275,14 @@ def prev_next(path):
     cells = []
     if prev:
         cells.append(f"""          <a href="{rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline transition-colors">
-            <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon icon-sm ph-bold ph-arrow-left"></i><span>Previous</span></span>
+            <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon ph-bold ph-arrow-left p-0.5"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(prev, LABELS[prev])}</span>
           </a>""")
     else:
         cells.append('          <span></span>')
     if nxt:
         cells.append(f"""          <a href="{rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline text-end transition-colors">
-            <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></span>
+            <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">{TITLES.get(nxt, LABELS[nxt])}</span>
           </a>""")
     return '<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3 py-8 border-t border-neutral-8">\n' + "\n".join(cells) + "\n        </nav>\n"
@@ -1066,11 +1066,11 @@ RECIPE_DEMOS = [
     ("buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>.",
      '<div class="flex flex-wrap gap-3">\n  <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>\n  <button class="btn btn-secondary"><span>Cancel</span></button>\n  <button class="btn btn-soft"><span>Soft</span></button>\n  <button class="btn btn-ghost"><span>Ghost</span></button>\n  <button class="btn btn-danger"><i class="icon ph ph-trash"></i><span>Delete</span></button>\n  <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n</div>'),
     ("sizes", "Sizes", "A size goes with its base class: <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code>, <code>field field-lg</code>. Medium is the base on its own. Each takes <code>sm</code> and <code>lg</code>: the base scaled by its height (28 and 36px at a 16px base), padding, icon box and corner included.",
-     '<div class="flex flex-col gap-6">\n  <div role="toolbar" aria-label="Format" class="inline-flex self-start items-center gap-2 p-inset rounded-sm border border-neutral-5 bg-neutral-1">\n    <button class="btn btn-xs btn-ghost"><span>Bold</span></button>\n    <button class="icon-btn icon-btn-xs btn-ghost" aria-label="Italic"><i class="icon icon-sm ph ph-text-italic"></i></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="btn btn-sm btn-secondary"><span>Small</span></button>\n    <button class="btn btn-secondary"><span>Medium</span></button>\n    <button class="btn btn-lg btn-secondary"><span>Large</span></button>\n    <button class="btn btn-xl btn-primary"><span>Extra large</span></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-xl btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n  </div>\n  <div class="flex flex-col gap-3 max-w-form">\n    <div class="field field-sm"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>\n    <div class="field"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>\n    <div class="field field-lg"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>\n    <div class="field field-xl"><input aria-label="Extra large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Extra large"></div>\n  </div>\n</div>'),
+     '<div class="flex flex-col gap-6">\n  <div role="toolbar" aria-label="Format" class="inline-flex self-start items-center gap-2 p-inset rounded-sm border border-neutral-5 bg-neutral-1">\n    <button class="btn btn-xs btn-ghost"><span>Bold</span></button>\n    <button class="icon-btn icon-btn-xs btn-ghost" aria-label="Italic"><i class="icon ph ph-text-italic p-0.5"></i></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="btn btn-sm btn-secondary"><span>Small</span></button>\n    <button class="btn btn-secondary"><span>Medium</span></button>\n    <button class="btn btn-lg btn-secondary"><span>Large</span></button>\n    <button class="btn btn-xl btn-primary"><span>Extra large</span></button>\n  </div>\n  <div class="flex flex-wrap items-center gap-3">\n    <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n    <button class="icon-btn icon-btn-xl btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>\n  </div>\n  <div class="flex flex-col gap-3 max-w-form">\n    <div class="field field-sm"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>\n    <div class="field"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>\n    <div class="field field-lg"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>\n    <div class="field field-xl"><input aria-label="Extra large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Extra large"></div>\n  </div>\n</div>'),
     ("small", "Segments", "<code>segment</code> sits only inside a <code>segmented</code> group.",
      '<div class="flex flex-wrap items-center gap-4">\n  <div class="segmented" role="group" aria-label="Range">\n    <button class="segment" aria-pressed="true"><span>Day</span></button>\n    <button class="segment" aria-pressed="false"><span>Week</span></button>\n    <button class="segment" aria-pressed="false"><span>Month</span></button>\n  </div>\n</div>'),
     ("fields", "Fields and badges", "<code>field</code> is the box; the input inside stays bare. Wrap a badge's text in a <code>span</code>.",
-     '<div class="flex flex-col gap-6 max-w-form">\n  <div class="flex flex-col gap-2">\n    <label for="cv-email" class="text-sm font-medium">Email</label>\n    <div class="field">\n      <i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i>\n      <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">\n    </div>\n  </div>\n  <div class="flex flex-wrap gap-2">\n    <span class="badge badge-neutral"><span>Draft</span></span>\n    <span class="badge badge-success ps-0 pe-2.5"><i class="icon icon-sm ph-bold ph-check"></i><span>Paid</span></span>\n    <span class="badge badge-warning"><span>Pending</span></span>\n    <span class="badge badge-danger"><span>Failed</span></span>\n    <span class="badge badge-info"><span>New</span></span>\n  </div>\n</div>'),
+     '<div class="flex flex-col gap-6 max-w-form">\n  <div class="flex flex-col gap-2">\n    <label for="cv-email" class="text-sm font-medium">Email</label>\n    <div class="field">\n      <i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i>\n      <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">\n    </div>\n  </div>\n  <div class="flex flex-wrap gap-2">\n    <span class="badge badge-neutral"><span>Draft</span></span>\n    <span class="badge badge-success ps-0 pe-2.5"><i class="icon ph-bold ph-check p-0.5"></i><span>Paid</span></span>\n    <span class="badge badge-warning"><span>Pending</span></span>\n    <span class="badge badge-danger"><span>Failed</span></span>\n    <span class="badge badge-info"><span>New</span></span>\n  </div>\n</div>'),
     ("cards", "Cards", "<code>card</code> pads and rounds; lay its content out with utilities.",
      '<div class="card flex flex-col gap-3 max-w-form">\n  <h3 class="text-lg font-semibold">Weekly report</h3>\n  <p class="fg-neutral-11">Six pages changed and two components were added.</p>\n  <div class="flex gap-3 pt-3">\n    <button class="btn btn-primary"><span>Open</span></button>\n    <button class="btn btn-ghost"><span>Later</span></button>\n  </div>\n</div>'),
 ]
@@ -1306,7 +1306,7 @@ def component_page(c, prefix="c"):
         *([section("instead", "Use instead",
             p("When one of these fits better, use it instead."),
             '<ul role="list" class="flex flex-col gap-3 max-w-text">' + "".join(
-                f'<li class="flex flex-col gap-1"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-accent-1-12 transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon icon-sm ph-bold ph-arrow-right"></i></a><span class="text-sm fg-neutral-11">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
+                f'<li class="flex flex-col gap-1"><a href="{ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-accent-1-12 transition-colors"><span>{ALT_NAME(a["use"])}</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></a><span class="text-sm fg-neutral-11">When {E(a["when"])}.{(" " + E(a["why"])) if a.get("why") else ""}</span></li>'
                 for a in cx["alternatives"]) + "</ul>")] if cx["alternatives"] else []),
         *([section("donts", "Don't",
             p("Each is drawn as it would render, with why it's wrong and what to use instead."),
@@ -1317,9 +1317,9 @@ def component_page(c, prefix="c"):
         *([section("built-from", "Built from",
             p(f"The components{' and patterns' if c.get('patterns') else ''} this {({'b': 'block', 'w': 'widget'}).get(prefix, 'pattern')} puts together. Each page has the parts on their own, with what to use them for."),
             '<div class="flex flex-wrap gap-2">' + " ".join(
-                f'<a href="c-{s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {cc["icon"]} fg-accent-1-11"></i><span>{cc["name"]}</span></a>'
+                f'<a href="c-{s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph {cc["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>{cc["name"]}</span></a>'
                 for s in c.get("components", []) for cc in COMPONENTS if cc["slug"] == s) + " ".join(
-                f'<a href="p-{s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon icon-sm ph {pp["icon"]} fg-accent-1-11"></i><span>{pp["name"]}</span></a>'
+                f'<a href="p-{s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph {pp["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>{pp["name"]}</span></a>'
                 for s in c.get("patterns", []) for pp in PATTERNS if pp["slug"] == s) + "</div>")] if built else []),
         section("classes", "Classes",
             p(f"Every class in the examples, {len(classes_of(all_html))} in all. Each one links to its declarations in <a href=\"classes.html\">Classes</a> or <a href=\"roles.html\">Role classes</a>."),
@@ -1721,7 +1721,7 @@ def geometry_audit():
             k = kind(n)
             if not k: continue
             hs, ps, gs, rs = RULES[k]
-            label = f"<{n.tag} class=\"{' '.join(n.toks)[:90]}\">"
+            label = f"<{n.tag} class=\"{' '.join(n.toks)[:400]}\">"
             if k == "field box":
                 for z in ("sm", "lg"):
                     if LADDER[z]["h"] & set(n.toks): hs, ps, gs, rs = LADDER[z]["h"], LADDER[z]["pad"], LADDER[z]["gap"] | {"gap-gutter"}, LADDER[z]["r"]  # a field box on the ladder: its corner tracks its height
@@ -1752,7 +1752,7 @@ def lint_examples():
     or in a block of the showcase, except the showcase blocks marked data-role-demo."""
     cat = {k: t for t, rows in read_classes() for k, _ in rows}
     props = {k: {d.split(":")[0].strip() for d in v.strip("`").split(";") if ":" in d and not d.strip().startswith("--")} for _, rows in read_classes() for k, v in rows}
-    MODIFIERS = {"icon-sm", "icon-md", "icon-lg", "icon-xl", "icon-line"}  # size modifiers meant to override the icon box and its glyph
+    MODIFIERS = {"icon", "icon-xl", "icon-line"}  # the icon cell's default box gives way to a size class (size-8 in a control), and its modifiers to the row
     variant = re.compile(r"^(hover|active|focus-visible|focus-within|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-open|group-focus-within):")
     def bad(html_, where):
         out = []
@@ -1814,6 +1814,11 @@ def lint_examples():
                 out.append(f"{where}: <{tag}> spaces its parts with a space step. Fix: a control spaces an edge icon and its label with its icon padding (gap-1 at h-8, gap-0.5 at h-6; control-sm and control-lg set their own), and its inner parts (a field's input, a shortcut) the same way.")
             if "border" in toks and any(re.fullmatch(r"py-(3xs|2xs|xs|sm|0\.5|1|1\.5|2|2\.5|3|3\.5|4)", t) for t in toks) and re.match(r'\s*(?:<[^>]+>[^<]*</[^>]+>\s*|<[^/>][^>]*>\s*)?<(?:input|select|textarea)\b', html_[m.end():]):
                 out.append(f"{where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border … cursor-text) with a bare input inside.")
+            lead = re.match(r'\s*<i\b[^>]*class="([^"]*)"[^>]*></i>', html_[m.end():])
+            if lead and "icon" in lead.group(1).split() and {"size-6", "size-7", "size-8", "size-9"} & set(lead.group(1).split()) and any(re.fullmatch(r"p[sx]-(?!0$).+", t) for t in toks):
+                out.append(f"{where}: <{tag}> pads the side its icon cell already fills, so the glyph sits off its cell. Fix: ps-0 on that side; the cell covers the border with -ms-px.")
+            if lead and "icon" in lead.group(1).split() and {"size-6", "size-7", "size-8", "size-9"} & set(lead.group(1).split()) and any(re.fullmatch(r"gap-(0\.5|1|1\.5|2)", t) for t in toks) and not _keeps_gap(html_[m.end():].split(f"</{tag}>")[0]) and "-me-1" not in lead.group(1).split():
+                out.append(f"{where}: <{tag}> puts a gap beside its icon cell, which is its own space. Fix: drop the gap (or give it back with -me-1 on the cell where the control keeps one for its inner parts).")
             if any(t in ("px-4", "px-2") for t in toks) and re.match(r'\s*<(?:i|span)\b[^>]*class="[^"]*\bicon\b', html_[m.end():]):
                 out.append(f"{where}: <{tag}> pads its icon edge like a text edge. Fix: at an icon edge use the block padding (ps-3 pe-4 for px-4, ps-1 pe-2 for px-2).")
             if tag != "select" and any(re.fullmatch(r"(hover|active):bg-.+", t) for t in toks) and not any(re.fullmatch(r"(pressed|selected|current|open|expanded|has-checked):bg-.+", t) for t in toks):
@@ -1825,10 +1830,10 @@ def lint_examples():
             physical = [t for t in toks if re.fullmatch(r"(?:[a-z0-9@-]+:)?(?:-?[pm][lr]-.+|left-.+|right-.+|text-(?:left|right)|border-[lr](?:-\d)?)", t)]
             if physical and _FILE_SOURCES is None:
                 out.append(f"{where}: {' '.join(physical)} is physical. Fix: use the logical class (ps-, pe-, ms-, me-, start-, end-, text-start, text-end, border-s, border-e).")
-            if any(re.fullmatch(r"ph-caret-[a-z-]+", t) for t in toks) and "icon-sm" not in toks:
-                out.append(f"{where}: a caret isn't the small icon size. Fix: give it icon icon-sm.")
+            if any(re.fullmatch(r"ph-caret-[a-z-]+", t) for t in toks) and "icon" in toks and not any(re.fullmatch(r"p-(0\.5|1\.5|2)", t) for t in toks):
+                out.append(f"{where}: a caret isn't the small glyph. Fix: give its icon cell the small step: p-0.5 beside text, p-2 in a control's cell (p-1.5 at size-6).")
             if tag == "i" and any(t.startswith("ph-") for t in toks) and "icon" not in toks:
-                out.append(f"{where}: an icon isn't in an icon box. Fix: give it icon (and icon-sm or icon-lg for another size).")
+                out.append(f"{where}: an icon isn't in an icon cell. Fix: give it icon (a size class for its cell, size-8 in a control, and a padding step for its glyph).")
             if any(variant.match(t) for t in toks) and not any(t.startswith("transition") for t in toks):
                 out.append(f"{where}: <{tag}> changes with state but has no transition class. Fix: add transition.")
         # The small control size belongs inside an inset container (toolbar, field, segmented control), never beside
@@ -1838,6 +1843,7 @@ def lint_examples():
             def handle_starttag(self, tag, attrs):
                 cls = (dict(attrs).get("class") or "").split()
                 if tag not in ("a", "button", "select", "input", "summary"): cls = [c for c in cls if c not in SMALL_CLASSES]  # a badge or marker at the small size is not a control
+                if "icon" in cls: cls = []  # an icon cell takes its control's height, but it isn't a control
                 self.stack[-1].append(cls)
                 if tag not in ("input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"): self.stack.append([])
             def handle_endtag(self, tag):
@@ -2125,7 +2131,7 @@ def _keeps_gap(inner):
             kids.append((t.group(2), (c.group(1) if c else "").split()))
         if t.group(2) not in VOID: depth += 1
     icon = lambda k: k[0] == "i" and "icon" in k[1]
-    if any(k[0] in ("input", "select", "textarea", "button", "a") or SMALL_CLASSES & set(k[1]) for k in kids): return True
+    if any(k[0] in ("input", "select", "textarea", "button", "a") or (SMALL_CLASSES & set(k[1]) and not icon(k)) for k in kids): return True
     if sum(1 for k in kids if not icon(k)) >= 2: return True
     return any(icon(k) for k in kids[1:-1])
 

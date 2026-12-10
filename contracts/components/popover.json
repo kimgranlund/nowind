@@ -73,11 +73,11 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center {?icon&!iconOnly:ps-1:} {?!icon&!iconOnly:ps-4:} state border border-transparent cursor-pointer",
+        "class": "inline-flex items-center justify-center {?icon&!iconOnly:ps-0:} {?!icon&!iconOnly:ps-4:} state border border-transparent cursor-pointer",
         "variants": {
           "iconOnly": {
             "true": "size-8 p-0 shrink-0",
-            "false": "h-8 pe-4 gap-1 text-base font-medium"
+            "false": "h-8 pe-4 text-base font-medium"
           },
           "tone": {
             "primary": "bg-accent-1-9 fg-accent-1-contrast",
@@ -98,8 +98,14 @@
           {
             "part": "icon",
             "element": "i",
-            "class": "icon ph ph-{icon}",
-            "when": "icon"
+            "class": "icon ph ph-{icon} size-8 p-1.5",
+            "when": "icon",
+            "variants": {
+              "iconOnly": {
+                "true": "-m-px",
+                "false": "-ms-px"
+              }
+            }
           },
           {
             "part": "label",

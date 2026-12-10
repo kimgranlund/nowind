@@ -148,7 +148,7 @@
           {
             "part": "remove-icon",
             "element": "i",
-            "class": "icon ph ph-x"
+            "class": "icon ph ph-x size-8 p-1.5 -m-px"
           }
         ]
       }

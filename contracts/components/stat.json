@@ -103,7 +103,7 @@
               {
                 "part": "trend-icon",
                 "element": "i",
-                "class": "icon icon-sm -ms-1 ph-bold ph-trend-{trend}"
+                "class": "icon -ms-1 ph-bold ph-trend-{trend} p-0.5"
               },
               {
                 "part": "change-text",

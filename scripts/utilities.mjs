@@ -419,13 +419,14 @@ add("min-w-control", "min-width: var(--control-height)");
 add("min-w-nested", "min-width: var(--nested-height)");
 add("px-control", "padding-inline: var(--control-padding)");
 add("ps-control", "padding-inline-start: var(--control-padding)");
-add("ps-glyph", "padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)");  // where an edge icon's glyph starts in its cell: a heading over icon items lines up with them
+add("ps-glyph", "padding-inline-start: calc(1.5 * var(--spacing))");  // where an edge icon's glyph starts in its cell: a heading over icon items lines up with them
 add("pe-control", "padding-inline-end: var(--control-padding)");
 add("px-nested", "padding-inline: var(--nested-padding)");
 for (const z of SCALED) {
-  add(`control-${z}`, `height: var(--control-height-${z}); padding-inline: var(--control-padding-${z}); gap: var(--control-icon-padding-${z})`);
+  add(`control-${z}`, `height: var(--control-height-${z}); padding-inline: var(--control-padding-${z})`);
   add(`control-square-${z}`, `width: var(--control-height-${z}); height: var(--control-height-${z}); padding: 0`);
 }
+for (const k of ["ps-0", "pe-0"]) { const v = D.get(k); D.delete(k); D.set(k, v); }  // after the size classes, so an icon side at control-sm or -lg pads nothing
 add("gap-gutter", "gap: var(--gutter)");
 
 // Container levels (after Affine UI): padding and gaps by what a box is, not by a size. A bordered level pads by its
@@ -482,13 +483,10 @@ add("tier-content", "--tier: var(--tier-content); --tier-text: var(--tier-conten
 add("tier-brand", "--tier: var(--tier-brand); --tier-text: var(--tier-brand-text); font-size: var(--text-base)");
 add("gap-gutter-half", "gap: calc(var(--gutter) / 2)");
 add("gap-px", "gap: var(--border-width)");
-add("icon", "display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--icon-box); height: var(--icon-box); font-size: var(--icon-md); line-height: 1");
+add("icon", "display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; container-type: size; line-height: 1");
 add("caret", "font-size: var(--icon-sm)");
-add("icon-sm", "font-size: var(--icon-sm)");
-add("icon-md", "font-size: var(--icon-md)");
-add("icon-lg", "font-size: var(--icon-lg)");
-add("icon-xl", "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))");
-add("icon-line", "width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg))");
+add("icon-xl", "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box))");
+add("icon-line", "width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box))");
 add("mark-sm", "--_mark: var(--mark-sm)");
 add("mark-md", "--_mark: var(--mark-md)");
 add("mark-lg", "--_mark: var(--mark-lg)");
@@ -558,7 +556,7 @@ const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\
 const DEFAULT_TOKENS = [
   ["button-height", "var(--control-height)", "Button block size, for a button whose classes set no height (h-*, min-h-*, size-* or a recipe)"],
   ["button-padding", "var(--control-padding)", "Button inline padding"],
-  ["button-gap", "var(--gutter)", "Gap between a button's icon and label"],
+  ["button-gap", "var(--gutter)", "Gap between a button's glyph and label when the glyph isn't an icon cell (an .icon spaces itself, so a button holding one has no gap)"],
   ["button-radius", "var(--radius-sm)", "Button corner"],
   ["button-border", "transparent", "Button border colour (the width is the border width)"],
   ["button-bg", "var(--neutral-a2)", "Button fill"],
@@ -626,6 +624,7 @@ const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 const DEFAULTS_CSS = [
   `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
   `:where(${BUTTONS}):where(:not(${HAS_HEIGHT})) { min-block-size: ${DT["button-height"]}; }`,
+  `:where(${BUTTONS}):where(:has(> .icon)) { gap: 0; }`,
   `@media (hover: hover) { :where(${BUTTONS}):where(:not(:disabled)):hover { background-color: ${DT["button-bg-hover"]}; } }`,
   `:where(${BUTTONS}):where(:not(:disabled)):active { background-color: ${DT["button-bg-active"]}; }`,
   `:where(button[type="submit"], input[type="submit"]) { background-color: ${DT["button-primary-bg"]}; color: ${DT["button-primary-fg"]}; }`,
@@ -873,8 +872,8 @@ const reset = `@layer reset {
   :where(.cursor-text:focus-within) { outline: 2px solid var(--border-accent-1-strong); outline-offset: -1px; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible) { outline: none; position: relative; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-md)) / 2); }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-sm)) / 2); }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
   :where(.cursor-text) :where(input, select, textarea):focus-visible { outline: none; }
   :where(:target) { scroll-margin-block: 5ex; }
   :where([hidden]:not([hidden="until-found"])) { display: none !important; }
@@ -949,7 +948,9 @@ out.push(`  .state:is([aria-selected="true"], [aria-pressed="true"], [aria-expan
 out.push(`  .state:active::after { opacity: var(--state-active); }`);
 out.push(`  .state:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }`);
 out.push(`  .focus\\:not-sr-only:focus, .focus-visible\\:not-sr-only:focus-visible { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }`);
-out.push("  .icon > svg { width: 1em; height: 1em; fill: currentColor; }");
+out.push("  :where(.icon) { width: var(--icon-box); height: var(--icon-box); }");
+out.push("  .icon::before { font-size: 100cqmin; }");
+out.push("  .icon > svg { width: 100%; height: 100%; fill: currentColor; }");
 out.push("  .items-first-line > .icon { height: var(--first-line); }");
 out.push("  .list-none::-webkit-details-marker { display: none; }");
 out.push("  @keyframes nw-spin { to { rotate: 360deg; } }");
@@ -1044,13 +1045,6 @@ out.push(`  @supports (position-area: block-end) { .anchor-below { position-area
 // A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.
 for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"]]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
 for (const c of SIZE_ALL) out.push(`  .${c}:not(:has(> *)) { line-height: 1; }`);
-// A scaled control pads an icon edge at its icon padding (md writes ps-1 in classes), and its icons take its icon box.
-for (const z of SCALED) {
-  out.push(`  .control-${z}:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-${z}); }`);
-  out.push(`  .control-${z}:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-${z}); }`);
-  out.push(`  .control-${z} > .icon, .control-square-${z} > .icon { width: var(--control-icon-box-${z}); height: var(--control-icon-box-${z}); }`);
-}
-for (const c of ["h-nested", "size-nested"]) out.push(`  .${c} > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }`);
 out.push("  input.appearance-none::-webkit-inner-spin-button, input.appearance-none::-webkit-outer-spin-button { appearance: none; margin: 0; }");
 out.push("  input.appearance-none[type=\"number\"] { -moz-appearance: textfield; }");
 // The cell model: a control's ends are cells. A side with text ends in a cap of padding half as wide as the control is
@@ -1059,21 +1053,6 @@ out.push("  input.appearance-none[type=\"number\"] { -moz-appearance: textfield;
 // more than an icon and one label (a field's input, a chip's remove key) keeps its gap between those inner items. The cells
 // belong to controls (an element of a control's height); any other element padded px-control steps an icon edge in.
 for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-padding", "--control-height", "var(--gutter)", ".h-control"], ["px-nested", "--nested-icon-padding", "--nested-height", "calc(var(--gutter) / 2)", ":is(.h-nested, .h-full)"]]) {
-  // Anything padded px-control with an icon at its edge (a row, an alert line) steps that edge in to the icon padding.
-  out.push(`  .${cls}:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: var(${pad}); }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: var(${pad}); }`);
-  // A control (a control's height) makes that icon its cell: a square as tall as its inside, no padding beside it.
-  const ctl = `.${cls}:where(${box}:not(td, th))`;
-  out.push(`  ${ctl} > .icon:is(:first-child, :last-child) { width: calc(var(${height}) - 2 * var(--border-width)); height: calc(var(${height}) - 2 * var(--border-width)); }`);
-  out.push(`  .${cls}:where(${box}:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }`);
-  out.push(`  .${cls}:where(${box}:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }`);
-  // Holding only edge icons and one label, the cells do the spacing: no gap. Holding more (a field's input, a second
-  // label, an icon in the middle), the control keeps its gap between those parts, and an edge cell gives that gap
-  // back on its inner side, so its glyph sits as far from the next part as from the edge.
-  const more = `:is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))`;
-  out.push(`  .${cls}:where(${box}:not(td, th):has(> .icon:is(:first-child, :last-child)):not(${more})) { column-gap: 0; }`);
-  out.push(`  .${cls}:where(${box}:not(td, th)${more}) > .icon:first-child { margin-inline-end: calc(-1 * ${gap}); }`);
-  out.push(`  .${cls}:where(${box}:not(td, th)${more}) > .icon:last-child { margin-inline-start: calc(-1 * ${gap}); }`);
   // Letter-spacing adds space after the last letter too, so a tracked label would sit off-centre between its cells:
   // the label takes that space back at its end (0 where the text isn't tracked).
   out.push(`  :where(.${cls}:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }`);  // no specificity: a margin class on the label wins

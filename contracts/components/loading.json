@@ -42,7 +42,7 @@
         "part": "spinner",
         "element": "i",
         "when": "kind=spinner",
-        "class": "icon icon-sm ph-bold ph-circle-notch animate-spin fg-accent-1-11",
+        "class": "icon ph-bold ph-circle-notch animate-spin fg-accent-1-11 p-0.5",
         "attrs": {
           "aria-hidden": "true"
         }

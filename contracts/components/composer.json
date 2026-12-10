@@ -88,7 +88,7 @@
               {
                 "part": "chip-icon",
                 "element": "i",
-                "class": "icon icon-sm ph ph-file-text"
+                "class": "icon ph ph-file-text p-0.5"
               },
               {
                 "part": "chip-label",
@@ -133,7 +133,7 @@
               {
                 "part": "attach-icon",
                 "element": "i",
-                "class": "icon icon-lg ph ph-plus"
+                "class": "icon ph ph-plus size-8 p-1 -m-px"
               }
             ]
           },
@@ -226,7 +226,7 @@
                     "part": "option",
                     "element": "button",
                     "each": "models",
-                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
+                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
                     "attrs": {
                       "type": "button",
                       "role": "option",
@@ -252,7 +252,7 @@
                       {
                         "part": "option-blank",
                         "element": "i",
-                        "class": "icon ph ph-check invisible",
+                        "class": "icon ph ph-check invisible size-8 p-1.5 -me-px -ms-1",
                         "when": "item!=@model",
                         "attrs": {
                           "data-check": "true",
@@ -326,7 +326,7 @@
               {
                 "part": "dictate-icon",
                 "element": "i",
-                "class": "icon icon-lg ph ph-microphone"
+                "class": "icon ph ph-microphone size-8 p-1 -m-px"
               }
             ]
           },
@@ -345,7 +345,7 @@
               {
                 "part": "send-icon",
                 "element": "i",
-                "class": "icon icon-lg ph-bold ph-arrow-up"
+                "class": "icon ph-bold ph-arrow-up size-8 p-1 -m-px"
               }
             ]
           }

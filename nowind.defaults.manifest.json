@@ -16,7 +16,7 @@
     {
       "token": "--button-gap",
       "fallback": "var(--gutter)",
-      "use": "Gap between a button's icon and label"
+      "use": "Gap between a button's glyph and label when the glyph isn't an icon cell (an .icon spaces itself, so a button holding one has no gap)"
     },
     {
       "token": "--button-radius",

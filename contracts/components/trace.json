@@ -152,7 +152,7 @@
                   {
                     "part": "summary",
                     "element": "summary",
-                    "class": "relative flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+                    "class": "relative flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                     "attrs": {
                       "aria-label": "{item.label}, {item.status}"
                     },
@@ -160,7 +160,7 @@
                       {
                         "part": "cell",
                         "element": "span",
-                        "class": "icon",
+                        "class": "icon size-8 p-1.5 -ms-px -me-1",
                         "attrs": {
                           "aria-hidden": "true"
                         },
@@ -181,7 +181,7 @@
                               {
                                 "part": "mark-icon",
                                 "element": "i",
-                                "class": "icon icon-sm ph-bold",
+                                "class": "icon ph-bold p-0.5",
                                 "variants": {
                                   "item.state": {
                                     "done": "ph-check",
@@ -218,7 +218,7 @@
                       {
                         "part": "caret",
                         "element": "i",
-                        "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+                        "class": "icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1",
                         "attrs": {
                           "aria-hidden": "true"
                         }
@@ -228,13 +228,13 @@
                   {
                     "part": "detail",
                     "element": "div",
-                    "class": "flex items-center gap-1 min-h-8 ps-1 pe-4 py-1 border border-transparent",
+                    "class": "flex items-center min-h-8 ps-0 pe-4 py-1 border border-transparent",
                     "when": "item.detail",
                     "children": [
                       {
                         "part": "detail-cell",
                         "element": "span",
-                        "class": "icon",
+                        "class": "icon size-8 p-1.5 -ms-px -my-1.5",
                         "attrs": {
                           "aria-hidden": "true"
                         }
@@ -265,7 +265,7 @@
           {
             "part": "roll-summary",
             "element": "summary",
-            "class": "flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+            "class": "flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
             "attrs": {
               "aria-label": "{summary}{?time:, :}{time}"
             },
@@ -273,7 +273,7 @@
               {
                 "part": "roll-cell",
                 "element": "span",
-                "class": "icon",
+                "class": "icon size-8 p-1.5 -ms-px -me-1",
                 "attrs": {
                   "aria-hidden": "true"
                 },
@@ -294,7 +294,7 @@
                       {
                         "part": "roll-mark-icon",
                         "element": "i",
-                        "class": "icon icon-sm ph-bold",
+                        "class": "icon ph-bold p-0.5",
                         "variants": {
                           "roll.state": {
                             "done": "ph-check",
@@ -332,7 +332,7 @@
               {
                 "part": "roll-caret",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+                "class": "icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1",
                 "attrs": {
                   "aria-hidden": "true"
                 }
@@ -436,7 +436,7 @@
                       {
                         "part": "summary",
                         "element": "summary",
-                        "class": "relative flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+                        "class": "relative flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
                         "attrs": {
                           "aria-label": "{item.label}, {item.status}"
                         },
@@ -444,7 +444,7 @@
                           {
                             "part": "cell",
                             "element": "span",
-                            "class": "icon",
+                            "class": "icon size-8 p-1.5 -ms-px -me-1",
                             "attrs": {
                               "aria-hidden": "true"
                             },
@@ -465,7 +465,7 @@
                                   {
                                     "part": "mark-icon",
                                     "element": "i",
-                                    "class": "icon icon-sm ph-bold",
+                                    "class": "icon ph-bold p-0.5",
                                     "variants": {
                                       "item.state": {
                                         "done": "ph-check",
@@ -502,7 +502,7 @@
                           {
                             "part": "caret",
                             "element": "i",
-                            "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+                            "class": "icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1",
                             "attrs": {
                               "aria-hidden": "true"
                             }
@@ -512,13 +512,13 @@
                       {
                         "part": "detail",
                         "element": "div",
-                        "class": "flex items-center gap-1 min-h-8 ps-1 pe-4 py-1 border border-transparent",
+                        "class": "flex items-center min-h-8 ps-0 pe-4 py-1 border border-transparent",
                         "when": "item.detail",
                         "children": [
                           {
                             "part": "detail-cell",
                             "element": "span",
-                            "class": "icon",
+                            "class": "icon size-8 p-1.5 -ms-px -my-1.5",
                             "attrs": {
                               "aria-hidden": "true"
                             }

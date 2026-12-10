@@ -86,7 +86,14 @@
       {
         "part": "icon",
         "element": "i",
-        "class": "icon ph ph-{icon}"
+        "class": "icon ph ph-{icon} p-1.5 -m-px",
+        "variants": {
+          "size": {
+            "sm": "size-7",
+            "md": "size-8",
+            "lg": "size-9"
+          }
+        }
       }
     ]
   },

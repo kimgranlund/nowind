@@ -42,7 +42,7 @@
           {
             "part": "caret",
             "element": "i",
-            "class": "icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180",
+            "class": "icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5",
             "attrs": {
               "aria-hidden": "true"
             }

@@ -23,7 +23,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 - [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json): every recipe (`btn`, `field`, `badge`…) and the utility stack it stands for
 - `theme/*.manifest.json`: every token, what it is for and how it is derived
 
-**The defaults are the product.** Unstyled HTML already looks considered: the reset themes headings, links, fields, selects, checkboxes, radios, switches, sliders, file inputs, `progress`, `meter` and the dialog backdrop, with focus rings, transitions and reduced-motion handling built in. A button is one control tall and a card pads to nest its children's corners without anyone choosing a number. Smaller and larger sizes are there when a design asks for them (nested controls, tiers, `icon-sm`, `icon-lg`), but the default is always the sensible one.
+**The defaults are the product.** Unstyled HTML already looks considered: the reset themes headings, links, fields, selects, checkboxes, radios, switches, sliders, file inputs, `progress`, `meter` and the dialog backdrop, with focus rings, transitions and reduced-motion handling built in. A button is one control tall and a card pads to nest its children's corners without anyone choosing a number. Smaller and larger sizes are there when a design asks for them (nested controls, tiers, icon cells at other steps), but the default is always the sensible one.
 
 **The tokens are yours.** Every class reads a CSS variable. Change a palette, the type scale, the viewport range or the corner curvature in the token layer and every class follows.
 
@@ -71,8 +71,8 @@ Always include the theme, or your own replacement for it: every other part reads
   <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Release</span>
   <h3 class="text-base font-semibold">Nowind 0.39</h3>
   <p class="fg-neutral-11">Fluid type, Radix palettes and one geometric system.</p>
-  <button class="inline-flex items-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast font-medium">
-    <i class="icon ph ph-arrow-right"></i><span>Read more</span>
+  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast font-medium">
+    <i class="icon ph ph-arrow-right size-8 p-1.5 -ms-px"></i><span>Read more</span>
   </button>
 </article>
 ```
@@ -123,7 +123,7 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md` a
 Rules that keep generated markup on the system:
 
 - Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
-- A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-1 pe-4 gap-1`; an icon-only control is `size-8 p-0`. Wrap a label in a `<span>`.
+- A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
 - A card is `p-6 rounded-md border`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
 - Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge), text 11–12. There is no `dark:`; every colour already switches with the mode.
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
@@ -195,8 +195,8 @@ A smaller or larger component is a region with a smaller or larger base: wrap it
 
 ```html
 <div class="scope text-sm">
-  <button class="inline-flex items-center h-8 ps-1 pe-4 gap-1 rounded-sm border border-transparent bg-neutral-a2 font-medium">
-    <i class="icon ph ph-download-simple"></i><span>Export</span>
+  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent bg-neutral-a2 font-medium">
+    <i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span>
   </button>
 </div>
 ```
@@ -230,7 +230,7 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 - State variants driven by ARIA (`pressed:`, `selected:`, `current:`, `expanded:`, `open:`, `invalid:`, `has-checked:`, `disabled:`) and group variants (`group-hover:`, `group-open:`)
 - A state layer: `state` washes the text color over any element on hover, focus, press and selection, in any palette
 - Transitions on by default, spring easings, `animate-spin`, `animate-pulse`
-- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`, the sizes `control-sm` and `control-lg`), icon boxes (`icon`, `icon-sm`, `icon-lg`) and nesting radii
+- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`, the sizes `control-sm` and `control-lg`), icon cells (`icon`, sized by `size-*`, its glyph chosen by a padding step) and nesting radii
 - Radix palettes with alpha steps and roles; `text-{size}` sets the line height, as in Tailwind v4
 - Tiers, materials (`material-frosted`, `material-glass` with a refracting `lens`) and a themed reset for native controls
 - Logical sides (`ps-`, `me-`, `start-`, `border-s`, `rounded-e-*`) for right-to-left languages
@@ -254,7 +254,7 @@ Every class and its declarations: [classes.md](classes.md), or browse them as [r
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-2xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
-| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; the sizes `control-sm` and `control-lg` (28 and 36px at a 16px base: the default scaled by its height, padding, icon box and corner included, with `control-square-sm`, `-lg` and `rounded-control-sm`, `-lg`); `icon`, `icon-sm`, `icon-lg`. The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
+| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; the sizes `control-sm` and `control-lg` (28 and 36px at a 16px base: the default scaled by its height, padding, icon box and corner included, with `control-square-sm`, `-lg` and `rounded-control-sm`, `-lg`); `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
 | Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `min-h-dvh`, `aspect-video`, `aspect-square` |
 
@@ -267,12 +267,12 @@ Leave a page's headings unsized where they head the page or a section: the reset
 Buttons and fields come three ways: a bare `<button>` or `<input>` takes the element defaults; a recipe (`btn`, `field`) is one class for the common stack; and the utility stacks below build or override any part. When a control holds an icon, wrap its text in a `<span>` (`<button><i class="icon …"></i><span>Save</span></button>`), so the reset can trim it to its cap height and centre the letters (table cells keep their padding, so a cell lines up with its header). An icon that leads a line of text that may wrap (a list item, a callout) sits on the first line with `items-first-line` on the row; put the text size on the row, since the icon takes the row's line height: `<li class="flex items-first-line gap-1 text-base"><i class="icon ph ph-check"></i><span>…</span></li>`.
 
 ```html
-<button class="inline-flex items-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 font-medium">
-  <i class="icon ph ph-floppy-disk"></i><span>Save</span>
+<button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 font-medium">
+  <i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span>
 </button>
 
-<div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border bg-neutral-1 cursor-text">
-  <i class="icon ph ph-scales fg-neutral-11"></i>
+<div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border bg-neutral-1 cursor-text">
+  <i class="icon ph ph-scales fg-neutral-11 size-8 p-1.5 -ms-px -me-1"></i>
   <input inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent" value="72.5">
   <span class="fg-neutral-11">kg</span>
 </div>
@@ -297,8 +297,8 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Card | `p-md rounded-md border border-neutral-2 bg-neutral-1`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-2` |
 | Segmented control | Group `<div role="group">` with `inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
 | Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none` with the initials; `size-6` for a small one |
-| Badge | `inline-flex items-center h-6 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; with an icon first, `ps-0 pe-2.5` and `icon icon-sm` |
-| Alert | One line: `flex items-center gap-xs p-xs rounded-md border border-info-6 bg-info-3`, icon `icon icon-lg fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail a `p` in `text-base fg-info-11` |
+| Badge | `inline-flex items-center h-6 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; with an icon first, `ps-0 pe-2.5` and `icon size-6 p-1.5 -ms-px` |
+| Alert | One line: `flex items-center gap-xs p-xs rounded-md border border-info-6 bg-info-3`, icon `icon size-6 fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail a `p` in `text-base fg-info-11` |
 | Select | `<select class="select-base h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-1 w-full">`; `select-base` opts in to the styled picker, with its caret and check |
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |
 | Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
@@ -365,7 +365,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 
 | Class | Is the stack |
 |---|---|
-| `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-1 gap-1` (a size recipe's own icon padding, `ps-2 gap-2` with `btn-lg`) |
+| `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7` with `btn-sm`, `size-9` with `btn-lg`) |
 | `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
 | `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `control-lg rounded-control-lg` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |

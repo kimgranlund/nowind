@@ -56,7 +56,7 @@
               {
                 "part": "copy-icon",
                 "element": "i",
-                "class": "icon ph ph-copy"
+                "class": "icon ph ph-copy size-8 p-1.5 -m-px"
               }
             ]
           },
@@ -74,7 +74,7 @@
               {
                 "part": "up-icon",
                 "element": "i",
-                "class": "icon ph ph-thumbs-up"
+                "class": "icon ph ph-thumbs-up size-8 p-1.5 -m-px"
               }
             ]
           },
@@ -92,7 +92,7 @@
               {
                 "part": "down-icon",
                 "element": "i",
-                "class": "icon ph ph-thumbs-down"
+                "class": "icon ph ph-thumbs-down size-8 p-1.5 -m-px"
               }
             ]
           },
@@ -109,7 +109,7 @@
               {
                 "part": "retry-icon",
                 "element": "i",
-                "class": "icon ph ph-arrow-clockwise"
+                "class": "icon ph ph-arrow-clockwise size-8 p-1.5 -m-px"
               }
             ]
           },
@@ -136,7 +136,7 @@
                   {
                     "part": "older-icon",
                     "element": "i",
-                    "class": "icon icon-sm ph-bold ph-caret-left"
+                    "class": "icon ph-bold ph-caret-left size-8 p-2 -m-px"
                   }
                 ]
               },
@@ -159,7 +159,7 @@
                   {
                     "part": "newer-icon",
                     "element": "i",
-                    "class": "icon icon-sm ph-bold ph-caret-right"
+                    "class": "icon ph-bold ph-caret-right size-8 p-2 -m-px"
                   }
                 ]
               }

@@ -75,7 +75,7 @@
                   {
                     "part": "icon",
                     "element": "i",
-                    "class": "icon icon-sm ph-bold ph-{item.icon}"
+                    "class": "icon ph-bold ph-{item.icon} p-0.5"
                   }
                 ]
               },

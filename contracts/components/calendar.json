@@ -64,7 +64,7 @@
               {
                 "part": "previous-icon",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-caret-left"
+                "class": "icon ph-bold ph-caret-left size-8 p-2 -m-px"
               }
             ]
           },
@@ -87,7 +87,7 @@
               {
                 "part": "next-icon",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-caret-right"
+                "class": "icon ph-bold ph-caret-right size-8 p-2 -m-px"
               }
             ]
           }

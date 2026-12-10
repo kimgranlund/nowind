@@ -66,7 +66,7 @@
               {
                 "part": "star-icon",
                 "element": "i",
-                "class": "icon ph-fill ph-star {?ordinal>@value:fg-neutral-7:fg-warning-9}",
+                "class": "icon ph-fill ph-star {?ordinal>@value:fg-neutral-7:fg-warning-9} size-8 p-1.5 -m-px",
                 "attrs": {
                   "aria-hidden": "true",
                   "data-fill": "fg-warning-9 fg-neutral-7"

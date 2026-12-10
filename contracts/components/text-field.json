@@ -81,6 +81,18 @@
       "type": "boolean",
       "default": false,
       "description": "Take the free width of the Row it sits in (a search field in a filter row), never narrower than 48 spacing units (12 times the base size), so its placeholder shows whole."
+    },
+    "lead": {
+      "type": "boolean",
+      "default": false,
+      "description": "The box starts with a nested control (a select or a chip), so its start pads at the icon padding.",
+      "a2ui": "omit"
+    },
+    "trail": {
+      "type": "boolean",
+      "default": false,
+      "description": "The box ends with a nested control (a clear key or a select), so its end pads at the icon padding.",
+      "a2ui": "omit"
     }
   },
   "root": {
@@ -103,28 +115,53 @@
         "class": "flex items-center border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
         "variants": {
           "size": {
-            "sm": "control-sm rounded-control-sm",
+            "sm": "control-sm rounded-control-sm gap-1",
             "md": "h-8 rounded-sm gap-1",
-            "lg": "control-lg rounded-control-lg"
+            "lg": "control-lg rounded-control-lg gap-1"
           },
-          "size|!icon&!error": {
+          "size|icon": {
+            "sm": "ps-0",
+            "md": "ps-0",
+            "lg": "ps-0"
+          },
+          "size|!icon&lead": {
+            "sm": "",
+            "md": "ps-1",
+            "lg": ""
+          },
+          "size|!icon&!lead&error": {
+            "sm": "",
+            "md": "ps-4",
+            "lg": ""
+          },
+          "size|!icon&!lead&!error&trail": {
+            "sm": "",
+            "md": "ps-4",
+            "lg": ""
+          },
+          "size|error": {
+            "sm": "pe-0",
+            "md": "pe-0",
+            "lg": "pe-0"
+          },
+          "size|!error&trail": {
+            "sm": "",
+            "md": "pe-1",
+            "lg": ""
+          },
+          "size|!error&!trail&icon": {
+            "sm": "",
+            "md": "pe-4",
+            "lg": ""
+          },
+          "size|!error&!trail&!icon&lead": {
+            "sm": "",
+            "md": "pe-4",
+            "lg": ""
+          },
+          "size|!icon&!lead&!error&!trail": {
             "sm": "",
             "md": "px-4",
-            "lg": ""
-          },
-          "size|icon&!error": {
-            "sm": "",
-            "md": "ps-1 pe-4",
-            "lg": ""
-          },
-          "size|!icon&error": {
-            "sm": "",
-            "md": "ps-4 pe-1",
-            "lg": ""
-          },
-          "size|icon&error": {
-            "sm": "",
-            "md": "ps-1 pe-1",
             "lg": ""
           },
           "inheritSize": {
@@ -137,9 +174,16 @@
             "part": "icon",
             "element": "i",
             "when": "icon",
-            "class": "icon ph ph-{icon} fg-neutral-11",
+            "class": "icon ph ph-{icon} fg-neutral-11 p-1.5 -ms-px -me-1",
             "attrs": {
               "aria-hidden": "true"
+            },
+            "variants": {
+              "size": {
+                "sm": "size-7",
+                "md": "size-8",
+                "lg": "size-9"
+              }
             }
           },
           {
@@ -174,9 +218,16 @@
             "part": "invalid",
             "element": "i",
             "when": "error",
-            "class": "icon ph ph-warning-circle fg-danger-11",
+            "class": "icon ph ph-warning-circle fg-danger-11 p-1.5 -me-px -ms-1",
             "attrs": {
               "aria-hidden": "true"
+            },
+            "variants": {
+              "size": {
+                "sm": "size-7",
+                "md": "size-8",
+                "lg": "size-9"
+              }
             }
           }
         ]

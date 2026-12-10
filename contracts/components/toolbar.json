@@ -86,7 +86,7 @@
               {
                 "part": "tool-icon",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-{item.icon}",
+                "class": "icon ph-bold ph-{item.icon} p-0.5",
                 "attrs": {
                   "aria-hidden": "true"
                 }
@@ -147,7 +147,7 @@
               {
                 "part": "icon-tool-icon",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-{item.icon}",
+                "class": "icon ph-bold ph-{item.icon} p-0.5",
                 "attrs": {
                   "aria-hidden": "true"
                 }

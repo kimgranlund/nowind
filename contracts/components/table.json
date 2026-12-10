@@ -168,13 +168,13 @@
                           {
                             "part": "sorted-icon-start",
                             "element": "i",
-                            "class": "icon icon-sm ph-bold ph-caret-{?direction=descending:down:up}",
+                            "class": "icon ph-bold ph-caret-{?direction=descending:down:up} p-0.5",
                             "when": "item.align=end&item.label=@sort"
                           },
                           {
                             "part": "sort-icon-start",
                             "element": "i",
-                            "class": "icon icon-sm ph-bold ph-caret-up-down",
+                            "class": "icon ph-bold ph-caret-up-down p-0.5",
                             "when": "item.align=end&item.label!=@sort"
                           },
                           {
@@ -185,13 +185,13 @@
                           {
                             "part": "sorted-icon-end",
                             "element": "i",
-                            "class": "icon icon-sm ph-bold ph-caret-{?direction=descending:down:up}",
+                            "class": "icon ph-bold ph-caret-{?direction=descending:down:up} p-0.5",
                             "when": "item.align!=end&item.label=@sort"
                           },
                           {
                             "part": "sort-icon-end",
                             "element": "i",
-                            "class": "icon icon-sm ph-bold ph-caret-up-down",
+                            "class": "icon ph-bold ph-caret-up-down p-0.5",
                             "when": "item.align!=end&item.label!=@sort"
                           }
                         ]

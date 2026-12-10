@@ -140,7 +140,7 @@
         "font": "Phosphor-Bold",
         "codepoint": "e138",
         "rtl": "e13a",
-        "size": "icon-sm"
+        "size": "text-base"
       },
       "label": "Previous"
     },
@@ -178,7 +178,7 @@
         "font": "Phosphor-Bold",
         "codepoint": "e13a",
         "rtl": "e138",
-        "size": "icon-sm"
+        "size": "text-base"
       },
       "label": "Next"
     },

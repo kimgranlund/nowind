@@ -89,7 +89,7 @@
               {
                 "part": "icon",
                 "element": "i",
-                "class": "icon icon-lg ph ph-{icon}",
+                "class": "icon ph ph-{icon} size-6",
                 "variants": {
                   "tone": {
                     "neutral": "fg-accent-1-11",
@@ -201,7 +201,7 @@
           {
             "part": "answer-icon",
             "element": "i",
-            "class": "icon icon-sm ph",
+            "class": "icon ph p-0.5",
             "variants": {
               "state": {
                 "pending": "",

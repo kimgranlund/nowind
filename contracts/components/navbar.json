@@ -90,7 +90,7 @@
                   {
                     "part": "menu-icon",
                     "element": "i",
-                    "class": "icon ph ph-list"
+                    "class": "icon ph ph-list size-8 p-1.5 -m-px"
                   }
                 ]
               },

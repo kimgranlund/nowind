@@ -67,7 +67,7 @@
               {
                 "part": "check",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-check",
+                "class": "icon ph-bold ph-check size-6 p-1.5 -m-px",
                 "when": "item.state=done"
               },
               {

@@ -8,7 +8,7 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 
 ## Controls and icons
 
-22 classes.
+19 classes.
 
 | Class | Declarations |
 |---|---|
@@ -25,12 +25,9 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.px-nested` | `padding-inline: var(--nested-padding)` |
 | `.gap-gutter` | `gap: var(--gutter)` |
 | `.gap-gutter-half` | `gap: calc(var(--gutter) / 2)` |
-| `.icon` | `display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--icon-box); height: var(--icon-box); font-size: var(--icon-md); line-height: 1` |
-| `.icon-sm` | `font-size: var(--icon-sm)` |
-| `.icon-md` | `font-size: var(--icon-md)` |
-| `.icon-lg` | `font-size: var(--icon-lg)` |
-| `.icon-xl` | `width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))` |
-| `.icon-line` | `width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg))` |
+| `.icon` | `display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; container-type: size; line-height: 1` |
+| `.icon-xl` | `width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box))` |
+| `.icon-line` | `width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box))` |
 | `.mark-sm` | `--_mark: var(--mark-sm)` |
 | `.mark-md` | `--_mark: var(--mark-md)` |
 | `.mark-lg` | `--_mark: var(--mark-lg)` |
@@ -1179,7 +1176,6 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.py-72` | `padding-block: calc(var(--spacing) * 72)` |
 | `.py-80` | `padding-block: calc(var(--spacing) * 80)` |
 | `.py-96` | `padding-block: calc(var(--spacing) * 96)` |
-| `.ps-0` | `padding-inline-start: 0` |
 | `.ps-3xs` | `padding-inline-start: var(--space-3xs)` |
 | `.ps-2xs` | `padding-inline-start: var(--space-2xs)` |
 | `.ps-xs` | `padding-inline-start: var(--space-xs)` |
@@ -1224,7 +1220,6 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.ps-72` | `padding-inline-start: calc(var(--spacing) * 72)` |
 | `.ps-80` | `padding-inline-start: calc(var(--spacing) * 80)` |
 | `.ps-96` | `padding-inline-start: calc(var(--spacing) * 96)` |
-| `.pe-0` | `padding-inline-end: 0` |
 | `.pe-3xs` | `padding-inline-end: var(--space-3xs)` |
 | `.pe-2xs` | `padding-inline-end: var(--space-2xs)` |
 | `.pe-xs` | `padding-inline-end: var(--space-xs)` |
@@ -2213,7 +2208,9 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.gap-96` | `gap: calc(var(--spacing) * 96)` |
 | `.gap-x-96` | `column-gap: calc(var(--spacing) * 96)` |
 | `.gap-y-96` | `row-gap: calc(var(--spacing) * 96)` |
-| `.ps-glyph` | `padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)` |
+| `.ps-glyph` | `padding-inline-start: calc(1.5 * var(--spacing))` |
+| `.ps-0` | `padding-inline-start: 0` |
+| `.pe-0` | `padding-inline-end: 0` |
 | `.pt-page` | `padding-top: var(--page-margin)` |
 | `.pb-page` | `padding-bottom: var(--page-margin)` |
 | `.p-inset` | `padding: var(--inset); --_inset: var(--inset)` |
@@ -3168,9 +3165,9 @@ Variants: `hover:` on the 152 role-colour, opacity and cursor classes (inside `@
 | `.max-w-form` | `max-width: var(--max-w-form)` |
 | `.max-w-container` | `max-width: var(--container-max)` |
 | `.size-feature` | `min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0` |
-| `.control-sm` | `height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm)` |
+| `.control-sm` | `height: var(--control-height-sm); padding-inline: var(--control-padding-sm)` |
 | `.control-square-sm` | `width: var(--control-height-sm); height: var(--control-height-sm); padding: 0` |
-| `.control-lg` | `height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg)` |
+| `.control-lg` | `height: var(--control-height-lg); padding-inline: var(--control-padding-lg)` |
 | `.control-square-lg` | `width: var(--control-height-lg); height: var(--control-height-lg); padding: 0` |
 | `.space-y-field` | `--_space-y: var(--field-gap)` |
 | `.space-y-row` | `--_space-y: var(--row-gap)` |

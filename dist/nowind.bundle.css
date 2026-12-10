@@ -2057,8 +2057,8 @@
   :where(.cursor-text:focus-within) { outline: 2px solid var(--border-accent-1-strong); outline-offset: -1px; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible) { outline: none; position: relative; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-md)) / 2); }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-sm)) / 2); }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
   :where(.cursor-text) :where(input, select, textarea):focus-visible { outline: none; }
   :where(:target) { scroll-margin-block: 5ex; }
   :where([hidden]:not([hidden="until-found"])) { display: none !important; }
@@ -2113,6 +2113,7 @@
 @layer defaults {
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class~="control-sm"], [class~="control-lg"], [class*="control-square-"], [class*="btn"], [class*="segment"], [class*="field"])) { min-block-size: var(--button-height, var(--control-height)); }
+  :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:has(> .icon)) { gap: 0; }
   @media (hover: hover) { :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):hover { background-color: var(--button-bg-hover, var(--accent-1-5)); } }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not(:disabled)):active { background-color: var(--button-bg-active, var(--neutral-a4)); }
   :where(button[type="submit"], input[type="submit"]) { background-color: var(--button-primary-bg, var(--solid-accent-1)); color: var(--button-primary-fg, var(--on-solid-accent-1)); }
@@ -2490,7 +2491,6 @@
   .py-72 { padding-block: calc(var(--spacing) * 72); }
   .py-80 { padding-block: calc(var(--spacing) * 80); }
   .py-96 { padding-block: calc(var(--spacing) * 96); }
-  .ps-0 { padding-inline-start: 0; }
   .ps-3xs { padding-inline-start: var(--space-3xs); }
   .ps-2xs { padding-inline-start: var(--space-2xs); }
   .ps-xs { padding-inline-start: var(--space-xs); }
@@ -2535,7 +2535,6 @@
   .ps-72 { padding-inline-start: calc(var(--spacing) * 72); }
   .ps-80 { padding-inline-start: calc(var(--spacing) * 80); }
   .ps-96 { padding-inline-start: calc(var(--spacing) * 96); }
-  .pe-0 { padding-inline-end: 0; }
   .pe-3xs { padding-inline-end: var(--space-3xs); }
   .pe-2xs { padding-inline-end: var(--space-2xs); }
   .pe-xs { padding-inline-end: var(--space-xs); }
@@ -5157,13 +5156,15 @@
   .min-w-nested { min-width: var(--nested-height); }
   .px-control { padding-inline: var(--control-padding); }
   .ps-control { padding-inline-start: var(--control-padding); }
-  .ps-glyph { padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2); }
+  .ps-glyph { padding-inline-start: calc(1.5 * var(--spacing)); }
   .pe-control { padding-inline-end: var(--control-padding); }
   .px-nested { padding-inline: var(--nested-padding); }
-  .control-sm { height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm); }
+  .control-sm { height: var(--control-height-sm); padding-inline: var(--control-padding-sm); }
   .control-square-sm { width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; }
-  .control-lg { height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg); }
+  .control-lg { height: var(--control-height-lg); padding-inline: var(--control-padding-lg); }
   .control-square-lg { width: var(--control-height-lg); height: var(--control-height-lg); padding: 0; }
+  .ps-0 { padding-inline-start: 0; }
+  .pe-0 { padding-inline-end: 0; }
   .gap-gutter { gap: var(--gutter); }
   .p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
   .px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -5215,13 +5216,10 @@
   .tier-content { --tier: var(--tier-content); --tier-text: var(--tier-content-text); font-size: var(--text-base); }
   .tier-brand { --tier: var(--tier-brand); --tier-text: var(--tier-brand-text); font-size: var(--text-base); }
   .gap-gutter-half { gap: calc(var(--gutter) / 2); }
-  .icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--icon-box); height: var(--icon-box); font-size: var(--icon-md); line-height: 1; }
+  .icon { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; container-type: size; line-height: 1; }
   .caret { font-size: var(--icon-sm); }
-  .icon-sm { font-size: var(--icon-sm); }
-  .icon-md { font-size: var(--icon-md); }
-  .icon-lg { font-size: var(--icon-lg); }
-  .icon-xl { width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md)); }
-  .icon-line { width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg)); }
+  .icon-xl { width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); }
+  .icon-line { width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); }
   .mark-sm { --_mark: var(--mark-sm); }
   .mark-md { --_mark: var(--mark-md); }
   .mark-lg { --_mark: var(--mark-lg); }
@@ -5275,7 +5273,9 @@
   .state:active::after { opacity: var(--state-active); }
   .state:is(:disabled, [aria-disabled="true"])::after { opacity: 0; }
   .focus\:not-sr-only:focus, .focus-visible\:not-sr-only:focus-visible { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
-  .icon > svg { width: 1em; height: 1em; fill: currentColor; }
+  :where(.icon) { width: var(--icon-box); height: var(--icon-box); }
+  .icon::before { font-size: 100cqmin; }
+  .icon > svg { width: 100%; height: 100%; fill: currentColor; }
   .items-first-line > .icon { height: var(--first-line); }
   .list-none::-webkit-details-marker { display: none; }
   @keyframes nw-spin { to { rotate: 360deg; } }
@@ -5318,11 +5318,11 @@
   .scroll-buttons::scroll-button(*):focus-visible, .scroll-markers > *::scroll-marker:focus-visible { outline: 2px solid var(--solid-accent-1); outline-offset: 2px; }
   .scroll-markers::scroll-marker-group { display: flex; justify-content: center; gap: var(--space-2xs); padding-block-start: var(--space-xs); }
   .scroll-markers > *::scroll-marker { content: ""; inline-size: calc(var(--nested-height) / 2.5); block-size: calc(var(--nested-height) / 2.5); transition: background-color var(--motion-duration) var(--motion-easing); }
-  .scroll-buttons::scroll-button(inline-start) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); padding: 0; --_inset: 0px; color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e138" / "Previous"; font-family: "Phosphor-Bold"; font-size: var(--icon-sm); }
+  .scroll-buttons::scroll-button(inline-start) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); padding: 0; --_inset: 0px; color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e138" / "Previous"; font-family: "Phosphor-Bold"; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); }
   .scroll-buttons:dir(rtl)::scroll-button(inline-start) { content: "\e13a" / "Previous"; }
   .scroll-buttons::scroll-button(inline-start):hover { background-color: var(--accent-1-4); color: var(--accent-1-11); --_wash: var(--accent-1-9); border-color: var(--accent-1-7); }
   .scroll-buttons::scroll-button(inline-start):disabled { opacity: 0; }
-  .scroll-buttons::scroll-button(inline-end) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); padding: 0; --_inset: 0px; color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e13a" / "Next"; font-family: "Phosphor-Bold"; font-size: var(--icon-sm); }
+  .scroll-buttons::scroll-button(inline-end) { align-items: center; justify-content: center; border-width: var(--border-width); --_bw: var(--border-width); cursor: pointer; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); padding: 0; --_inset: 0px; color: var(--neutral-12); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); border-color: var(--neutral-6); background-color: var(--neutral-1); --_shadow: var(--shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); content: "\e13a" / "Next"; font-family: "Phosphor-Bold"; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); }
   .scroll-buttons:dir(rtl)::scroll-button(inline-end) { content: "\e138" / "Next"; }
   .scroll-buttons::scroll-button(inline-end):hover { background-color: var(--accent-1-4); color: var(--accent-1-11); --_wash: var(--accent-1-9); border-color: var(--accent-1-7); }
   .scroll-buttons::scroll-button(inline-end):disabled { opacity: 0; }
@@ -5405,38 +5405,14 @@
   .size-nested:not(:has(> *)) { line-height: 1; }
   .control-square-sm:not(:has(> *)) { line-height: 1; }
   .control-square-lg:not(:has(> *)) { line-height: 1; }
-  .control-sm:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-sm); }
-  .control-sm:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-sm); }
-  .control-sm > .icon, .control-square-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
-  .control-lg:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-lg); }
-  .control-lg:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-lg); }
-  .control-lg > .icon, .control-square-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
-  .h-nested > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
-  .size-nested > .icon { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
   input.appearance-none::-webkit-inner-spin-button, input.appearance-none::-webkit-outer-spin-button { appearance: none; margin: 0; }
   input.appearance-none[type="number"] { -moz-appearance: textfield; }
-  .px-control:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding); }
-  .px-control:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding); }
-  .px-control:where(.h-control:not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(--control-height) - 2 * var(--border-width)); height: calc(var(--control-height) - 2 * var(--border-width)); }
-  .px-control:where(.h-control:not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }
-  .px-control:where(.h-control:not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }
-  .px-control:where(.h-control:not(td, th):has(> .icon:is(:first-child, :last-child)):not(:is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child))))) { column-gap: 0; }
-  .px-control:where(.h-control:not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:first-child { margin-inline-end: calc(-1 * var(--gutter)); }
-  .px-control:where(.h-control:not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:last-child { margin-inline-start: calc(-1 * var(--gutter)); }
   :where(.px-control:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }
   .px-control:where(:not(td, th):has(> :is(.h-nested, .size-nested):first-child)) { padding-inline-start: var(--control-icon-padding); }
   .px-control:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--control-icon-padding); }
   .px-control:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }
   .px-control:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--control-icon-padding); }
   @supports selector(::-webkit-calendar-picker-indicator) { input.px-control:where(.h-control:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; } input.px-control:where(.h-control:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--control-height) - 2 * var(--border-width)); block-size: calc(var(--control-height) - 2 * var(--border-width)); padding: calc((var(--control-height) - 2 * var(--border-width) - var(--icon-md)) / 2); } }
-  .px-nested:where(:not(td, th):has(> .icon:first-child)) { padding-inline-start: var(--nested-icon-padding); }
-  .px-nested:where(:not(td, th):has(> .icon:last-child)) { padding-inline-end: var(--nested-icon-padding); }
-  .px-nested:where(:is(.h-nested, .h-full):not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
-  .px-nested:where(:is(.h-nested, .h-full):not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }
-  .px-nested:where(:is(.h-nested, .h-full):not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }
-  .px-nested:where(:is(.h-nested, .h-full):not(td, th):has(> .icon:is(:first-child, :last-child)):not(:is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child))))) { column-gap: 0; }
-  .px-nested:where(:is(.h-nested, .h-full):not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:first-child { margin-inline-end: calc(-1 * calc(var(--gutter) / 2)); }
-  .px-nested:where(:is(.h-nested, .h-full):not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:last-child { margin-inline-start: calc(-1 * calc(var(--gutter) / 2)); }
   :where(.px-nested:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }
   .px-nested:where(:not(td, th):has(> :is(.h-nested, .size-nested):first-child)) { padding-inline-start: var(--nested-icon-padding); }
   .px-nested:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(--nested-icon-padding); }

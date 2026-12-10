@@ -62,7 +62,7 @@
       {
         "part": "summary",
         "element": "summary",
-        "class": "flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+        "class": "flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
         "attrs": {
           "aria-label": "{name} {target}, {state}"
         },
@@ -70,7 +70,7 @@
           {
             "part": "icon",
             "element": "i",
-            "class": "icon ph ph-{icon} fg-neutral-11",
+            "class": "icon ph ph-{icon} fg-neutral-11 size-8 p-1.5 -ms-px -me-1",
             "attrs": {
               "aria-hidden": "true"
             }
@@ -103,7 +103,7 @@
               {
                 "part": "status-icon",
                 "element": "i",
-                "class": "icon icon-sm ph-bold",
+                "class": "icon ph-bold p-0.5",
                 "variants": {
                   "state": {
                     "running": "ph-circle-notch animate-spin",
@@ -151,7 +151,7 @@
           {
             "part": "caret",
             "element": "i",
-            "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90",
+            "class": "icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1",
             "attrs": {
               "aria-hidden": "true"
             }

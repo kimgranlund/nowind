@@ -76,7 +76,7 @@
         "part": "icon",
         "element": "i",
         "when": "icon",
-        "class": "icon icon-sm ph-bold ph-{icon}"
+        "class": "icon ph-bold ph-{icon} size-6 p-1.5 -ms-px"
       },
       {
         "part": "text",

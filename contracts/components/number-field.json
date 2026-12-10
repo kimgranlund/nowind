@@ -77,7 +77,7 @@
               {
                 "part": "minus",
                 "element": "i",
-                "class": "icon icon-sm ph ph-minus"
+                "class": "icon ph ph-minus size-6 p-1.5 -m-px"
               }
             ]
           },
@@ -108,7 +108,7 @@
               {
                 "part": "plus",
                 "element": "i",
-                "class": "icon icon-sm ph ph-plus"
+                "class": "icon ph ph-plus size-6 p-1.5 -m-px"
               }
             ]
           }

@@ -19,7 +19,7 @@
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
           class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
-        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i class="icon ph ph-x"></i></button>
+        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
       </div>
       <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
         ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
@@ -51,10 +51,10 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
  <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
-        <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"}" aria-hidden="true"></i>
+        <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
       </a></li>`;
 
   function render() {
@@ -305,7 +305,8 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 // (sizeContract.rules in theme/theme.type-roles.manifest.json) and logs what breaks them; window.nowindTypeAudit holds
 // the list. Rows: text side by side shares a size, unless one side is a control, figure, badge, keycap or kicker.
 // Order: within a surface, title >= body >= supporting, and a dialog title is larger than its buttons. Icons: an icon
-// takes the step of the text beside it (icon-sm with text-sm, icon with text-base, icon-lg with a title).
+// sits a step above the text beside it (icon p-0.5 with text-sm, icon with text-base, icon size-6 with a title); a cell
+// as tall as its control (size-6 to size-9 inside one) follows the control, not the text.
 (() => {
   if (!window.nowindAudits().includes("type")) return;
   const run = () => {
@@ -346,14 +347,16 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     for (const i of window.nowindQuery("main .icon")) {
       if (!inScope(i) || i.matches(".caret, [class*=ph-caret-]")) continue;
       const host = i.closest("button, a, summary, [role=option], [role=menuitem]");
-      if (host && host.matches(".h-nested, .h-6, .min-h-6, .size-nested, .size-6, .h-full, .segment") && i.matches(".icon-sm")) continue;
-      if (i.matches(".icon-lg:first-child") && i.parentElement.closest("[role=status], [role=alert]")) continue;  // a status surface's lead icon is icon-lg at any text size
+      if (i.matches(".size-7, .size-8, .size-9") || (host && i.matches(".size-6, .p-0\\.5") && host.matches(".h-nested, .h-6, .min-h-6, .size-nested, .size-6, .h-full, .segment, .rounded-full"))) continue;  // a control's cell follows the control; a stretched item in an inset container keeps the small glyph
+      if (i.parentElement.matches(".h-6.rounded-full")) continue;  // a badge's cell follows the badge
+      if (i.matches(".size-6:first-child") && i.parentElement.closest("[role=status], [role=alert]")) continue;  // a status surface's lead icon is large at any text size
       const near = [i.nextElementSibling, i.previousElementSibling].find((n) => n && texty(n));
       if (!near) continue;
       const r = px(near) / F(near);
       const bold = parseInt(getComputedStyle(near).fontWeight) >= 600;
-      const want = r < 0.92 ? "icon-sm" : bold && near.matches("h1, h2, h3, h4, .font-semibold") && i.matches(".icon-lg") ? "icon-lg" : "icon";
-      const has = i.matches(".icon-sm") ? "icon-sm" : i.matches(".icon-lg") ? "icon-lg" : "icon";
+      const step = (el) => el.matches(".p-0\\.5") ? "icon p-0.5" : el.matches(".size-6") ? "icon size-6" : "icon";
+      const has = step(i);
+      const want = r < 0.92 ? "icon p-0.5" : bold && near.matches("h1, h2, h3, h4, .font-semibold") && has === "icon size-6" ? "icon size-6" : "icon";
       if (has !== want) out.push({ rule: "icon", where: where(i.parentElement), detail: `${has} beside ${px(near).toFixed(1)}px text (want ${want})` });
     }
     window.nowindTypeAudit = out;
@@ -405,9 +408,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           }
         }
       }
-      // Insets: a sized part at the end of a rounded flex row container faces three edges evenly.
+      // Insets: a sized part at the end of a rounded flex row container faces three edges evenly (an icon cell is the control's own edge, not a part inside it).
       const p = e.parentElement;
-      if (p && e === p.lastElementChild && e.matches(".size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11, .h-full, kbd") && !e.matches("input, select, textarea") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
+      if (p && e === p.lastElementChild && e.matches(".size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11, .h-full, kbd") && !e.matches("input, select, textarea, .icon") && !(p.firstElementChild && Math.abs(R(p.firstElementChild).top - r.top) > r.height / 2) && radius(p) > 0 && cs(p).display.includes("flex") && cs(p).flexDirection === "row" && painted(p)) {
         const pr = R(p), bw = px(cs(p).borderTopWidth);
         const centred = cs(p).alignItems === "center" || cs(p).alignItems === "normal";
         const gaps = centred ? [r.top - pr.top - bw, pr.bottom - r.bottom - bw, pr.right - r.right - bw] : [r.top - pr.top - bw, pr.right - r.right - bw];
@@ -430,7 +433,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         }
       }
       // Shape: squares and circles.
-      if (e.matches(".aspect-square, .size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11") && !e.matches("[class*='clip-rounded-'], .overflow-clip") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
+      if (e.matches(".aspect-square, .size-nested, .size-6, .size-control, .size-8, .size-7, .control-square-sm, .control-square-lg, .size-10, .size-11") && !e.matches("[class*='clip-rounded-'], .overflow-clip, .items-first-line > .icon") && Math.abs(r.width - r.height) > 1) out.push({ rule: "shape", where: where(e), detail: `${r.width.toFixed(1)}×${r.height.toFixed(1)}px` });
       // Clipping.
       if ((c.overflow === "hidden" || c.overflowY === "hidden") && !e.matches(".sr-only, .table-stack > thead")) {  // visually hidden on purpose (a stacked table keeps its header row for screen readers)
         // A truncated label in a control is trimmed to its cap height and bleeds by --truncate-bleed (the reset), so its clip

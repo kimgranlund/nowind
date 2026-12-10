@@ -52,7 +52,7 @@
         "part": "button",
         "element": "button",
         "each": "buttons",
-        "class": "inline-flex items-center justify-center {?item.icon&!item.iconOnly:ps-1:} {?item.icon&!item.iconOnly:pe-4:} {?item.icon&!item.iconOnly:gap-1:} {?!item.icon&!item.iconOnly:px-4:} state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center {?item.icon&!item.iconOnly:ps-0:} {?item.icon&!item.iconOnly:pe-4:} {?!item.icon&!item.iconOnly:px-4:} state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
         "variants": {
           "first": {
             "true": "rounded-s-sm",
@@ -82,7 +82,7 @@
           {
             "part": "icon",
             "element": "i",
-            "class": "icon ph ph-{item.icon}",
+            "class": "icon ph ph-{item.icon} size-8 p-1.5 -m-px",
             "when": "item.icon"
           },
           {

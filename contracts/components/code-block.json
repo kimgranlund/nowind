@@ -49,7 +49,7 @@
               {
                 "part": "copy-icon",
                 "element": "i",
-                "class": "icon ph ph-copy"
+                "class": "icon ph ph-copy size-8 p-1.5 -m-px"
               }
             ]
           }

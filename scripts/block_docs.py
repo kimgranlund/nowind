@@ -19,13 +19,13 @@ def stat(label, value, delta, up=True, headline=False):
       <span class="block text-sm fg-neutral-11">{label}</span>
       <span class="block {size} font-display font-extrabold tracking-tight tabular-nums">{value}</span>
       <div class="flex flex-wrap items-baseline gap-x-1.5">
-        <span class="inline-flex items-baseline text-sm {tone}"><i class="icon icon-sm -ms-1 ph-bold {icon}"></i><span>{delta}</span></span>
+        <span class="inline-flex items-baseline text-sm {tone}"><i class="icon -ms-1 ph-bold {icon} p-0.5"></i><span>{delta}</span></span>
       </div>
     </div>"""
 
 
 def nav_item(icon, label, current=False):
-    return f'<a href="#" aria-current="{"page" if current else "false"}" class="flex items-center min-h-8 py-1 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast gap-1"><i class="icon ph {icon}"></i><span class="grow">{label}</span></a>'
+    return f'<a href="#" aria-current="{"page" if current else "false"}" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph {icon} size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">{label}</span></a>'
 
 
 def footer_col(title, links):
@@ -60,7 +60,7 @@ BLOCKS = [
   </hgroup>
   <div class="flex flex-wrap justify-center gap-3">
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Get started</span></button>
-    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-book-open"></i><span>Read the docs</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-book-open size-8 p-1.5 -ms-px"></i><span>Read the docs</span></button>
   </div>
 </div>
 </section>""",
@@ -131,7 +131,7 @@ BLOCKS = [
     <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-accent-1-contrast">Start with one stylesheet</h2>
     <p class="text-base fg-accent-1-contrast">Free and open source. Link it from the CDN and start writing classes.</p>
   </hgroup>
-  <button class="inline-flex items-center justify-center h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer gap-1"><span>Get started</span><i class="icon ph ph-arrow-right"></i></button>
+  <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
 </div>
 </section>
 <section aria-label="Newsletter">
@@ -167,15 +167,15 @@ BLOCKS = [
   <h3 id="blk-price-faq" class="text-lg font-semibold">Questions</h3>
   <div class="flex flex-col">
   <details class="group border-b border-neutral-2" open>
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">No. Link one stylesheet and every class already exists.</p>
   </details>
   <details class="group border-b border-neutral-2">
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">Yes. Any class works in any HTML, including what an editor writes.</p>
   </details>
   <details class="group border-b border-neutral-2">
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Can I change the colours?<i class="icon icon-sm ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Can I change the colours?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">Set the palette tokens in your own stylesheet; every class follows.</p>
   </details>
   </div>
@@ -219,37 +219,37 @@ BLOCKS = [
 <div class="flex items-stretch flex-nowrap min-w-0">
 <div class="flex-col border-e border-neutral-2 shrink-0 hidden @lg:flex">
 <div class="flex-row items-center gap-3 px-3 py-3 border-b border-neutral-2 flex">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
-<i class="icon ph ph-wind">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
+<i class="icon ph ph-wind size-8 p-1.5 -ms-px">
 </i>
 <span>Acme</span>
 </button>
 </div>
 <nav class="flex-col gap-1 p-inset bg-neutral-1 grow flex" aria-label="Workspace">
 <span class="ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-<a class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Home" aria-current="false">
-<i class="icon ph ph-house">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Home" aria-current="false">
+<i class="icon ph ph-house size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Home</span>
 </a>
-<a class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Inbox" aria-current="false">
-<i class="icon ph ph-tray">
+<a class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Inbox" aria-current="false">
+<i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1">
 </i>
 <span class="grow">Inbox</span>
 <span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span>
 </a>
-<a class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Projects" aria-current="page">
-<i class="icon ph ph-folder-simple">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Projects" aria-current="page">
+<i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Projects</span>
 </a>
-<a class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Team" aria-current="false">
-<i class="icon ph ph-users">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Team" aria-current="false">
+<i class="icon ph ph-users size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Team</span>
 </a>
-<a class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Settings" aria-current="false">
-<i class="icon ph ph-gear-six">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Settings" aria-current="false">
+<i class="icon ph ph-gear-six size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Settings</span>
 </a>
@@ -259,29 +259,29 @@ BLOCKS = [
 <span class="block text-base">Ada Lovelace</span>
 <div class="inline-block">
 <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" type="button" popovertarget="blk-shell-account" aria-label="Account">
-<i class="icon ph-bold ph-dots-three-vertical">
+<i class="icon ph-bold ph-dots-three-vertical size-8 p-1.5 -m-px">
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg" id="blk-shell-account" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Profile">
-<i class="icon ph ph-user">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Profile">
+<i class="icon ph ph-user size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Profile</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Settings">
-<i class="icon ph ph-gear-six">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Settings">
+<i class="icon ph ph-gear-six size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Settings</span>
 </button>
 </div>
 <div class="contents" role="none">
 <div class="py-1" role="separator"><div class="border-t border-neutral-2"></div></div>
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Sign out">
-<i class="icon ph ph-sign-out">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Sign out">
+<i class="icon ph ph-sign-out size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Sign out</span>
 </button>
@@ -297,42 +297,42 @@ BLOCKS = [
 <div class="flex-row items-center flex @lg:hidden">
 <div class="inline-block">
 <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" type="button" popovertarget="blk-shell-menu" aria-label="Menu">
-<i class="icon ph-bold ph-list">
+<i class="icon ph-bold ph-list size-8 p-1.5 -m-px">
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg" id="blk-shell-menu" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Home">
-<i class="icon ph ph-house">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Home">
+<i class="icon ph ph-house size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Home</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Inbox">
-<i class="icon ph ph-tray">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Inbox">
+<i class="icon ph ph-tray size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Inbox</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Projects">
-<i class="icon ph ph-folder-simple">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Projects">
+<i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Projects</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Team">
-<i class="icon ph ph-users">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Team">
+<i class="icon ph ph-users size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Team</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11 gap-1" type="button" role="menuitem" data-action="Settings">
-<i class="icon ph ph-gear-six">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" type="button" role="menuitem" data-action="Settings">
+<i class="icon ph ph-gear-six size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Settings</span>
 </button>
@@ -345,7 +345,7 @@ BLOCKS = [
 <ol class="flex flex-wrap items-center gap-1 text-base fg-neutral-11" role="list">
 <li class="inline-flex items-center gap-1">
 <a class="fg-neutral-11 hover:fg-accent-1-11 no-underline" href="#" data-value="Projects">Projects</a>
-<i class="icon icon-sm ph-bold ph-caret-right fg-neutral-8" aria-hidden="true">
+<i class="icon ph-bold ph-caret-right fg-neutral-8 p-0.5" aria-hidden="true">
 </i>
 </li>
 <li class="fg-neutral-12" aria-current="page">Nowind</li>
@@ -353,13 +353,13 @@ BLOCKS = [
 </nav>
 </div>
 <div class="flex gap-3 items-center flex-nowrap min-w-0">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
-<i class="icon ph ph-share-network">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
+<i class="icon ph ph-share-network size-8 p-1.5 -ms-px">
 </i>
 <span>Share</span>
 </button>
 <button class="inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11" type="button" aria-label="Notifications">
-<i class="icon ph ph-bell">
+<i class="icon ph ph-bell size-8 p-1.5 -m-px">
 </i>
 </button>
 </div>
@@ -382,8 +382,8 @@ BLOCKS = [
 </div>
 <div class="flex-row items-center gap-3 justify-between px-3 py-3 border-t border-neutral-2 flex">
 <span class="block text-sm fg-neutral-11">© 2027 Acme</span>
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
-<i class="icon ph ph-question">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
+<i class="icon ph ph-question size-8 p-1.5 -ms-px">
 </i>
 <span>Help</span>
 </button>
@@ -391,13 +391,13 @@ BLOCKS = [
 </div>
 <div class="flex-col border-s border-neutral-2 w-1/3 shrink-0 min-w-0 hidden @2xl:flex">
 <div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-2 flex">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-1 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11 gap-1" type="button">
-<i class="icon ph ph-sparkle">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-accent-1-11" type="button">
+<i class="icon ph ph-sparkle size-8 p-1.5 -ms-px">
 </i>
 <span>Copilot</span>
 </button>
 <button class="inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11" type="button" aria-label="Close copilot">
-<i class="icon ph ph-x">
+<i class="icon ph ph-x size-8 p-1.5 -m-px">
 </i>
 </button>
 </div>
@@ -414,17 +414,17 @@ BLOCKS = [
 </textarea>
 <div class="flex flex-wrap items-center gap-1 px-2 pb-2" role="toolbar" aria-label="Message actions">
 <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Attach" data-action="attach">
-<i class="icon icon-lg ph ph-plus">
+<i class="icon ph ph-plus size-8 p-1 -m-px">
 </i>
 </button>
 <span class="grow">
 </span>
 <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Dictate" data-when="empty" data-action="dictate">
-<i class="icon icon-lg ph ph-microphone">
+<i class="icon ph ph-microphone size-8 p-1 -m-px">
 </i>
 </button>
 <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast" type="submit" aria-label="Send" data-when="text" data-action="send" hidden>
-<i class="icon icon-lg ph-bold ph-arrow-up">
+<i class="icon ph-bold ph-arrow-up size-8 p-1 -m-px">
 </i>
 </button>
 </div>
@@ -443,7 +443,7 @@ BLOCKS = [
         "html": f"""<div class="flex flex-col gap-8">
   <div class="flex flex-wrap items-center gap-4">
     <div class="grow min-w-0 flex flex-col gap-1"><h2 class="text-lg font-semibold">Overview</h2><span class="text-sm fg-neutral-11">March 2027</span></div>
-    <button class="inline-flex items-center justify-center h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer gap-1"><i class="icon ph ph-download-simple"></i><span>Export</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
 {stat("Revenue", "€48k", "12%")}
@@ -454,7 +454,7 @@ BLOCKS = [
     <div class="flex items-center justify-between gap-4"><h3 id="blk-dash-recent" class="text-lg font-semibold">Recent invoices</h3><a href="#" class="text-sm fg-accent-1-11 hover:fg-accent-1-12">See all</a></div>
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
         <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
           <button aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>All</span></button>
           <button aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Open</span></button>

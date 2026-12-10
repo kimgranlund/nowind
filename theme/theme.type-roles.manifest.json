@@ -369,7 +369,7 @@
         "kind": "control",
         "identify": "button, select, a field box (cursor-text), h-8 or h-6, role tab/option/menuitem, segment",
         "size": "text-base",
-        "icon": "icon (icon-sm in a nested control)",
+        "icon": "a cell as tall as the control (size-8 p-1.5; size-6 p-1.5 in a nested control)",
         "status": "decided",
         "current": "99 text-base, 86 inherit (inherit resolves to text-base)"
       },
@@ -393,7 +393,7 @@
         "kind": "navigation",
         "identify": "a list inside nav: breadcrumbs, pagination, link lists",
         "size": "text-base",
-        "icon": "icon (a separator caret is icon-sm)",
+        "icon": "icon (a separator caret is icon p-0.5)",
         "status": "decided",
         "current": "text-base"
       },
@@ -401,7 +401,7 @@
         "kind": "header",
         "identify": "th",
         "size": "text-sm font-medium",
-        "icon": "icon-sm",
+        "icon": "icon p-0.5",
         "status": "decided",
         "current": "text-sm"
       },
@@ -409,7 +409,7 @@
         "kind": "field label",
         "identify": "label, legend",
         "size": "text-sm font-semibold",
-        "icon": "icon-sm",
+        "icon": "icon p-0.5",
         "status": "decided",
         "current": "35 text-sm, 9 text-base, 4 inherit"
       },
@@ -417,7 +417,7 @@
         "kind": "supporting",
         "identify": "help and error text, timestamps, captions, secondary lines (fg-neutral-11 span or p under a title)",
         "size": "text-sm",
-        "icon": "icon-sm",
+        "icon": "icon p-0.5",
         "status": "decided",
         "current": "mostly text-sm"
       },
@@ -425,7 +425,7 @@
         "kind": "link",
         "identify": "a standalone link (an a with href, not inside running text); an inline, underlined link takes the size around it",
         "size": "text-base font-medium, or text-sm as a supporting link (See all, a footer link)",
-        "icon": "icon-sm",
+        "icon": "icon p-0.5",
         "status": "decided",
         "current": "text-base, text-sm"
       },
@@ -433,7 +433,7 @@
         "kind": "body",
         "identify": "p in a surface (dialog, card, alert, toast, empty state)",
         "size": "text-base, in every surface",
-        "icon": "icon; an alert's or toast's leading icon is icon-lg at any text size, so one-line and titled ones match",
+        "icon": "icon; an alert's or toast's leading icon is icon size-6 at any text size, so one-line and titled ones match",
         "status": "decided",
         "current": "12 text-sm, 5 text-base"
       },
@@ -441,7 +441,7 @@
         "kind": "surface title",
         "identify": "h2/h3 heading a surface",
         "size": "text-lg font-semibold: the next size up from the body (text-base), in a card, list, alert, toast or dialog. A value that trails the title on its line (a plan's price, in an items-baseline row) takes the title's size",
-        "icon": "icon-lg on a title row",
+        "icon": "icon size-6 on a title row",
         "status": "decided",
         "current": "all text-lg"
       },
@@ -449,7 +449,7 @@
         "kind": "badge",
         "identify": "rounded-full span with text, tag chips, status pills, counts",
         "size": "text-sm font-medium",
-        "icon": "icon-sm",
+        "icon": "a cell as tall as the badge (size-6 p-1.5)",
         "status": "decided",
         "current": "39 text-sm, 26 inherit (markers and avatars)"
       },

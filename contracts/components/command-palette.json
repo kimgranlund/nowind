@@ -110,7 +110,7 @@
               {
                 "part": "close-icon",
                 "element": "i",
-                "class": "icon ph ph-x"
+                "class": "icon ph ph-x size-8 p-1.5 -m-px"
               }
             ]
           }
@@ -171,8 +171,8 @@
             "variants": {
               "item.kind": {
                 "heading": "px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11",
-                "option": "flex items-center h-8 pe-1 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
-                "undefined": "flex items-center h-8 pe-1 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
+                "option": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
+                "undefined": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
               }
             },
             "attrs": {
@@ -184,7 +184,7 @@
               {
                 "part": "result-icon",
                 "element": "i",
-                "class": "icon ph ph-{item.icon}",
+                "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px -me-1",
                 "when": "item.icon&item.kind!=heading"
               },
               {
@@ -203,7 +203,7 @@
               {
                 "part": "enter-mark",
                 "element": "i",
-                "class": "icon ph ph-arrow-elbow-down-left {?item.label=@value::invisible}",
+                "class": "icon ph ph-arrow-elbow-down-left {?item.label=@value::invisible} size-8 p-1.5 -me-px -ms-1",
                 "when": "item.kind!=heading",
                 "attrs": {
                   "aria-hidden": "true"

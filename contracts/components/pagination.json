@@ -53,7 +53,13 @@
           {
             "part": "previous-icon",
             "element": "i",
-            "class": "icon icon-sm ph ph-caret-left"
+            "class": "icon ph ph-caret-left p-2 -m-px",
+            "variants": {
+              "size": {
+                "md": "size-8",
+                "sm": "size-7"
+              }
+            }
           }
         ],
         "variants": {
@@ -94,7 +100,13 @@
           {
             "part": "next-icon",
             "element": "i",
-            "class": "icon icon-sm ph ph-caret-right"
+            "class": "icon ph ph-caret-right p-2 -m-px",
+            "variants": {
+              "size": {
+                "md": "size-8",
+                "sm": "size-7"
+              }
+            }
           }
         ],
         "variants": {

@@ -35,9 +35,9 @@
     "class": "icon ph ph-{name}",
     "variants": {
       "size": {
-        "sm": "icon-sm",
+        "sm": "p-0.5",
         "md": "",
-        "lg": "icon-lg"
+        "lg": "size-6"
       }
     },
     "attrs": {

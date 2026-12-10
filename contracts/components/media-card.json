@@ -64,7 +64,7 @@
               {
                 "part": "icon",
                 "element": "i",
-                "class": "icon icon-lg ph-light ph-{icon}",
+                "class": "icon ph-light ph-{icon} size-6",
                 "when": "!image"
               }
             ]

@@ -98,42 +98,21 @@
       "class": "icon",
       "category": "Controls and icons",
       "role": false,
-      "declares": "display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--icon-box); height: var(--icon-box); font-size: var(--icon-md); line-height: 1",
+      "declares": "display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; container-type: size; line-height: 1",
       "page": "site/docs/classes.html#class-icon"
-    },
-    {
-      "class": "icon-sm",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "font-size: var(--icon-sm)",
-      "page": "site/docs/classes.html#class-icon-sm"
-    },
-    {
-      "class": "icon-md",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "font-size: var(--icon-md)",
-      "page": "site/docs/classes.html#class-icon-md"
-    },
-    {
-      "class": "icon-lg",
-      "category": "Controls and icons",
-      "role": false,
-      "declares": "font-size: var(--icon-lg)",
-      "page": "site/docs/classes.html#class-icon-lg"
     },
     {
       "class": "icon-xl",
       "category": "Controls and icons",
       "role": false,
-      "declares": "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box)); font-size: calc(3 * var(--icon-md))",
+      "declares": "width: calc(3 * var(--icon-box)); height: calc(3 * var(--icon-box))",
       "page": "site/docs/classes.html#class-icon-xl"
     },
     {
       "class": "icon-line",
       "category": "Controls and icons",
       "role": false,
-      "declares": "width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box)); font-size: max(var(--first-line), var(--icon-lg))",
+      "declares": "width: max(var(--first-line), var(--icon-box)); height: max(var(--first-line), var(--icon-box))",
       "page": "site/docs/classes.html#class-icon-line"
     },
     {
@@ -7683,13 +7662,6 @@
       "page": "site/docs/classes.html#class-py-96"
     },
     {
-      "class": "ps-0",
-      "category": "Spacing",
-      "role": false,
-      "declares": "padding-inline-start: 0",
-      "page": "site/docs/classes.html#class-ps-0"
-    },
-    {
       "class": "ps-3xs",
       "category": "Spacing",
       "role": false,
@@ -7996,13 +7968,6 @@
       "role": false,
       "declares": "padding-inline-start: calc(var(--spacing) * 96)",
       "page": "site/docs/classes.html#class-ps-96"
-    },
-    {
-      "class": "pe-0",
-      "category": "Spacing",
-      "role": false,
-      "declares": "padding-inline-end: 0",
-      "page": "site/docs/classes.html#class-pe-0"
     },
     {
       "class": "pe-3xs",
@@ -14924,8 +14889,22 @@
       "class": "ps-glyph",
       "category": "Spacing",
       "role": false,
-      "declares": "padding-inline-start: calc((var(--control-height) - var(--icon-md)) / 2)",
+      "declares": "padding-inline-start: calc(1.5 * var(--spacing))",
       "page": "site/docs/classes.html#class-ps-glyph"
+    },
+    {
+      "class": "ps-0",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-inline-start: 0",
+      "page": "site/docs/classes.html#class-ps-0"
+    },
+    {
+      "class": "pe-0",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-inline-end: 0",
+      "page": "site/docs/classes.html#class-pe-0"
     },
     {
       "class": "pt-page",
@@ -21511,7 +21490,7 @@
       "class": "control-sm",
       "category": "Layout and misc",
       "role": false,
-      "declares": "height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm)",
+      "declares": "height: var(--control-height-sm); padding-inline: var(--control-padding-sm)",
       "page": "site/docs/classes.html#class-control-sm"
     },
     {
@@ -21525,7 +21504,7 @@
       "class": "control-lg",
       "category": "Layout and misc",
       "role": false,
-      "declares": "height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg)",
+      "declares": "height: var(--control-height-lg); padding-inline: var(--control-padding-lg)",
       "page": "site/docs/classes.html#class-control-lg"
     },
     {

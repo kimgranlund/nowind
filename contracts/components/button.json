@@ -87,9 +87,9 @@
         "lg": ""
       },
       "size|icon": {
-        "sm": "",
-        "md": "ps-1 pe-4 gap-1",
-        "lg": ""
+        "sm": "ps-0",
+        "md": "ps-0 pe-4",
+        "lg": "ps-0"
       },
       "tone": {
         "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
@@ -113,7 +113,14 @@
         "part": "icon",
         "element": "i",
         "when": "icon",
-        "class": "icon ph ph-{icon}"
+        "class": "icon ph ph-{icon} p-1.5 -ms-px",
+        "variants": {
+          "size": {
+            "sm": "size-7",
+            "md": "size-8",
+            "lg": "size-9"
+          }
+        }
       },
       {
         "part": "label",
@@ -132,7 +139,7 @@
         "size|!icon.md",
         "inheritSize.false"
       ],
-      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon at md add ps-1 gap-1 (btn-sm and btn-lg pad an icon side by themselves)."
+      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 with btn-sm, size-9 with btn-lg)."
     },
     {
       "name": "btn-primary",

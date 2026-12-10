@@ -66,7 +66,7 @@
               {
                 "part": "separator",
                 "element": "i",
-                "class": "icon icon-sm ph-bold ph-caret-right fg-neutral-8",
+                "class": "icon ph-bold ph-caret-right fg-neutral-8 p-0.5",
                 "attrs": {
                   "aria-hidden": "true"
                 }

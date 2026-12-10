@@ -5,8 +5,8 @@
   :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .btn, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
   :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible) { outline: none; position: relative; }
   :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
-  :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-md)) / 2); }
-  :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-sm)) / 2); }
+  :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
+  :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
   :where(:not(select):is(.h-control, .h-nested, .btn-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .btn-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
   :where(:not(select):is(.h-control, .h-nested, .btn-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
   :where(:not(select):is(.h-control, .h-nested, .control-sm, .btn-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .control-sm, .btn-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
@@ -31,8 +31,8 @@
   :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .segmented, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
   :where(:is(button, a).px-0.segment.segment:focus-visible) { outline: none; position: relative; }
   :where(:is(button, a).px-0.segment.segment:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
-  :where(:is(button, a).px-0.segment.segment:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-md)) / 2); }
-  :where(:is(button, a).px-0.segment.segment:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1.5 * var(--spacing) + (var(--icon-box) - var(--icon-sm)) / 2); }
+  :where(:is(button, a).px-0.segment.segment:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
+  :where(:is(button, a).px-0.segment.segment:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
 }
 
 @layer recipes {
@@ -69,12 +69,8 @@
     .btn-ghost:active:where(:not(:disabled, [aria-disabled="true"])) { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
   }
   .btn-danger { background-color: var(--danger-9); color: var(--danger-contrast); --_wash: var(--neutral-contrast-black); border-color: transparent; }
-  .btn-sm { font-weight: var(--font-weight-medium); border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw))); height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm); }
-  .btn-sm:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-sm); }
-  .btn-sm:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-sm); }
-  .btn-lg { font-weight: var(--font-weight-medium); border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw))); height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg); }
-  .btn-lg:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-lg); }
-  .btn-lg:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-lg); }
+  .btn-sm { font-weight: var(--font-weight-medium); border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw))); height: var(--control-height-sm); padding-inline: var(--control-padding-sm); }
+  .btn-lg { font-weight: var(--font-weight-medium); border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw))); height: var(--control-height-lg); padding-inline: var(--control-padding-lg); }
   .icon-btn { padding: 0; --_inset: 0px; width: calc(var(--spacing) * 8); height: calc(var(--spacing) * 8); display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; isolation: isolate; }
   :where(.icon-btn) { position: relative; }
   .icon-btn::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
@@ -103,12 +99,8 @@
   }
   .field:focus-within { border-color: var(--accent-1-8); }
   .field:has(:is([aria-invalid="true"], :user-invalid)) { border-color: var(--danger-7); }
-  .field-sm { border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw))); height: var(--control-height-sm); padding-inline: var(--control-padding-sm); gap: var(--control-icon-padding-sm); }
-  .field-sm:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-sm); }
-  .field-sm:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-sm); }
-  .field-lg { border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw))); height: var(--control-height-lg); padding-inline: var(--control-padding-lg); gap: var(--control-icon-padding-lg); }
-  .field-lg:where(:has(> .icon:first-child)) { padding-inline-start: var(--control-icon-padding-lg); }
-  .field-lg:where(:has(> .icon:last-child)) { padding-inline-end: var(--control-icon-padding-lg); }
+  .field-sm { gap: calc(var(--spacing) * 1); border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw))); height: var(--control-height-sm); padding-inline: var(--control-padding-sm); }
+  .field-lg { gap: calc(var(--spacing) * 1); border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw))); height: var(--control-height-lg); padding-inline: var(--control-padding-lg); }
   .badge { padding-inline: calc(var(--spacing) * 2); height: calc(var(--spacing) * 6); display: inline-flex; align-items: center; flex-shrink: 0; font-size: var(--text-sm); line-height: var(--_leading, var(--text-sm--line-height)); font-weight: var(--font-weight-medium); border-width: var(--border-width); --_bw: var(--border-width); border-radius: 9999px; --_nest: max(0px, calc(9999px - var(--_inset) - var(--_bw))); width: fit-content; white-space: nowrap; }
   .select-base:is(.h-nested, .badge)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }
   .badge-neutral { background-color: var(--neutral-3); border-color: var(--neutral-6); color: var(--neutral-11); }
@@ -138,12 +130,6 @@
   .control-square-sm > .segment:not(.aspect-square) { min-height: 0; }
   .control-square-lg > .segment { height: auto; align-self: stretch; }
   .control-square-lg > .segment:not(.aspect-square) { min-height: 0; }
-  .px-nested:where(:is(.h-nested, .segment):not(td, th)) > .icon:is(:first-child, :last-child) { width: calc(var(--nested-height) - 2 * var(--border-width)); height: calc(var(--nested-height) - 2 * var(--border-width)); }
-  .px-nested:where(:is(.h-nested, .segment):not(td, th):has(> .icon:first-child)) { padding-inline-start: 0; }
-  .px-nested:where(:is(.h-nested, .segment):not(td, th):has(> .icon:last-child)) { padding-inline-end: 0; }
-  .px-nested:where(:is(.h-nested, .segment):not(td, th):has(> .icon:is(:first-child, :last-child)):not(:is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child))))) { column-gap: 0; }
-  .px-nested:where(:is(.h-nested, .segment):not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:first-child { margin-inline-end: calc(-1 * calc(var(--gutter) / 2)); }
-  .px-nested:where(:is(.h-nested, .segment):not(td, th):is(:has(> :is(input, select, textarea, button, a, .h-nested, .size-nested)), :has(> :not(.icon) ~ :not(.icon)), :has(> .icon:not(:first-child, :last-child)))) > .icon:last-child { margin-inline-start: calc(-1 * calc(var(--gutter) / 2)); }
   @supports selector(::-webkit-calendar-picker-indicator) {
     input.px-nested:where(:is(.h-nested, .segment):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; }
     input.px-nested:where(:is(.h-nested, .segment):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); padding: calc((var(--nested-height) - 2 * var(--border-width) - var(--icon-md)) / 2); }
@@ -162,28 +148,22 @@
   .btn-sm.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
   .btn-sm > .h-full { height: auto; align-self: stretch; }
   .btn-sm > .h-full:not(.aspect-square) { min-height: 0; }
-  .btn-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
   .btn-lg.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
   .btn-lg > .h-full { height: auto; align-self: stretch; }
   .btn-lg > .h-full:not(.aspect-square) { min-height: 0; }
-  .btn-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
   .icon-btn-sm > .h-full { height: auto; align-self: stretch; }
   .icon-btn-sm > .h-full:not(.aspect-square) { min-height: 0; }
-  .icon-btn-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
   .icon-btn-lg > .h-full { height: auto; align-self: stretch; }
   .icon-btn-lg > .h-full:not(.aspect-square) { min-height: 0; }
-  .icon-btn-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
   .field > .select-base::picker(select) { position-anchor: --nw-field; }
   .control-sm.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
   .control-lg.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
   .field-sm.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
   .field-sm > .h-full { height: auto; align-self: stretch; }
   .field-sm > .h-full:not(.aspect-square) { min-height: 0; }
-  .field-sm > .icon { width: var(--control-icon-box-sm); height: var(--control-icon-box-sm); }
   .field-lg.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
   .field-lg > .h-full { height: auto; align-self: stretch; }
   .field-lg > .h-full:not(.aspect-square) { min-height: 0; }
-  .field-lg > .icon { width: var(--control-icon-box-lg); height: var(--control-icon-box-lg); }
   .field-sm.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }
   .field-lg.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }
   .field-sm.field > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }

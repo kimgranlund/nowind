@@ -85,7 +85,7 @@
         "part": "caret",
         "element": "i",
         "when": "caret",
-        "class": "icon icon-sm ph ph-caret-down transition group-open:rotate-180",
+        "class": "icon ph ph-caret-down transition group-open:rotate-180 p-0.5",
         "attrs": {
           "aria-hidden": "true"
         }

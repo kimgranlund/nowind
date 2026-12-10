@@ -115,7 +115,7 @@
         const canvas = document.querySelector("[data-canvas]");
         if (canvas) {
           notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents)?.updateComponents.components)}]`);
-          el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p class="inline-flex items-center gap-1 text-sm fg-neutral-11"><i class="icon icon-sm ph ph-frame-corners"></i><span>Drew ${esc(e.surfaceId)} on the canvas</span></p>`);
+          el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p class="inline-flex items-center gap-1 text-sm fg-neutral-11"><i class="icon ph ph-frame-corners p-0.5"></i><span>Drew ${esc(e.surfaceId)} on the canvas</span></p>`);
           const { lib, Surface } = await a2ui();
           canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { surfaceId: e.surfaceId, messages: e.messages, lib, Surface, onAction: (a) => act(a, e.surfaceId), repair } }));
           return;
@@ -159,9 +159,9 @@
             </div>
           </div>
         </div>` : ""}
-        <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon icon-lg ph ph-microphone"></i></button>
-        <button type="submit" data-when="text" class="${ROUND} bg-accent-1-9 fg-accent-1-contrast" aria-label="Send" hidden><i class="icon icon-lg ph-bold ph-arrow-up"></i></button>
-        <button type="button" data-stop class="${ROUND} bg-neutral-12 fg-neutral-1" aria-label="Stop" hidden><i class="icon icon-lg ph-bold ph-stop"></i></button>
+        <button type="button" data-when="empty" class="${ROUND} bg-transparent fg-neutral-11" aria-label="Dictate" disabled><i class="icon ph ph-microphone size-6"></i></button>
+        <button type="submit" data-when="text" class="${ROUND} bg-accent-1-9 fg-accent-1-contrast" aria-label="Send" hidden><i class="icon ph-bold ph-arrow-up size-6"></i></button>
+        <button type="button" data-stop class="${ROUND} bg-neutral-12 fg-neutral-1" aria-label="Stop" hidden><i class="icon ph-bold ph-stop size-6"></i></button>
       </div>
     </form>`;
     const form = slot.querySelector("[data-form]"), input = form.querySelector("[data-input]");
@@ -228,16 +228,16 @@
     box.innerHTML = attached.map((id) => {
       const s = contextFile.sources.find((x) => x.id === id);
       return `<span class="inline-flex items-center h-6 ps-0 pe-0 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium gap-0.5">
-        <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="About ${esc(s.label)}"><i class="icon icon-sm ph ${ICON[s.type] || "ph-file"}"></i></button>
+        <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="About ${esc(s.label)}"><i class="icon ph ${ICON[s.type] || "ph-file"} p-0.5"></i></button>
         <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-6 select-text rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
           <div class="flex flex-col gap-3"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-sm font-mono tabular-nums">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
         </div>
         <span>${esc(s.label)}</span>
-        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove ${esc(s.label)}"><i class="icon icon-sm ph-bold ph-x"></i></button>
+        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove ${esc(s.label)}"><i class="icon ph-bold ph-x p-0.5"></i></button>
       </span>`;
     }).join("");
     const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
-    if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer hover:fg-accent-1-11 gap-0"><i class="icon icon-sm ph ph-plus" aria-hidden="true"></i><span>Add context</span></button>
+    if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer hover:fg-accent-1-11 gap-0"><i class="icon ph ph-plus size-6 p-1.5 -ms-px" aria-hidden="true"></i><span>Add context</span></button>
       <div id="pg-add" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
         <div class="flex flex-col gap-inset" role="menu" aria-label="Add context">${avail.map((s) => `<button type="button" role="menuitem" data-source="${esc(s.id)}" class="${OPTION.replace("justify-between ", "")}"><i class="icon ph ${ICON[s.type] || "ph-file"}" aria-hidden="true"></i><span>${esc(s.label)}</span></button>`).join("")}</div>
       </div>`);
@@ -355,10 +355,10 @@
   const paintMode = () => {
     const modeBadge = slot.querySelector("[data-mode]");
     if (!modeBadge) return;
-    if (!mode) { modeBadge.className = "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
+    if (!mode) { modeBadge.className = "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
     const live = mode === "live";
     modeBadge.className = `inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
-    modeBadge.innerHTML = `<i class="icon icon-sm ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
+    modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
   };
   const setMode = (m, message) => {
     mode = m;

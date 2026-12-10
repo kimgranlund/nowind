@@ -72,7 +72,7 @@
           {
             "part": "trigger-icon",
             "element": "i",
-            "class": "icon ph-bold ph-{icon}"
+            "class": "icon ph-bold ph-{icon} size-8 p-1.5 -m-px"
           }
         ]
       },
@@ -122,7 +122,7 @@
                   {
                     "part": "action",
                     "element": "button",
-                    "class": "flex items-center h-8 {?item.icon:ps-1:ps-4} pe-4 gap-1 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                    "class": "flex items-center h-8 {?item.icon:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                     "variants": {
                       "item.tone": {
                         "neutral": "fg-neutral-12 hover:fg-accent-1-11",
@@ -139,7 +139,7 @@
                       {
                         "part": "icon",
                         "element": "i",
-                        "class": "icon ph ph-{item.icon}",
+                        "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px",
                         "when": "item.icon"
                       },
                       {
