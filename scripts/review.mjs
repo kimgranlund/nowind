@@ -327,8 +327,8 @@ async function vocabularyPage(send, sessionId) {
   const { classes } = JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8"));
   const byName = Object.fromEntries(classes.map((c) => [c.class, c.recipe]));
   const sized = Object.fromEntries(classes.filter((c) => c.of).map((c) => [c.class, c]));
-  const base = (n) => sized[n]?.of || (n.startsWith("btn-") ? "btn" : n.startsWith("badge-") ? "badge" : null);
-  const TAG = { btn: "button", "icon-btn": "button", segment: "button", badge: "span", field: "div", card: "div", segmented: "div" };
+  const base = (n) => sized[n]?.of || (n.startsWith("btn-") ? "btn" : n.startsWith("badge-") ? "badge" : n.startsWith("alert-") ? "alert" : null);
+  const TAG = { btn: "button", "icon-btn": "button", segment: "button", badge: "span", field: "div", card: "div", segmented: "div", select: "select", textarea: "textarea", tab: "button", "menu-item": "a", alert: "div" };
   // A size recipe goes with its base (btn btn-lg) and stands for the base's stack with its md size swapped for this one.
   const stackOf = (b, n) => { if (!sized[n]) return `${byName[b]} ${byName[n]}`; const drop = new Set(sized[n].replaces.split(/\s+/)); return [...byName[b].split(/\s+/).filter((t) => !drop.has(t)), byName[n]].join(" "); };
   const pairs = classes.map(({ class: n }) => {
@@ -336,7 +336,7 @@ async function vocabularyPage(send, sessionId) {
     return { n, tag: TAG[root2] || "div", a: b ? stackOf(b, n) : byName[n], c: b ? `${b} ${n}` : n };
   });
   for (const n of Object.keys(sized)) for (const tone of classes.map((c) => c.class).filter((t) => base(t) === "btn" && !sized[t]))
-    if (sized[n].of !== "field") pairs.push({ n: `${sized[n].of} ${n} ${tone}`, tag: "button", a: `${stackOf(sized[n].of, n)} ${byName[tone]}`, c: `${sized[n].of} ${n} ${tone}` });
+    if (["btn", "icon-btn"].includes(sized[n].of)) pairs.push({ n: `${sized[n].of} ${n} ${tone}`, tag: "button", a: `${stackOf(sized[n].of, n)} ${byName[tone]}`, c: `${sized[n].of} ${n} ${tone}` });
   pairs.push({ n: "segment (pressed)", tag: "button", a: byName.segment, c: "segment", pressed: true });
   for (const holder of ["icon-btn"]) for (const tone of classes.map((c) => c.class).filter((n) => base(n) === "btn" && !sized[n]))
     pairs.push({ n: `${holder} ${tone}`, tag: "button", a: `${byName[holder]} ${byName[tone]}`, c: `${holder} ${tone}` });

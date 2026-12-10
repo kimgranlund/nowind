@@ -155,6 +155,21 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     for (const f of ["nowind.css", "roles.css", "shorthands.css"]) {
       if (/^@layer nowind \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
     }
+    // A recipe whose stack sets a height is exempt from the defaults' minimum height (HAS_HEIGHT), as the h-* stack is,
+    // or the recipe renders taller than its stack.
+    const defaultsCss = readFileSync(join(root, "defaults.css"), "utf8");
+    const exempt = [...(defaultsCss.split("\n").find((l) => l.includes("min-block-size") && l.includes("[class*=\"min-h-\"]")) || "").matchAll(/\[class([~*^])="([^"]+)"\]/g)];
+    const isExempt = (cls) => exempt.some(([, op, v]) => op === "~" ? cls.split(/\s+/).includes(v) : op === "^" ? cls.startsWith(v) : cls.includes(v));
+    const partEl = new Map();
+    for (const f of readdirSync(join(root, "contracts", "components"))) {
+      const c = JSON.parse(readFileSync(join(root, "contracts", "components", f), "utf8"));
+      const walk = (p) => { for (const r of c.recipes || []) if (r.part === p.part) partEl.set(r.name, p.element); (p.children || []).forEach((k) => typeof k === "object" && walk(k)); };
+      walk(c.root);
+    }
+    for (const r of JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8")).classes) {
+      if (/(^|\s)(h|size|min-h)-/.test(r.recipe) && ["button", "input"].includes(partEl.get(r.class)) && !isExempt(r.class))
+        errors.push(`defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in scripts/utilities.mjs.`);
+    }
     // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
     const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
     const roles = drawn("site/docs/roles.html"), mats = drawn("site/docs/materials.html");
@@ -467,6 +482,7 @@ const BREAKS = [
   ["web font back in the theme", "theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
   ["Inter Field off Inter's baseline", "fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["core names a pack class", "nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "nowind.css: names .control-sm"],
+  ["recipe the height defaults miss", "defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
   ["role class with no preview", "site/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
   ["relief shown nowhere", "site/docs/materials.html", (s) => s.replaceAll("relief-etched ", ""), "shows no part with .relief-etched"],
   ["rule outside a sublayer", "roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "roles.css: has rules directly in @layer nowind"],
