@@ -216,8 +216,9 @@ const SCALE = { k: 1e3, K: 1e3, M: 1e6, m: 1e6, B: 1e9, bn: 1e9 };
 export function cellValue(text) {
   const t = String(text).trim().replace(/[−‒–]/g, "-");
   const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi)];
-  if (parts.length && parts.every((p) => UNIT[p[2].toLowerCase()] !== undefined) && t.replace(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi, "").trim() === "")
-    return parts.reduce((sum, p) => sum + Number(p[1]) * UNIT[p[2].toLowerCase()], 0);
+  const unit = (u) => (u === "M" ? undefined : UNIT[u.toLowerCase()]);  // M is millions (1.2M), never minutes
+  if (parts.length && parts.every((p) => unit(p[2]) !== undefined) && t.replace(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi, "").trim() === "")
+    return parts.reduce((sum, p) => sum + Number(p[1]) * unit(p[2]), 0);
   const m = t.match(/^([+-])?\s*(?:US\$|CHF|[$€£¥#])?\s*([+-])?(\d[\d,  ]*(?:\.\d+)?)\s*(k|K|M|m|B|bn)?\s*(%|pts?|[$€£¥])?$/);
   if (!m) return null;
   const n = Number(m[3].replace(/[,  ]/g, "")) * (SCALE[m[4]] ?? 1);

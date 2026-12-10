@@ -33,7 +33,7 @@ async function draw() {
   win.setLook(look);
   win.draw(last.messages, { onAction: last.onAction, onError: (errs) => errors.push(...errs) });
   for (const b of document.querySelectorAll("[data-export]")) b.disabled = false;
-  new win.ResizeObserver(() => fit(win)).observe(win.document.body);
+  if (!win.fitObserver) (win.fitObserver = new win.ResizeObserver(() => fit(win))).observe(win.document.body);  // one per frame, not one per redraw
   await win.document.fonts.ready;
   requestAnimationFrame(() => requestAnimationFrame(() => { fit(win); check(win); }));
 }

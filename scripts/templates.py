@@ -114,7 +114,7 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="../../reset.css">
 <link rel="stylesheet" href="../../defaults.css">
 <link rel="stylesheet" href="../../nowind.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
+{packs}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
 </head>
@@ -370,14 +370,15 @@ def ul(items):
     lis = "\n".join(f'            <li>{i}</li>' for i in items)
     return f'<ul class="flex flex-col gap-1 ps-6 list-disc text-base max-w-text">\n{lis}\n          </ul>'
 
-def doc_page(current, title, article_html, toc_items=None, wide=False, sidebar_on=True, head_extra=""):
+def doc_page(current, title, article_html, toc_items=None, wide=False, sidebar_on=True, head_extra="", packs=""):
+    """packs: links to opt-in pack stylesheets, written after the core, as a page that uses them must."""
     """Every generated page: band and section row, the twelve-column grid of blocks, previous and next, footer."""
     path = "docs/" + current
     first = re.search(r"<p\b[^>]*>(.*?)</p>", article_html, re.S)
     desc = html.unescape(re.sub(r"<[^>]+>", "", first.group(1))).strip() if first else ""
     desc = re.sub(r"\s+", " ", desc) or f"{html.unescape(title)}: part of Nowind, a plain-CSS design system."
     if len(desc) > 160: desc = desc[:157].rsplit(" ", 1)[0] + "…"
-    return (HEAD.format(title=E(title), description=E(desc), head_extra=HEAD_EXTRA + head_extra) + top(path) +
+    return (HEAD.format(title=E(title), description=E(desc), head_extra=HEAD_EXTRA + head_extra, packs=packs) + top(path) +
 f"""<div class="px-6">
 <main id="content" class="tier-product">
   <div class="grid grid-cols-12 gap-x-3">
@@ -787,7 +788,7 @@ PREVIEW = {
 def _length_preview(k):
     """A shell length drawn as a bar along its axis, clipped to the preview cell."""
     if re.match(r"(max-)?w-", k):
-        return f'<span class="block overflow-hidden"><span class="block h-2 max-w-none rounded-xs bg-accent-1-9 {k}"></span></span>'
+        return f'<span class="block overflow-hidden"><span class="block h-2 rounded-xs bg-accent-1-9 {k}"></span></span>'
     if k.startswith("top-"):
         return f'<span class="relative block h-8 overflow-hidden"><span class="absolute start-0 {k} size-2 p-0 rounded-xs bg-accent-1-9"></span></span>'
     return f'<span class="block h-8 overflow-hidden"><span class="block w-2 rounded-xs bg-accent-1-9 {k}"></span></span>'
@@ -936,7 +937,7 @@ def classes_page(role=False):
           </nav>""")
     art = "\n        ".join([head, groups, search] + sections)
     packs = '<link rel="stylesheet" href="../../roles.css">\n' if role else '<link rel="stylesheet" href="../../shorthands.css">\n'
-    return doc_page(fname, title_, art, toc_items, wide=True, head_extra=packs).replace("</body>", CLASS_FILTER + "</body>", 1)
+    return doc_page(fname, title_, art, toc_items, wide=True, packs=packs).replace("</body>", CLASS_FILTER + "</body>", 1)
 
 
 

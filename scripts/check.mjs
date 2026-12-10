@@ -175,6 +175,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
     const roles = drawn("site/docs/roles.html"), mats = drawn("site/docs/materials.html");
     if (!roles.h.includes('href="../../roles.css"')) errors.push(`site/docs/roles.html: doesn't link roles.css, so its previews draw nothing. Fix: classes_page in scripts/templates.py.`);
+    else if (roles.h.indexOf('href="../../roles.css"') < roles.h.indexOf('href="../../nowind.css"')) errors.push(`site/docs/roles.html: links roles.css before nowind.css, so a core utility beats a role class on the same element. Fix: doc_page's packs slot in scripts/templates.py.`);
     const undrawn = packs.roles.filter((c) => !roles.used.has(c));
     if (undrawn.length) errors.push(`site/docs/roles.html: draws no preview for ${undrawn.slice(0, 5).map((c) => "." + c).join(", ")}${undrawn.length > 5 ? ` and ${undrawn.length - 5} more` : ""}, so no review renders it. Fix: ROLE_PREVIEW in scripts/templates.py.`);
     const reliefs = [...readFileSync(join(root, "nowind.css"), "utf8").matchAll(/\.(relief-[\w-]+)/g)].map((m) => m[1]);
@@ -485,6 +486,7 @@ const BREAKS = [
   ["core names a pack class", "nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "nowind.css: names .control-sm"],
   ["recipe the height defaults miss", "defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
   ["role class with no preview", "site/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
+  ["pack linked before the core", "site/docs/roles.html", (s) => s.replace('<link rel="stylesheet" href="../../roles.css">\n', "").replace('<link rel="stylesheet" href="../../fonts.css">', '<link rel="stylesheet" href="../../roles.css">\n<link rel="stylesheet" href="../../fonts.css">'), "links roles.css before nowind.css"],
   ["relief shown nowhere", "site/docs/materials.html", (s) => s.replaceAll("relief-etched ", ""), "shows no part with .relief-etched"],
   ["rule outside a sublayer", "roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "roles.css: has rules directly in @layer nowind"],
   ["ladder height the reset doesn't trim", "reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
