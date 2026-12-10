@@ -154,6 +154,17 @@ export function checkSurface(input, catalog) {
     const kids = childIds(g).map((id) => byId.get(id)).filter(Boolean);
     if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component))) problems.push(`${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
   }
+  // Stats two to a row on a phone have about 15 characters of line: a longer label or note wraps, leaving a word alone
+  // and the cards in a row uneven. A note most Stats in the Grid repeat says nothing a heading can't say once.
+  for (const g of input.components.filter((c) => /^grid$/i.test(c.component))) {
+    const stats = childIds(g).map((id) => byId.get(id)).filter((k) => k && /^stat$/i.test(k.component));
+    if (stats.length < 2) continue;
+    const notes = stats.map((k) => k.note).filter((n) => typeof n === "string");
+    const counts = new Map(); for (const n of notes) counts.set(n, (counts.get(n) ?? 0) + 1);
+    const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0] ?? [];
+    if (times >= 3 && times * 2 > stats.length) problems.push(`${g.id}: ${times} of its ${stats.length} Stats repeat the note "${common}"; drop it from the Stats and say it once, in the supporting line under the heading, or give each Stat its own comparison (vs. 2.03M)`);
+    else if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) problems.push(`${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
+  }
   // A page's own title outranks its sections: when the first title on the surface (in reading order, outside a Card or
   // Widget) is followed by other titles, it is the page's, and takes variant page (text-2xl, a level 1 heading).
   {

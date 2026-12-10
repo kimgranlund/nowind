@@ -1315,7 +1315,7 @@ COMPONENTS = [
     <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
     <span class="inline-flex items-baseline text-sm fg-success-11"><i class="icon icon-sm ph-bold ph-trend-up"></i><span>12%</span></span>
   </div>
-  <span class="block text-sm fg-neutral-11">vs. last month</span>
+  <span class="block text-sm fg-neutral-11 text-pretty">vs. last month</span>
 </div>""",
         "use": ["Say what the change compares against.", "Put the direction in an icon as well as the colour."],
         "avoid": ["More than four stats in a row; people stop reading them."],

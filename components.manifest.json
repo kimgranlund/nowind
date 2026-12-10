@@ -3267,6 +3267,7 @@
         "space-y-1",
         "tabular-nums",
         "text-3xl",
+        "text-pretty",
         "text-sm",
         "tracking-tight"
       ],

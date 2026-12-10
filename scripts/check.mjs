@@ -386,6 +386,7 @@ const BREAKS = [
   ["gap between stacked sections", "contracts/blocks/call-to-action.json", (s) => s.replace('"gap": "none"', '"gap": "md"'), "Sections stack with no gap"],
   ["page title at a section title's size", "contracts/patterns/page-header.json", (s) => s.replace('"variant": "page"', '"variant": "title"'), "names the page, over"],
   ["stats one per row on a phone", "contracts/blocks/stats-band.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
+  ["stat label too long for a phone's half row", "contracts/blocks/stats-band.json", (s) => s.replace('"label": "Active teams"', '"label": "Active teams this quarter"'), "wraps on a phone, where two Stats share a row"],
   ["table primary column without stack", "contracts/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
   ["shell column region that always shows", "contracts/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
   ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],

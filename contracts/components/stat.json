@@ -11,7 +11,7 @@
   "props": {
     "label": {
       "type": "string",
-      "description": "What it counts.",
+      "description": "What it counts, in about 15 characters (First response), so it holds one line when two Stats share a phone's row.",
       "required": true
     },
     "value": {
@@ -43,7 +43,7 @@
     },
     "note": {
       "type": "string",
-      "description": "Against what (vs. last month)."
+      "description": "Against what, in about 15 characters (vs. last month, vs. 2.03M). A comparison every Stat shares goes once, in the heading's supporting line, not in each note."
     }
   },
   "root": {
@@ -101,7 +101,7 @@
       {
         "part": "note",
         "element": "span",
-        "class": "block text-sm fg-neutral-11",
+        "class": "block text-sm fg-neutral-11 text-pretty",
         "when": "note",
         "text": "{note}"
       }

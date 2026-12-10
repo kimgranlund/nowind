@@ -3639,7 +3639,7 @@
         },
         "label": {
           "$ref": "#/$defs/DynamicString",
-          "description": "What it counts."
+          "description": "What it counts, in about 15 characters (First response), so it holds one line when two Stats share a phone's row."
         },
         "value": {
           "$ref": "#/$defs/DynamicString",
@@ -3667,7 +3667,7 @@
         },
         "note": {
           "$ref": "#/$defs/DynamicString",
-          "description": "Against what (vs. last month)."
+          "description": "Against what, in about 15 characters (vs. last month, vs. 2.03M). A comparison every Stat shares goes once, in the heading's supporting line, not in each note."
         }
       },
       "required": [
