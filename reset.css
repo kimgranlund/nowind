@@ -1,5 +1,5 @@
 @layer reset, defaults, styles, recipes, nowind;
-@layer nowind.shorthands, nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
 
 @property --_wash { syntax: "*"; inherits: false; }
 

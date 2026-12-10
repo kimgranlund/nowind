@@ -1,5 +1,5 @@
 @layer reset, defaults, styles, recipes, nowind;
-@layer nowind.shorthands, nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
 
 @layer nowind.base {
   .text-kicker-sm { font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform); }

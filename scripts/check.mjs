@@ -62,6 +62,13 @@ const GENERATED = [
   "dist/nowind.utilities.min.css",
   "dist/nowind.recipes.css",
   "dist/nowind.recipes.min.css",
+  "roles.css",
+  "shorthands.css",
+  "dist/nowind.roles.css",
+  "dist/nowind.roles.min.css",
+  "dist/nowind.shorthands.css",
+  "dist/nowind.shorthands.min.css",
+  "dist/nowind.all.min.css",
   "nowind.recipes.manifest.json",
   "nowind.defaults.manifest.json",
   ...readdirSync(join(repo, "site", "docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
@@ -137,8 +144,8 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   // the audits, so a size added to the ladder can't miss one of the lists (h-9 once did).
   {
     const unesc = (t) => t.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
-    const cm = JSON.parse(readFileSync(join(root, "classes.manifest.json"), "utf8")).classes;
-    const packed = new Map(cm.filter((c) => c.pack && c.pack !== "core").map((c) => [c.class, c.pack]));
+    const packs = JSON.parse(readFileSync(join(root, "nowind.manifest.json"), "utf8")).packs;
+    const packed = new Map(["roles", "shorthands"].flatMap((p) => packs[p].map((c) => [c, p])));
     for (const f of ["reset.css", "defaults.css", "nowind.css"]) {
       const css = readFileSync(join(root, f), "utf8");
       const named = new Set([...css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)].map((m) => unesc(m[1]).split(":").pop()));
@@ -148,6 +155,15 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     for (const f of ["nowind.css", "roles.css", "shorthands.css"]) {
       if (/^@layer nowind \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
     }
+    // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
+    const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
+    const roles = drawn("site/docs/roles.html"), mats = drawn("site/docs/materials.html");
+    if (!roles.h.includes('href="../../roles.css"')) errors.push(`site/docs/roles.html: doesn't link roles.css, so its previews draw nothing. Fix: classes_page in scripts/templates.py.`);
+    const undrawn = packs.roles.filter((c) => !roles.used.has(c));
+    if (undrawn.length) errors.push(`site/docs/roles.html: draws no preview for ${undrawn.slice(0, 5).map((c) => "." + c).join(", ")}${undrawn.length > 5 ? ` and ${undrawn.length - 5} more` : ""}, so no review renders it. Fix: ROLE_PREVIEW in scripts/templates.py.`);
+    const reliefs = [...readFileSync(join(root, "nowind.css"), "utf8").matchAll(/\.(relief-[\w-]+)/g)].map((m) => m[1]);
+    const unshown = [...new Set(reliefs)].filter((c) => !mats.used.has(c));
+    if (unshown.length) errors.push(`site/docs/materials.html: shows no part with ${unshown.map((c) => "." + c).join(", ")}. Fix: MATERIAL_DEMOS["reliefs"] in scripts/templates.py.`);
     const reset = readFileSync(join(root, "reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
     const siteJs = readFileSync(join(root, "site/shared/site.js"), "utf8");
     for (const n of ["6", "7", "8", "9", "10", "11"]) {
@@ -287,6 +303,13 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     if (g) errors.push(`templates.py --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expand_recipes in scripts/templates.py.`);
     if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.py --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaults_gap_audit in scripts/templates.py must see the author's own classes.");
     if (!b) errors.push("templates.py --lint-file: passes a page whose btn also carries h-nested. Fix: the page lint must expand recipes before the geometry rules run.");
+    const packBody = '<main class="p-surface"><div class="p-md rounded-md border"><button class="inline-flex items-center control-sm rounded-control-sm border"><span>Save</span></button></div></main>';
+    const links = (k) => k.map((x) => `<link rel="stylesheet" href="dist/nowind.${x}.min.css">`).join("");
+    writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles", "shorthands"])}</head><body>${packBody}</body></html>`);
+    writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head>${links(["shorthands"])}</head><body>${packBody}</body></html>`);
+    const pk = lint("packs.html");
+    if (pk) errors.push(`templates.py --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: _LINKED and named_to_numeric in scripts/templates.py.`);
+    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.py --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in lint_examples.");
     rmSync(dir, { recursive: true, force: true });
   }
 
@@ -443,7 +466,9 @@ const BREAKS = [
   ["gap beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
   ["web font back in the theme", "theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
   ["Inter Field off Inter's baseline", "fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
-  ["core names a pack class", "nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .p-md { padding: 0; }"), "nowind.css: names .p-md"],
+  ["core names a pack class", "nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "nowind.css: names .control-sm"],
+  ["role class with no preview", "site/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
+  ["relief shown nowhere", "site/docs/materials.html", (s) => s.replaceAll("relief-etched ", ""), "shows no part with .relief-etched"],
   ["rule outside a sublayer", "roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "roles.css: has rules directly in @layer nowind"],
   ["ladder height the reset doesn't trim", "reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
   ["shorthand in an example", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm is in the shorthands pack"],

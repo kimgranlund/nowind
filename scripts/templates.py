@@ -784,16 +784,25 @@ PREVIEW = {
     "Borders, radius, shadow": lambda k: f'<span class="block size-8 p-0 bg-neutral-2 border border-neutral-6 {k}"></span>',
 }
 
+def _length_preview(k):
+    """A shell length drawn as a bar along its axis, clipped to the preview cell."""
+    if re.match(r"(max-)?w-", k):
+        return f'<span class="block overflow-hidden"><span class="block h-2 max-w-none rounded-xs bg-accent-1-9 {k}"></span></span>'
+    if k.startswith("top-"):
+        return f'<span class="relative block h-8 overflow-hidden"><span class="absolute start-0 {k} size-2 p-0 rounded-xs bg-accent-1-9"></span></span>'
+    return f'<span class="block h-8 overflow-hidden"><span class="block w-2 rounded-xs bg-accent-1-9 {k}"></span></span>'
+
+
 def _space_preview(k):
     if k.startswith("gap"):
         return f'<span class="flex {k}"><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span></span>'
     if re.match(r"(p|px|py|pt|pb)-", k):
         return f'<span class="inline-block rounded-xs bg-accent-1-4 {k}"><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span></span>'
-    return ""
+    return _length_preview(k)
 
 
 # The role page draws every role class it can show in a box, so the review renders each one (a role a page never
-# drew would drift unseen). Widths and motion read as their declarations.
+# drew would drift unseen): lengths as bars, motion on a swatch that moves on hover.
 ROLE_PREVIEW = {
     "Type": lambda k: f'<span class="{k} truncate">Aa</span>',
     "Typography": lambda k: f'<span class="{k} text-lg">Aa</span>',
@@ -801,6 +810,7 @@ ROLE_PREVIEW = {
     "Spacing": _space_preview,
     "Page grid and shell": _space_preview,
     "Controls and icons": lambda k: f'<input type="checkbox" checked aria-label="{k}" class="{k}">',
+    "Motion, anchors and select": lambda k: f'<span class="block size-4 p-0 rounded-xs bg-accent-1-9 transition hover:bg-accent-1-11 {k}"></span>',
 }
 
 CLASS_FILTER = """<script>
@@ -826,27 +836,24 @@ CLASS_FILTER = """<script>
 </script>
 """
 
-ROLE_CATS = {"Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"}
-ROLE_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)")
 
 PACK_FIX = {
     "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
-    "shorthands": "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, p-md is p-6).",
+    "shorthands": "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, h-control is h-8).",
     "recipes": "write the utility stack the recipe stands for (nowind.recipes.manifest.json lists it).",
 }
 _PACKS = None
 
 def pack_classes():
-    """Every class each opt-in pack defines, read from its dist file: {pack: set(classes)}."""
+    """Every base class each opt-in pack ships, from nowind.manifest.json's packs (decided by name in scripts/utilities.mjs),
+    and each recipe from nowind.recipes.manifest.json: {pack: set(classes)}."""
     global _PACKS
     if _PACKS is None:
-        unesc = lambda m: re.sub(r"\\(.)", r"\1", re.sub(r"\\([0-9a-fA-F]{1,6}) ?", lambda h: chr(int(h.group(1), 16)), m))
-        _PACKS = {}
-        core = open(os.path.join(OUT, "..", "..", "dist", "nowind.min.css")).read()
-        core = {unesc(m).split(":")[-1] for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", core)}
-        for k in ("roles", "shorthands", "recipes"):
-            css = open(os.path.join(OUT, "..", "..", "dist", f"nowind.{k}.min.css")).read()
-            _PACKS[k] = {unesc(m).split(":")[-1] for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", css)} - core
+        root = os.path.join(OUT, "..", "..")
+        m = json.load(open(os.path.join(root, "nowind.manifest.json")))["packs"]
+        rec = json.load(open(os.path.join(root, "nowind.recipes.manifest.json")))
+        _PACKS = {"roles": set(m["roles"]), "shorthands": set(m["shorthands"]),
+                  "recipes": {r["class"] for r in rec["classes"]}}
     return _PACKS
 
 
@@ -859,20 +866,10 @@ SCOPES = re.compile(r"(tier-|material-|relief-).+|text-chrome|caret|scope")
 
 
 def is_role(cat, k):
-    """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6, border-warning-7)."""
-    if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl", "icon-line") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|rounded-control-(sm|lg)|control-(square-)?(sm|lg)|gap-gutter(-half)?|gap-px", k):
-        return False  # icon sizes and control lengths are derived from the base size, like the space scale, not roles
-    if cat in ROLE_CATS or (cat != "Layout and misc" and ROLE_WORDS.search(k)):
-        return True
-    if cat in ("Text color", "Background color", "Border color"):
-        return not re.search(r"(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$", k)
-    if cat == "Type":
-        return not re.fullmatch(r"text-(xs|sm|base|lg|\d?xl)", k)
-    if cat == "Typography":
-        return k in ("font-body", "font-heading", "font-control")
-    if cat == "Motion, anchors and select":
-        return re.fullmatch(r"(duration|ease)-(fade|snappy|smooth|bouncy)", k) is not None
-    return False
+    """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6,
+    border-warning-7). The rule lives once, in isRoleClass in scripts/utilities.mjs: a role class ships in the roles pack,
+    or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope), which stays in the core."""
+    return k in pack_classes()["roles"] or SCOPES.fullmatch(k) is not None
 
 CLASS_PAGES = {
     False: ("classes.html", "Classes", "Regular classes",
@@ -1448,6 +1445,15 @@ SIZE_RE = re.compile(r"text-(xs|sm|base|lg|xl|[2-6]xl)")
 
 _RAW_SOURCES = None  # set by --lint-file: the pages before the defaults are expanded, for defaults_gap_audit
 _FILE_SOURCES = None  # set by --lint-file: (path, html) pairs checked in place of the examples
+_LINKED = None  # set by --lint-file: {path: the opt-in packs (roles, shorthands, recipes) its <link>s load}
+
+
+def named_to_numeric(body):
+    """An author's named space step (p-md) is an alias of a numeric one (p-6): the lint reads it as that step."""
+    steps = {k: v for k, v in re.findall(r"--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)", open(os.path.join(OUT, "..", "..", "theme", "theme.space.css")).read())}
+    num = lambda m: ("%g" % (float(steps[m.group(3)]) * 4))
+    pat = re.compile(r"(?<![\w-])(-?(?:p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)(-)(" + "|".join(steps) + r")(?![\w-])")
+    return re.sub(r'class="([^"]*)"', lambda c: 'class="' + pat.sub(lambda m: f"{m.group(1)}-{num(m)}", c.group(1)) + '"', body)
 
 
 def example_sources():
@@ -1956,7 +1962,11 @@ def lint_examples():
         for t in sorted({t for c in re.findall(r'class="([^"]*)"', h) for t in c.split()}):
             if t not in defined and not re.match(r"ph(-|$)", t):
                 pk = next((k for k, v in pack_classes().items() if t in v), None)
-                if pk:
+                if pk and _LINKED is not None and pk in _LINKED.get(w.split(" ")[0], set()):
+                    pass  # an author page that links the pack may use it
+                elif pk and _LINKED is not None:
+                    errors.append(f"{w}: class {t} is in the {pk} pack, which this page doesn't link. Fix: link dist/nowind.{pk}.min.css after dist/nowind.min.css, or {PACK_FIX[pk]}")
+                elif pk:
                     errors.append(f"{w}: class {t} is in the {pk} pack (dist/nowind.{pk}.min.css), which the examples don't link. Fix: {PACK_FIX[pk]}")
                 else:
                     errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (classes.md lists them; variants cover the steps in AGENTS.md).")
@@ -2279,11 +2289,13 @@ if "--lint-file" in sys.argv:
     paths = [a for a in sys.argv[sys.argv.index("--lint-file") + 1:] if not a.startswith("--")]
     if not paths:
         print("usage: python3 scripts/templates.py --lint-file page.html [more.html …]"); sys.exit(2)
-    srcs, raw = [], []
+    srcs, raw, _LINKED = [], [], {}
     for path in paths:
         text = open(path).read()
+        _LINKED[path] = {k for k in ("roles", "shorthands", "recipes") if re.search(rf'<link[^>]+href="[^"]*(nowind\.{k}(\.min)?|nowind\.all\.min|(?<![\w.]){k})\.css"', text)}
         body = text[text.index("<body"):] if "<body" in text else text
         body = re.sub(r"class='([^']*)'", r'class="\1"', body)  # one quote style for the rules below
+        body = named_to_numeric(body)
         srcs.append((path, expand_defaults(expand_recipes(body))))
         raw.append((path, expand_recipes(body)))
     _FILE_SOURCES, _RAW_SOURCES = srcs, raw

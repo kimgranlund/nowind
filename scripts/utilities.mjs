@@ -1242,10 +1242,11 @@ const GROUPS = [
 const SCOPE_CLASS = /^(tier-|material-|relief-)|^(text-chrome|caret|scope)$/;
 const ROLE_GROUPS = new Set(["Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"]);
 const ROLE_WORDS = /-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)/;
-const SHORTHAND = new RegExp(`^((h|size|min-w|px|ps|pe)-(control|nested)|control-(square-)?(sm|lg)|rounded-control-(sm|lg)|gap-gutter(-half)?|size-feature|ps-glyph|-?(p|m)[trblxyse]?-(${SPACE.join("|")})|(space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)-(${SPACE.join("|")}))$`);
+const SHORTHAND = new RegExp(`^((h|size|min-w|px|ps|pe)-(control|nested)|control-(square-)?(sm|lg)|rounded-control-(sm|lg)|gap-gutter(-half)?|size-feature|ps-glyph)$`);
+const NAMED_SPACE = new RegExp(`^(-?(p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)-(${SPACE.join("|")})$`);
 const groupOf = (c) => GROUPS.find(([, f]) => f(c, D.get(c) || ""))[0];
 function isRoleClass(c) {
-  if (/^icon(-|$)/.test(c) || SHORTHAND.test(c) || c === "gap-px") return false;
+  if (/^icon(-|$)/.test(c) || SHORTHAND.test(c) || NAMED_SPACE.test(c) || c === "gap-px") return false;
   const g = groupOf(c);
   if (ROLE_GROUPS.has(g) || (g !== "Layout and misc" && ROLE_WORDS.test(c))) return true;
   if (["Text color", "Background color", "Border color"].includes(g)) return !/(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$/.test(c);
@@ -1266,11 +1267,12 @@ const packOfRule = (line) => {
   if (found.size > 1) throw new Error(`utilities: a rule names classes from two packs: ${line.trim().slice(0, 160)}`);
   return [...found][0] || "core";
 };
-// Sublayers of nowind, so the core and the packs cascade the same whichever order a page links them in: each kind of
-// rule has its own sublayer, in the order one file would give it. A shorthand loses to any utility; a breakpoint
+// Sublayers of nowind, so the core and the packs cascade as one file did: each kind of rule has its own sublayer, in
+// the order one file gave it. A pack's base classes sit in base after the core's (a page links packs after the core),
+// as they sat late in the one file, so a compound rule (.control-sm > .icon) still wins by specificity; a breakpoint
 // variant beats every base class and the smaller breakpoints, from any file; interaction states (hover, focus, aria
 // states, group) come last, as their higher specificity made them win before.
-const SUB = ["shorthands", "base", ...BREAKPOINTS.map(([b]) => `bp-${b}`), ...CONTAINERS.map(([c]) => `cq-${c}`), "scroll", "state"];
+const SUB = ["base", ...BREAKPOINTS.map(([b]) => `bp-${b}`), ...CONTAINERS.map(([c]) => `cq-${c}`), "scroll", "state"];
 const SUB_ORDER = `@layer ${SUB.map((x) => `nowind.${x}`).join(", ")};\n`;
 const STATE_PREFIX = /^(hover|active|focus-visible|focus-within|has-focus|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-focus-within|group-open)$/;
 const subOf = (chain, line) => {
@@ -1298,7 +1300,7 @@ function splitPacks(block) {
     if (t === "}") { if (stack.length) stack.pop(); continue; }
     const p = packOfRule(line);
     const sub = subOf(stack, line);
-    files[p].push({ sub: p === "shorthands" && sub === "base" ? "shorthands" : sub, chain: [...stack], rule: line });
+    files[p].push({ sub, chain: [...stack], rule: line });
   }
   return files;
 }
@@ -1325,7 +1327,7 @@ writeFileSync(join(root, "defaults.css"), ORDER + SUB_ORDER + "\n" + css.slice(i
 writeFileSync(join(root, "nowind.css"), pack(parts.core));
 writeFileSync(join(root, "roles.css"), pack(parts.roles));
 const shorthandExtra = [...TRIM_RULES(H_ALL, [...H_ALL, ...SIZE_ALL]), `  :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }`];
-writeFileSync(join(root, "shorthands.css"), pack(parts.shorthands, ["@layer nowind.shorthands {", ...shorthandExtra, "}"]));
+writeFileSync(join(root, "shorthands.css"), pack(parts.shorthands, ["@layer reset {", ...shorthandExtra, "}"]));
 
 const manifest = {
   file: "nowind.css",
@@ -1395,6 +1397,11 @@ const manifest = {
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, h-control, kicker and type-role classes.",
   ],
+};
+manifest.packs = {
+  description: "The opt-in packs and the base classes each ships (PACK in scripts/utilities.mjs, decided by name, not read back from the output): roles in roles.css and dist/nowind.roles.min.css, shorthands in shorthands.css and dist/nowind.shorthands.min.css. Every other class is core (nowind.css), and the core names none of these.",
+  roles: [...PACK].filter(([, p]) => p === "roles").map(([c]) => c),
+  shorthands: [...PACK].filter(([, p]) => p === "shorthands").map(([c]) => c),
 };
 writeFileSync(join(root, "nowind.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 writeFileSync(join(root, "nowind.defaults.manifest.json"), JSON.stringify({

@@ -1,5 +1,5 @@
 @layer reset, defaults, styles, recipes, nowind;
-@layer nowind.shorthands, nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
 
 @layer reset {
   :where(:not(select):is(.h-6, .min-h-6, .h-7, .min-h-7, .btn, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-6, .min-h-6, .h-7, .min-h-7, .btn, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }

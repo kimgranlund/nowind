@@ -6327,7 +6327,7 @@
       "class": "p-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-3xs); --_inset: var(--space-3xs)",
       "page": "site/docs/classes.html#class-p-3xs"
     },
@@ -6335,7 +6335,7 @@
       "class": "p-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-2xs); --_inset: var(--space-2xs)",
       "page": "site/docs/classes.html#class-p-2xs"
     },
@@ -6343,7 +6343,7 @@
       "class": "p-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-xs); --_inset: var(--space-xs)",
       "page": "site/docs/classes.html#class-p-xs"
     },
@@ -6351,7 +6351,7 @@
       "class": "p-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-sm); --_inset: var(--space-sm)",
       "page": "site/docs/classes.html#class-p-sm"
     },
@@ -6359,7 +6359,7 @@
       "class": "p-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-md); --_inset: var(--space-md)",
       "page": "site/docs/classes.html#class-p-md"
     },
@@ -6367,7 +6367,7 @@
       "class": "p-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-lg); --_inset: var(--space-lg)",
       "page": "site/docs/classes.html#class-p-lg"
     },
@@ -6375,7 +6375,7 @@
       "class": "p-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-xl); --_inset: var(--space-xl)",
       "page": "site/docs/classes.html#class-p-xl"
     },
@@ -6383,7 +6383,7 @@
       "class": "p-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-2xl); --_inset: var(--space-2xl)",
       "page": "site/docs/classes.html#class-p-2xl"
     },
@@ -6391,7 +6391,7 @@
       "class": "p-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-3xl); --_inset: var(--space-3xl)",
       "page": "site/docs/classes.html#class-p-3xl"
     },
@@ -6399,7 +6399,7 @@
       "class": "p-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding: var(--space-4xl); --_inset: var(--space-4xl)",
       "page": "site/docs/classes.html#class-p-4xl"
     },
@@ -6695,7 +6695,7 @@
       "class": "pt-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-3xs)",
       "page": "site/docs/classes.html#class-pt-3xs"
     },
@@ -6703,7 +6703,7 @@
       "class": "pt-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-2xs)",
       "page": "site/docs/classes.html#class-pt-2xs"
     },
@@ -6711,7 +6711,7 @@
       "class": "pt-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-xs)",
       "page": "site/docs/classes.html#class-pt-xs"
     },
@@ -6719,7 +6719,7 @@
       "class": "pt-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-sm)",
       "page": "site/docs/classes.html#class-pt-sm"
     },
@@ -6727,7 +6727,7 @@
       "class": "pt-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-md)",
       "page": "site/docs/classes.html#class-pt-md"
     },
@@ -6735,7 +6735,7 @@
       "class": "pt-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-lg)",
       "page": "site/docs/classes.html#class-pt-lg"
     },
@@ -6743,7 +6743,7 @@
       "class": "pt-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-xl)",
       "page": "site/docs/classes.html#class-pt-xl"
     },
@@ -6751,7 +6751,7 @@
       "class": "pt-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-2xl)",
       "page": "site/docs/classes.html#class-pt-2xl"
     },
@@ -6759,7 +6759,7 @@
       "class": "pt-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-3xl)",
       "page": "site/docs/classes.html#class-pt-3xl"
     },
@@ -6767,7 +6767,7 @@
       "class": "pt-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-top: var(--space-4xl)",
       "page": "site/docs/classes.html#class-pt-4xl"
     },
@@ -7063,7 +7063,7 @@
       "class": "pr-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-3xs)",
       "page": "site/docs/classes.html#class-pr-3xs"
     },
@@ -7071,7 +7071,7 @@
       "class": "pr-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-2xs)",
       "page": "site/docs/classes.html#class-pr-2xs"
     },
@@ -7079,7 +7079,7 @@
       "class": "pr-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-xs)",
       "page": "site/docs/classes.html#class-pr-xs"
     },
@@ -7087,7 +7087,7 @@
       "class": "pr-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-sm)",
       "page": "site/docs/classes.html#class-pr-sm"
     },
@@ -7095,7 +7095,7 @@
       "class": "pr-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-md)",
       "page": "site/docs/classes.html#class-pr-md"
     },
@@ -7103,7 +7103,7 @@
       "class": "pr-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-lg)",
       "page": "site/docs/classes.html#class-pr-lg"
     },
@@ -7111,7 +7111,7 @@
       "class": "pr-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-xl)",
       "page": "site/docs/classes.html#class-pr-xl"
     },
@@ -7119,7 +7119,7 @@
       "class": "pr-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-2xl)",
       "page": "site/docs/classes.html#class-pr-2xl"
     },
@@ -7127,7 +7127,7 @@
       "class": "pr-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-3xl)",
       "page": "site/docs/classes.html#class-pr-3xl"
     },
@@ -7135,7 +7135,7 @@
       "class": "pr-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-right: var(--space-4xl)",
       "page": "site/docs/classes.html#class-pr-4xl"
     },
@@ -7431,7 +7431,7 @@
       "class": "pb-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-3xs)",
       "page": "site/docs/classes.html#class-pb-3xs"
     },
@@ -7439,7 +7439,7 @@
       "class": "pb-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-2xs)",
       "page": "site/docs/classes.html#class-pb-2xs"
     },
@@ -7447,7 +7447,7 @@
       "class": "pb-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-xs)",
       "page": "site/docs/classes.html#class-pb-xs"
     },
@@ -7455,7 +7455,7 @@
       "class": "pb-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-sm)",
       "page": "site/docs/classes.html#class-pb-sm"
     },
@@ -7463,7 +7463,7 @@
       "class": "pb-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-md)",
       "page": "site/docs/classes.html#class-pb-md"
     },
@@ -7471,7 +7471,7 @@
       "class": "pb-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-lg)",
       "page": "site/docs/classes.html#class-pb-lg"
     },
@@ -7479,7 +7479,7 @@
       "class": "pb-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-xl)",
       "page": "site/docs/classes.html#class-pb-xl"
     },
@@ -7487,7 +7487,7 @@
       "class": "pb-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-2xl)",
       "page": "site/docs/classes.html#class-pb-2xl"
     },
@@ -7495,7 +7495,7 @@
       "class": "pb-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-3xl)",
       "page": "site/docs/classes.html#class-pb-3xl"
     },
@@ -7503,7 +7503,7 @@
       "class": "pb-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-bottom: var(--space-4xl)",
       "page": "site/docs/classes.html#class-pb-4xl"
     },
@@ -7799,7 +7799,7 @@
       "class": "pl-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-3xs)",
       "page": "site/docs/classes.html#class-pl-3xs"
     },
@@ -7807,7 +7807,7 @@
       "class": "pl-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-2xs)",
       "page": "site/docs/classes.html#class-pl-2xs"
     },
@@ -7815,7 +7815,7 @@
       "class": "pl-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-xs)",
       "page": "site/docs/classes.html#class-pl-xs"
     },
@@ -7823,7 +7823,7 @@
       "class": "pl-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-sm)",
       "page": "site/docs/classes.html#class-pl-sm"
     },
@@ -7831,7 +7831,7 @@
       "class": "pl-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-md)",
       "page": "site/docs/classes.html#class-pl-md"
     },
@@ -7839,7 +7839,7 @@
       "class": "pl-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-lg)",
       "page": "site/docs/classes.html#class-pl-lg"
     },
@@ -7847,7 +7847,7 @@
       "class": "pl-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-xl)",
       "page": "site/docs/classes.html#class-pl-xl"
     },
@@ -7855,7 +7855,7 @@
       "class": "pl-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-2xl)",
       "page": "site/docs/classes.html#class-pl-2xl"
     },
@@ -7863,7 +7863,7 @@
       "class": "pl-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-3xl)",
       "page": "site/docs/classes.html#class-pl-3xl"
     },
@@ -7871,7 +7871,7 @@
       "class": "pl-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-left: var(--space-4xl)",
       "page": "site/docs/classes.html#class-pl-4xl"
     },
@@ -8167,7 +8167,7 @@
       "class": "px-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-3xs)",
       "page": "site/docs/classes.html#class-px-3xs"
     },
@@ -8175,7 +8175,7 @@
       "class": "px-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-2xs)",
       "page": "site/docs/classes.html#class-px-2xs"
     },
@@ -8183,7 +8183,7 @@
       "class": "px-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-xs)",
       "page": "site/docs/classes.html#class-px-xs"
     },
@@ -8191,7 +8191,7 @@
       "class": "px-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-sm)",
       "page": "site/docs/classes.html#class-px-sm"
     },
@@ -8199,7 +8199,7 @@
       "class": "px-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-md)",
       "page": "site/docs/classes.html#class-px-md"
     },
@@ -8207,7 +8207,7 @@
       "class": "px-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-lg)",
       "page": "site/docs/classes.html#class-px-lg"
     },
@@ -8215,7 +8215,7 @@
       "class": "px-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-xl)",
       "page": "site/docs/classes.html#class-px-xl"
     },
@@ -8223,7 +8223,7 @@
       "class": "px-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-2xl)",
       "page": "site/docs/classes.html#class-px-2xl"
     },
@@ -8231,7 +8231,7 @@
       "class": "px-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-3xl)",
       "page": "site/docs/classes.html#class-px-3xl"
     },
@@ -8239,7 +8239,7 @@
       "class": "px-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline: var(--space-4xl)",
       "page": "site/docs/classes.html#class-px-4xl"
     },
@@ -8535,7 +8535,7 @@
       "class": "py-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-3xs)",
       "page": "site/docs/classes.html#class-py-3xs"
     },
@@ -8543,7 +8543,7 @@
       "class": "py-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-2xs)",
       "page": "site/docs/classes.html#class-py-2xs"
     },
@@ -8551,7 +8551,7 @@
       "class": "py-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-xs)",
       "page": "site/docs/classes.html#class-py-xs"
     },
@@ -8559,7 +8559,7 @@
       "class": "py-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-sm)",
       "page": "site/docs/classes.html#class-py-sm"
     },
@@ -8567,7 +8567,7 @@
       "class": "py-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-md)",
       "page": "site/docs/classes.html#class-py-md"
     },
@@ -8575,7 +8575,7 @@
       "class": "py-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-lg)",
       "page": "site/docs/classes.html#class-py-lg"
     },
@@ -8583,7 +8583,7 @@
       "class": "py-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-xl)",
       "page": "site/docs/classes.html#class-py-xl"
     },
@@ -8591,7 +8591,7 @@
       "class": "py-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-2xl)",
       "page": "site/docs/classes.html#class-py-2xl"
     },
@@ -8599,7 +8599,7 @@
       "class": "py-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-3xl)",
       "page": "site/docs/classes.html#class-py-3xl"
     },
@@ -8607,7 +8607,7 @@
       "class": "py-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-block: var(--space-4xl)",
       "page": "site/docs/classes.html#class-py-4xl"
     },
@@ -8895,7 +8895,7 @@
       "class": "ps-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-3xs)",
       "page": "site/docs/classes.html#class-ps-3xs"
     },
@@ -8903,7 +8903,7 @@
       "class": "ps-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-2xs)",
       "page": "site/docs/classes.html#class-ps-2xs"
     },
@@ -8911,7 +8911,7 @@
       "class": "ps-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-xs)",
       "page": "site/docs/classes.html#class-ps-xs"
     },
@@ -8919,7 +8919,7 @@
       "class": "ps-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-sm)",
       "page": "site/docs/classes.html#class-ps-sm"
     },
@@ -8927,7 +8927,7 @@
       "class": "ps-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-md)",
       "page": "site/docs/classes.html#class-ps-md"
     },
@@ -8935,7 +8935,7 @@
       "class": "ps-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-lg)",
       "page": "site/docs/classes.html#class-ps-lg"
     },
@@ -8943,7 +8943,7 @@
       "class": "ps-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-xl)",
       "page": "site/docs/classes.html#class-ps-xl"
     },
@@ -8951,7 +8951,7 @@
       "class": "ps-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-2xl)",
       "page": "site/docs/classes.html#class-ps-2xl"
     },
@@ -8959,7 +8959,7 @@
       "class": "ps-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-3xl)",
       "page": "site/docs/classes.html#class-ps-3xl"
     },
@@ -8967,7 +8967,7 @@
       "class": "ps-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-start: var(--space-4xl)",
       "page": "site/docs/classes.html#class-ps-4xl"
     },
@@ -9255,7 +9255,7 @@
       "class": "pe-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-3xs)",
       "page": "site/docs/classes.html#class-pe-3xs"
     },
@@ -9263,7 +9263,7 @@
       "class": "pe-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-2xs)",
       "page": "site/docs/classes.html#class-pe-2xs"
     },
@@ -9271,7 +9271,7 @@
       "class": "pe-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-xs)",
       "page": "site/docs/classes.html#class-pe-xs"
     },
@@ -9279,7 +9279,7 @@
       "class": "pe-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-sm)",
       "page": "site/docs/classes.html#class-pe-sm"
     },
@@ -9287,7 +9287,7 @@
       "class": "pe-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-md)",
       "page": "site/docs/classes.html#class-pe-md"
     },
@@ -9295,7 +9295,7 @@
       "class": "pe-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-lg)",
       "page": "site/docs/classes.html#class-pe-lg"
     },
@@ -9303,7 +9303,7 @@
       "class": "pe-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-xl)",
       "page": "site/docs/classes.html#class-pe-xl"
     },
@@ -9311,7 +9311,7 @@
       "class": "pe-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-2xl)",
       "page": "site/docs/classes.html#class-pe-2xl"
     },
@@ -9319,7 +9319,7 @@
       "class": "pe-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-3xl)",
       "page": "site/docs/classes.html#class-pe-3xl"
     },
@@ -9327,7 +9327,7 @@
       "class": "pe-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "padding-inline-end: var(--space-4xl)",
       "page": "site/docs/classes.html#class-pe-4xl"
     },
@@ -9623,7 +9623,7 @@
       "class": "m-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-3xs)",
       "page": "site/docs/classes.html#class-m-3xs"
     },
@@ -9631,7 +9631,7 @@
       "class": "m-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-2xs)",
       "page": "site/docs/classes.html#class-m-2xs"
     },
@@ -9639,7 +9639,7 @@
       "class": "m-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-xs)",
       "page": "site/docs/classes.html#class-m-xs"
     },
@@ -9647,7 +9647,7 @@
       "class": "m-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-sm)",
       "page": "site/docs/classes.html#class-m-sm"
     },
@@ -9655,7 +9655,7 @@
       "class": "m-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-md)",
       "page": "site/docs/classes.html#class-m-md"
     },
@@ -9663,7 +9663,7 @@
       "class": "m-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-lg)",
       "page": "site/docs/classes.html#class-m-lg"
     },
@@ -9671,7 +9671,7 @@
       "class": "m-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-xl)",
       "page": "site/docs/classes.html#class-m-xl"
     },
@@ -9679,7 +9679,7 @@
       "class": "m-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-2xl)",
       "page": "site/docs/classes.html#class-m-2xl"
     },
@@ -9687,7 +9687,7 @@
       "class": "m-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-3xl)",
       "page": "site/docs/classes.html#class-m-3xl"
     },
@@ -9695,7 +9695,7 @@
       "class": "m-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: var(--space-4xl)",
       "page": "site/docs/classes.html#class-m-4xl"
     },
@@ -9991,7 +9991,7 @@
       "class": "mt-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-3xs)",
       "page": "site/docs/classes.html#class-mt-3xs"
     },
@@ -9999,7 +9999,7 @@
       "class": "mt-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-2xs)",
       "page": "site/docs/classes.html#class-mt-2xs"
     },
@@ -10007,7 +10007,7 @@
       "class": "mt-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-xs)",
       "page": "site/docs/classes.html#class-mt-xs"
     },
@@ -10015,7 +10015,7 @@
       "class": "mt-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-sm)",
       "page": "site/docs/classes.html#class-mt-sm"
     },
@@ -10023,7 +10023,7 @@
       "class": "mt-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-md)",
       "page": "site/docs/classes.html#class-mt-md"
     },
@@ -10031,7 +10031,7 @@
       "class": "mt-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-lg)",
       "page": "site/docs/classes.html#class-mt-lg"
     },
@@ -10039,7 +10039,7 @@
       "class": "mt-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-xl)",
       "page": "site/docs/classes.html#class-mt-xl"
     },
@@ -10047,7 +10047,7 @@
       "class": "mt-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-2xl)",
       "page": "site/docs/classes.html#class-mt-2xl"
     },
@@ -10055,7 +10055,7 @@
       "class": "mt-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-3xl)",
       "page": "site/docs/classes.html#class-mt-3xl"
     },
@@ -10063,7 +10063,7 @@
       "class": "mt-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: var(--space-4xl)",
       "page": "site/docs/classes.html#class-mt-4xl"
     },
@@ -10359,7 +10359,7 @@
       "class": "mr-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-3xs)",
       "page": "site/docs/classes.html#class-mr-3xs"
     },
@@ -10367,7 +10367,7 @@
       "class": "mr-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-2xs)",
       "page": "site/docs/classes.html#class-mr-2xs"
     },
@@ -10375,7 +10375,7 @@
       "class": "mr-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-xs)",
       "page": "site/docs/classes.html#class-mr-xs"
     },
@@ -10383,7 +10383,7 @@
       "class": "mr-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-sm)",
       "page": "site/docs/classes.html#class-mr-sm"
     },
@@ -10391,7 +10391,7 @@
       "class": "mr-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-md)",
       "page": "site/docs/classes.html#class-mr-md"
     },
@@ -10399,7 +10399,7 @@
       "class": "mr-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-lg)",
       "page": "site/docs/classes.html#class-mr-lg"
     },
@@ -10407,7 +10407,7 @@
       "class": "mr-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-xl)",
       "page": "site/docs/classes.html#class-mr-xl"
     },
@@ -10415,7 +10415,7 @@
       "class": "mr-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-2xl)",
       "page": "site/docs/classes.html#class-mr-2xl"
     },
@@ -10423,7 +10423,7 @@
       "class": "mr-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-3xl)",
       "page": "site/docs/classes.html#class-mr-3xl"
     },
@@ -10431,7 +10431,7 @@
       "class": "mr-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: var(--space-4xl)",
       "page": "site/docs/classes.html#class-mr-4xl"
     },
@@ -10727,7 +10727,7 @@
       "class": "mb-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-3xs)",
       "page": "site/docs/classes.html#class-mb-3xs"
     },
@@ -10735,7 +10735,7 @@
       "class": "mb-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-2xs)",
       "page": "site/docs/classes.html#class-mb-2xs"
     },
@@ -10743,7 +10743,7 @@
       "class": "mb-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-xs)",
       "page": "site/docs/classes.html#class-mb-xs"
     },
@@ -10751,7 +10751,7 @@
       "class": "mb-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-sm)",
       "page": "site/docs/classes.html#class-mb-sm"
     },
@@ -10759,7 +10759,7 @@
       "class": "mb-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-md)",
       "page": "site/docs/classes.html#class-mb-md"
     },
@@ -10767,7 +10767,7 @@
       "class": "mb-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-lg)",
       "page": "site/docs/classes.html#class-mb-lg"
     },
@@ -10775,7 +10775,7 @@
       "class": "mb-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-xl)",
       "page": "site/docs/classes.html#class-mb-xl"
     },
@@ -10783,7 +10783,7 @@
       "class": "mb-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-2xl)",
       "page": "site/docs/classes.html#class-mb-2xl"
     },
@@ -10791,7 +10791,7 @@
       "class": "mb-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-3xl)",
       "page": "site/docs/classes.html#class-mb-3xl"
     },
@@ -10799,7 +10799,7 @@
       "class": "mb-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: var(--space-4xl)",
       "page": "site/docs/classes.html#class-mb-4xl"
     },
@@ -11095,7 +11095,7 @@
       "class": "ml-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-3xs)",
       "page": "site/docs/classes.html#class-ml-3xs"
     },
@@ -11103,7 +11103,7 @@
       "class": "ml-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-2xs)",
       "page": "site/docs/classes.html#class-ml-2xs"
     },
@@ -11111,7 +11111,7 @@
       "class": "ml-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-xs)",
       "page": "site/docs/classes.html#class-ml-xs"
     },
@@ -11119,7 +11119,7 @@
       "class": "ml-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-sm)",
       "page": "site/docs/classes.html#class-ml-sm"
     },
@@ -11127,7 +11127,7 @@
       "class": "ml-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-md)",
       "page": "site/docs/classes.html#class-ml-md"
     },
@@ -11135,7 +11135,7 @@
       "class": "ml-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-lg)",
       "page": "site/docs/classes.html#class-ml-lg"
     },
@@ -11143,7 +11143,7 @@
       "class": "ml-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-xl)",
       "page": "site/docs/classes.html#class-ml-xl"
     },
@@ -11151,7 +11151,7 @@
       "class": "ml-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-2xl)",
       "page": "site/docs/classes.html#class-ml-2xl"
     },
@@ -11159,7 +11159,7 @@
       "class": "ml-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-3xl)",
       "page": "site/docs/classes.html#class-ml-3xl"
     },
@@ -11167,7 +11167,7 @@
       "class": "ml-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: var(--space-4xl)",
       "page": "site/docs/classes.html#class-ml-4xl"
     },
@@ -11463,7 +11463,7 @@
       "class": "mx-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-3xs)",
       "page": "site/docs/classes.html#class-mx-3xs"
     },
@@ -11471,7 +11471,7 @@
       "class": "mx-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-2xs)",
       "page": "site/docs/classes.html#class-mx-2xs"
     },
@@ -11479,7 +11479,7 @@
       "class": "mx-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-xs)",
       "page": "site/docs/classes.html#class-mx-xs"
     },
@@ -11487,7 +11487,7 @@
       "class": "mx-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-sm)",
       "page": "site/docs/classes.html#class-mx-sm"
     },
@@ -11495,7 +11495,7 @@
       "class": "mx-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-md)",
       "page": "site/docs/classes.html#class-mx-md"
     },
@@ -11503,7 +11503,7 @@
       "class": "mx-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-lg)",
       "page": "site/docs/classes.html#class-mx-lg"
     },
@@ -11511,7 +11511,7 @@
       "class": "mx-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-xl)",
       "page": "site/docs/classes.html#class-mx-xl"
     },
@@ -11519,7 +11519,7 @@
       "class": "mx-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-2xl)",
       "page": "site/docs/classes.html#class-mx-2xl"
     },
@@ -11527,7 +11527,7 @@
       "class": "mx-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-3xl)",
       "page": "site/docs/classes.html#class-mx-3xl"
     },
@@ -11535,7 +11535,7 @@
       "class": "mx-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: var(--space-4xl)",
       "page": "site/docs/classes.html#class-mx-4xl"
     },
@@ -11831,7 +11831,7 @@
       "class": "my-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-3xs)",
       "page": "site/docs/classes.html#class-my-3xs"
     },
@@ -11839,7 +11839,7 @@
       "class": "my-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-2xs)",
       "page": "site/docs/classes.html#class-my-2xs"
     },
@@ -11847,7 +11847,7 @@
       "class": "my-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-xs)",
       "page": "site/docs/classes.html#class-my-xs"
     },
@@ -11855,7 +11855,7 @@
       "class": "my-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-sm)",
       "page": "site/docs/classes.html#class-my-sm"
     },
@@ -11863,7 +11863,7 @@
       "class": "my-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-md)",
       "page": "site/docs/classes.html#class-my-md"
     },
@@ -11871,7 +11871,7 @@
       "class": "my-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-lg)",
       "page": "site/docs/classes.html#class-my-lg"
     },
@@ -11879,7 +11879,7 @@
       "class": "my-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-xl)",
       "page": "site/docs/classes.html#class-my-xl"
     },
@@ -11887,7 +11887,7 @@
       "class": "my-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-2xl)",
       "page": "site/docs/classes.html#class-my-2xl"
     },
@@ -11895,7 +11895,7 @@
       "class": "my-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-3xl)",
       "page": "site/docs/classes.html#class-my-3xl"
     },
@@ -11903,7 +11903,7 @@
       "class": "my-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: var(--space-4xl)",
       "page": "site/docs/classes.html#class-my-4xl"
     },
@@ -12199,7 +12199,7 @@
       "class": "ms-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-3xs)",
       "page": "site/docs/classes.html#class-ms-3xs"
     },
@@ -12207,7 +12207,7 @@
       "class": "ms-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-2xs)",
       "page": "site/docs/classes.html#class-ms-2xs"
     },
@@ -12215,7 +12215,7 @@
       "class": "ms-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-xs)",
       "page": "site/docs/classes.html#class-ms-xs"
     },
@@ -12223,7 +12223,7 @@
       "class": "ms-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-sm)",
       "page": "site/docs/classes.html#class-ms-sm"
     },
@@ -12231,7 +12231,7 @@
       "class": "ms-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-md)",
       "page": "site/docs/classes.html#class-ms-md"
     },
@@ -12239,7 +12239,7 @@
       "class": "ms-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-lg)",
       "page": "site/docs/classes.html#class-ms-lg"
     },
@@ -12247,7 +12247,7 @@
       "class": "ms-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-xl)",
       "page": "site/docs/classes.html#class-ms-xl"
     },
@@ -12255,7 +12255,7 @@
       "class": "ms-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-2xl)",
       "page": "site/docs/classes.html#class-ms-2xl"
     },
@@ -12263,7 +12263,7 @@
       "class": "ms-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-3xl)",
       "page": "site/docs/classes.html#class-ms-3xl"
     },
@@ -12271,7 +12271,7 @@
       "class": "ms-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: var(--space-4xl)",
       "page": "site/docs/classes.html#class-ms-4xl"
     },
@@ -12567,7 +12567,7 @@
       "class": "me-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-3xs)",
       "page": "site/docs/classes.html#class-me-3xs"
     },
@@ -12575,7 +12575,7 @@
       "class": "me-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-2xs)",
       "page": "site/docs/classes.html#class-me-2xs"
     },
@@ -12583,7 +12583,7 @@
       "class": "me-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-xs)",
       "page": "site/docs/classes.html#class-me-xs"
     },
@@ -12591,7 +12591,7 @@
       "class": "me-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-sm)",
       "page": "site/docs/classes.html#class-me-sm"
     },
@@ -12599,7 +12599,7 @@
       "class": "me-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-md)",
       "page": "site/docs/classes.html#class-me-md"
     },
@@ -12607,7 +12607,7 @@
       "class": "me-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-lg)",
       "page": "site/docs/classes.html#class-me-lg"
     },
@@ -12615,7 +12615,7 @@
       "class": "me-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-xl)",
       "page": "site/docs/classes.html#class-me-xl"
     },
@@ -12623,7 +12623,7 @@
       "class": "me-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-2xl)",
       "page": "site/docs/classes.html#class-me-2xl"
     },
@@ -12631,7 +12631,7 @@
       "class": "me-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-3xl)",
       "page": "site/docs/classes.html#class-me-3xl"
     },
@@ -12639,7 +12639,7 @@
       "class": "me-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: var(--space-4xl)",
       "page": "site/docs/classes.html#class-me-4xl"
     },
@@ -12927,7 +12927,7 @@
       "class": "-m-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--m-3xs"
     },
@@ -12935,7 +12935,7 @@
       "class": "-m-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--m-2xs"
     },
@@ -12943,7 +12943,7 @@
       "class": "-m-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--m-xs"
     },
@@ -12951,7 +12951,7 @@
       "class": "-m-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--m-sm"
     },
@@ -12959,7 +12959,7 @@
       "class": "-m-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--m-md"
     },
@@ -12967,7 +12967,7 @@
       "class": "-m-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--m-lg"
     },
@@ -12975,7 +12975,7 @@
       "class": "-m-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--m-xl"
     },
@@ -12983,7 +12983,7 @@
       "class": "-m-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--m-2xl"
     },
@@ -12991,7 +12991,7 @@
       "class": "-m-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--m-3xl"
     },
@@ -12999,7 +12999,7 @@
       "class": "-m-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--m-4xl"
     },
@@ -13295,7 +13295,7 @@
       "class": "-mt-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--mt-3xs"
     },
@@ -13303,7 +13303,7 @@
       "class": "-mt-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--mt-2xs"
     },
@@ -13311,7 +13311,7 @@
       "class": "-mt-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--mt-xs"
     },
@@ -13319,7 +13319,7 @@
       "class": "-mt-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--mt-sm"
     },
@@ -13327,7 +13327,7 @@
       "class": "-mt-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--mt-md"
     },
@@ -13335,7 +13335,7 @@
       "class": "-mt-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--mt-lg"
     },
@@ -13343,7 +13343,7 @@
       "class": "-mt-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--mt-xl"
     },
@@ -13351,7 +13351,7 @@
       "class": "-mt-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--mt-2xl"
     },
@@ -13359,7 +13359,7 @@
       "class": "-mt-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--mt-3xl"
     },
@@ -13367,7 +13367,7 @@
       "class": "-mt-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-top: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--mt-4xl"
     },
@@ -13663,7 +13663,7 @@
       "class": "-mr-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--mr-3xs"
     },
@@ -13671,7 +13671,7 @@
       "class": "-mr-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--mr-2xs"
     },
@@ -13679,7 +13679,7 @@
       "class": "-mr-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--mr-xs"
     },
@@ -13687,7 +13687,7 @@
       "class": "-mr-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--mr-sm"
     },
@@ -13695,7 +13695,7 @@
       "class": "-mr-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--mr-md"
     },
@@ -13703,7 +13703,7 @@
       "class": "-mr-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--mr-lg"
     },
@@ -13711,7 +13711,7 @@
       "class": "-mr-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--mr-xl"
     },
@@ -13719,7 +13719,7 @@
       "class": "-mr-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--mr-2xl"
     },
@@ -13727,7 +13727,7 @@
       "class": "-mr-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--mr-3xl"
     },
@@ -13735,7 +13735,7 @@
       "class": "-mr-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-right: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--mr-4xl"
     },
@@ -14031,7 +14031,7 @@
       "class": "-mb-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--mb-3xs"
     },
@@ -14039,7 +14039,7 @@
       "class": "-mb-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--mb-2xs"
     },
@@ -14047,7 +14047,7 @@
       "class": "-mb-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--mb-xs"
     },
@@ -14055,7 +14055,7 @@
       "class": "-mb-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--mb-sm"
     },
@@ -14063,7 +14063,7 @@
       "class": "-mb-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--mb-md"
     },
@@ -14071,7 +14071,7 @@
       "class": "-mb-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--mb-lg"
     },
@@ -14079,7 +14079,7 @@
       "class": "-mb-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--mb-xl"
     },
@@ -14087,7 +14087,7 @@
       "class": "-mb-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--mb-2xl"
     },
@@ -14095,7 +14095,7 @@
       "class": "-mb-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--mb-3xl"
     },
@@ -14103,7 +14103,7 @@
       "class": "-mb-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-bottom: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--mb-4xl"
     },
@@ -14399,7 +14399,7 @@
       "class": "-ml-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--ml-3xs"
     },
@@ -14407,7 +14407,7 @@
       "class": "-ml-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--ml-2xs"
     },
@@ -14415,7 +14415,7 @@
       "class": "-ml-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--ml-xs"
     },
@@ -14423,7 +14423,7 @@
       "class": "-ml-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--ml-sm"
     },
@@ -14431,7 +14431,7 @@
       "class": "-ml-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--ml-md"
     },
@@ -14439,7 +14439,7 @@
       "class": "-ml-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--ml-lg"
     },
@@ -14447,7 +14447,7 @@
       "class": "-ml-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--ml-xl"
     },
@@ -14455,7 +14455,7 @@
       "class": "-ml-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--ml-2xl"
     },
@@ -14463,7 +14463,7 @@
       "class": "-ml-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--ml-3xl"
     },
@@ -14471,7 +14471,7 @@
       "class": "-ml-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-left: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--ml-4xl"
     },
@@ -14767,7 +14767,7 @@
       "class": "-mx-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--mx-3xs"
     },
@@ -14775,7 +14775,7 @@
       "class": "-mx-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--mx-2xs"
     },
@@ -14783,7 +14783,7 @@
       "class": "-mx-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--mx-xs"
     },
@@ -14791,7 +14791,7 @@
       "class": "-mx-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--mx-sm"
     },
@@ -14799,7 +14799,7 @@
       "class": "-mx-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--mx-md"
     },
@@ -14807,7 +14807,7 @@
       "class": "-mx-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--mx-lg"
     },
@@ -14815,7 +14815,7 @@
       "class": "-mx-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--mx-xl"
     },
@@ -14823,7 +14823,7 @@
       "class": "-mx-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--mx-2xl"
     },
@@ -14831,7 +14831,7 @@
       "class": "-mx-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--mx-3xl"
     },
@@ -14839,7 +14839,7 @@
       "class": "-mx-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--mx-4xl"
     },
@@ -15135,7 +15135,7 @@
       "class": "-my-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--my-3xs"
     },
@@ -15143,7 +15143,7 @@
       "class": "-my-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--my-2xs"
     },
@@ -15151,7 +15151,7 @@
       "class": "-my-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--my-xs"
     },
@@ -15159,7 +15159,7 @@
       "class": "-my-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--my-sm"
     },
@@ -15167,7 +15167,7 @@
       "class": "-my-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--my-md"
     },
@@ -15175,7 +15175,7 @@
       "class": "-my-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--my-lg"
     },
@@ -15183,7 +15183,7 @@
       "class": "-my-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--my-xl"
     },
@@ -15191,7 +15191,7 @@
       "class": "-my-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--my-2xl"
     },
@@ -15199,7 +15199,7 @@
       "class": "-my-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--my-3xl"
     },
@@ -15207,7 +15207,7 @@
       "class": "-my-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-block: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--my-4xl"
     },
@@ -15503,7 +15503,7 @@
       "class": "-ms-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--ms-3xs"
     },
@@ -15511,7 +15511,7 @@
       "class": "-ms-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--ms-2xs"
     },
@@ -15519,7 +15519,7 @@
       "class": "-ms-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--ms-xs"
     },
@@ -15527,7 +15527,7 @@
       "class": "-ms-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--ms-sm"
     },
@@ -15535,7 +15535,7 @@
       "class": "-ms-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--ms-md"
     },
@@ -15543,7 +15543,7 @@
       "class": "-ms-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--ms-lg"
     },
@@ -15551,7 +15551,7 @@
       "class": "-ms-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--ms-xl"
     },
@@ -15559,7 +15559,7 @@
       "class": "-ms-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--ms-2xl"
     },
@@ -15567,7 +15567,7 @@
       "class": "-ms-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--ms-3xl"
     },
@@ -15575,7 +15575,7 @@
       "class": "-ms-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-start: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--ms-4xl"
     },
@@ -15871,7 +15871,7 @@
       "class": "-me-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-3xs) * -1)",
       "page": "site/docs/classes.html#class--me-3xs"
     },
@@ -15879,7 +15879,7 @@
       "class": "-me-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-2xs) * -1)",
       "page": "site/docs/classes.html#class--me-2xs"
     },
@@ -15887,7 +15887,7 @@
       "class": "-me-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-xs) * -1)",
       "page": "site/docs/classes.html#class--me-xs"
     },
@@ -15895,7 +15895,7 @@
       "class": "-me-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-sm) * -1)",
       "page": "site/docs/classes.html#class--me-sm"
     },
@@ -15903,7 +15903,7 @@
       "class": "-me-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-md) * -1)",
       "page": "site/docs/classes.html#class--me-md"
     },
@@ -15911,7 +15911,7 @@
       "class": "-me-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-lg) * -1)",
       "page": "site/docs/classes.html#class--me-lg"
     },
@@ -15919,7 +15919,7 @@
       "class": "-me-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-xl) * -1)",
       "page": "site/docs/classes.html#class--me-xl"
     },
@@ -15927,7 +15927,7 @@
       "class": "-me-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-2xl) * -1)",
       "page": "site/docs/classes.html#class--me-2xl"
     },
@@ -15935,7 +15935,7 @@
       "class": "-me-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-3xl) * -1)",
       "page": "site/docs/classes.html#class--me-3xl"
     },
@@ -15943,7 +15943,7 @@
       "class": "-me-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "margin-inline-end: calc(var(--space-4xl) * -1)",
       "page": "site/docs/classes.html#class--me-4xl"
     },
@@ -16263,7 +16263,7 @@
       "class": "gap-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-3xs)",
       "page": "site/docs/classes.html#class-gap-3xs"
     },
@@ -16271,7 +16271,7 @@
       "class": "gap-x-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-3xs)",
       "page": "site/docs/classes.html#class-gap-x-3xs"
     },
@@ -16279,7 +16279,7 @@
       "class": "gap-y-3xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-3xs)",
       "page": "site/docs/classes.html#class-gap-y-3xs"
     },
@@ -16287,7 +16287,7 @@
       "class": "gap-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-2xs)",
       "page": "site/docs/classes.html#class-gap-2xs"
     },
@@ -16295,7 +16295,7 @@
       "class": "gap-x-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-2xs)",
       "page": "site/docs/classes.html#class-gap-x-2xs"
     },
@@ -16303,7 +16303,7 @@
       "class": "gap-y-2xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-2xs)",
       "page": "site/docs/classes.html#class-gap-y-2xs"
     },
@@ -16311,7 +16311,7 @@
       "class": "gap-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-xs)",
       "page": "site/docs/classes.html#class-gap-xs"
     },
@@ -16319,7 +16319,7 @@
       "class": "gap-x-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-xs)",
       "page": "site/docs/classes.html#class-gap-x-xs"
     },
@@ -16327,7 +16327,7 @@
       "class": "gap-y-xs",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-xs)",
       "page": "site/docs/classes.html#class-gap-y-xs"
     },
@@ -16335,7 +16335,7 @@
       "class": "gap-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-sm)",
       "page": "site/docs/classes.html#class-gap-sm"
     },
@@ -16343,7 +16343,7 @@
       "class": "gap-x-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-sm)",
       "page": "site/docs/classes.html#class-gap-x-sm"
     },
@@ -16351,7 +16351,7 @@
       "class": "gap-y-sm",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-sm)",
       "page": "site/docs/classes.html#class-gap-y-sm"
     },
@@ -16359,7 +16359,7 @@
       "class": "gap-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-md)",
       "page": "site/docs/classes.html#class-gap-md"
     },
@@ -16367,7 +16367,7 @@
       "class": "gap-x-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-md)",
       "page": "site/docs/classes.html#class-gap-x-md"
     },
@@ -16375,7 +16375,7 @@
       "class": "gap-y-md",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-md)",
       "page": "site/docs/classes.html#class-gap-y-md"
     },
@@ -16383,7 +16383,7 @@
       "class": "gap-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-lg)",
       "page": "site/docs/classes.html#class-gap-lg"
     },
@@ -16391,7 +16391,7 @@
       "class": "gap-x-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-lg)",
       "page": "site/docs/classes.html#class-gap-x-lg"
     },
@@ -16399,7 +16399,7 @@
       "class": "gap-y-lg",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-lg)",
       "page": "site/docs/classes.html#class-gap-y-lg"
     },
@@ -16407,7 +16407,7 @@
       "class": "gap-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-xl)",
       "page": "site/docs/classes.html#class-gap-xl"
     },
@@ -16415,7 +16415,7 @@
       "class": "gap-x-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-xl)",
       "page": "site/docs/classes.html#class-gap-x-xl"
     },
@@ -16423,7 +16423,7 @@
       "class": "gap-y-xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-xl)",
       "page": "site/docs/classes.html#class-gap-y-xl"
     },
@@ -16431,7 +16431,7 @@
       "class": "gap-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-2xl)",
       "page": "site/docs/classes.html#class-gap-2xl"
     },
@@ -16439,7 +16439,7 @@
       "class": "gap-x-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-2xl)",
       "page": "site/docs/classes.html#class-gap-x-2xl"
     },
@@ -16447,7 +16447,7 @@
       "class": "gap-y-2xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-2xl)",
       "page": "site/docs/classes.html#class-gap-y-2xl"
     },
@@ -16455,7 +16455,7 @@
       "class": "gap-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-3xl)",
       "page": "site/docs/classes.html#class-gap-3xl"
     },
@@ -16463,7 +16463,7 @@
       "class": "gap-x-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-3xl)",
       "page": "site/docs/classes.html#class-gap-x-3xl"
     },
@@ -16471,7 +16471,7 @@
       "class": "gap-y-3xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-3xl)",
       "page": "site/docs/classes.html#class-gap-y-3xl"
     },
@@ -16479,7 +16479,7 @@
       "class": "gap-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "gap: var(--space-4xl)",
       "page": "site/docs/classes.html#class-gap-4xl"
     },
@@ -16487,7 +16487,7 @@
       "class": "gap-x-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "column-gap: var(--space-4xl)",
       "page": "site/docs/classes.html#class-gap-x-4xl"
     },
@@ -16495,7 +16495,7 @@
       "class": "gap-y-4xl",
       "category": "Spacing",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "row-gap: var(--space-4xl)",
       "page": "site/docs/classes.html#class-gap-y-4xl"
     },
@@ -18007,7 +18007,7 @@
       "class": "space-y-3xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-3xs)",
       "page": "site/docs/classes.html#class-space-y-3xs"
     },
@@ -18015,7 +18015,7 @@
       "class": "space-y-2xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-2xs)",
       "page": "site/docs/classes.html#class-space-y-2xs"
     },
@@ -18023,7 +18023,7 @@
       "class": "space-y-xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-xs)",
       "page": "site/docs/classes.html#class-space-y-xs"
     },
@@ -18031,7 +18031,7 @@
       "class": "space-y-sm",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-sm)",
       "page": "site/docs/classes.html#class-space-y-sm"
     },
@@ -18039,7 +18039,7 @@
       "class": "space-y-md",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-md)",
       "page": "site/docs/classes.html#class-space-y-md"
     },
@@ -18047,7 +18047,7 @@
       "class": "space-y-lg",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-lg)",
       "page": "site/docs/classes.html#class-space-y-lg"
     },
@@ -18055,7 +18055,7 @@
       "class": "space-y-xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-xl)",
       "page": "site/docs/classes.html#class-space-y-xl"
     },
@@ -18063,7 +18063,7 @@
       "class": "space-y-2xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-2xl)",
       "page": "site/docs/classes.html#class-space-y-2xl"
     },
@@ -18071,7 +18071,7 @@
       "class": "space-y-3xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-3xl)",
       "page": "site/docs/classes.html#class-space-y-3xl"
     },
@@ -18079,7 +18079,7 @@
       "class": "space-y-4xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "--_space-y: var(--space-4xl)",
       "page": "site/docs/classes.html#class-space-y-4xl"
     },
@@ -21735,7 +21735,7 @@
       "class": "scroll-mt-3xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-3xs)",
       "page": "site/docs/classes.html#class-scroll-mt-3xs"
     },
@@ -21743,7 +21743,7 @@
       "class": "scroll-mt-2xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-2xs)",
       "page": "site/docs/classes.html#class-scroll-mt-2xs"
     },
@@ -21751,7 +21751,7 @@
       "class": "scroll-mt-xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-xs)",
       "page": "site/docs/classes.html#class-scroll-mt-xs"
     },
@@ -21759,7 +21759,7 @@
       "class": "scroll-mt-sm",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-sm)",
       "page": "site/docs/classes.html#class-scroll-mt-sm"
     },
@@ -21767,7 +21767,7 @@
       "class": "scroll-mt-md",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-md)",
       "page": "site/docs/classes.html#class-scroll-mt-md"
     },
@@ -21775,7 +21775,7 @@
       "class": "scroll-mt-lg",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-lg)",
       "page": "site/docs/classes.html#class-scroll-mt-lg"
     },
@@ -21783,7 +21783,7 @@
       "class": "scroll-mt-xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-xl)",
       "page": "site/docs/classes.html#class-scroll-mt-xl"
     },
@@ -21791,7 +21791,7 @@
       "class": "scroll-mt-2xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-2xl)",
       "page": "site/docs/classes.html#class-scroll-mt-2xl"
     },
@@ -21799,7 +21799,7 @@
       "class": "scroll-mt-3xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-3xl)",
       "page": "site/docs/classes.html#class-scroll-mt-3xl"
     },
@@ -21807,7 +21807,7 @@
       "class": "scroll-mt-4xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-margin-block-start: var(--space-4xl)",
       "page": "site/docs/classes.html#class-scroll-mt-4xl"
     },
@@ -22095,7 +22095,7 @@
       "class": "scroll-pt-3xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-3xs)",
       "page": "site/docs/classes.html#class-scroll-pt-3xs"
     },
@@ -22103,7 +22103,7 @@
       "class": "scroll-pt-2xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-2xs)",
       "page": "site/docs/classes.html#class-scroll-pt-2xs"
     },
@@ -22111,7 +22111,7 @@
       "class": "scroll-pt-xs",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-xs)",
       "page": "site/docs/classes.html#class-scroll-pt-xs"
     },
@@ -22119,7 +22119,7 @@
       "class": "scroll-pt-sm",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-sm)",
       "page": "site/docs/classes.html#class-scroll-pt-sm"
     },
@@ -22127,7 +22127,7 @@
       "class": "scroll-pt-md",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-md)",
       "page": "site/docs/classes.html#class-scroll-pt-md"
     },
@@ -22135,7 +22135,7 @@
       "class": "scroll-pt-lg",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-lg)",
       "page": "site/docs/classes.html#class-scroll-pt-lg"
     },
@@ -22143,7 +22143,7 @@
       "class": "scroll-pt-xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-xl)",
       "page": "site/docs/classes.html#class-scroll-pt-xl"
     },
@@ -22151,7 +22151,7 @@
       "class": "scroll-pt-2xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-2xl)",
       "page": "site/docs/classes.html#class-scroll-pt-2xl"
     },
@@ -22159,7 +22159,7 @@
       "class": "scroll-pt-3xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-3xl)",
       "page": "site/docs/classes.html#class-scroll-pt-3xl"
     },
@@ -22167,7 +22167,7 @@
       "class": "scroll-pt-4xl",
       "category": "Layout and misc",
       "role": false,
-      "pack": "shorthands",
+      "pack": "core",
       "declares": "scroll-padding-block-start: var(--space-4xl)",
       "page": "site/docs/classes.html#class-scroll-pt-4xl"
     },
