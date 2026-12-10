@@ -25,7 +25,7 @@
       "id": "figures",
       "component": "grid",
       "phone": "1",
-      "columns": "2",
+      "columns": "4",
       "gap": "md",
       "children": [
         "teams",

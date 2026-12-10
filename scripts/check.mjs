@@ -388,7 +388,6 @@ const BREAKS = [
   ["stats one per row on a phone", "contracts/blocks/dashboard.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
   ["stat label too long for a phone's half row", "contracts/blocks/dashboard.json", (s) => s.replace('"label": "Invoices"', '"label": "Invoices this quarter"'), "wraps on a phone, where two Stats share a row"],
   ["headline stats two to a phone's row", "contracts/blocks/stats-band.json", (s) => s.replace('"phone": "1",', '"phone": "2",'), "which a phone's half row can't hold"],
-  ["headline stats four to a row", "contracts/blocks/stats-band.json", (s) => s.replace('"columns": "2",', '"columns": "4",'), "headline Stats four to a row"],
   ["table primary column without stack", "contracts/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
   ["shell column region that always shows", "contracts/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
   ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],

@@ -480,7 +480,7 @@
       {
         "kind": "figure",
         "identify": "price or metric",
-        "size": "text-3xl font-display font-extrabold tracking-tight tabular-nums; a figure in a list of figures with their names (a large world clock), and the names beside it, text-2xl; the one figure a widget leads with (its temperature, its date) text-5xl, the display size, with leading-none; a headline Stat (the few figures a page leads with: an annual report's numbers) text-4xl leading-tight, a step over a section heading and narrow enough for four to a row, with its label clear of it",
+        "size": "text-3xl font-display font-extrabold tracking-tight tabular-nums; a figure in a list of figures with their names (a large world clock), and the names beside it, text-2xl; the one figure a widget leads with (its temperature, its date) text-5xl, the display size, with leading-none; a headline Stat (the few figures a page leads with: an annual report's numbers) text-4xl leading-tight, a step over a section heading, with no card around it, so four fit a row, and its label clear of it",
         "icon": "none",
         "status": "decided",
         "current": "6 text-3xl"

@@ -1733,8 +1733,9 @@ def geometry_audit():
             for name, test, allowed in fams:
                 have = [t for t in n.toks if test(t)]
                 if allowed is None: continue
-                bad = [t for t in have if t not in allowed]
-                if bad: out.append((where, k, f"{name} {' '.join(bad)} (contract: {' or '.join(sorted(allowed)) or 'none'})", label))
+                ok = allowed | ({"py-1"} if name == "padding" and k == "control" and "min-h-8" in n.toks else set())  # a control that grows with a wrapped label keeps the label off its edges
+                bad = [t for t in have if t not in ok]
+                if bad: out.append((where, k, f"{name} {' '.join(bad)} (contract: {' or '.join(sorted(ok)) or 'none'})", label))
             req = REQUIRED.get(k, "")
             if "h" in req and not any(H(t) for t in n.toks) and k != "badge":
                 if not (k == "badge" and n.has_btn if hasattr(n, "has_btn") else False):

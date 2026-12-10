@@ -3650,7 +3650,7 @@
             "md",
             "headline"
           ],
-          "description": "md for a dashboard's figures; headline for the few figures a page leads with (an annual report's numbers, a launch page's stats band), a step over a section heading (text-4xl). Keep a headline value to about 7 characters (2.4M, 99.98%), and give headline Stats a phone's full row.",
+          "description": "md, a figure in a card, for a dashboard; headline for the few figures a page leads with (an annual report's numbers, a launch page's stats band): no card, a rule at its start, the value a step over a section heading (text-4xl), so a row of them reads as one divided band. Keep a headline value to about 7 characters (2.4M, 99.98%), and give headline Stats a phone's full row.",
           "default": "md"
         },
         "change": {
@@ -10322,7 +10322,7 @@
         {
           "id": "figures",
           "phone": "1",
-          "columns": "2",
+          "columns": "4",
           "gap": "md",
           "children": [
             "teams",

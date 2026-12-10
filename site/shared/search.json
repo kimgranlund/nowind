@@ -285,7 +285,7 @@
 ["News", "docs/w-news.html", "Widget", "The headlines: the top story with its photo, then two more, each with its source and how long ago it ran."],
 ["Hero", "docs/b-hero.html", "Block", "The top of a landing page: a kicker, a headline at the display size, one sentence of what it is, and two actions, the primary first. Centred, at a readable measure."],
 ["Feature section", "docs/b-feature-section.html", "Block", "A section heading with a kicker and a lead, then the feature grid under it."],
-["Stats band", "docs/b-stats-band.html", "Block", "Two to four headline figures in cards, two to a row from sm up, each with what it counts and how it moved."],
+["Stats band", "docs/b-stats-band.html", "Block", "Three or four headline figures in a divided band, a rule at each one's start, in a row from lg up, each with what it counts and how it moved."],
 ["Testimonials", "docs/b-testimonials.html", "Block", "Quotes from people who use it, each a card with the quote and who said it, side by side from md up."],
 ["Call to action", "docs/b-call-to-action.html", "Block", "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action, then a quieter way to keep in touch by email."],
 ["Pricing section", "docs/b-pricing-section.html", "Block", "A centred heading and lead over the plans, a line under them for anything a plan doesn't answer, and the questions people ask before they buy."],

@@ -21,7 +21,7 @@
     },
     "size": {
       "type": "enum",
-      "description": "md for a dashboard's figures; headline for the few figures a page leads with (an annual report's numbers, a launch page's stats band), a step over a section heading (text-4xl). Keep a headline value to about 7 characters (2.4M, 99.98%), and give headline Stats a phone's full row.",
+      "description": "md, a figure in a card, for a dashboard; headline for the few figures a page leads with (an annual report's numbers, a launch page's stats band): no card, a rule at its start, the value a step over a section heading (text-4xl), so a row of them reads as one divided band. Keep a headline value to about 7 characters (2.4M, 99.98%), and give headline Stats a phone's full row.",
       "values": [
         "md",
         "headline"
@@ -58,7 +58,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-1",
+    "class": "space-y-1",
     "children": [
       {
         "part": "label",
@@ -128,7 +128,13 @@
         "when": "note&!change",
         "text": "{note}"
       }
-    ]
+    ],
+    "variants": {
+      "size": {
+        "md": "p-6 rounded-md bg-neutral-0 border border-neutral-2",
+        "headline": "ps-4 border-s-2 border-neutral-6"
+      }
+    }
   },
   "states": {},
   "events": {},

@@ -2088,6 +2088,7 @@
         "justify-center",
         "leading-none",
         "list-none",
+        "min-h-8",
         "ms-6",
         "mt-1",
         "no-underline",
@@ -2100,6 +2101,7 @@
         "ps-glyph",
         "pt-3",
         "px-4",
+        "py-1",
         "rounded-full",
         "rounded-md",
         "rounded-sm",
@@ -2292,11 +2294,13 @@
         "icon-sm",
         "items-center",
         "list-none",
+        "min-h-8",
         "no-underline",
         "p-inset",
         "pe-4",
         "ps-1",
         "ps-6",
+        "py-1",
         "rounded-md",
         "rounded-sm",
         "state",
@@ -7118,7 +7122,7 @@
       "name": "Stats band",
       "group": "Marketing",
       "page": "site/docs/b-stats-band.html",
-      "summary": "Two to four headline figures in cards, two to a row from sm up, each with what it counts and how it moved.",
+      "summary": "Three or four headline figures in a divided band, a rule at each one's start, in a row from lg up, each with what it counts and how it moved.",
       "components": [
         "stat"
       ],
@@ -7131,10 +7135,9 @@
       ],
       "classes": [
         "-ms-1",
-        "bg-neutral-0",
         "block",
-        "border",
-        "border-neutral-2",
+        "border-neutral-6",
+        "border-s-2",
         "container",
         "fg-danger-11",
         "fg-neutral-11",
@@ -7152,9 +7155,9 @@
         "inline-flex",
         "items-baseline",
         "leading-tight",
-        "p-6",
+        "lg:grid-cols-4",
+        "ps-4",
         "py-12",
-        "rounded-md",
         "sm:grid-cols-2",
         "space-y-1",
         "tabular-nums",
@@ -7164,9 +7167,7 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "recipes": [
-        "card"
-      ]
+      "recipes": []
     },
     {
       "slug": "testimonials",

@@ -14,7 +14,8 @@ NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-u
 def stat(label, value, delta, up=True, headline=False):
     tone, icon = ("fg-success-11", "ph-trend-up") if up else ("fg-danger-11", "ph-trend-down")
     size = "text-4xl leading-tight" if headline else "text-3xl"
-    return f"""    <div class="p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-1">
+    frame = "ps-4 border-s-2 border-neutral-6" if headline else "p-6 rounded-md bg-neutral-0 border border-neutral-2"
+    return f"""    <div class="{frame} space-y-1">
       <span class="block text-sm fg-neutral-11">{label}</span>
       <span class="block {size} font-display font-extrabold tracking-tight tabular-nums">{value}</span>
       <div class="flex flex-wrap items-baseline gap-x-1.5">
@@ -24,7 +25,7 @@ def stat(label, value, delta, up=True, headline=False):
 
 
 def nav_item(icon, label, current=False):
-    return f'<a href="#" aria-current="{"page" if current else "false"}" class="flex items-center h-8 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast gap-1"><i class="icon ph {icon}"></i><span class="grow">{label}</span></a>'
+    return f'<a href="#" aria-current="{"page" if current else "false"}" class="flex items-center min-h-8 py-1 ps-1 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast gap-1"><i class="icon ph {icon}"></i><span class="grow">{label}</span></a>'
 
 
 def footer_col(title, links):
@@ -90,10 +91,10 @@ BLOCKS = [
     {
         "slug": "stats-band", "since": "0.20.0", "name": "Stats band", "icon": "ph-chart-bar", "group": "Marketing",
         "components": ["stat"],
-        "summary": "Two to four headline figures in cards, two to a row from <code>sm</code> up, each with what it counts and how it moved.",
+        "summary": "Three or four headline figures in a divided band, a rule at each one's start, in a row from <code>lg</code> up, each with what it counts and how it moved.",
         "html": f"""<section aria-label="Key figures">
 <div class="container py-12">
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 {stat("Active teams", "1,284", "8%", headline=True)}
 {stat("Pages shipped", "48k", "12%", headline=True)}
 {stat("Median load", "0.9 s", "0.1 s", headline=True)}

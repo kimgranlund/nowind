@@ -80,7 +80,7 @@
         "part": "link",
         "element": "a",
         "each": "items",
-        "class": "flex items-center gap-1 h-8 {?item.icon:ps-1:ps-4} {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
+        "class": "flex items-center gap-1 min-h-8 py-1 {?item.icon:ps-1:ps-4} {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
         "attrs": {
           "href": "{item.href}",
           "data-value": "{item.label}",

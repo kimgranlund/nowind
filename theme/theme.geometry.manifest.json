@@ -619,7 +619,7 @@
         "kind": "control",
         "identify": "button, select, field box, tab, menu item, option",
         "height": "h-8 (icon only: size-8 p-0)",
-        "padding": "px-4 on a side with text (a half-height cap); ps-1 or pe-1 on a side that ends in an icon, a nested control or a stretched item (the icon box is itself the cell)",
+        "padding": "px-4 on a side with text (a half-height cap); ps-1 or pe-1 on a side that ends in an icon, a nested control or a stretched item (the icon box is itself the cell); py-1 on a control that grows with a wrapped label (min-h-8: a navigation link), so its lines keep off the edges (a one-line label is trimmed to its cap height, so it stays at h-8)",
         "gap": "gap-1 between an edge icon and its label (the icon padding again); between the inner items of a field box or a multi-part row",
         "corner": "rounded-sm (tabs: none)",
         "status": "decided",
