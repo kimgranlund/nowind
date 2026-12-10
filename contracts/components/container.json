@@ -4,7 +4,7 @@
   "id": "container",
   "docs": "none",
   "name": "Container",
-  "since": "unreleased",
+  "since": "0.40.0",
   "description": "The width and gutter of a page's content, inside a Section: centred at a width, padded at the page gutter on the sides and by space above and below. Its children are content, stacked in normal flow a space step apart (margins that collapse); put layout (Grid, Row, Column) inside it. A Section may hold several: a Heading at text width, then a grid at the default width.",
   "a2ui": {
     "name": "Container"

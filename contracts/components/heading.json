@@ -4,7 +4,7 @@
   "id": "heading",
   "docs": "none",
   "name": "Heading",
-  "since": "unreleased",
+  "since": "0.40.0",
   "description": "A section's heading group: an optional kicker, the heading, and an optional lead, a line apart, as one block. It goes first in a Container; the Container spaces it from what it introduces.",
   "a2ui": {
     "name": "Heading"
