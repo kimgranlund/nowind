@@ -5293,8 +5293,7 @@
   .select-base { min-inline-size: 0; }
   :where(.select-base) { min-block-size: 0; padding-block: 0; }
   .select-base { gap: calc(var(--gutter) / 2); }
-  .select-base::picker-icon { color: var(--fg-weak); inline-size: var(--icon-box); block-size: var(--icon-box); mask-size: var(--icon-sm); margin-inline: auto 0; }
-  .select-base:is(.h-nested, .h-6)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }
+  .select-base::picker-icon { color: var(--fg-weak); align-self: stretch; inline-size: auto; block-size: auto; aspect-ratio: 1; mask-size: calc(var(--spacing) * 4); margin-inline: auto 0; }
   .select-base.px-control { padding-inline-end: var(--control-icon-padding); }
   .select-base.px-nested { padding-inline-end: var(--nested-icon-padding); }
   :is([open] > summary, [aria-expanded="true"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }

@@ -18,6 +18,16 @@
       "type": "icon",
       "description": "A Phosphor icon before the label. For an icon on its own, use Icon button."
     },
+    "iconSize": {
+      "type": "enum",
+      "values": [
+        "large",
+        "medium",
+        "small"
+      ],
+      "default": "medium",
+      "description": "The icon's glyph, a step above the label (large), beside it (medium, the default) or at the label's size (small). It is the same size at every control size: the cell follows the control and its padding takes up the difference (p-1, p-1.5, p-2 at md; a step less at sm, a step more at lg)."
+    },
     "tone": {
       "type": "enum",
       "values": [
@@ -116,9 +126,24 @@
         "class": "icon ph ph-{icon} -ms-px",
         "variants": {
           "size": {
-            "sm": "size-7 p-1",
-            "md": "size-8 p-1.5",
-            "lg": "size-9 p-2"
+            "sm": "size-7",
+            "md": "size-8",
+            "lg": "size-9"
+          },
+          "iconSize|size=sm": {
+            "large": "p-0.5",
+            "medium": "p-1",
+            "small": "p-1.5"
+          },
+          "iconSize|size=md": {
+            "large": "p-1",
+            "medium": "p-1.5",
+            "small": "p-2"
+          },
+          "iconSize|size=lg": {
+            "large": "p-1.5",
+            "medium": "p-2",
+            "small": "p-2.5"
           }
         }
       },
@@ -306,6 +331,87 @@
       "props": {
         "label": "Export",
         "icon": "download-simple"
+      }
+    },
+    {
+      "id": "icon-sm-large",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "sm",
+        "iconSize": "large"
+      }
+    },
+    {
+      "id": "icon-sm-medium",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "sm",
+        "iconSize": "medium"
+      }
+    },
+    {
+      "id": "icon-sm-small",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "sm",
+        "iconSize": "small"
+      }
+    },
+    {
+      "id": "icon-md-large",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "md",
+        "iconSize": "large"
+      }
+    },
+    {
+      "id": "icon-md-medium",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "md",
+        "iconSize": "medium"
+      }
+    },
+    {
+      "id": "icon-md-small",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "md",
+        "iconSize": "small"
+      }
+    },
+    {
+      "id": "icon-lg-large",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "lg",
+        "iconSize": "large"
+      }
+    },
+    {
+      "id": "icon-lg-medium",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "lg",
+        "iconSize": "medium"
+      }
+    },
+    {
+      "id": "icon-lg-small",
+      "props": {
+        "label": "New ticket",
+        "icon": "plus",
+        "size": "lg",
+        "iconSize": "small"
       }
     }
   ]

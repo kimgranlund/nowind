@@ -41,6 +41,16 @@
       "type": "icon",
       "description": "A Phosphor icon that says what kind of value it takes."
     },
+    "iconSize": {
+      "type": "enum",
+      "values": [
+        "large",
+        "medium",
+        "small"
+      ],
+      "default": "medium",
+      "description": "The icon's glyph, a step above the label (large), beside it (medium, the default) or at the label's size (small). It is the same size at every control size: the cell follows the control and its padding takes up the difference (p-1, p-1.5, p-2 at md; a step less at sm, a step more at lg)."
+    },
     "placeholder": {
       "type": "string",
       "description": "An example value, never the only label."
@@ -180,9 +190,24 @@
             },
             "variants": {
               "size": {
-                "sm": "size-7 p-1",
-                "md": "size-8 p-1.5",
-                "lg": "size-9 p-2"
+                "sm": "size-7",
+                "md": "size-8",
+                "lg": "size-9"
+              },
+              "iconSize|size=sm": {
+                "large": "p-0.5",
+                "medium": "p-1",
+                "small": "p-1.5"
+              },
+              "iconSize|size=md": {
+                "large": "p-1",
+                "medium": "p-1.5",
+                "small": "p-2"
+              },
+              "iconSize|size=lg": {
+                "large": "p-1.5",
+                "medium": "p-2",
+                "small": "p-2.5"
               }
             }
           },
@@ -329,6 +354,105 @@
         "icon": "envelope-simple",
         "value": "ada@",
         "error": "Enter a complete email address."
+      }
+    },
+    {
+      "id": "icon-sm-large",
+      "props": {
+        "id": "cx-search-sm-large",
+        "label": "Search (large icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "large",
+        "size": "sm",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-sm-medium",
+      "props": {
+        "id": "cx-search-sm-medium",
+        "label": "Search (medium icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "medium",
+        "size": "sm",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-sm-small",
+      "props": {
+        "id": "cx-search-sm-small",
+        "label": "Search (small icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "small",
+        "size": "sm",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-md-large",
+      "props": {
+        "id": "cx-search-md-large",
+        "label": "Search (large icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "large",
+        "size": "md",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-md-medium",
+      "props": {
+        "id": "cx-search-md-medium",
+        "label": "Search (medium icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "medium",
+        "size": "md",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-md-small",
+      "props": {
+        "id": "cx-search-md-small",
+        "label": "Search (small icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "small",
+        "size": "md",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-lg-large",
+      "props": {
+        "id": "cx-search-lg-large",
+        "label": "Search (large icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "large",
+        "size": "lg",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-lg-medium",
+      "props": {
+        "id": "cx-search-lg-medium",
+        "label": "Search (medium icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "medium",
+        "size": "lg",
+        "placeholder": "Search projects"
+      }
+    },
+    {
+      "id": "icon-lg-small",
+      "props": {
+        "id": "cx-search-lg-small",
+        "label": "Search (small icon)",
+        "icon": "magnifying-glass",
+        "iconSize": "small",
+        "size": "lg",
+        "placeholder": "Search projects"
       }
     }
   ],

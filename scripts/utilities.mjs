@@ -971,8 +971,7 @@ out.push("  .select-base { min-inline-size: 0; }");
 out.push("  :where(.select-base) { min-block-size: 0; padding-block: 0; }");
 // The browser sets 0.5em between a base select's value and its picker icon; the icon box already holds the glyph off the text, so the gap is half the gutter.
 out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
-out.push("  .select-base::picker-icon { color: var(--fg-weak); inline-size: var(--icon-box); block-size: var(--icon-box); mask-size: var(--icon-sm); margin-inline: auto 0; }");
-out.push("  .select-base:is(.h-nested, .h-6)::picker-icon { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); }");
+out.push("  .select-base::picker-icon { color: var(--fg-weak); align-self: stretch; inline-size: auto; block-size: auto; aspect-ratio: 1; mask-size: calc(var(--spacing) * 4); margin-inline: auto 0; }");  // an icon cell as tall as the select inside its border, so the caret centres where a button's trailing cell does; the glyph is the small step, the text's size, at every control size
 out.push("  .select-base.px-control { padding-inline-end: var(--control-icon-padding); }");
 out.push("  .select-base.px-nested { padding-inline-end: var(--nested-icon-padding); }");
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");

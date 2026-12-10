@@ -552,6 +552,15 @@
           "pattern": "^[a-z0-9-]+$",
           "description": "A Phosphor icon before the label. For an icon on its own, use Icon button."
         },
+        "iconSize": {
+          "enum": [
+            "large",
+            "medium",
+            "small"
+          ],
+          "description": "The icon's glyph, a step above the label (large), beside it (medium, the default) or at the label's size (small). It is the same size at every control size: the cell follows the control and its padding takes up the difference (p-1, p-1.5, p-2 at md; a step less at sm, a step more at lg).",
+          "default": "medium"
+        },
         "tone": {
           "enum": [
             "primary",
@@ -3320,6 +3329,15 @@
           "minItems": 1,
           "description": "The choices, in order."
         },
+        "size": {
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "description": "The control ladder (28, 32, 36px at a 16px base), as Button and Text field. The caret is an icon cell as tall as the select, its glyph the text's size at every size.",
+          "default": "md"
+        },
         "disabled": {
           "$ref": "#/$defs/DynamicBoolean",
           "description": "Cannot be changed.",
@@ -4020,6 +4038,15 @@
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
           "description": "A Phosphor icon that says what kind of value it takes."
+        },
+        "iconSize": {
+          "enum": [
+            "large",
+            "medium",
+            "small"
+          ],
+          "description": "The icon's glyph, a step above the label (large), beside it (medium, the default) or at the label's size (small). It is the same size at every control size: the cell follows the control and its padding takes up the difference (p-1, p-1.5, p-2 at md; a step less at sm, a step more at lg).",
+          "default": "medium"
         },
         "placeholder": {
           "$ref": "#/$defs/DynamicString",

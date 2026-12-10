@@ -19,7 +19,8 @@
       ],
       "examples": [
         "example",
-        "sizes"
+        "sizes",
+        "icon-sizes"
       ],
       "classes": [
         "-ms-px",
@@ -49,9 +50,11 @@
         "inline-flex",
         "items-center",
         "justify-center",
+        "p-0.5",
         "p-1",
         "p-1.5",
         "p-2",
+        "p-2.5",
         "pe-4",
         "ps-0",
         "px-4",
@@ -885,7 +888,8 @@
         "slots",
         "types",
         "states",
-        "sizes"
+        "sizes",
+        "icon-sizes"
       ],
       "classes": [
         "-m-px",
@@ -939,13 +943,16 @@
         "justify-center",
         "max-w-form",
         "md:grid-cols-2",
+        "md:grid-cols-3",
         "min-w-0",
         "min-w-6",
         "opacity-50",
         "p-0",
+        "p-0.5",
         "p-1",
         "p-1.5",
         "p-2",
+        "p-2.5",
         "pe-0",
         "pe-1",
         "pe-4",
@@ -996,7 +1003,8 @@
         "Options people need to compare side by side."
       ],
       "examples": [
-        "example"
+        "example",
+        "sizes"
       ],
       "classes": [
         "bg-neutral-1",
@@ -1005,10 +1013,14 @@
         "border",
         "border-0",
         "border-neutral-5",
+        "control-lg",
+        "control-sm",
+        "fg-neutral-11",
         "flex",
         "flex-col",
         "font-semibold",
         "gap-2",
+        "gap-6",
         "grow",
         "h-8",
         "hover:border-accent-1-7",
@@ -1016,8 +1028,10 @@
         "max-w-form",
         "min-w-0",
         "p-0",
-        "pe-1",
+        "pe-0",
         "ps-4",
+        "rounded-control-lg",
+        "rounded-control-sm",
         "rounded-sm",
         "select-base",
         "text-base",
@@ -5246,7 +5260,7 @@
         "justify-end",
         "max-w-form",
         "pb-6",
-        "pe-1",
+        "pe-0",
         "ps-4",
         "pt-6",
         "px-4",
@@ -6338,7 +6352,7 @@
         "min-w-0",
         "p-0",
         "p-1.5",
-        "pe-1",
+        "pe-0",
         "pe-4",
         "ps-0",
         "ps-4",

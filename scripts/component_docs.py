@@ -630,7 +630,7 @@ COMPONENTS = [
         "summary": "A native select. <code>select-base</code> turns on the customizable select, so the picker takes the theme; a <code>&lt;button&gt;</code> holding <code>&lt;selectedcontent&gt;</code> lets a long value end in an ellipsis instead of wrapping.",
         "html": f"""<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-tz" class="text-sm font-semibold">Time zone</label>
-  <select id="doc-tz" class="select-base h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full">
+  <select id="doc-tz" class="select-base h-8 ps-4 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full">
     <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
     <option>Europe/Helsinki (UTC+2)</option>
     <option>Europe/London (UTC+0)</option>
@@ -1774,6 +1774,46 @@ for _c in COMPONENTS:
             "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base. The default is written in plain numeric classes (<code>h-8 px-4 rounded-sm</code>, <code>ps-0</code> on an icon side, whose icon is a cell as tall as the control, <code>size-8 p-1.5 -ms-px</code>; <code>size-8 p-0</code> for a square). Small and large are the default scaled by their height, each one class (<code>control-sm</code>, <code>control-lg</code>, or <code>control-square-sm</code>, <code>-lg</code> for a square) that sets height and text padding, with a corner of its own (<code>rounded-control-sm</code>, <code>-lg</code>). An icon side takes <code>ps-0</code> or <code>pe-0</code> and its icon cell the size's height (<code>size-7</code>, <code>size-9</code>) and a padding step one less or one more (<code>p-1</code> or <code>p-2</code> for the default glyph), so an icon is the same size at every control size. The text stays at the body size.",
             "html": _sizes(_demo(_c), _keys),
         })
+
+_STEP_NAMES = [("large", "Large"), ("medium", "Medium, the default"), ("small", "Small")]
+_STEP_PAD = {"sm": "p-0.5 · p-1 · p-1.5", "md": "p-1 · p-1.5 · p-2", "lg": "p-1.5 · p-2 · p-2.5"}
+_ROW_CLS = {"sm": "control-sm · size-7 cells", "md": "h-8 · size-8 cells", "lg": "control-lg · size-9 cells"}
+
+
+def _ladder_rows(cid, ids, wrap, pads=True, cls=None):
+    """One row per control size, each drawn from the contract's examples, labelled with its classes."""
+    rows = []
+    for key, label in _LADDER:
+        items = "\n".join("      " + l for i in ids(key) for l in drawn(cid, i).splitlines())
+        note = f" · <code>{_STEP_PAD[key]}</code>" if pads else ""
+        rows.append(f"""  <div class="flex flex-col gap-2">
+    <span class="text-sm fg-neutral-11">{label} · <code>{(cls or _ROW_CLS)[key]}</code>{note}</span>
+    <div class="{wrap}">
+{items}
+    </div>
+  </div>""")
+    return '<div class="flex flex-col gap-6">\n' + "\n".join(rows) + "\n</div>"
+
+
+_ICON_SIZES = ("An icon is a square cell as tall as the control, and its padding picks the glyph, so one icon size reads the same "
+               "in a small, default or large control: the cell follows the control and the padding takes up the difference, a step "
+               "less in <code>control-sm</code> and a step more in <code>control-lg</code>. Large, medium and small glyphs are 21, 17.5 "
+               "and 14px at a 14px base (24, 20 and 16 at 16px) in every row. The label stays <code>text-base</code>.")
+_EXTRA = {
+    "button": {"id": "icon-sizes", "label": "Icon sizes",
+               "summary": _ICON_SIZES + " With a leading icon, the button's icon side takes <code>ps-0</code> and the cell covers the border (<code>-ms-px</code>).",
+               "html": _ladder_rows("button", lambda k: [f"icon-{k}-{s}" for s, _ in _STEP_NAMES], "flex flex-wrap items-center gap-4")},
+    "text-field": {"id": "icon-sizes", "label": "Icon sizes",
+                   "summary": _ICON_SIZES + " The box's icon side takes <code>ps-0</code>, and the cell gives the box's inner gap back (<code>-me-1</code>).",
+                   "html": _ladder_rows("text-field", lambda k: [f"icon-{k}-{s}" for s, _ in _STEP_NAMES], "grid gap-4 md:grid-cols-3")},
+    "select": {"id": "sizes", "label": "Sizes",
+               "summary": "The control ladder: <code>control-sm rounded-control-sm</code>, <code>h-8 ps-4 rounded-sm</code> and <code>control-lg rounded-control-lg</code>, 28, 32 and 36px at a 16px base. The caret is an icon cell as tall as the select inside its border, so the select ends in <code>pe-0</code>; its glyph is the small icon step, the text's size, in every size.",
+               "html": _ladder_rows("select", lambda k: [f"size-{k}"], "flex flex-col gap-2 max-w-form", pads=False, cls={"sm": "control-sm", "md": "h-8", "lg": "control-lg"})},
+}
+for _c in COMPONENTS:
+    if _c["slug"] in _EXTRA:
+        _c.setdefault("examples", []).append(_EXTRA[_c["slug"]])
+
 
 def _max(html, width="max-w-form"):
     return f'<div class="{width}">\n{html}\n</div>'

@@ -28,6 +28,16 @@
       "required": true,
       "description": "The choices, in order."
     },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "The control ladder (28, 32, 36px at a 16px base), as Button and Text field. The caret is an icon cell as tall as the select, its glyph the text's size at every size."
+    },
     "disabled": {
       "type": "boolean",
       "default": false,
@@ -55,7 +65,7 @@
       {
         "part": "select",
         "element": "select",
-        "class": "select-base h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+        "class": "select-base pe-0 border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
         "attrs": {
           "id": "{id}",
           "disabled": "{disabled}"
@@ -82,7 +92,14 @@
             "each": "options",
             "text": "{item}"
           }
-        ]
+        ],
+        "variants": {
+          "size": {
+            "sm": "control-sm rounded-control-sm",
+            "md": "h-8 ps-4 rounded-sm",
+            "lg": "control-lg rounded-control-lg"
+          }
+        }
       }
     ]
   },
@@ -120,13 +137,52 @@
           "Europe/London (UTC+0)"
         ]
       }
+    },
+    {
+      "id": "size-sm",
+      "props": {
+        "id": "cx-tz-sm",
+        "label": "Time zone",
+        "options": [
+          "Europe/Helsinki (UTC+2)",
+          "Europe/London (UTC+0)",
+          "America/New_York (UTC−5)"
+        ],
+        "size": "sm"
+      }
+    },
+    {
+      "id": "size-md",
+      "props": {
+        "id": "cx-tz-md",
+        "label": "Time zone",
+        "options": [
+          "Europe/Helsinki (UTC+2)",
+          "Europe/London (UTC+0)",
+          "America/New_York (UTC−5)"
+        ],
+        "size": "md"
+      }
+    },
+    {
+      "id": "size-lg",
+      "props": {
+        "id": "cx-tz-lg",
+        "label": "Time zone",
+        "options": [
+          "Europe/Helsinki (UTC+2)",
+          "Europe/London (UTC+0)",
+          "America/New_York (UTC−5)"
+        ],
+        "size": "lg"
+      }
     }
   ],
   "donts": [
     {
       "id": "unlabelled",
       "label": "A select with no label",
-      "html": "<select class=\"select-base w-full h-8 ps-4 pe-1 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
+      "html": "<select class=\"select-base w-full h-8 ps-4 pe-0 rounded-sm border border-neutral-5 bg-neutral-1 text-base\"><option>Editor</option><option>Viewer</option></select>",
       "why": "Its first option looks like a label, but once something else is chosen nothing says what the choice is for, and screen readers announce no name.",
       "rule": "labelled-field"
     },
