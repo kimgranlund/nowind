@@ -1742,7 +1742,7 @@ def _sizes(html, sizes=("sm", "md", "lg"), wrap="flex flex-wrap items-center gap
         shown = f"size-{h} p-0 rounded-{'sm' if key == 'md' else p}" if "size-8" in html and "h-8" not in html else f"h-{h} px-{p} rounded-{'sm' if key == 'md' else p}"
         inner = "\n".join("      " + l for l in body.splitlines())
         out.append(f"""  <div class="flex flex-col gap-2">
-    <span class="text-sm fg-neutral-11">{label} · <code>{shown}</code></span>
+    <span class="text-sm font-mono fg-accent-2-11">{label} · <code>{shown}</code></span>
     <div class="{wrap}">
 {inner}
     </div>
@@ -1782,7 +1782,7 @@ def _ladder_rows(cid, ids, wrap, pads=True, cls=None):
         items = "\n".join("      " + l for i in ids(key) for l in drawn(cid, i).splitlines())
         note = f" · <code>{_STEP_PAD[key]}</code>" if pads else ""
         rows.append(f"""  <div class="flex flex-col gap-2">
-    <span class="text-sm fg-neutral-11">{label} · <code>{(cls or _ROW_CLS)[key]}</code>{note}</span>
+    <span class="text-sm font-mono fg-accent-2-11">{label} · <code>{(cls or _ROW_CLS)[key]}</code>{note}</span>
     <div class="{wrap}">
 {items}
     </div>

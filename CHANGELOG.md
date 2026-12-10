@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Size captions read as notes.** The docs' size ladders label each row (Small · `h-7`) in the mono face and violet, apart from the example's own text.
+
 - **A select's options match its size.** In a `select-base` picker, options are as tall as the select and take its corner at every size on the control ladder (`h-7`, `h-8`, `h-9`), and the picker's corner nests theirs. They were always the md height, so a small select opened options taller than itself and a large one shorter. The geometry audit checks it (`picker`).
 
 ## 0.40.0 (2026-12-10)
