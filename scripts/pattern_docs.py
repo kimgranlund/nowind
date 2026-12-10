@@ -17,7 +17,7 @@ def field(fid, label, icon, attrs, help_=None, visible=True):
     lab = f'\n    <label for="{fid}" class="text-sm font-medium">{label}</label>' if visible else ""
     named = "" if visible else f' aria-label="{label}"'
     return f"""  <div class="flex flex-col gap-2">{lab}
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph {icon} fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="{fid}" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" {attrs}{named}></div>{h}
+    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph {icon} fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="{fid}" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" {attrs}{named}></div>{h}
   </div>"""
 
 
@@ -218,7 +218,7 @@ PATTERNS = [
         "components": ["card", "text-field", "button"],
         "summary": "The second step: who is signing in, with a way back, the password field with a key to show it, and the other ways in below.",
         "html": auth("pat-pw", "Enter your password", f'Signing in as ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>', f"""  <div class="flex flex-col gap-2">
-    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input id="pat-pw-input" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" type="button" aria-pressed="false" aria-label="Show password"><i class="icon ph ph-eye size-6 p-1.5 -m-px"></i></button></div>
+    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input id="pat-pw-input" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" type="button" aria-pressed="false" aria-label="Show password"><i class="icon ph ph-eye size-6 p-1.5 -m-px"></i></button></div>
   </div>
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer w-full" type="submit"><span>Sign in</span></button>
   <span class="text-sm fg-neutral-11">No password? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Email me a code</a> instead. Forgot it? <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Reset your password</a>.</span>"""),
@@ -251,7 +251,7 @@ PATTERNS = [
         "summary": "The second step of signing up: name and a new password, with a strength meter as the password's help line, and a way to skip the password.",
         "html": auth("pat-det", "Set up your account", f'For ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>', f"""{field("pat-det-name", "Full name", "ph-user", 'name="name" autocomplete="name" placeholder="Your full name"', visible=False)}
   <div class="flex flex-col gap-2">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-det-pw" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="new-password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pat-det-strength"></div>
+    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-lock-key fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-det-pw" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Password" type="password" name="new-password" autocomplete="new-password" placeholder="Choose a password" aria-describedby="pat-det-strength"></div>
     <meter value="2" min="0" max="4" low="2" high="3" optimum="4" aria-label="Password strength">Fair</meter>
     <span id="pat-det-strength" class="text-sm fg-neutral-11">Fair. Add a number or a symbol.</span>
   </div>
@@ -293,7 +293,7 @@ PATTERNS = [
   <div class="flex flex-col gap-1 pb-6"><h3 id="pat-notify" class="text-lg font-semibold">Notifications</h3><span class="text-sm fg-neutral-11">Choose what reaches your inbox.</span></div>
 {setting("Mentions", "When someone mentions you in a comment.", '<input type="checkbox" role="switch" checked aria-label="Mentions">')}
 {setting("Weekly summary", "A digest of the week's changes, on Monday mornings.", '<input type="checkbox" role="switch" aria-label="Weekly summary">')}
-{setting("Language", "Used for emails and dates.", f'<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>')}
+{setting("Language", "Used for emails and dates.", f'<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>')}
   <div class="flex justify-end gap-3 pt-6 border-t border-neutral-2">
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Cancel</span></button>
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save</span></button>
@@ -308,7 +308,7 @@ PATTERNS = [
         "summary": "A search field that takes the free width, a segmented control for the view, and the count of what is shown, above the list it filters.",
         "html": f"""<div class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center gap-4">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
     <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
       <button aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>All</span></button>
       <button aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Open</span></button>
@@ -350,7 +350,7 @@ PATTERNS = [
         "components": ["icon-button", "text-field", "empty-state", "button"],
         "summary": "A search that found nothing: the query stays in the field, and the empty state says what was searched and offers one way out.",
         "html": f"""<div class="flex flex-col gap-6 max-w-form">
-  <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Search projects" value="quarterly forcast"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Clear search"><i class="icon ph-bold ph-x size-6 p-1.5 -m-px"></i></button></div>
+  <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Search projects" value="quarterly forcast"><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Clear search"><i class="icon ph-bold ph-x size-6 p-1.5 -m-px"></i></button></div>
   <div class="flex flex-col items-center justify-center text-center gap-3 p-16 rounded-md border-2 border-dashed" role="status">
     <span class="inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph ph-magnifying-glass-minus size-6"></i></span>
     <h3 class="text-lg font-semibold">No projects match “quarterly forcast”</h3>
@@ -416,7 +416,7 @@ PATTERNS = [
   </ul>
   <div class="flex flex-col gap-2">
     <label for="pat-reply" class="text-sm font-medium">Reply</label>
-    <textarea id="pat-reply" rows="3" class="px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full" placeholder="Write a reply"></textarea>
+    <textarea id="pat-reply" rows="3" class="px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full" placeholder="Write a reply"></textarea>
     <div class="flex justify-end"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Reply</span></button></div>
   </div>
 </section>""",
@@ -576,8 +576,8 @@ PATTERNS = [
         "html": f"""<form class="flex flex-col gap-2 max-w-form">
   <label for="pat-invite" class="text-sm font-medium">Invite by email</label>
   <div class="flex flex-col sm:flex-row gap-3">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com"></div>
-    <select class="select-base h-8 ps-4 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
+    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com"></div>
+    <select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Send invite</span></button>
   </div>
   <span class="text-sm fg-neutral-11">Editors can change every project, but not billing.</span>

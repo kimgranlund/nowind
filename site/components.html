@@ -53,7 +53,7 @@
 </div>
 <div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors"><span class="hidden sm:inline fg-neutral-11">Components</span><span class="hidden sm:inline fg-neutral-8">/</span><span class="truncate">Showcase</span><span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-1 ms-auto sm:ms-0 sm:grow min-w-0 h-8 ps-0 pe-4 rounded-sm border hover:border-accent-1-7 bg-neutral-2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-1 ms-auto sm:ms-0 sm:grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
   <span class="hidden sm:flex items-center gap-1"><a href="docs/components-index.html" class="inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors" aria-label="Previous: Components"><i class="icon ph ph-arrow-left"></i></a><a href="docs/c-button.html" class="inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors" aria-label="Next: Button"><i class="icon ph ph-arrow-right"></i></a></span>
 </div>
 </div>
@@ -184,13 +184,13 @@
 
     <form class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 shadow-sm space-y-6" onsubmit="return false">
       <div class="flex flex-col gap-2">
-        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
           <i class="icon ph fg-neutral-11 ph-user-circle size-8 p-1.5 -ms-px" aria-hidden="true"></i>
           <input id="name" aria-label="Full name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
         </div>
       </div>
       <div class="flex flex-col gap-2">
-        <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+        <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
           <i class="icon ph fg-neutral-11 ph-envelope-simple size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
           <input id="email" aria-label="Email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="email-error">
           <i class="icon ph ph-warning-circle fg-danger-11 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
@@ -199,7 +199,7 @@
       </div>
       <div class="flex flex-col md:flex-row gap-6">
         <div class="flex flex-col gap-2 flex-1 min-w-0">
-          <div class="flex items-center h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <i class="icon ph fg-neutral-11 ph-briefcase size-8 p-1.5 -ms-px" aria-hidden="true"></i>
             <select id="role" aria-label="Role" class="select-base grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 cursor-pointer">
               <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
@@ -208,7 +208,7 @@
           </div>
         </div>
         <div class="flex flex-col gap-2 flex-1 min-w-0">
-          <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <i class="icon ph fg-neutral-11 ph-users-three size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
             <input id="team" aria-label="Team size" type="number" min="1" step="1" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="12">
             <span class="fg-neutral-11" aria-hidden="true">people</span>
@@ -216,7 +216,7 @@
         </div>
       </div>
       <div class="flex flex-col gap-2">
-        <textarea id="bio" aria-label="Bio" maxlength="160" class="py-3 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 fg-neutral-12 text-base w-full" placeholder="A sentence or two" aria-describedby="bio-help"></textarea>
+        <textarea id="bio" aria-label="Bio" maxlength="160" class="py-3 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 fg-neutral-12 text-base w-full" placeholder="A sentence or two" aria-describedby="bio-help"></textarea>
         <div class="flex justify-between gap-4 text-sm fg-neutral-11"><span id="bio-help">Shown on your public profile.</span><span class="tabular-nums">0/160</span></div>
       </div>
       <fieldset class="min-w-0 flex flex-col gap-3 border-0 p-0">
@@ -256,13 +256,13 @@
         <h3 class="text-lg font-semibold">Label above</h3>
         <div class="flex flex-col gap-2">
           <label for="fp-name" class="text-sm font-medium fg-neutral-12">Full name</label>
-          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <input id="fp-name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
           </div>
         </div>
         <div class="flex flex-col gap-2">
           <label for="fp-email" class="text-sm font-medium fg-neutral-12">Email</label>
-          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <input id="fp-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" placeholder="ada@example.com" aria-describedby="fp-email-help">
           </div>
           <span id="fp-email-help" class="text-sm fg-neutral-11">We only write about your account.</span>
@@ -270,11 +270,11 @@
       </form>
       <form class="p-6 rounded-md bg-neutral-0 border border-neutral-2 shadow-sm space-y-6" onsubmit="return false">
         <h3 class="text-lg font-semibold">Icon, no label</h3>
-        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
           <i class="icon ph fg-neutral-11 ph-magnifying-glass size-8 p-1.5 -ms-px" aria-hidden="true"></i>
           <input id="fp-search" type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Search projects" placeholder="Search projects">
         </div>
-        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
           <i class="icon ph fg-neutral-11 ph-envelope-simple size-8 p-1.5 -ms-px" aria-hidden="true"></i>
           <input id="fp-invite" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" aria-label="Invite by email" placeholder="Invite by email">
         </div>
@@ -283,11 +283,11 @@
         <h3 class="text-lg font-semibold">Label beside</h3>
         <div class="grid grid-cols-3 items-center gap-x-4 gap-y-6">
           <label for="fp-workspace" class="text-sm font-medium fg-neutral-12">Workspace</label>
-          <div class="col-span-2 flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="col-span-2 flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <input id="fp-workspace" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" value="Northwind">
           </div>
           <label for="fp-region" class="text-sm font-medium fg-neutral-12">Region</label>
-          <div class="col-span-2 flex items-center h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="col-span-2 flex items-center h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <i class="icon ph fg-neutral-11 ph-globe-hemisphere-west size-8 p-1.5 -ms-px" aria-hidden="true"></i>
             <select id="fp-region" class="select-base grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 cursor-pointer">
               <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
@@ -300,14 +300,14 @@
         <h3 class="text-lg font-semibold">Prefix and suffix</h3>
         <div class="flex flex-col gap-2">
           <label for="fp-site" class="text-sm font-medium fg-neutral-12">Website</label>
-          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <span class="fg-neutral-11" aria-hidden="true">https://</span>
             <input id="fp-site" type="text" inputmode="url" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="example.com">
           </div>
         </div>
         <div class="flex flex-col gap-2">
           <label for="fp-price" class="text-sm font-medium fg-neutral-12">Price</label>
-          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
             <span class="fg-neutral-11" aria-hidden="true">$</span>
             <input id="fp-price" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" value="24.00">
             <span class="fg-neutral-11" aria-hidden="true">USD</span>
@@ -728,17 +728,17 @@
         </ol>
         <div class="flex flex-col gap-2">
           <label for="site" class="text-sm font-medium">Website</label>
-          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
             <span class="fg-neutral-11 whitespace-nowrap" aria-hidden="true">https://</span>
             <input id="site" type="text" inputmode="url" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="url" spellcheck="false" placeholder="example.com">
           </div>
         </div>
         <div class="flex flex-col gap-2">
           <label for="q" class="text-sm font-medium">Search</label>
-          <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 text-base cursor-text transition">
+          <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-a2 text-base cursor-text transition">
             <i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
             <input id="q" type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Search docs">
-            <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">⌘K</kbd>
+            <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">⌘K</kbd>
           </div>
         </div>
       </div>
@@ -851,14 +851,14 @@
         </div>
         <div class="flex flex-col gap-2">
           <label for="tz" class="text-sm font-medium">Time zone</label>
-          <select id="tz" class="select-base h-8 ps-4 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full">
+          <select id="tz" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full">
             <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
             <option>Europe/Helsinki (UTC+2)</option><option>Europe/London (UTC+0)</option><option>America/New_York (UTC−5)</option><option>Asia/Tokyo (UTC+9)</option>
           </select>
         </div>
         <div class="flex flex-col gap-2">
           <label for="due" class="text-sm font-medium">Due date</label>
-          <input id="due" type="date" class="h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full" value="2027-03-01">
+          <input id="due" type="date" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full" value="2027-03-01">
         </div>
       </div>
 

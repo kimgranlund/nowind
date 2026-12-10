@@ -382,13 +382,13 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `h-9 px-4.5 rounded-4.5` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |
 | `icon-btn-sm`, `icon-btn-lg` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
-| `field` | `flex items-center gap-1 h-8 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition`, with your padding (`px-4`, `ps-1` before an icon), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
+| `field` | `flex items-center gap-1 h-8 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition`, with your padding (`px-4`, `ps-1` before an icon), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
 | `field-sm`, `field-lg` | A size for `field`: `field field-lg` |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
 | `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 | `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
-| `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full` |
+| `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full` |
 | `tab` | A tab in a tablist: an underline that turns accent when `aria-selected` |
 | `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |

@@ -8,8 +8,8 @@ BTN = "inline-flex items-center justify-center h-8 px-4 rounded-sm"
 BTN_PRIMARY = f"{BTN} state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"
 TEXT_TRIGGER = "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer"
 BTN_SECONDARY = f"{BTN} state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"
-FIELD = "h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"
-BOX = "flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition"
+FIELD = "h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full"
+BOX = "flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition"
 BARE = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12"
 KBD = "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono"
 NESTED_SELECT = "select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 fg-neutral-12 text-base cursor-pointer"
@@ -204,7 +204,7 @@ def composer(running=False, chips=True, ident="doc-composer", value="", script=T
 </form>{tail}"""
 
 
-OTP_CELL = "w-full min-w-0 h-auto min-h-0 aspect-square p-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-visible:border-accent-1-8 invalid:border-danger-7 bg-neutral-1 fg-neutral-12 text-center text-xl font-mono tabular-nums transition"
+OTP_CELL = "w-full min-w-0 h-auto min-h-0 aspect-square p-0 rounded-sm border border-transparent hover:border-accent-1-7 focus-visible:border-accent-1-8 invalid:border-danger-7 bg-neutral-a2 fg-neutral-12 text-center text-xl font-mono tabular-nums transition"
 OTP_SCRIPT = """<script>
 document.querySelectorAll("[data-otp]:not([data-otp-ready])").forEach((group) => {
   group.dataset.otpReady = "";
@@ -237,7 +237,7 @@ def otp(fid, label, value="", invalid=False, script=True):
         bad = ' aria-invalid="true"' if invalid else ""
         v = f' value="{vals[n]}"' if vals[n] else ""
         first = f' id="{fid}"' if n == 0 else ""
-        return f'<input{first} class="w-full min-w-0 h-auto min-h-0 aspect-square p-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-visible:border-accent-1-8 invalid:border-danger-7 bg-neutral-1 fg-neutral-12 text-center text-xl font-mono tabular-nums transition" inputmode="numeric" pattern="[0-9]*"{auto}{bad}{v} aria-label="Digit {n + 1} of 6">'
+        return f'<input{first} class="w-full min-w-0 h-auto min-h-0 aspect-square p-0 rounded-sm border border-transparent hover:border-accent-1-7 focus-visible:border-accent-1-8 invalid:border-danger-7 bg-neutral-a2 fg-neutral-12 text-center text-xl font-mono tabular-nums transition" inputmode="numeric" pattern="[0-9]*"{auto}{bad}{v} aria-label="Digit {n + 1} of 6">'
     group = lambda a, b: f'<div class="grow grid grid-cols-3 gap-2">{"".join(cell(n) for n in range(a, b))}</div>'
     return f"""<div class="flex flex-col gap-2">
   <label for="{fid}" class="text-sm font-semibold">{label}</label>
@@ -442,7 +442,7 @@ COMPONENTS = [
         "html": f"""<div class="flex flex-col gap-6 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="doc-name" class="text-sm font-semibold">Full name</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-user-circle fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
     </div>
@@ -450,7 +450,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-email" class="text-sm font-semibold">Email</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="email" value="ada@" aria-invalid="true" aria-describedby="doc-email-error">
       <i class="icon ph ph-warning-circle fg-danger-11 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
@@ -469,29 +469,29 @@ COMPONENTS = [
              "html": f"""<div class="flex flex-col gap-6 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="doc-user" class="text-sm font-semibold">Username <span class="fg-neutral-11">· leading icon</span></label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-at fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-user" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="username" spellcheck="false" placeholder="ada">
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-site" class="text-sm font-semibold">Website <span class="fg-neutral-11">· prefix</span></label>
-    <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <span class="fg-neutral-11 whitespace-nowrap" aria-hidden="true">https://</span>
       <input id="doc-site" type="text" inputmode="url" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="url" spellcheck="false" placeholder="yoursite.com">
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-find" class="text-sm font-semibold">Search <span class="fg-neutral-11">· leading icon and trailing key</span></label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-find" type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Search…">
-      <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">⌘S</kbd>
+      <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">⌘S</kbd>
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-amount" class="text-sm font-semibold">Amount <span class="fg-neutral-11">· prefix and trailing select</span></label>
-    <div class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <span class="fg-neutral-11" aria-hidden="true">$</span>
       <input id="doc-amount" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" placeholder="0.00">
       <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 fg-neutral-12 text-base cursor-pointer" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
@@ -499,7 +499,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-phone" class="text-sm font-semibold">Phone <span class="fg-neutral-11">· leading select</span></label>
-    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 fg-neutral-12 text-base cursor-pointer" aria-label="Country code"><option>US +1</option><option>FI +358</option><option>GB +44</option></select>
       <input id="doc-phone" type="tel" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" autocomplete="tel-national" placeholder="Phone number">
     </div>
@@ -510,7 +510,7 @@ COMPONENTS = [
              "html": f"""<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
   <div class="flex flex-col gap-2">
     <label for="doc-pass" class="text-sm font-semibold">Password</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-lock-simple fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-pass" type="password" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="new-password" value="correct horse">
       <button type="button" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer" aria-label="Show password" aria-pressed="false" onclick="const i=this.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';this.setAttribute('aria-pressed',i.type==='text')"><i class="icon ph ph-eye size-6 p-1 -m-px"></i></button>
@@ -518,28 +518,26 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-card" class="text-sm font-semibold">Card number</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-credit-card fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-card" type="text" inputmode="numeric" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" autocomplete="cc-number" placeholder="1234 5678 9012 3456">
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-start" class="text-sm font-semibold">Start date</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
-      <i class="icon ph ph-calendar-blank fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
+    <div class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <input id="doc-start" type="date" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" value="2027-03-01">
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-time" class="text-sm font-semibold">Meeting time</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
-      <i class="icon ph ph-clock fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
+    <div class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <input id="doc-time" type="time" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" value="09:30">
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-weight" class="text-sm font-semibold">Weight</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-scales fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-weight" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" value="72.5">
       <span class="fg-neutral-11" aria-hidden="true">kg</span>
@@ -547,15 +545,15 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-discount" class="text-sm font-semibold">Discount</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
-      <i class="icon ph ph-percent fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
+      <i class="icon ph ph-tag fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-discount" type="number" min="0" max="100" step="5" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="15">
       <span class="fg-neutral-11" aria-hidden="true">%</span>
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-quantity" class="text-sm font-semibold">Quantity</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-hash fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-quantity" type="number" min="1" step="1" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="3">
       <span class="fg-neutral-11" aria-hidden="true">seats</span>
@@ -563,7 +561,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-hex" class="text-sm font-semibold">Brand colour</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-palette fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <span class="fg-neutral-11" aria-hidden="true">#</span>
       <input id="doc-hex" type="text" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" spellcheck="false" maxlength="6" value="0090FF">
@@ -572,14 +570,14 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-zip" class="text-sm font-semibold">Postal code</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-map-pin fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-zip" type="text" inputmode="numeric" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" autocomplete="postal-code" placeholder="00100">
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-duration" class="text-sm font-semibold">Duration</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-timer fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-duration" type="number" min="0" step="15" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none tabular-nums" value="45">
       <span class="fg-neutral-11" aria-hidden="true">min</span>
@@ -591,7 +589,7 @@ COMPONENTS = [
              "html": f"""<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
   <div class="flex flex-col gap-2">
     <label for="doc-handle" class="text-sm font-semibold">Handle</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-at fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-handle" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" value="ada lovelace" pattern="[a-z0-9_]+" aria-invalid="true" aria-describedby="doc-handle-error">
     </div>
@@ -599,7 +597,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-title" class="text-sm font-semibold">Title</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-text-t fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-title" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" maxlength="40" value="Analytical Engine notes" aria-describedby="doc-title-count">
       <span id="doc-title-count" class="fg-neutral-11 text-sm tabular-nums">23/40</span>
@@ -607,7 +605,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-id" class="text-sm font-semibold">Account ID</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-2 text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-transparent text-base cursor-text transition">
       <i class="icon ph ph-identification-card fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-id" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-11 tabular-nums" value="AC-20481" readonly>
       <i class="icon ph ph-lock-simple fg-neutral-8 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
@@ -615,7 +613,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-seat" class="text-sm font-semibold fg-neutral-11">Seat</label>
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-3 text-base cursor-not-allowed transition opacity-50">
+    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-3 text-base cursor-not-allowed transition opacity-50">
       <i class="icon ph ph-armchair fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i>
       <input id="doc-seat" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" value="14C" disabled>
     </div>
@@ -630,7 +628,7 @@ COMPONENTS = [
         "summary": "A native select. <code>select-base</code> turns on the customizable select, so the picker takes the theme; a <code>&lt;button&gt;</code> holding <code>&lt;selectedcontent&gt;</code> lets a long value end in an ellipsis instead of wrapping.",
         "html": f"""<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-tz" class="text-sm font-semibold">Time zone</label>
-  <select id="doc-tz" class="select-base h-8 ps-4 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full">
+  <select id="doc-tz" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">
     <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
     <option>Europe/Helsinki (UTC+2)</option>
     <option>Europe/London (UTC+0)</option>
@@ -866,7 +864,7 @@ COMPONENTS = [
         "summary": "A text field with suggestions, using the native <code>list</code> attribute and a <code>&lt;datalist&gt;</code>.",
         "html": f"""<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-country" class="text-sm font-semibold">Country</label>
-  <input id="doc-country" list="doc-countries" class="h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full" placeholder="Start typing">
+  <input id="doc-country" list="doc-countries" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full" placeholder="Start typing">
   <datalist id="doc-countries">
     <option value="Finland"></option><option value="France"></option><option value="Germany"></option><option value="Japan"></option>
   </datalist>
@@ -901,8 +899,8 @@ COMPONENTS = [
         "html": f"""<fieldset class="flex flex-col gap-2 border-0 p-0">
   <legend class="text-sm font-semibold pb-4">Stay</legend>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <div class="flex flex-col gap-2"><label for="doc-from" class="text-sm font-normal fg-neutral-11">Check in</label><input id="doc-from" type="date" class="h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full" value="2027-03-01"></div>
-    <div class="flex flex-col gap-2"><label for="doc-to" class="text-sm font-normal fg-neutral-11">Check out</label><input id="doc-to" type="date" class="h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full" value="2027-03-05"></div>
+    <div class="flex flex-col gap-2"><label for="doc-from" class="text-sm font-normal fg-neutral-11">Check in</label><input id="doc-from" type="date" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full" value="2027-03-01"></div>
+    <div class="flex flex-col gap-2"><label for="doc-to" class="text-sm font-normal fg-neutral-11">Check out</label><input id="doc-to" type="date" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full" value="2027-03-05"></div>
   </div>
 </fieldset>""",
         "use": ["Native date inputs: they bring the platform's picker and keyboard support."],
@@ -932,7 +930,7 @@ COMPONENTS = [
         "summary": "A field for more than one line. It pads like a text field and grows with <code>rows</code>; the help line under it counts down.",
         "html": f"""<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-bio" class="text-sm font-semibold">Bio</label>
-  <textarea id="doc-bio" rows="4" class="px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full" aria-describedby="doc-bio-help" placeholder="A few words about you"></textarea>
+  <textarea id="doc-bio" rows="4" class="px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full" aria-describedby="doc-bio-help" placeholder="A few words about you"></textarea>
   <span id="doc-bio-help" class="text-sm fg-neutral-11">Up to 280 characters.</span>
 </div>""",
         "use": ["Set <code>rows</code> to the length you expect; the reset lets people resize it vertically.", "Tie the help line to the field with <code>aria-describedby</code>."],
@@ -963,7 +961,7 @@ COMPONENTS = [
         "summary": "A field box with a step button at each end and a bare number input between, so people can type or step.",
         "html": f"""<div class="flex flex-col gap-2">
   <label for="doc-seats" class="text-sm font-semibold">Seats</label>
-  <div class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition w-fit">
+  <div class="flex items-center gap-1 h-8 ps-1 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition w-fit">
     <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer" aria-label="Fewer seats"><i class="icon ph ph-minus size-6 p-1.5 -m-px"></i></button>
     <input id="doc-seats" type="number" min="1" max="50" value="5" inputmode="numeric" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 appearance-none text-center tabular-nums">
     <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer" aria-label="More seats"><i class="icon ph ph-plus size-6 p-1.5 -m-px"></i></button>
@@ -989,7 +987,7 @@ COMPONENTS = [
         "summary": "Chips inside a field box, each with its own remove button, then a bare input for the next one.",
         "html": f"""<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-topic" class="text-sm font-semibold">Topics</label>
-  <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition">
+  <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
     <span class="inline-flex items-center h-6 ps-2.5 pe-0 rounded-xs bg-neutral-3 text-sm font-medium gap-0.5"><span>design</span><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove design"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
     <span class="inline-flex items-center h-6 ps-2.5 pe-0 rounded-xs bg-neutral-3 text-sm font-medium gap-0.5"><span>tokens</span><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove tokens"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
     <input id="doc-topic" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Add a topic">
@@ -1286,8 +1284,8 @@ COMPONENTS = [
         "slug": "date-time-field", "since": "0.21.0", "name": "Date and time field", "icon": "ph-calendar-blank", "group": "Forms",
         "summary": "A labelled date, time or date-and-time input at the control height, using the browser's own picker.",
         "html": """<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-form">
-  <div class="flex flex-col gap-2"><label for="doc-when" class="text-sm font-semibold">Date</label><input id="doc-when" type="date" value="2027-03-01" class="h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"></div>
-  <div class="flex flex-col gap-2"><label for="doc-at" class="text-sm font-semibold">Time</label><input id="doc-at" type="time" value="09:30" class="h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full"></div>
+  <div class="flex flex-col gap-2"><label for="doc-when" class="text-sm font-semibold">Date</label><input id="doc-when" type="date" value="2027-03-01" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full"></div>
+  <div class="flex flex-col gap-2"><label for="doc-at" class="text-sm font-semibold">Time</label><input id="doc-at" type="time" value="09:30" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full"></div>
 </div>""",
         "use": ['Set min and max when only some dates make sense.'],
         "avoid": ['Three selects for day, month and year.'],
@@ -1750,10 +1748,10 @@ def _sizes(html, sizes=("sm", "md", "lg"), wrap="flex flex-wrap items-center gap
     return '<div class="flex flex-col gap-6">\n' + "\n".join(out) + "\n</div>"
 
 
-_SIZE_FIELD = f"""<div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition w-full max-w-form">
+_SIZE_FIELD = f"""<div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition w-full max-w-form">
   <i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
   <input type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Search projects" aria-label="Search projects">
-  <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">/</kbd>
+  <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-xs border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">/</kbd>
 </div>"""
 
 _SIZE_DEMOS = {

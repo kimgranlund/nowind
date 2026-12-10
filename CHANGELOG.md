@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fields and selects are flat (breaking look).** A field, select or text area rests on a translucent wash (`bg-neutral-a2`) with no visible border (`border-transparent`; the width stays, so nothing moves), in every example, the `field`, `select` and `textarea` recipes, and the defaults layer for bare inputs (`--field-bg` now falls back to `--neutral-a2`, `--field-border` to `transparent`). Hover, focus and errors still colour the border. A read-only field shows an outline and no fill. Set `--field-border` and `--field-bg` to bring the outlined look back.
+- **A field's caret shows whole.** A bare input inside a field box (`cursor-text`) steps out by one pixel and indents its text by one, so the caret at the start of an empty field is no longer cut off at the input's edge.
+
 - **Size captions read as notes.** The docs' size ladders label each row (Small · `h-7`) in the mono face and violet, apart from the example's own text.
 
 - **A select's options match its size.** In a `select-base` picker, options are as tall as the select and take its corner at every size on the control ladder (`h-7`, `h-8`, `h-9`), and the picker's corner nests theirs. They were always the md height, so a small select opened options taller than itself and a large one shorter. The geometry audit checks it (`picker`).

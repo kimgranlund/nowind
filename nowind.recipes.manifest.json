@@ -68,7 +68,7 @@
     },
     {
       "class": "field",
-      "recipe": "flex items-center border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition h-8 rounded-sm gap-1 text-base",
+      "recipe": "flex items-center border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 cursor-text transition h-8 rounded-sm gap-1 text-base",
       "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
     },
     {
@@ -137,7 +137,7 @@
     },
     {
       "class": "select",
-      "recipe": "select-base pe-0 border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full h-8 ps-4 rounded-sm",
+      "recipe": "select-base pe-0 border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full h-8 ps-4 rounded-sm",
       "use": "A customizable select's box (select-base): control height, text-side padding with the caret as its end cell, border, hover and invalid borders. Put a button with selectedcontent and the options inside, as the Select page shows."
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       "class": "textarea",
-      "recipe": "px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full",
+      "recipe": "px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full",
       "use": "A multi-line field: field padding, corner and border, hover border, full width."
     },
     {

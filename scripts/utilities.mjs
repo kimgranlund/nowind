@@ -580,8 +580,8 @@ const DEFAULT_TOKENS = [
   ["field-padding", "var(--control-padding)", "Field inline padding"],
   ["field-padding-block", "var(--margin)", "Textarea block padding"],
   ["field-radius", "var(--radius-sm)", "Field corner"],
-  ["field-bg", "var(--bg)", "Field fill"],
-  ["field-border", "var(--border-weak)", "Field border colour"],
+  ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
+  ["field-border", "transparent", "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"],
   ["field-border-hover", "var(--accent-1-7)", "Field border colour on hover"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
@@ -643,6 +643,7 @@ const DEFAULTS_CSS = [
   `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not(${HAS_HEIGHT}, ${BARE_INPUT})) { min-block-size: ${DT["field-height"]}; }`,
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
+  `:where(.cursor-text) > :where(${TEXT_INPUT}, textarea) { border-radius: 0; }`,
   `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,
   `:where(${TEXT_INPUT}, select, textarea):user-invalid { border-color: ${DT["field-border-invalid"]}; }`,
   `:where(input[type="checkbox"], input[type="radio"], input[type="range"]) { --_mark: ${DT["check-size"]}; }`,
@@ -700,6 +701,7 @@ const reset = `@layer reset {
   :where(button, select, input) { white-space: nowrap; }
   :where(a, button, summary, input, select, textarea, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"]) { transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, translate, scale, rotate; transition-duration: var(--motion-duration); transition-timing-function: var(--motion-easing); }
   :where(*) { margin: 0; }
+  :where(.cursor-text) > :where(input, textarea) { margin-inline-start: -1px; text-indent: 1px; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
   :where(:not(select):is(${TRIM_ALL.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${TRIM_H.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }

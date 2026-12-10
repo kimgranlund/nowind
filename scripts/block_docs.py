@@ -409,7 +409,7 @@ BLOCKS = [
 <p class="text-base">Six widgets, option cards, and date fields that end in a picker cell.</p>
 </div>
 </div>
-<form class="flex flex-col border-neutral-6 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition border-t" role="group" aria-label="Message">
+<form class="flex flex-col border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-a2 transition border-t" role="group" aria-label="Message">
 <textarea class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" id="blk-shell-ask" rows="2" aria-label="Message" placeholder="Ask the copilot" data-bind="value">
 </textarea>
 <div class="flex flex-wrap items-center gap-1 px-2 pb-2" role="toolbar" aria-label="Message actions">
@@ -454,7 +454,7 @@ BLOCKS = [
     <div class="flex items-center justify-between gap-4"><h3 id="blk-dash-recent" class="text-lg font-semibold">Recent invoices</h3><a href="#" class="text-sm fg-accent-1-11 hover:fg-accent-1-12">See all</a></div>
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
+        <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="search" aria-label="Filter invoices" placeholder="Filter invoices"></div>
         <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Status">
           <button aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>All</span></button>
           <button aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Open</span></button>

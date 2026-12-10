@@ -63,7 +63,7 @@
       {
         "part": "input",
         "element": "input",
-        "class": "h-8 px-4 rounded-sm border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full",
+        "class": "h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full",
         "attrs": {
           "id": "{id}",
           "type": "{kind}",

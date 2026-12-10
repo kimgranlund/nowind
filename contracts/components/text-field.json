@@ -122,7 +122,7 @@
       {
         "part": "box",
         "element": "div",
-        "class": "flex items-center border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
+        "class": "flex items-center border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 cursor-text transition",
         "variants": {
           "size": {
             "sm": "h-7 rounded-3.5 gap-1",

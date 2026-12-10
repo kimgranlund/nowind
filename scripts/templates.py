@@ -251,7 +251,7 @@ def top(path):
 </div>
 <div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors">{where}<span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
-  <button type="button" data-search-open class="inline-flex items-center gap-1 ms-auto sm:ms-0 sm:grow min-w-0 h-8 ps-0 pe-4 rounded-sm border hover:border-accent-1-7 bg-neutral-2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
+  <button type="button" data-search-open class="inline-flex items-center gap-1 ms-auto sm:ms-0 sm:grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="sr-only sm:hidden">Search</span><span class="hidden sm:inline grow truncate text-start">Search pages, components and classes</span><kbd class="hidden sm:inline text-base font-medium">⌘+K</kbd></button>
   {step}
 </div>
 </div>
@@ -925,7 +925,7 @@ def classes_page(role=False):
            "A class marked <em>shorthands pack</em> ships in <code>dist/nowind.shorthands.min.css</code>, for markup written with the older one-class lengths; link it beside <code>nowind.min.css</code> to keep that markup working, and any utility still wins over it."),
         "Nowind __VERSION__ · generated from classes.md")
     search = f"""<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
-          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border hover:border-accent-1-7 bg-neutral-1 text-base font-medium transition-colors">
+          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="{total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">{total} classes</span>
         </div>"""
     cards = "\n".join(

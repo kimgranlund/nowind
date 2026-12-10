@@ -63,7 +63,7 @@
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col border-neutral-6 hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-1 transition",
+    "class": "flex flex-col border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-a2 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"

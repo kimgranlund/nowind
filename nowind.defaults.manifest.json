@@ -100,13 +100,13 @@
     },
     {
       "token": "--field-bg",
-      "fallback": "var(--bg)",
-      "use": "Field fill"
+      "fallback": "var(--neutral-a2)",
+      "use": "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"
     },
     {
       "token": "--field-border",
-      "fallback": "var(--border-weak)",
-      "use": "Field border colour"
+      "fallback": "transparent",
+      "use": "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"
     },
     {
       "token": "--field-border-hover",
