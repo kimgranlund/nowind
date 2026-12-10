@@ -784,6 +784,25 @@ PREVIEW = {
     "Borders, radius, shadow": lambda k: f'<span class="block size-8 p-0 bg-neutral-2 border border-neutral-6 {k}"></span>',
 }
 
+def _space_preview(k):
+    if k.startswith("gap"):
+        return f'<span class="flex {k}"><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span></span>'
+    if re.match(r"(p|px|py|pt|pb)-", k):
+        return f'<span class="inline-block rounded-xs bg-accent-1-4 {k}"><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span></span>'
+    return ""
+
+
+# The role page draws every role class it can show in a box, so the review renders each one (a role a page never
+# drew would drift unseen). Widths and motion read as their declarations.
+ROLE_PREVIEW = {
+    "Type": lambda k: f'<span class="{k} truncate">Aa</span>',
+    "Typography": lambda k: f'<span class="{k} text-lg">Aa</span>',
+    "Levels and tiers": _space_preview,
+    "Spacing": _space_preview,
+    "Page grid and shell": _space_preview,
+    "Controls and icons": lambda k: f'<input type="checkbox" checked aria-label="{k}" class="{k}">',
+}
+
 CLASS_FILTER = """<script>
 {
   const input = document.getElementById("class-filter"), count = document.getElementById("class-count");
@@ -879,7 +898,7 @@ def classes_page(role=False):
     for title, rows in cats:
         sid = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
         toc_items.append((sid, title))
-        prev = PREVIEW.get(title)
+        prev = (ROLE_PREVIEW.get(title) if role else None) or PREVIEW.get(title)
         span = ("md:col-span-4", "md:col-span-6", "md:col-span-2") if prev else ("md:col-span-4", "md:col-span-8", "")
         heads = ["Class", "Declarations"] + (["Preview"] if prev else [])
         head_row = "".join(f'<span class="{"col-span-12" if i == 0 else "hidden md:block"} {sp} text-sm font-semibold fg-neutral-11">{h}</span>' for i, (h, sp) in enumerate(zip(heads, span)))
@@ -1084,6 +1103,12 @@ MATERIAL_DEMOS = {
     <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
     <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
   </div>
+  <div class="relief-recessed flex flex-wrap items-center gap-1 p-inset rounded-sm border border-transparent bg-neutral-2">
+    <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>relief-recessed: a tray</span></span>
+    <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>holds raised parts</span></span>
+  </div>
+  <span class="relief-etched flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-2 fg-neutral-12 text-base"><span>relief-etched: a value shown in review</span></span>
+  <div class="relief-overlay p-4 rounded-md border border-neutral-2 bg-neutral-1 fg-neutral-12 text-sm">relief-overlay: a menu, popover or dialog body, above the page</div>
 </div>""",
     "glass": """<div data-glass-slider class="flex flex-col gap-4 p-12 rounded-md bg-neutral-3 fg-neutral-7 bg-dots bg-dots-md">
   <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Glass slider: drag it</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></div>
@@ -1094,7 +1119,7 @@ MATERIAL_DEMOS = {
   </div>
 </div>""",
     "backdrops": '<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">\n'
-                 + "\n".join(f' <div class="flex items-end h-3xl p-4 rounded-md bg-neutral-3 fg-accent-1-9 bg-dots bg-dots-{k}"><span class="px-2 rounded-inner bg-neutral-1 fg-neutral-12 text-sm">bg-dots-{k}</span></div>' for k in ["xs", "sm", "md", "lg"]) + "\n</div>",
+                 + "\n".join(f' <div class="flex items-end h-24 p-4 rounded-md bg-neutral-3 fg-accent-1-9 bg-dots bg-dots-{k}"><span class="px-2 rounded-inner bg-neutral-1 fg-neutral-12 text-sm">bg-dots-{k}</span></div>' for k in ["xs", "sm", "md", "lg"]) + "\n</div>",
 }
 
 
@@ -1926,6 +1951,7 @@ def lint_examples():
     unesc = lambda m: re.sub(r"\\(.)", r"\1", re.sub(r"\\([0-9a-fA-F]{1,6}) ?", lambda h: chr(int(h.group(1), 16)), m))
     defined = {unesc(m) for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", css)}
     hand = [(f"site/{n}", open(os.path.join(OUT, "..", n)).read()) for n in ("components.html", "utilities.html")]
+    hand += [(f"site/docs/materials.html {k}", v) for k, v in MATERIAL_DEMOS.items()]  # role demos: only the class names are checked here
     for w, h in example_sources() + hand:
         for t in sorted({t for c in re.findall(r'class="([^"]*)"', h) for t in c.split()}):
             if t not in defined and not re.match(r"ph(-|$)", t):
