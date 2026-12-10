@@ -373,7 +373,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 // holds the list. Nesting: a part tucked into a rounded container's corner has that radius less its offset. Insets: a
 // part at a container's end sits the same distance from each edge it faces. Edges: no text within 2px of a painted box's
 // edge. Heights: controls side by side share a height. Shape: squares and circles are square. Clipping: no clipping box
-// hides its content.
+// hides its content. Picker: a select's options are as tall as the select and nest in its picker.
 (() => {
   if (!window.nowindAudits().includes("geometry")) return;
   const run = () => {
@@ -447,6 +447,17 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
         const hs = [...new Set(ctrls.map((k) => Math.round(R(k).height)))];
         if (hs.length > 1) out.push({ rule: "heights", where: where(e), detail: `controls at ${hs.join(", ")}px` });
       }
+    }
+    // picker: a customizable select on the control ladder (h-7, h-8, h-9) opens options as tall as itself, nested
+    // concentrically in the picker (its corner is an option's plus the picker's padding and border). A small select
+    // inside a field (h-6) opens full-size options, as any menu does.
+    for (const sel of document.querySelectorAll(".select-base:is(.h-7, .h-8, .h-9)")) {
+      const o = sel.querySelector("option");
+      if (!o || !inScope(sel) || !R(sel).width) continue;
+      const p = getComputedStyle(sel, "::picker(select)"), h = R(sel).height, oh = px(cs(o).minBlockSize), orad = px(cs(o).borderTopLeftRadius);
+      const want = orad + px(p.paddingTop) + px(p.borderTopWidth);
+      if (Math.abs(oh - h) > 1) out.push({ rule: "picker", where: where(sel), detail: `options ${oh.toFixed(1)}px tall under a ${h.toFixed(1)}px select` });
+      else if (Math.abs(px(p.borderTopLeftRadius) - want) > 1) out.push({ rule: "picker", where: where(sel), detail: `picker corner ${px(p.borderTopLeftRadius).toFixed(1)}px around ${orad.toFixed(1)}px options (want ${want.toFixed(1)}px)` });
     }
     window.nowindGeometryAudit = out;
     console.log(`Geometry audit: ${out.length} finding(s)`);

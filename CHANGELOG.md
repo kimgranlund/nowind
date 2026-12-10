@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A select's options match its size.** In a `select-base` picker, options are as tall as the select and take its corner at every size on the control ladder (`h-7`, `h-8`, `h-9`), and the picker's corner nests theirs. They were always the md height, so a small select opened options taller than itself and a large one shorter. The geometry audit checks it (`picker`).
+
 ## 0.40.0 (2026-12-10)
 
 - **Alpha steps follow Radix.** Every family's `a1`-`a12` is re-solved the way Radix solves them (`scripts/alpha.mjs`): light over white, dark over the dark page. The library had solved both over a grey, so in light mode `a1`-`a4` of blue, violet, crimson, red and indigo were opaque, and `--{palette}-surface` and the `hover:bg-accent-1-a3` tints covered what was behind them. They are now translucent and rise step by step. Over the light page each tint lands a little darker than its solid step; over a card it matches.

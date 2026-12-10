@@ -117,12 +117,21 @@ walk(utilities.kids, (r) => { for (const m of r.head.matchAll(/\.((?:[\w-]|\\[0-
 // child's own utilities (icon-sm) as it does for the stack; rules on the element itself go in recipes.
 const flat = (sel) => { let o = "", d = 0; for (const ch of sel) { if (ch === "(") d++; if (!d) o += ch; if (ch === ")") d--; } return o; };
 const targetsChild = (sel, name) => new RegExp(`\\.${name}(?![\\w-])[^\\s>+~]*\\s*[>+~\\s]\\s*[^\\s]`).test(flat(sel));
-function emit(nodes, tokens, name, keep = () => true) {
+function emit(nodes, tokens, name, keep = () => true, base = null) {
   const out = [];
   for (const n of nodes) {
     if (n.type === "at") { const kids = emit(n.kids, tokens, name, keep); if (kids.length) out.push(`${n.head} {\n${kids.map((k) => "  " + k.replace(/\n/g, "\n  ")).join("\n")}\n}`); continue; }
     if (n.type !== "rule") continue;
-    const parts = splitList(n.head).flatMap((p) => tokens.filter((t) => p !== rename(p, t, "\u0000")).map((t) => inWhere(rename(p, t, name), tokens, name))).filter((p) => keep(p));
+    // A compound of two classes of the stack (.select-base.h-7) holds on the recipe's one class (.select-sm).
+    // A size recipe's compound with its base's class (.select-base.h-7) holds on the pair (.select.select-sm).
+    const compound = (p) => {
+      if (/[\s>+~]/.test(flat(p).trim())) return null;
+      const hit = tokens.filter((t) => p !== rename(p, t, "\u0000")), from = base ? base.tokens.filter((t) => !tokens.includes(t) && p !== rename(p, t, "\u0000")) : [];
+      return hit.length && hit.length + from.length > 1 ? [hit, from] : null;
+    };
+    const one = (q, n) => q.replace(new RegExp(`(\\.${n}(?![\\w-]))+`, "g"), "." + n);
+    const whole = (p, [hit, from]) => one(one(from.reduce((q, t) => rename(q, t, base.name), hit.reduce((q, t) => rename(q, t, name), p)), name), base?.name ?? name);
+    const parts = splitList(n.head).flatMap((p) => { const hit = compound(p); return hit ? [inWhere(whole(p, hit), tokens, name)] : tokens.filter((t) => p !== rename(p, t, "\u0000")).map((t) => inWhere(rename(p, t, name), tokens, name)); }).filter((p) => keep(p));
     if (parts.length) out.push(`${[...new Set(parts)].join(", ")} { ${n.body} }`);
   }
   // Merge neighbouring rules with the same selector, so .btn reads as one block.
@@ -148,7 +157,8 @@ for (const { name, use, recipe, of, replaces } of RECIPES) {
     const own = props(tokens), back = [...props(replaces.split(/\s+/))].filter((p) => !own.has(p));
     if (back.length) sections.push(`.${name} { ${back.map((p) => `${p}: revert-layer;`).join(" ")} }`);
   }
-  sections.push(...emit(utilities.kids, tokens, name, (p) => !targetsChild(p, name)));
+  const base = of ? { name: of, tokens: RECIPES.find((r) => r.name === of).recipe.split(/\s+/) } : null;
+  sections.push(...emit(utilities.kids, tokens, name, (p) => !targetsChild(p, name), base));
   childRules.push(...emit(utilities.kids, tokens, name, (p) => targetsChild(p, name)));
   resetRules.push(...emit(reset.kids, tokens, name));
   defaultRules.push(...emit(defaults.kids, tokens, name));

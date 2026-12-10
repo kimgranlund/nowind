@@ -82,7 +82,7 @@ const READY = `(async () => { for (let i = 0; i < 100 && !(document.readyState =
 
 const SELF_TEST = `(async () => {
   await document.fonts.ready;
-  const has = (k) => window.nowindRunLayoutAudit().some((f) => f.rule === k);
+  const has = (k) => [...window.nowindRunLayoutAudit(), ...(window.nowindRunGeometryAudit?.() || [])].some((f) => f.rule === k);
   const host = document.querySelector("#data .p-6.rounded-md");
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; host.append(d); return () => d.remove(); };
   const breaks = {
@@ -98,6 +98,7 @@ const SELF_TEST = `(async () => {
     "stretch": () => add('<div class="flex flex-col"><span class="inline-flex items-center h-6 px-2 rounded-full border bg-neutral-3 border-neutral-6 text-sm">Stretched</span></div>'),
     "proximity": () => add('<div class="flex flex-col gap-4"><span class="block text-lg font-semibold">€12</span><span class="block text-sm fg-neutral-11">per seat a month</span></div>'),
     "word-break": () => add('<div class="flex gap-2"><p class="grow text-base">A line long enough to take the whole row and squeeze what sits beside it</p><p class="w-6 break-words text-sm">14:05</p></div>'),
+    "picker": () => add('<select id="nwt-p" class="select-base h-7 ps-3.5 pe-0 rounded-3.5 border border-neutral-5 bg-neutral-1 text-base"><button type="button"><selectedcontent></selectedcontent></button><option>One</option></select><style id="nwt-p2">#nwt-p option{min-block-size:40px!important}</style>'),
     "gutter": () => { const d = document.createElement("p"); d.textContent = "Flush to the edge"; d.style.cssText = "position:absolute;inset-inline-start:0;top:0"; document.body.append(d); return () => d.remove(); },
   };
   const out = {};
@@ -446,9 +447,9 @@ async function main() {
   };
   const evIn = (s) => async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   if (args.includes("--self-test")) {
-    // Break the showcase twenty-seven ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, paint, behaviour and vocabulary checks report each rule.
+    // Break the showcase thirty-one ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, geometry, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
-    await go(`${BASE}/site/components.html?audit=layout,paint`);
+    await go(`${BASE}/site/components.html?audit=layout,paint,geometry`);
     const res = {};
     for (const expr of [SELF_TEST, PAINT_SELF_TEST]) {
       const { result } = await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, expression: expr }, sessionId);
