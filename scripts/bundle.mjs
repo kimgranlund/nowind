@@ -34,7 +34,10 @@ const layerFile = (name) => {
   const css = stripComments(readFileSync(join(root, name), "utf8"));
   const m = css.match(/@layer\s+[\w\s,-]+;/);
   if (!m) throw new Error(`${name} has no @layer order statement`);
-  return { order: m[0], body: css.replace(m[0], "") };
+  const rest = css.replace(m[0], "");
+  const sub = rest.match(/@layer\s+nowind\.[\w\s,.-]+;/);
+  if (!sub) throw new Error(`${name} has no nowind sublayer order statement`);
+  return { order: m[0] + "\n" + sub[0], body: rest.replace(sub[0], "") };
 };
 const parts = { reset: layerFile("reset.css"), defaults: layerFile("defaults.css"), utilities: layerFile("nowind.css") };
 const order = [parts.utilities.order];
@@ -79,10 +82,19 @@ const pieces = {
 };
 for (const [name, css] of Object.entries(pieces)) writeFileSync(join(dist, `nowind.${name}.min.css`), minify(css));
 writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(root, "fonts.css"), "utf8")).trim() + "\n");
+// The packs: role classes and shorthands, each its own file, so a page that writes only utilities links neither.
+const packs = { roles: layerFile("roles.css"), shorthands: layerFile("shorthands.css") };
+for (const [name, x] of Object.entries(packs)) {
+  if (x.order !== order[0]) throw new Error(`${name}.css declares a different layer order`);
+  const css = `${x.order}\n\n${tidy(x.body)}\n`;
+  writeFileSync(join(dist, `nowind.${name}.css`), css);
+  writeFileSync(join(dist, `nowind.${name}.min.css`), minify(css));
+}
 
 const kib = (s) => (Buffer.byteLength(s) / 1024).toFixed(1);
 const gz = (s) => (gzipSync(s).length / 1024).toFixed(1);
 console.log(`dist/nowind.bundle.css  ${kib(bundle)} KiB (${gz(bundle)} KiB gzip)`);
 console.log(`dist/nowind.min.css     ${kib(min)} KiB (${gz(min)} KiB gzip)`);
 for (const [name, css] of Object.entries(pieces)) console.log(`dist/nowind.${name}.min.css`.padEnd(32) + `${gz(minify(css))} KiB gzip`);
+for (const name of Object.keys(packs)) { const css = readFileSync(join(dist, `nowind.${name}.min.css`), "utf8"); console.log(`dist/nowind.${name}.min.css`.padEnd(32) + `${kib(css)} KiB (${gz(css)} KiB gzip), opt-in`); }
 console.log(`classless (theme, reset, defaults)     ${gz(minify(pieces.theme) + minify(pieces.reset) + minify(pieces.defaults))} KiB gzip, as three files`);

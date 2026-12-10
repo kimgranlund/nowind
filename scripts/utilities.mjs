@@ -407,7 +407,12 @@ const H_ALL = ["h-control", "h-nested", ...SCALED.map((z) => `control-${z}`)];
 const SIZE_ALL = ["size-control", "size-nested", ...SCALED.map((z) => `control-square-${z}`)];
 // The control ladder in plain numeric classes (xs to xl): a control set with them trims its label like one set with the control classes.
 const LADDER_NUM = ["6", "7", "8", "9", "10", "11"];
-const TRIM_H = [...H_ALL, ...LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`])], TRIM_ALL = [...TRIM_H, ...SIZE_ALL, ...LADDER_NUM.map((n) => `size-${n}`)];
+const TRIM_H = LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`]), TRIM_ALL = [...TRIM_H, ...LADDER_NUM.map((n) => `size-${n}`)];
+// The shorthands pack trims its controls' labels the same way (shorthands.css carries these rules, not the reset).
+const TRIM_RULES = (h, all) => [
+  `  :where(:not(select):is(${all.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${h.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }`,
+  `  :where(:not(select):is(${all.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }`,
+];
 add("h-control", "min-height: var(--control-height)");
 
 // Controls and icons (after Affine UI's button and icon): heights, square sizes, a half-height cap of padding on a text
@@ -843,7 +848,6 @@ const reset = `@layer reset {
   }
   :where(textarea) { field-sizing: content; resize: vertical; }
   :where(textarea:not([rows])) { min-block-size: 6lh; }
-  :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }
   :where(input[type="color"])::-webkit-color-swatch-wrapper { padding: 0; border-radius: inherit; }
   :where(input[type="color"])::-webkit-color-swatch { border: 0; border-radius: inherit; }
   :where(input[type="color"])::-moz-color-swatch { border: 0; border-radius: inherit; }
@@ -1214,9 +1218,114 @@ const css = out.join("\n") + "\n";
 const ORDER = "@layer reset, defaults, styles, recipes, nowind;\n";
 const iDefaults = css.indexOf("\n@layer defaults {"), iNowind = css.indexOf("@layer nowind {");
 if (!css.startsWith(ORDER) || iDefaults < 0 || iNowind < 0) throw new Error("utilities: expected the layer order, then reset, defaults and nowind blocks");
-writeFileSync(join(root, "reset.css"), ORDER + "\n" + css.slice(ORDER.length, iDefaults).trim() + "\n");
-writeFileSync(join(root, "defaults.css"), ORDER + "\n" + css.slice(iDefaults, iNowind).trim() + "\n");
-writeFileSync(join(root, "nowind.css"), ORDER + "\n" + css.slice(iNowind).trim() + "\n");
+const GROUPS = [
+  ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|ps-control|pe-control|gap-gutter|gap-px)/.test(c)],
+  ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
+  ["Materials", (c) => /^(material|relief)-/.test(c)],
+  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$|table-stack$)/.test(c)],
+  ["Page grid and shell", (c) => /^(gap-(x-)?grid|p-grid-inset|px-grid|w-sidebar|w-rail|(min-)?h-header|top-header|(max-)?h-below-header|h-command|max-w-measure)/.test(c)],
+  ["Type", (c, d) => /font-size/.test(d)],
+  ["Text color", (c, d) => /^color:/.test(d)],
+  ["Background color", (c, d) => /^background-color:/.test(d)],
+  ["Border color", (c, d) => /^border-color:/.test(d)],
+  ["Borders, radius, shadow", (c, d) => /border|outline|box-shadow|corner-shape/.test(d)],
+  ["Spacing", (c, d) => /^(padding|margin|gap|column-gap|row-gap)/.test(d) && c !== "container"],
+  ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d)],
+  ["Layout and misc", () => true],
+];
+// ---- Packs: the core (nowind.css) holds the utilities and the scopes; two opt-in files hold the rest, so a page that
+// writes only utilities carries none of them. roles.css: the role classes (a colour role, a type role, a container
+// level, the shell, motion and marks), in the nowind layer beside the utilities. shorthands.css: one class for what
+// numeric utilities write out (control-sm, h-control, gap-gutter, the named space steps p-md, gap-sm), in the recipes
+// layer, so any utility beats a shorthand whatever order the files are linked in. Every rule that names a pack class
+// goes with it, variants included, so the core names none.
+const SCOPE_CLASS = /^(tier-|material-|relief-)|^(text-chrome|caret|scope)$/;
+const ROLE_GROUPS = new Set(["Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"]);
+const ROLE_WORDS = /-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)/;
+const SHORTHAND = new RegExp(`^((h|size|min-w|px|ps|pe)-(control|nested)|control-(square-)?(sm|lg)|rounded-control-(sm|lg)|gap-gutter(-half)?|size-feature|ps-glyph|-?(p|m)[trblxyse]?-(${SPACE.join("|")})|(space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)-(${SPACE.join("|")}))$`);
+const groupOf = (c) => GROUPS.find(([, f]) => f(c, D.get(c) || ""))[0];
+function isRoleClass(c) {
+  if (/^icon(-|$)/.test(c) || SHORTHAND.test(c) || c === "gap-px") return false;
+  const g = groupOf(c);
+  if (ROLE_GROUPS.has(g) || (g !== "Layout and misc" && ROLE_WORDS.test(c))) return true;
+  if (["Text color", "Background color", "Border color"].includes(g)) return !/(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$/.test(c);
+  if (g === "Type") return !/^text-(xs|sm|base|lg|\d?xl)$/.test(c);
+  if (g === "Typography") return ["font-body", "font-heading", "font-control"].includes(c);
+  if (g === "Motion, anchors and select") return /^(duration|ease)-(fade|snappy|smooth|bouncy)$/.test(c);
+  return false;
+}
+const PACK = new Map();
+for (const c of D.keys()) {
+  if (SHORTHAND.test(c)) PACK.set(c, "shorthands");
+  else if (isRoleClass(c) && !SCOPE_CLASS.test(c)) PACK.set(c, "roles");
+}
+const unesc = (t) => t.replace(/\\([0-9a-f]{1,6}) ?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
+const packOfRule = (line) => {
+  const found = new Set();
+  for (const m of line.matchAll(/\.((?:\\[0-9a-f]{1,6} ?|\\.|[\w-])+)/gi)) { const p = PACK.get(unesc(m[1]).split(":").pop()); if (p) found.add(p); }
+  if (found.size > 1) throw new Error(`utilities: a rule names classes from two packs: ${line.trim().slice(0, 160)}`);
+  return [...found][0] || "core";
+};
+// Sublayers of nowind, so the core and the packs cascade the same whichever order a page links them in: each kind of
+// rule has its own sublayer, in the order one file would give it. A shorthand loses to any utility; a breakpoint
+// variant beats every base class and the smaller breakpoints, from any file; interaction states (hover, focus, aria
+// states, group) come last, as their higher specificity made them win before.
+const SUB = ["shorthands", "base", ...BREAKPOINTS.map(([b]) => `bp-${b}`), ...CONTAINERS.map(([c]) => `cq-${c}`), "scroll", "state"];
+const SUB_ORDER = `@layer ${SUB.map((x) => `nowind.${x}`).join(", ")};\n`;
+const STATE_PREFIX = /^(hover|active|focus-visible|focus-within|has-focus|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-focus-within|group-open)$/;
+const subOf = (chain, line) => {
+  for (const w of chain) {
+    const t = w.trim();
+    const bp = BREAKPOINTS.find(([, px]) => t === `@media (min-width: ${px}px) {`);
+    if (bp) return `bp-${bp[0]}`;
+    const cq = CONTAINERS.find(([, px]) => t === `@container (min-width: ${px}px) {`);
+    if (cq) return `cq-${cq[0]}`;
+    if (t.startsWith("@container scroll-state(")) return "scroll";
+    if (t.startsWith("@media (hover:")) return "state";
+  }
+  for (const m of line.matchAll(/\.((?:\\[0-9a-f]{1,6} ?|\\.|[\w-])+)/gi)) {
+    const c = unesc(m[1]);
+    if (c.includes(":") && STATE_PREFIX.test(c.slice(0, c.lastIndexOf(":")))) return "state";
+  }
+  return "base";
+};
+function splitPacks(block) {
+  const files = { core: [], roles: [], shorthands: [] }, stack = [];
+  for (const line of block.split("\n")) {
+    const t = line.trim();
+    if (!t || t === "@layer nowind {") continue;
+    if (t.endsWith("{") && !t.includes("}")) { stack.push(line); continue; }
+    if (t === "}") { if (stack.length) stack.pop(); continue; }
+    const p = packOfRule(line);
+    const sub = subOf(stack, line);
+    files[p].push({ sub: p === "shorthands" && sub === "base" ? "shorthands" : sub, chain: [...stack], rule: line });
+  }
+  return files;
+}
+const emitPack = (items) => {
+  const out = [];
+  for (const sub of SUB) {
+    const mine = items.filter((x) => x.sub === sub);
+    if (!mine.length) continue;
+    out.push(`@layer nowind.${sub} {`);
+    let open = [];
+    for (const { chain, rule } of mine) {
+      if (chain.join("\n") !== open.join("\n")) { open.forEach(() => out.push("  }")); open = chain; open.forEach((w) => out.push(w)); }
+      out.push(rule);
+    }
+    open.forEach(() => out.push("  }"));
+    out.push("}");
+  }
+  return out;
+};
+const parts = splitPacks(css.slice(iNowind).trim());
+const pack = (items, extra = []) => ORDER + SUB_ORDER + "\n" + [...extra, ...emitPack(items)].join("\n").trim() + "\n";
+writeFileSync(join(root, "reset.css"), ORDER + SUB_ORDER + "\n" + css.slice(ORDER.length, iDefaults).trim() + "\n");
+writeFileSync(join(root, "defaults.css"), ORDER + SUB_ORDER + "\n" + css.slice(iDefaults, iNowind).trim() + "\n");
+writeFileSync(join(root, "nowind.css"), pack(parts.core));
+writeFileSync(join(root, "roles.css"), pack(parts.roles));
+const shorthandExtra = [...TRIM_RULES(H_ALL, [...H_ALL, ...SIZE_ALL]), `  :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }`];
+writeFileSync(join(root, "shorthands.css"), pack(parts.shorthands, ["@layer nowind.shorthands {", ...shorthandExtra, "}"]));
 
 const manifest = {
   file: "nowind.css",
@@ -1296,21 +1405,6 @@ writeFileSync(join(root, "nowind.defaults.manifest.json"), JSON.stringify({
 }, null, 2) + "\n");
 
 // ---- classes.md: every base class and its declarations, for readers without a local server ----
-const GROUPS = [
-  ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|ps-control|pe-control|gap-gutter|gap-px)/.test(c)],
-  ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
-  ["Materials", (c) => /^(material|relief)-/.test(c)],
-  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$|table-stack$)/.test(c)],
-  ["Page grid and shell", (c) => /^(gap-(x-)?grid|p-grid-inset|px-grid|w-sidebar|w-rail|(min-)?h-header|top-header|(max-)?h-below-header|h-command|max-w-measure)/.test(c)],
-  ["Type", (c, d) => /font-size/.test(d)],
-  ["Text color", (c, d) => /^color:/.test(d)],
-  ["Background color", (c, d) => /^background-color:/.test(d)],
-  ["Border color", (c, d) => /^border-color:/.test(d)],
-  ["Borders, radius, shadow", (c, d) => /border|outline|box-shadow|corner-shape/.test(d)],
-  ["Spacing", (c, d) => /^(padding|margin|gap|column-gap|row-gap)/.test(d) && c !== "container"],
-  ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d)],
-  ["Layout and misc", () => true],
-];
 const CLASS_NOTES = {
   "table-stack": "On a <table> of rows and cells (the Table component with stack). Below md (768px) each row stacks: the cell marked data-primary (else the first) is a line of its own, at the body size and medium weight, and the other cells follow as one supporting line, small and weak, a gap apart (a wrapped line starts on a cell, with no separator to strand); the header row is kept for screen readers only, so give the table role attributes (role=\"table\", \"row\", \"cell\") so it still reads as one.",
   "select-base": "Not a select on its own: it expects the Select structure, a growing <button type=\"button\"> holding <selectedcontent>, with the field's height, padding and border classes (site/docs/c-select.html). Alone, the caret follows the text and the box is shorter than a control.",

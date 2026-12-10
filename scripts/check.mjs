@@ -131,6 +131,31 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
   }
 
+  // 0b. The packs: the core (reset, defaults, nowind.css) names no class the roles or shorthands pack ships, so a page
+  // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind,
+  // where it would beat every sublayer. Every height on the control ladder trims its label and counts as a control in
+  // the audits, so a size added to the ladder can't miss one of the lists (h-9 once did).
+  {
+    const unesc = (t) => t.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
+    const cm = JSON.parse(readFileSync(join(root, "classes.manifest.json"), "utf8")).classes;
+    const packed = new Map(cm.filter((c) => c.pack && c.pack !== "core").map((c) => [c.class, c.pack]));
+    for (const f of ["reset.css", "defaults.css", "nowind.css"]) {
+      const css = readFileSync(join(root, f), "utf8");
+      const named = new Set([...css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)].map((m) => unesc(m[1]).split(":").pop()));
+      const hits = [...named].filter((c) => packed.has(c));
+      if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in scripts/utilities.mjs), or give the core list numeric classes only.`);
+    }
+    for (const f of ["nowind.css", "roles.css", "shorthands.css"]) {
+      if (/^@layer nowind \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
+    }
+    const reset = readFileSync(join(root, "reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
+    const siteJs = readFileSync(join(root, "site/shared/site.js"), "utf8");
+    for (const n of ["6", "7", "8", "9", "10", "11"]) {
+      for (const c of [`h-${n}`, `size-${n}`]) if (!new RegExp(`\\.${c}[,)]`).test(reset)) errors.push(`reset.css: a control sized ${c} doesn't trim its label to its cap height, as every other size on the ladder does. Fix: LADDER_NUM in scripts/utilities.mjs.`);
+      if (!siteJs.includes(`.h-${n},`)) errors.push(`site/shared/site.js: the audits don't count h-${n} as a control height. Fix: add .h-${n} beside the other ladder heights in its control lists.`);
+    }
+  }
+
   // The Inter Field face keeps Inter's baseline, and the online link check fails on a stylesheet that serves another file.
   {
     const theme = readFileSync(join(root, "theme.css"), "utf8");
@@ -418,6 +443,10 @@ const BREAKS = [
   ["gap beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
   ["web font back in the theme", "theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
   ["Inter Field off Inter's baseline", "fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
+  ["core names a pack class", "nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .p-md { padding: 0; }"), "nowind.css: names .p-md"],
+  ["rule outside a sublayer", "roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "roles.css: has rules directly in @layer nowind"],
+  ["ladder height the reset doesn't trim", "reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
+  ["shorthand in an example", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm is in the shorthands pack"],
   ["ladder corner off its height", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "h-7 rounded-sm state"), "control sm: corner rounded-sm"],
   ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
   ["role class in the chrome", "site/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],

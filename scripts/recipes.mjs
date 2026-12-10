@@ -93,7 +93,10 @@ function inWhere(sel, tokens, name) {
 const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { if (sel[i] === "(") d++; else if (sel[i] === ")") d--; else if (sel[i] === "," && !d) { parts.push(sel.slice(s, i).trim()); s = i + 1; } } parts.push(sel.slice(s).trim()); return parts; };
 
 const tree = ["reset.css", "defaults.css", "nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
-const utilities = tree.find((n) => n.type === "at" && n.head === "@layer nowind");
+// The utilities sit in nowind's sublayers (nowind.base, nowind.bp-md, nowind.state …), in cascade order: read them as one list.
+const nowindLayers = tree.filter((n) => n.type === "at" && /^@layer nowind\.[\w-]+$/.test(n.head));
+const utilities = nowindLayers.length ? { kids: nowindLayers.flatMap((n) => n.kids) } : null;
+const SUB_ORDER = readFileSync(join(root, "nowind.css"), "utf8").split("\n")[1];
 const reset = tree.find((n) => n.type === "at" && n.head === "@layer reset");
 const defaults = tree.find((n) => n.type === "at" && n.head === "@layer defaults");  // any rule there keyed on a recipe class follows the class (none today: its rules are on elements)
 if (!utilities || !reset || !defaults) throw new Error("recipes: reset.css, defaults.css and nowind.css each need their @layer block");
@@ -160,7 +163,7 @@ for (const parent of RECIPES) for (const child of RECIPES) {
 }
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
-const css = `@layer reset, defaults, styles, recipes, nowind;\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("recipes", sections)}${block("nowind", childRules)}`;
+const css = `@layer reset, defaults, styles, recipes, nowind;\n${SUB_ORDER}\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("recipes", sections)}${block("nowind.base", childRules)}`;
 const min = css.replace(/\s+/g, " ").replace(/\s*([{};])\s*/g, "$1").replace(/;}/g, "}").replace(/,\s+(?![^(]*\))/g, ",").trim() + "\n";
 let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("recipes: unbalanced braces"); }
 if (depth) throw new Error("recipes: unbalanced braces");
@@ -168,6 +171,15 @@ if (depth) throw new Error("recipes: unbalanced braces");
 mkdirSync(join(root, "dist"), { recursive: true });
 writeFileSync(join(root, "dist/nowind.recipes.css"), css);
 writeFileSync(join(root, "dist/nowind.recipes.min.css"), min);
+// nowind.all.min.css: the core and every pack in one file, for a page that wants one link (a demo, a CodePen). Written
+// here because this script runs last; each part declares the same layer order, so one statement opens the file.
+{
+  const read = (f) => readFileSync(join(root, "dist", f), "utf8");
+  const head = (css) => css.match(/^@layer[^;]+;@layer[^;]+;/)?.[0] ?? "";
+  const files = ["nowind.min.css", "nowind.roles.min.css", "nowind.recipes.min.css", "nowind.shorthands.min.css"].map(read);
+  const all = files.map((css, i) => (i ? css.slice(head(css).length) : css).trim()).join("\n") + "\n";
+  writeFileSync(join(root, "dist/nowind.all.min.css"), all);
+}
 writeFileSync(join(root, "nowind.recipes.manifest.json"), JSON.stringify({
   generated: "by scripts/recipes.mjs; edit the RECIPES there, not this file",
   description: "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",

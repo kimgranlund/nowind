@@ -810,6 +810,35 @@ CLASS_FILTER = """<script>
 ROLE_CATS = {"Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"}
 ROLE_WORDS = re.compile(r"-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)")
 
+PACK_FIX = {
+    "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
+    "shorthands": "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, p-md is p-6).",
+    "recipes": "write the utility stack the recipe stands for (nowind.recipes.manifest.json lists it).",
+}
+_PACKS = None
+
+def pack_classes():
+    """Every class each opt-in pack defines, read from its dist file: {pack: set(classes)}."""
+    global _PACKS
+    if _PACKS is None:
+        unesc = lambda m: re.sub(r"\\(.)", r"\1", re.sub(r"\\([0-9a-fA-F]{1,6}) ?", lambda h: chr(int(h.group(1), 16)), m))
+        _PACKS = {}
+        core = open(os.path.join(OUT, "..", "..", "dist", "nowind.min.css")).read()
+        core = {unesc(m).split(":")[-1] for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", core)}
+        for k in ("roles", "shorthands", "recipes"):
+            css = open(os.path.join(OUT, "..", "..", "dist", f"nowind.{k}.min.css")).read()
+            _PACKS[k] = {unesc(m).split(":")[-1] for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", css)} - core
+    return _PACKS
+
+
+def pack_of(k):
+    """Which file ships class k: core (dist/nowind.min.css) or an opt-in pack (roles, shorthands)."""
+    return next((p for p in ("roles", "shorthands") if k in pack_classes()[p]), "core")
+
+
+SCOPES = re.compile(r"(tier-|material-|relief-).+|text-chrome|caret|scope")
+
+
 def is_role(cat, k):
     """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6, border-warning-7)."""
     if k in ("icon", "icon-sm", "icon-md", "icon-lg", "icon-xl", "icon-line") or re.fullmatch(r"(h|size|min-w|px|ps|pe)-(control|nested)|rounded-control-(sm|lg)|control-(square-)?(sm|lg)|gap-gutter(-half)?|gap-px", k):
@@ -856,7 +885,9 @@ def classes_page(role=False):
         head_row = "".join(f'<span class="{"col-span-12" if i == 0 else "hidden md:block"} {sp} text-sm font-semibold fg-neutral-11">{h}</span>' for i, (h, sp) in enumerate(zip(heads, span)))
         rows_html = []
         for k, decl in rows:
-            cells = [f'<code class="col-span-12 {span[0]} break-all text-sm font-mono tabular-nums fg-neutral-12">.{E(k)}</code>',
+            pk = pack_of(k)
+            tag = f' <span class="font-sans fg-neutral-11">· {pk} pack</span>' if pk != "core" else ""
+            cells = [f'<code class="col-span-12 {span[0]} break-all text-sm font-mono tabular-nums fg-neutral-12">.{E(k)}{tag}</code>',
                      f'<span class="col-span-12 {span[1]} break-words text-sm font-mono tabular-nums fg-neutral-11">{E(decl)}</span>']
             if k in CLASS_NOTES:
                 note = E(CLASS_NOTES[k]).replace("site/docs/c-select.html", '<a href="c-select.html">Select</a>')
@@ -872,7 +903,9 @@ def classes_page(role=False):
     head = page_head("Reference", title_,
         f"{kicker_name} {what} {total} of them, with what each declares, read from <code>classes.md</code>. "
         f"The rest are in <a href=\"{other}\">{other_title}</a>. "
-        "Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>.",
+        "Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. "
+        + ("Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." if role else
+           "A class marked <em>shorthands pack</em> ships in <code>dist/nowind.shorthands.min.css</code>, for markup written with the older one-class lengths; link it beside <code>nowind.min.css</code> to keep that markup working, and any utility still wins over it."),
         "Nowind __VERSION__ · generated from classes.md")
     search = f"""<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border hover:border-accent-1-7 bg-neutral-1 text-base font-medium transition-colors">
@@ -886,7 +919,8 @@ def classes_page(role=False):
 {cards}
           </nav>""")
     art = "\n        ".join([head, groups, search] + sections)
-    return doc_page(fname, title_, art, toc_items, wide=True).replace("</body>", CLASS_FILTER + "</body>", 1)
+    packs = '<link rel="stylesheet" href="../../roles.css">\n' if role else '<link rel="stylesheet" href="../../shorthands.css">\n'
+    return doc_page(fname, title_, art, toc_items, wide=True, head_extra=packs).replace("</body>", CLASS_FILTER + "</body>", 1)
 
 
 
@@ -1895,7 +1929,11 @@ def lint_examples():
     for w, h in example_sources() + hand:
         for t in sorted({t for c in re.findall(r'class="([^"]*)"', h) for t in c.split()}):
             if t not in defined and not re.match(r"ph(-|$)", t):
-                errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (classes.md lists them; variants cover the steps in AGENTS.md).")
+                pk = next((k for k, v in pack_classes().items() if t in v), None)
+                if pk:
+                    errors.append(f"{w}: class {t} is in the {pk} pack (dist/nowind.{pk}.min.css), which the examples don't link. Fix: {PACK_FIX[pk]}")
+                else:
+                    errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (classes.md lists them; variants cover the steps in AGENTS.md).")
     data_props = set(re.findall(r"\(--([\w-]+)\)", " ".join(defined)))
     for w, h in example_sources():
         for st in re.findall(r'style="([^"]*)"', h):
@@ -1998,8 +2036,8 @@ def main():
                          "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
                          "classes": classes_of(x["html"]), **entry_extras(x)} for x in WIDGETS]}
     classes = {"file": "nowind.css", "generated": "scripts/templates.py from classes.md",
-               "description": "Every base class in the nowind layer, one record each: its category (the classes.md heading), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
-               "classes": [{"class": k, "category": cat, "role": is_role(cat, k), "declares": decl,
+               "description": "Every base class, one record each: its category (the classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
+               "classes": [{"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl,
                             "page": f"site/docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
     with open(os.path.join(site, "..", "classes.manifest.json"), "w") as f:
         f.write(json.dumps(classes, indent=2, ensure_ascii=False) + "\n")

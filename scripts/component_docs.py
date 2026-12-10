@@ -1002,7 +1002,7 @@ COMPONENTS = [
         "slug": "sidebar-nav", "since": "0.20.0", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
         "summary": "A column of links at the control height, each an icon and a label. <code>aria-current=\"page\"</code> marks where you are, and <code>current:</code> paints it.",
         "html": f"""<nav aria-label="Workspace" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2">
-  <span class="ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+  <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
   <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
   <a href="#" aria-current="false" class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Inbox</span><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span></a>
   <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
@@ -1014,11 +1014,11 @@ COMPONENTS = [
             {"id": "groups", "label": "Groups and dividers",
              "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-6</code>, spaced by the list's own gap) sets a last group apart without one.",
              "html": """<nav aria-label="Workspace, grouped" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2">
-  <span class="ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+  <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
   <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
   <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Inbox</span></a>
   <hr class="border-0 border-t border-neutral-2">
-  <span class="ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
+  <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
   <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
   <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"><i class="icon ph ph-file-text size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Documents</span></a>
   <hr class="border-0 border-t border-neutral-2">

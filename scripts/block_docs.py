@@ -226,7 +226,7 @@ BLOCKS = [
 </button>
 </div>
 <nav class="flex-col gap-1 p-inset bg-neutral-1 grow flex" aria-label="Workspace">
-<span class="ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
+<span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
 <a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast" href="#" data-value="Home" aria-current="false">
 <i class="icon ph ph-house size-8 p-1.5 -ms-px">
 </i>

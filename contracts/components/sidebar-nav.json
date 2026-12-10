@@ -73,7 +73,7 @@
       {
         "part": "heading",
         "element": "span",
-        "class": "ps-glyph pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
+        "class": "ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
         "text": "{label}"
       },
       {
