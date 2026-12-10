@@ -209,4 +209,42 @@ export function trace({ items = [] } = {}) {
 }
 trace.values = { state: ["done", "running", "waiting", "failed"] };  // what the contracts check holds a variant on roll.state to
 
-export const DERIVE = { chart, dots, steps, trace };
+// A table cell's value: a duration (2 h 40 min, 1d 4h, 90 s) in seconds, a figure (€48k, 1,284, 99.98%, −3.2M) as a
+// number, otherwise null, so a sortable table puts "48 min" below "2 h 40 min" and a bar column sizes "€950k" by its value.
+const UNIT = { d: 86400, day: 86400, days: 86400, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, m: 60, min: 60, mins: 60, minute: 60, minutes: 60, s: 1, sec: 1, secs: 1, second: 1, seconds: 1 };
+const SCALE = { k: 1e3, K: 1e3, M: 1e6, m: 1e6, B: 1e9, bn: 1e9 };
+export function cellValue(text) {
+  const t = String(text).trim().replace(/[−‒–]/g, "-");
+  const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi)];
+  if (parts.length && parts.every((p) => UNIT[p[2].toLowerCase()] !== undefined) && t.replace(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi, "").trim() === "")
+    return parts.reduce((sum, p) => sum + Number(p[1]) * UNIT[p[2].toLowerCase()], 0);
+  const m = t.match(/^([+-])?\s*(?:US\$|CHF|[$€£¥#])?\s*([+-])?(\d[\d,  ]*(?:\.\d+)?)\s*(k|K|M|m|B|bn)?\s*(%|pts?|[$€£¥])?$/);
+  if (!m) return null;
+  const n = Number(m[3].replace(/[,  ]/g, "")) * (SCALE[m[4]] ?? 1);
+  return (m[1] === "-" || m[2] === "-") ? -n : n;
+}
+
+// Sort order for two cells: figures and durations by value and before text; text numeric-aware.
+export function compareCells(a, b) {
+  const x = cellValue(a), y = cellValue(b);
+  if (x !== null && y !== null) return x - y;
+  if (x !== null) return -1;
+  if (y !== null) return 1;
+  return String(a).localeCompare(String(b), undefined, { numeric: true });
+}
+
+// A table's bar columns (a share, a count against the others): each cell becomes its figure with a bar sized by the
+// figure against the column's largest, as markup the cell writes as is. Other cells pass through.
+const escText = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+export function tableBars({ columns = [], rows = [] } = {}) {
+  const bars = columns.map((c, i) => (c && c.bar ? i : -1)).filter((i) => i >= 0);
+  if (!bars.length || !Array.isArray(rows)) return rows;
+  const max = Object.fromEntries(bars.map((i) => [i, Math.max(0, ...rows.map((r) => cellValue(typeof r[i] === "string" ? r[i] : "") ?? 0))]));
+  return rows.map((r) => r.map((cell, i) => {
+    if (!bars.includes(i) || typeof cell !== "string") return cell;
+    const v = cellValue(cell), w = v !== null && max[i] > 0 ? Math.max(0, Math.min(100, (v / max[i]) * 100)) : 0;
+    return { html: `<span class="flex items-center gap-3"><span class="block grow min-w-24 h-2 rounded-full bg-neutral-3 overflow-hidden" aria-hidden="true"><span class="block h-full w-(--w) rounded-full bg-accent-1-9" style="--w: ${+w.toFixed(1)}%"></span></span><span class="shrink-0 tabular-nums">${escText(cell)}</span></span>`, text: cell };
+  }));
+}
+
+export const DERIVE = { chart, dots, steps, trace, tableBars };

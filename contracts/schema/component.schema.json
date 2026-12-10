@@ -64,7 +64,8 @@
           "chart",
           "dots",
           "steps",
-          "trace"
+          "trace",
+          "tableBars"
         ]
       }
     },

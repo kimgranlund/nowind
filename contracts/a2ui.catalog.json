@@ -3813,6 +3813,10 @@
               "primary": {
                 "type": "boolean",
                 "description": "With stack, the cell a phone shows first, on a line of its own (a subject, a name); the first column when no column says."
+              },
+              "bar": {
+                "type": "boolean",
+                "description": "A bar beside each cell's figure, sized against the column's largest, so the rows compare at a glance: a share (38%), or counts down a column (visitors by source). The figure stays at the cell's end; take align end too."
               }
             },
             "required": [

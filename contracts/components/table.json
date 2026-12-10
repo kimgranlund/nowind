@@ -8,6 +8,9 @@
     "name": "Table"
   },
   "behaviour": "sort",
+  "derive": {
+    "rows": "tableBars"
+  },
   "description": "Rows of records in a surface that scrolls sideways on narrow screens; with sortable, each header is a button and aria-sort says which column orders the rows. A cell or a header may hold a component (a checkbox, a badge) by its id.",
   "props": {
     "label": {
@@ -48,6 +51,10 @@
         "primary": {
           "type": "boolean",
           "description": "With stack, the cell a phone shows first, on a line of its own (a subject, a name); the first column when no column says."
+        },
+        "bar": {
+          "type": "boolean",
+          "description": "A bar beside each cell's figure, sized against the column's largest, so the rows compare at a glance: a share (38%), or counts down a column (visitors by source). The figure stays at the cell's end; take align end too."
         }
       }
     },
@@ -411,6 +418,53 @@
             "Export to CSV stops at 1,000 rows",
             "52m",
             "Ada Lovelace"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "shares",
+      "props": {
+        "label": "Where visitors come from",
+        "columns": [
+          {
+            "label": "Source"
+          },
+          {
+            "label": "Visitors",
+            "align": "end"
+          },
+          {
+            "label": "Share",
+            "align": "end",
+            "bar": true
+          }
+        ],
+        "rows": [
+          [
+            "Search",
+            "20,710",
+            "38%"
+          ],
+          [
+            "Direct",
+            "14,170",
+            "26%"
+          ],
+          [
+            "Social",
+            "9,810",
+            "18%"
+          ],
+          [
+            "Email",
+            "5,450",
+            "10%"
+          ],
+          [
+            "Referral",
+            "4,360",
+            "8%"
           ]
         ]
       }
