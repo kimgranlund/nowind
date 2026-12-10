@@ -11,13 +11,14 @@ LINK = "fg-neutral-11 hover:fg-neutral-12 no-underline"
 NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast"
 
 
-def stat(label, value, delta, up=True):
+def stat(label, value, delta, up=True, headline=False):
     tone, icon = ("fg-success-11", "ph-trend-up") if up else ("fg-danger-11", "ph-trend-down")
+    size = "text-4xl leading-tight" if headline else "text-3xl"
     return f"""    <div class="p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-1">
       <span class="block text-sm fg-neutral-11">{label}</span>
-      <div class="flex flex-wrap items-baseline gap-3">
-        <span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>
-        <span class="inline-flex items-baseline text-sm {tone}"><i class="icon icon-sm ph-bold {icon}"></i><span>{delta}</span></span>
+      <span class="block {size} font-display font-extrabold tracking-tight tabular-nums">{value}</span>
+      <div class="flex flex-wrap items-baseline gap-x-1.5">
+        <span class="inline-flex items-baseline text-sm {tone}"><i class="icon icon-sm -ms-1 ph-bold {icon}"></i><span>{delta}</span></span>
       </div>
     </div>"""
 
@@ -89,14 +90,14 @@ BLOCKS = [
     {
         "slug": "stats-band", "since": "0.20.0", "name": "Stats band", "icon": "ph-chart-bar", "group": "Marketing",
         "components": ["stat"],
-        "summary": "Three or four figures in a row of cards from <code>md</code> up, each with what it counts and how it moved.",
+        "summary": "Two to four headline figures in cards, two to a row from <code>sm</code> up, each with what it counts and how it moved.",
         "html": f"""<section aria-label="Key figures">
 <div class="container py-12">
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-{stat("Active teams", "1,284", "8%")}
-{stat("Pages shipped", "48k", "12%")}
-{stat("Median load", "0.9 s", "0.1 s")}
-{stat("Support tickets", "37", "4%", up=False)}
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+{stat("Active teams", "1,284", "8%", headline=True)}
+{stat("Pages shipped", "48k", "12%", headline=True)}
+{stat("Median load", "0.9 s", "0.1 s", headline=True)}
+{stat("Support tickets", "37", "4%", up=False, headline=True)}
 </div>
 </div>
 </section>""",

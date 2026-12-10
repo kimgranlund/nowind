@@ -19,6 +19,15 @@
       "description": "The figure, formatted.",
       "required": true
     },
+    "size": {
+      "type": "enum",
+      "description": "md for a dashboard's figures; headline for the few figures a page leads with (an annual report's numbers, a launch page's stats band), a step over a section heading (text-4xl). Keep a headline value to about 7 characters (2.4M, 99.98%), and give headline Stats a phone's full row.",
+      "values": [
+        "md",
+        "headline"
+      ],
+      "default": "md"
+    },
     "change": {
       "type": "string",
       "description": "How it moved (12%)."
@@ -49,7 +58,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "p-6 rounded-md bg-neutral-0 border border-neutral-2 max-w-form space-y-1",
+    "class": "p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-1",
     "children": [
       {
         "part": "label",
@@ -60,8 +69,14 @@
       {
         "part": "value",
         "element": "span",
-        "class": "block text-3xl font-display font-extrabold tracking-tight tabular-nums",
-        "text": "{value}"
+        "class": "block font-display font-extrabold tracking-tight tabular-nums",
+        "text": "{value}",
+        "variants": {
+          "size": {
+            "md": "text-3xl",
+            "headline": "text-4xl leading-tight"
+          }
+        }
       },
       {
         "part": "delta",
@@ -131,6 +146,16 @@
         "change": "12%",
         "trend": "up",
         "note": "vs. last month"
+      }
+    },
+    {
+      "id": "headline",
+      "props": {
+        "label": "Active users",
+        "value": "2.4M",
+        "size": "headline",
+        "change": "18%",
+        "note": "vs 2.03M"
       }
     }
   ]

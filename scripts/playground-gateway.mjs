@@ -152,8 +152,9 @@ export function checkSurface(input, catalog) {
   // cards before the content, so they sit two to a row there.
   for (const g of input.components.filter((c) => /^grid$/i.test(c.component) && c.responsive !== false && (c.phone ?? "1") === "1")) {
     const kids = childIds(g).map((id) => byId.get(id)).filter(Boolean);
-    if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component))) problems.push(`${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
+    if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component) && k.size !== "headline")) problems.push(`${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
   }
+  // A headline Stat is a step over a section heading: a phone gives it a full row, a wide screen at most three, and its value stays short.
   // Stats two to a row on a phone have about 15 characters of line: a longer label or note wraps, leaving a word alone
   // and the cards in a row uneven. A note most Stats in the Grid repeat says nothing a heading can't say once.
   for (const g of input.components.filter((c) => /^grid$/i.test(c.component))) {
@@ -163,7 +164,11 @@ export function checkSurface(input, catalog) {
     const counts = new Map(); for (const n of notes) counts.set(n, (counts.get(n) ?? 0) + 1);
     const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0] ?? [];
     if (times >= 3 && times * 2 > stats.length) problems.push(`${g.id}: ${times} of its ${stats.length} Stats repeat the note "${common}"; drop it from the Stats and say it once, in the supporting line under the heading, or give each Stat its own comparison (vs. 2.03M)`);
-    else if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) problems.push(`${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
+    const loud = stats.filter((k) => k.size === "headline");
+    if (loud.length && g.phone && g.phone !== "1") problems.push(`${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
+    if (loud.length && Number(g.columns ?? 2) > 3) problems.push(`${g.id}: headline Stats four to a row leave each too narrow for its figure; give the Grid columns: "2" (two by two) or "3"`);
+    for (const k of loud) if (typeof k.value === "string" && k.value.length > 7) problems.push(`${k.id}: a headline value "${k.value}" is ${k.value.length} characters, wider than a card holds at that size; round it to about 7 (2.4M, $1.3M)`);
+    if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) problems.push(`${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
   }
   // A page's own title outranks its sections: when the first title on the surface (in reading order, outside a Card or
   // Widget) is followed by other titles, it is the page's, and takes variant page (text-2xl, a level 1 heading).

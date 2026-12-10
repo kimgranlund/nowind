@@ -4,7 +4,7 @@
   "id": "stats-band",
   "name": "Stats band",
   "since": "0.20.0",
-  "description": "Three or four figures in a row, each with what it counts and how it moved.",
+  "description": "Three or four headline figures in a row, each with what it counts and how it moved.",
   "tree": [
     {
       "id": "root",
@@ -24,8 +24,8 @@
     {
       "id": "figures",
       "component": "grid",
-      "phone": "2",
-      "columns": "4",
+      "phone": "1",
+      "columns": "2",
       "gap": "md",
       "children": [
         "teams",
@@ -40,7 +40,8 @@
       "label": "Active teams",
       "value": "1,284",
       "change": "8%",
-      "trend": "up"
+      "trend": "up",
+      "size": "headline"
     },
     {
       "id": "pages",
@@ -48,7 +49,8 @@
       "label": "Pages shipped",
       "value": "48k",
       "change": "12%",
-      "trend": "up"
+      "trend": "up",
+      "size": "headline"
     },
     {
       "id": "load",
@@ -56,7 +58,8 @@
       "label": "Median load",
       "value": "0.9 s",
       "change": "0.1 s",
-      "trend": "up"
+      "trend": "up",
+      "size": "headline"
     },
     {
       "id": "tickets",
@@ -64,7 +67,8 @@
       "label": "Support tickets",
       "value": "37",
       "change": "4%",
-      "trend": "down"
+      "trend": "down",
+      "size": "headline"
     }
   ]
 }

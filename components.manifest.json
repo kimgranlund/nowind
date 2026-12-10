@@ -7118,7 +7118,7 @@
       "name": "Stats band",
       "group": "Marketing",
       "page": "site/docs/b-stats-band.html",
-      "summary": "Three or four figures in a row of cards from md up, each with what it counts and how it moved.",
+      "summary": "Two to four headline figures in cards, two to a row from sm up, each with what it counts and how it moved.",
       "components": [
         "stat"
       ],
@@ -7130,6 +7130,7 @@
         "More than four figures; the band stops being read."
       ],
       "classes": [
+        "-ms-1",
         "bg-neutral-0",
         "block",
         "border",
@@ -7142,22 +7143,22 @@
         "flex-wrap",
         "font-display",
         "font-extrabold",
-        "gap-3",
         "gap-6",
+        "gap-x-1.5",
         "grid",
         "grid-cols-1",
         "icon",
         "icon-sm",
         "inline-flex",
         "items-baseline",
-        "lg:grid-cols-4",
+        "leading-tight",
         "p-6",
         "py-12",
         "rounded-md",
         "sm:grid-cols-2",
         "space-y-1",
         "tabular-nums",
-        "text-3xl",
+        "text-4xl",
         "text-sm",
         "tracking-tight"
       ],
@@ -7639,6 +7640,7 @@
         "Charts for a single number; the figure is clearer."
       ],
       "classes": [
+        "-ms-1",
         "active:bg-accent-1-5",
         "bg-neutral-0",
         "bg-neutral-1",
@@ -7669,10 +7671,10 @@
         "font-medium",
         "font-semibold",
         "gap-1",
-        "gap-3",
         "gap-4",
         "gap-6",
         "gap-8",
+        "gap-x-1.5",
         "grid",
         "grid-cols-1",
         "grow",
