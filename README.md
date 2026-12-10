@@ -367,7 +367,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 |---|---|
 | `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7 p-1` with `btn-sm`, `size-9 p-2` with `btn-lg`, so the glyph keeps its size) |
 | `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
-| `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `control-lg rounded-control-lg` in place of `h-8 px-4 rounded-sm` |
+| `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `h-9 px-4.5 rounded-4.5` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |
 | `icon-btn-sm`, `icon-btn-lg` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
 | `field` | `flex items-center gap-1 h-8 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 text-base cursor-text transition`, with your padding (`px-4`, `ps-1` before an icon), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |

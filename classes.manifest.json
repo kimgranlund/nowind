@@ -4942,70 +4942,70 @@
       "class": "rounded-1",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 1); --_nest: max(0px, calc(calc(var(--spacing) * 1) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 1 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 1 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-1"
     },
     {
       "class": "rounded-1.5",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 1.5); --_nest: max(0px, calc(calc(var(--spacing) * 1.5) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 1.5 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 1.5 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-1_5"
     },
     {
       "class": "rounded-2",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 2); --_nest: max(0px, calc(calc(var(--spacing) * 2) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 2 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 2 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-2"
     },
     {
       "class": "rounded-2.5",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 2.5); --_nest: max(0px, calc(calc(var(--spacing) * 2.5) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 2.5 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 2.5 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-2_5"
     },
     {
       "class": "rounded-3",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 3); --_nest: max(0px, calc(calc(var(--spacing) * 3) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 3 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 3 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-3"
     },
     {
       "class": "rounded-3.5",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 3.5); --_nest: max(0px, calc(calc(var(--spacing) * 3.5) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 3.5 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 3.5 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-3_5"
     },
     {
       "class": "rounded-4",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 4); --_nest: max(0px, calc(calc(var(--spacing) * 4) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 4 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 4 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-4"
     },
     {
       "class": "rounded-4.5",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 4.5); --_nest: max(0px, calc(calc(var(--spacing) * 4.5) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 4.5 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 4.5 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-4_5"
     },
     {
       "class": "rounded-5",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 5); --_nest: max(0px, calc(calc(var(--spacing) * 5) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 5 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 5 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-5"
     },
     {
       "class": "rounded-6",
       "category": "Borders, radius, shadow",
       "role": false,
-      "declares": "border-radius: calc(var(--spacing) * 6); --_nest: max(0px, calc(calc(var(--spacing) * 6) - var(--_inset) - var(--_bw)))",
+      "declares": "border-radius: calc(var(--radius-control) * 6 / 4); --_nest: max(0px, calc(calc(var(--radius-control) * 6 / 4) - var(--_inset) - var(--_bw)))",
       "page": "site/docs/classes.html#class-rounded-6"
     },
     {

@@ -262,8 +262,8 @@ nest("rounded-xl", "var(--radius-xl)");
 nest("rounded-full", "9999px");
 nest("rounded-control-sm", "var(--radius-control-sm)");
 nest("rounded-control-lg", "var(--radius-control-lg)");
-// Numeric corners, in units of --spacing like the space steps: rounded-3.5 and rounded-4.5 are the sm and lg controls' corners at the default radius (3.5 and 4.5 units), written as plain utilities.
-for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, nv(n));
+// Numeric corners: rounded-4 is the control corner (rounded-sm), and each step a quarter of it, so rounded-3.5 and rounded-4.5 are the sm and lg controls' corners and follow --radius-units.
+for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
   add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
