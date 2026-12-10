@@ -33,6 +33,13 @@ export const RECIPES = [
   contract("card"),
   contract("segmented"),
   contract("segment"),
+  contract("select"),
+  ...["sm", "lg"].map((s) => contract(`select-${s}`)),
+  contract("textarea"),
+  contract("tab"),
+  contract("menu-item"),
+  contract("alert"),
+  ...["info", "success", "warning", "danger"].map((t) => contract(`alert-${t}`)),
 ];
 
 // A small CSS reader: rules and at-rules with their children. Nowind's CSS has no comments and no braces in strings.

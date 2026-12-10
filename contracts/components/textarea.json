@@ -124,5 +124,15 @@
         "help": "Up to 280 characters."
       }
     }
+  ],
+  "recipes": [
+    {
+      "name": "textarea",
+      "part": "input",
+      "from": [
+        "base"
+      ],
+      "use": "A multi-line field: field padding, corner and border, hover border, full width."
+    }
   ]
 }

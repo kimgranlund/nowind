@@ -46,6 +46,18 @@ Link the fonts and the bundle:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.39.0/dist/nowind.min.css">
 ```
 
+That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Three packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
+
+| File | Link it for | Size (gzip) |
+|---|---|---|
+| `dist/nowind.min.css` | The core, always | 64 KiB |
+| `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
+| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
+| `dist/nowind.shorthands.min.css` | The older one-class lengths (`control-sm`, `h-control`, `rounded-control-lg`) and the named space steps (`p-md`, `gap-sm`), for markup written with them | 5.3 KiB |
+| `dist/nowind.all.min.css` | The core and all three packs in one file, for a demo or a CodePen | 78 KiB |
+
+Link a pack after the core, in any order: every file declares the same layers and sublayers, so they cascade as one file would, and a utility still beats any pack class on the same element.
+
 The links pin release `v0.39.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project. The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. Leave it out to self-host your fonts or use others (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`), and no request goes to Google; without it every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
 
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
@@ -93,7 +105,7 @@ Nowind is a stylesheet, not a package: there is nothing to install from npm and 
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
-5. **Optional recipes.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)).
+5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), `dist/nowind.roles.min.css` for the role classes, and `dist/nowind.shorthands.min.css` for markup written with the older one-class lengths.
 6. **Check a page** with the linter ([Check your page](#check-your-page)).
 
 **Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer styles`, so a utility class wins over them. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
@@ -375,6 +387,11 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
 | `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
+| `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
+| `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full` |
+| `tab` | A tab in a tablist: an underline that turns accent when `aria-selected` |
+| `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
+| `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
 
 Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](nowind.recipes.manifest.json) lists every recipe. They sit in a `recipes` layer that comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
 

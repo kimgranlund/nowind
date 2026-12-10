@@ -182,5 +182,15 @@
         "value": "Last edited"
       }
     }
+  ],
+  "recipes": [
+    {
+      "name": "menu-item",
+      "part": "option",
+      "from": [
+        "flex items-center h-8 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast"
+      ],
+      "use": "A row in a menu or popover list: control height, the end cap, hover and press washes, solid when selected. Add ps-4, or ps-0 before a leading icon cell (icon size-8 p-1.5 -ms-px)."
+    }
   ]
 }

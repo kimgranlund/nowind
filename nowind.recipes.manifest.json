@@ -134,6 +134,65 @@
       "class": "segment",
       "recipe": "inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
       "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
+    },
+    {
+      "class": "select",
+      "recipe": "select-base pe-0 border border-neutral-5 hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-1 text-base w-full h-8 ps-4 rounded-sm",
+      "use": "A customizable select's box (select-base): control height, text-side padding with the caret as its end cell, border, hover and invalid borders. Put a button with selectedcontent and the options inside, as the Select page shows."
+    },
+    {
+      "class": "select-sm",
+      "recipe": "h-7 rounded-3.5 ps-3.5",
+      "use": "A select at the small size: write it with select (select select-sm).",
+      "of": "select",
+      "replaces": "h-8 ps-4 rounded-sm"
+    },
+    {
+      "class": "select-lg",
+      "recipe": "h-9 rounded-4.5 ps-4.5",
+      "use": "A select at the large size: write it with select (select select-lg).",
+      "of": "select",
+      "replaces": "h-8 ps-4 rounded-sm"
+    },
+    {
+      "class": "textarea",
+      "recipe": "px-4 py-3 rounded-sm border border-neutral-5 hover:border-accent-1-7 bg-neutral-1 text-base w-full",
+      "use": "A multi-line field: field padding, corner and border, hover border, full width."
+    },
+    {
+      "class": "tab",
+      "recipe": "inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none",
+      "use": "A tab in a tablist: control height, an underline that turns accent when the tab is selected (aria-selected), muted text that lifts on hover."
+    },
+    {
+      "class": "menu-item",
+      "recipe": "flex items-center h-8 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
+      "use": "A row in a menu or popover list: control height, the end cap, hover and press washes, solid when selected. Add ps-4, or ps-0 before a leading icon cell (icon size-8 p-1.5 -ms-px)."
+    },
+    {
+      "class": "alert",
+      "recipe": "p-3 rounded-md border",
+      "use": "An alert's box: padding, corner and border. Lay out its content with flex items-center gap-3 (one line) or flex flex-col gap-1 (a title over a detail), and add a tone."
+    },
+    {
+      "class": "alert-info",
+      "recipe": "border-info-6 bg-info-3",
+      "use": "The info tone for alert: its border and wash."
+    },
+    {
+      "class": "alert-success",
+      "recipe": "border-success-6 bg-success-3",
+      "use": "The success tone for alert: its border and wash."
+    },
+    {
+      "class": "alert-warning",
+      "recipe": "border-warning-6 bg-warning-3",
+      "use": "The warning tone for alert: its border and wash."
+    },
+    {
+      "class": "alert-danger",
+      "recipe": "border-danger-6 bg-danger-3",
+      "use": "The danger tone for alert: its border and wash."
     }
   ]
 }

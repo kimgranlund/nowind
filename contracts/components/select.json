@@ -199,5 +199,36 @@
       "why": "Two choices hide behind a click that a segmented control or two radios would show at once.",
       "instead": "segmented"
     }
+  ],
+  "recipes": [
+    {
+      "name": "select",
+      "part": "select",
+      "from": [
+        "base",
+        "size.md"
+      ],
+      "use": "A customizable select's box (select-base): control height, text-side padding with the caret as its end cell, border, hover and invalid borders. Put a button with selectedcontent and the options inside, as the Select page shows."
+    },
+    {
+      "name": "select-sm",
+      "part": "select",
+      "from": [
+        "size.sm"
+      ],
+      "of": "select",
+      "replaces": "size.md",
+      "use": "A select at the small size: write it with select (select select-sm)."
+    },
+    {
+      "name": "select-lg",
+      "part": "select",
+      "from": [
+        "size.lg"
+      ],
+      "of": "select",
+      "replaces": "size.md",
+      "use": "A select at the large size: write it with select (select select-lg)."
+    }
   ]
 }

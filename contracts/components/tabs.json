@@ -144,5 +144,15 @@
       "why": "Tabs say the views are equal and can be read in any order. Steps that must be done in order, and show what's done, are Steps.",
       "instead": "steps"
     }
+  ],
+  "recipes": [
+    {
+      "name": "tab",
+      "part": "tab",
+      "from": [
+        "base"
+      ],
+      "use": "A tab in a tablist: control height, an underline that turns accent when the tab is selected (aria-selected), muted text that lifts on hover."
+    }
   ]
 }

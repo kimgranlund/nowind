@@ -628,6 +628,8 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
+        "alert-success",
+        "alert-warning",
         "badge",
         "badge-neutral",
         "badge-success",
@@ -702,6 +704,11 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
+        "alert",
+        "alert-danger",
+        "alert-info",
+        "alert-success",
+        "alert-warning",
         "btn-danger"
       ]
     },
@@ -1048,7 +1055,11 @@
       ],
       "since": "0.6.0",
       "scripted": false,
-      "recipes": []
+      "recipes": [
+        "select",
+        "select-lg",
+        "select-sm"
+      ]
     },
     {
       "slug": "form-controls",
@@ -1200,7 +1211,9 @@
       ],
       "since": "0.20.0",
       "scripted": false,
-      "recipes": []
+      "recipes": [
+        "textarea"
+      ]
     },
     {
       "slug": "slider",
@@ -2452,7 +2465,8 @@
       "since": "0.6.0",
       "scripted": false,
       "recipes": [
-        "btn-secondary"
+        "btn-secondary",
+        "menu-item"
       ]
     },
     {
@@ -5458,6 +5472,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
+        "alert-warning",
         "badge-accent",
         "badge-neutral",
         "badge-warning",
@@ -5837,7 +5852,8 @@
       "scripted": false,
       "recipes": [
         "btn",
-        "btn-primary"
+        "btn-primary",
+        "textarea"
       ]
     },
     {
@@ -6102,6 +6118,9 @@
       "since": "0.21.0",
       "scripted": false,
       "recipes": [
+        "alert-danger",
+        "alert-info",
+        "alert-success",
         "badge-danger",
         "badge-info",
         "badge-success",
@@ -6167,6 +6186,7 @@
       "since": "0.20.0",
       "scripted": false,
       "recipes": [
+        "alert-success",
         "badge-success",
         "card"
       ]
@@ -6983,6 +7003,9 @@
       "since": "0.34.0",
       "scripted": false,
       "recipes": [
+        "alert-info",
+        "alert-success",
+        "alert-warning",
         "badge",
         "badge-accent",
         "badge-info",
@@ -7147,7 +7170,9 @@
       ],
       "since": "0.34.0",
       "scripted": true,
-      "recipes": []
+      "recipes": [
+        "textarea"
+      ]
     }
   ],
   "blocks": [
@@ -8628,6 +8653,7 @@
       "since": "0.24.0",
       "scripted": false,
       "recipes": [
+        "alert-success",
         "badge",
         "badge-success",
         "btn-primary"
@@ -8979,6 +9005,7 @@
       "since": "0.25.0",
       "scripted": false,
       "recipes": [
+        "alert-success",
         "badge-success"
       ]
     },

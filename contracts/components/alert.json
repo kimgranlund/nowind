@@ -147,5 +147,47 @@
         "icon": "warning"
       }
     }
+  ],
+  "recipes": [
+    {
+      "name": "alert",
+      "part": "line",
+      "from": [
+        "p-3 rounded-md border"
+      ],
+      "use": "An alert's box: padding, corner and border. Lay out its content with flex items-center gap-3 (one line) or flex flex-col gap-1 (a title over a detail), and add a tone."
+    },
+    {
+      "name": "alert-info",
+      "part": "line",
+      "from": [
+        "tone.info"
+      ],
+      "use": "The info tone for alert: its border and wash."
+    },
+    {
+      "name": "alert-success",
+      "part": "line",
+      "from": [
+        "tone.success"
+      ],
+      "use": "The success tone for alert: its border and wash."
+    },
+    {
+      "name": "alert-warning",
+      "part": "line",
+      "from": [
+        "tone.warning"
+      ],
+      "use": "The warning tone for alert: its border and wash."
+    },
+    {
+      "name": "alert-danger",
+      "part": "line",
+      "from": [
+        "tone.danger"
+      ],
+      "use": "The danger tone for alert: its border and wash."
+    }
   ]
 }
