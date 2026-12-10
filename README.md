@@ -365,7 +365,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 
 | Class | Is the stack |
 |---|---|
-| `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7` with `btn-sm`, `size-9` with `btn-lg`) |
+| `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7 p-1` with `btn-sm`, `size-9 p-2` with `btn-lg`, so the glyph keeps its size) |
 | `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
 | `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `control-lg rounded-control-lg` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |

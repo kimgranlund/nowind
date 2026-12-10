@@ -6,7 +6,7 @@
     {
       "class": "btn",
       "recipe": "inline-flex items-center justify-center state border cursor-pointer h-8 rounded-sm font-medium px-4 text-base",
-      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 with btn-sm, size-9 with btn-lg)."
+      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 p-1 with btn-sm, size-9 p-2 with btn-lg, so the glyph keeps its size)."
     },
     {
       "class": "btn-primary",

@@ -1713,6 +1713,8 @@ _LADDER = [("sm", "Small"), ("md", "Default"), ("lg", "Large")]
 _SIZE = {"sm": ("control-sm", "control-square-sm", "rounded-control-sm"), "lg": ("control-lg", "control-square-lg", "rounded-control-lg")}
 _MD = {"h-8", "px-4", "ps-4", "pe-4", "ps-1", "pe-1", "size-8", "p-0"}
 _CELL = {"sm": "size-7", "lg": "size-9"}
+_GLYPH_STEPS = ["p-0.5", "p-1", "p-1.5", "p-2", "p-2.5"]
+_SHIFT = {"sm": -1, "lg": 1}  # the cell follows the control, so its padding moves a step to keep the glyph one size
 
 
 def _resize(html, key):
@@ -1722,7 +1724,7 @@ def _resize(html, key):
     def one(mt):
         toks = mt.group(2).split()
         if not {"h-8", "size-8"} & set(toks): return mt.group(0)
-        if "icon" in toks: return mt.group(1) + " ".join(_CELL[key] if t == "size-8" else t for t in toks) + mt.group(3)
+        if "icon" in toks: return mt.group(1) + " ".join(_CELL[key] if t == "size-8" else _GLYPH_STEPS[_GLYPH_STEPS.index(t) + _SHIFT[key]] if t in _GLYPH_STEPS and "size-8" in toks else t for t in toks) + mt.group(3)
         lead = sq if "size-8" in toks else ctl
         out, placed = [], False
         for t in toks:
@@ -1769,7 +1771,7 @@ for _c in COMPONENTS:
         _demo, _keys = _SIZE_DEMOS[_c["slug"]]
         _c.setdefault("examples", []).append({
             "id": "sizes", "label": "Sizes",
-            "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base. The default is written in plain numeric classes (<code>h-8 px-4 rounded-sm</code>, <code>ps-0</code> on an icon side, whose icon is a cell as tall as the control, <code>size-8 p-1.5 -ms-px</code>; <code>size-8 p-0</code> for a square). Small and large are the default scaled by their height, each one class (<code>control-sm</code>, <code>control-lg</code>, or <code>control-square-sm</code>, <code>-lg</code> for a square) that sets height and text padding, with a corner of its own (<code>rounded-control-sm</code>, <code>-lg</code>). An icon side takes <code>ps-0</code> or <code>pe-0</code> and its icon cell the size's height (<code>size-7</code>, <code>size-9</code>), with the same padding step, so the glyph follows the height. The text stays at the body size.",
+            "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base. The default is written in plain numeric classes (<code>h-8 px-4 rounded-sm</code>, <code>ps-0</code> on an icon side, whose icon is a cell as tall as the control, <code>size-8 p-1.5 -ms-px</code>; <code>size-8 p-0</code> for a square). Small and large are the default scaled by their height, each one class (<code>control-sm</code>, <code>control-lg</code>, or <code>control-square-sm</code>, <code>-lg</code> for a square) that sets height and text padding, with a corner of its own (<code>rounded-control-sm</code>, <code>-lg</code>). An icon side takes <code>ps-0</code> or <code>pe-0</code> and its icon cell the size's height (<code>size-7</code>, <code>size-9</code>) and a padding step one less or one more (<code>p-1</code> or <code>p-2</code> for the default glyph), so an icon is the same size at every control size. The text stays at the body size.",
             "html": _sizes(_demo(_c), _keys),
         })
 

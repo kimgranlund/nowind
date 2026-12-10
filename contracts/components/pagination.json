@@ -53,11 +53,11 @@
           {
             "part": "previous-icon",
             "element": "i",
-            "class": "icon ph ph-caret-left p-2 -m-px",
+            "class": "icon ph ph-caret-left -m-px",
             "variants": {
               "size": {
-                "md": "size-8",
-                "sm": "size-7"
+                "md": "size-8 p-2",
+                "sm": "size-7 p-1.5"
               }
             }
           }
@@ -100,11 +100,11 @@
           {
             "part": "next-icon",
             "element": "i",
-            "class": "icon ph ph-caret-right p-2 -m-px",
+            "class": "icon ph ph-caret-right -m-px",
             "variants": {
               "size": {
-                "md": "size-8",
-                "sm": "size-7"
+                "md": "size-8 p-2",
+                "sm": "size-7 p-1.5"
               }
             }
           }

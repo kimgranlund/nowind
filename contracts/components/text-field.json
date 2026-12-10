@@ -174,15 +174,15 @@
             "part": "icon",
             "element": "i",
             "when": "icon",
-            "class": "icon ph ph-{icon} fg-neutral-11 p-1.5 -ms-px -me-1",
+            "class": "icon ph ph-{icon} fg-neutral-11 -ms-px -me-1",
             "attrs": {
               "aria-hidden": "true"
             },
             "variants": {
               "size": {
-                "sm": "size-7",
-                "md": "size-8",
-                "lg": "size-9"
+                "sm": "size-7 p-1",
+                "md": "size-8 p-1.5",
+                "lg": "size-9 p-2"
               }
             }
           },
@@ -218,15 +218,15 @@
             "part": "invalid",
             "element": "i",
             "when": "error",
-            "class": "icon ph ph-warning-circle fg-danger-11 p-1.5 -me-px -ms-1",
+            "class": "icon ph ph-warning-circle fg-danger-11 -me-px -ms-1",
             "attrs": {
               "aria-hidden": "true"
             },
             "variants": {
               "size": {
-                "sm": "size-7",
-                "md": "size-8",
-                "lg": "size-9"
+                "sm": "size-7 p-1",
+                "md": "size-8 p-1.5",
+                "lg": "size-9 p-2"
               }
             }
           }
