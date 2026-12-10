@@ -789,7 +789,7 @@ COMPONENTS = [
     {
         "slug": "table", "since": "0.6.0", "name": "Table", "icon": "ph-table", "group": "Data display",
         "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
-        "html": f"""<div class="rounded-md bg-neutral-1 border border-neutral-2 overflow-x-auto">
+        "html": f"""<div class="rounded-md bg-neutral-0 border border-neutral-2 overflow-x-auto">
   <table class="w-full">
     <thead>
       <tr><th class="text-start py-2 ps-5 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Invoice</th><th class="text-start py-2 ps-4 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Status</th><th class="text-end py-2 ps-4 pe-5 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Amount</th></tr>
@@ -877,7 +877,7 @@ COMPONENTS = [
     {
         "slug": "sortable-table", "since": "0.8.0", "name": "Sortable table", "icon": "ph-sort-ascending", "group": "Data display",
         "summary": "Column headers hold buttons; <code>aria-sort</code> on the header says which column sorts the rows and in which order.",
-        "html": """<div class="rounded-md bg-neutral-1 border border-neutral-2 overflow-x-auto">
+        "html": """<div class="rounded-md bg-neutral-0 border border-neutral-2 overflow-x-auto">
   <table class="w-full">
     <thead>
       <tr>

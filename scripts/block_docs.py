@@ -460,7 +460,7 @@ BLOCKS = [
         </div>
       </div>
       <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
-      <div class="overflow-x-auto rounded-md border border-neutral-2">
+      <div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
         <table class="w-full">
           <thead><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
           <tbody>

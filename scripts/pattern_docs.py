@@ -316,7 +316,7 @@ PATTERNS = [
     </div>
   </div>
   <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
-  <div class="overflow-x-auto rounded-md border border-neutral-2">
+  <div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
     <table class="w-full">
       <thead><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
       <tbody>
@@ -451,7 +451,7 @@ PATTERNS = [
         "slug": "bulk-actions", "since": "0.20.0", "name": "Bulk actions", "icon": "ph-check-square", "group": "Data",
         "components": ["table", "form-controls", "button"],
         "summary": "A table with a checkbox on each row. While rows are selected a bar across the top of the table says how many, and holds what can be done to all of them.",
-        "html": f"""<div class="overflow-x-auto rounded-md border border-neutral-2">
+        "html": f"""<div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
   <div class="flex flex-wrap items-center gap-2 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
     <span class="grow text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
     <button class="inline-flex items-center justify-center control-sm rounded-control-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-archive"></i><span>Archive</span></button>
