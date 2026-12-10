@@ -89,7 +89,7 @@ async function agent(base, messages) {
   const started = Date.now();
   const res = await fetch(`${base}/api/playground/studio/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model, thinking, messages, context: { sources: session.context.sources } }) });
   if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.code === "no-key" ? "the gateway has no key: set ANTHROPIC_API_KEY, or use --replay" : j.error || `gateway answered ${res.status}`); }
-  let text = "", ui = null, tokens = 0, error = null, buf = "", catalogFails = 0;
+  let text = "", ui = null, tokens = 0, error = null, buf = "", catalogFails = 0, catalogDetail = "";
   for await (const chunk of res.body) {
     buf += Buffer.from(chunk).toString("utf8");
     let nl;
@@ -102,10 +102,10 @@ async function agent(base, messages) {
       else if (e.type === "complete") tokens = e.tokens;
       else if (e.type === "step" && /token limit/.test(e.detail || "")) error = "the answer stopped at the token limit before a surface was drawn";
       else if (e.type === "error") error = e.message;
-      else if (e.type === "step" && e.status === "failed" && /catalog/.test(e.label)) catalogFails++;
+      else if (e.type === "step" && e.status === "failed" && /catalog/.test(e.label)) { catalogFails++; catalogDetail = e.detail || ""; }
     }
   }
-  return { text, ui, tokens, error, catalogFails, seconds: (Date.now() - started) / 1000 };
+  return { text, ui, tokens, error, catalogFails, catalogDetail, seconds: (Date.now() - started) / 1000 };
 }
 
 // Tree checks: what the A2UI tree says, before anything is drawn.
@@ -217,7 +217,7 @@ async function main() {
             const ui = r.events.find((e) => e.type === "ui");
             got = { text: r.events.filter((e) => e.type === "delta").map((e) => e.text).join(""), ui, tokens: r.events.find((e) => e.type === "complete")?.tokens || 0, error: null, catalogFails: 0, seconds: 0 };
           } else got = await agent(base, messages);
-          const r = { round, tokens: got.tokens, seconds: got.seconds, catalogFails: got.catalogFails, error: got.error, findings: [] };
+          const r = { round, tokens: got.tokens, seconds: got.seconds, catalogFails: got.catalogFails, ...(got.catalogDetail && !got.ui ? { catalogDetail: got.catalogDetail } : {}), error: got.error, findings: [] };
           if (!got.ui) { r.text = got.text.slice(0, 2000); r.findings.push({ audit: "surface", rule: "no-surface", detail: got.error || "the agent answered without drawing" }); }
           else {
             const comps = got.ui.messages.find((m) => m.updateComponents)?.updateComponents.components || [];

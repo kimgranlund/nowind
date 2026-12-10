@@ -105,6 +105,17 @@ function fieldFaceLinkErrors(themeCss, googleCss) {
 
 function check(root) {
   const errors = [];
+  {
+    // A sortable table sorts its cells by what they say: durations by length, figures by size, so a queue sorted by
+    // waiting time puts 2 h 40 min above 48 min.
+    const probe = `import { compareCells } from ${JSON.stringify(join(root, "site", "shared", "a2ui.js"))};
+console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["\u20ac1.2M", "\u20ac950k", "9", "1,284"], ["99.98%", "100%", "\u22123.5%"]].map((l) => l.sort(compareCells))));`;
+    const want = JSON.stringify([["31 min", "48 min", "1 h 05 min", "2 h 40 min"], ["9", "1,284", "\u20ac950k", "\u20ac1.2M"], ["\u22123.5%", "99.98%", "100%"]]);
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== want) errors.push(`site/shared/a2ui.js: a sortable table sorts its cells out of order (${got}, not ${want}). Fix: compareCells, so durations and figures sort by their value.`);
+    } catch (e) { errors.push(`site/shared/a2ui.js: compareCells couldn't run (${e.message.split("\n")[0]}).`); }
+  }
   const rel = (p) => relative(root, p);
 
   // 0. A page's own stylesheet (data-page-css) names no Nowind class: its rules are unlayered, so they would beat the
@@ -387,6 +398,7 @@ const BREAKS = [
   ["page title at a section title's size", "contracts/patterns/page-header.json", (s) => s.replace('"variant": "page"', '"variant": "title"'), "names the page, over"],
   ["stats one per row on a phone", "contracts/blocks/dashboard.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
   ["stat label too long for a phone's half row", "contracts/blocks/dashboard.json", (s) => s.replace('"label": "Invoices"', '"label": "Invoices this quarter"'), "wraps on a phone, where two Stats share a row"],
+  ["table cells sorted as plain text", "site/shared/a2ui.js", (s) => s.replace("if (x !== null && y !== null) return x - y;", ""), "sorts its cells out of order"],
   ["headline stats two to a phone's row", "contracts/blocks/stats-band.json", (s) => s.replace('"phone": "1",', '"phone": "2",'), "which a phone's half row can't hold"],
   ["table primary column without stack", "contracts/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
   ["shell column region that always shows", "contracts/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],

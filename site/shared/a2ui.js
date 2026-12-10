@@ -12,6 +12,29 @@
 import { render, withChildren } from "../../scripts/render.mjs";
 import { validate } from "../../scripts/schema.mjs";
 
+// A cell's value for sorting: a duration (2 h 40 min, 1d 4h, 90 s) in seconds, a figure (€48k, 1,284, 99.98%, −3.2M)
+// as a number, otherwise null, so "48 min" sorts below "2 h 40 min" and "9" below "10k". Text falls back to a numeric-aware
+// compare; a figure sorts before text.
+const UNIT = { d: 86400, day: 86400, days: 86400, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, m: 60, min: 60, mins: 60, minute: 60, minutes: 60, s: 1, sec: 1, secs: 1, second: 1, seconds: 1 };
+const SCALE = { k: 1e3, K: 1e3, M: 1e6, m: 1e6, B: 1e9, bn: 1e9 };
+export function cellValue(text) {
+  const t = String(text).trim().replace(/[\u2212\u2012\u2013]/g, "-");
+  const parts = [...t.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi)];
+  if (parts.length && parts.every((p) => UNIT[p[2].toLowerCase()] !== undefined) && t.replace(/(\d+(?:\.\d+)?)\s*([a-z]+)/gi, "").trim() === "")
+    return parts.reduce((sum, p) => sum + Number(p[1]) * UNIT[p[2].toLowerCase()], 0);
+  const m = t.match(/^([+-])?\s*(?:US\$|CHF|[$€£¥#])?\s*([+-])?(\d[\d,\u202f ]*(?:\.\d+)?)\s*(k|K|M|m|B|bn)?\s*(%|pts?|[$€£¥])?$/);
+  if (!m) return null;
+  const n = Number(m[3].replace(/[,\u202f ]/g, "")) * (SCALE[m[4]] ?? 1);
+  return (m[1] === "-" || m[2] === "-") ? -n : n;
+}
+export function compareCells(a, b) {
+  const x = cellValue(a), y = cellValue(b);
+  if (x !== null && y !== null) return x - y;
+  if (x !== null) return -1;
+  if (y !== null) return 1;
+  return String(a).localeCompare(String(b), undefined, { numeric: true });
+}
+
 export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
   const contracts = {};
@@ -157,7 +180,7 @@ export class Surface {
     if (contract.behaviour === "sort" && props.sort && Array.isArray(props.rows)) {  // sorted by the chosen column, figures as numbers
       const i = (props.columns || []).findIndex((c) => c.label === props.sort);
       const key = (c) => (c && typeof c === "object" ? String(c.html || "").replace(/<[^>]*>/g, "") : String(c));  // a component cell sorts by its text
-      if (i >= 0) props.rows = [...props.rows].sort((a, b) => key(a[i]).localeCompare(key(b[i]), undefined, { numeric: true }) * (props.direction === "descending" ? -1 : 1));
+      if (i >= 0) props.rows = [...props.rows].sort((a, b) => compareCells(key(a[i]), key(b[i])) * (props.direction === "descending" ? -1 : 1));
     }
     if (contract.behaviour === "otp") { const code = String(props.value ?? ""); props.cells = Array.from({ length: (props.cells || [1, 2, 3, 4, 5, 6]).length }, (_, i) => code[i] || ""); }
     return `<div class="contents" data-a2ui-node="${node.id}">${render(contract, props)}</div>`;
