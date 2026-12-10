@@ -324,11 +324,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0,
-                0,
-                0
+                0.0013,
+                0.0013,
+                0.0013
               ],
-              "alpha": 0
+              "alpha": 0.079,
+              "hex": "#000000"
             }
           },
           "a2": {
@@ -336,11 +337,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.0133,
-                0.0133,
-                0.0133
+                0.0068,
+                0.0068,
+                0.0068
               ],
-              "alpha": 0.041
+              "alpha": 0.117,
+              "hex": "#020202"
             }
           },
           "a3": {
@@ -348,11 +350,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.0044,
-                0.0044,
-                0.0044
+                0.0025,
+                0.0025,
+                0.0025
               ],
-              "alpha": 0.088
+              "alpha": 0.16,
+              "hex": "#010101"
             }
           },
           "a4": {
@@ -360,11 +363,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.0053,
-                0.0053,
-                0.0053
+                0,
+                0,
+                0
               ],
-              "alpha": 0.142
+              "alpha": 0.209,
+              "hex": "#000000"
             }
           },
           "a5": {
@@ -372,11 +376,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.0006,
-                0.0006,
-                0.0006
+                0,
+                0,
+                0
               ],
-              "alpha": 0.201
+              "alpha": 0.264,
+              "hex": "#000000"
             }
           },
           "a6": {
@@ -384,62 +389,15 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.0029,
-                0.0029,
-                0.0029
+                0,
+                0,
+                0
               ],
-              "alpha": 0.268
+              "alpha": 0.325,
+              "hex": "#000000"
             }
           },
           "a7": {
-            "$type": "color",
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0006,
-                0.0006,
-                0.0006
-              ],
-              "alpha": 0.341
-            }
-          },
-          "a8": {
-            "$type": "color",
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0008,
-                0.0008,
-                0.0008
-              ],
-              "alpha": 0.424
-            }
-          },
-          "a9": {
-            "$type": "color",
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0009,
-                0.0009,
-                0.0009
-              ],
-              "alpha": 0.517
-            }
-          },
-          "a10": {
-            "$type": "color",
-            "$value": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0006,
-                0.0006,
-                0.0006
-              ],
-              "alpha": 0.629
-            }
-          },
-          "a11": {
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
@@ -448,7 +406,60 @@
                 0.0003,
                 0.0003
               ],
-              "alpha": 0.753
+              "alpha": 0.393,
+              "hex": "#000000"
+            }
+          },
+          "a8": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0017,
+                0.0017,
+                0.0017
+              ],
+              "alpha": 0.47,
+              "hex": "#000000"
+            }
+          },
+          "a9": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0005,
+                0.0005,
+                0.0005
+              ],
+              "alpha": 0.555,
+              "hex": "#000000"
+            }
+          },
+          "a10": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0002,
+                0.0002,
+                0.0002
+              ],
+              "alpha": 0.658,
+              "hex": "#000000"
+            }
+          },
+          "a11": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0009,
+                0.0009,
+                0.0009
+              ],
+              "alpha": 0.773,
+              "hex": "#000000"
             }
           },
           "a12": {
@@ -456,11 +467,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.0001,
-                0.0001,
-                0.0001
+                0.0002,
+                0.0002,
+                0.0002
               ],
-              "alpha": 0.925
+              "alpha": 0.931,
+              "hex": "#000000"
             }
           }
         },
@@ -470,11 +482,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0,
-                0,
-                0
+                0.1428,
+                0.1209,
+                0.0001
               ],
-              "alpha": 0
+              "alpha": 0.117,
+              "hex": "#241f00"
             }
           },
           "a2": {
@@ -482,11 +495,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9859,
-                0.9859,
-                0.9859
+                0.9853,
+                0.9238,
+                0.5842
               ],
-              "alpha": 0.041
+              "alpha": 0.045,
+              "hex": "#fbec95"
             }
           },
           "a3": {
@@ -494,11 +508,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9944,
-                0.9944,
-                0.9944
+                0.9996,
+                0.9749,
+                0.8385
               ],
-              "alpha": 0.102
+              "alpha": 0.105,
+              "hex": "#fff9d6"
             }
           },
           "a4": {
@@ -506,11 +521,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9986,
-                0.9986,
-                0.9986
+                0.9952,
+                0.9814,
+                0.9049
               ],
-              "alpha": 0.169
+              "alpha": 0.173,
+              "hex": "#fefae7"
             }
           },
           "a5": {
@@ -519,10 +535,11 @@
               "colorSpace": "srgb",
               "components": [
                 0.997,
-                0.997,
-                0.997
+                0.9882,
+                0.9394
               ],
-              "alpha": 0.244
+              "alpha": 0.247,
+              "hex": "#fefcf0"
             }
           },
           "a6": {
@@ -530,11 +547,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9988,
-                0.9988,
-                0.9988
+                0.9979,
+                0.992,
+                0.959
               ],
-              "alpha": 0.324
+              "alpha": 0.327,
+              "hex": "#fefdf5"
             }
           },
           "a7": {
@@ -542,11 +560,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.998,
-                0.998,
-                0.998
+                0.9989,
+                0.9948,
+                0.9719
               ],
-              "alpha": 0.41
+              "alpha": 0.412,
+              "hex": "#fffef8"
             }
           },
           "a8": {
@@ -555,10 +574,11 @@
               "colorSpace": "srgb",
               "components": [
                 0.9986,
-                0.9986,
-                0.9986
+                0.9957,
+                0.9798
               ],
-              "alpha": 0.499
+              "alpha": 0.501,
+              "hex": "#fffefa"
             }
           },
           "a9": {
@@ -566,11 +586,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9994,
-                0.9994,
-                0.9994
+                0.9989,
+                0.9969,
+                0.986
               ],
-              "alpha": 0.592
+              "alpha": 0.594,
+              "hex": "#fffefb"
             }
           },
           "a10": {
@@ -578,11 +599,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9993,
-                0.9993,
-                0.9993
+                0.9996,
+                0.9983,
+                0.9914
               ],
-              "alpha": 0.698
+              "alpha": 0.699,
+              "hex": "#fffffd"
             }
           },
           "a11": {
@@ -590,11 +612,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9995,
-                0.9995,
-                0.9995
+                0.9992,
+                0.9985,
+                0.9945
               ],
-              "alpha": 0.798
+              "alpha": 0.799,
+              "hex": "#fffffe"
             }
           },
           "a12": {
@@ -602,11 +625,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9998,
-                0.9998,
-                0.9998
+                0.9994,
+                0.999,
+                0.9971
               ],
-              "alpha": 0.893
+              "alpha": 0.894,
+              "hex": "#fffffe"
             }
           }
         }

@@ -15,7 +15,8 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 | `fonts.css` | The web fonts: the Google Fonts import and the Inter Field face, kept out of the theme so the bundle makes no external request; copied to `dist/nowind.fonts.css` | yes |
 | `theme/theme.colors.css` | Colour usage roles for every palette, Radix companions, shadows | yes |
 | `theme/colors-semantic/*.css` | One file per palette: steps, alpha steps, contrast | yes |
-| `theme/colors-raw/` | The radix-hct-colors library | no, copied in |
+| `theme/colors-raw/` | The radix-hct-colors library; its alpha steps re-solved by `scripts/alpha.mjs` | no, copied in, then `scripts/alpha.mjs` |
+| `scripts/alpha.mjs` | Re-solves every family's alpha steps in `theme/colors-raw/` (`.json`, `.dtcg.json`, `.css`) with Radix's method: light over white, dark over the dark page (slate step 1), so each composites to its solid step and the light a1-a8 are translucent. Run it after copying the library in | yes |
 | `theme/theme.geometry.css` | `--F` geometry, radius, container, breakpoints. At the root `--F` is `var(--text-base)`, so geometry is fluid; `.scope` sets `--F: 1em` | yes |
 | `theme/theme.type-roles.css` | Type roles (`--heading-md`, `--heading-md--line-height`, …) | yes |
 | `theme/theme.shadows.css` | Compound shadows (casts and recesses) after Massimo | no, `scripts/shadows.mjs` |
@@ -90,6 +91,7 @@ Manifests: [`theme/theme.typography.manifest.json`](theme/theme.typography.manif
 Run the scripts in this order, as far down as the change reaches:
 
 ```bash
+node scripts/alpha.mjs       # only after copying theme/colors-raw/ in
 node scripts/utopia.mjs      # only if the type or space scale changed
 node scripts/shadows.mjs     # only if the shadow constants or levels changed
 node scripts/motion.mjs      # only if the springs or curves changed

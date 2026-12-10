@@ -53,6 +53,7 @@ const GENERATED = [
   "theme/theme.motion.manifest.json",
   "theme/theme.materials.css",
   "theme/theme.materials.manifest.json",
+  ...readdirSync(join(repo, "theme", "colors-raw")).filter((n) => /\.(css|json)$/.test(n)).map((n) => `theme/colors-raw/${n}`),
   "dist/nowind.bundle.css",
   "dist/nowind.min.css",
   "dist/nowind.fonts.css",
@@ -418,13 +419,13 @@ console.log(cut.join(" "));`;
     // A script that fails is a finding, not a crash: the remaining checks still report.
     const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`scripts/${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
     let generated = true;
-    for (const script of ["utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
+    for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
     generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "templates.py") && generated;
     if (generated)
     for (const f of GENERATED) {
       const a = join(root, f), b = join(tmp, f);
       if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in AGENTS.md order.`); continue; }
-      if (readFileSync(a, "utf8") !== readFileSync(b, "utf8")) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs and recipes.mjs.`);
+      if (readFileSync(a, "utf8") !== readFileSync(b, "utf8")) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs and recipes.mjs.`);
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
