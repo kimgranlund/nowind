@@ -266,7 +266,7 @@ COMPONENTS = [
     },
     {
         "slug": "icon-button", "since": "0.6.0", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
-        "summary": "A button with only an icon. <code>size-8 p-0</code> makes it square and the same height as a text button; <code>control-square-sm</code> and <code>control-square-lg</code> are the small and large sizes (28 and 36px at a 16px base), and <code>size-6</code> is the small size for inside a toolbar or field.",
+        "summary": "A button with only an icon. <code>size-8 p-0</code> makes it square and the same height as a text button; <code>size-7 p-0 rounded-3.5</code> and <code>size-9 p-0 rounded-4.5</code> are the small and large sizes (28 and 36px at a 16px base), and <code>size-6</code> is the small size for inside a toolbar or field.",
         "html": f"""<div class="flex items-center gap-4">
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px"></i></button>
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-accent-1-9 fg-accent-1-contrast cursor-pointer" aria-label="Add"><i class="icon ph-bold ph-plus size-8 p-1.5 -m-px"></i></button>
@@ -1710,29 +1710,24 @@ def _scaled(html):
 _LADDER = [("sm", "Small"), ("md", "Default"), ("lg", "Large")]
 # sm and lg are md scaled by their height: one class carries height, padding and gap (control-sm, or control-square-sm
 # for a square) and the corner is its own (rounded-control-sm); md is written in the numeric classes.
-_SIZE = {"sm": ("control-sm", "control-square-sm", "rounded-control-sm"), "lg": ("control-lg", "control-square-lg", "rounded-control-lg")}
-_MD = {"h-8", "px-4", "ps-4", "pe-4", "ps-1", "pe-1", "size-8", "p-0"}
-_CELL = {"sm": "size-7", "lg": "size-9"}
+_NUMS = {"sm": ("7", "3.5"), "lg": ("9", "4.5")}
 _GLYPH_STEPS = ["p-0.5", "p-1", "p-1.5", "p-2", "p-2.5"]
 _SHIFT = {"sm": -1, "lg": 1}  # the cell follows the control, so its padding moves a step to keep the glyph one size
 
 
 def _resize(html, key):
-    """The md example at another size: each element sized h-8 or size-8 trades its height, paddings, gap and corner for the size's classes."""
+    """The md example at another size, in plain numeric classes: h-8 becomes h-7 or h-9, a text cap px-4 becomes px-3.5 or
+    px-4.5, rounded-sm becomes rounded-3.5 or rounded-4.5, and an icon cell size-8 becomes size-7 or size-9 with its
+    padding a step less or more, so its glyph keeps its size."""
     if key == "md": return html
-    ctl, sq, r = _SIZE[key]
+    h, p = _NUMS[key]
     def one(mt):
         toks = mt.group(2).split()
         if not {"h-8", "size-8"} & set(toks): return mt.group(0)
-        if "icon" in toks: return mt.group(1) + " ".join(_CELL[key] if t == "size-8" else _GLYPH_STEPS[_GLYPH_STEPS.index(t) + _SHIFT[key]] if t in _GLYPH_STEPS and "size-8" in toks else t for t in toks) + mt.group(3)
-        lead = sq if "size-8" in toks else ctl
-        out, placed = [], False
-        for t in toks:
-            if t in _MD:
-                if not placed: out.append(lead); placed = True
-                continue
-            out.append(r if t == "rounded-sm" else t)
-        return mt.group(1) + " ".join(out) + mt.group(3)
+        if "icon" in toks:
+            return mt.group(1) + " ".join(f"size-{h}" if t == "size-8" else _GLYPH_STEPS[_GLYPH_STEPS.index(t) + _SHIFT[key]] if t in _GLYPH_STEPS else t for t in toks) + mt.group(3)
+        sub = {"h-8": f"h-{h}", "size-8": f"size-{h}", "px-4": f"px-{p}", "ps-4": f"ps-{p}", "pe-4": f"pe-{p}", "rounded-sm": f"rounded-{p}"}
+        return mt.group(1) + " ".join(sub.get(t, t) for t in toks) + mt.group(3)
     return re.sub(r'(class=")([^"]*)(")', one, html)
 
 
@@ -1743,8 +1738,8 @@ def _sizes(html, sizes=("sm", "md", "lg"), wrap="flex flex-wrap items-center gap
         if key not in sizes: continue
         body = _resize(html, key)
         if key != "md": body = "\n".join(l for l in body.splitlines() if "<kbd" not in l)  # a nested key nests its corner only in a default box, one margin in
-        if key == "md": shown = "size-8 p-0 rounded-sm" if "size-8" in html and "h-8" not in html else "h-8 px-4 rounded-sm"
-        else: shown = f"{_SIZE[key][1] if 'size-8' in html and 'h-8' not in html else _SIZE[key][0]} {_SIZE[key][2]}"
+        h, p = _NUMS.get(key, ("8", "4"))
+        shown = f"size-{h} p-0 rounded-{'sm' if key == 'md' else p}" if "size-8" in html and "h-8" not in html else f"h-{h} px-{p} rounded-{'sm' if key == 'md' else p}"
         inner = "\n".join("      " + l for l in body.splitlines())
         out.append(f"""  <div class="flex flex-col gap-2">
     <span class="text-sm fg-neutral-11">{label} · <code>{shown}</code></span>
@@ -1771,13 +1766,13 @@ for _c in COMPONENTS:
         _demo, _keys = _SIZE_DEMOS[_c["slug"]]
         _c.setdefault("examples", []).append({
             "id": "sizes", "label": "Sizes",
-            "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base. The default is written in plain numeric classes (<code>h-8 px-4 rounded-sm</code>, <code>ps-0</code> on an icon side, whose icon is a cell as tall as the control, <code>size-8 p-1.5 -ms-px</code>; <code>size-8 p-0</code> for a square). Small and large are the default scaled by their height, each one class (<code>control-sm</code>, <code>control-lg</code>, or <code>control-square-sm</code>, <code>-lg</code> for a square) that sets height and text padding, with a corner of its own (<code>rounded-control-sm</code>, <code>-lg</code>). An icon side takes <code>ps-0</code> or <code>pe-0</code> and its icon cell the size's height (<code>size-7</code>, <code>size-9</code>) and a padding step one less or one more (<code>p-1</code> or <code>p-2</code> for the default glyph), so an icon is the same size at every control size. The text stays at the body size.",
+            "summary": "The control ladder, one spacing unit a step: 28, 32 and 36px at a 16px base, every size in plain numeric classes. The default is <code>h-8 px-4 rounded-sm</code> (<code>size-8 p-0</code> for a square); small is <code>h-7 px-3.5 rounded-3.5</code> and large <code>h-9 px-4.5 rounded-4.5</code>: the height, a text cap half of it and a corner in proportion. An icon side takes <code>ps-0</code> or <code>pe-0</code> and its icon is a cell as tall as the control (<code>size-7</code>, <code>size-8</code>, <code>size-9</code>, with <code>-ms-px</code> to cover the border), its padding a step less at small and a step more at large (<code>p-1</code>, <code>p-1.5</code>, <code>p-2</code> for the default glyph), so an icon is the same size in every row.",
             "html": _sizes(_demo(_c), _keys),
         })
 
 _STEP_NAMES = [("large", "Large"), ("medium", "Medium, the default"), ("small", "Small")]
 _STEP_PAD = {"sm": "p-0.5 · p-1 · p-1.5", "md": "p-1 · p-1.5 · p-2", "lg": "p-1.5 · p-2 · p-2.5"}
-_ROW_CLS = {"sm": "control-sm · size-7 cells", "md": "h-8 · size-8 cells", "lg": "control-lg · size-9 cells"}
+_ROW_CLS = {"sm": "h-7 · size-7 cells", "md": "h-8 · size-8 cells", "lg": "h-9 · size-9 cells"}
 
 
 def _ladder_rows(cid, ids, wrap, pads=True, cls=None):
@@ -1797,7 +1792,7 @@ def _ladder_rows(cid, ids, wrap, pads=True, cls=None):
 
 _ICON_SIZES = ("An icon is a square cell as tall as the control, and its padding picks the glyph, so one icon size reads the same "
                "in a small, default or large control: the cell follows the control and the padding takes up the difference, a step "
-               "less in <code>control-sm</code> and a step more in <code>control-lg</code>. Large, medium and small glyphs are 21, 17.5 "
+               "less in a small control (<code>h-7</code>) and a step more in a large one (<code>h-9</code>). Large, medium and small glyphs are 21, 17.5 "
                "and 14px at a 14px base (24, 20 and 16 at 16px) in every row. The label stays <code>text-base</code>.")
 _EXTRA = {
     "button": {"id": "icon-sizes", "label": "Icon sizes",
@@ -1807,8 +1802,8 @@ _EXTRA = {
                    "summary": _ICON_SIZES + " The box's icon side takes <code>ps-0</code>, and the cell gives the box's inner gap back (<code>-me-1</code>).",
                    "html": _ladder_rows("text-field", lambda k: [f"icon-{k}-{s}" for s, _ in _STEP_NAMES], "grid gap-4 md:grid-cols-3")},
     "select": {"id": "sizes", "label": "Sizes",
-               "summary": "The control ladder: <code>control-sm rounded-control-sm</code>, <code>h-8 ps-4 rounded-sm</code> and <code>control-lg rounded-control-lg</code>, 28, 32 and 36px at a 16px base. The caret is an icon cell as tall as the select inside its border, so the select ends in <code>pe-0</code>; its glyph is the small icon step, the text's size, in every size.",
-               "html": _ladder_rows("select", lambda k: [f"size-{k}"], "flex flex-col gap-2 max-w-form", pads=False, cls={"sm": "control-sm", "md": "h-8", "lg": "control-lg"})},
+               "summary": "The control ladder: <code>h-7 ps-3.5 rounded-3.5</code>, <code>h-8 ps-4 rounded-sm</code> and <code>h-9 ps-4.5 rounded-4.5</code>, 28, 32 and 36px at a 16px base. The caret is an icon cell as tall as the select inside its border, so the select ends in <code>pe-0</code>; its glyph is the small icon step, the text's size, in every size.",
+               "html": _ladder_rows("select", lambda k: [f"size-{k}"], "flex flex-col gap-2 max-w-form", pads=False, cls={"sm": "h-7", "md": "h-8", "lg": "h-9"})},
 }
 for _c in COMPONENTS:
     if _c["slug"] in _EXTRA:

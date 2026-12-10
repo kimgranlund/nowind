@@ -35,14 +35,14 @@
     },
     {
       "class": "btn-sm",
-      "recipe": "control-sm rounded-control-sm font-medium",
+      "recipe": "h-7 rounded-3.5 font-medium px-3.5",
       "use": "A button at the small size (28px, md scaled): write it with btn (btn btn-sm).",
       "of": "btn",
       "replaces": "h-8 rounded-sm font-medium px-4"
     },
     {
       "class": "btn-lg",
-      "recipe": "control-lg rounded-control-lg font-medium",
+      "recipe": "h-9 rounded-4.5 font-medium px-4.5",
       "use": "A button at the large size (36px, md scaled): write it with btn (btn btn-lg).",
       "of": "btn",
       "replaces": "h-8 rounded-sm font-medium px-4"
@@ -54,14 +54,14 @@
     },
     {
       "class": "icon-btn-sm",
-      "recipe": "control-square-sm shrink-0 rounded-control-sm",
+      "recipe": "size-7 p-0 shrink-0 rounded-3.5",
       "use": "An icon button at the small size: write it with icon-btn (icon-btn icon-btn-sm).",
       "of": "icon-btn",
       "replaces": "size-8 p-0 shrink-0 rounded-sm"
     },
     {
       "class": "icon-btn-lg",
-      "recipe": "control-square-lg shrink-0 rounded-control-lg",
+      "recipe": "size-9 p-0 shrink-0 rounded-4.5",
       "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg).",
       "of": "icon-btn",
       "replaces": "size-8 p-0 shrink-0 rounded-sm"
@@ -73,14 +73,14 @@
     },
     {
       "class": "field-sm",
-      "recipe": "control-sm rounded-control-sm gap-1",
+      "recipe": "h-7 rounded-3.5 gap-1",
       "use": "A field box at the small size: write it with field (field field-sm).",
       "of": "field",
       "replaces": "h-8 rounded-sm gap-1"
     },
     {
       "class": "field-lg",
-      "recipe": "control-lg rounded-control-lg gap-1",
+      "recipe": "h-9 rounded-4.5 gap-1",
       "use": "A field box at the large size: write it with field (field field-lg).",
       "of": "field",
       "replaces": "h-8 rounded-sm gap-1"

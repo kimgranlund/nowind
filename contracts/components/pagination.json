@@ -65,7 +65,7 @@
         "variants": {
           "size": {
             "md": "size-8 p-0 rounded-sm",
-            "sm": "control-square-sm rounded-control-sm"
+            "sm": "size-7 p-0 rounded-3.5"
           }
         }
       },
@@ -83,7 +83,7 @@
         "variants": {
           "size": {
             "md": "size-8 p-0 rounded-sm",
-            "sm": "control-square-sm rounded-control-sm"
+            "sm": "size-7 p-0 rounded-3.5"
           }
         }
       },
@@ -112,7 +112,7 @@
         "variants": {
           "size": {
             "md": "size-8 p-0 rounded-sm",
-            "sm": "control-square-sm rounded-control-sm"
+            "sm": "size-7 p-0 rounded-3.5"
           }
         }
       }

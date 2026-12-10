@@ -37,7 +37,7 @@ const add = (cls, decl) => D.set(cls, decl);
 const sv = (s) => (s === "0" ? "0" : `var(--space-${s})`);
 // Tailwind's numeric spacing scale (v3's list of steps), each a multiple of --spacing, a quarter of the base size.
 // It sits beside the named steps: p-4 is p-sm, p-6 is p-md. "px" is one pixel, as in Tailwind.
-const NUM = ["px", "0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16", "20", "24", "28", "32", "36", "40", "44", "48", "52", "56", "60", "64", "72", "80", "96"];
+const NUM = ["px", "0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16", "20", "24", "28", "32", "36", "40", "44", "48", "52", "56", "60", "64", "72", "80", "96"];
 const nv = (n) => (n === "px" ? "1px" : `calc(var(--spacing) * ${n})`);
 const STEPS = [["0", "0"], ...SPACE.map((s) => [s, `var(--space-${s})`]), ...NUM.map((n) => [n, nv(n)])];
 const neg = (v) => (v === "1px" ? "-1px" : `calc(${v} * -1)`);
@@ -262,6 +262,8 @@ nest("rounded-xl", "var(--radius-xl)");
 nest("rounded-full", "9999px");
 nest("rounded-control-sm", "var(--radius-control-sm)");
 nest("rounded-control-lg", "var(--radius-control-lg)");
+// Numeric corners, in units of --spacing like the space steps: rounded-3.5 and rounded-4.5 are the sm and lg controls' corners at the default radius (3.5 and 4.5 units), written as plain utilities.
+for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, nv(n));
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
   add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);

@@ -95,9 +95,9 @@
         ],
         "variants": {
           "size": {
-            "sm": "control-sm rounded-control-sm",
+            "sm": "h-7 rounded-3.5 ps-3.5",
             "md": "h-8 ps-4 rounded-sm",
-            "lg": "control-lg rounded-control-lg"
+            "lg": "h-9 rounded-4.5 ps-4.5"
           }
         }
       }

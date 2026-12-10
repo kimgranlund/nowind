@@ -4939,6 +4939,76 @@
       "page": "site/docs/classes.html#class-rounded-control-lg"
     },
     {
+      "class": "rounded-1",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 1); --_nest: max(0px, calc(calc(var(--spacing) * 1) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-1"
+    },
+    {
+      "class": "rounded-1.5",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 1.5); --_nest: max(0px, calc(calc(var(--spacing) * 1.5) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-1_5"
+    },
+    {
+      "class": "rounded-2",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 2); --_nest: max(0px, calc(calc(var(--spacing) * 2) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-2"
+    },
+    {
+      "class": "rounded-2.5",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 2.5); --_nest: max(0px, calc(calc(var(--spacing) * 2.5) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-2_5"
+    },
+    {
+      "class": "rounded-3",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 3); --_nest: max(0px, calc(calc(var(--spacing) * 3) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-3"
+    },
+    {
+      "class": "rounded-3.5",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 3.5); --_nest: max(0px, calc(calc(var(--spacing) * 3.5) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-3_5"
+    },
+    {
+      "class": "rounded-4",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 4); --_nest: max(0px, calc(calc(var(--spacing) * 4) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-4"
+    },
+    {
+      "class": "rounded-4.5",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 4.5); --_nest: max(0px, calc(calc(var(--spacing) * 4.5) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-4_5"
+    },
+    {
+      "class": "rounded-5",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 5); --_nest: max(0px, calc(calc(var(--spacing) * 5) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-5"
+    },
+    {
+      "class": "rounded-6",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "declares": "border-radius: calc(var(--spacing) * 6); --_nest: max(0px, calc(calc(var(--spacing) * 6) - var(--_inset) - var(--_bw)))",
+      "page": "site/docs/classes.html#class-rounded-6"
+    },
+    {
       "class": "rounded-inner",
       "category": "Borders, radius, shadow",
       "role": false,
@@ -5597,6 +5667,13 @@
       "page": "site/docs/classes.html#class-p-4"
     },
     {
+      "class": "p-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding: calc(var(--spacing) * 4.5); --_inset: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-p-4_5"
+    },
+    {
       "class": "p-5",
       "category": "Spacing",
       "role": false,
@@ -5910,6 +5987,13 @@
       "role": false,
       "declares": "padding-top: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-pt-4"
+    },
+    {
+      "class": "pt-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-top: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-pt-4_5"
     },
     {
       "class": "pt-5",
@@ -6227,6 +6311,13 @@
       "page": "site/docs/classes.html#class-pr-4"
     },
     {
+      "class": "pr-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-right: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-pr-4_5"
+    },
+    {
       "class": "pr-5",
       "category": "Spacing",
       "role": false,
@@ -6540,6 +6631,13 @@
       "role": false,
       "declares": "padding-bottom: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-pb-4"
+    },
+    {
+      "class": "pb-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-bottom: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-pb-4_5"
     },
     {
       "class": "pb-5",
@@ -6857,6 +6955,13 @@
       "page": "site/docs/classes.html#class-pl-4"
     },
     {
+      "class": "pl-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-left: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-pl-4_5"
+    },
+    {
       "class": "pl-5",
       "category": "Spacing",
       "role": false,
@@ -7170,6 +7275,13 @@
       "role": false,
       "declares": "padding-inline: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-px-4"
+    },
+    {
+      "class": "px-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-inline: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-px-4_5"
     },
     {
       "class": "px-5",
@@ -7487,6 +7599,13 @@
       "page": "site/docs/classes.html#class-py-4"
     },
     {
+      "class": "py-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-block: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-py-4_5"
+    },
+    {
       "class": "py-5",
       "category": "Spacing",
       "role": false,
@@ -7795,6 +7914,13 @@
       "page": "site/docs/classes.html#class-ps-4"
     },
     {
+      "class": "ps-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-inline-start: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-ps-4_5"
+    },
+    {
       "class": "ps-5",
       "category": "Spacing",
       "role": false,
@@ -8101,6 +8227,13 @@
       "role": false,
       "declares": "padding-inline-end: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-pe-4"
+    },
+    {
+      "class": "pe-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "padding-inline-end: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-pe-4_5"
     },
     {
       "class": "pe-5",
@@ -8418,6 +8551,13 @@
       "page": "site/docs/classes.html#class-m-4"
     },
     {
+      "class": "m-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-m-4_5"
+    },
+    {
       "class": "m-5",
       "category": "Spacing",
       "role": false,
@@ -8731,6 +8871,13 @@
       "role": false,
       "declares": "margin-top: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-mt-4"
+    },
+    {
+      "class": "mt-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-top: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-mt-4_5"
     },
     {
       "class": "mt-5",
@@ -9048,6 +9195,13 @@
       "page": "site/docs/classes.html#class-mr-4"
     },
     {
+      "class": "mr-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-right: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-mr-4_5"
+    },
+    {
       "class": "mr-5",
       "category": "Spacing",
       "role": false,
@@ -9361,6 +9515,13 @@
       "role": false,
       "declares": "margin-bottom: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-mb-4"
+    },
+    {
+      "class": "mb-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-bottom: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-mb-4_5"
     },
     {
       "class": "mb-5",
@@ -9678,6 +9839,13 @@
       "page": "site/docs/classes.html#class-ml-4"
     },
     {
+      "class": "ml-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-left: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-ml-4_5"
+    },
+    {
       "class": "ml-5",
       "category": "Spacing",
       "role": false,
@@ -9991,6 +10159,13 @@
       "role": false,
       "declares": "margin-inline: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-mx-4"
+    },
+    {
+      "class": "mx-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-inline: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-mx-4_5"
     },
     {
       "class": "mx-5",
@@ -10308,6 +10483,13 @@
       "page": "site/docs/classes.html#class-my-4"
     },
     {
+      "class": "my-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-block: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-my-4_5"
+    },
+    {
       "class": "my-5",
       "category": "Spacing",
       "role": false,
@@ -10621,6 +10803,13 @@
       "role": false,
       "declares": "margin-inline-start: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-ms-4"
+    },
+    {
+      "class": "ms-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-inline-start: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-ms-4_5"
     },
     {
       "class": "ms-5",
@@ -10938,6 +11127,13 @@
       "page": "site/docs/classes.html#class-me-4"
     },
     {
+      "class": "me-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-inline-end: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-me-4_5"
+    },
+    {
       "class": "me-5",
       "category": "Spacing",
       "role": false,
@@ -11244,6 +11440,13 @@
       "role": false,
       "declares": "margin: calc(calc(var(--spacing) * 4) * -1)",
       "page": "site/docs/classes.html#class--m-4"
+    },
+    {
+      "class": "-m-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--m-4_5"
     },
     {
       "class": "-m-5",
@@ -11561,6 +11764,13 @@
       "page": "site/docs/classes.html#class--mt-4"
     },
     {
+      "class": "-mt-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-top: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--mt-4_5"
+    },
+    {
       "class": "-mt-5",
       "category": "Spacing",
       "role": false,
@@ -11874,6 +12084,13 @@
       "role": false,
       "declares": "margin-right: calc(calc(var(--spacing) * 4) * -1)",
       "page": "site/docs/classes.html#class--mr-4"
+    },
+    {
+      "class": "-mr-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-right: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--mr-4_5"
     },
     {
       "class": "-mr-5",
@@ -12191,6 +12408,13 @@
       "page": "site/docs/classes.html#class--mb-4"
     },
     {
+      "class": "-mb-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-bottom: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--mb-4_5"
+    },
+    {
       "class": "-mb-5",
       "category": "Spacing",
       "role": false,
@@ -12504,6 +12728,13 @@
       "role": false,
       "declares": "margin-left: calc(calc(var(--spacing) * 4) * -1)",
       "page": "site/docs/classes.html#class--ml-4"
+    },
+    {
+      "class": "-ml-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-left: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--ml-4_5"
     },
     {
       "class": "-ml-5",
@@ -12821,6 +13052,13 @@
       "page": "site/docs/classes.html#class--mx-4"
     },
     {
+      "class": "-mx-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-inline: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--mx-4_5"
+    },
+    {
       "class": "-mx-5",
       "category": "Spacing",
       "role": false,
@@ -13134,6 +13372,13 @@
       "role": false,
       "declares": "margin-block: calc(calc(var(--spacing) * 4) * -1)",
       "page": "site/docs/classes.html#class--my-4"
+    },
+    {
+      "class": "-my-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-block: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--my-4_5"
     },
     {
       "class": "-my-5",
@@ -13451,6 +13696,13 @@
       "page": "site/docs/classes.html#class--ms-4"
     },
     {
+      "class": "-ms-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-inline-start: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--ms-4_5"
+    },
+    {
       "class": "-ms-5",
       "category": "Spacing",
       "role": false,
@@ -13764,6 +14016,13 @@
       "role": false,
       "declares": "margin-inline-end: calc(calc(var(--spacing) * 4) * -1)",
       "page": "site/docs/classes.html#class--me-4"
+    },
+    {
+      "class": "-me-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "margin-inline-end: calc(calc(var(--spacing) * 4.5) * -1)",
+      "page": "site/docs/classes.html#class--me-4_5"
     },
     {
       "class": "-me-5",
@@ -14359,6 +14618,27 @@
       "role": false,
       "declares": "row-gap: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-gap-y-4"
+    },
+    {
+      "class": "gap-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "gap: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-gap-4_5"
+    },
+    {
+      "class": "gap-x-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "column-gap: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-gap-x-4_5"
+    },
+    {
+      "class": "gap-y-4.5",
+      "category": "Spacing",
+      "role": false,
+      "declares": "row-gap: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-gap-y-4_5"
     },
     {
       "class": "gap-5",
@@ -15607,6 +15887,13 @@
       "page": "site/docs/classes.html#class-space-y-4"
     },
     {
+      "class": "space-y-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "--_space-y: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-space-y-4_5"
+    },
+    {
       "class": "space-y-5",
       "category": "Layout and misc",
       "role": false,
@@ -16543,6 +16830,90 @@
       "role": false,
       "declares": "width: calc(var(--spacing) * 4); height: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-size-4"
+    },
+    {
+      "class": "h-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "height: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-h-4_5"
+    },
+    {
+      "class": "w-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "width: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-w-4_5"
+    },
+    {
+      "class": "min-w-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "min-width: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-min-w-4_5"
+    },
+    {
+      "class": "min-h-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "min-height: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-min-h-4_5"
+    },
+    {
+      "class": "max-h-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "max-height: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-max-h-4_5"
+    },
+    {
+      "class": "max-w-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "max-width: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-max-w-4_5"
+    },
+    {
+      "class": "inset-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "inset: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-inset-4_5"
+    },
+    {
+      "class": "top-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "top: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-top-4_5"
+    },
+    {
+      "class": "bottom-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "bottom: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-bottom-4_5"
+    },
+    {
+      "class": "start-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "inset-inline-start: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-start-4_5"
+    },
+    {
+      "class": "end-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "inset-inline-end: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-end-4_5"
+    },
+    {
+      "class": "size-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "width: calc(var(--spacing) * 4.5); height: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-size-4_5"
     },
     {
       "class": "h-5",
@@ -18778,6 +19149,13 @@
       "page": "site/docs/classes.html#class-scroll-mt-4"
     },
     {
+      "class": "scroll-mt-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "scroll-margin-block-start: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-scroll-mt-4_5"
+    },
+    {
       "class": "scroll-mt-5",
       "category": "Layout and misc",
       "role": false,
@@ -19084,6 +19462,13 @@
       "role": false,
       "declares": "scroll-padding-block-start: calc(var(--spacing) * 4)",
       "page": "site/docs/classes.html#class-scroll-pt-4"
+    },
+    {
+      "class": "scroll-pt-4.5",
+      "category": "Layout and misc",
+      "role": false,
+      "declares": "scroll-padding-block-start: calc(var(--spacing) * 4.5)",
+      "page": "site/docs/classes.html#class-scroll-pt-4_5"
     },
     {
       "class": "scroll-pt-5",

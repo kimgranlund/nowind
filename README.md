@@ -230,7 +230,7 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 - State variants driven by ARIA (`pressed:`, `selected:`, `current:`, `expanded:`, `open:`, `invalid:`, `has-checked:`, `disabled:`) and group variants (`group-hover:`, `group-open:`)
 - A state layer: `state` washes the text color over any element on hover, focus, press and selection, in any palette
 - Transitions on by default, spring easings, `animate-spin`, `animate-pulse`
-- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`, the sizes `control-sm` and `control-lg`), icon cells (`icon`, sized by `size-*`, its glyph chosen by a padding step) and nesting radii
+- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`; small `h-7 px-3.5 rounded-3.5` and large `h-9 px-4.5 rounded-4.5`), icon cells (`icon`, sized by `size-*`, its glyph chosen by a padding step) and nesting radii
 - Radix palettes with alpha steps and roles; `text-{size}` sets the line height, as in Tailwind v4
 - Tiers, materials (`material-frosted`, `material-glass` with a refracting `lens`) and a themed reset for native controls
 - Logical sides (`ps-`, `me-`, `start-`, `border-s`, `rounded-e-*`) for right-to-left languages
@@ -254,7 +254,7 @@ Every class and its declarations: [classes.md](classes.md), or browse them as [r
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-2xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
-| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; the sizes `control-sm` and `control-lg` (28 and 36px at a 16px base: the default scaled by its height, padding, icon box and corner included, with `control-square-sm`, `-lg` and `rounded-control-sm`, `-lg`); `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
+| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; small and large `h-7 px-3.5 rounded-3.5` and `h-9 px-4.5 rounded-4.5` (28 and 36px at a 16px base; squares `size-7 p-0`, `size-9 p-0`; icon cells `size-7` and `size-9`, their padding a step less or more so a glyph keeps its size), with `control-sm`, `control-lg`, `control-square-*` and `rounded-control-*` as shorthands for authors; `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
 | Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `min-h-dvh`, `aspect-video`, `aspect-square` |
 
@@ -303,7 +303,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |
 | Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
 | Dialog | `<dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full">`, title `text-lg font-semibold`, actions `flex justify-end gap-xs`. Open it with `commandfor` and `command="show-modal"`; a button with `commandfor` and `command="close"` closes it |
-| Table | Wrapper `rounded-md border border-neutral-2 overflow-x-auto`; cells `py-2 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-8`; controls in a table, its toolbar or footer on the small ladder (`control-sm`), rows `border-b border-neutral-2`, numbers `text-end tabular-nums` |
+| Table | Wrapper `rounded-md border border-neutral-2 overflow-x-auto`; cells `py-2 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-8`; controls in a table, its toolbar or footer on the small ladder (`h-7 px-3.5 rounded-3.5`), rows `border-b border-neutral-2`, numbers `text-end tabular-nums` |
 
 Status colours follow one pattern across every palette: step 3 fills, 6 draws the border, 11 is text and icons, 12 is strong text, and 9 is the solid fill with `fg-{palette}-contrast` on it.
 

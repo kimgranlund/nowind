@@ -57,14 +57,14 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size|shape=square": {
-        "sm": "control-square-sm shrink-0 rounded-control-sm",
+        "sm": "size-7 p-0 shrink-0 rounded-3.5",
         "md": "size-8 p-0 shrink-0 rounded-sm",
-        "lg": "control-square-lg shrink-0 rounded-control-lg"
+        "lg": "size-9 p-0 shrink-0 rounded-4.5"
       },
       "size|shape=round": {
-        "sm": "control-square-sm shrink-0 rounded-full",
+        "sm": "size-7 p-0 shrink-0 rounded-full",
         "md": "size-8 p-0 shrink-0 rounded-full",
-        "lg": "control-square-lg shrink-0 rounded-full"
+        "lg": "size-9 p-0 shrink-0 rounded-full"
       },
       "shape": {
         "square": "",

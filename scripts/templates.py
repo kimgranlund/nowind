@@ -64,8 +64,10 @@ LADDER = {z: {"h": {_OLD[z][0], f"h-{h}", f"min-h-{h}"}, "sq": {_OLD[z][1], f"si
               "gap": {f"gap-{i}"}, "r": _CORNER[z]} for z, (h, p, i) in _NUM.items()}
 # sm and lg are md scaled by their height: one class sets height, padding and gap (control-sm), or the square
 # (control-square-sm), and the corner is its own (rounded-control-sm).
-for z in ("sm", "lg"):
-    LADDER[z] = {"h": {f"control-{z}"}, "sq": {f"control-square-{z}"}, "pad": {"ps-0", "pe-0"}, "gap": {"gap-1"}, "r": {f"rounded-control-{z}"}}
+# The examples write them in numeric classes too: h-7 px-3.5 rounded-3.5 and h-9 px-4.5 rounded-4.5, squares size-7 and size-9.
+for z, (h, p) in (("sm", ("7", "3.5")), ("lg", ("9", "4.5"))):
+    LADDER[z] = {"h": {f"control-{z}", f"h-{h}", f"min-h-{h}"}, "sq": {f"control-square-{z}", f"size-{h}"},
+                 "pad": {"ps-0", "pe-0", "p-0", "ps-1", "pe-1", f"px-{p}", f"ps-{p}", f"pe-{p}"}, "gap": {"gap-1"}, "r": {f"rounded-control-{z}", f"rounded-{p}"}}
 SIZED_CLASSES = {c for v in LADDER.values() for c in v["h"] | v["sq"]}
 SQUARE_CLASSES = {c for v in LADDER.values() for c in v["sq"]}
 SMALL_CLASSES = LADDER["xs"]["h"] | LADDER["xs"]["sq"]
@@ -1651,7 +1653,7 @@ def geometry_audit():
     H = lambda t: re.fullmatch(r"h-(control|nested|full|header|[0-9.]+)|size-(control|nested|[0-9.]+)|min-h-.+|control-(square-)?(sm|lg)", t)
     PAD = lambda t: re.fullmatch(r"p[xytbse]?-[a-z0-9]+", t)
     GAP = lambda t: re.fullmatch(r"gap-[a-z0-9-]+", t) and not t.startswith(("gap-x-", "gap-y-"))
-    RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?|rounded-control-(sm|lg)", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
+    RAD = lambda t: re.fullmatch(r"rounded(-[a-z]+)?|rounded-control-(sm|lg)|rounded-\d+(\.5)?", t) and not re.fullmatch(r"rounded-[se]-.+|rounded-[tblr]+-.+", t)
 
     def is_ctrl(n):
         return n.tag in ("button", "select", "summary") or n.attrs.get("role") in ("tab", "option", "menuitem") or (n.tag == "a" and bool((SIZED_CLASSES | {"h-full"}) & set(n.toks)))
@@ -1728,7 +1730,7 @@ def geometry_audit():
             if k == "control" and any("border-2" in a.toks and a.toks for a in n.ancestors()):
                 rs = rs | {"rounded-inner"}  # an item in a 2px-inset box nests its corner
             if k in ("control", "field box") and in_table(n):
-                out.append((where, k, "a full-size control inside a table (a cell, or the toolbar or footer of a table's frame) (contract: the small ladder, control-sm or control-square-sm with rounded-control-sm, so it sits in a py-2 row) [rule: table-control]", label))
+                out.append((where, k, "a full-size control inside a table (a cell, or the toolbar or footer of a table's frame) (contract: the small ladder, h-7 px-3.5 or size-7 p-0 with rounded-3.5, so it sits in a py-2 row) [rule: table-control]", label))
             fams = [("height", H, hs), ("padding", PAD, ps), ("gap", GAP, gs), ("corner", RAD, rs)]
             for name, test, allowed in fams:
                 have = [t for t in n.toks if test(t)]

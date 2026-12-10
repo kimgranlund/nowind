@@ -454,8 +454,8 @@ PATTERNS = [
         "html": f"""<div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
   <div class="flex flex-wrap items-center gap-2 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
     <span class="grow text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
-    <button class="inline-flex items-center justify-center control-sm rounded-control-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer ps-0"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
-    <button class="inline-flex items-center justify-center control-sm rounded-control-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer ps-0"><i class="icon ph ph-trash size-7 p-1 -ms-px"></i><span>Delete</span></button>
+    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
+    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-trash size-7 p-1 -ms-px"></i><span>Delete</span></button>
   </div>
   <table class="w-full">
     <thead><tr><td class="py-2 ps-5 pe-4"><input type="checkbox" aria-label="Select all folders"></td><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Folder</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Files</th></tr></thead>
@@ -511,11 +511,11 @@ PATTERNS = [
   <div class="flex flex-wrap items-center justify-between gap-4 ps-5 pe-3.5 py-1.5 border-t border-neutral-2">
     <span class="text-sm fg-neutral-11 tabular-nums">1–3 of 48</span>
     <nav aria-label="Pagination" class="inline-flex items-center gap-1">
-      <a href="#" class="inline-flex items-center justify-center control-square-sm shrink-0 state border border-transparent rounded-control-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Previous"><i class="icon ph ph-caret-left size-7 p-1.5 -m-px"></i></a>
-      <a href="#" aria-current="page" class="inline-flex items-center justify-center control-square-sm shrink-0 border border-transparent rounded-control-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">1</a>
-      <a href="#" class="inline-flex items-center justify-center control-square-sm shrink-0 border border-transparent rounded-control-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">2</a>
-      <a href="#" class="inline-flex items-center justify-center control-square-sm shrink-0 border border-transparent rounded-control-sm fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">3</a>
-      <a href="#" class="inline-flex items-center justify-center control-square-sm shrink-0 state border border-transparent rounded-control-sm fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Next"><i class="icon ph ph-caret-right size-7 p-1.5 -m-px"></i></a>
+      <a href="#" class="inline-flex items-center justify-center size-7 p-0 shrink-0 state border border-transparent rounded-3.5 fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Previous"><i class="icon ph ph-caret-left size-7 p-1.5 -m-px"></i></a>
+      <a href="#" aria-current="page" class="inline-flex items-center justify-center size-7 p-0 shrink-0 border border-transparent rounded-3.5 fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">1</a>
+      <a href="#" class="inline-flex items-center justify-center size-7 p-0 shrink-0 border border-transparent rounded-3.5 fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">2</a>
+      <a href="#" class="inline-flex items-center justify-center size-7 p-0 shrink-0 border border-transparent rounded-3.5 fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none">3</a>
+      <a href="#" class="inline-flex items-center justify-center size-7 p-0 shrink-0 state border border-transparent rounded-3.5 fg-neutral-11 no-underline hover:fg-accent-1-11" aria-label="Next"><i class="icon ph ph-caret-right size-7 p-1.5 -m-px"></i></a>
     </nav>
   </div>
 </div>""",

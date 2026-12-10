@@ -87,19 +87,19 @@
     "class": "inline-flex items-center justify-center state border cursor-pointer",
     "variants": {
       "size": {
-        "sm": "control-sm rounded-control-sm font-medium",
+        "sm": "h-7 rounded-3.5 font-medium",
         "md": "h-8 rounded-sm font-medium",
-        "lg": "control-lg rounded-control-lg font-medium"
+        "lg": "h-9 rounded-4.5 font-medium"
       },
       "size|!icon": {
-        "sm": "",
+        "sm": "px-3.5",
         "md": "px-4",
-        "lg": ""
+        "lg": "px-4.5"
       },
       "size|icon": {
-        "sm": "ps-0",
+        "sm": "ps-0 pe-3.5",
         "md": "ps-0 pe-4",
-        "lg": "ps-0"
+        "lg": "ps-0 pe-4.5"
       },
       "tone": {
         "primary": "border-transparent bg-accent-1-9 fg-accent-1-contrast",

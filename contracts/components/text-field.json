@@ -125,9 +125,9 @@
         "class": "flex items-center border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-1 cursor-text transition",
         "variants": {
           "size": {
-            "sm": "control-sm rounded-control-sm gap-1",
+            "sm": "h-7 rounded-3.5 gap-1",
             "md": "h-8 rounded-sm gap-1",
-            "lg": "control-lg rounded-control-lg gap-1"
+            "lg": "h-9 rounded-4.5 gap-1"
           },
           "size|icon": {
             "sm": "ps-0",
@@ -135,19 +135,19 @@
             "lg": "ps-0"
           },
           "size|!icon&lead": {
-            "sm": "",
+            "sm": "ps-1",
             "md": "ps-1",
-            "lg": ""
+            "lg": "ps-1"
           },
           "size|!icon&!lead&error": {
-            "sm": "",
+            "sm": "ps-3.5",
             "md": "ps-4",
-            "lg": ""
+            "lg": "ps-4.5"
           },
           "size|!icon&!lead&!error&trail": {
-            "sm": "",
+            "sm": "ps-3.5",
             "md": "ps-4",
-            "lg": ""
+            "lg": "ps-4.5"
           },
           "size|error": {
             "sm": "pe-0",
@@ -155,24 +155,24 @@
             "lg": "pe-0"
           },
           "size|!error&trail": {
-            "sm": "",
+            "sm": "pe-1",
             "md": "pe-1",
-            "lg": ""
+            "lg": "pe-1"
           },
           "size|!error&!trail&icon": {
-            "sm": "",
+            "sm": "pe-3.5",
             "md": "pe-4",
-            "lg": ""
+            "lg": "pe-4.5"
           },
           "size|!error&!trail&!icon&lead": {
-            "sm": "",
+            "sm": "pe-3.5",
             "md": "pe-4",
-            "lg": ""
+            "lg": "pe-4.5"
           },
           "size|!icon&!lead&!error&!trail": {
-            "sm": "",
+            "sm": "px-3.5",
             "md": "px-4",
-            "lg": ""
+            "lg": "px-4.5"
           },
           "inheritSize": {
             "false": "text-base",
