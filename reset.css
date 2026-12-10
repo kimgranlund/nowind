@@ -15,8 +15,8 @@
   :where(*) { margin: 0; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
-  :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
-  :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
+  :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
+  :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-control, .size-nested, .control-square-sm, .control-square-lg, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 
   :where(html) {
     color-scheme: light dark;

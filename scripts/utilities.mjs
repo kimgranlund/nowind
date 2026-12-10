@@ -406,7 +406,7 @@ const SCALED = ["sm", "lg"];
 const H_ALL = ["h-control", "h-nested", ...SCALED.map((z) => `control-${z}`)];
 const SIZE_ALL = ["size-control", "size-nested", ...SCALED.map((z) => `control-square-${z}`)];
 // The control ladder in plain numeric classes (xs to xl): a control set with them trims its label like one set with the control classes.
-const LADDER_NUM = ["6", "7", "8", "10", "11"];
+const LADDER_NUM = ["6", "7", "8", "9", "10", "11"];
 const TRIM_H = [...H_ALL, ...LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`])], TRIM_ALL = [...TRIM_H, ...SIZE_ALL, ...LADDER_NUM.map((n) => `size-${n}`)];
 add("h-control", "min-height: var(--control-height)");
 
