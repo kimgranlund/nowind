@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.42.1 (2026-12-10)
+
 - Design studio: a text field inside a frame keeps its own keys. ⌘Z undoes typing instead of stepping the frame's version, ⌘D no longer duplicates the frame, and ⌘Backspace deletes text again; Escape still leaves the frame.
 
 ## 0.42.0 (2026-12-10)
