@@ -457,6 +457,16 @@ It reports `file:line: [rule] message. Fix: …` and exits 1 on any finding:
 
 Notes (`[defaults]`, never a failure) name what a partly styled button or field takes from the element defaults. Recipes count as the stacks they stand for, as above. In JSX it reads `className` and `class` strings, template literals and the string arguments of `clsx`, `cn`, `classnames`, `twMerge` and `cx`. A class inside a condition (`small && "h-6"`, a ternary in a template, an object key) is checked on its own but never paired with another, so `cn("h-8", small && "h-6")` passes; a class a template fills in (`` `fg-${tone}-11` ``) and any expression it can't read (a variable, a ternary) are skipped and counted in the summary, and so are variants on a component (`<Button>`) or an element with spread props, whose attributes it can't see. `--json` prints the findings as data, and `import { lint } from "nowind-ui/lint"` runs it on a string. It holds the rules above only; the full page lint (sizes, geometry, names, rhythm) is the Python one.
 
+### In VS Code
+
+`dist/vscode/nowind.html-data.json` (`nowind-ui/vscode/html-data.json`) describes every base class to VS Code's HTML support: completion in `class="…"`, and on hover what the class declares and a link to its docs. Point the workspace at it in `.vscode/settings.json`:
+
+```json
+{ "html.customData": ["./node_modules/nowind-ui/dist/vscode/nowind.html-data.json"] }
+```
+
+It covers HTML files and base classes; type a variant's prefix (`hover:`, `md:`) yourself. For JSX, `nowind-lint` above names any class the bundle doesn't define.
+
 ## Purge
 
 The core is 68 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:

@@ -91,6 +91,7 @@ const GENERATED = [
   ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "nowind.lint.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
   "dist/nowind.catalog.json", "dist/nowind.catalog.runtime.json",
   "dist/manifests/index.json",
+  "dist/vscode/nowind.html-data.json",
   ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
 ];
 

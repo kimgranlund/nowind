@@ -35,6 +35,7 @@
     "./recipes.css": "./dist/nowind.recipes.min.css",
     "./shorthands.css": "./dist/nowind.shorthands.min.css",
     "./fonts.css": "./dist/nowind.fonts.css",
+    "./vscode/html-data.json": "./dist/vscode/nowind.html-data.json",
     "./brand.example.css": "./examples/brand.css",
     "./a2ui": {
       "types": "./dist/js/a2ui.bundle.d.ts",
@@ -64,6 +65,7 @@
     "dist/nowind.catalog.runtime.json",
     "dist/js/",
     "dist/manifests/",
+    "dist/vscode/",
     "CHANGELOG.md",
     "examples/brand.css"
   ],

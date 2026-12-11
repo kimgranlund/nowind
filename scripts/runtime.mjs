@@ -85,4 +85,15 @@ const index = MANIFESTS.map((p) => {
   return { file: name, source: p, description: typeof m.description === "string" ? m.description : "" };
 });
 put("manifests/index.json", JSON.stringify({ description: "Nowind's manifests: what each token, class, component and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.", manifests: index }, null, 2) + "\n");
-console.log(`dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, nowind.lens.js, nowind.purge.mjs, nowind.lint.mjs; dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded, and its runtime copy); dist/manifests: ${index.length} + index.json`);
+
+// VS Code's HTML custom data: every base class as a value of class, with what it declares and its docs page, so the
+// editor completes and explains Nowind's classes (html.customData in a workspace's settings).
+{
+  const { classes } = JSON.parse(read("generated/classes.manifest.json"));
+  const values = classes.map((c) => ({
+    name: c.class,
+    description: { kind: "markdown", value: `\`${c.declares}\`\n\n${c.category}${c.role ? ", role class" : ""}${c.pack !== "core" ? `, in the ${c.pack} pack` : ""}. [Docs](https://kimgranlund.github.io/nowind/${c.page})` },
+  }));
+  put("vscode/nowind.html-data.json", JSON.stringify({ version: 1.1, globalAttributes: [{ name: "class", description: "Nowind classes: base classes only; variants (hover:, md:, …) prefix them.", valueSet: "nowind" }], valueSets: [{ name: "nowind", values }] }) + "\n");
+}
+console.log(`dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, nowind.lens.js, nowind.purge.mjs, nowind.lint.mjs; dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded, and its runtime copy); dist/manifests: ${index.length} + index.json; dist/vscode/nowind.html-data.json`);
