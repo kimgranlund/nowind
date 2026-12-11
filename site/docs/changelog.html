@@ -20,7 +20,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.41.0</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.42.0</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8"><a href="docs-home.html" aria-current="true" class="inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium">Docs</a><a href="components-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Playground</a></nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
@@ -79,15 +79,27 @@
             <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">index.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.41.0/dist/nowind.fonts.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.41.0/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.42.0/dist/nowind.fonts.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.42.0/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-42-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.42.0</h2>
+              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time>
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
+          <ul role="list" class="flex flex-col gap-4">
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">The design studio is an infinite canvas.</span><p class="text-base break-words">Frames sit on a board you pan and zoom, as in Figma; the chat floats in a panel you drag. Each agent drawing lands as a frame, the Frame tool (F) places an empty one, and Insert adds any catalog block, pattern or component. A selected frame has its own width, colour mode and tier, shows its checks, and is the one the agent changes next. Each frame has its own chat, and chats run in parallel; a frame's name shows whether its chat is working, failed or what its checks found, and the chat shows what it will change above the composer. With no frame selected, the board's chat draws new frames. Double-click a frame to pick components in it, and the next message changes only those; a finding picks the component it names. ⌘D duplicates a frame and ⌘Z steps back through its versions; <code>?</code> lists the keys. An edit to part of a frame comes back as only the components that change (the gateway's new <code>update_ui</code>), so it is faster and leaves the rest as it was; a component changed outside the pick is a finding, sent back to the agent to put right.</p></li>
+                <li class="max-w-text"><p class="text-base break-words">Alert: a titled alert's detail now starts under its title (<code>ps-9</code>, the icon's cell and gap), and its actions sit at the end (<code>justify-end</code>).</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A lighter core: `dist/nowind.lite.min.css`.</span><p class="text-base break-words">The core with viewport breakpoints <code>md:</code> and <code>lg:</code> only, 62 KiB gzip against the full core's 68 (<code>sm:</code>, <code>xl:</code> and <code>2xl:</code> dropped; container breakpoints all kept). Link it in place of <code>nowind.min.css</code>; the packs link after it as after the core.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">The select check measures the open picker.</span><p class="text-base break-words"><code class="whitespace-normal"><span class="whitespace-nowrap">review.mjs</span> <span class="whitespace-nowrap">form</span></code> opens every customizable select's picker and checks its options as the browser draws them, so padding or line-height that makes an option taller than its select is caught; the page audit (<code>?audit=geometry</code>) still checks a closed picker by the options' declared size.</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-41-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.41.0</h2>
-              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time>
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul role="list" class="flex flex-col gap-4">
                 <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A keyboard key reads as a key.</span><p class="text-base break-words">The Keyboard key chip takes <code>rounded-2xs</code>, a quarter of its height, so a one-character key is a rounded square, not a circle (<code class="whitespace-normal"><span class="whitespace-nowrap">/</span></code> in a circle read as "not allowed"). A key at the end of a field or row takes <code>rounded-3</code>, concentric with the box's corner.</p></li>
@@ -1033,7 +1045,7 @@
 </main>
 </div>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind 0.41.0. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.42.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="changelog.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
