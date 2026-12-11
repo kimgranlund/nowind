@@ -7,6 +7,7 @@
 // The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the toolbar), and it
 // is kept in localStorage, threads included, so a reload keeps your frames and their conversations.
 import { loadCatalog } from "../../shared/a2ui.js";
+import { render } from "../../../scripts/render.mjs";
 
 const board = document.querySelector("[data-board]");
 const world = board.querySelector("[data-world]");
@@ -190,6 +191,37 @@ function paintChatHead() {
   back.title = boardStatus === "busy" ? "The board's chat is working: back to it (Escape)" : "Back to the board's chat (Escape)";
 }
 
+// Chats: every thread on the board, drawn by the Chat list contract: the board's own, then each frame's, newest first,
+// with what it is doing where the time goes and the last thing you asked under it. Choosing one selects its frame.
+const chatsBox = $("[data-chats]");
+function paintChats() {
+  if (!chatsBox.matches(":popover-open")) return;
+  const asked = (id) => {
+    const last = chat.asked(id).replace(/\s+/g, " ");
+    return last ? { preview: last.length > 90 ? last.slice(0, 89) + "…" : last } : { preview: "No messages yet" };
+  };
+  const state = (id, f) => {
+    const s = chat.status(id);
+    if (s === "busy") return { time: "Working" };
+    if (s === "error") return { time: "Error" };
+    if (f && current(f) && f.found?.length) return { time: `${f.found.length} finding${f.found.length === 1 ? "" : "s"}` };
+    return {};
+  };
+  const items = [{ label: "Board", href: `#chat-${BOARD}`, ...asked(BOARD), ...state(BOARD) },
+    ...[...frames].reverse().map((f) => ({ label: f.name, href: `#chat-${f.thread}`, ...asked(f.thread), ...state(f.thread, f) }))];
+  chatsBox.innerHTML = render(lib.contracts.ChatList, { label: "Chats", frame: "flush", value: selected ? selected.name : "Board", items });
+}
+chatsBox.addEventListener("toggle", paintChats);
+chatsBox.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#chat-"]');
+  if (!a) return;
+  e.preventDefault();
+  const id = a.getAttribute("href").slice(6), f = frames.find((x) => x.thread === id);
+  chatsBox.hidePopover();
+  select(f || null);
+  if (f) reveal(f);
+});
+
 function paintProps() {
   const f = selected;
   for (const c of document.querySelectorAll("[data-frame-props] select, [data-frame-props] button")) c.disabled = !f || (c.matches("[data-export], [data-inspect]") && !current(f));
@@ -297,6 +329,7 @@ chatEl.addEventListener("nowind:thread", (e) => {
   const f = frames.find((x) => x.thread === e.detail.id);
   if (f) badge(f);
   paintChatHead();
+  paintChats();
   save();
 });
 chatEl.addEventListener("nowind:reveal", (e) => {

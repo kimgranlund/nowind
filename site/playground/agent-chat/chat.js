@@ -505,6 +505,8 @@
     },
     status: (id) => threads.get(id)?.status || "idle",
     history: (id) => threads.get(id)?.history || [],
+    // The last thing the reader said in a thread, as shown in its feed (so a turn still running counts).
+    asked: (id) => [...(threads.get(id)?.el.querySelectorAll(`[role="article"][aria-label="${CSS.escape(session.labels.user)}"]`) || [])].at(-1)?.textContent.trim() || "",
     restore: (id, history) => restore(thread(id), history),
     drop(id) { const t = threads.get(id); if (!t) return; t.busy?.abort(); t.el.remove(); threads.delete(id); },
     repair: (id, text, shown) => repair(thread(id), text, shown),
