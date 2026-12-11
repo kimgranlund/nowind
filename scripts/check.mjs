@@ -56,6 +56,7 @@ const GENERATED = [
   ...readdirSync(join(repo, "theme", "colors-raw")).filter((n) => /\.(css|json)$/.test(n)).map((n) => `theme/colors-raw/${n}`),
   "dist/nowind.bundle.css",
   "dist/nowind.min.css",
+  "dist/nowind.lite.min.css",
   "dist/nowind.fonts.css",
   "dist/nowind.theme.min.css",
   "dist/nowind.reset.min.css",

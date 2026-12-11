@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Alert: a titled alert's detail now starts under its title (`ps-9`, the icon's cell and gap), and its actions sit at the end (`justify-end`).
+- **A lighter core: `dist/nowind.lite.min.css`.** The core with viewport breakpoints `md:` and `lg:` only, 62 KiB gzip against the full core's 68 (`sm:`, `xl:` and `2xl:` dropped; container breakpoints all kept). Link it in place of `nowind.min.css`; the packs link after it as after the core.
+
 - **The select check measures the open picker.** `review.mjs form` opens every customizable select's picker and checks its options as the browser draws them, so padding or line-height that makes an option taller than its select is caught; the page audit (`?audit=geometry`) still checks a closed picker by the options' declared size.
 
 ## 0.41.0 (2026-12-10)

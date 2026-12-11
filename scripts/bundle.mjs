@@ -74,6 +74,18 @@ const min = minify(bundle);
 mkdirSync(dist, { recursive: true });
 writeFileSync(join(dist, "nowind.bundle.css"), bundle);
 writeFileSync(join(dist, "nowind.min.css"), min);
+// The lite core: the same file with the viewport breakpoints cut to md and lg (the sm, xl and 2xl variant blocks
+// dropped; the layer order still names them, so a pack linked after it cascades the same). Container breakpoints stay.
+const LITE_DROP = ["sm", "xl", "2xl"];
+const dropLayer = (css, name) => {
+  const head = `@layer nowind.${name}{`, at = css.indexOf(head);
+  if (at < 0) throw new Error(`lite: no ${head} block in nowind.min.css`);
+  let i = at + head.length, depth = 1;
+  for (; depth && i < css.length; i++) { if (css[i] === "{") depth++; else if (css[i] === "}") depth--; }
+  return css.slice(0, at) + css.slice(i);
+};
+const lite = LITE_DROP.reduce((css, bp) => dropLayer(css, `bp-${bp}`), min);
+writeFileSync(join(dist, "nowind.lite.min.css"), lite);
 const pieces = {
   theme: `${tidy(theme)}\n`,
   reset: `${order[0]}\n${tidy(parts.reset.body)}\n`,
@@ -95,6 +107,7 @@ const kib = (s) => (Buffer.byteLength(s) / 1024).toFixed(1);
 const gz = (s) => (gzipSync(s).length / 1024).toFixed(1);
 console.log(`dist/nowind.bundle.css  ${kib(bundle)} KiB (${gz(bundle)} KiB gzip)`);
 console.log(`dist/nowind.min.css     ${kib(min)} KiB (${gz(min)} KiB gzip)`);
+console.log(`dist/nowind.lite.min.css ${kib(lite)} KiB (${gz(lite)} KiB gzip), breakpoints md and lg only`);
 for (const [name, css] of Object.entries(pieces)) console.log(`dist/nowind.${name}.min.css`.padEnd(32) + `${gz(minify(css))} KiB gzip`);
 for (const name of Object.keys(packs)) { const css = readFileSync(join(dist, `nowind.${name}.min.css`), "utf8"); console.log(`dist/nowind.${name}.min.css`.padEnd(32) + `${kib(css)} KiB (${gz(css)} KiB gzip), opt-in`); }
 console.log(`classless (theme, reset, defaults)     ${gz(minify(pieces.theme) + minify(pieces.reset) + minify(pieces.defaults))} KiB gzip, as three files`);

@@ -51,6 +51,7 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | File | Link it for | Size (gzip) |
 |---|---|---|
 | `dist/nowind.min.css` | The core, always | 68 KiB |
+| `dist/nowind.lite.min.css` | The core with viewport breakpoints `md:` and `lg:` only (no `sm:`, `xl:`, `2xl:`), in place of `nowind.min.css` when two breakpoints are enough; container breakpoints (`@sm:` to `@2xl:`) all stay | 62 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
 | `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
 | `dist/nowind.shorthands.min.css` | The older one-class lengths (`control-sm`, `h-control`, `px-control`, `rounded-control-lg`, `gap-gutter`), for markup written with them | 1.4 KiB |

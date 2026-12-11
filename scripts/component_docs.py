@@ -356,7 +356,7 @@ COMPONENTS = [
       <i class="icon ph ph-warning fg-warning-11 size-6"></i>
       <span class="text-lg font-semibold fg-warning-12">Your trial ends in 3 days</span>
     </div>
-    <p class="text-base fg-warning-11">Add a payment method to keep your projects active.</p>
+    <p class="ps-9 text-base fg-warning-11">Add a payment method to keep your projects active.</p>
   </div>
 </div>""",
         "examples": [
@@ -367,14 +367,14 @@ COMPONENTS = [
   <span class="text-base fg-success-12">Payment received.</span>
 </div>"""},
             {"id": "titled", "label": "Title, detail and actions",
-             "summary": "A title, a line of detail and actions: a large icon (<code>icon size-6</code>) sits on the title row, centred on it, and the detail and actions run the full width below. <code>p-3</code> in <code>rounded-md</code>, the toast's padding, and its actions are full-size pills (<code>h-8 rounded-full</code>).",
+             "summary": "A title, a line of detail and actions: a large icon (<code>icon size-6</code>) sits on the title row, centred on it; the detail starts where the title does (<code>ps-9</code>: the icon's <code>size-6</code> plus the row's <code>gap-3</code>) and the actions sit at the end (<code>justify-end</code>). <code>p-3</code> in <code>rounded-md</code>, the toast's padding, and its actions are full-size pills (<code>h-8 rounded-full</code>).",
              "html": """<div class="flex flex-col gap-1 p-3 rounded-md border border-danger-6 bg-danger-3 max-w-form" role="alert">
   <div class="flex items-center gap-3">
     <i class="icon ph ph-warning-octagon fg-danger-11 size-6"></i>
     <span class="text-lg font-semibold fg-danger-12">Deployment failed</span>
   </div>
-  <p class="text-base fg-danger-11">The build stopped at step 4 of 6.</p>
-  <div class="flex gap-2 pt-2">
+  <p class="ps-9 text-base fg-danger-11">The build stopped at step 4 of 6.</p>
+  <div class="flex justify-end gap-2 pt-2">
     <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
     <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-a3 fg-danger-11 hover:fg-danger-12 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
   </div>

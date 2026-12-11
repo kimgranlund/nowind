@@ -108,7 +108,7 @@
           {
             "part": "detail",
             "element": "p",
-            "class": "text-base fg-{tone}-11",
+            "class": "ps-9 text-base fg-{tone}-11",
             "text": "{message}"
           }
         ]
