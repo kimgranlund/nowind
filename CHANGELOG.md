@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A keyboard key reads as a key.** The Keyboard key chip takes `rounded-2xs`, a quarter of its height, so a one-character key is a rounded square, not a circle (`/` in a circle read as "not allowed").
+
 - **A field's prefix and suffix are faint.** Units and prefixes beside a field's value (`$`, `kg`, `#`, `https://`) take `fg-neutral-8`, so the value reads first.
 
 - **Fields and selects are flat (breaking look).** A field, select or text area rests on a translucent wash (`bg-neutral-a2`) with no visible border (`border-transparent`; the width stays, so nothing moves), in every example, the `field`, `select` and `textarea` recipes, and the defaults layer for bare inputs (`--field-bg` now falls back to `--neutral-a2`, `--field-border` to `transparent`). Hover, focus and errors still colour the border. A read-only field shows an outline and no fill. Set `--field-border` and `--field-bg` to bring the outlined look back.
