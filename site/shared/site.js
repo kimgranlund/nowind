@@ -450,17 +450,24 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     }
     // picker: a customizable select on the control ladder (h-7, h-8, h-9) opens options as tall as itself, nested
     // concentrically in the picker (its corner is an option's plus the picker's padding and border). A small select
-    // inside a field (h-6) opens full-size options, as any menu does.
-    // It reads the options' declared size (min-block-size): the picker is closed while the audit runs, so padding or
-    // line-height the browser adds to an open option is not measured here.
-    for (const sel of document.querySelectorAll(".select-base:is(.h-7, .h-8, .h-9)")) {
+    // inside a field (h-6) opens full-size options, as any menu does. A closed picker is checked by its options'
+    // declared size (min-block-size); an open one by the options as drawn, so padding or line-height the browser adds
+    // counts. The review opens each picker in turn (nowindPickers, nowindPickerAudit) and checks it open.
+    const picker = (sel) => {
       const o = sel.querySelector("option");
-      if (!o || !inScope(sel) || !R(sel).width) continue;
-      const p = getComputedStyle(sel, "::picker(select)"), h = R(sel).height, oh = px(cs(o).minBlockSize), orad = px(cs(o).borderTopLeftRadius);
+      if (!o) return [];
+      const open = sel.matches(":open"), p = getComputedStyle(sel, "::picker(select)"), h = R(sel).height, orad = px(cs(o).borderTopLeftRadius);
+      const oh = open ? Math.max(...[...sel.querySelectorAll("option")].map((x) => R(x).height)) : px(cs(o).minBlockSize);
       const want = orad + px(p.paddingTop) + px(p.borderTopWidth);
-      if (Math.abs(oh - h) > 1) out.push({ rule: "picker", where: where(sel), detail: `options ${oh.toFixed(1)}px tall under a ${h.toFixed(1)}px select` });
-      else if (Math.abs(px(p.borderTopLeftRadius) - want) > 1) out.push({ rule: "picker", where: where(sel), detail: `picker corner ${px(p.borderTopLeftRadius).toFixed(1)}px around ${orad.toFixed(1)}px options (want ${want.toFixed(1)}px)` });
-    }
+      if (Math.abs(oh - h) > 1) return [{ rule: "picker", where: where(sel), detail: `options ${oh.toFixed(1)}px tall${open ? " as drawn" : ""} under a ${h.toFixed(1)}px select` }];
+      if (Math.abs(px(p.borderTopLeftRadius) - want) > 1) return [{ rule: "picker", where: where(sel), detail: `picker corner ${px(p.borderTopLeftRadius).toFixed(1)}px around ${orad.toFixed(1)}px options (want ${want.toFixed(1)}px)` }];
+      return [];
+    };
+    const pickers = [...document.querySelectorAll(".select-base:is(.h-7, .h-8, .h-9)")].filter((sel) => sel.querySelector("option") && inScope(sel) && R(sel).width);
+    for (const sel of pickers) out.push(...picker(sel));
+    window.nowindPickers = () => pickers.length;
+    window.nowindPickerAudit = (i) => { const sel = pickers[i]; return sel && sel.matches(":open") ? picker(sel) : null; };
+    window.nowindPickerOpen = (i) => { const sel = pickers[i]; sel.scrollIntoView({ block: "center", behavior: "instant" }); try { sel.showPicker(); } catch (e) { return String(e); } return sel.matches(":open"); };
     window.nowindGeometryAudit = out;
     console.log(`Geometry audit: ${out.length} finding(s)`);
     if (out.length) console.table(out);

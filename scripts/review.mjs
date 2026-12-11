@@ -243,6 +243,23 @@ async function eachOverlay(ev, page, what) {
   return out;
 }
 
+// Opens each customizable select's picker in turn, as a click would (showPicker needs a user gesture, which
+// Runtime.evaluate grants), and runs the geometry audit's picker rule on it open, so options are measured as drawn.
+// A picker that won't open is a finding. Escape closes it.
+async function eachPicker(send, s) {
+  const out = [], ev = async (expression, userGesture = false) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true, userGesture }, s)).result?.value;
+  const n = (await ev("window.nowindPickers ? window.nowindPickers() : 0")) || 0;
+  for (let i = 0; i < n; i++) {
+    const open = await ev(`window.nowindPickerOpen(${i})`, true);
+    await ev("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))");
+    const found = open === true ? await ev(`JSON.stringify(window.nowindPickerAudit(${i}))`) : null;
+    if (open !== true) out.push({ rule: "picker", where: `select ${i + 1}`, detail: `picker won't open: ${open}` });
+    else for (const f of JSON.parse(found) || []) out.push({ ...f, where: `open ${f.where}` });
+    for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, s);
+  }
+  return out;
+}
+
 // How far hover moves an element: the furthest of its fill, text and border, in OKLab. An underline, a shadow, a move or a
 // fade counts as enough by itself.
 const HOVER_MIN = 0.08, strengths = [];
@@ -447,7 +464,7 @@ async function main() {
   };
   const evIn = (s) => async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   if (args.includes("--self-test")) {
-    // Break the showcase thirty-one ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, geometry, paint, behaviour and vocabulary checks report each rule.
+    // Break the showcase thirty-two ways (one in the A2UI gallery, four in a closed dialog) and confirm the layout, geometry, paint, behaviour and vocabulary checks report each rule.
     await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
     await go(`${BASE}/site/components.html?audit=layout,paint,geometry`);
     const res = {};
@@ -516,6 +533,17 @@ async function main() {
         await ev(`document.getElementById("nwt")?.remove(); ${dlg}.style.cssText = ""; delete ${dlg}.showModal; 1`);
       }
     }
+    {
+      // An open picker: options the browser draws taller than their declared size are caught only with the picker open.
+      await go(`${BASE}/site/components.html?audit=geometry`);
+      const drawn = async () => { await ev(`(async () => { for (let i = 0; i < 50 && typeof window.nowindRunGeometryAudit !== "function"; i++) await new Promise((r) => setTimeout(r, 100)); await document.fonts.ready; window.nowindRunGeometryAudit(); return 1; })()`); return (await eachPicker(send, sessionId)).filter((f) => / as drawn /.test(f.detail)).length; };
+      if (await drawn()) res["picker-drawn"] = "already reported before the break";
+      else {
+        await ev(`(() => { document.head.insertAdjacentHTML("beforeend", "<style id='nwt-pd'>.select-base option { padding-block: 6px !important; }</style>"); return 1; })()`);
+        res["picker-drawn"] = (await drawn()) ? "caught" : "missed";
+        await ev(`document.getElementById("nwt-pd")?.remove(); 1`);
+      }
+    }
     ws.close();
     for (const [rule, v] of Object.entries(res)) console.log(`${v === "caught" ? "PASS" : "FAIL"}  self-test "${rule}" ${v}`);
     const bad = Object.values(res).some((v) => v !== "caught");
@@ -553,6 +581,7 @@ async function main() {
       const ev = evIn(s);
       const over = await eachOverlay(ev, page, async () => Object.entries(JSON.parse(await ev(`(() => { const out = {}; ${audits.map((a) => `out.${a} = window.${globals[a]}();`).join(" ")} return JSON.stringify(out); })()`))).flatMap(([a, list]) => list.map((f) => ({ ...f, audit: a }))));
       for (const f of over) if (f.rule !== "page-overflow") put(f.audit || "layout", [f]);
+      if (audits.includes("geometry")) for (const f of await eachPicker(send, s)) put("geometry", [f]);
     }
     return out;
   };

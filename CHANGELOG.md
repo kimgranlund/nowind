@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The select check measures the open picker.** `review.mjs form` opens every customizable select's picker and checks its options as the browser draws them, so padding or line-height that makes an option taller than its select is caught; the page audit (`?audit=geometry`) still checks a closed picker by the options' declared size.
+
 ## 0.41.0 (2026-12-10)
 
 - **A keyboard key reads as a key.** The Keyboard key chip takes `rounded-2xs`, a quarter of its height, so a one-character key is a rounded square, not a circle (`/` in a circle read as "not allowed"). A key at the end of a field or row takes `rounded-3`, concentric with the box's corner.
