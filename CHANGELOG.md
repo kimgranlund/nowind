@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.43.0 (2026-12-10)
+
 - **The A2UI runtime ships in `dist/`.** `dist/js/a2ui.js` (with `render.mjs`, `chart-geometry.mjs` and `schema.mjs` beside it) renders A2UI surfaces on any page, and `loadCatalog()` reads `dist/nowind.catalog.json`, the catalog with every contract embedded, in one request. Import it from the CDN at a tag.
 - **The glass lens ships as a script.** Link `dist/js/nowind.lens.js` on a page that uses `material-glass` with `lens`, and its glass refracts in Chromium; it follows elements added or resized later, and `window.nowindLens.refresh()` redraws every lens. Before, the refraction ran only on this site's pages.
 - **The manifests ship in `dist/manifests/`,** with `index.json` naming each, so a tool reads the tokens, classes, components and recipes of a pinned version from the CDN.
