@@ -371,7 +371,7 @@ Plain structure does the rest, where the element has no class:
 | `<div role="group">` of `aria-pressed` buttons | A segmented control; name it with `aria-label` on the group |
 | `data-tone="danger"` (or accent, success, warning, info, neutral) on a button or note | That tone, so a destructive button needs no class |
 
-Content you don't write element by element (a CMS's body, rendered Markdown) goes in a prose scope: `class="prose"` or `data-prose` on its container, at any depth, classed or not (WordPress's `.entry-content`, an Astro `<article>`). Inside it every block is spaced a flow gap apart, a heading after a block a larger gap, lists are indented, and `blockquote`, `pre`, inline `code`, `figure` captions and images are styled. Each look reads a token you may set (`--flow-gap`, `--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg` and the rest in the [element defaults](https://kimgranlund.github.io/nowind/site/docs/reference.html)), and any class on an element inside still wins.
+Content you don't write element by element (a CMS's body, rendered Markdown) goes in a prose scope: `class="prose"` or `data-prose` on its container, at any depth, classed or not (WordPress's `.entry-content`, an Astro `<article>`). Inside it every block is spaced a flow gap apart, a heading after a block a larger gap, lists are indented, and `blockquote`, `pre`, inline `code`, `figure` captions and images are styled. Each look reads a token you may set (`--flow-gap`, `--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg` and the rest in the [element defaults](https://kimgranlund.github.io/nowind/site/docs/reference.html)), and any class on an element inside still wins. A classed element inside (a card, a flex row, a tag list) is spaced as a block, but prose leaves its insides alone.
 
 The element looks (buttons, fields, checks, links, labels, table cells) apply whether or not an element has classes: a class replaces only the properties it sets. The structure rules in this table apply only to an element with no class, so classing a `section`, `form` or `div` turns off its spacing or row; give it the utilities you want instead.
 
@@ -536,7 +536,7 @@ At the root:
 | Your fonts | `--font-body`, `--font-heading`, `--font-display`, `--font-mono` |
 | Rounder or squarer corners | `--radius-units` |
 | Thicker or thinner lines | `--border-width` |
-| A fixed or different base size | `--text-base` (every control, space and type step follows it) |
+| A fixed or different base size | `--fluid: 0` and the root font size (`html { font-size: 18px }`): every control, space and type step follows it |
 | Element defaults | any token in [`generated/nowind.defaults.manifest.json`](generated/nowind.defaults.manifest.json) |
 | Hover and press strength | `--state-hover`, `--state-active`, `--state-selected` |
 | Motion | `--motion-duration`, `--motion-easing` |
@@ -546,7 +546,7 @@ At the root:
 
 Every token is one of three kinds, marked under `interface` in each manifest (`dist/manifests/`):
 
-- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--text-base`, `--F`, `--fluid`, `--radius-units`, `--border-width`, the four fonts, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
+- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--border-width`, the four fonts, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
 - **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 
