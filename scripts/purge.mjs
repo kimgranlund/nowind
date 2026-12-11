@@ -18,7 +18,7 @@
 //
 //   node scripts/purge.mjs --self-test   every dist/*.css kept whole when every class is used, purging twice changes
 //                                        nothing, and a page's purge keeps its rules and drops the others
-import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync, mkdirSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -306,7 +306,7 @@ if (isMain) {
     let n = 0;
     for (const c of content) for (const f of files(c)) { const text = readFileSync(f, "utf8"); contentCandidates(text, candidates); contentPatterns(text, patterns); n++; }
     const result = purge(css, candidates, [...patterns]);
-    if (outFile) writeFileSync(outFile, result); else process.stdout.write(result);
+    if (outFile) { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, result); } else process.stdout.write(result);
     const gz = (s) => gzipSync(s).length;
     const bytes = (s) => Buffer.byteLength(s);
     console.error(`purge: ${n} file(s), ${patterns.size} pattern(s); ${bytes(css)} → ${bytes(result)} bytes, ${gz(css)} → ${gz(result)} gzipped`);
