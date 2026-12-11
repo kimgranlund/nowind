@@ -23,5 +23,12 @@ window.setLook = ({ scheme, tier }) => {
   root.classList.add(`tier-${tier || "product"}`);
 };
 
+// On the studio's board a wheel over this page pans or zooms the board, as it does over the rest of the canvas.
+addEventListener("wheel", (e) => {
+  if (parent === window) return;
+  e.preventDefault();
+  parent.postMessage({ type: "nowind:canvas-wheel", dx: e.deltaX, dy: e.deltaY, ctrl: e.ctrlKey || e.metaKey, x: e.clientX, y: e.clientY }, location.origin);
+}, { passive: false });
+
 window.canvasReady = true;
 parent.postMessage({ type: "nowind:canvas-ready" }, location.origin);

@@ -292,7 +292,10 @@
     form.querySelectorAll("[popover]").forEach((p) => p.matches(":popover-open") && p.hidePopover());
     held.forEach((s) => (s.disabled = true));
     try {
-      if (mode === "live") await live(text, view, ctrl);
+      // A page with a canvas may say what is selected on it (the studio's board), so the agent knows which frame a
+      // message means; it goes to the agent with the message, not into the feed.
+      const context = document.querySelector("[data-canvas]")?.canvasContext?.();
+      if (mode === "live") await live(context ? `${text}\n\n${context}` : text, view, ctrl);
       else await play(view, ctrl);
     } catch (e) {
       if (!ctrl.signal.aborted) view.error(String(e.message || e));

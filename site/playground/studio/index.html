@@ -68,44 +68,57 @@
 </div>
 </dialog>
 <!--/nowind:top-->
-<main id="content" class="tier-product px-6 grow min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-y-auto lg:overflow-hidden">
+<main id="content" data-canvas data-board class="tier-product relative grow min-h-0 overflow-hidden bg-neutral-2 touch-none select-none">
   <h1 class="sr-only">Design studio</h1>
-  <section data-agent-chat data-session="../studio/session.json" aria-label="Studio chat" class="lg:col-span-5 flex flex-col min-h-0 lg:border-e lg:border-neutral-4">
-    <div data-feed role="log" aria-live="polite" aria-label="Conversation" class="grow min-h-0 overflow-y-auto flex flex-col gap-6 py-6 pe-6"></div>
-    <div data-composer-slot class="py-3 pe-3"></div>
-    <p data-note class="pb-3 text-sm fg-neutral-11" hidden></p>
+  <div data-grid aria-hidden="true" class="absolute inset-0 bg-dots fg-neutral-5 pointer-events-none"></div>
+  <div data-world class="absolute top-0 start-0"></div>
+  <div data-board-empty class="absolute inset-0 flex items-center justify-center p-12 pointer-events-none">
+    <div class="flex flex-col items-center gap-4 text-center">
+      <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-frame-corners"></i></span>
+      <p class="text-base fg-neutral-11 max-w-text">Describe a screen in the chat and it lands here as a frame. Press F and click the canvas for an empty frame, or insert a block, pattern or component from the toolbar.</p>
+    </div>
+  </div>
+  <div class="absolute top-4 start-0 end-0 z-10 flex justify-center px-4 pointer-events-none">
+    <div role="toolbar" aria-label="Canvas" class="pointer-events-auto flex flex-wrap items-center gap-1 p-inset rounded-md border border-neutral-4 bg-neutral-1 shadow-md">
+      <button type="button" data-tool="move" aria-pressed="true" aria-label="Move (V)" title="Move (V)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-cursor size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      <button type="button" data-tool="hand" aria-pressed="false" aria-label="Hand (H)" title="Hand (H)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-hand size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      <button type="button" data-tool="frame" aria-pressed="false" aria-label="Frame (F)" title="Frame (F)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-frame-corners size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      <select data-insert aria-label="Insert" class="select-base w-fit h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base"><button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Insert…</selectedcontent></button><option value="">Insert…</option></select>
+      <span class="w-px h-6 shrink-0 bg-neutral-4" aria-hidden="true"></span>
+      <span data-frame-props class="flex flex-wrap items-center gap-1">
+        <select data-frame-width disabled aria-label="Frame width" class="select-base w-fit h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base"><button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">1280</selectedcontent></button><option value="1280">1280</option><option value="768">768</option><option value="375">375</option><option value="1440">1440</option></select>
+        <select data-frame-scheme disabled aria-label="Colour mode" class="select-base w-fit h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base"><button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Page</selectedcontent></button><option value="">Page</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        <select data-frame-tier disabled aria-label="Tier" class="select-base w-fit h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base"><button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Product</selectedcontent></button><option value="product">Product</option><option value="content">Content</option><option value="brand">Brand</option></select>
+        <button type="button" data-export="html" disabled aria-label="Copy HTML" title="Copy HTML" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-code size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+        <button type="button" data-export="a2ui" disabled aria-label="Copy A2UI messages" title="Copy A2UI messages" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-brackets-curly size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+        <button type="button" data-delete disabled aria-label="Delete frame (Delete)" title="Delete frame (Delete)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-trash size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      </span>
+      <span class="w-px h-6 shrink-0 bg-neutral-4" aria-hidden="true"></span>
+      <button type="button" data-zoom="out" aria-label="Zoom out (−)" title="Zoom out (−)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-minus size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      <button type="button" data-zoom="reset" title="Zoom to 100% (Shift+0)" class="inline-flex items-center justify-center h-8 px-4 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 fg-neutral-11 hover:fg-accent-1-11 text-base font-medium tabular-nums cursor-pointer"><span data-zoom-level>100%</span></button>
+      <button type="button" data-zoom="in" aria-label="Zoom in (+)" title="Zoom in (+)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-plus size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      <button type="button" data-zoom="fit" aria-label="Zoom to fit (Shift+1)" title="Zoom to fit (Shift+1)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-arrows-out size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <section data-agent-chat data-session="../studio/session.json" aria-label="Studio chat" class="absolute top-20 start-4 bottom-4 z-20 w-96 max-w-full flex flex-col rounded-md border border-neutral-4 bg-neutral-1 shadow-lg overflow-hidden select-text touch-auto">
+    <div data-chat-handle class="flex items-center gap-2 ps-4 pe-1 py-1 border-b border-neutral-4 cursor-move select-none touch-none">
+      <i class="icon ph ph-chat-circle-dots fg-neutral-11" aria-hidden="true"></i>
+      <h2 class="grow text-base font-semibold">Chat</h2>
+      <button type="button" data-chat-collapse aria-expanded="true" aria-label="Collapse chat" title="Collapse chat" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-caret-down size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+    </div>
+    <div data-chat-body class="grow min-h-0 flex flex-col">
+      <div data-feed role="log" aria-live="polite" aria-label="Conversation" class="grow min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-6 p-4"></div>
+      <div data-composer-slot class="p-3"></div>
+      <p data-note class="px-4 pb-3 text-sm fg-neutral-11" hidden></p>
+    </div>
   </section>
-  <section aria-labelledby="studio-canvas-title" class="lg:col-span-7 flex flex-col gap-4 min-h-0 min-w-0 lg:overflow-y-auto py-6">
-    <div class="flex flex-wrap items-center gap-3">
-      <h2 id="studio-canvas-title" class="grow text-base font-semibold">Canvas</h2>
-      <div role="group" aria-label="Canvas width" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2"><button type="button" data-width="full" aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Full</span></button><button type="button" data-width="768" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>768</span></button><button type="button" data-width="375" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>375</span></button></div>
-      <div role="group" aria-label="Colour mode" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2"><button type="button" data-scheme="page" aria-pressed="true" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Page</span></button><button type="button" data-scheme="light" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Light</span></button><button type="button" data-scheme="dark" aria-pressed="false" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Dark</span></button></div>
-      <select data-tier aria-label="Tier" class="select-base w-fit h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base">
-        <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Product</selectedcontent></button>
-        <option value="product">Product</option>
-        <option value="content">Content</option>
-        <option value="brand">Brand</option>
-      </select>
+  <section data-checks-panel aria-labelledby="studio-checks-title" hidden class="absolute end-4 bottom-4 z-20 w-96 max-w-full max-h-96 flex flex-col rounded-md border border-neutral-4 bg-neutral-1 shadow-lg overflow-hidden select-text touch-auto">
+    <div class="flex items-baseline gap-3 px-4 py-3 border-b border-neutral-4">
+      <h2 id="studio-checks-title" class="grow text-base font-semibold">Checks</h2>
+      <span data-check-summary class="text-sm fg-neutral-11 tabular-nums"></span>
     </div>
-    <div class="flex justify-center p-6 rounded-md border border-neutral-4 bg-neutral-2 overflow-x-auto">
-      <div data-canvas class="flex flex-col items-center w-full min-w-0">
-        <iframe data-canvas-frame src="canvas.html" title="Canvas" hidden class="block w-full max-w-full border-0 rounded-md bg-neutral-1"></iframe>
-        <div data-canvas-empty class="flex flex-col items-center gap-4 p-12 text-center">
-          <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-frame-corners"></i></span>
-          <p class="text-base fg-neutral-11 max-w-text">What the agent draws appears here, at the width, colour mode and tier you pick.</p>
-        </div>
-      </div>
-    </div>
-    <div class="flex items-baseline gap-3">
-      <h2 class="grow text-base font-semibold">Checks</h2>
-      <span data-check-summary class="text-sm fg-neutral-11 tabular-nums">Nothing drawn yet.</span>
-    </div>
-    <ul data-checks role="list" class="flex flex-col list-none p-0 rounded-md border border-neutral-4 overflow-hidden" hidden></ul>
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" data-export="html" disabled class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-code size-8 p-1.5 -ms-px"></i><span>Copy HTML</span></button>
-      <button type="button" data-export="a2ui" disabled class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-brackets-curly size-8 p-1.5 -ms-px"></i><span>Copy A2UI messages</span></button>
-      <span data-export-note role="status" class="text-sm fg-neutral-11"></span>
-    </div>
+    <ul data-checks role="list" class="flex flex-col list-none p-0 overflow-y-auto overscroll-contain"></ul>
+    <span data-export-note role="status" class="px-4 text-sm fg-neutral-11"></span>
   </section>
 </main>
 <!--nowind:bottom-->
