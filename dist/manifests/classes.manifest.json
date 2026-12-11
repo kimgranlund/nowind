@@ -460,6 +460,14 @@
       "page": "site/docs/classes.html#class-transition-transform"
     },
     {
+      "class": "transition-all",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "transition-property: all; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing))",
+      "page": "site/docs/classes.html#class-transition-all"
+    },
+    {
       "class": "transition-none",
       "category": "Motion, anchors and select",
       "role": false,
@@ -722,6 +730,86 @@
       "pack": "core",
       "declares": "--_ease: var(--ease-in); transition-timing-function: var(--ease-in)",
       "page": "site/docs/classes.html#class-ease-in"
+    },
+    {
+      "class": "duration-75",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 75ms; transition-duration: 75ms",
+      "page": "site/docs/classes.html#class-duration-75"
+    },
+    {
+      "class": "duration-100",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 100ms; transition-duration: 100ms",
+      "page": "site/docs/classes.html#class-duration-100"
+    },
+    {
+      "class": "duration-150",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 150ms; transition-duration: 150ms",
+      "page": "site/docs/classes.html#class-duration-150"
+    },
+    {
+      "class": "duration-200",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 200ms; transition-duration: 200ms",
+      "page": "site/docs/classes.html#class-duration-200"
+    },
+    {
+      "class": "duration-300",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 300ms; transition-duration: 300ms",
+      "page": "site/docs/classes.html#class-duration-300"
+    },
+    {
+      "class": "duration-500",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 500ms; transition-duration: 500ms",
+      "page": "site/docs/classes.html#class-duration-500"
+    },
+    {
+      "class": "duration-700",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 700ms; transition-duration: 700ms",
+      "page": "site/docs/classes.html#class-duration-700"
+    },
+    {
+      "class": "duration-1000",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_duration: 1000ms; transition-duration: 1000ms",
+      "page": "site/docs/classes.html#class-duration-1000"
+    },
+    {
+      "class": "ease-linear",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_ease: linear; transition-timing-function: linear",
+      "page": "site/docs/classes.html#class-ease-linear"
+    },
+    {
+      "class": "ease-in-out",
+      "category": "Motion, anchors and select",
+      "role": false,
+      "pack": "core",
+      "declares": "--_ease: var(--ease-standard); transition-timing-function: var(--ease-standard)",
+      "page": "site/docs/classes.html#class-ease-in-out"
     },
     {
       "class": "gap-grid",
@@ -6138,6 +6226,14 @@
       "pack": "core",
       "declares": "outline-width: 0",
       "page": "site/docs/classes.html#class-outline-0"
+    },
+    {
+      "class": "outline-none",
+      "category": "Borders, radius, shadow",
+      "role": false,
+      "pack": "core",
+      "declares": "outline-style: none",
+      "page": "site/docs/classes.html#class-outline-none"
     },
     {
       "class": "outline-offset-2",
@@ -23188,6 +23284,78 @@
       "page": "site/docs/classes.html#class-justify-evenly"
     },
     {
+      "class": "justify-items-start",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-items: start",
+      "page": "site/docs/classes.html#class-justify-items-start"
+    },
+    {
+      "class": "justify-items-center",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-items: center",
+      "page": "site/docs/classes.html#class-justify-items-center"
+    },
+    {
+      "class": "justify-items-end",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-items: end",
+      "page": "site/docs/classes.html#class-justify-items-end"
+    },
+    {
+      "class": "justify-items-stretch",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-items: stretch",
+      "page": "site/docs/classes.html#class-justify-items-stretch"
+    },
+    {
+      "class": "justify-self-auto",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-self: auto",
+      "page": "site/docs/classes.html#class-justify-self-auto"
+    },
+    {
+      "class": "justify-self-start",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-self: start",
+      "page": "site/docs/classes.html#class-justify-self-start"
+    },
+    {
+      "class": "justify-self-center",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-self: center",
+      "page": "site/docs/classes.html#class-justify-self-center"
+    },
+    {
+      "class": "justify-self-end",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-self: end",
+      "page": "site/docs/classes.html#class-justify-self-end"
+    },
+    {
+      "class": "justify-self-stretch",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "justify-self: stretch",
+      "page": "site/docs/classes.html#class-justify-self-stretch"
+    },
+    {
       "class": "items-start",
       "category": "Layout and misc",
       "role": false,
@@ -24986,6 +25154,94 @@
       "pack": "core",
       "declares": "max-width: var(--container-max)",
       "page": "site/docs/classes.html#class-max-w-container"
+    },
+    {
+      "class": "max-w-xs",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-xs)",
+      "page": "site/docs/classes.html#class-max-w-xs"
+    },
+    {
+      "class": "max-w-sm",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-sm)",
+      "page": "site/docs/classes.html#class-max-w-sm"
+    },
+    {
+      "class": "max-w-md",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-md)",
+      "page": "site/docs/classes.html#class-max-w-md"
+    },
+    {
+      "class": "max-w-lg",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-lg)",
+      "page": "site/docs/classes.html#class-max-w-lg"
+    },
+    {
+      "class": "max-w-xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-xl)",
+      "page": "site/docs/classes.html#class-max-w-xl"
+    },
+    {
+      "class": "max-w-2xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-2xl)",
+      "page": "site/docs/classes.html#class-max-w-2xl"
+    },
+    {
+      "class": "max-w-3xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-3xl)",
+      "page": "site/docs/classes.html#class-max-w-3xl"
+    },
+    {
+      "class": "max-w-4xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-4xl)",
+      "page": "site/docs/classes.html#class-max-w-4xl"
+    },
+    {
+      "class": "max-w-5xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-5xl)",
+      "page": "site/docs/classes.html#class-max-w-5xl"
+    },
+    {
+      "class": "max-w-6xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-6xl)",
+      "page": "site/docs/classes.html#class-max-w-6xl"
+    },
+    {
+      "class": "max-w-7xl",
+      "category": "Layout and misc",
+      "role": false,
+      "pack": "core",
+      "declares": "max-width: var(--container-7xl)",
+      "page": "site/docs/classes.html#class-max-w-7xl"
     },
     {
       "class": "size-feature",

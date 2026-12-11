@@ -2,7 +2,7 @@
 
 A runtime CSS foundation with no build step and no dependencies. Link one file and every class already exists: no purging, no compiler, no config. Nowind gives HTML a small, closed set of style tags over a token layer you can retune, so whoever writes the markup, a person, a CMS or an agent, never has to author a stylesheet or reach for inline styles.
 
-If you know Tailwind, you already know Nowind. The classes you type every day, `flex`, `p-md`, `gap-sm`, `rounded-md`, `shadow-sm`, `hover:`, `md:`, have the same names. The differences: spacing is Tailwind's numeric scale (`p-4`, `h-9`, `gap-2.5`) and, beside it, t-shirt steps (`p-md`), both scaling fluidly with the base size, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
+If you know Tailwind, you know Nowind's layout, spacing and sizing: `flex`, `p-4`, `gap-2`, `rounded-md`, `shadow-sm`, `max-w-md`, `hover:`, `md:` have the same names. Colour does not: text is `fg-neutral-11`, not `text-gray-700` ([what Nowind leaves out](#what-nowind-leaves-out)). The differences: spacing is Tailwind's numeric scale (`p-4`, `h-9`, `gap-2.5`) and, beside it, t-shirt steps (`p-md`), both scaling fluidly with the base size, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
 
 Nowind is directly derived from four systems, and brings its own math to tie them together:
 
@@ -268,11 +268,23 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 
 ### What Nowind leaves out
 
-- **Arbitrary values.** No bracket syntax. A value the scale lacks belongs in the token layer.
-- **A `dark:` variant.** Every color switches by itself.
-- **`bg-opacity-*`.** Use the alpha steps: `bg-accent-1-a3`.
-- **Margins and colors at breakpoints.** Breakpoint and container variants cover layout only.
-- **Some Tailwind names.** No `place-*` (use `flex items-center justify-center` or `grid` with `items-center justify-items-center`), `space-x-*` (use `gap-*`), `divide-*` (give each item its own `border-t`), `ring-*` (use `border` and `focus-visible:` border colours), `line-clamp-*` (use `truncate` for one line), `order-*`, `translate-*`, `scale-*`, `size-full` (use `w-full h-full`) or `inset-x-*`. The linter below names any class the bundle doesn't define.
+Layout, spacing, sizing, type sizes, borders, radius, shadows and motion keep Tailwind v4's names. Colour does not. Each Tailwind class below is left out on purpose; write the class beside it instead. `generated/nowind.manifest.json` (`tailwind.omitted`) lists the same, and `scripts/check.mjs` keeps the list true.
+
+| Tailwind | Nowind |
+|---|---|
+| `text-{color}-{50…950}`, `bg-{color}-{50…950}`, `border-{color}-{50…950}` (`text-gray-700`, `bg-blue-500`) | a 12-step palette under Nowind's names, with `fg-` for text: `fg-neutral-11`, `bg-accent-1-9`, `border-neutral-6` |
+| `text-white`, `text-black` | `fg-white`, `fg-black` (`text-*` is the size) |
+| `focus:*` (`focus:outline-none`) | `focus-visible:` colour variants; the focus ring is the reset's |
+| `place-*` | `items-center justify-items-center` (grid) or `items-center justify-center` (flex) |
+| `space-x-*` | `gap-*` |
+| `divide-*` | a `border-t` on each item |
+| `ring-*` | `border` and `focus-visible:` border colours |
+| `line-clamp-*` | `truncate` for one line |
+| `order-*`, `translate-*`, `scale-*`, `inset-x-*` | grid placement (`col-start-*`) and logical insets (`start-0 end-0`) |
+| `size-full` | `w-full h-full` |
+| `dark:*`, `bg-opacity-*`, arbitrary values (`w-[347px]`) | nothing: colours are `light-dark()`, transparency is an alpha step (`bg-accent-1-a3`), and a value the scale lacks belongs in the token layer |
+
+Margins and colours have no breakpoint variants either: breakpoint and container variants cover layout only. The linter below names any class the bundle doesn't define.
 
 ## Reference
 
@@ -287,7 +299,7 @@ Every class and its declarations: [generated/classes.md](generated/classes.md), 
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
 | Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; small and large `h-7 px-3.5 rounded-3.5` and `h-9 px-4.5 rounded-4.5` (28 and 36px at a 16px base; squares `size-7 p-0`, `size-9 p-0`; icon cells `size-7` and `size-9`, their padding a step less or more so a glyph keeps its size), with `control-sm`, `control-lg`, `control-square-*` and `rounded-control-*` as shorthands for authors; `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
-| Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `min-h-dvh`, `aspect-video`, `aspect-square` |
+| Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `max-w-md` … `max-w-7xl`, `min-h-dvh`, `aspect-video`, `aspect-square` |
 
 ### Text sizes in practice
 

@@ -340,6 +340,22 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   // 4b. The token interface holds: no released input or public token disappears without a deprecation entry.
   errors.push(...interfaceErrors(root));
 
+  // Tailwind classes Nowind leaves out (nowind.manifest.json's tailwind.omitted) stay out of the bundle, what to write
+  // instead exists, and README.md's "What Nowind leaves out" names each.
+  {
+    const bundle = readFileSync(join(root, "dist/nowind.all.min.css"), "utf8");
+    const classes = new Set([...bundle.matchAll(/\.((?:[\w-]|\\.)+)/g)].map((m) => m[1].replace(/\\(.)/g, "$1")));
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    const section = (readme.split("### What Nowind leaves out")[1] || "").split(/\n## /)[0];
+    for (const o of JSON.parse(readFileSync(join(root, "generated/nowind.manifest.json"), "utf8")).tailwind?.omitted || []) {
+      const re = new RegExp(o.match);
+      const hit = [...classes].find((c) => re.test(c));
+      if (hit) errors.push(`generated/nowind.manifest.json: tailwind.omitted says ${o.names[0]} is left out, but the bundle defines ${hit}. Fix: drop the omission (and its README line), or the class.`);
+      for (const u of o.use) if (!classes.has(u)) errors.push(`generated/nowind.manifest.json: tailwind.omitted points ${o.names[0]} at ${u}, which the bundle doesn't define. Fix: name a class that exists.`);
+      if (!o.names.some((n) => section.includes("`" + n.replace(/\*$/, "")))) errors.push(`README.md: "What Nowind leaves out" doesn't name ${o.names[0]}. Fix: list it with what to write instead.`);
+    }
+  }
+
   // 5. Controls share one recipe: every interactive element sized as a control has a border width (transparent on solid
   // or ghost fills, never border-0), a radius class and control padding. Examples have no control classes, so this covers the site's own chrome.
   const pages = [...readdirSync(join(root, "site")).filter((n) => n.endsWith(".html")).map((n) => join(root, "site", n)),
@@ -645,6 +661,7 @@ const BREAKS = [
   ["deprecated token removed before its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.46.0", "use": "--max-w-text", "removeIn": "999.0.0" }]')]], null, "--max-w-form is deprecated until 999.0.0, but the theme no longer declares it"],
   ["control: deprecated token removed in its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')]], null, "!--max-w-form"],
   ["brand example setting an internal token", "examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
+  ["Tailwind omission the bundle defines", "generated/nowind.manifest.json", (s) => s.replace('"match": "^size-full$"', '"match": "^size-8$"'), "but the bundle defines size-8"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 

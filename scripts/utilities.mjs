@@ -100,6 +100,8 @@ for (const d of ["row", "col", "row-reverse", "col-reverse"]) add(`flex-${d}`, `
 add("flex-wrap", "flex-wrap: wrap");
 add("flex-nowrap", "flex-wrap: nowrap");
 for (const [k, v] of [["start", "flex-start"], ["center", "center"], ["end", "flex-end"], ["between", "space-between"], ["around", "space-around"], ["evenly", "space-evenly"]]) add(`justify-${k}`, `justify-content: ${v}`);
+for (const k of ["start", "center", "end", "stretch"]) add(`justify-items-${k}`, `justify-items: ${k}`);
+for (const k of ["auto", "start", "center", "end", "stretch"]) add(`justify-self-${k}`, `justify-self: ${k}`);
 for (const [k, v] of [["start", "flex-start"], ["center", "center"], ["end", "flex-end"], ["stretch", "stretch"], ["baseline", "baseline"]]) {
   add(`items-${k}`, `align-items: ${v}`);
   add(`self-${k}`, `align-self: ${v}`);
@@ -277,6 +279,7 @@ for (const n of ["sm", "md", "lg"]) add(`clip-rounded-${n}`, `clip-path: inset(0
 add("outline", "outline-width: var(--border-width); outline-style: solid");
 add("outline-2", "outline-width: 2px; outline-style: solid");
 add("outline-0", "outline-width: 0");
+add("outline-none", "outline-style: none");
 add("outline-offset-2", "outline-offset: 2px");
 for (const s of ["solid", "dashed", "dotted"]) add(`outline-${s}`, `outline-style: ${s}`);
 // A cast and a recess compose, as in Tailwind v4: each class sets its own part, and box-shadow draws both.
@@ -293,6 +296,7 @@ add("transition-colors", `transition-property: color, background-color, border-c
 add("transition-opacity", `transition-property: opacity; ${T}`);
 add("transition-shadow", `transition-property: box-shadow; ${T}`);
 add("transition-transform", `transition-property: transform, translate, scale, rotate; ${T}`);
+add("transition-all", `transition-property: all; ${T}`);
 add("transition-none", "transition-property: none");
 for (const d of [0, 45, 90, 180]) add(`rotate-${d}`, `rotate: ${d}deg`);
 for (const d of [45, 90, 180]) add(`-rotate-${d}`, `rotate: -${d}deg`);
@@ -346,6 +350,9 @@ add("scroll-state", "container-type: scroll-state");
 add("table-stack", "border-collapse: collapse");
 for (const d of ["fade", "snappy", "smooth", "bouncy"]) add(`duration-${d}`, `--_duration: var(--duration-${d}); transition-duration: var(--duration-${d})`);
 for (const e of ["smooth", "snappy", "bouncy", "standard", "out", "in"]) add(`ease-${e}`, `--_ease: var(--ease-${e}); transition-timing-function: var(--ease-${e})`);
+for (const ms of [75, 100, 150, 200, 300, 500, 700, 1000]) add(`duration-${ms}`, `--_duration: ${ms}ms; transition-duration: ${ms}ms`);
+add("ease-linear", "--_ease: linear; transition-timing-function: linear");
+add("ease-in-out", "--_ease: var(--ease-standard); transition-timing-function: var(--ease-standard)");
 for (const lv of ["xs", "sm"]) add(`inset-shadow-${lv}`, `--_inset-shadow: var(--inset-shadow-${lv}); ${SHADOW_BOX}`);
 add("inset-shadow-none", `--_inset-shadow: 0 0 #0000; ${SHADOW_BOX}`);
 
@@ -400,6 +407,7 @@ add("max-w-text", "max-width: var(--max-w-text)");
 add("max-w-prose", "max-width: var(--max-w-text)");
 add("max-w-form", "max-width: var(--max-w-form)");
 add("max-w-container", "max-width: var(--container-max)");
+for (const w of ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]) add(`max-w-${w}`, `max-width: var(--container-${w})`);
 // The scaled control sizes: sm and lg are md (h-8 px-4) scaled by their height, one class each for a labelled control
 // and a square, so padding, icon padding, icon box and corner all follow the height (see theme.geometry.css).
 const SCALED = ["sm", "lg"];
@@ -1407,11 +1415,11 @@ const manifest = {
     animation: "animate-spin, animate-pulse, animate-none (cut by the reset under reduced motion).",
     anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away; anchor-top-center centres a popover above its anchor (a point, not a box) an xs gap away, as a chart's tooltip. They place a popover against its invoker (or the anchor position-anchor-(--anchor) names) with CSS anchor positioning, flipping at the screen edge.",
     select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's (control-sm and control-lg field boxes use their own), so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
-    motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in.",
+    motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in. transition-all; duration-75 to duration-1000 (Tailwind's fixed lengths in ms), ease-linear, ease-in-out (the standard curve).",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
     state: "state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette's step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
     icons: "items-first-line: a row whose icons sit on its text's first line, like bullets. It aligns to the start and makes each .icon child as tall as the row's own line (1lh, carried as a registered length so the icon's own font size doesn't change it), so the glyph centres on the first line's capitals however the text wraps. Give the row the text size of that first line (text-base on the row, not only on its span). icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, icon-xl (the box and glyph at three times, for a feature mark in size-feature), and icon-line (in an items-first-line row, a square box and glyph as tall as the row's line, so a status icon matches its heading's line height; outside one, icon-lg): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
-    sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, h-control",
+    sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, max-w-xs to max-w-7xl (Tailwind's widths, from --container-*), h-control",
   },
   changesFromPrewind: [
     "container: width min(100%, --container-max), so it never overflows a narrow screen (Prewind's 360px minimum did).",
@@ -1423,6 +1431,22 @@ const manifest = {
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, h-control, kicker and type-role classes.",
+  ],
+};
+manifest.tailwind = {
+  note: "Tailwind classes Nowind leaves out on purpose, each with what to write instead. check.mjs fails when the bundle defines a class one of these matches, when a class under use is missing, or when README.md's \"What Nowind leaves out\" doesn't name it.",
+  omitted: [
+    { names: ["text-{color}-{50…950}", "bg-{color}-{50…950}", "border-{color}-{50…950}"], match: "^(text|bg|border)-neutral-(50|[1-9]00|950)$|^(text|bg|border)-(slate|gray|zinc|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d+$", use: ["fg-neutral-11", "bg-accent-1-9", "border-neutral-6"], why: "colour is a Radix 12-step palette under Nowind's names: fg-* for text, steps 1 to 12" },
+    { names: ["text-white", "text-black"], match: "^text-(white|black)$", use: ["fg-white", "fg-black"], why: "text-* is the size; colour is fg-*" },
+    { names: ["focus:*"], match: "^focus:(?!not-sr-only)", use: ["focus-visible:border-accent-1-8"], why: "state variants change colours and the focus ring is the reset's; write focus-visible:" },
+    { names: ["place-*"], match: "^place-", use: ["items-center", "justify-items-center", "justify-center"], why: "write the two axes" },
+    { names: ["space-x-*"], match: "^space-x-", use: ["gap-2"], why: "a row takes a gap" },
+    { names: ["divide-*"], match: "^divide-", use: ["border-t"], why: "give each item its own border" },
+    { names: ["ring-*"], match: "^ring-", use: ["border", "focus-visible:border-accent-1-8"], why: "a border and its state colours" },
+    { names: ["line-clamp-*"], match: "^line-clamp-", use: ["truncate"], why: "one line" },
+    { names: ["order-*", "translate-*", "scale-*", "inset-x-*"], match: "^(order|translate|scale|inset-x)-", use: ["col-start-2", "start-0", "end-0"], why: "placement by the grid and logical insets" },
+    { names: ["size-full"], match: "^size-full$", use: ["w-full", "h-full"], why: "two classes" },
+    { names: ["dark:*", "bg-opacity-*", "arbitrary values ([…])"], match: "^(dark:|bg-opacity-)|\\[", use: ["bg-accent-1-a3"], why: "colours are light-dark(), transparency is an alpha step, and a missing value belongs in the tokens" },
   ],
 };
 manifest.packs = {

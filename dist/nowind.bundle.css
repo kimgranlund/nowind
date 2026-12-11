@@ -1439,6 +1439,12 @@
   --container-lg: 512px;
   --container-xl: 576px;
   --container-2xl: 672px;
+  --container-xs: 320px;
+  --container-3xl: 768px;
+  --container-4xl: 896px;
+  --container-5xl: 1024px;
+  --container-6xl: 1152px;
+  --container-7xl: 1280px;
   --text-chrome: 14px;
   --glyph-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
   --glyph-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
@@ -4222,6 +4228,15 @@
   .justify-between { justify-content: space-between; }
   .justify-around { justify-content: space-around; }
   .justify-evenly { justify-content: space-evenly; }
+  .justify-items-start { justify-items: start; }
+  .justify-items-center { justify-items: center; }
+  .justify-items-end { justify-items: end; }
+  .justify-items-stretch { justify-items: stretch; }
+  .justify-self-auto { justify-self: auto; }
+  .justify-self-start { justify-self: start; }
+  .justify-self-center { justify-self: center; }
+  .justify-self-end { justify-self: end; }
+  .justify-self-stretch { justify-self: stretch; }
   .items-start { align-items: flex-start; }
   .self-start { align-self: flex-start; }
   .items-center { align-items: center; }
@@ -4947,6 +4962,7 @@
   .outline { outline-width: var(--border-width); outline-style: solid; }
   .outline-2 { outline-width: 2px; outline-style: solid; }
   .outline-0 { outline-width: 0; }
+  .outline-none { outline-style: none; }
   .outline-offset-2 { outline-offset: 2px; }
   .outline-solid { outline-style: solid; }
   .outline-dashed { outline-style: dashed; }
@@ -4963,6 +4979,7 @@
   .transition-opacity { transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   .transition-shadow { transition-property: box-shadow; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   .transition-transform { transition-property: transform, translate, scale, rotate; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
+  .transition-all { transition-property: all; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
   .transition-none { transition-property: none; }
   .rotate-0 { rotate: 0deg; }
   .rotate-45 { rotate: 45deg; }
@@ -5013,6 +5030,16 @@
   .ease-standard { --_ease: var(--ease-standard); transition-timing-function: var(--ease-standard); }
   .ease-out { --_ease: var(--ease-out); transition-timing-function: var(--ease-out); }
   .ease-in { --_ease: var(--ease-in); transition-timing-function: var(--ease-in); }
+  .duration-75 { --_duration: 75ms; transition-duration: 75ms; }
+  .duration-100 { --_duration: 100ms; transition-duration: 100ms; }
+  .duration-150 { --_duration: 150ms; transition-duration: 150ms; }
+  .duration-200 { --_duration: 200ms; transition-duration: 200ms; }
+  .duration-300 { --_duration: 300ms; transition-duration: 300ms; }
+  .duration-500 { --_duration: 500ms; transition-duration: 500ms; }
+  .duration-700 { --_duration: 700ms; transition-duration: 700ms; }
+  .duration-1000 { --_duration: 1000ms; transition-duration: 1000ms; }
+  .ease-linear { --_ease: linear; transition-timing-function: linear; }
+  .ease-in-out { --_ease: var(--ease-standard); transition-timing-function: var(--ease-standard); }
   .inset-shadow-xs { --_inset-shadow: var(--inset-shadow-xs); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
   .inset-shadow-sm { --_inset-shadow: var(--inset-shadow-sm); box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
   .inset-shadow-none { --_inset-shadow: 0 0 #0000; box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
@@ -5121,6 +5148,17 @@
   .max-w-prose { max-width: var(--max-w-text); }
   .max-w-form { max-width: var(--max-w-form); }
   .max-w-container { max-width: var(--container-max); }
+  .max-w-xs { max-width: var(--container-xs); }
+  .max-w-sm { max-width: var(--container-sm); }
+  .max-w-md { max-width: var(--container-md); }
+  .max-w-lg { max-width: var(--container-lg); }
+  .max-w-xl { max-width: var(--container-xl); }
+  .max-w-2xl { max-width: var(--container-2xl); }
+  .max-w-3xl { max-width: var(--container-3xl); }
+  .max-w-4xl { max-width: var(--container-4xl); }
+  .max-w-5xl { max-width: var(--container-5xl); }
+  .max-w-6xl { max-width: var(--container-6xl); }
+  .max-w-7xl { max-width: var(--container-7xl); }
   .ps-0 { padding-inline-start: 0; }
   .pe-0 { padding-inline-end: 0; }
   .p-inset { padding: var(--inset); --_inset: var(--inset); }
@@ -5747,6 +5785,15 @@
     .sm\:justify-between { justify-content: space-between; }
     .sm\:justify-around { justify-content: space-around; }
     .sm\:justify-evenly { justify-content: space-evenly; }
+    .sm\:justify-items-start { justify-items: start; }
+    .sm\:justify-items-center { justify-items: center; }
+    .sm\:justify-items-end { justify-items: end; }
+    .sm\:justify-items-stretch { justify-items: stretch; }
+    .sm\:justify-self-auto { justify-self: auto; }
+    .sm\:justify-self-start { justify-self: start; }
+    .sm\:justify-self-center { justify-self: center; }
+    .sm\:justify-self-end { justify-self: end; }
+    .sm\:justify-self-stretch { justify-self: stretch; }
     .sm\:items-start { align-items: flex-start; }
     .sm\:self-start { align-self: flex-start; }
     .sm\:items-center { align-items: center; }
@@ -6218,6 +6265,15 @@
     .md\:justify-between { justify-content: space-between; }
     .md\:justify-around { justify-content: space-around; }
     .md\:justify-evenly { justify-content: space-evenly; }
+    .md\:justify-items-start { justify-items: start; }
+    .md\:justify-items-center { justify-items: center; }
+    .md\:justify-items-end { justify-items: end; }
+    .md\:justify-items-stretch { justify-items: stretch; }
+    .md\:justify-self-auto { justify-self: auto; }
+    .md\:justify-self-start { justify-self: start; }
+    .md\:justify-self-center { justify-self: center; }
+    .md\:justify-self-end { justify-self: end; }
+    .md\:justify-self-stretch { justify-self: stretch; }
     .md\:items-start { align-items: flex-start; }
     .md\:self-start { align-self: flex-start; }
     .md\:items-center { align-items: center; }
@@ -6689,6 +6745,15 @@
     .lg\:justify-between { justify-content: space-between; }
     .lg\:justify-around { justify-content: space-around; }
     .lg\:justify-evenly { justify-content: space-evenly; }
+    .lg\:justify-items-start { justify-items: start; }
+    .lg\:justify-items-center { justify-items: center; }
+    .lg\:justify-items-end { justify-items: end; }
+    .lg\:justify-items-stretch { justify-items: stretch; }
+    .lg\:justify-self-auto { justify-self: auto; }
+    .lg\:justify-self-start { justify-self: start; }
+    .lg\:justify-self-center { justify-self: center; }
+    .lg\:justify-self-end { justify-self: end; }
+    .lg\:justify-self-stretch { justify-self: stretch; }
     .lg\:items-start { align-items: flex-start; }
     .lg\:self-start { align-self: flex-start; }
     .lg\:items-center { align-items: center; }
@@ -7160,6 +7225,15 @@
     .xl\:justify-between { justify-content: space-between; }
     .xl\:justify-around { justify-content: space-around; }
     .xl\:justify-evenly { justify-content: space-evenly; }
+    .xl\:justify-items-start { justify-items: start; }
+    .xl\:justify-items-center { justify-items: center; }
+    .xl\:justify-items-end { justify-items: end; }
+    .xl\:justify-items-stretch { justify-items: stretch; }
+    .xl\:justify-self-auto { justify-self: auto; }
+    .xl\:justify-self-start { justify-self: start; }
+    .xl\:justify-self-center { justify-self: center; }
+    .xl\:justify-self-end { justify-self: end; }
+    .xl\:justify-self-stretch { justify-self: stretch; }
     .xl\:items-start { align-items: flex-start; }
     .xl\:self-start { align-self: flex-start; }
     .xl\:items-center { align-items: center; }
@@ -7631,6 +7705,15 @@
     .\32 xl\:justify-between { justify-content: space-between; }
     .\32 xl\:justify-around { justify-content: space-around; }
     .\32 xl\:justify-evenly { justify-content: space-evenly; }
+    .\32 xl\:justify-items-start { justify-items: start; }
+    .\32 xl\:justify-items-center { justify-items: center; }
+    .\32 xl\:justify-items-end { justify-items: end; }
+    .\32 xl\:justify-items-stretch { justify-items: stretch; }
+    .\32 xl\:justify-self-auto { justify-self: auto; }
+    .\32 xl\:justify-self-start { justify-self: start; }
+    .\32 xl\:justify-self-center { justify-self: center; }
+    .\32 xl\:justify-self-end { justify-self: end; }
+    .\32 xl\:justify-self-stretch { justify-self: stretch; }
     .\32 xl\:items-start { align-items: flex-start; }
     .\32 xl\:self-start { align-self: flex-start; }
     .\32 xl\:items-center { align-items: center; }
@@ -7915,6 +7998,15 @@
     .\@sm\:justify-between { justify-content: space-between; }
     .\@sm\:justify-around { justify-content: space-around; }
     .\@sm\:justify-evenly { justify-content: space-evenly; }
+    .\@sm\:justify-items-start { justify-items: start; }
+    .\@sm\:justify-items-center { justify-items: center; }
+    .\@sm\:justify-items-end { justify-items: end; }
+    .\@sm\:justify-items-stretch { justify-items: stretch; }
+    .\@sm\:justify-self-auto { justify-self: auto; }
+    .\@sm\:justify-self-start { justify-self: start; }
+    .\@sm\:justify-self-center { justify-self: center; }
+    .\@sm\:justify-self-end { justify-self: end; }
+    .\@sm\:justify-self-stretch { justify-self: stretch; }
     .\@sm\:items-start { align-items: flex-start; }
     .\@sm\:items-center { align-items: center; }
     .\@sm\:items-end { align-items: flex-end; }
@@ -8159,6 +8251,15 @@
     .\@md\:justify-between { justify-content: space-between; }
     .\@md\:justify-around { justify-content: space-around; }
     .\@md\:justify-evenly { justify-content: space-evenly; }
+    .\@md\:justify-items-start { justify-items: start; }
+    .\@md\:justify-items-center { justify-items: center; }
+    .\@md\:justify-items-end { justify-items: end; }
+    .\@md\:justify-items-stretch { justify-items: stretch; }
+    .\@md\:justify-self-auto { justify-self: auto; }
+    .\@md\:justify-self-start { justify-self: start; }
+    .\@md\:justify-self-center { justify-self: center; }
+    .\@md\:justify-self-end { justify-self: end; }
+    .\@md\:justify-self-stretch { justify-self: stretch; }
     .\@md\:items-start { align-items: flex-start; }
     .\@md\:items-center { align-items: center; }
     .\@md\:items-end { align-items: flex-end; }
@@ -8403,6 +8504,15 @@
     .\@lg\:justify-between { justify-content: space-between; }
     .\@lg\:justify-around { justify-content: space-around; }
     .\@lg\:justify-evenly { justify-content: space-evenly; }
+    .\@lg\:justify-items-start { justify-items: start; }
+    .\@lg\:justify-items-center { justify-items: center; }
+    .\@lg\:justify-items-end { justify-items: end; }
+    .\@lg\:justify-items-stretch { justify-items: stretch; }
+    .\@lg\:justify-self-auto { justify-self: auto; }
+    .\@lg\:justify-self-start { justify-self: start; }
+    .\@lg\:justify-self-center { justify-self: center; }
+    .\@lg\:justify-self-end { justify-self: end; }
+    .\@lg\:justify-self-stretch { justify-self: stretch; }
     .\@lg\:items-start { align-items: flex-start; }
     .\@lg\:items-center { align-items: center; }
     .\@lg\:items-end { align-items: flex-end; }
@@ -8647,6 +8757,15 @@
     .\@xl\:justify-between { justify-content: space-between; }
     .\@xl\:justify-around { justify-content: space-around; }
     .\@xl\:justify-evenly { justify-content: space-evenly; }
+    .\@xl\:justify-items-start { justify-items: start; }
+    .\@xl\:justify-items-center { justify-items: center; }
+    .\@xl\:justify-items-end { justify-items: end; }
+    .\@xl\:justify-items-stretch { justify-items: stretch; }
+    .\@xl\:justify-self-auto { justify-self: auto; }
+    .\@xl\:justify-self-start { justify-self: start; }
+    .\@xl\:justify-self-center { justify-self: center; }
+    .\@xl\:justify-self-end { justify-self: end; }
+    .\@xl\:justify-self-stretch { justify-self: stretch; }
     .\@xl\:items-start { align-items: flex-start; }
     .\@xl\:items-center { align-items: center; }
     .\@xl\:items-end { align-items: flex-end; }
@@ -8891,6 +9010,15 @@
     .\@2xl\:justify-between { justify-content: space-between; }
     .\@2xl\:justify-around { justify-content: space-around; }
     .\@2xl\:justify-evenly { justify-content: space-evenly; }
+    .\@2xl\:justify-items-start { justify-items: start; }
+    .\@2xl\:justify-items-center { justify-items: center; }
+    .\@2xl\:justify-items-end { justify-items: end; }
+    .\@2xl\:justify-items-stretch { justify-items: stretch; }
+    .\@2xl\:justify-self-auto { justify-self: auto; }
+    .\@2xl\:justify-self-start { justify-self: start; }
+    .\@2xl\:justify-self-center { justify-self: center; }
+    .\@2xl\:justify-self-end { justify-self: end; }
+    .\@2xl\:justify-self-stretch { justify-self: stretch; }
     .\@2xl\:items-start { align-items: flex-start; }
     .\@2xl\:items-center { align-items: center; }
     .\@2xl\:items-end { align-items: flex-end; }
