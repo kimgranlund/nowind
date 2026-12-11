@@ -565,9 +565,9 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       // double-edge: a visible border flush against the same edge of a bordered ancestor draws two lines.
       const edge = (el, side) => { const k = cs(el); return px(k[`border${side}Width`]) > 0 && k[`border${side}Style`] !== "none" && !/rgba\(0, 0, 0, 0\)|transparent/.test(k[`border${side}Color`]); };
       for (const side of ["Top", "Bottom"]) {
-        if (!edge(e, side) || e.matches("input, select, textarea, hr, [role=tab], .h-nested, .h-6, .min-h-6, .size-nested, .size-6, kbd")) continue;  // a nested part's inset is the insets rule's job
+        if (!edge(e, side) || e.matches("input, select, textarea, hr, [role=tab], .h-nested, .h-6, .min-h-6, .size-nested, .size-6, kbd, :popover-open, :modal")) continue;  // a nested part's inset is the insets rule's job; an open popover or modal sits in the top layer, apart from its DOM ancestors
         let a = e.parentElement;
-        while (a && a !== document.body && !edge(a, side) && !/auto|scroll|hidden/.test(cs(a).overflowY)) a = a.parentElement;
+        while (a && a !== document.body && !edge(a, side) && !/auto|scroll|hidden/.test(cs(a).overflowY) && !a.matches(":popover-open, :modal")) a = a.parentElement;
         if (!a || a === document.body || !edge(a, side)) continue;
         const ar = R(a), inner = side === "Top" ? ar.top + px(cs(a).borderTopWidth) : ar.bottom - px(cs(a).borderBottomWidth);
         const mine = side === "Top" ? r.top : r.bottom;

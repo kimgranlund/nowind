@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **The design studio is an infinite canvas.** Frames sit on a board you pan and zoom, as in Figma; the chat floats in a panel you drag. Each agent drawing lands as a frame, the Frame tool (F) places an empty one, and Insert adds any catalog block, pattern or component. A selected frame has its own width, colour mode and tier, shows its checks, and is the one the agent changes next.
+- **The design studio is an infinite canvas.** Frames sit on a board you pan and zoom, as in Figma; the chat floats in a panel you drag. Each agent drawing lands as a frame, the Frame tool (F) places an empty one, and Insert adds any catalog block, pattern or component. A selected frame has its own width, colour mode and tier, shows its checks, and is the one the agent changes next. Each frame has its own chat, and chats run in parallel; a frame's name shows whether its chat is working, failed or what its checks found, and the chat shows what it will change above the composer. With no frame selected, the board's chat draws new frames. Double-click a frame to pick components in it, and the next message changes only those; a finding picks the component it names. ⌘D duplicates a frame and ⌘Z steps back through its versions; `?` lists the keys.
 - Alert: a titled alert's detail now starts under its title (`ps-9`, the icon's cell and gap), and its actions sit at the end (`justify-end`).
 - **A lighter core: `dist/nowind.lite.min.css`.** The core with viewport breakpoints `md:` and `lg:` only, 62 KiB gzip against the full core's 68 (`sm:`, `xl:` and `2xl:` dropped; container breakpoints all kept). Link it in place of `nowind.min.css`; the packs link after it as after the core.
 

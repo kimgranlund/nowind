@@ -1,10 +1,12 @@
 // Agent chat: renders the session (session.json) with Nowind's composer, trace and response-action markup, and talks to
 // the local playground gateway (node scripts/serve.mjs) at /api/playground/{id}/*. Where no gateway answers (a static
-// host) or it has no key, it plays the recorded conversation in replay.jsonl through the same UI.
+// host) or it has no key, it plays the recorded conversation in replay.jsonl through the same UI. A page may hold several
+// threads, each its own conversation with its own history and turn, run in parallel (the studio gives each frame one):
+// root.chat.use(id) shows a thread in the panel, and each thread reports its state as a nowind:thread event on the root.
 (() => {
   const root = document.querySelector("[data-agent-chat]");
   if (!root) return;
-  const feed = root.querySelector("[data-feed]");
+  const scroller = root.querySelector("[data-feed]");
   const slot = root.querySelector("[data-composer-slot]");
   const note = document.querySelector("[data-note]");
   const here = new URL(".", document.currentScript?.src || location.href);
@@ -18,9 +20,34 @@
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
 
   let session, contextFile, config = null, mode = null, replay = [], turn = 0;
-  const history = [];
   let attached = [];
-  let busy = null;
+  // Threads: each holds its feed, history, running turn, a repair waiting for that turn, and its state (idle, busy, error).
+  // At most MAX_BUSY turns run at once, so parallel threads (and their repair rounds) can't spend without bound.
+  const MAX_BUSY = 3;
+  const threads = new Map();
+  let syncComposer = () => {};
+  const thread = (id) => {
+    let t = threads.get(id);
+    if (t) return t;
+    const el = document.createElement("div");
+    el.className = "grow flex flex-col gap-6";
+    el.dataset.thread = id;
+    el.hidden = true;
+    scroller.append(el);
+    t = { id, el, history: [], busy: null, pending: null, status: "idle", failed: false };
+    threads.set(id, t);
+    if (session) empty(t);
+    return t;
+  };
+  let cur = thread(root.dataset.thread || "main");
+  cur.el.hidden = false;
+  const running = () => [...threads.values()].filter((t) => t.busy).length;
+  const setStatus = (t, status) => {
+    t.status = status;
+    root.dispatchEvent(new CustomEvent("nowind:thread", { detail: { id: t.id, status } }));
+    if (t === cur) syncComposer();
+  };
+  const follow = (t) => { if (t === cur) scroller.scrollTop = scroller.scrollHeight; };
 
   const md = (text) => {
     const out = [];
@@ -49,13 +76,13 @@
     return out.join("");
   };
 
-  const userBubble = (text) => {
-    feed.querySelector("[data-empty]")?.remove();
-    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
+  const userBubble = (text, t = cur) => {
+    t.el.querySelector("[data-empty]")?.remove();
+    t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
   };
 
-  const agentTurn = () => {
-    feed.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-4">
+  const agentTurn = (t = cur) => {
+    t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-4">
       ${session.presentation === "agent" ? '<div data-trace hidden></div>' : ""}
       <div data-text class="flex flex-col gap-3 max-w-text"></div>
       <div data-surfaces class="grid grid-cols-2 gap-4 w-full max-w-form" hidden></div>
@@ -64,7 +91,7 @@
         <span data-meta class="ps-3 text-sm fg-neutral-11 tabular-nums"></span>
       </div>
     </div>`);
-    const el = feed.lastElementChild;
+    const el = t.el.lastElementChild;
     let text = "";
     const notes = [];
     // The trace, drawn by the Trace contract: one line that rolls the steps up (the running step's name while it runs,
@@ -103,10 +130,15 @@
       el,
       step(s) { steps.set(s.id, s); paint(); },
       finish(duration) { total = duration ?? 0; paint(); },
-      delta(t) { text += t; el.querySelector("[data-text]").innerHTML = md(text); feed.scrollTop = feed.scrollHeight; },
+      delta(t) { text += t; el.querySelector("[data-text]").innerHTML = md(text); follow(t); },
       get prose() { return text; },
       done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; a.hidden = !text; },
+      halt() {
+        for (const s of steps.values()) if (s.status === "running") steps.set(s.id, { ...s, status: "failed", label: `${s.label} stopped`, brief: "stopped" });
+        paint();
+      },
       error(message) {
+        t.failed = true;
         for (const s of steps.values()) if (s.status === "running") steps.set(s.id, { ...s, status: "failed", label: `${s.label} stopped`, brief: "stopped" });
         paint();
         el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-3 p-3 rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
@@ -115,25 +147,24 @@
         const canvas = document.querySelector("[data-canvas]");
         if (canvas) {
           notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents)?.updateComponents.components)}]`);
-          el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p class="inline-flex items-center gap-1 text-sm fg-neutral-11"><i class="icon ph ph-frame-corners p-0.5"></i><span>Drew ${esc(e.surfaceId)} on the canvas</span></p>`);
-          const { lib, Surface } = await a2ui();
-          canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { surfaceId: e.surfaceId, messages: e.messages, lib, Surface, onAction: (a) => act(a, e.surfaceId), repair } }));
+          el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p><button type="button" data-reveal="${esc(e.surfaceId)}" class="${TRIGGER}"><i class="icon ph ph-frame-corners"></i><span>Drew ${esc(e.surfaceId)}: show it</span></button></p>`);
+          canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { thread: t.id, surfaceId: e.surfaceId, messages: e.messages } }));
           return;
         }
         const box = el.querySelector("[data-surfaces]");
         box.hidden = false;
         // A surface drawn again replaces the earlier drawing, so its derived ids (a dialog's, a tab's) stay unique on the page.
-        for (const old of feed.querySelectorAll(`[data-surface="${CSS.escape(e.surfaceId)}"]`)) old.remove();
+        for (const old of t.el.querySelectorAll(`[data-surface="${CSS.escape(e.surfaceId)}"]`)) old.remove();
         // Surfaces sit on a two-column grid, as widgets do on a home screen: a small widget takes one cell, the rest the row.
         const root = e.messages.find((m) => m.updateComponents)?.updateComponents.components.find((c) => c.id === "root");
         const cell = /^widget$/i.test(root?.component || "") && (root.size || "small") === "small" ? "col-span-1" : "col-span-2";
         box.insertAdjacentHTML("beforeend", `<div data-surface="${esc(e.surfaceId)}" class="${cell} min-w-0"></div>`);
         const target = box.lastElementChild;
         const { lib, Surface } = await a2ui();
-        const surface = new Surface(target, lib, { onAction: (a) => act(a, e.surfaceId), onError: (errs) => this.error(errs.join(" ")) });
+        const surface = new Surface(target, lib, { onAction: (a) => act(a, e.surfaceId, t), onError: (errs) => this.error(errs.join(" ")) });
         for (const m of e.messages) surface.apply(m);
         notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents).updateComponents.components)}]`);
-        feed.scrollTop = feed.scrollHeight;
+        follow(t);
       },
       get text() { return [text, ...notes].filter(Boolean).join("\n\n"); },
     };
@@ -209,14 +240,17 @@
     form.chosen = chosen;
     const sync = () => {
       const empty = !input.value.trim();
-      form.querySelector("[data-when=empty]").hidden = !empty || !!busy;
-      form.querySelector("[data-when=text]").hidden = empty || !!busy;
-      form.querySelector("[data-stop]").hidden = !busy;
+      form.querySelector("[data-when=empty]").hidden = !empty || !!cur.busy;
+      form.querySelector("[data-when=text]").hidden = empty || !!cur.busy;
+      form.querySelector("[data-stop]").hidden = !cur.busy;
     };
+    syncComposer = sync;
     input.addEventListener("input", sync);
-    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !busy) form.requestSubmit(); } });
-    form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || busy) return; input.value = ""; ask(text).finally(() => { sync(); input.focus(); }); sync(); });
-    form.querySelector("[data-stop]").addEventListener("click", () => busy?.abort());
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
+    form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
+      if (running() >= MAX_BUSY) { note.hidden = false; note.textContent = `${MAX_BUSY} sessions are working; send this when one finishes.`; return; }
+      input.value = ""; ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
+    form.querySelector("[data-stop]").addEventListener("click", () => cur.busy?.abort());
     chips();
     if (mode === "replay") prefill();
     sync();
@@ -266,48 +300,50 @@
 
   // The canvas's checks found something in a drawing: with a live gateway the findings go back to the agent as the next
   // turn, once the current one ends, so it redraws. Returns false in the replay, which has no agent to ask.
-  let pending = null;
-  function repair(text, shown) {
+  function repair(t, text, shown) {
     if (mode !== "live") return false;
-    if (busy) pending = [text, shown]; else ask(text, shown);
+    if (t.busy || running() >= MAX_BUSY) t.pending = [text, shown]; else ask(text, shown, t);
     return true;
   }
 
   // A pressed button on a surface: the action becomes the next user turn, as A2UI hosts do.
-  function act(a, surfaceId) {
-    if (busy) return;
+  function act(a, surfaceId, t = cur) {
+    if (t.busy || running() >= MAX_BUSY) return;
     if (mode !== "live") { note.hidden = false; note.textContent = "In the replay, actions stop here; with a live gateway they go to the agent as your next message."; return; }
     const shown = `${session.labels.action} ${a.name}`;
     const sent = `${session.labels.action} "${a.name}" on surface ${surfaceId}. Context: ${JSON.stringify(a.context)}`;
-    ask(sent, shown);
+    ask(sent, shown, t);
   }
 
-  async function ask(text, shown = text) {
-    userBubble(shown);
-    const view = agentTurn();
+  async function ask(text, shown = text, t = cur) {
+    userBubble(shown, t);
+    const view = agentTurn(t);
     const ctrl = new AbortController();
-    busy = ctrl;
-    const form = slot.querySelector("[data-form]");
-    const held = form.querySelectorAll("select, [data-pick], [data-add], [data-level]");  // the composer's own controls wait for the answer
-    form.querySelectorAll("[popover]").forEach((p) => p.matches(":popover-open") && p.hidePopover());
-    held.forEach((s) => (s.disabled = true));
+    t.busy = ctrl;
+    t.failed = false;
+    setStatus(t, "busy");
+    slot.querySelectorAll("[popover]").forEach((p) => p.matches(":popover-open") && p.hidePopover());
     try {
-      // A page with a canvas may say what is selected on it (the studio's board), so the agent knows which frame a
-      // message means; it goes to the agent with the message, not into the feed.
-      const context = document.querySelector("[data-canvas]")?.canvasContext?.();
-      if (mode === "live") await live(context ? `${text}\n\n${context}` : text, view, ctrl);
+      // A page with a canvas may say what the thread's turn is about (the studio's frame, and what is picked in it), so
+      // the agent knows what a message means; it goes to the agent with the message, not into the feed.
+      const context = document.querySelector("[data-canvas]")?.canvasContext?.(t.id);
+      if (mode === "live") await live(context ? `${text}\n\n${context}` : text, view, ctrl, t);
       else await play(view, ctrl);
     } catch (e) {
-      if (!ctrl.signal.aborted) view.error(String(e.message || e));
+      if (ctrl.signal.aborted) view.halt(); else view.error(String(e.message || e));
     } finally {
-      busy = null;
-      held.forEach((s) => (s.disabled = false));
+      t.busy = null;
+      setStatus(t, t.failed ? "error" : "idle");
       if (mode === "replay") prefill();
-      if (pending) { const p = pending; pending = null; setTimeout(() => ask(...p)); }
+      // A repair that waited, this thread's first, then any other thread's, as turns free up.
+      for (const x of [t, ...threads.values()]) {
+        if (x.pending && !x.busy && running() < MAX_BUSY) { const p = x.pending; x.pending = null; setTimeout(() => ask(...p, x)); }
+      }
     }
   }
 
-  async function live(text, view, ctrl) {
+  async function live(text, view, ctrl, t) {
+    const history = t.history;
     history.push({ role: "user", content: text });
     const form = slot.querySelector("[data-form]");
     const res = await fetch(`/api/playground/${session.id}/chat`, {
@@ -370,13 +406,48 @@
     note.textContent = message || "";
   };
 
-  const empty = () => {
-    feed.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-4 text-center w-full max-w-text">
+  const empty = (t = cur) => {
+    t.el.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-4 text-center w-full max-w-text">
       <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
       <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
       ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2 w-full">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-6 px-2.5 max-w-full rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer hover:fg-accent-1-11"><span class="truncate">${esc(s)}</span></button>`).join("")}</div>` : ""}
     </div>`;
-    feed.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => { const i = slot.querySelector("[data-input]"); i.value = b.textContent.trim(); i.dispatchEvent(new Event("input")); i.focus(); }));
+    t.el.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => { const i = slot.querySelector("[data-input]"); i.value = b.textContent.trim(); i.dispatchEvent(new Event("input")); i.focus(); }));
+  };
+
+  root.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-reveal]");
+    if (r) root.dispatchEvent(new CustomEvent("nowind:reveal", { bubbles: true, detail: { thread: r.closest("[data-thread]").dataset.thread, surfaceId: r.dataset.reveal } }));
+  });
+
+  // A thread drawn again from its history (a page that keeps its threads between visits): the user's words without the
+  // context the page added, and the agent's prose without the notes the feed kept for it.
+  const restore = (t, history) => {
+    t.history = history.map((m) => ({ ...m }));
+    t.el.innerHTML = "";
+    for (const m of t.history) {
+      if (m.role === "user") { userBubble(m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
+      const prose = m.content.split(/\n\n/).filter((b) => !b.startsWith("[Drew surface")).join("\n\n");
+      t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-3 max-w-text">${md(prose)}</div>`);
+    }
+    if (!t.history.length) empty(t);
+  };
+
+  let ready;
+  root.chatReady = new Promise((r) => (ready = r));
+  root.chat = {
+    use(id) {
+      cur = thread(id);
+      for (const x of threads.values()) x.el.hidden = x !== cur;
+      syncComposer();
+      scroller.scrollTop = scroller.scrollHeight;
+    },
+    status: (id) => threads.get(id)?.status || "idle",
+    history: (id) => threads.get(id)?.history || [],
+    restore: (id, history) => restore(thread(id), history),
+    drop(id) { const t = threads.get(id); if (!t) return; t.busy?.abort(); t.el.remove(); threads.delete(id); },
+    repair: (id, text, shown) => repair(thread(id), text, shown),
+    act: (id, a, surfaceId) => act(a, surfaceId, thread(id)),
   };
 
   root.addEventListener("click", async (e) => {
@@ -401,7 +472,8 @@
       const text = await (await fetch(new URL(session.connection.replay, new URL(root.dataset.session, here)))).text();
       replay = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
     }
-    empty();
+    for (const t of threads.values()) if (!t.el.children.length) empty(t);
     composer();
+    ready();
   })();
 })();
