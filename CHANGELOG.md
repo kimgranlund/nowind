@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A2UI in one file.** `dist/js/a2ui.bundle.js` is the runtime with its modules inlined, so a page makes two requests (the runtime, then the catalog) instead of three in a row, with its types in `a2ui.bundle.d.ts`. It loads `dist/nowind.catalog.runtime.json` by default: only what drawing reads, 29 KiB gzipped against the full catalog's 109 KiB. All 85 pattern, block and widget surfaces draw the same with either. `dist/js/a2ui.js` stays as separate modules.
+- **Classless in one file.** `dist/nowind.classless.min.css` is the theme, reset and element defaults together (22 KiB gzipped), in place of linking three parts.
+- **Breaking: the lite core is gone.** `dist/nowind.lite.min.css` saved 2.3 KiB brotli over the core; purge instead ([Purge](README.md#purge)).
+- **Shorthands are deprecated.** The shorthands pack (`control-sm`, `h-control`, `px-control`, `gap-gutter`, …) is removed in 1.0.0; write the numeric classes (`h-8 px-4`).
+- **Named package exports.** `nowind-ui/core.css`, `/classless.css`, `/all.css`, one per layer and pack, `/fonts.css`, `/a2ui` (with types), `/lens`, `/purge`, `/catalog.json`, `/catalog.runtime.json` and `/manifests/*`. The npm package ships only the minified CSS, so it is a sixth smaller unpacked.
+
 - **A brand per region.** The colour roles are declared on every scope (`scope`, `tier-*`) as well as the root, so a palette step set on a scoped region reaches its role classes and element defaults (a submit button, a checked box), not only its raw steps. Before, a region's own brand changed `bg-accent-1-9` and left `bg-solid-accent-1` and the defaults on the root's.
 
 - **Prose scope.** `class="prose"` or `data-prose` on a container spaces everything inside it like a document, at any depth, so a CMS's or Markdown's output reads as one with no class on each element: blocks a flow gap apart, a larger gap above a heading, indented lists, and styled `blockquote`, `pre`, inline `code`, `figcaption` and images. A classless `main`, `article`, `section` or `dialog` draws a `blockquote` or `pre` among its children too. Every look reads a token (`--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg`, …).

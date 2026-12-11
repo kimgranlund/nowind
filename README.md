@@ -51,10 +51,10 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | File | Link it for | Size (gzip) |
 |---|---|---|
 | `dist/nowind.min.css` | The core, always | 68 KiB |
-| `dist/nowind.lite.min.css` | The core with viewport breakpoints `md:` and `lg:` only (no `sm:`, `xl:`, `2xl:`), in place of `nowind.min.css` when two breakpoints are enough; container breakpoints (`@sm:` to `@2xl:`) all stay | 62 KiB |
+| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 22 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
 | `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
-| `dist/nowind.shorthands.min.css` | The older one-class lengths (`control-sm`, `h-control`, `px-control`, `rounded-control-lg`, `gap-gutter`), for markup written with them | 1.4 KiB |
+| `dist/nowind.shorthands.min.css` | Deprecated, and removed in 1.0.0: the older one-class lengths (`control-sm`, `h-control`, `px-control`, `rounded-control-lg`, `gap-gutter`), for markup written with them; write the numeric classes instead (`h-8 px-4`) | 1.4 KiB |
 | `dist/nowind.all.min.css` | The core and all three packs in one file, for a demo or a CodePen | 78 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
@@ -64,11 +64,9 @@ The links pin release `v0.45.0`. Or copy `dist/nowind.min.css` (and `dist/nowind
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
-<!-- Classless: plain HTML looks finished (theme, reset, element defaults; about 21 KiB gzipped) -->
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 22 KiB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/nowind.theme.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/nowind.reset.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/nowind.defaults.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/nowind.classless.min.css">
 
 <!-- With your own components: tokens and utilities, no element defaults to fight your buttons -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/nowind.fonts.css">
@@ -100,9 +98,20 @@ Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults
 
 ### Use it in your project
 
-Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the same files as a release (`npm install nowind-ui`).
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`). Import its parts by name:
 
-1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/dist/nowind.fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
+| Import | File |
+|---|---|
+| `nowind-ui` or `nowind-ui/core.css` | The core (`nowind.min.css`) |
+| `nowind-ui/classless.css`, `nowind-ui/all.css` | The classless preset; the core with every pack |
+| `nowind-ui/theme.css`, `/reset.css`, `/defaults.css`, `/utilities.css` | One layer each |
+| `nowind-ui/roles.css`, `/recipes.css`, `/shorthands.css` | The packs |
+| `nowind-ui/fonts.css` | The web fonts |
+| `nowind-ui/a2ui` | The A2UI runtime in one file, with its types |
+| `nowind-ui/lens`, `nowind-ui/purge` | The glass lens; the purge (also `npx nowind-purge`) |
+| `nowind-ui/catalog.json`, `/catalog.runtime.json`, `/manifests/*` | The A2UI catalog, its runtime copy, and the manifests |
+
+1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
@@ -131,15 +140,15 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md` a
 1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
 2. **Find the part you need** in [`generated/components.manifest.json`](generated/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
 3. **Read its contract** before you write it. [`contracts/components/`](contracts/components) holds one JSON file per component: its props, its parts with their base classes, a class set per variant (size, tone, state), its states and events, its accessibility, examples, the don'ts (each with why and what to use instead) and the alternatives. [`contracts/patterns/`](contracts/patterns), [`contracts/blocks/`](contracts/blocks) and [`contracts/widgets/`](contracts/widgets) hold whole tasks, page sections and glanceable cards as trees of those components. The schemas are in [`contracts/schema/`](contracts/schema).
-4. **Generating UI as data?** [`contracts/a2ui.catalog.json`](contracts/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it ships in `dist/js/` with the catalog beside it, each contract embedded (`dist/nowind.catalog.json`, one request):
+4. **Generating UI as data?** [`contracts/a2ui.catalog.json`](contracts/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it ships in `dist/js/` as one file with no imports (`a2ui.bundle.js`, types in `a2ui.bundle.d.ts`; `import { Surface } from "nowind-ui/a2ui"` from npm). By default it loads the runtime catalog, `dist/nowind.catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `dist/nowind.catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `dist/js/a2ui.js` is the same runtime as separate modules:
 
    ```js
-   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/js/a2ui.js";
+   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.45.0/dist/js/a2ui.bundle.js";
    const lib = await loadCatalog();
    const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a) => console.log(a) });
    ```
 
-   Its source is [`site/shared/a2ui.js`](site/shared/a2ui.js).
+   Its source is [`site/shared/a2ui.js`](site/shared/a2ui.js), with its types in [`site/shared/a2ui.d.ts`](site/shared/a2ui.d.ts).
 5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 scripts/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
 
 Rules that keep generated markup on the system:

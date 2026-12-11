@@ -56,7 +56,7 @@ const GENERATED = [
   ...readdirSync(join(repo, "generated", "theme", "colors-raw")).filter((n) => /\.(css|json)$/.test(n)).map((n) => `generated/theme/colors-raw/${n}`),
   "dist/nowind.bundle.css",
   "dist/nowind.min.css",
-  "dist/nowind.lite.min.css",
+  "dist/nowind.classless.min.css",
   "dist/nowind.fonts.css",
   "dist/nowind.theme.min.css",
   "dist/nowind.reset.min.css",
@@ -87,8 +87,8 @@ const GENERATED = [
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
-  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs"].map((n) => `dist/js/${n}`),
-  "dist/nowind.catalog.json",
+  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
+  "dist/nowind.catalog.json", "dist/nowind.catalog.runtime.json",
   "dist/manifests/index.json",
   ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
 ];
@@ -434,7 +434,8 @@ console.log(cut.join(" "));`;
     if (pkg.version !== released) errors.push(`package.json: version ${pkg.version}, but the newest release in CHANGELOG.md is ${released}. Fix: scripts/release.mjs sets it; set it to ${released}.`);
     if (pkg.name !== "nowind-ui") errors.push(`package.json: name ${pkg.name}, but the npm package is nowind-ui.`);
     if (pkg.repository?.url !== "git+https://github.com/kimgranlund/nowind.git") errors.push("package.json: repository.url must be git+https://github.com/kimgranlund/nowind.git, or npm's provenance check fails the publish.");
-    const targets = [pkg.style, ...Object.values(pkg.bin || {}), ...Object.values(pkg.exports || {}).filter((t) => !t.includes("*")), ...(pkg.files || [])];
+    const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
+    const targets = [pkg.style, ...Object.values(pkg.bin || {}), ...leaves(pkg.exports), ...(pkg.files || [])].filter((t) => !t.includes("*"));
     for (const t of targets) if (!existsSync(join(root, t))) errors.push(`package.json: names ${t}, which doesn't exist. Fix: the path, or the script that writes it.`);
   }
 

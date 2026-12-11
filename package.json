@@ -2,21 +2,72 @@
   "name": "nowind-ui",
   "version": "0.45.0",
   "description": "A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. No build step.",
-  "keywords": ["css", "design-system", "utility-css", "tailwind", "design-tokens", "a2ui"],
+  "keywords": [
+    "css",
+    "design-system",
+    "utility-css",
+    "tailwind",
+    "design-tokens",
+    "a2ui"
+  ],
   "homepage": "https://kimgranlund.github.io/nowind/",
-  "bugs": { "url": "https://github.com/kimgranlund/nowind/issues" },
-  "repository": { "type": "git", "url": "git+https://github.com/kimgranlund/nowind.git" },
+  "bugs": {
+    "url": "https://github.com/kimgranlund/nowind/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimgranlund/nowind.git"
+  },
   "license": "MIT",
   "author": "Kim Granlund",
   "type": "module",
   "style": "dist/nowind.min.css",
   "exports": {
     ".": "./dist/nowind.min.css",
+    "./core.css": "./dist/nowind.min.css",
+    "./classless.css": "./dist/nowind.classless.min.css",
+    "./all.css": "./dist/nowind.all.min.css",
+    "./theme.css": "./dist/nowind.theme.min.css",
+    "./reset.css": "./dist/nowind.reset.min.css",
+    "./defaults.css": "./dist/nowind.defaults.min.css",
+    "./utilities.css": "./dist/nowind.utilities.min.css",
+    "./roles.css": "./dist/nowind.roles.min.css",
+    "./recipes.css": "./dist/nowind.recipes.min.css",
+    "./shorthands.css": "./dist/nowind.shorthands.min.css",
+    "./fonts.css": "./dist/nowind.fonts.css",
+    "./a2ui": {
+      "types": "./dist/js/a2ui.bundle.d.ts",
+      "default": "./dist/js/a2ui.bundle.js"
+    },
+    "./a2ui/modules": {
+      "types": "./dist/js/a2ui.d.ts",
+      "default": "./dist/js/a2ui.js"
+    },
+    "./lens": "./dist/js/nowind.lens.js",
+    "./purge": "./dist/js/nowind.purge.mjs",
+    "./catalog.json": "./dist/nowind.catalog.json",
+    "./catalog.runtime.json": "./dist/nowind.catalog.runtime.json",
+    "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
-  "bin": { "nowind-purge": "dist/js/nowind.purge.mjs" },
-  "files": ["dist/", "CHANGELOG.md"],
-  "sideEffects": ["**/*.css"],
-  "publishConfig": { "access": "public", "provenance": true }
+  "bin": {
+    "nowind-purge": "dist/js/nowind.purge.mjs"
+  },
+  "files": [
+    "dist/*.min.css",
+    "dist/nowind.fonts.css",
+    "dist/nowind.catalog.json",
+    "dist/nowind.catalog.runtime.json",
+    "dist/js/",
+    "dist/manifests/",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }

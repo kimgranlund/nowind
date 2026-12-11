@@ -1,0 +1,57 @@
+export interface Catalog {
+  catalogId: string;
+  components: Record<string, object>;
+  contracts: Record<string, object | string>;
+  $defs: Record<string, object>;
+  [key: string]: unknown;
+}
+
+export interface Library {
+  catalog: Catalog;
+  contracts: Record<string, object>;
+}
+
+export interface Action {
+  surfaceId: string;
+  componentId: string;
+  name: string;
+  context: Record<string, unknown>;
+}
+
+export type Path = { path: string };
+
+export interface Component {
+  id: string;
+  component: string;
+  action?: { name: string; context?: Record<string, unknown | Path> };
+  [prop: string]: unknown;
+}
+
+export type Message =
+  | { createSurface: { surfaceId: string; catalogId?: string } }
+  | { updateComponents: { surfaceId: string; components: Component[] } }
+  | { updateDataModel: { surfaceId: string; path: string; value: unknown } }
+  | { deleteSurface: { surfaceId: string } };
+
+export interface SurfaceOptions {
+  onAction?: (action: Action) => void;
+  onError?: (errors: string[]) => void;
+  onData?: (data: Record<string, unknown>) => void;
+}
+
+export class Surface {
+  constructor(el: HTMLElement, library: Library, options?: SurfaceOptions);
+  readonly el: HTMLElement;
+  id: string | null;
+  data: Record<string, unknown>;
+  apply(message: Message): void;
+  resolve<T = unknown>(value: T | Path): unknown;
+  draw(): void;
+}
+
+export function loadCatalog(url?: string | URL): Promise<Library>;
+export function controls(el: HTMLElement): void;
+export function getAt(data: unknown, path: string): unknown;
+export function setAt(data: Record<string, unknown>, path: string, value: unknown): void;
+export function cellValue(text: string): number | string;
+export function compareCells(a: string, b: string): number;
