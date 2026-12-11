@@ -46,6 +46,7 @@
     },
     "./lens": "./dist/js/nowind.lens.js",
     "./purge": "./dist/js/nowind.purge.mjs",
+    "./lint": "./dist/js/nowind.lint.mjs",
     "./catalog.json": "./dist/nowind.catalog.json",
     "./catalog.runtime.json": "./dist/nowind.catalog.runtime.json",
     "./manifests/*": "./dist/manifests/*",
@@ -53,7 +54,8 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "nowind-purge": "dist/js/nowind.purge.mjs"
+    "nowind-purge": "dist/js/nowind.purge.mjs",
+    "nowind-lint": "dist/js/nowind.lint.mjs"
   },
   "files": [
     "dist/*.min.css",

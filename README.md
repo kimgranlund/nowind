@@ -108,7 +108,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/roles.css`, `/recipes.css`, `/shorthands.css` | The packs |
 | `nowind-ui/fonts.css` | The web fonts |
 | `nowind-ui/a2ui` | The A2UI runtime in one file, with its types |
-| `nowind-ui/lens`, `nowind-ui/purge` | The glass lens; the purge (also `npx nowind-purge`) |
+| `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`) |
 | `nowind-ui/catalog.json`, `/catalog.runtime.json`, `/manifests/*` | The A2UI catalog, its runtime copy, and the manifests |
 
 1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
@@ -116,7 +116,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
 5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), `dist/nowind.roles.min.css` for the role classes, and `dist/nowind.shorthands.min.css` for markup written with the older one-class lengths (`control-sm`, `h-control`).
-6. **Check a page** with the linter ([Check your page](#check-your-page)).
+6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
 7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)).
 
 **Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer styles`, so a utility class wins over them. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
@@ -439,6 +439,23 @@ python3 scripts/templates.py --lint-file page.html
 The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
+
+### In JSX and TSX
+
+The class and paint rules come as a JS module too, for React, Preact and Solid components as well as HTML. It needs Node and nothing else, and ships in the package:
+
+```bash
+npx nowind-lint src/                      # or: node dist/js/nowind.lint.mjs src/ page.html
+```
+
+It reports `file:line: [rule] message. Fix: …` and exits 1 on any finding:
+
+- **undefined-class**: a class the core doesn't define, or a pack's class (`p-surface`) in a file that neither links nor imports the pack (`import "nowind-ui/roles.css"`). An app that imports its CSS in one entry file says so with `--packs roles,recipes`.
+- **same-property**: two classes on one element that set the same property (`flex grid`, `p-4 px-2`); an icon cell's default size gives way to a size class.
+- **variant-attribute**: an on-state variant without the attribute that fires it (`pressed:` without `aria-pressed`).
+- **step-by-job**, **on-solid** and **on-state**: a palette step off its job, text on a solid that isn't its contrast token, and grey text in a row that turns solid when chosen.
+
+Notes (`[defaults]`, never a failure) name what a partly styled button or field takes from the element defaults. Recipes count as the stacks they stand for, as above. In JSX it reads `className` and `class` strings, template literals and the string arguments of `clsx`, `cn`, `classnames`, `twMerge` and `cx`. A class inside a condition (`small && "h-6"`, a ternary in a template, an object key) is checked on its own but never paired with another, so `cn("h-8", small && "h-6")` passes; a class a template fills in (`` `fg-${tone}-11` ``) and any expression it can't read (a variable, a ternary) are skipped and counted in the summary, and so are variants on a component (`<Button>`) or an element with spread props, whose attributes it can't see. `--json` prints the findings as data, and `import { lint } from "nowind-ui/lint"` runs it on a string. It holds the rules above only; the full page lint (sizes, geometry, names, rhythm) is the Python one.
 
 ## Purge
 

@@ -88,7 +88,7 @@ const GENERATED = [
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
-  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
+  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "nowind.lint.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
   "dist/nowind.catalog.json", "dist/nowind.catalog.runtime.json",
   "dist/manifests/index.json",
   ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
@@ -437,6 +437,58 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     rmSync(dir, { recursive: true, force: true });
   }
 
+  // 6c. The JS lint (scripts/lint.mjs, shipped as dist/js/nowind.lint.mjs) passes the good fixtures, reports each
+  // finding its bad fixtures mark (an "expect: rule" comment on the line), finds in the TSX what it finds in the HTML
+  // with the same markup, and says on the HTML what templates.py --lint-file says, so the port can't drift.
+  {
+    const fx = join(root, "scripts", "fixtures", "lint");
+    const where = (f) => `scripts/fixtures/lint/${f}`;
+    const js = (f) => {
+      try { return JSON.parse(execFileSync(process.execPath, [join(root, "scripts", "lint.mjs"), "--json", join(fx, f)], { cwd: root, encoding: "utf8", stdio: "pipe" })).findings; }
+      catch (e) { try { return JSON.parse(e.stdout).findings; } catch { errors.push(`scripts/lint.mjs: fails on ${where(f)} (${String(e.stderr || e.message).trim().split("\n").pop()}). Fix: scripts/lint.mjs.`); return null; } }
+    };
+    const key = (x) => `${x.rule}@${x.line}`;
+    for (const f of ["good.html", "good.tsx"]) {
+      const got = js(f);
+      if (got && got.length) errors.push(`scripts/lint.mjs: flags the good fixture ${where(f)}: ${got[0].line}: [${got[0].rule}] ${got[0].message.slice(0, 160)}. Fix: scripts/lint.mjs, or the fixture.`);
+    }
+    const found = {};
+    for (const f of ["bad.html", "bad.tsx"]) {
+      const got = js(f);
+      if (!got) continue;
+      found[f] = got;
+      const want = readFileSync(join(fx, f), "utf8").split("\n").flatMap((l, i) => [...l.matchAll(/expect: ([\w-]+)/g)].map((m) => `${m[1]}@${i + 1}`)).sort();
+      const have = got.map(key).sort();
+      const missing = want.filter((w) => !have.includes(w)), extra = have.filter((h) => !want.includes(h));
+      if (missing.length || extra.length) errors.push(`scripts/lint.mjs: ${where(f)} differs from its expect markers: missing ${missing.join(", ") || "none"}; extra ${extra.join(", ") || "none"}. Fix: scripts/lint.mjs.`);
+      for (const r of ["undefined-class", "same-property", "variant-attribute", "step-by-job", "on-solid", "on-state", "defaults"]) if (!want.some((w) => w.startsWith(`${r}@`))) errors.push(`scripts/lint.mjs: ${where(f)} marks no ${r} finding, so nothing proves the rule. Fix: add a line that breaks it.`);
+    }
+    const full = (x) => `${x.rule}@${x.line} ${x.message}`;
+    if (found["bad.html"] && found["bad.tsx"]) {
+      const a = found["bad.html"].map(full).sort(), b = found["bad.tsx"].map(full).sort();
+      const diff = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+      if (diff.length) errors.push(`scripts/lint.mjs: reads bad.tsx unlike bad.html, the same markup: ${diff[0].slice(0, 200)}. Fix: the JSX reader in scripts/lint.mjs.`);
+    }
+    const py = (f) => { try { return { code: 0, out: execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint-file", join(fx, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }) }; } catch (e) { return { code: e.status, out: String(e.stdout || "") }; } };
+    const good = py("good.html");
+    if (good.code || /^note: /m.test(good.out)) errors.push(`templates.py --lint-file: flags the good fixture ${where("good.html")}: ${good.out.split("\n")[0].slice(0, 200)}. Fix: the fixture, so both lints pass it.`);
+    if (found["bad.html"]) {
+      const path = join(fx, "bad.html"), theirs = [];
+      for (const line of py("bad.html").out.split("\n").filter(Boolean)) {
+        const note = line.startsWith(`note: ${path}: `), body = line.slice(note ? `note: ${path}: `.length : `${path}: `.length);
+        const tagged = /^(step-by-job|on-solid|on-state|variant-attribute): ([\s\S]*)$/.exec(body);
+        if (note) theirs.push(`defaults ${body}`);
+        else if (tagged) theirs.push(`${tagged[1]} ${tagged[2]}`);
+        else if (/ both set [\w -]+; which wins depends on stylesheet order/.test(body)) theirs.push(`same-property ${body}`);
+        else if (/^class \S+ is (not in the bundle|in the \w+ pack)/.test(body)) theirs.push(`undefined-class ${body}`);
+        else errors.push(`templates.py --lint-file: reports on ${where("bad.html")} what scripts/lint.mjs doesn't port: ${line.slice(0, 200)}. Fix: keep the fixture to the ported rules.`);
+      }
+      const ours = found["bad.html"].map((x) => `${x.rule} ${x.message}`);
+      const diff = [...theirs.filter((x) => !ours.includes(x)).map((x) => `only templates.py: ${x}`), ...ours.filter((x) => !theirs.includes(x)).map((x) => `only scripts/lint.mjs: ${x}`)];
+      if (diff.length) errors.push(`scripts/lint.mjs: differs from templates.py --lint-file on ${where("bad.html")}: ${diff[0].slice(0, 220)}. Fix: port the change to scripts/lint.mjs.`);
+    }
+  }
+
   // 8. Every playground project (site/playground/{id}) has a session, gateway and context that pass their JSON Schemas
   // (site/playground/schemas) and agree with each other, and a replay that parses.
   const pg = join(root, "site", "playground");
@@ -608,6 +660,8 @@ const BREAKS = [
   ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
   ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
   ["runtime copy out of step", "dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "dist/js/a2ui.js: differs from what the scripts write"],
+  ["lint that drops a rule", "scripts/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
+  ["lint drifting from the Python lint", "scripts/lint.mjs", (s) => s.replace("(use opacity-70, which follows its colour)", "(use opacity-70)"), "differs from templates.py --lint-file"],
   ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],
   ["token purge that drops a token another reads", "scripts/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "scripts/purge.mjs --self-test"],
   ["package version out of step with the changelog", "package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "package.json: version 0.0.1"],

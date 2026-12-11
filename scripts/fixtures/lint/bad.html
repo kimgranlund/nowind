@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="stylesheet" href="dist/nowind.min.css"></head>
+<body>
+<main class="flex flex-col gap-6 p-6">
+  <p class="text-base fg-neutral-12 txt-lg">Undefined class</p> <!-- expect: undefined-class -->
+  <div class="p-surface">Roles pack not linked</div> <!-- expect: undefined-class -->
+  <div class="flex grid">Same property</div> <!-- expect: same-property -->
+  <div class="p-4 px-2">Padding on one side twice</div> <!-- expect: same-property -->
+  <span class="transition pressed:fg-accent-1-12">Pressed with no aria-pressed</span> <!-- expect: variant-attribute -->
+  <div class="bg-neutral-7 p-4"></div> <!-- expect: step-by-job -->
+  <p class="fg-neutral-5">Text off its step</p> <!-- expect: step-by-job -->
+  <div class="p-4 border border-neutral-10"></div> <!-- expect: step-by-job -->
+  <div class="p-4 bg-accent-1-9">
+    <p class="fg-neutral-12">Text on a solid</p> <!-- expect: on-solid -->
+  </div>
+  <ul class="space-y-1">
+    <li aria-selected="true" class="transition selected:bg-accent-1-9 selected:fg-accent-1-contrast">
+      <span class="text-sm fg-neutral-11">Quiet text in a row that turns solid</span> <!-- expect: on-state -->
+    </li>
+  </ul>
+  <label for="bad-name" class="block text-sm font-medium">Name</label>
+  <input id="bad-name" type="text" class="bg-neutral-a2 border-transparent"> <!-- expect: defaults -->
+</main>
+</body>
+</html>
