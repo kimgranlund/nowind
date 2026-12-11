@@ -146,7 +146,8 @@
         // A page with a canvas (the design studio) draws each surface there, larger, and keeps a link to it in the feed.
         const canvas = document.querySelector("[data-canvas]");
         if (canvas) {
-          notes.push(`[Drew surface ${e.surfaceId}: ${JSON.stringify(e.messages.find((m) => m.updateComponents)?.updateComponents.components)}]`);
+          // The canvas sends the surface as it now stands with each message, so the history keeps only that it was drawn.
+          notes.push(`[Drew surface ${e.surfaceId}]`);
           el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p><button type="button" data-reveal="${esc(e.surfaceId)}" class="${TRIGGER}"><i class="icon ph ph-frame-corners"></i><span>Drew ${esc(e.surfaceId)}: show it</span></button></p>`);
           canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { thread: t.id, surfaceId: e.surfaceId, messages: e.messages } }));
           return;
@@ -348,7 +349,10 @@
     const form = slot.querySelector("[data-form]");
     const res = await fetch(`/api/playground/${session.id}/chat`, {
       method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
-      body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, messages: history, context: { sources: attached } }),
+      // The page's context rides on the newest message only: an older one's is stale, and would be paid for again.
+      body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, context: { sources: attached },
+        messages: history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)),
+        surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id) }),
     });
     if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); throw new Error(j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
     await stream(res.body, view, ctrl);

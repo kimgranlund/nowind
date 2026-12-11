@@ -75,6 +75,35 @@ function renderTool(catalog) {
   };
 }
 
+// The tool the agent changes a drawn surface with: only the components that change or are new, the ids it removes and
+// the data that changes. The gateway merges them into the surface as last drawn (this turn, or as the page sends it in
+// surfaces) and checks the whole result, so a small edit costs a small answer and leaves the rest exactly as it was.
+function updateTool(catalog) {
+  return {
+    name: "update_ui",
+    description: "Change a surface already drawn, without sending all of it again: give its surfaceId, the components that change or are new (each complete, with its id; a component with an id already on the surface replaces it), the ids to remove, and any data that changes. Change a container's children list when you add or remove its children. The merged surface is checked like render_ui's. Prefer it to render_ui for an edit to part of a surface.",
+    input_schema: {
+      type: "object",
+      properties: {
+        surfaceId: { type: "string", pattern: "^[a-z0-9-]+$" },
+        components: { type: "array", items: { type: "object", properties: { id: { type: "string" }, component: { type: "string", enum: Object.keys(catalog.components) } }, required: ["id", "component"] } },
+        remove: { type: "array", items: { type: "string" } },
+        data: { type: "object", description: "Top-level data keys to set; each replaces that key's value." },
+      },
+      required: ["surfaceId"],
+    },
+  };
+}
+// The surface an update_ui call makes: the base's components in their order, each replaced where the call gives it, the
+// removed ones left out, new ones after; the base's data with the call's keys set.
+export function mergeSurface(base, input) {
+  const changed = new Map((input.components || []).map((c) => [c.id, c]));
+  const gone = new Set(input.remove || []);
+  const components = base.components.filter((c) => !gone.has(c.id)).map((c) => changed.get(c.id) || c);
+  for (const c of input.components || []) if (!base.components.some((b) => b.id === c.id) && !gone.has(c.id)) components.push(c);
+  return { surfaceId: input.surfaceId, components, data: { ...(base.data || {}), ...(input.data || {}) } };
+}
+
 // A surface passes when every component is in the catalog and matches its schema, ids are unique, root exists, and
 // every child id names a component.
 export function checkSurface(input, catalog) {
@@ -362,7 +391,11 @@ export function createPlaygroundGateway(root) {
         blocks[blocks.length - 1].cache_control = { type: "ephemeral" };
         // The A2UI tool is offered while the session's catalog source is attached: the agent can then draw surfaces.
         const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;
-        const tools = ui ? [renderTool(ui)] : undefined;
+        // The surfaces update_ui can change: those the page says it shows (the studio's frame), then each drawn in this
+        // turn. The tool is offered only to a page that sends its surfaces.
+        const known = new Map(Object.entries(body.surfaces && typeof body.surfaces === "object" ? body.surfaces : {})
+          .filter(([id, v]) => /^[a-z0-9-]+$/.test(id) && Array.isArray(v?.components)).map(([id, v]) => [id, { components: v.components, data: v.data && typeof v.data === "object" ? v.data : {} }]));
+        const tools = ui ? [renderTool(ui), ...(known.size ? [updateTool(ui)] : [])] : undefined;
         const convo = [...messages];
         let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, failed = false, pending = false;
         for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
@@ -392,7 +425,7 @@ export function createPlaygroundGateway(root) {
           // The step is named by what the round produced: words, a surface to draw, or both.
           const words = turn.content.filter((b) => b.type === "text").map((b) => b.text).join(" ").split(/\s+/).filter(Boolean).length;
           const thought = turn.content.filter((b) => b.type === "thinking").map((b) => b.thinking).join(" ").split(/\s+/).filter(Boolean).length;
-          const drew = calls.filter((c) => c.name === "render_ui").map((c) => c.input?.surfaceId).filter(Boolean);
+          const drew = calls.filter((c) => c.name === "render_ui" || c.name === "update_ui").map((c) => c.input?.surfaceId).filter(Boolean);
           const wrote = words ? (round > 0 && !lastFailed ? `Followed up in ${n(words, "word")}` : `Wrote ${n(words, "word")}`) : "";
           const planned = drew.length ? (lastFailed ? `revised ${drew.join(", ")}` : `planned ${drew.join(", ")}`) : "";
           const did = [wrote, planned].filter(Boolean).join(", then ") || "Finished without text";
@@ -408,25 +441,33 @@ export function createPlaygroundGateway(root) {
           const results = [];
           for (const call of calls) {
             const checked = Date.now();
-            const problems = call.name === "render_ui" ? checkSurface(call.input, ui) : [`no tool ${call.name}`];
+            const update = call.name === "update_ui";
+            const base = update ? known.get(call.input?.surfaceId) : null;
+            const surface = update ? (base ? mergeSurface(base, call.input) : null) : call.input;
+            const problems = call.name === "render_ui" ? checkSurface(call.input, ui)
+              : update ? (base ? checkSurface(surface, ui) : [`surface ${call.input?.surfaceId} isn't drawn on this page; draw it with render_ui first`])
+              : [`no tool ${call.name}`];
             if (problems.length) {
               send({ type: "step", id: `ui-${call.id}`, label: `${call.input?.surfaceId || "The surface"} failed the catalog check`, status: "failed", time: secs(checked), brief: `${n(problems.length, "problem")} to fix`, detail: problems.slice(0, 12).join("\n") });
-              results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call render_ui again:\n- ${problems.slice(0, 12).join("\n- ")}` });
+              results.push({ type: "tool_result", tool_use_id: call.id, is_error: true, content: `The surface didn't pass the catalog. Fix these and call ${call.name} again:\n- ${problems.slice(0, 12).join("\n- ")}` });
             } else {
               surfaces++;
               // Each kind once, with its count when it repeats (TextField ×2), so the names add up to the total.
-              const counts = call.input.components.reduce((m, c) => m.set(c.component, (m.get(c.component) || 0) + 1), new Map());
+              known.set(surface.surfaceId, { components: surface.components, data: surface.data || {} });
+              const counts = surface.components.reduce((m, c) => m.set(c.component, (m.get(c.component) || 0) + 1), new Map());
               const kinds = [...counts].map(([k, c]) => (c > 1 ? `${k} ×${c}` : k));
               const bound = [];
               const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) bound.push(v.path); else Object.values(v).forEach(walk); } };
-              call.input.components.forEach(walk);
-              send({ type: "step", id: `ui-${call.id}`, label: `Drew ${call.input.surfaceId}`, status: "done", time: secs(checked), brief: `drew ${call.input.surfaceId}`, detail: [
-                `${n(call.input.components.length, "component")}: ${kinds.join(", ")}`,
+              surface.components.forEach(walk);
+              const edit = update ? `Changed ${n((call.input.components || []).length, "component")}${call.input.remove?.length ? `, removed ${call.input.remove.length}` : ""}` : "";
+              send({ type: "step", id: `ui-${call.id}`, label: `${update ? "Updated" : "Drew"} ${surface.surfaceId}`, status: "done", time: secs(checked), brief: `${update ? "updated" : "drew"} ${surface.surfaceId}`, detail: [
+                ...(edit ? [edit] : []),
+                `${n(surface.components.length, "component")}: ${kinds.join(", ")}`,
                 bound.length ? `Binds ${[...new Set(bound)].join(", ")}` : "Binds no data",
                 "Passed the catalog check",
               ].join("\n") });
-              send({ type: "ui", surfaceId: call.input.surfaceId, messages: toMessages(call.input) });
-              results.push({ type: "tool_result", tool_use_id: call.id, content: `Drew surface ${call.input.surfaceId}. The user sees it now; when they press a button its action comes back as their next message.` });
+              send({ type: "ui", surfaceId: surface.surfaceId, messages: toMessages(surface), ...(update ? { update: true } : {}) });
+              results.push({ type: "tool_result", tool_use_id: call.id, content: `${update ? "Updated" : "Drew"} surface ${surface.surfaceId}. The user sees it now; when they press a button its action comes back as their next message.` });
             }
           }
           lastFailed = results.some((r) => r.is_error);

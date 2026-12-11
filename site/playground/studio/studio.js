@@ -142,14 +142,14 @@ async function draw(f) {
 }
 
 function check(f, win) {
-  const found = f.errors.map((e) => ({ kind: "Catalog", rule: "catalog", detail: e }));
+  const found = [...(f.scopeFound || []), ...f.errors.map((e) => ({ kind: "Catalog", rule: "catalog", detail: e }))];
   if (current(f)) for (const r of win.audit()) for (const x of r.findings) found.push({ kind: r.kind, rule: x.rule || r.id, detail: [x.detail, x.where].filter(Boolean).join(" · "), node: x.node });
   f.found = found;
   badge(f);
   // The repair loop: the first check of a new drawing sends what it found back to the frame's thread, at most ROUNDS
   // times in a row, so a drawing that keeps failing stops and shows its findings instead of spending more turns.
   if (f.fresh && found.length && f.rounds < ROUNDS) {
-    const text = `The canvas checks found ${found.length} problem${found.length === 1 ? "" : "s"} in surface ${f.surfaceId} at ${f.width}px, tier ${f.tier}. Redraw the same surface with render_ui so they pass:\n${found.map((x) => `- ${x.kind} ${x.rule}: ${x.detail}`).join("\n")}`;
+    const text = `The canvas checks found ${found.length} problem${found.length === 1 ? "" : "s"} in surface ${f.surfaceId} at ${f.width}px, tier ${f.tier}. Fix them in the same surface (update_ui for the parts that change) so they pass:\n${found.map((x) => `- ${x.kind} ${x.rule}: ${x.detail}`).join("\n")}`;
     if (chat.repair(f.thread, text, `Fix ${found.length} canvas finding${found.length === 1 ? "" : "s"}`)) { f.rounds++; f.awaiting = true; }
   }
   f.fresh = false;
@@ -255,8 +255,8 @@ function stepVersion(f, d) {
   const v = Math.max(0, Math.min(f.versions.length - 1, f.v + d));
   if (v === f.v) return;
   f.v = v;
-  f.seed = true;  // the thread's history drew another version, so the next message carries this one's components
   f.picked = [];
+  f.scopeFound = [];
   paintProps();
   paintTarget();
   draw(f);
@@ -271,14 +271,20 @@ function duplicate(f) {
 // The agent's surfaces: a frame's thread draws into its frame; the board's thread draws a new frame for each surface,
 // or redraws the frame it made for that surface before. A new frame doesn't take the selection, so the board's chat
 // stays in view while it works.
-chatEl.addEventListener("nowind:surface", (e) => {
+board.addEventListener("nowind:surface", (e) => {  // chat.js sends it to the page's [data-canvas], the board
   const d = e.detail;
   let f = d.thread === BOARD
     ? frames.find((x) => x.from === BOARD && x.surfaceId === d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent", seed: true }, { focus: false })
     : frames.find((x) => x.thread === d.thread);
   if (!f) return;
+  f.scopeFound = f.scope ? scopeFindings(f.scope, d.messages) : [];
+  f.scope = null;
   pushVersion(f, d.messages);
-  Object.assign(f, { surfaceId: d.surfaceId, fresh: true, picked: [] });
+  Object.assign(f, { surfaceId: d.surfaceId, fresh: true });
+  // A pick stays while its components are still there, so a follow-up message changes the same part.
+  const left = new Set(partsOf(d.messages).components.map((c) => c.id));
+  f.picked = f.picked.filter((id) => left.has(id));
+  f.pickedKinds = f.picked.map((id) => kindOf(f, id));
   if (f.origin === "empty") f.origin = "agent";
   if (/^Frame \d+$/.test(f.name)) f.name = d.surfaceId;
   if (f.awaiting) f.awaiting = false; else f.rounds = 0;
@@ -298,6 +304,42 @@ chatEl.addEventListener("nowind:reveal", (e) => {
   if (f) reveal(f);
 });
 
+// A surface's parts: its components, the data its messages set, and each component's children by id (any prop that
+// names other components, children or a named slot).
+const partsOf = (messages) => {
+  const components = messages?.find((m) => m.updateComponents)?.updateComponents.components || [];
+  const data = Object.fromEntries((messages || []).filter((m) => m.updateDataModel && /^\/[^/]+$/.test(m.updateDataModel.path)).map((m) => [m.updateDataModel.path.slice(1), m.updateDataModel.value]));
+  return { components, data };
+};
+const kidsOf = (components) => {
+  const ids = new Set(components.map((c) => c.id));
+  return new Map(components.map((c) => [c.id, Object.entries(c).filter(([k]) => k !== "id").flatMap(([, v]) => (Array.isArray(v) ? v : [v])).filter((v) => typeof v === "string" && ids.has(v) && v !== c.id)]));
+};
+const subtree = (components, roots) => {
+  const kids = kidsOf(components), out = new Set();
+  const go = (id) => { if (out.has(id)) return; out.add(id); (kids.get(id) || []).forEach(go); };
+  roots.forEach(go);
+  return out;
+};
+// The scope check: after a message sent with components picked, every component that changed, appeared or went away
+// outside the picked ones and what they hold is a finding, so the repair loop asks the agent to put it back.
+function scopeFindings(scope, messages) {
+  const before = new Map(scope.before.map((c) => [c.id, JSON.stringify(c)]));
+  const now = partsOf(messages).components, after = new Map(now.map((c) => [c.id, JSON.stringify(c)]));
+  const inside = new Set([...subtree(scope.before, scope.picked), ...subtree(now, scope.picked)]);
+  const out = [];
+  for (const [id, json] of after) if (!inside.has(id) && before.get(id) !== json) out.push({ kind: "Scope", rule: "scope", node: before.has(id) ? id : undefined, detail: before.has(id) ? `${id} changed outside the picked ${scope.picked.join(", ")}; put it back as it was: ${before.get(id)}` : `${id} was added outside the picked ${scope.picked.join(", ")}; remove it` });
+  for (const id of before.keys()) if (!inside.has(id) && !after.has(id)) out.push({ kind: "Scope", rule: "scope", detail: `${id} was removed outside the picked ${scope.picked.join(", ")}; put it back as it was: ${before.get(id)}` });
+  return out;
+}
+
+// What the page sends with a frame's message, so update_ui can change the surface as it stands: the frame's surface.
+board.canvasSurfaces = (threadId) => {
+  const f = frames.find((x) => x.thread === threadId);
+  if (!f || !current(f)) return undefined;
+  return { [f.surfaceId]: partsOf(current(f)) };
+};
+
 // What the agent is told with each message of a thread: the board's rules, or the frame it belongs to and what is picked.
 board.canvasContext = (threadId) => {
   if (threadId === BOARD) return "[Canvas: this is the board's chat. Each surface you draw with render_ui becomes a new frame on the board; give each its own surfaceId. Drawing an earlier surfaceId again redraws that frame.]";
@@ -306,10 +348,10 @@ board.canvasContext = (threadId) => {
   const look = `${f.width}px wide, tier ${f.tier}${f.scheme ? `, ${f.scheme} mode` : ""}`;
   if (!current(f)) return `[Canvas: this chat belongs to an empty frame, "${f.name}" (${look}). Draw what the message asks for into it with render_ui and a new surfaceId.]`;
   const kinds = f.pickedKinds || [];
-  const picked = f.picked.length ? ` The user picked these components in it: ${f.picked.map((id, i) => `${id}${kinds[i] ? ` (${kinds[i]})` : ""}`).join(", ")}. Change only those and what they hold; keep every other component and id as it is.` : "";
-  const now = f.seed ? ` Its components now: ${JSON.stringify(current(f).find((m) => m.updateComponents)?.updateComponents.components)}` : "";
-  f.seed = false;
-  return `[Canvas: this chat belongs to the frame showing surface ${f.surfaceId} (${look}). Change that surface: call render_ui with surfaceId ${f.surfaceId} and the whole surface.${picked}${now}]`;
+  const picked = f.picked.length ? ` The user picked these components in it: ${f.picked.map((id, i) => `${id}${kinds[i] ? ` (${kinds[i]})` : ""}`).join(", ")}. Change only those and what they hold, with update_ui; every other component stays exactly as it is.` : "";
+  // Remember the pick and the surface it was made on, for the scope check of the drawing that answers it.
+  f.scope = f.picked.length ? { picked: [...f.picked], before: partsOf(current(f)).components } : null;
+  return `[Canvas: this chat belongs to the frame showing surface ${f.surfaceId} (${look}). Change that surface: update_ui with surfaceId ${f.surfaceId} for an edit to part of it, render_ui for a new design.${picked} Its components now: ${JSON.stringify(partsOf(current(f)).components)}]`;
 };
 
 // Insert: the catalog's blocks and patterns as the trees it holds, and each component from its contract's first example.
