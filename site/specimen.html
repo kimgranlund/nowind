@@ -30,29 +30,6 @@
     background: var(--bg);
     color: var(--fg);
   }
-  #spec-tools {
-    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md);
-    padding: var(--space-xs) var(--space-md);
-    background: var(--bg); border-bottom: 1px solid var(--border-weak);
-  }
-  #spec-tools h1 {
-    margin: 0; font-family: var(--title--font-family); font-size: var(--title);
-    line-height: var(--title--line-height); font-weight: var(--title--font-weight);
-  }
-  #spec-tools nav { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); flex: 1; }
-  #spec-tools a { color: var(--fg-weak); text-decoration: none; font-size: var(--caption); }
-  #spec-tools a:hover { color: var(--fg); }
-  .modes { display: flex; gap: var(--space-3xs); }
-  .modes button {
-    font: inherit; font-size: var(--label); font-weight: var(--label--font-weight);
-    height: var(--control-height); padding: 0 var(--text-edge);
-    border: 1px solid var(--border); border-radius: 6px;
-    background: var(--component-weak); color: var(--fg); cursor: pointer;
-  }
-  .modes button:hover { background: var(--component); border-color: var(--border-strong); }
-  .modes button[aria-pressed="true"] { background: var(--solid-accent-1); color: var(--on-solid-accent-1); border-color: transparent; }
-  .vw { font-family: var(--font-mono); font-size: var(--mono-sm); color: var(--fg-weak); }
-
   main { padding: var(--space-lg) var(--space-md) var(--space-3xl); max-width: 1440px; margin: 0 auto; }
   section { margin-bottom: var(--space-2xl); scroll-margin-top: calc(2 * var(--shell-header-height) + var(--space-md)); }
   section > h2 {
@@ -198,15 +175,7 @@
 </div>
 </dialog>
 <!--/nowind:top-->
-<div id="spec-tools">
-  <nav id="nav"></nav>
-  <span class="vw" id="vw"></span>
-  <div class="modes" role="group" aria-label="Color mode">
-    <button type="button" data-mode="auto" aria-pressed="true">Auto</button>
-    <button type="button" data-mode="light" aria-pressed="false">Light</button>
-    <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
-  </div>
-</div>
+<nav id="nav" aria-label="Sections" class="flex items-center gap-6 px-6 border-b border-neutral-4 overflow-x-auto scrollbar-none"></nav>
 <main id="main"></main>
 <!--nowind:bottom-->
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
@@ -261,7 +230,7 @@ function section(id, kicker, title, intro) {
   s.append(el("span", { class: "kick" }, kicker), el("h2", {}, title));
   if (intro) s.append(el("p", {}, intro));
   main.append(s);
-  nav.append(el("a", { href: "#" + id }, title));
+  nav.append(el("a", { href: "#" + id, class: "shrink-0 py-3 whitespace-nowrap no-underline fg-neutral-11 hover:fg-accent-1-12 text-base font-medium transition-colors" }, title));
   return s;
 }
 
@@ -272,7 +241,6 @@ const fmt = (n) => (Math.round(n * 10) / 10).toString() + "px";
 
 const live = [];
 function refresh() {
-  document.getElementById("vw").textContent = innerWidth + "px wide";
   for (const f of live) f();
 }
 
@@ -603,16 +571,10 @@ function buildUtilities() {
   apply();
 }
 
-for (const b of document.querySelectorAll(".modes button")) {
-  b.addEventListener("click", () => {
-    const mode = b.dataset.mode;
-    if (mode === "auto") document.documentElement.removeAttribute("data-color-mode");
-    else document.documentElement.setAttribute("data-color-mode", mode);
-    document.querySelectorAll("iframe.reset-demo").forEach(syncFrameMode);
-    for (const o of document.querySelectorAll(".modes button")) o.setAttribute("aria-pressed", String(o === b));
-    refresh();
-  });
-}
+new MutationObserver(() => {
+  document.querySelectorAll("iframe.reset-demo").forEach(syncFrameMode);
+  refresh();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-color-mode", "style"] });
 addEventListener("resize", refresh);
 addEventListener("load", build);
 </script>
