@@ -438,6 +438,16 @@ console.log(cut.join(" "));`;
     for (const t of targets) if (!existsSync(join(root, t))) errors.push(`package.json: names ${t}, which doesn't exist. Fix: the path, or the script that writes it.`);
   }
 
+  // The colour roles are worked out on every scope the geometry is, so a palette set on a scoped region reaches them.
+  {
+    const scopesOf = (file) => {
+      const m = /^(:root(?:, *\.[\w-]+)+) *\{/m.exec(readFileSync(join(root, file), "utf8"));
+      return m ? m[1].split(",").map((x) => x.trim()).sort().join(", ") : "";
+    };
+    const geometry = scopesOf("src/theme/theme.geometry.css"), roles = scopesOf("src/theme/theme.colors.css");
+    if (geometry !== roles) errors.push(`src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
+  }
+
   // 4. Generated files match what the scripts write.
   const tmp = mkdtempSync(join(tmpdir(), "nowind-check-"));
   try {
@@ -507,6 +517,7 @@ const BREAKS = [
   ["token purge that drops a token another reads", "scripts/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "scripts/purge.mjs --self-test"],
   ["package version out of step with the changelog", "package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "package.json: version 0.0.1"],
   ["link address typed as a plain string", "contracts/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
+  ["roles declared on the root alone", "src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

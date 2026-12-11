@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A brand per region.** The colour roles are declared on every scope (`scope`, `tier-*`) as well as the root, so a palette step set on a scoped region reaches its role classes and element defaults (a submit button, a checked box), not only its raw steps. Before, a region's own brand changed `bg-accent-1-9` and left `bg-solid-accent-1` and the defaults on the root's.
+
 - **Prose scope.** `class="prose"` or `data-prose` on a container spaces everything inside it like a document, at any depth, so a CMS's or Markdown's output reads as one with no class on each element: blocks a flow gap apart, a larger gap above a heading, indented lists, and styled `blockquote`, `pre`, inline `code`, `figcaption` and images. A classless `main`, `article`, `section` or `dialog` draws a `blockquote` or `pre` among its children too. Every look reads a token (`--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg`, …).
 
 - **A2UI links are checked like images.** Link's `href` is a `url` now, so the runtime drops a `javascript:` address instead of rendering it, and `data:` is allowed only for images (`data:image/…`). `scripts/contracts.mjs` fails any contract whose `href`, `src`, `poster`, `action` or `formaction` reads a prop or field that isn't a `url`.

@@ -9,7 +9,7 @@
 @import "./colors-semantic/success.css";
 @import "./colors-semantic/info.css";
 
-:root {
+:root, .scope, .tier-product, .tier-content, .tier-brand {
   --neutral-surface: var(--neutral-a2);
 
   --neutral-indicator: var(--neutral-9);

@@ -459,7 +459,17 @@ It keeps a rule's text as it was, so a purged file is the same CSS with rules mi
 
 ## Customise
 
-Most changes are a token or two, set after the stylesheet in `:root` (or on any region, to change only that part of the page):
+Most changes are a token or two, set after the stylesheet in `:root`. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. On a region that is not a scope, only the raw steps (`bg-accent-1-9`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
+
+```css
+.partner { --accent-1-9: var(--colors-crimson-9); --accent-1-10: var(--colors-crimson-10); /* … */ }
+```
+
+```html
+<section class="partner scope">…</section>
+```
+
+At the root:
 
 ```css
 :root {

@@ -1159,7 +1159,7 @@
   --info-contrast: var(--info-contrast-white);
 }
 
-:root {
+:root, .scope, .tier-product, .tier-content, .tier-brand {
   --neutral-surface: var(--neutral-a2);
 
   --neutral-indicator: var(--neutral-9);
