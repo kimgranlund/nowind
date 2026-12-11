@@ -216,7 +216,62 @@
     {
       "token": "--flow-gap",
       "fallback": "var(--space-md)",
-      "use": "Space between blocks in a classless main, article, section or dialog"
+      "use": "Space between blocks in a classless main, article, section or dialog, and in a prose scope (.prose or [data-prose])"
+    },
+    {
+      "token": "--prose-heading-gap",
+      "fallback": "var(--space-xl)",
+      "use": "Space above a heading that follows a block in a prose scope"
+    },
+    {
+      "token": "--list-indent",
+      "fallback": "var(--space-md)",
+      "use": "Inline start padding of a list in a prose scope"
+    },
+    {
+      "token": "--list-gap",
+      "fallback": "var(--space-3xs)",
+      "use": "Space between the items of a list, and above a nested list, in a prose scope"
+    },
+    {
+      "token": "--quote-padding",
+      "fallback": "var(--space-sm)",
+      "use": "Inline start padding of a blockquote in a prose scope, or with no class in a classless main, article, section or dialog"
+    },
+    {
+      "token": "--quote-border",
+      "fallback": "var(--border-weak)",
+      "use": "The rule beside a blockquote"
+    },
+    {
+      "token": "--quote-color",
+      "fallback": "var(--fg-weak)",
+      "use": "A blockquote's text colour"
+    },
+    {
+      "token": "--pre-padding",
+      "fallback": "var(--space-sm)",
+      "use": "Padding of a pre in a prose scope, or with no class in a classless main, article, section or dialog"
+    },
+    {
+      "token": "--pre-radius",
+      "fallback": "var(--radius-sm)",
+      "use": "Corner of a pre"
+    },
+    {
+      "token": "--pre-bg",
+      "fallback": "var(--neutral-a2)",
+      "use": "Fill of a pre"
+    },
+    {
+      "token": "--code-bg",
+      "fallback": "var(--neutral-a3)",
+      "use": "Fill of inline code (code outside a pre) in a prose scope"
+    },
+    {
+      "token": "--caption-color",
+      "fallback": "var(--fg-weak)",
+      "use": "Text colour of a figcaption in a prose scope"
     },
     {
       "token": "--form-gap",

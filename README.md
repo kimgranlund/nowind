@@ -338,7 +338,7 @@ Plain structure does the rest, where the element has no class:
 | Write | Get |
 |---|---|
 | `<main>` | A centred page with page padding |
-| `<main>`, `<article>`, `<section>`, `<dialog>` | Their children spaced a flow gap apart, and a main's sections a section gap |
+| `<main>`, `<article>`, `<section>`, `<dialog>` | Their children spaced a flow gap apart, and a main's sections a section gap; a `<blockquote>` or `<pre>` among them is drawn as a quote or a code block |
 | `<header>` in `body` or `main` | A row: title at the start, actions at the end (wrap two or more actions in a `<div>`, which becomes a button row) |
 | `<table>` | Full width; in a `<div>` of its own, it scrolls sideways when narrow |
 | `<button aria-label="…">` with no class, holding only an `<i>` or `<svg>` | A square icon button |
@@ -349,6 +349,8 @@ Plain structure does the rest, where the element has no class:
 | `role="status"`, `"alert"`, `"note"` | An info, danger or neutral note |
 | `<div role="group">` of `aria-pressed` buttons | A segmented control; name it with `aria-label` on the group |
 | `data-tone="danger"` (or accent, success, warning, info, neutral) on a button or note | That tone, so a destructive button needs no class |
+
+Content you don't write element by element (a CMS's body, rendered Markdown) goes in a prose scope: `class="prose"` or `data-prose` on its container, at any depth, classed or not (WordPress's `.entry-content`, an Astro `<article>`). Inside it every block is spaced a flow gap apart, a heading after a block a larger gap, lists are indented, and `blockquote`, `pre`, inline `code`, `figure` captions and images are styled. Each look reads a token you may set (`--flow-gap`, `--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg` and the rest in the [element defaults](https://kimgranlund.github.io/nowind/site/docs/reference.html)), and any class on an element inside still wins.
 
 The element looks (buttons, fields, checks, links, labels, table cells) apply whether or not an element has classes: a class replaces only the properties it sets. The structure rules in this table apply only to an element with no class, so classing a `section`, `form` or `div` turns off its spacing or row; give it the utilities you want instead.
 

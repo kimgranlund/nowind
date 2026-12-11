@@ -33,6 +33,16 @@
   :where(main:not([class])) { display: block; max-inline-size: var(--page-width, var(--container-max)); margin-inline: auto; padding: var(--page-padding, var(--page-margin)); }
   :where(main, article, section, dialog):where(:not([class])) > :where(* + *) { margin-block-start: var(--flow-gap, var(--space-md)); }
   :where(main:not([class])) > :where(* + section) { margin-block-start: var(--section-gap, var(--space-xl)); }
+  :where(.prose, [data-prose]) :where(* + :is(p, ul, ol, dl, pre, blockquote, figure, table, hr, details, div, section, aside, img, video, iframe)) { margin-block-start: var(--flow-gap, var(--space-md)); }
+  :where(.prose, [data-prose]) :where(* + :is(h1, h2, h3, h4, h5, h6)) { margin-block-start: var(--prose-heading-gap, var(--space-xl)); }
+  :where(.prose, [data-prose]) :where(:is(h1, h2, h3, h4, h5, h6) + *) { margin-block-start: var(--flow-gap, var(--space-md)); }
+  :where(.prose, [data-prose]) :where(ul, ol):where(:not([role="list"])) { padding-inline-start: var(--list-indent, var(--space-md)); }
+  :where(.prose, [data-prose]) :where(li + li, li > :is(ul, ol)) { margin-block-start: var(--list-gap, var(--space-3xs)); }
+  :where(.prose, [data-prose]) :where(img, video) { max-inline-size: 100%; block-size: auto; }
+  :where(:where(main, article, section, dialog):where(:not([class])) > blockquote:not([class]), :is(.prose, [data-prose]) blockquote) { padding-inline-start: var(--quote-padding, var(--space-sm)); border-inline-start: calc(var(--border-width) * 2) solid var(--quote-border, var(--border-weak)); color: var(--quote-color, var(--fg-weak)); }
+  :where(:where(main, article, section, dialog):where(:not([class])) > pre:not([class]), :is(.prose, [data-prose]) pre) { padding: var(--pre-padding, var(--space-sm)); border-radius: var(--pre-radius, var(--radius-sm)); background-color: var(--pre-bg, var(--neutral-a2)); font-size: var(--text-sm); overflow-x: auto; }
+  :where(:is(.prose, [data-prose]) :not(pre) > code) { padding-inline: 0.25em; border-radius: var(--radius-xs); background-color: var(--code-bg, var(--neutral-a3)); font-size: 0.9em; }
+  :where(:is(.prose, [data-prose]) figcaption) { margin-block-start: var(--space-2xs); font-size: var(--text-sm); color: var(--caption-color, var(--fg-weak)); }
   :where(body, main):where(:not([class])) > :where(header:not([class])) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--header-gap, var(--space-sm)); }
   :where(table:not([class])) { inline-size: var(--table-width, 100%); }
   :where(div:not([class]):has(> table:only-child)) { overflow-x: auto; }

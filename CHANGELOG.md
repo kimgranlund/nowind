@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Prose scope.** `class="prose"` or `data-prose` on a container spaces everything inside it like a document, at any depth, so a CMS's or Markdown's output reads as one with no class on each element: blocks a flow gap apart, a larger gap above a heading, indented lists, and styled `blockquote`, `pre`, inline `code`, `figcaption` and images. A classless `main`, `article`, `section` or `dialog` draws a `blockquote` or `pre` among its children too. Every look reads a token (`--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg`, …).
+
 - **A2UI links are checked like images.** Link's `href` is a `url` now, so the runtime drops a `javascript:` address instead of rendering it, and `data:` is allowed only for images (`data:image/…`). `scripts/contracts.mjs` fails any contract whose `href`, `src`, `poster`, `action` or `formaction` reads a prop or field that isn't a `url`.
 
 - **On npm as `nowind-ui`.** `npm install nowind-ui` gives the same `dist/` as a release: `import "nowind-ui"` for the core, `nowind-ui/dist/…` for any part, and the purge as `npx nowind-purge`. Each release tag publishes it, with npm provenance. Nowind is now MIT licensed.
