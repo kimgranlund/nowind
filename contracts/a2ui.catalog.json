@@ -1018,6 +1018,80 @@
       ],
       "additionalProperties": false
     },
+    "ChatList": {
+      "type": "object",
+      "description": "A titled column of conversations, newest first: each row its title and when it last moved on one line, the last message cut to one line under it, and a count of unread answers; the open one is washed with the accent. Not for when the places are fixed sections of an app, not conversations: use SidebarNav.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/ComponentId"
+        },
+        "component": {
+          "const": "ChatList"
+        },
+        "label": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The column's title, and the navigation's name."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "The conversation's title."
+              },
+              "href": {
+                "type": "string",
+                "description": "Where it opens."
+              },
+              "preview": {
+                "type": "string",
+                "description": "The last message, cut to one line."
+              },
+              "time": {
+                "type": "string",
+                "description": "When it last moved (09:41, Yesterday), or what it is doing (Working)."
+              },
+              "count": {
+                "type": "number",
+                "description": "Answers not yet read."
+              }
+            },
+            "required": [
+              "label",
+              "href"
+            ]
+          },
+          "description": "The conversations, newest first."
+        },
+        "value": {
+          "$ref": "#/$defs/DynamicString",
+          "description": "The open conversation's title, bound. Bind it to a {path} and the surface writes what is entered back to the data model."
+        },
+        "frame": {
+          "enum": [
+            "card",
+            "flush"
+          ],
+          "description": "card (a boxed panel) or flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar).",
+          "default": "card"
+        },
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "Sent instead of following the link when it is set."
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "CheckBox": {
       "type": "object",
       "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
@@ -15402,6 +15476,7 @@
     "Carousel": "components/carousel.json",
     "CellInput": "components/cell-input.json",
     "Chart": "components/chart.json",
+    "ChatList": "components/chat-list.json",
     "CheckBox": "components/checkbox.json",
     "ChoicePicker": "components/choice-group.json",
     "Citation": "components/citation.json",

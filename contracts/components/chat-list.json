@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "chat-list",
+  "name": "Chat list",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "ChatList",
+    "bind": {
+      "value": "current"
+    }
+  },
+  "description": "A titled column of conversations, newest first: each row its title and when it last moved on one line, the last message cut to one line under it, and a count of unread answers; the open one is washed with the accent.",
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "The column's title, and the navigation's name.",
+      "required": true
+    },
+    "items": {
+      "type": "items",
+      "description": "The conversations, newest first.",
+      "required": true,
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "The conversation's title.",
+          "required": true
+        },
+        "href": {
+          "type": "url",
+          "description": "Where it opens.",
+          "required": true
+        },
+        "preview": {
+          "type": "string",
+          "description": "The last message, cut to one line."
+        },
+        "time": {
+          "type": "string",
+          "description": "When it last moved (09:41, Yesterday), or what it is doing (Working)."
+        },
+        "count": {
+          "type": "number",
+          "description": "Answers not yet read."
+        }
+      }
+    },
+    "value": {
+      "type": "string",
+      "description": "The open conversation's title, bound."
+    },
+    "frame": {
+      "type": "enum",
+      "values": [
+        "card",
+        "flush"
+      ],
+      "default": "card",
+      "description": "card (a boxed panel) or flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar)."
+    }
+  },
+  "root": {
+    "part": "root",
+    "element": "nav",
+    "class": "flex flex-col gap-1 p-inset bg-neutral-1",
+    "attrs": {
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "heading",
+        "element": "span",
+        "class": "ps-4 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11",
+        "text": "{label}"
+      },
+      {
+        "part": "row",
+        "element": "a",
+        "each": "items",
+        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state hover:fg-accent-1-11 current:bg-accent-1-4 current:fg-accent-1-12 text-base fg-neutral-12",
+        "attrs": {
+          "href": "{item.href}",
+          "data-value": "{item.label}",
+          "aria-current": "{?item.label=@value:page:false}"
+        },
+        "children": [
+          {
+            "part": "text",
+            "element": "span",
+            "class": "grow min-w-0 flex flex-col gap-1",
+            "children": [
+              {
+                "part": "top",
+                "element": "span",
+                "class": "flex items-baseline justify-between gap-4",
+                "children": [
+                  {
+                    "part": "name",
+                    "element": "span",
+                    "class": "min-w-0 truncate text-base",
+                    "text": "{item.label}"
+                  },
+                  {
+                    "part": "time",
+                    "element": "span",
+                    "class": "shrink-0 text-sm fg-neutral-11 tabular-nums",
+                    "when": "item.time",
+                    "text": "{item.time}"
+                  }
+                ]
+              },
+              {
+                "part": "preview",
+                "element": "span",
+                "class": "truncate text-sm fg-neutral-11",
+                "when": "item.preview",
+                "text": "{item.preview}"
+              }
+            ]
+          },
+          {
+            "part": "count",
+            "element": "span",
+            "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none",
+            "when": "item.count",
+            "attrs": {
+              "aria-label": "{item.count} unread"
+            },
+            "text": "{item.count}"
+          }
+        ]
+      }
+    ],
+    "variants": {
+      "frame": {
+        "card": "w-full max-w-form rounded-md border border-neutral-2",
+        "flush": "grow"
+      }
+    }
+  },
+  "states": {
+    "current": {
+      "trigger": "aria-current=page on the open conversation"
+    },
+    "hover": {
+      "trigger": ":hover"
+    }
+  },
+  "events": {
+    "navigate": "click"
+  },
+  "a11y": {
+    "role": "navigation",
+    "name": "Its title (aria-label).",
+    "keyboard": "Tab moves between the conversations."
+  },
+  "alternatives": [
+    {
+      "use": "sidebar-nav",
+      "when": "the places are fixed sections of an app, not conversations"
+    }
+  ],
+  "examples": [
+    {
+      "id": "recent",
+      "props": {
+        "label": "Chats",
+        "value": "Pricing page copy",
+        "items": [
+          {
+            "label": "Pricing page copy",
+            "href": "#",
+            "preview": "Three plans, each with its own note under the price.",
+            "time": "Working"
+          },
+          {
+            "label": "Settings row with a switch",
+            "href": "#",
+            "preview": "A settings row is a title and its help text on the start side.",
+            "time": "09:41",
+            "count": 2
+          },
+          {
+            "label": "Which classes make a button the control height?",
+            "href": "#",
+            "preview": "h-8 px-4, with a border width so it sizes like a field.",
+            "time": "Yesterday"
+          }
+        ]
+      }
+    }
+  ]
+}

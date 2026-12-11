@@ -26,6 +26,34 @@
   const MAX_BUSY = 3;
   const threads = new Map();
   let syncComposer = () => {};
+  // The feed stays pinned to its end while the reader is there; scrolled up, it stays put and Jump to latest appears,
+  // marked when something new arrives below. Each thread keeps its own place. The log itself is quiet (aria-live off),
+  // since a streamed answer rewrites its text many times a second; a status line says each finished turn once.
+  const jump = document.createElement("button");
+  jump.type = "button";
+  jump.hidden = true;
+  jump.className = "sticky bottom-0 self-center shrink-0 inline-flex items-center h-8 ps-0 pe-4 rounded-full border border-neutral-6 bg-neutral-1 shadow-sm state fg-neutral-12 hover:fg-accent-1-11 text-base cursor-pointer";
+  jump.innerHTML = '<i class="icon size-8 p-1.5 -ms-px ph ph-arrow-down"></i><span data-jump-label>Jump to latest</span>';
+  scroller.append(jump);
+  scroller.setAttribute("aria-live", "off");
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.className = "sr-only";
+  root.append(status);
+  const announce = (text) => { status.textContent = ""; setTimeout(() => { status.textContent = text; }, 50); };
+  const AT_END = 32;
+  const atEnd = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= AT_END;
+  const showJump = (fresh) => {
+    jump.hidden = cur.pinned;
+    if (fresh !== undefined) jump.querySelector("[data-jump-label]").textContent = fresh ? "New messages below" : "Jump to latest";
+  };
+  const toEnd = () => { scroller.scrollTop = scroller.scrollHeight; cur.pinned = true; showJump(false); };
+  scroller.addEventListener("scroll", () => {
+    cur.pinned = atEnd();
+    cur.top = scroller.scrollTop;
+    showJump(cur.pinned ? false : undefined);
+  }, { passive: true });
+  jump.addEventListener("click", toEnd);
   const thread = (id) => {
     let t = threads.get(id);
     if (t) return t;
@@ -33,8 +61,8 @@
     el.className = "grow flex flex-col gap-6";
     el.dataset.thread = id;
     el.hidden = true;
-    scroller.append(el);
-    t = { id, el, history: [], busy: null, pending: null, status: "idle", failed: false };
+    scroller.insertBefore(el, jump);
+    t = { id, el, history: [], busy: null, pending: null, status: "idle", failed: false, pinned: true, top: 0 };
     threads.set(id, t);
     if (session) empty(t);
     return t;
@@ -49,7 +77,12 @@
     root.dispatchEvent(new CustomEvent("nowind:thread", { detail: { id: t.id, status } }));
     if (t === cur) syncComposer();
   };
-  const follow = (t) => { if (t === cur) scroller.scrollTop = scroller.scrollHeight; };
+  // Something was added to thread t: keep its end in view if the reader is there, or say there is more below.
+  const follow = (t) => {
+    if (t !== cur) return;
+    if (cur.pinned) { scroller.scrollTop = scroller.scrollHeight; cur.top = scroller.scrollTop; }
+    else showJump(true);
+  };
 
   const md = (text) => {
     const out = [];
@@ -130,9 +163,9 @@
     };
     return {
       el,
-      step(s) { steps.set(s.id, s); paint(); },
+      step(s) { steps.set(s.id, s); paint().then(() => follow(t)); },
       finish(duration) { total = duration ?? 0; paint(); },
-      delta(t) { text += t; el.querySelector("[data-text]").innerHTML = md(text); follow(t); },
+      delta(piece) { text += piece; el.querySelector("[data-text]").innerHTML = md(text); follow(t); },
       get prose() { return text; },
       done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; a.hidden = !text; },
       halt() {
@@ -321,6 +354,8 @@
   async function ask(text, shown = text, t = cur) {
     userBubble(shown, t);
     const view = agentTurn(t);
+    view.el.setAttribute("aria-busy", "true");
+    if (t === cur) toEnd();
     const ctrl = new AbortController();
     t.busy = ctrl;
     t.failed = false;
@@ -337,6 +372,12 @@
       if (ctrl.signal.aborted) view.halt(); else view.error(String(e.message || e));
     } finally {
       t.busy = null;
+      view.el.removeAttribute("aria-busy");
+      // One announcement per finished turn, for the thread on screen: its first words, or what went wrong.
+      if (t === cur) {
+        const words = view.prose.trim().replace(/```[\s\S]*?(```|$)/g, " code ").replace(/[`*#]/g, "").replace(/\s+/g, " ");
+        announce(t.failed ? `${session.labels.agent}: the answer failed.` : ctrl.signal.aborted ? `${session.labels.agent}: stopped.` : `${session.labels.agent}: ${words.length > 160 ? words.slice(0, 157) + "…" : words || "done."}`);
+      }
       setStatus(t, t.failed ? "error" : "idle");
       if (mode === "replay") prefill();
       // A repair that waited, this thread's first, then any other thread's, as turns free up.
@@ -446,10 +487,12 @@
   root.chatReady = new Promise((r) => (ready = r));
   root.chat = {
     use(id) {
+      if (cur) cur.top = scroller.scrollTop;
       cur = thread(id);
       for (const x of threads.values()) x.el.hidden = x !== cur;
       syncComposer();
-      scroller.scrollTop = scroller.scrollHeight;
+      scroller.scrollTop = cur.pinned ? scroller.scrollHeight : cur.top;
+      showJump(false);
     },
     status: (id) => threads.get(id)?.status || "idle",
     history: (id) => threads.get(id)?.history || [],

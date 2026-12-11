@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Chat list.** A new component (`contracts/components/chat-list.json`, `ChatList` in the A2UI catalog): conversations newest first, each row its title and time on one line, the last message cut to one line under it, and an unread count; the open one is washed with the accent.
+- **Agent chat follows the reader.** The conversation stays pinned to its end only while you are there: scrolled up, it stays put and a Jump to latest button appears, saying New messages below when an answer arrives. Each thread in the design studio keeps its own place. The log no longer reads every streamed word aloud: a status line announces each finished answer once, and a turn is `aria-busy` while it streams.
+
 ## 0.43.0 (2026-12-10)
 
 - **The A2UI runtime ships in `dist/`.** `dist/js/a2ui.js` (with `render.mjs`, `chart-geometry.mjs` and `schema.mjs` beside it) renders A2UI surfaces on any page, and `loadCatalog()` reads `dist/nowind.catalog.json`, the catalog with every contract embedded, in one request. Import it from the CDN at a tag.

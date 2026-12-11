@@ -1839,6 +1839,13 @@ COMPONENTS += [
         "use": ["Name the tool as the agent calls it, and what it acted on in a few words.", "Open a failed call, so its error shows; keep finished ones closed.", "A run of several calls reads better as a trace."],
         "avoid": ["Raw output pages long; trim it and link to the whole."],
     },
+    {
+        "slug": "chat-list", "since": "unreleased", "name": "Chat list", "icon": "ph-chats", "group": "Agent",
+        "summary": "A column of conversations, newest first: each row its title and when it last moved, the last message cut to one line, and a count of answers not yet read. <code>aria-current=\"page\"</code> marks the open one, and <code>current:</code> washes it with the accent.",
+        "html": drawn("chat-list", "recent"),
+        "use": ["Put a working conversation's state where its time goes (Working), so the list says which are still answering.", "Cut the title and the preview to one line each (<code>truncate</code>); the row keeps one height.", "In an app shell's sidebar, <code>frame</code> flush fills the column."],
+        "avoid": ["Timestamps to the second; the hour, or the day once it is past.", "A preview of the agent's tool calls; show what was said."],
+    },
 ]
 
 
