@@ -31,7 +31,6 @@
     color: var(--fg);
   }
   #spec-tools {
-    position: sticky; top: var(--shell-header-height); z-index: 2;
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md);
     padding: var(--space-xs) var(--space-md);
     background: var(--bg); border-bottom: 1px solid var(--border-weak);
@@ -55,7 +54,7 @@
   .vw { font-family: var(--font-mono); font-size: var(--mono-sm); color: var(--fg-weak); }
 
   main { padding: var(--space-lg) var(--space-md) var(--space-3xl); max-width: 1440px; margin: 0 auto; }
-  section { margin-bottom: var(--space-2xl); }
+  section { margin-bottom: var(--space-2xl); scroll-margin-top: calc(2 * var(--shell-header-height) + var(--space-md)); }
   section > h2 {
     margin: 0 0 var(--space-2xs);
     font-family: var(--heading-md--font-family); font-size: var(--heading-md);
