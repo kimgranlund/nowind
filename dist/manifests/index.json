@@ -27,6 +27,11 @@
       "description": "Element defaults, in the defaults layer (after reset, before styles): buttons, text fields, selects, textareas, checkboxes, radios, sliders, links, labels, table cells and dialogs take styled defaults wherever they are. Classless structure is styled too: main (the page), form (stacked parts), a div of buttons (a row), small after a field (help), role status, alert and note (notes), a role group of aria-pressed buttons (segmented), and data-tone on a button or note. Each value reads a token with a fallback; the tokens are not declared anywhere, so setting one on :root or on any region takes effect, and the fallback follows the element's scope and tier. Your CSS in @layer styles beats the defaults, and so does any utility class. Every selector is :where(), so a utility class on the element always wins; the defaults fill only the properties its classes leave unset, so a utility-built control inside the region can still pick up a default it does not set. A button takes the primary fill only with an explicit type=submit; an untyped button in a form submits but stays neutral."
     },
     {
+      "file": "tokens.lock.json",
+      "source": "src/theme/tokens.lock.json",
+      "description": "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node scripts/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one."
+    },
+    {
       "file": "theme.behaviour.manifest.json",
       "source": "src/theme/theme.behaviour.manifest.json",
       "description": "The behaviour contract: what each interactive element must do in each state, and how the change moves. Nowind styles state through markup (aria-pressed, aria-selected, aria-current, aria-expanded, open, aria-invalid, disabled) and the variants that read it, plus the state layer (state) for hover and press. The examples lint checks the static rules; node scripts/review.mjs behaviour forces each state on every interactive element in headless Chromium (CSS.forcePseudoState over the DevTools protocol) and compares computed styles."

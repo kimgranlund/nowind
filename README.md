@@ -503,7 +503,28 @@ At the root:
 | Motion | `--motion-duration`, `--motion-easing` |
 | Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries blue, violet, plum, crimson, slate, red, amber, green and indigo |
 
-For more than that (your own palettes, type scale or geometry), change the theme itself: see [Changing the theme](#changing-the-theme), or replace `nowind.theme.min.css` with your own file that defines the tokens the manifests in `src/theme/` and `generated/theme/` list.
+### The token interface
+
+Every token is one of three kinds, marked under `interface` in each manifest (`dist/manifests/`):
+
+- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--text-base`, `--F`, `--fluid`, `--radius-units`, `--border-width`, the four fonts, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
+- **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
+- **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
+
+An input or public token, once released, stays: it is deprecated first, and still declared until the release its deprecation entry names, in [`src/theme/tokens.lock.json`](src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `scripts/check.mjs` fails a change that drops one without it.
+
+A brand is a short file that sets inputs only, linked after the stylesheet ([`examples/brand.css`](examples/brand.css), `nowind-ui/brand.example.css`):
+
+```css
+:root {
+  --accent-1-1: var(--colors-crimson-1);   /* … through --accent-1-12, and --accent-1-a1 … a12 */
+  --font-body: "Söhne", "Inter", system-ui, sans-serif;
+  --radius-units: 3;
+  --button-radius: 9999px;
+}
+```
+
+Set the same inputs on a `scope` or `tier-*` region to brand only that region. For more than inputs reach (your own palettes, type scale or geometry), change the theme itself: see [Changing the theme](#changing-the-theme).
 
 ## Changing the theme
 

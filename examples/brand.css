@@ -1,0 +1,32 @@
+:root {
+  --accent-1-1: var(--colors-crimson-1);
+  --accent-1-2: var(--colors-crimson-2);
+  --accent-1-3: var(--colors-crimson-3);
+  --accent-1-4: var(--colors-crimson-4);
+  --accent-1-5: var(--colors-crimson-5);
+  --accent-1-6: var(--colors-crimson-6);
+  --accent-1-7: var(--colors-crimson-7);
+  --accent-1-8: var(--colors-crimson-8);
+  --accent-1-9: var(--colors-crimson-9);
+  --accent-1-10: var(--colors-crimson-10);
+  --accent-1-11: var(--colors-crimson-11);
+  --accent-1-12: var(--colors-crimson-12);
+  --accent-1-a1: var(--colors-crimson-a1);
+  --accent-1-a2: var(--colors-crimson-a2);
+  --accent-1-a3: var(--colors-crimson-a3);
+  --accent-1-a4: var(--colors-crimson-a4);
+  --accent-1-a5: var(--colors-crimson-a5);
+  --accent-1-a6: var(--colors-crimson-a6);
+  --accent-1-a7: var(--colors-crimson-a7);
+  --accent-1-a8: var(--colors-crimson-a8);
+  --accent-1-a9: var(--colors-crimson-a9);
+  --accent-1-a10: var(--colors-crimson-a10);
+  --accent-1-a11: var(--colors-crimson-a11);
+  --accent-1-a12: var(--colors-crimson-a12);
+  --font-body: "Söhne", "Inter", system-ui, sans-serif;
+  --font-heading: "Söhne Breit", "Inter Tight", system-ui, sans-serif;
+  --radius-units: 3;
+  --border-width: 2px;
+  --button-radius: 9999px;
+  --motion-duration: 120ms;
+}

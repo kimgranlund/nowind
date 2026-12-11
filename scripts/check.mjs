@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md states. Usage:
 //   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy sixty ways, several at once, and confirm each check fails;
+//   node scripts/check.mjs --self-test  break a copy over ninety ways (and run a few controls it must accept), several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
+//   node scripts/check.mjs --lock-tokens  add every input and public token the manifests mark to src/theme/tokens.lock.json (never removes one)
 //   node scripts/check.mjs --font-link  online: Inter Field pins the Inter file Google's stylesheet serves (release.mjs runs it)
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -114,6 +115,91 @@ function fieldFaceLinkErrors(themeCss, googleCss) {
   const served = block && (block.match(/url\(([^)]+)\)/) || [])[1];
   if (!served) return ["src/fonts.css: Google's stylesheet serves no latin, normal Inter file. Fix: check the font import URL."];
   return served === pinned ? [] : [`src/fonts.css: Inter Field pins ${pinned}, but Google now serves ${served} for latin Inter. Fix: pin the new file (and its unicode-range).`];
+}
+
+// A manifest pattern as a regular expression: {a,b} a set, {1..12} a number, -N a number, {palette}, {status} and {role}
+// the colour and type-role manifests' names, any other {name} one part. Null when nothing in it is fixed or bounded
+// (--{role} alone would match every token).
+function patternRegex(p, vocab) {
+  let bounded = false;
+  const src = p.replace(/[.,|]+$/, "").replace(/\{([^}]*)\}|-N(?=-|$)/g, (all, x) => {
+    if (x === undefined) { bounded = true; return "-\\d+"; }
+    if (/^\d+\.\.\d+$/.test(x)) { bounded = true; return "\\d+"; }
+    if (x.includes(",")) { bounded = true; return `(${x.split(",").join("|")})`; }
+    if (vocab[x]) { bounded = true; return `(${vocab[x].join("|")})`; }
+    return "[a-z0-9-]+";
+  });
+  return bounded || /[a-zA-Z0-9]/.test(p.replace(/\{[^}]*\}/g, "").replace(/-N(?=-|$)/g, "")) ? new RegExp("^" + src + "$") : null;
+}
+
+// The token interface: the inputs and public tokens each manifest marks under interface, expanded over the tokens the
+// theme declares (and the colour library files it imports) and the element defaults' tokens, which no CSS declares.
+const INTERFACE_MANIFESTS = ["src/theme/theme.colors.manifest.json", "src/theme/theme.geometry.manifest.json", "src/theme/theme.type-roles.manifest.json",
+  "generated/theme/theme.typography.manifest.json", "generated/theme/theme.space.manifest.json", "generated/theme/theme.shadows.manifest.json",
+  "generated/theme/theme.motion.manifest.json", "generated/nowind.defaults.manifest.json"];
+const LOCK = "src/theme/tokens.lock.json";
+function tokenInterface(root) {
+  const errors = [];
+  const read = (f) => JSON.parse(readFileSync(join(root, f), "utf8"));
+  const colors = read("src/theme/theme.colors.manifest.json");
+  const vocab = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: read("src/theme/theme.type-roles.manifest.json").roles.map((r) => r.role.slice(2)) };
+  const files = [...["src/theme", "generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
+    ...readdirSync(join(root, "src/theme/colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "src/theme/colors-semantic", n))];
+  for (const f of [...files]) for (const m of readFileSync(f, "utf8").matchAll(/@import\s+"([^"]*colors-raw\/[^"]+\.css)"/g)) files.push(join(dirname(f), m[1]));
+  const universe = new Set();
+  for (const f of new Set(files)) if (existsSync(f)) for (const m of readFileSync(f, "utf8").matchAll(/(--[\w-]+)\s*:/g)) universe.add(m[1]);
+  const defaults = read("generated/nowind.defaults.manifest.json").tokens.map((t) => t.token);
+  for (const t of defaults) universe.add(t);
+  const inputs = new Set(), pub = new Set();
+  for (const f of INTERFACE_MANIFESTS) {
+    const marks = read(f).interface;
+    if (!marks) { errors.push(`${f}: has no interface block. Fix: mark its inputs and public tokens (an empty list when it has none).`); continue; }
+    for (const kind of ["inputs", "public"]) for (const p of marks[kind] || []) {
+      const re = patternRegex(p, vocab) || new RegExp("^" + p + "$");
+      const hits = [...universe].filter((t) => re.test(t));
+      if (!hits.length) errors.push(`${f}: interface.${kind} names ${p}, which matches no token. Fix: name a token the theme declares, or drop the mark.`);
+      for (const t of hits) (kind === "inputs" ? inputs : pub).add(t);
+    }
+  }
+  for (const t of inputs) pub.delete(t);
+  return { errors, inputs, public: pub, defaults, universe };
+}
+
+// The released interface: every input and public token, in the lock, kept until a deprecation entry lets it go.
+function interfaceErrors(root) {
+  const { errors, inputs, public: pub, universe: known } = tokenInterface(root);
+  const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+  const semver = (v) => String(v).split(".").map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
+  if (!existsSync(join(root, LOCK))) return [...errors, `${LOCK}: missing. Fix: node scripts/check.mjs --lock-tokens.`];
+  const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
+  const gone = new Map((lock.deprecated || []).map((d) => [d.token, d]));
+  for (const d of lock.deprecated || []) {
+    if (!d.since || !d.use || !d.removeIn) errors.push(`${LOCK}: the deprecation of ${d.token} lacks since, use or removeIn. Fix: give all three.`);
+    if (!lock.inputs.includes(d.token) && !lock.public.includes(d.token)) errors.push(`${LOCK}: deprecates ${d.token}, which the interface never held. Fix: drop the entry.`);
+    if (d.removeIn && semver(version) < semver(d.removeIn) && !known.has(d.token)) errors.push(`${LOCK}: ${d.token} is deprecated until ${d.removeIn}, but the theme no longer declares it (package.json is ${version}). Fix: keep it, as an alias of ${d.use || "its replacement"}, until ${d.removeIn}.`);
+  }
+  for (const [kind, now] of [["inputs", inputs], ["public", pub]]) for (const t of lock[kind]) {
+    if (gone.has(t)) continue;
+    if (kind === "inputs" ? !inputs.has(t) : !inputs.has(t) && !pub.has(t)) errors.push(`${LOCK}: ${kind === "inputs" ? "input" : "public token"} ${t} disappeared from the interface without a deprecation entry. Fix: keep it (an alias is enough), or add {token, since, use, removeIn} to deprecated in ${LOCK}.`);
+  }
+  const example = join(root, "examples/brand.css");
+  if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
+  for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node scripts/check.mjs --lock-tokens, which adds it (and never removes one).`);
+  return errors;
+}
+
+// Adds every input and public token the manifests mark to the lock; never removes or narrows one.
+function lockTokens(root) {
+  const { errors, inputs, public: pub } = tokenInterface(root);
+  if (errors.length) return errors;
+  const path = join(root, LOCK);
+  const lock = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { description: "", inputs: [], public: [], deprecated: [] };
+  lock.description = "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node scripts/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one.";
+  lock.inputs = [...new Set([...lock.inputs, ...inputs])].sort();
+  lock.public = [...new Set([...lock.public, ...pub])].filter((t) => !lock.inputs.includes(t)).sort();
+  lock.deprecated ||= [];
+  writeFileSync(path, JSON.stringify(lock, null, 2) + "\n");
+  return [];
 }
 
 function check(root) {
@@ -238,18 +324,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   const colors = JSON.parse(readFileSync(join(root, "src", "theme", "theme.colors.manifest.json"), "utf8"));
   const roles = JSON.parse(readFileSync(join(root, "src", "theme", "theme.type-roles.manifest.json"), "utf8")).roles.map((r) => r.role.slice(2));
   const VOCAB = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: roles };
-  const shapes = [];
-  for (const p of new Set(docText.match(/--[a-zA-Z0-9{},.|-]*(\{[^}]*\}|-N\b|-N-)[a-zA-Z0-9{},.|-]*/g) || [])) {
-    let bounded = false;
-    const src = p.replace(/[.,|]+$/, "").replace(/\{([^}]*)\}|-N(?=-|$)/g, (all, x) => {
-      if (x === undefined) { bounded = true; return "-\\d+"; }
-      if (/^\d+\.\.\d+$/.test(x)) { bounded = true; return "\\d+"; }
-      if (x.includes(",")) { bounded = true; return `(${x.split(",").join("|")})`; }
-      if (VOCAB[x]) { bounded = true; return `(${VOCAB[x].join("|")})`; }
-      return "[a-z0-9-]+";
-    });
-    if (bounded || /[a-zA-Z0-9]/.test(p.replace(/\{[^}]*\}/g, "").replace(/-N(?=-|$)/g, ""))) shapes.push(new RegExp("^" + src + "$"));
-  }
+  const shapes = [...new Set(docText.match(/--[a-zA-Z0-9{},.|-]*(\{[^}]*\}|-N\b|-N-)[a-zA-Z0-9{},.|-]*/g) || [])].map((p) => patternRegex(p, VOCAB)).filter(Boolean);
   const themeCss = [...["src/theme", "generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
     ...readdirSync(join(root, "src", "theme", "colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "src", "theme", "colors-semantic", n))];
   const seen = new Set();
@@ -261,6 +336,9 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
       if (!named.has(t) && !shapes.some((r) => r.test(t))) errors.push(`${rel(file)}: declares ${t}, which no manifest names or matches. Fix: add it (or its pattern) to the manifest in the same change.`);
     }
   }
+
+  // 4b. The token interface holds: no released input or public token disappears without a deprecation entry.
+  errors.push(...interfaceErrors(root));
 
   // 5. Controls share one recipe: every interactive element sized as a control has a border width (transparent on solid
   // or ghost fills, never border-0), a radius class and control padding. Examples have no control classes, so this covers the site's own chrome.
@@ -415,7 +493,7 @@ console.log(cut.join(" "));`;
     const covers = (f) => [...refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || rowDirs.some((d) => f.startsWith(d));
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist", "examples"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: AGENTS.md doesn't name it. Fix: add it to the table in "Where things live".`);
     for (const r of refs) {
@@ -562,6 +640,11 @@ const BREAKS = [
   ["scroll-state variant with no container", "scripts/component_docs.py", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],
   ["first-line row at another size", "scripts/component_docs.py", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
   ["hover that keeps the text colour", "site/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
+  ["public token removed without a deprecation", "src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
+  ["input dropped from its manifest's marks", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],
+  ["deprecated token removed before its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.46.0", "use": "--max-w-text", "removeIn": "999.0.0" }]')]], null, "--max-w-form is deprecated until 999.0.0, but the theme no longer declares it"],
+  ["control: deprecated token removed in its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')]], null, "!--max-w-form"],
+  ["brand example setting an internal token", "examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 
@@ -570,13 +653,21 @@ function runBreak([name, file, mutate, expect]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
   try {
     cpSync(repo, tmp, { recursive: true, filter: (p) => !p.includes(`${join(repo, ".git")}`) });
-    const target = join(tmp, file);
-    const before = existsSync(target) ? readFileSync(target, "utf8") : "";
-    const after = mutate(before);
-    if (after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation did not apply` };
-    writeFileSync(target, after);
+    // A break may change several files: file is then a list of [file, change] pairs.
+    for (const [f, change] of Array.isArray(file) ? file : [[file, mutate]]) {
+      const target = join(tmp, f);
+      const before = existsSync(target) ? readFileSync(target, "utf8") : "";
+      const after = change(before);
+      if (after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation of ${f} did not apply` };
+      writeFileSync(target, after);
+    }
     const errors = check(tmp);
     if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
+    // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
+    if (expect.startsWith("!")) {
+      const hit = errors.find((e) => e.includes(expect.slice(1)));
+      return hit ? { ok: false, line: `FAIL  self-test control "${name}" was flagged: ${hit}` } : { ok: true, line: `PASS  self-test control "${name}" is accepted` };
+    }
     const hit = errors.find((e) => e.includes(expect));
     return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
   } finally {
@@ -585,7 +676,12 @@ function runBreak([name, file, mutate, expect]) {
 }
 
 const single = process.argv.indexOf("--self-test-break");
-if (process.argv.includes("--font-link")) {
+if (process.argv.includes("--lock-tokens")) {
+  const errors = lockTokens(repo);
+  for (const e of errors) console.log(e);
+  if (!errors.length) { const l = JSON.parse(readFileSync(join(repo, LOCK), "utf8")); console.log(`${LOCK}: ${l.inputs.length} inputs, ${l.public.length} public, ${l.deprecated.length} deprecated`); }
+  process.exitCode = errors.length ? 1 : 0;
+} else if (process.argv.includes("--font-link")) {
   // Online: compare Inter Field's pinned file with the one Google's stylesheet serves today.
   const themeCss = readFileSync(join(repo, "src/fonts.css"), "utf8");
   const url = (themeCss.match(/@import url\("(https:\/\/fonts\.googleapis\.com[^"]+)"\)/) || [])[1];
@@ -603,7 +699,7 @@ if (process.argv.includes("--font-link")) {
   // The pass is keyed on every file the checks can read (all but git's, the review's output and local settings) and
   // every file a break changes. A key that passed before on this machine is skipped, unless --force.
   const skip = new Set([".git", "node_modules", "review", ".claude", ".env", ".DS_Store"]);
-  const keyed = [...readdirSync(repo).filter((n) => !skip.has(n)).flatMap((n) => (statSync(join(repo, n)).isDirectory() ? walk(join(repo, n)) : [join(repo, n)])).filter((p) => !p.endsWith(".DS_Store")), ...BREAKS.map((b) => join(repo, b[1]))];
+  const keyed = [...readdirSync(repo).filter((n) => !skip.has(n)).flatMap((n) => (statSync(join(repo, n)).isDirectory() ? walk(join(repo, n)) : [join(repo, n)])).filter((p) => !p.endsWith(".DS_Store")), ...BREAKS.flatMap((b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]).map((f) => join(repo, f)))];
   const hash = createHash("sha256");
   for (const f of [...new Set(keyed)].sort()) hash.update(`${relative(repo, f)}\0`).update(existsSync(f) ? readFileSync(f) : "").update("\0");
   const stamp = join(tmpdir(), `nowind-selftest-${hash.digest("hex").slice(0, 20)}.ok`);

@@ -1,6 +1,15 @@
 {
   "file": "theme.type-roles.css",
   "description": "Nowind type roles, after massimo-v4 (packages/ui/src/fonts.ts typeRoles). Each role is a --{role} size that points at a t-shirt size, with Tailwind v4-style companions: --{role}--line-height, --font-weight, --font-family, --letter-spacing, and --font-variant-numeric / --text-transform / --font-style where the role needs them.",
+  "interface": {
+    "note": "The token interface. inputs: tokens you may set, stable across minor releases. public: tokens you may read with var() and rely on (every input is also public). Every other token here is internal and may change in any release. Patterns: {a,b} a set, {1..12} a number, {palette} and {role} the names in the colour and type-role manifests, {name} any part. Once released, an input or public token stays, or gets an entry in deprecated in src/theme/tokens.lock.json (checked).",
+    "inputs": [],
+    "public": [
+      "--{role}",
+      "--{role}--{name}",
+      "--font-control"
+    ]
+  },
   "source": "massimo-v4 packages/ui/src/fonts.ts (archived; the live kit is maison-repo packages/ui-kit)",
   "depends": [
     "theme.typography.css (--text-*, --kicker-*, --font-*, --tracking-*)"

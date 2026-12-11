@@ -13,6 +13,30 @@
     "colors-semantic/info.css": "Imports indigo; defines --info-1..12, --info-a1..a12 and the --info-contrast values."
   },
   "description": "Nowind colour theme: colors-semantic/ maps colour families from colors-raw/ to nine palettes (accent-1, accent-2, accent-3, accent-4, neutral, danger, warning, success, info); theme.colors.css maps those to usage roles. Every value uses light-dark(), so light and dark mode come from color-scheme (colors-raw/globals.css).",
+  "interface": {
+    "note": "The token interface. inputs: tokens you may set, stable across minor releases. public: tokens you may read with var() and rely on (every input is also public). Every other token here is internal and may change in any release. Patterns: {a,b} a set, {1..12} a number, {palette} and {role} the names in the colour and type-role manifests, {name} any part. Once released, an input or public token stays, or gets an entry in deprecated in src/theme/tokens.lock.json (checked).",
+    "inputs": [
+      "--{palette}-{1..12}",
+      "--{palette}-a{1..12}",
+      "--{palette}-contrast",
+      "--state-{hover,focus,selected,active}"
+    ],
+    "public": [
+      "--colors-{name}-{1..12}",
+      "--colors-{name}-a{1..12}",
+      "--neutral-0",
+      "--{palette}-contrast-{white,black}",
+      "--{palette}-{surface,indicator,track}",
+      "--{bg,component,border,solid,fg}",
+      "--{bg,component,border,solid,fg}-{weak,strong,subtle,inverse}",
+      "--{bg,component,border,solid,fg}-{palette}",
+      "--{bg,component,border,solid,fg}-{palette}-{weak,strong,subtle}",
+      "--fg-inverse-weak",
+      "--on-solid",
+      "--on-solid-{palette}",
+      "--scrim"
+    ]
+  },
   "palettes": {
     "accent-1": {
       "file": "colors-semantic/accent-1.css",

@@ -1,6 +1,30 @@
 {
   "file": "theme.geometry.css",
   "description": "Nowind geometry: every length derives from one input, --F, after Affine UI. At the root --F is the body size (--text-base: fluid, 14px at a 360px viewport to 18px at 1240px, or the root size at every width when --fluid is 0), so controls, radii, icons and shadows grow with the type. A .scope sets --F to its own font size (1em), so a part of the page can be pinned or resized.",
+  "interface": {
+    "note": "The token interface. inputs: tokens you may set, stable across minor releases. public: tokens you may read with var() and rely on (every input is also public). Every other token here is internal and may change in any release. Patterns: {a,b} a set, {1..12} a number, {palette} and {role} the names in the colour and type-role manifests, {name} any part. Once released, an input or public token stays, or gets an entry in deprecated in src/theme/tokens.lock.json (checked).",
+    "inputs": [
+      "--F",
+      "--radius-units",
+      "--border-width"
+    ],
+    "public": [
+      "--radius-{2xs,xs,sm,md,lg,xl}",
+      "--container-{sm,md,lg,xl,2xl,max,wide}",
+      "--breakpoint-{sm,md,lg,xl,2xl}",
+      "--max-w-{text,form}",
+      "--{surface,dialog,region}-padding",
+      "--page-margin",
+      "--{field,row,group,section}-gap",
+      "--gutter",
+      "--inset",
+      "--control-height",
+      "--control-height-{sm,lg}",
+      "--control-padding",
+      "--icon-{sm,md,lg}",
+      "--icon-box"
+    ]
+  },
   "source": "affine-ui tokens/control, tokens/levels, tokens/tiers, tokens/radius",
   "scopes": {
     "selector": ":root, .scope, .tier-product, .tier-content, .tier-brand",

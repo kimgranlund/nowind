@@ -71,7 +71,7 @@ put("nowind.catalog.runtime.json", JSON.stringify(lean) + "\n");
 // The manifests, flat, with an index naming each and what it describes.
 const MANIFESTS = [
   "generated/classes.manifest.json", "generated/components.manifest.json", "generated/nowind.manifest.json",
-  "generated/nowind.recipes.manifest.json", "generated/nowind.defaults.manifest.json",
+  "generated/nowind.recipes.manifest.json", "generated/nowind.defaults.manifest.json", "src/theme/tokens.lock.json",
   ...["src/theme", "generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".manifest.json")).sort().map((n) => `${d}/${n}`)),
 ];
 rmSync(join(dist, "manifests"), { recursive: true, force: true });
