@@ -605,7 +605,7 @@ COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-id" class="text-sm font-semibold">Account ID</label>
-    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-neutral-5 hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-transparent text-base cursor-text transition">
+    <div class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm border border-neutral-5 focus-within:border-accent-1-8 bg-transparent text-base cursor-text transition">
       <i class="icon ph ph-identification-card fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-id" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-11 tabular-nums" value="AC-20481" readonly>
       <i class="icon ph ph-lock-simple fg-neutral-8 size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>

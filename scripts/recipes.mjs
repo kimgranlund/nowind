@@ -120,7 +120,7 @@ const targetsChild = (sel, name) => new RegExp(`\\.${name}(?![\\w-])[^\\s>+~]*\\
 function emit(nodes, tokens, name, keep = () => true, base = null) {
   const out = [];
   for (const n of nodes) {
-    if (n.type === "at") { const kids = emit(n.kids, tokens, name, keep); if (kids.length) out.push(`${n.head} {\n${kids.map((k) => "  " + k.replace(/\n/g, "\n  ")).join("\n")}\n}`); continue; }
+    if (n.type === "at") { const kids = emit(n.kids, tokens, name, keep, base); if (kids.length) out.push(`${n.head} {\n${kids.map((k) => "  " + k.replace(/\n/g, "\n  ")).join("\n")}\n}`); continue; }
     if (n.type !== "rule") continue;
     // A compound of two classes of the stack (.select-base.h-7) holds on the recipe's one class (.select-sm).
     // A size recipe's compound with its base's class (.select-base.h-7) holds on the pair (.select.select-sm).

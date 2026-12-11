@@ -1883,7 +1883,7 @@
   :where(button, select, input) { white-space: nowrap; }
   :where(a, button, summary, input, select, textarea, label, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"]) { transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, translate, scale, rotate; transition-duration: var(--motion-duration); transition-timing-function: var(--motion-easing); }
   :where(*) { margin: 0; }
-  :where(.cursor-text) > :where(input, textarea) { margin-inline-start: -1px; text-indent: 1px; }
+  :where(.cursor-text) > :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"])) { margin-inline-start: -1px; text-indent: 1px; }
   :where(button) { padding: 0; background-color: transparent; }
   :where(legend) { padding: 0; }
   :where(:not(select):is(.h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-6, .min-h-6, .h-7, .min-h-7, .h-8, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
