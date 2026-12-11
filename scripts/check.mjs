@@ -492,6 +492,7 @@ const BREAKS = [
   ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
   ["runtime copy out of step", "dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "dist/js/a2ui.js: differs from what the scripts write"],
   ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],
+  ["token purge that drops a token another reads", "scripts/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "scripts/purge.mjs --self-test"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

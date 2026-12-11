@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Purge tokens.** `--tokens` also drops every theme token no kept rule reads, following tokens that read other tokens; a docs page comes to 14 to 17 KiB gzipped, from 25 to 30 with rules alone. Tokens your own CSS, markup or scripts name (`var(--accent-1-9)`, `--neutral-${step}`) stay when those files are passed as content.
+
 ## 0.45.0 (2026-12-11)
 
 - **Purge.** `dist/js/nowind.purge.mjs` cuts a stylesheet down to the classes your files use, with only Node's own modules: `node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out nowind.css`. A Nowind docs page comes to 25 to 30 KiB gzipped, from the core's 68 KiB. Classes a template fills in keep every class they could make, `--keep` keeps names built at run time, and pages drawn by the A2UI runtime pass the catalog and `dist/js/` as content.

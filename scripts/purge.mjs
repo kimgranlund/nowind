@@ -4,7 +4,7 @@
 // original text of what it keeps, so a kept rule is byte for byte what it was and nothing is reprinted. No dependencies:
 // only Node's own modules, so it runs from a copy (dist/nowind.purge.mjs) with nothing installed.
 //
-//   node nowind.purge.mjs <css> <content…> [--keep 'tier-*,material-*'] [--out file]
+//   node nowind.purge.mjs <css> <content…> [--keep 'tier-*,material-*'] [--tokens] [--out file]
 //
 // Content is files or folders (searched for .html, .htm, .js, .mjs, .cjs, .jsx, .ts, .tsx, .vue, .svelte, .astro, .md,
 // .json, .php, .erb, .twig, .liquid, .njk). Every file is read whole, so classes built in strings count. A page drawn by
@@ -15,6 +15,10 @@
 // functional pseudo-classes one branch is enough. A selector with no class is always kept, so the theme, the reset and
 // the element defaults stay whole. @keyframes, @property, @font-face and the @layer order statements are kept as they
 // are; an @scope is kept when its root's classes are used; any other block whose rules are all dropped goes too.
+//
+// --tokens also drops every custom property (theme token) no kept rule reads, following var() through tokens that read
+// other tokens. A token the content names (`var(--accent-1-9)` in your own CSS or a style attribute, `--x` in a script)
+// stays, so pass your own stylesheets as content; --keep '--brand-*' keeps tokens by pattern.
 //
 //   node scripts/purge.mjs --self-test   every dist/*.css kept whole when every class is used, purging twice changes
 //                                        nothing, and a page's purge keeps its rules and drops the others
@@ -254,10 +258,87 @@ function files(path, out = [], walked = false) {
   return out;
 }
 
-export function purge(css, candidates, keep = []) {
-  const patterns = keep.map((k) => new RegExp("^" + k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$"));
+// Split a declaration block at top-level semicolons, each piece keeping its own semicolon.
+function declarations(body) {
+  const out = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(body, i) - 1; continue; }
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (c === ";" && depth === 0) { out.push(body.slice(start, i + 1)); start = i + 1; }
+  }
+  if (start < body.length) out.push(body.slice(start));
+  return out;
+}
+
+const varRefs = (text) => [...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
+const customName = (decl) => /^\s*(--[\w-]+)\s*:/.exec(decl)?.[1] || null;
+
+// Visit every style rule, @keyframes and other verbatim block in a stylesheet; `rule(prelude, body)` returns the new
+// body (or null to drop the rule), `verbatim(text)` sees a block kept as it is. Returns the stylesheet rebuilt.
+function eachRule(s, rule, verbatim) {
+  let out = "", i = 0;
+  while (i < s.length) {
+    const end = preludeEnd(s, i);
+    if (end >= s.length) { out += s.slice(i); break; }
+    if (s[end] !== "{") { out += s.slice(i, end + 1); i = end + 1; continue; }
+    const close = blockEnd(s, end), prelude = s.slice(i, end), body = s.slice(end + 1, close), at = prelude.trim();
+    i = close + 1;
+    if (at[0] === "@") {
+      const name = /^@([\w-]+)/.exec(at)?.[1].toLowerCase() || "";
+      if (VERBATIM.has(name)) { verbatim(prelude + "{" + body + "}"); out += prelude + "{" + body + "}"; continue; }
+      const inner = eachRule(body, rule, verbatim);
+      if (inner.trim() || !body.trim()) out += prelude + "{" + inner + "}";
+      continue;
+    }
+    const next = rule(prelude, body);
+    if (next !== null) out += prelude + "{" + next + "}";
+  }
+  return out;
+}
+
+// Drop every custom property no kept rule reads: the seeds are what the rules' own values read (var() outside a custom
+// property), what the content names (`--x` in markup, a script or the reader's own CSS) and `keep`; a custom property
+// that is read keeps every custom property its value reads, through any number of steps.
+export function pruneTokens(css, named = new Set(), keep = []) {
+  const graph = new Map(), seeds = new Set();
+  const add = (name, refs) => { if (!graph.has(name)) graph.set(name, new Set()); for (const r of refs) graph.get(name).add(r); };
+  eachRule(css, (prelude, body) => {
+    for (const d of declarations(body)) { const n = customName(d); if (n) add(n, varRefs(d.slice(d.indexOf(":") + 1))); else for (const r of varRefs(d)) seeds.add(r); }
+    return body;
+  }, (text) => { for (const r of varRefs(text)) seeds.add(r); });
+  const patterns = keep.map(toPattern);
+  for (const name of graph.keys()) if (named.has(name) || patterns.some((p) => p.test(name))) seeds.add(name);
+  const used = new Set(), todo = [...seeds];
+  while (todo.length) { const n = todo.pop(); if (used.has(n)) continue; used.add(n); for (const r of graph.get(n) || []) todo.push(r); }
+  return eachRule(css, (prelude, body) => {
+    const parts = declarations(body);
+    const kept = parts.filter((d) => { const n = customName(d); return !n || used.has(n); });
+    if (kept.length === parts.length) return body;
+    if (!kept.some((d) => d.trim() && d.trim() !== ";")) return null;
+    return kept.join("");
+  }, () => {});
+}
+
+// The custom property names content mentions, as names and as patterns (`--neutral-${step}`).
+export function contentTokens(text, names = new Set(), patterns = new Set()) {
+  for (const m of text.matchAll(/--[\w-]*(?:(?:\$\{[^{}]{1,60}\}|\{[^{}\s"'`<>]{1,40}\})[\w-]*)*/g)) {
+    if (/[{}]/.test(m[0])) { const p = m[0].replace(/\$?\{[^{}]*\}/g, "*"); if (/^--[a-z][\w-]*\*/i.test(p)) patterns.add(p); }
+    else if (m[0].length > 2) names.add(m[0].replace(/-+$/, (t) => (m[0].length - t.length > 2 ? "" : t)));
+  }
+  return { names, patterns };
+}
+
+const toPattern = (k) => new RegExp("^" + k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+
+export function purge(css, candidates, keep = [], tokens = null) {
+  const patterns = keep.map(toPattern);
   const used = (name) => candidates.has(name) || patterns.some((p) => p.test(name));
-  return purgeBlock(css, used);
+  const rules = purgeBlock(css, used);
+  return tokens ? pruneTokens(rules, tokens.names, [...keep, ...tokens.patterns]) : rules;
 }
 
 function selfTest() {
@@ -293,6 +374,13 @@ function selfTest() {
   ok(!purge(core, new Set()).includes("@scope (.material-glass)"), "an @scope whose root is unused is dropped");
   const commented = "/* a */ @media (width>1px){.flex{display:flex}.grid{display:grid}} /* .grid */ .block{display:block}";
   ok(purge(commented, new Set(["flex"])) === "/* a */ @media (width>1px){.flex{display:flex}}", "a comment before a rule is kept as a gap, not read as its selector");
+  const tokenCss = "@layer a;:root{--a:1;--b:var(--a);--c:2;--d:var(--c)}.x{color:var(--b)}@keyframes k{to{opacity:var(--e)}}:root{--e:3;--f:4}";
+  ok(pruneTokens(tokenCss) === "@layer a;:root{--a:1;--b:var(--a);}.x{color:var(--b)}@keyframes k{to{opacity:var(--e)}}:root{--e:3;}", "--tokens drops what no rule reads and keeps what a kept token reads");
+  ok(pruneTokens(tokenCss, new Set(["--f"])).endsWith("--f:4}") && pruneTokens(tokenCss, new Set(), ["--c*"]).includes("--c:2"), "--tokens keeps a token the content names, and one --keep matches");
+  const all = readFileSync(join(dist, "nowind.all.min.css"), "utf8"), allNames = new Set(all.match(/--[\w-]+/g));
+  ok(pruneTokens(all, allNames) === all, "--tokens keeps nowind.all.min.css whole when every token is named");
+  const slim = purge(core, contentCandidates(page), [], contentTokens(page));
+  ok(slim.length < once.length * 0.8 && /--accent-1-11:/.test(slim) && /--spacing:/.test(slim) && !/--warning-a7:/.test(slim), `--tokens keeps the tokens a page's rules read and drops the rest (${once.length} → ${slim.length} bytes)`);
   console.log(failed ? `purge self-test: ${failed} failed` : "purge self-test: every check passed");
   process.exit(failed ? 1 : 0);
 }
@@ -303,17 +391,21 @@ if (isMain) {
   if (args.includes("--self-test")) selfTest();
   else {
     const opt = (name) => { const i = args.indexOf(name); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
+    const tokensAt = args.indexOf("--tokens"), tokens = tokensAt >= 0 ? { names: new Set(), patterns: new Set() } : null;
+    if (tokensAt >= 0) args.splice(tokensAt, 1);
     const outFile = opt("--out"), keep = (opt("--keep") || "").split(",").map((s) => s.trim()).filter(Boolean);
     const [cssFile, ...content] = args;
     if (!cssFile || !content.length) {
-      console.error("usage: node nowind.purge.mjs <css> <content files or folders…> [--keep 'tier-*'] [--out file]");
+      console.error("usage: node nowind.purge.mjs <css> <content files or folders…> [--keep 'tier-*'] [--tokens] [--out file]");
       process.exit(2);
     }
+    const missing = [cssFile, ...content].filter((p) => !existsSync(p));
+    if (missing.length) { console.error(`purge: no such file or folder: ${missing.join(", ")}`); process.exit(2); }
     const css = readFileSync(cssFile, "utf8"), candidates = new Set(), patterns = new Set(keep);
     let n = 0;
-    for (const c of content) for (const f of files(c)) { const text = readFileSync(f, "utf8"); contentCandidates(text, candidates); contentPatterns(text, patterns); n++; }
+    for (const c of content) for (const f of files(c)) { const text = readFileSync(f, "utf8"); contentCandidates(text, candidates); contentPatterns(text, patterns); if (tokens) contentTokens(text, tokens.names, tokens.patterns); n++; }
     if (!n) { console.error(`purge: no content file read from ${content.join(", ")}; nothing written. Name the files or folders your classes are in (folders are searched for ${[...EXT].join(" ")}; a file named directly is always read)`); process.exit(1); }
-    const result = purge(css, candidates, [...patterns]);
+    const result = purge(css, candidates, [...patterns], tokens && { names: tokens.names, patterns: [...tokens.patterns] });
     if (outFile) { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, result); } else process.stdout.write(result);
     const gz = (s) => gzipSync(s).length;
     const bytes = (s) => Buffer.byteLength(s);

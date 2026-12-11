@@ -429,6 +429,7 @@ Give it the stylesheet, then the files or folders your classes are in (HTML, JS 
 
 - **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
 - **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `dist/nowind.catalog.json` and `dist/js/` as content too.
+- **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 14 to 17 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
 - **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
 
 It keeps a rule's text as it was, so a purged file is the same CSS with rules missing, in the same order and layers.
