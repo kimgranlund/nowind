@@ -108,6 +108,7 @@ Nowind is a stylesheet, not a package: there is nothing to install from npm and 
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
 5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), `dist/nowind.roles.min.css` for the role classes, and `dist/nowind.shorthands.min.css` for markup written with the older one-class lengths (`control-sm`, `h-control`).
 6. **Check a page** with the linter ([Check your page](#check-your-page)).
+7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)).
 
 **Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer styles`, so a utility class wins over them. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
 
@@ -415,6 +416,22 @@ python3 scripts/templates.py --lint-file page.html
 The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
+
+## Purge
+
+The core is 68 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:
+
+```bash
+node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
+```
+
+Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 26 to 31 KiB gzipped, the theme's 16 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
+
+- **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
+- **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `dist/nowind.catalog.json` and `dist/js/` as content too.
+- **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
+
+It keeps a rule's text as it was, so a purged file is the same CSS with rules missing, in the same order and layers.
 
 ## Variants
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Purge.** `dist/js/nowind.purge.mjs` cuts a stylesheet down to the classes your files use, with only Node's own modules: `node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out nowind.css`. A Nowind docs page comes to 26 to 31 KiB gzipped, from the core's 68 KiB. Classes a template fills in keep every class they could make, `--keep` keeps names built at run time, and pages drawn by the A2UI runtime pass the catalog and `dist/js/` as content.
+
 ## 0.44.0 (2026-12-10)
 
 - **Chat list.** A new component (`contracts/components/chat-list.json`, `ChatList` in the A2UI catalog): conversations newest first, each row its title and time on one line, the last message cut to one line under it, and an unread count; the open one is washed with the accent.

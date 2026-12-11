@@ -87,7 +87,7 @@ const GENERATED = [
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
-  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js"].map((n) => `dist/js/${n}`),
+  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs"].map((n) => `dist/js/${n}`),
   "dist/nowind.catalog.json",
   "dist/manifests/index.json",
   ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
@@ -302,6 +302,14 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
   }
 
+  // The purge keeps every dist stylesheet whole when every class is used, and a page's purge keeps its rules.
+  try {
+    execFileSync("node", [join(root, "scripts", "purge.mjs"), "--self-test"], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  } catch (e) {
+    const fails = String(e.stdout || "").split("\n").filter((l) => l.startsWith("FAIL"));
+    errors.push(`scripts/purge.mjs --self-test: ${fails.slice(0, 3).join("; ") || String(e.stderr || e.message).trim().split("\n").pop()}. Fix: scripts/purge.mjs, or the stylesheet syntax it no longer reads.`);
+  }
+
   // 6. Examples (component snippets, showcase blocks) use regular classes only; scripts/templates.py --lint lists any role class.
   try {
     execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint"], { cwd: root, encoding: "utf8" });
@@ -483,6 +491,7 @@ const BREAKS = [
   ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
   ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
   ["runtime copy out of step", "dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "dist/js/a2ui.js: differs from what the scripts write"],
+  ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

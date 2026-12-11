@@ -1,5 +1,5 @@
 // Writes what Nowind ships beside its CSS, for pages and tools outside this repository, all from sources kept elsewhere:
-// dist/js/ (the A2UI runtime, a2ui.js, with the modules it imports, and the glass lens, nowind.lens.js),
+// dist/js/ (the A2UI runtime, a2ui.js, with the modules it imports, the glass lens, nowind.lens.js, and the purge, nowind.purge.mjs),
 // dist/nowind.catalog.json (the A2UI catalog with every contract embedded, so the runtime loads it in one request) and
 // dist/manifests/ (every manifest a tool reads: classes, components, recipes, defaults and the theme's, listed in index.json).
 // Run it after a2ui.mjs and templates.py, which write the catalog and the class and component manifests.
@@ -24,6 +24,9 @@ for (const m of ["render.mjs", "chart-geometry.mjs", "schema.mjs"]) {
   put(`js/${m}`, src);
 }
 put("js/nowind.lens.js", read("src/lens.js"));
+const purge = read("scripts/purge.mjs");
+for (const [, dep] of purge.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!dep.startsWith("node:")) throw new Error(`runtime: scripts/purge.mjs imports ${dep}; it may import only Node's own modules, so its copy runs with nothing installed`);
+put("js/nowind.purge.mjs", purge);
 
 // The catalog, each contract embedded in place of its file name.
 const catalog = JSON.parse(read("contracts/a2ui.catalog.json"));
@@ -43,4 +46,4 @@ const index = MANIFESTS.map((p) => {
   return { file: name, source: p, description: typeof m.description === "string" ? m.description : "" };
 });
 put("manifests/index.json", JSON.stringify({ description: "Nowind's manifests: what each token, class, component and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.", manifests: index }, null, 2) + "\n");
-console.log(`dist/js: a2ui.js, render.mjs, chart-geometry.mjs, schema.mjs, nowind.lens.js; dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded); dist/manifests: ${index.length} + index.json`);
+console.log(`dist/js: a2ui.js, render.mjs, chart-geometry.mjs, schema.mjs, nowind.lens.js, nowind.purge.mjs; dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded); dist/manifests: ${index.length} + index.json`);

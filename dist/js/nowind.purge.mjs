@@ -1,0 +1,314 @@
+#!/usr/bin/env node
+// Purge: cuts a Nowind stylesheet down to the classes a site uses. It reads the CSS as ranges (rules, at-rules and the
+// gaps between them), keeps each selector whose classes all appear in the content, drops the rest, and writes the
+// original text of what it keeps, so a kept rule is byte for byte what it was and nothing is reprinted. No dependencies:
+// only Node's own modules, so it runs from a copy (dist/nowind.purge.mjs) with nothing installed.
+//
+//   node nowind.purge.mjs <css> <content…> [--keep 'tier-*,material-*'] [--out file]
+//
+// Content is files or folders (searched for .html, .htm, .js, .mjs, .cjs, .jsx, .ts, .tsx, .vue, .svelte, .astro, .md,
+// .json, .php, .erb, .twig, .liquid, .njk). Every file is read whole, so classes built in strings count. A page drawn by
+// the A2UI runtime takes its classes from the catalog: pass dist/nowind.catalog.json as content too. --keep keeps
+// classes whose names match (a * matches any run), for names a script puts together at run time.
+//
+// A selector is kept when every class in it outside :not() is used; inside :is(), :where(), :has() and the other
+// functional pseudo-classes one branch is enough. A selector with no class is always kept, so the theme, the reset and
+// the element defaults stay whole. @keyframes, @property, @font-face and the @layer order statements are kept as they
+// are; an @scope is kept when its root's classes are used; any other block whose rules are all dropped goes too.
+//
+//   node scripts/purge.mjs --self-test   every dist/*.css kept whole when every class is used, purging twice changes
+//                                        nothing, and a page's purge keeps its rules and drops the others
+import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync } from "node:fs";
+import { join, extname, dirname } from "node:path";
+import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
+
+const VERBATIM = new Set(["keyframes", "-webkit-keyframes", "property", "font-face", "counter-style", "font-feature-values", "page", "view-transition"]);
+
+// Skip a string, an escape or a balanced group from i; return the index after it.
+function skipString(s, i) {
+  const q = s[i];
+  for (i++; i < s.length; i++) {
+    if (s[i] === "\\") i++;
+    else if (s[i] === q) return i + 1;
+  }
+  return i;
+}
+
+// The end of the prelude starting at i: the index of the first { or ; outside strings, parens and brackets.
+function preludeEnd(s, i) {
+  let depth = 0;
+  for (; i < s.length; i++) {
+    const c = s[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(s, i) - 1; continue; }
+    if (c === "/" && s[i + 1] === "*") { const e = s.indexOf("*/", i + 2); i = e < 0 ? s.length : e + 1; continue; }
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (depth === 0 && (c === "{" || c === ";" || c === "}")) return i;
+  }
+  return i;
+}
+
+// The index of the } that closes the block whose { is at i.
+function blockEnd(s, i) {
+  let depth = 0;
+  for (; i < s.length; i++) {
+    const c = s[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(s, i) - 1; continue; }
+    if (c === "/" && s[i + 1] === "*") { const e = s.indexOf("*/", i + 2); i = e < 0 ? s.length : e + 1; continue; }
+    if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i;
+  }
+  return s.length - 1;
+}
+
+// Split at top-level commas, keeping each part's exact text.
+function splitTop(s) {
+  const out = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(s, i) - 1; continue; }
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (c === "," && depth === 0) { out.push(s.slice(start, i)); start = i + 1; }
+  }
+  out.push(s.slice(start));
+  return out;
+}
+
+// Read an identifier at i (after a dot), unescaping it; return [name, end].
+function readIdent(s, i) {
+  let name = "";
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "\\") {
+      const hex = /^[0-9a-fA-F]{1,6}/.exec(s.slice(i + 1, i + 7));
+      if (hex) {
+        name += String.fromCodePoint(parseInt(hex[0], 16));
+        i += 1 + hex[0].length;
+        if (s[i] === " " || s[i] === "\t" || s[i] === "\n") i++;
+      } else { name += s[i + 1]; i += 2; }
+      continue;
+    }
+    if (/[\w -￿-]/.test(c)) { name += c; i++; continue; }
+    break;
+  }
+  return [name, i];
+}
+
+// The index of the ) that closes the ( at i.
+function parenEnd(s, i) {
+  let depth = 0;
+  for (; i < s.length; i++) {
+    const c = s[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(s, i) - 1; continue; }
+    if (c === "(") depth++;
+    else if (c === ")" && --depth === 0) return i;
+  }
+  return s.length;
+}
+
+// Every class a selector names (for the stylesheet's own set), :not() included.
+function classesIn(sel, into) {
+  for (let i = 0; i < sel.length; i++) {
+    const c = sel[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(sel, i) - 1; continue; }
+    if (c === "[") { while (i < sel.length && sel[i] !== "]") { if (sel[i] === '"' || sel[i] === "'") i = skipString(sel, i); else i++; } continue; }
+    if (c === ".") { const [name, end] = readIdent(sel, i + 1); if (name) into.add(name); i = end - 1; }
+  }
+  return into;
+}
+
+// Whether a selector can match with only the used classes.
+function alive(sel, used) {
+  for (let i = 0; i < sel.length; i++) {
+    const c = sel[i];
+    if (c === "\\") { i++; continue; }
+    if (c === '"' || c === "'") { i = skipString(sel, i) - 1; continue; }
+    if (c === "[") { while (i < sel.length && sel[i] !== "]") { if (sel[i] === '"' || sel[i] === "'") i = skipString(sel, i); else i++; } continue; }
+    if (c === ".") {
+      const [name, end] = readIdent(sel, i + 1);
+      if (name && !used(name)) return false;
+      i = end - 1;
+      continue;
+    }
+    if (c === ":") {
+      let j = i + 1;
+      if (sel[j] === ":") j++;
+      const m = /^[\w-]+/.exec(sel.slice(j));
+      if (!m) continue;
+      j += m[0].length;
+      if (sel[j] !== "(") { i = j - 1; continue; }
+      const close = parenEnd(sel, j), inner = sel.slice(j + 1, close), fn = m[0].toLowerCase();
+      if (fn !== "not" && /[.]/.test(inner) && !splitTop(inner).some((b) => alive(b, used))) return false;
+      i = close;
+    }
+  }
+  return true;
+}
+
+// Parse a block's content into items: [{gap, text}] where text is the rule or statement; then filter and rejoin.
+function purgeBlock(s, used) {
+  let out = "", i = 0;
+  while (i < s.length) {
+    let j = i;
+    while (j < s.length && /\s/.test(s[j])) j++;
+    if (j >= s.length) { out += s.slice(i); break; }
+    const gap = s.slice(i, j);
+    const end = preludeEnd(s, j);
+    if (end >= s.length) { out += s.slice(i); break; }
+    if (s[end] === ";" || s[end] === "}") { out += gap + s.slice(j, end + 1); i = end + 1; continue; }
+    const close = blockEnd(s, end), prelude = s.slice(j, end), body = s.slice(end + 1, close);
+    i = close + 1;
+    if (prelude[0] === "@") {
+      const name = /^@([\w-]+)/.exec(prelude)?.[1].toLowerCase() || "";
+      if (VERBATIM.has(name)) { out += gap + s.slice(j, close + 1); continue; }
+      if (name === "scope") {
+        const root = /^@scope\s*\(([^)]*)\)/i.exec(prelude);
+        if (root && !splitTop(root[1]).some((b) => alive(b, used))) continue;
+      }
+      const inner = purgeBlock(body, used);
+      if (!inner.trim()) continue;
+      out += gap + prelude + "{" + inner + "}";
+      continue;
+    }
+    const parts = splitTop(prelude), kept = parts.filter((p) => alive(p, used));
+    if (!kept.length) continue;
+    if (kept.length === parts.length) { out += gap + s.slice(j, close + 1); continue; }
+    const sep = /,\s+/.test(prelude) ? ", " : ",";
+    out += gap + kept.map((p) => p.trim()).join(sep) + (/\s$/.test(prelude) ? " " : "") + "{" + body + "}";
+  }
+  return out;
+}
+
+// Every class the stylesheet names.
+export function stylesheetClasses(css) {
+  const all = new Set();
+  const walk = (s) => {
+    let i = 0;
+    while (i < s.length) {
+      const end = preludeEnd(s, i);
+      if (end >= s.length) break;
+      if (s[end] !== "{") { i = end + 1; continue; }
+      const close = blockEnd(s, end), prelude = s.slice(i, end).trim();
+      if (prelude[0] === "@") {
+        const name = /^@([\w-]+)/.exec(prelude)?.[1].toLowerCase() || "";
+        if (!VERBATIM.has(name)) { classesIn(prelude.replace(/^@[\w-]+/, ""), all); walk(s.slice(end + 1, close)); }
+      } else classesIn(prelude, all);
+      i = close + 1;
+    }
+  };
+  walk(css);
+  return all;
+}
+
+// The candidate class names in content: every run of characters a class may hold, its colon-separated pieces, and
+// each run of those pieces (so `{?item.count:pe-1:pe-4}` gives pe-1 and pe-4, and `md:hover:x` gives hover:x).
+export function contentCandidates(text, into = new Set()) {
+  for (const raw of text.split(/[\s"'`<>={};,\\|]+/)) {
+    const token = raw.replace(/^[^\w@!-]+|[^\w)\]%-]+$/g, "");
+    if (!token) continue;
+    into.add(token);
+    const parts = token.split(":");
+    if (parts.length > 1 && parts.length < 8) {
+      for (let a = 0; a < parts.length; a++) for (let b = a + 1; b <= parts.length; b++) into.add(parts.slice(a, b).join(":"));
+    }
+    if (token.startsWith("!")) into.add(token.slice(1));
+    const ownTrim = token.replace(/^[^\w@-]+/, "").replace(/[^\w)\]%-]+$/, "");
+    if (ownTrim) into.add(ownTrim);
+    for (const p of token.split(/[()]/)) if (p) into.add(p);
+  }
+  return into;
+}
+
+// Class names a template fills in (`fg-{tone}-12` in a contract, `fg-${tone}-11` in a script): each becomes a pattern,
+// the placeholder matching any run, so every class the template could make is kept. A pattern needs a letter and a
+// dash of its own on one side of the placeholder (`h-*`, `*-12` alone is too loose to mean anything).
+export function contentPatterns(text, into = new Set()) {
+  for (const m of text.matchAll(/[\w:.@\/-]*(?:(?:\$\{[^{}]{1,60}\}|\{[^{}\s"'`<>]{1,40}\})[\w:.@\/-]*)+/g)) {
+    const pattern = m[0].replace(/\$?\{[^{}]*\}/g, "*");
+    if (!/[a-z]{1,}[\w:.@]*-\*|\*-[\w:.@-]*[a-z]/i.test(pattern) || /^\*?-?\*?$/.test(pattern)) continue;
+    if (!/^[a-z@*]/i.test(pattern)) continue;
+    into.add(pattern);
+  }
+  return into;
+}
+
+const EXT = new Set([".html", ".htm", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".astro", ".md", ".json", ".php", ".erb", ".twig", ".liquid", ".njk"]);
+function files(path, out = []) {
+  const st = statSync(path);
+  if (st.isDirectory()) {
+    for (const name of readdirSync(path)) if (name !== "node_modules" && !name.startsWith(".") && !/purge\.m?js$/.test(name)) files(join(path, name), out);
+  } else if (EXT.has(extname(path).toLowerCase()) || out.explicit) out.push(path);
+  return out;
+}
+
+export function purge(css, candidates, keep = []) {
+  const patterns = keep.map((k) => new RegExp("^" + k.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$"));
+  const used = (name) => candidates.has(name) || patterns.some((p) => p.test(name));
+  return purgeBlock(css, used);
+}
+
+function selfTest() {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const dist = join(root, "dist");
+  let failed = 0;
+  const ok = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) failed++; };
+  const manifest = JSON.parse(readFileSync(join(root, "generated", "classes.manifest.json"), "utf8"));
+  const names = (Array.isArray(manifest) ? manifest : manifest.classes || Object.values(manifest)).map((c) => c.class || c.name).filter(Boolean);
+  const core = readFileSync(join(dist, "nowind.min.css"), "utf8");
+  const sheetSet = stylesheetClasses(readFileSync(join(dist, "nowind.all.min.css"), "utf8"));
+  const missing = names.filter((n) => !sheetSet.has(n));
+  ok(names.length > 0 && !missing.length, `every class in the classes manifest is read from the stylesheet (${names.length}; missing ${missing.slice(0, 3).join(", ") || "none"})`);
+  for (const f of readdirSync(dist).filter((f) => f.endsWith(".css"))) {
+    const css = readFileSync(join(dist, f), "utf8");
+    ok(purgeBlock(css, () => true) === css, `${f}: kept whole when every class is used`);
+  }
+  const page = '<div class="flex md:grid gap-4 hover:fg-accent-1-11 p-0.5 start-(--x)"><button class="h-8 px-4 rounded-sm">';
+  const once = purge(core, contentCandidates(page)), twice = purge(once, contentCandidates(page));
+  ok(once === twice, "purging twice changes nothing");
+  const kept = stylesheetClasses(once);
+  for (const c of ["flex", "md:grid", "gap-4", "hover:fg-accent-1-11", "p-0.5", "start-(--x)", "h-8", "px-4", "rounded-sm"]) ok(kept.has(c), `a page's class is kept: ${c}`);
+  for (const c of ["block", "p-4", "hover:fg-accent-1-12", "lg:grid"]) ok(!kept.has(c), `an unused class is dropped: ${c}`);
+  ok(once.startsWith("@layer reset,defaults,styles,recipes,nowind;"), "the layer order statement stays first");
+  ok(/--accent-1-9:/.test(once), "the theme's tokens stay");
+  ok(once.length < core.length / 3, `the page's stylesheet is a fraction of the core (${once.length} of ${core.length} bytes)`);
+  ok([...contentCandidates("{?item.count:pe-1:pe-4}")].includes("pe-4"), "a class inside a template's choice is found");
+  const tpl = [...contentPatterns('class="text-base fg-{tone}-12" `fg-${t}-11 h-${h}` {?item.icon:ps-0:ps-4} {size} `bg-${TONES[tone] || "accent-1"}-${step}`')];
+  ok(tpl.includes("fg-*-12") && tpl.includes("fg-*-11") && tpl.includes("h-*") && tpl.includes("bg-*-*") && tpl.length === 4, `a template's class is a pattern (${tpl.join(" ")})`);
+  ok(stylesheetClasses(purge(core, new Set(), tpl)).has("fg-info-12"), "a pattern keeps every class it could make");
+  ok(purge(core, new Set(), ["material-*", "relief-*"]).includes("@scope (.material-glass)"), "--keep keeps a pattern, and an @scope by its root");
+  ok(!purge(core, new Set()).includes("@scope (.material-glass)"), "an @scope whose root is unused is dropped");
+  console.log(failed ? `purge self-test: ${failed} failed` : "purge self-test: every check passed");
+  process.exit(failed ? 1 : 0);
+}
+
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+const isMain = process.argv[1] && real(fileURLToPath(import.meta.url)) === real(process.argv[1]);
+if (isMain) {
+  const args = process.argv.slice(2);
+  if (args.includes("--self-test")) selfTest();
+  else {
+    const opt = (name) => { const i = args.indexOf(name); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
+    const outFile = opt("--out"), keep = (opt("--keep") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const [cssFile, ...content] = args;
+    if (!cssFile || !content.length) {
+      console.error("usage: node nowind.purge.mjs <css> <content files or folders…> [--keep 'tier-*'] [--out file]");
+      process.exit(2);
+    }
+    const css = readFileSync(cssFile, "utf8"), candidates = new Set(), patterns = new Set(keep);
+    let n = 0;
+    for (const c of content) for (const f of files(c)) { const text = readFileSync(f, "utf8"); contentCandidates(text, candidates); contentPatterns(text, patterns); n++; }
+    const result = purge(css, candidates, [...patterns]);
+    if (outFile) writeFileSync(outFile, result); else process.stdout.write(result);
+    const gz = (s) => gzipSync(s).length;
+    const bytes = (s) => Buffer.byteLength(s);
+    console.error(`purge: ${n} file(s), ${patterns.size} pattern(s); ${bytes(css)} → ${bytes(result)} bytes, ${gz(css)} → ${gz(result)} gzipped`);
+  }
+}
