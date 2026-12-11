@@ -42,6 +42,8 @@
   let cur = thread(root.dataset.thread || "main");
   cur.el.hidden = false;
   const running = () => [...threads.values()].filter((t) => t.busy).length;
+  // Why a message or an action waits: shown under the composer until the next turn starts.
+  const capped = (text = `${MAX_BUSY} sessions are working; send this when one finishes.`) => { note.hidden = false; note.textContent = text; note.dataset.cap = "1"; };
   const setStatus = (t, status) => {
     t.status = status;
     root.dispatchEvent(new CustomEvent("nowind:thread", { detail: { id: t.id, status } }));
@@ -249,7 +251,7 @@
     input.addEventListener("input", sync);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
     form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
-      if (running() >= MAX_BUSY) { note.hidden = false; note.textContent = `${MAX_BUSY} sessions are working; send this when one finishes.`; return; }
+      if (running() >= MAX_BUSY) { capped(); return; }
       input.value = ""; ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
     form.querySelector("[data-stop]").addEventListener("click", () => cur.busy?.abort());
     chips();
@@ -309,7 +311,7 @@
 
   // A pressed button on a surface: the action becomes the next user turn, as A2UI hosts do.
   function act(a, surfaceId, t = cur) {
-    if (t.busy || running() >= MAX_BUSY) return;
+    if (t.busy || running() >= MAX_BUSY) { capped(t.busy ? "This session is still working; press it again when it finishes." : undefined); return; }
     if (mode !== "live") { note.hidden = false; note.textContent = "In the replay, actions stop here; with a live gateway they go to the agent as your next message."; return; }
     const shown = `${session.labels.action} ${a.name}`;
     const sent = `${session.labels.action} "${a.name}" on surface ${surfaceId}. Context: ${JSON.stringify(a.context)}`;
@@ -322,6 +324,7 @@
     const ctrl = new AbortController();
     t.busy = ctrl;
     t.failed = false;
+    if (note.dataset.cap) { note.hidden = true; note.textContent = ""; delete note.dataset.cap; }
     setStatus(t, "busy");
     slot.querySelectorAll("[popover]").forEach((p) => p.matches(":popover-open") && p.hidePopover());
     try {
@@ -337,8 +340,10 @@
       setStatus(t, t.failed ? "error" : "idle");
       if (mode === "replay") prefill();
       // A repair that waited, this thread's first, then any other thread's, as turns free up.
-      for (const x of [t, ...threads.values()]) {
-        if (x.pending && !x.busy && running() < MAX_BUSY) { const p = x.pending; x.pending = null; setTimeout(() => ask(...p, x)); }
+      // A turn is counted from when it is scheduled, so the cap holds however many repairs wait.
+      let free = MAX_BUSY - running();
+      for (const x of new Set([t, ...threads.values()])) {
+        if (free > 0 && x.pending && !x.busy) { const p = x.pending; x.pending = null; free--; setTimeout(() => ask(...p, x)); }
       }
     }
   }

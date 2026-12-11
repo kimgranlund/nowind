@@ -72,7 +72,7 @@ function reveal(f) {
 
 // A frame: its name and state above it, a box that shows selection, the canvas page inside, and a shield over an
 // unselected frame so a click selects it rather than pressing what it shows.
-function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, versions = [], v = -1, origin = "empty", from = "frame", surfaceId = null, key = uid(), seed = false }) {
+function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, versions = [], v = -1, origin = "empty", from = "frame", surfaceId = null, key = uid() }) {
   const id = ++seq;
   const el = document.createElement("article");
   el.className = "absolute flex flex-col";
@@ -89,7 +89,7 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ve
     </div>`;
   world.append(el);
   if (v < 0) v = versions.length - 1;
-  const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, versions, v, origin, from, surfaceId, seed,
+  const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, versions, v, origin, from, surfaceId,
     errors: [], found: [], fresh: false, rounds: 0, awaiting: false, picked: [], inspecting: false };
   const iframe = el.querySelector("iframe");
   frame.ready = new Promise((resolve) => {
@@ -265,7 +265,7 @@ function duplicate(f) {
   const messages = current(f);
   const surfaceId = messages ? `${f.surfaceId}-copy-${uid().slice(0, 4)}` : null;
   const copy = messages && JSON.parse(JSON.stringify(messages).replaceAll(`"surfaceId":${JSON.stringify(f.surfaceId)}`, `"surfaceId":${JSON.stringify(surfaceId)}`));
-  addFrame({ x: f.x + f.width + GAP, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: `${f.name} copy`, versions: copy ? [copy] : [], origin: "copy", surfaceId, seed: !!copy });
+  addFrame({ x: f.x + f.width + GAP, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: `${f.name} copy`, versions: copy ? [copy] : [], origin: "copy", surfaceId });
 }
 
 // The agent's surfaces: a frame's thread draws into its frame; the board's thread draws a new frame for each surface,
@@ -274,11 +274,12 @@ function duplicate(f) {
 board.addEventListener("nowind:surface", (e) => {  // chat.js sends it to the page's [data-canvas], the board
   const d = e.detail;
   let f = d.thread === BOARD
-    ? frames.find((x) => x.from === BOARD && x.surfaceId === d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent", seed: true }, { focus: false })
+    ? frames.find((x) => x.from === BOARD && x.surfaceId === d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent" }, { focus: false })
     : frames.find((x) => x.thread === d.thread);
   if (!f) return;
   f.scopeFound = f.scope ? scopeFindings(f.scope, d.messages) : [];
   f.scope = null;
+  if (!f.scopeFound.length) f.scopeBase = null;
   pushVersion(f, d.messages);
   Object.assign(f, { surfaceId: d.surfaceId, fresh: true });
   // A pick stays while its components are still there, so a follow-up message changes the same part.
@@ -349,8 +350,11 @@ board.canvasContext = (threadId) => {
   if (!current(f)) return `[Canvas: this chat belongs to an empty frame, "${f.name}" (${look}). Draw what the message asks for into it with render_ui and a new surfaceId.]`;
   const kinds = f.pickedKinds || [];
   const picked = f.picked.length ? ` The user picked these components in it: ${f.picked.map((id, i) => `${id}${kinds[i] ? ` (${kinds[i]})` : ""}`).join(", ")}. Change only those and what they hold, with update_ui; every other component stays exactly as it is.` : "";
-  // Remember the pick and the surface it was made on, for the scope check of the drawing that answers it.
-  f.scope = f.picked.length ? { picked: [...f.picked], before: partsOf(current(f)).components } : null;
+  // Remember the pick and the surface it was made on, for the scope check of the drawing that answers it. A repair
+  // round for the same pick keeps the surface from before the first edit, so putting a component back counts as fixed.
+  const same = f.scopeBase && f.awaiting && f.scopeBase.picked.join() === f.picked.join();
+  f.scope = f.picked.length ? (same ? f.scopeBase : { picked: [...f.picked], before: partsOf(current(f)).components }) : null;
+  f.scopeBase = f.scope;
   return `[Canvas: this chat belongs to the frame showing surface ${f.surfaceId} (${look}). Change that surface: update_ui with surfaceId ${f.surfaceId} for an edit to part of it, render_ui for a new design.${picked} Its components now: ${JSON.stringify(partsOf(current(f)).components)}]`;
 };
 
@@ -385,14 +389,14 @@ insert.addEventListener("change", () => {
   const name = kind === "component" ? id : lib.catalog[kind][id].name;
   const target = selected && !current(selected) ? selected : null;
   if (target) {  // an empty frame takes the insert, and keeps its thread
-    Object.assign(target, { name, surfaceId, origin: "insert", seed: true });
+    Object.assign(target, { name, surfaceId, origin: "insert" });
     pushVersion(target, messages);
     place(target);
     select(target);
     draw(target);
     return;
   }
-  addFrame({ ...nextSpot(), width: kind === "component" ? 768 : 1280, name, versions: [messages], origin: "insert", surfaceId, seed: true });
+  addFrame({ ...nextSpot(), width: kind === "component" ? 768 : 1280, name, versions: [messages], origin: "insert", surfaceId });
 });
 
 // The selected frame's look, versions, copy and export.
@@ -562,14 +566,18 @@ collapse.addEventListener("click", () => {
   else { delete chatEl.dataset.collapsed; chatEl.style.blockSize = chatEl.dataset.height || ""; if (!chatEl.style.blockSize) chatEl.style.insetBlockEnd = ""; }
 });
 
+let saveFailed = false;
 // The board is kept between visits: each frame's place, look, versions and thread, the board's thread, and the view. A
 // thread that was working when the page closed comes back idle. When storage is full, older versions go first.
 function save() {
-  const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId, seed: f.seed,
-    versions: versions ? f.versions : f.versions.slice(f.v, f.v + 1), v: versions ? f.v : 0, history: chat.history(f.thread) }));
-  const state = (versions) => JSON.stringify({ view, board: chat.history(BOARD), frames: keep(versions) });
-  try { localStorage.setItem(KEY, state(true)); }
-  catch { try { localStorage.setItem(KEY, state(false)); } catch {} }
+  // A thread is kept without the context the page added to each message (the frame's components, sent fresh each time).
+  const lean = (id) => chat.history(id).map((m) => (m.role === "user" ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m));
+  const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId,
+    versions: versions ? f.versions : f.versions.slice(f.v, f.v + 1), v: versions ? f.v : 0, history: lean(f.thread) }));
+  const state = (versions) => JSON.stringify({ view, board: lean(BOARD), frames: keep(versions) });
+  try { localStorage.setItem(KEY, state(true)); saveFailed = false; return; } catch {}
+  try { localStorage.setItem(KEY, state(false)); saveFailed = false; return; } catch {}
+  if (!saveFailed) { saveFailed = true; note.textContent = "The browser's storage is full, so the board isn't being kept; delete frames you no longer need."; panel.hidden = false; }
 }
 try {
   const kept = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -577,7 +585,7 @@ try {
     Object.assign(view, kept.view);
     if (kept.board?.length) chat.restore(BOARD, kept.board);
     for (const f of kept.frames || []) {
-      const frame = makeFrame({ ...f, versions: f.versions || (f.messages ? [f.messages] : []), seed: f.seed ?? !f.history?.length });
+      const frame = makeFrame({ ...f, versions: f.versions || (f.messages ? [f.messages] : []) });
       if (f.history?.length) chat.restore(frame.thread, f.history);
     }
   }

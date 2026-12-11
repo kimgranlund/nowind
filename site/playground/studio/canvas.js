@@ -115,7 +115,10 @@ addEventListener("wheel", (e) => {
 }, { passive: false });
 addEventListener("keydown", (e) => {
   const a = document.activeElement;
-  if (!inspecting && a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  // While the surface is in use, a focused control keeps its keys (Space presses a button, Backspace edits a field);
+  // only Escape and the board's shortcuts with ⌘ or Ctrl go to the board. While picking, every key is the board's.
+  const using = !inspecting && a && a !== document.body && a.closest?.("[data-root]");
+  if (using && !(e.key === "Escape" || e.metaKey || e.ctrlKey)) return;
   if (e.key === " " || e.key === "Escape" || e.key === "Delete" || e.key === "Backspace") e.preventDefault();
   post({ type: "nowind:canvas-key", key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey, up: false });
 });

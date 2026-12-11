@@ -94,6 +94,15 @@ function updateTool(catalog) {
     },
   };
 }
+// What an update_ui call must look like before it can be merged; anything else goes back to the model as a problem.
+export function updateShape(input) {
+  const problems = [];
+  if (!input || typeof input !== "object") return ["the input must be an object"];
+  if (input.components !== undefined && (!Array.isArray(input.components) || input.components.some((c) => !c || typeof c !== "object" || typeof c.id !== "string"))) problems.push("components must be an array of components, each with a string id");
+  if (input.remove !== undefined && (!Array.isArray(input.remove) || input.remove.some((id) => typeof id !== "string"))) problems.push("remove must be an array of ids");
+  if (input.data !== undefined && (!input.data || typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
+  return problems;
+}
 // The surface an update_ui call makes: the base's components in their order, each replaced where the call gives it, the
 // removed ones left out, new ones after; the base's data with the call's keys set.
 export function mergeSurface(base, input) {
@@ -394,7 +403,7 @@ export function createPlaygroundGateway(root) {
         // The surfaces update_ui can change: those the page says it shows (the studio's frame), then each drawn in this
         // turn. The tool is offered only to a page that sends its surfaces.
         const known = new Map(Object.entries(body.surfaces && typeof body.surfaces === "object" ? body.surfaces : {})
-          .filter(([id, v]) => /^[a-z0-9-]+$/.test(id) && Array.isArray(v?.components)).map(([id, v]) => [id, { components: v.components, data: v.data && typeof v.data === "object" ? v.data : {} }]));
+          .filter(([id, v]) => /^[a-z0-9-]+$/.test(id) && Array.isArray(v?.components) && v.components.every((c) => c && typeof c.id === "string")).map(([id, v]) => [id, { components: v.components, data: v.data && typeof v.data === "object" ? v.data : {} }]));
         const tools = ui ? [renderTool(ui), ...(known.size ? [updateTool(ui)] : [])] : undefined;
         const convo = [...messages];
         let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, failed = false, pending = false;
@@ -443,9 +452,10 @@ export function createPlaygroundGateway(root) {
             const checked = Date.now();
             const update = call.name === "update_ui";
             const base = update ? known.get(call.input?.surfaceId) : null;
-            const surface = update ? (base ? mergeSurface(base, call.input) : null) : call.input;
+            const shape = update ? updateShape(call.input) : [];
+            const surface = update ? (base && !shape.length ? mergeSurface(base, call.input) : null) : call.input;
             const problems = call.name === "render_ui" ? checkSurface(call.input, ui)
-              : update ? (base ? checkSurface(surface, ui) : [`surface ${call.input?.surfaceId} isn't drawn on this page; draw it with render_ui first`])
+              : update ? (shape.length ? shape : base ? checkSurface(surface, ui) : [`surface ${call.input?.surfaceId} isn't drawn on this page; draw it with render_ui first`])
               : [`no tool ${call.name}`];
             if (problems.length) {
               send({ type: "step", id: `ui-${call.id}`, label: `${call.input?.surfaceId || "The surface"} failed the catalog check`, status: "failed", time: secs(checked), brief: `${n(problems.length, "problem")} to fix`, detail: problems.slice(0, 12).join("\n") });
