@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Design studio: a text field inside a frame keeps its own keys. ⌘Z undoes typing instead of stepping the frame's version, ⌘D no longer duplicates the frame, and ⌘Backspace deletes text again; Escape still leaves the frame.
+
 ## 0.42.0 (2026-12-10)
 
 - **The design studio is an infinite canvas.** Frames sit on a board you pan and zoom, as in Figma; the chat floats in a panel you drag. Each agent drawing lands as a frame, the Frame tool (F) places an empty one, and Insert adds any catalog block, pattern or component. A selected frame has its own width, colour mode and tier, shows its checks, and is the one the agent changes next. Each frame has its own chat, and chats run in parallel; a frame's name shows whether its chat is working, failed or what its checks found, and the chat shows what it will change above the composer. With no frame selected, the board's chat draws new frames. Double-click a frame to pick components in it, and the next message changes only those; a finding picks the component it names. ⌘D duplicates a frame and ⌘Z steps back through its versions; `?` lists the keys. An edit to part of a frame comes back as only the components that change (the gateway's new `update_ui`), so it is faster and leaves the rest as it was; a component changed outside the pick is a finding, sent back to the agent to put right.
