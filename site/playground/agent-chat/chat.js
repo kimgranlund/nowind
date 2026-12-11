@@ -64,7 +64,7 @@
     el.dataset.thread = id;
     el.hidden = true;
     scroller.insertBefore(el, jump);
-    t = { id, el, history: [], busy: null, pending: null, status: "idle", failed: false, pinned: true, top: 0 };
+    t = { id, el, history: [], busy: null, pending: null, status: "idle", failed: false, pinned: true, top: 0, fresh: false };
     threads.set(id, t);
     if (session) empty(t);
     return t;
@@ -81,7 +81,7 @@
   };
   // Something was added to thread t: keep its end in view if the reader is there, or say there is more below.
   const follow = (t) => {
-    if (t !== cur) return;
+    if (t !== cur) { if (!t.pinned) t.fresh = true; return; }
     // The reader may have scrolled up since the feed last moved, before the scroll event says so. (A feed that got
     // shorter clamps its scroll to the new end, which is not a move up.)
     if (cur.pinned && scroller.scrollTop < cur.top - 2 && !atEnd()) cur.pinned = false;
@@ -501,7 +501,8 @@
       syncComposer();
       scroller.scrollTop = cur.pinned ? scroller.scrollHeight : cur.top;
       cur.top = scroller.scrollTop;
-      showJump(false);
+      showJump(cur.fresh);
+      cur.fresh = false;
     },
     status: (id) => threads.get(id)?.status || "idle",
     history: (id) => threads.get(id)?.history || [],

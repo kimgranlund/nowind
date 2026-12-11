@@ -19,6 +19,7 @@ const summary = panel.querySelector("[data-check-summary]");
 const note = panel.querySelector("[data-export-note]");
 const chatEl = board.querySelector("[data-agent-chat]");
 const $ = (s) => document.querySelector(s);
+const chatsBox = $("[data-chats]");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const KEY = "nowind-studio-board", GAP = 80, ROUNDS = 2, VERSIONS = 10, BOARD = "board";
 const lib = await loadCatalog();
@@ -116,6 +117,7 @@ const frameOf = (win) => frames.find((x) => x.el.querySelector("iframe").content
 
 // The thread's state on the frame: working (and a dashed accent edge), an error, or what the checks found.
 function badge(f) {
+  paintChats();
   const status = chat.status(f.thread), b = f.el.querySelector("[data-frame-badge]"), box = f.el.querySelector("[data-frame-box]");
   const busy = status === "busy";
   box.classList.toggle("border-transparent", !busy);
@@ -193,7 +195,6 @@ function paintChatHead() {
 
 // Chats: every thread on the board, drawn by the Chat list contract: the board's own, then each frame's, newest first,
 // with what it is doing where the time goes and the last thing you asked under it. Choosing one selects its frame.
-const chatsBox = $("[data-chats]");
 function paintChats() {
   if (!chatsBox.matches(":popover-open")) return;
   const asked = (id) => {
@@ -209,7 +210,10 @@ function paintChats() {
   };
   const items = [{ label: "Board", href: `#chat-${BOARD}`, ...asked(BOARD), ...state(BOARD) },
     ...[...frames].reverse().map((f) => ({ label: f.name, href: `#chat-${f.thread}`, ...asked(f.thread), ...state(f.thread, f) }))];
-  chatsBox.innerHTML = render(lib.contracts.ChatList, { label: "Chats", frame: "flush", value: selected ? selected.name : "Board", items });
+  chatsBox.innerHTML = render(lib.contracts.ChatList, { label: "Chats", frame: "flush", items });
+  // The open thread by its id, not its name: two frames may share one.
+  const open = `#chat-${selected ? selected.thread : BOARD}`;
+  for (const a of chatsBox.querySelectorAll('a[href^="#chat-"]')) a.setAttribute("aria-current", a.getAttribute("href") === open ? "page" : "false");
 }
 chatsBox.addEventListener("toggle", paintChats);
 chatsBox.addEventListener("click", (e) => {
