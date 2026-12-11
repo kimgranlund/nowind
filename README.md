@@ -100,9 +100,9 @@ Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults
 
 ### Use it in your project
 
-Nowind is a stylesheet, not a package: there is nothing to install from npm and nothing to build.
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the same files as a release (`npm install nowind-ui`).
 
-1. **Get the file.** Link it from the CDN as above, or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
+1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/dist/nowind.fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
@@ -424,6 +424,8 @@ The core is 68 KiB gzipped because it holds every class. A site uses a few hundr
 ```bash
 node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
 ```
+
+With the npm package installed, the same command is `npx nowind-purge node_modules/nowind-ui/dist/nowind.min.css src/ --out public/nowind.css`.
 
 Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 25 to 30 KiB gzipped, the theme's 16 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
 

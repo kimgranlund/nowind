@@ -1,0 +1,55 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the token
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NPM_TOKEN" ]; then echo "::error::The NPM_TOKEN secret is empty or missing"; exit 1; fi
+
+      - name: Check the tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then echo "::error::Tag v$tag but package.json says $pkg"; exit 1; fi
+          echo "version=$pkg" >> "$GITHUB_ENV"
+
+      - name: Skip a version already on npm
+        id: seen
+        run: |
+          if npm view "nowind-ui@$version" version >/dev/null 2>&1; then
+            echo "nowind-ui@$version is already on npm; nothing to publish"
+            echo "published=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: List the tarball
+        if: steps.seen.outputs.published != 'yes'
+        run: npm pack --dry-run
+
+      - name: Publish
+        if: steps.seen.outputs.published != 'yes'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public

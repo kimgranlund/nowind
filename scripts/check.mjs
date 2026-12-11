@@ -426,6 +426,18 @@ console.log(cut.join(" "));`;
     }
   }
 
+  // The npm package: its version is the newest release in the changelog, provenance needs the exact repository URL,
+  // and every path it exports, ships or runs exists.
+  {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const released = /^## (\d+\.\d+\.\d+) \(/m.exec(readFileSync(join(root, "CHANGELOG.md"), "utf8"))?.[1];
+    if (pkg.version !== released) errors.push(`package.json: version ${pkg.version}, but the newest release in CHANGELOG.md is ${released}. Fix: scripts/release.mjs sets it; set it to ${released}.`);
+    if (pkg.name !== "nowind-ui") errors.push(`package.json: name ${pkg.name}, but the npm package is nowind-ui.`);
+    if (pkg.repository?.url !== "git+https://github.com/kimgranlund/nowind.git") errors.push("package.json: repository.url must be git+https://github.com/kimgranlund/nowind.git, or npm's provenance check fails the publish.");
+    const targets = [pkg.style, ...Object.values(pkg.bin || {}), ...Object.values(pkg.exports || {}).filter((t) => !t.includes("*")), ...(pkg.files || [])];
+    for (const t of targets) if (!existsSync(join(root, t))) errors.push(`package.json: names ${t}, which doesn't exist. Fix: the path, or the script that writes it.`);
+  }
+
   // 4. Generated files match what the scripts write.
   const tmp = mkdtempSync(join(tmpdir(), "nowind-check-"));
   try {
@@ -493,6 +505,7 @@ const BREAKS = [
   ["runtime copy out of step", "dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "dist/js/a2ui.js: differs from what the scripts write"],
   ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],
   ["token purge that drops a token another reads", "scripts/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "scripts/purge.mjs --self-test"],
+  ["package version out of step with the changelog", "package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "package.json: version 0.0.1"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

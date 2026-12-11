@@ -5,10 +5,11 @@
 //   1. First review the changes since the last tag: run /code-review in Claude Code on that range (this script prints
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
-//      changelog's Unreleased entries under the new version; moves the README and landing-page links to the new tag;
+//      changelog's Unreleased entries under the new version; moves the README and landing-page links to the new tag; sets package.json's version;
 //      regenerates (bundle, recipes, templates, runtime); runs check.mjs, its self-test and review.mjs all. If any step
 //      fails it puts every file back and stops. Otherwise it commits "Release <version>" and tags v<version>.
-//   3. Push yourself, after reading the result: git push origin main && git push origin v<version>
+//   3. Push yourself, after reading the result: git push origin main && git push origin v<version>. Pushing the tag
+//      publishes nowind-ui to npm (.github/workflows/publish.yml).
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -55,6 +56,8 @@ try {
     const file = join(root, f);
     writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
   }
+  const pkg = join(root, "package.json");
+  writeFileSync(pkg, readFileSync(pkg, "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`));
   const landing = join(root, "site/index.html");
   writeFileSync(landing, readFileSync(landing, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
 
