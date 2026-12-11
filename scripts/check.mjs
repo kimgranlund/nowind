@@ -5,6 +5,8 @@
 //                                       skipped when no file in the repository has changed since it last passed on
 //                                       this machine
 //   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
+//   node scripts/check.mjs --self-test --force --since main   a lane's gate: every break if a checker changed since main,
+//                                       else only the breaks whose target file changed
 //   node scripts/check.mjs --lock-tokens  add every input and public token the manifests mark to src/theme/tokens.lock.json (never removes one)
 //   node scripts/check.mjs --font-link  online: Inter Field pins the Inter file Google's stylesheet serves (release.mjs runs it)
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
@@ -618,6 +620,9 @@ console.log(cut.join(" "));`;
   return errors;
 }
 
+// The files the checks are made of: a change to any runs every break under --since.
+const SELF_TEST_CHECKERS = ["scripts/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "scripts/contracts.mjs", "scripts/schema.mjs", "scripts/render.mjs", "scripts/purge.mjs"];
+
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
   ["role class in an example", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
@@ -778,6 +783,20 @@ if (process.argv.includes("--lock-tokens")) {
   if (!process.argv.includes("--force") && existsSync(stamp)) {
     console.log("self-test: skipped, nothing it depends on changed since it last passed (--force runs it)");
   } else {
+    // --since <ref>: a lane's gate. Every break when a file the checks are made of changed since ref, else only the
+    // breaks whose target changed, else none. release.mjs runs it with --force and no --since.
+    const sinceAt = process.argv.indexOf("--since");
+    let picked = BREAKS.map((_, i) => i);
+    if (sinceAt > -1) {
+      const ref = process.argv[sinceAt + 1];
+      const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" }).split("\n").filter(Boolean);
+      const changed = new Set([...git("diff", "--name-only", ref), ...git("ls-files", "--others", "--exclude-standard")]);
+      const checkers = [...changed].filter((f) => SELF_TEST_CHECKERS.includes(f));
+      const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
+      if (!checkers.length) picked = picked.filter((i) => targets(BREAKS[i]).some((f) => changed.has(f)));
+      console.log(checkers.length ? `self-test: ${checkers.join(", ")} changed since ${ref}, so every break runs` : `self-test: ${picked.length} of ${BREAKS.length} breaks target a file changed since ${ref}`);
+    }
+    if (!picked.length) { console.log("self-test: nothing a break tests changed, so none ran"); process.exit(0); }
     // Each break runs in its own process, several at once.
     const width = Math.max(1, Math.min(8, availableParallelism() - 2));
     // A repository with errors of its own would pass a break whose phrase one of them holds.
@@ -786,16 +805,16 @@ if (process.argv.includes("--lock-tokens")) {
     const results = [];
     let next = 0;
     const worker = async () => {
-      while (next < BREAKS.length) {
-        const i = next++;
+      while (next < picked.length) {
+        const i = picked[next++];
         results[i] = await new Promise((done) => execFile(process.execPath, [fileURLToPath(import.meta.url), "--self-test-break", String(i)], { maxBuffer: 1 << 26 }, (err, stdout, stderr) =>
           done({ ok: !err, line: stdout.trim() || `FAIL  self-test "${BREAKS[i][0]}": ${String(stderr || err?.message).trim().split("\n")[0]}` })));
       }
     };
     await Promise.all(Array.from({ length: width }, worker));
-    for (const r of results) console.log(r.line);
-    const ok = results.every((r) => r.ok);
-    if (ok) writeFileSync(stamp, "");
+    for (const r of results.filter(Boolean)) console.log(r.line);
+    const ok = results.filter(Boolean).every((r) => r.ok);
+    if (ok && picked.length === BREAKS.length) writeFileSync(stamp, "");
     console.log(ok ? "self-test: every break was caught" : "self-test: a break was missed");
     process.exitCode = ok ? 0 : 1;
   }
