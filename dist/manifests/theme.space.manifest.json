@@ -1,0 +1,99 @@
+{
+  "file": "theme.space.css",
+  "generated": "scripts/utopia.mjs",
+  "description": "Nowind space: a Utopia-style space scale with Prewind names, written as multiples of --F so it follows the font size like Affine's spacing. At the root --F is the fluid body size, so the values match a Utopia space scale exactly; inside a .scope they follow that scope's font size.",
+  "method": "space(step) = multiplier × --F. At the root --F = --text-base = Utopia's base (minBase at minVw to maxBase at maxVw), so space(step) = base × multiplier, interpolated linearly in vw.",
+  "depends": [
+    "theme.geometry.css (--F)",
+    "theme.typography.css (--text-base, which --F follows at the root)"
+  ],
+  "regenerate": "node scripts/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18",
+  "config": {
+    "minVw": 360,
+    "maxVw": 1240,
+    "unit": "px",
+    "rem": 16,
+    "minBase": 14,
+    "maxBase": 18
+  },
+  "spacing": {
+    "token": "--spacing",
+    "value": "calc(0.25 * var(--F))",
+    "use": "Tailwind v4's spacing unit, fluid: a quarter of the base size, so h-9, px-4 and gap-2 are 9, 4 and 2 of it and follow the base size, the tiers and .scope. Each named step is a whole number of it: 3xs 1, 2xs 2, xs 3, sm 4, md 6, lg 8, xl 12, 2xl 16, 3xl 24, 4xl 32."
+  },
+  "sizes": [
+    {
+      "token": "--space-3xs",
+      "multiplier": 0.25,
+      "minPx": 3.5,
+      "maxPx": 4.5,
+      "value": "calc(0.25 * var(--F))"
+    },
+    {
+      "token": "--space-2xs",
+      "multiplier": 0.5,
+      "minPx": 7,
+      "maxPx": 9,
+      "value": "calc(0.5 * var(--F))"
+    },
+    {
+      "token": "--space-xs",
+      "multiplier": 0.75,
+      "minPx": 10.5,
+      "maxPx": 13.5,
+      "value": "calc(0.75 * var(--F))"
+    },
+    {
+      "token": "--space-sm",
+      "multiplier": 1,
+      "minPx": 14,
+      "maxPx": 18,
+      "value": "calc(1 * var(--F))"
+    },
+    {
+      "token": "--space-md",
+      "multiplier": 1.5,
+      "minPx": 21,
+      "maxPx": 27,
+      "value": "calc(1.5 * var(--F))"
+    },
+    {
+      "token": "--space-lg",
+      "multiplier": 2,
+      "minPx": 28,
+      "maxPx": 36,
+      "value": "calc(2 * var(--F))"
+    },
+    {
+      "token": "--space-xl",
+      "multiplier": 3,
+      "minPx": 42,
+      "maxPx": 54,
+      "value": "calc(3 * var(--F))"
+    },
+    {
+      "token": "--space-2xl",
+      "multiplier": 4,
+      "minPx": 56,
+      "maxPx": 72,
+      "value": "calc(4 * var(--F))"
+    },
+    {
+      "token": "--space-3xl",
+      "multiplier": 6,
+      "minPx": 84,
+      "maxPx": 108,
+      "value": "calc(6 * var(--F))"
+    },
+    {
+      "token": "--space-4xl",
+      "multiplier": 8,
+      "minPx": 112,
+      "maxPx": 144,
+      "value": "calc(8 * var(--F))"
+    }
+  ],
+  "notes": [
+    "minPx and maxPx are the root values at minVw and maxVw. Inside a .scope the value is multiplier × that scope's font size."
+  ]
+}

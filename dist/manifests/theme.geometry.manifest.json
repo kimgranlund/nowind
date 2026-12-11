@@ -1,0 +1,859 @@
+{
+  "file": "theme.geometry.css",
+  "description": "Nowind geometry: every length derives from one input, --F, after Affine UI. At the root --F is the body size (--text-base: fluid, 14px at a 360px viewport to 18px at 1240px, or the root size at every width when --fluid is 0), so controls, radii, icons and shadows grow with the type. A .scope sets --F to its own font size (1em), so a part of the page can be pinned or resized.",
+  "source": "affine-ui tokens/control, tokens/levels, tokens/tiers, tokens/radius",
+  "scopes": {
+    "selector": ":root, .scope, .tier-product, .tier-content, .tier-brand",
+    "rule": "--F is declared twice: :root { --F: var(--text-base) } follows the fluid type scale; .scope { --F: 1em } follows the scope's font-size. Everything derived is declared on :root and on every .scope, so it recomputes in both. --F is registered with @property as a <length>, so it resolves to px."
+  },
+  "inputs": [
+    {
+      "token": "--F",
+      "value": ":root: var(--text-base); .scope: 1em",
+      "use": "The base size. At the root it follows --text-base, so geometry grows with the viewport; in a .scope it is that scope's font size."
+    },
+    {
+      "token": "--slot-units",
+      "value": "6",
+      "use": "The slot in spacing units: a small control's height (h-6) and a surface's padding. Every length is a multiple of --spacing (a quarter of the base), so the geometry keeps its proportions at every base size."
+    },
+    {
+      "token": "--margin-units",
+      "value": "1",
+      "use": "The margin in spacing units: the step between nested corners, a field's gap and the inset (margin − border). One unit, so a control (8 units) is the slot (6) plus two margins and a small control nests in it with concentric corners."
+    },
+    {
+      "token": "--radius-units",
+      "value": "4",
+      "use": "A control's corner (rounded-sm) in spacing units: half the control height (8 units), 16px at a 16px base, so a control is a pill with no clamped corner; the other radius steps are a margin apart (xs one in, md one out), so each nests concentrically around the one inside it as drawn, not as the browser clamps it. A corner over half its box's height is clamped to it and breaks the nesting: at 4.5 a 32px control drew 16px while the picker around its options drew 22px, 2px rounder than concentric. The small controls follow (control-sm 14px on 28px, control-lg 18px on 36px, rounded-xs 12px on h-6's 24px)."
+    },
+    {
+      "token": "--icon-box-units",
+      "value": "5",
+      "use": "The icon box in spacing units: smaller than the small control (h-6) so an icon fits inside it."
+    },
+    {
+      "token": "--icon-md-units",
+      "value": "4.5",
+      "use": "The default glyph size in spacing units, a little smaller than its box."
+    },
+    {
+      "token": "--border-width",
+      "value": "1px",
+      "use": "Control border; the inset is the margin minus this."
+    },
+    {
+      "token": "--gutter-factor",
+      "value": "1",
+      "use": "× margin."
+    },
+    {
+      "token": "--row-gap-factor",
+      "value": "2",
+      "use": "× margin: gap between controls side by side."
+    },
+    {
+      "token": "--row-gap-floor",
+      "value": "4px",
+      "use": "Side-by-side controls never sit closer than this."
+    },
+    {
+      "token": "--field-gap-factor",
+      "value": "1",
+      "use": "× margin: label to control, control to help."
+    },
+    {
+      "token": "--group-gap-factor",
+      "value": "0.5",
+      "use": "× control height: between fields."
+    },
+    {
+      "token": "--surface-factor",
+      "value": "1",
+      "use": "× slot: card padding and the gap between groups in it."
+    },
+    {
+      "token": "--dialog-factor",
+      "value": "1",
+      "use": "× control height: dialog padding."
+    },
+    {
+      "token": "--region-factor",
+      "value": "1",
+      "use": "× slot: sidebar padding."
+    },
+    {
+      "token": "--page-factor",
+      "value": "1",
+      "use": "× control height: page margin and the gap between surfaces."
+    },
+    {
+      "token": "--tier",
+      "value": "1",
+      "use": "Multiplies section gap, page margin and display text. Product 1; Affine uses 1.5 for content and 2 for brand."
+    },
+    {
+      "token": "--corner-factor",
+      "value": "1",
+      "use": "× margin added per level out."
+    },
+    {
+      "token": "--container-max",
+      "value": "1280px",
+      "use": "Widest the .container class gets."
+    },
+    {
+      "token": "--container-wide",
+      "value": "1600px",
+      "use": "Widest .container-wide gets: a band of content wider than the page's default width (a gallery, a wide table)."
+    },
+    {
+      "token": "--max-w-text",
+      "value": "68ch",
+      "use": "Reading measure for .max-w-text."
+    },
+    {
+      "token": "--max-w-form",
+      "value": "32rem",
+      "use": "Form width for .max-w-form."
+    },
+    {
+      "token": "--q-slope",
+      "value": "0.75",
+      "use": "q = slope × F + offset (Massimo's unit for shadows)."
+    },
+    {
+      "token": "--q-offset",
+      "value": "-6.75px",
+      "use": "See --q-slope."
+    },
+    {
+      "token": "--tier-content",
+      "value": "1.5",
+      "use": "--tier inside .tier-content: page, section, surface and dialog spacing grow 1.5×."
+    },
+    {
+      "token": "--tier-brand",
+      "value": "2",
+      "use": "--tier inside .tier-brand."
+    },
+    {
+      "token": "--tier-content-text",
+      "value": "2px",
+      "use": ".tier-content sets its font size this much above its parent's."
+    },
+    {
+      "token": "--tier-brand-text",
+      "value": "4px",
+      "use": ".tier-brand sets its font size this much above its parent's."
+    },
+    {
+      "token": "--grid-columns",
+      "value": "12",
+      "use": "Columns in the page grid."
+    },
+    {
+      "token": "--grid-gutter-factor",
+      "value": "2",
+      "use": "× margin: the gutter between two columns."
+    },
+    {
+      "token": "--shell-sidebar-slope",
+      "value": "16",
+      "use": "sidebar width = slope × F + offset."
+    },
+    {
+      "token": "--shell-sidebar-offset",
+      "value": "16px",
+      "use": "See --shell-sidebar-slope."
+    },
+    {
+      "token": "--shell-measure-factor",
+      "value": "44",
+      "use": "× F: a column of text about 44 characters wide."
+    },
+    {
+      "token": "--mark-corner",
+      "value": "0.25",
+      "use": "Checkbox corner as a share of the mark."
+    },
+    {
+      "token": "--range-thumb-share",
+      "value": "0.5",
+      "use": "A slider's handle is this share of the mark."
+    },
+    {
+      "token": "--range-track-cut",
+      "value": "8px",
+      "use": "A slider's track is the mark minus this, over the parts below."
+    },
+    {
+      "token": "--range-track-parts",
+      "value": "3",
+      "use": "See --range-track-cut."
+    }
+  ],
+  "control": [
+    {
+      "token": "--slot",
+      "formula": "slot units × spacing (6)",
+      "use": "Line box of a control; body line height."
+    },
+    {
+      "token": "--q",
+      "formula": "0.75F − 6.75",
+      "at14": "3.75px",
+      "at16": "5.25px",
+      "use": "Massimo's length unit; every shadow layer is a multiple of it, so shadows scale with the scope's font size."
+    },
+    {
+      "token": "--margin",
+      "formula": "margin units × spacing (1.5), at least a border",
+      "use": "Outer edge to slot."
+    },
+    {
+      "token": "--inset",
+      "formula": "margin − border",
+      "at14": "4px",
+      "at16": "6px",
+      "use": "Padding inside the border."
+    },
+    {
+      "token": "--gutter",
+      "formula": "margin",
+      "at14": "5px",
+      "at16": "7px",
+      "use": "Between a control's parts."
+    },
+    {
+      "token": "--row-gap",
+      "formula": "2 × margin, at least 4px",
+      "at14": "10px",
+      "at16": "14px",
+      "use": "Between controls side by side."
+    },
+    {
+      "token": "--control-height",
+      "formula": "8 × spacing (h-8)",
+      "use": "Height of a button or input: h-8."
+    },
+    {
+      "token": "--text-edge",
+      "formula": "4 × spacing",
+      "use": "Outer edge to text where no icon sits on a md control: px-4."
+    },
+    {
+      "token": "--nested-height",
+      "formula": "6 × spacing (h-6)",
+      "use": "Height of a small control and of a control nested in another: xs on the control ladder, only inside an inset container."
+    },
+    {
+      "token": "--control-padding",
+      "formula": "4 × spacing (px-4)",
+      "use": "Inline padding of a md control on a side with text; class px-4."
+    },
+    {
+      "token": "--control-icon-padding",
+      "formula": "1 × spacing (ps-1)",
+      "use": "Inline padding of a md control on a side that holds an icon: ps-1, with gap-1 to the label, so the glyph sits about as far from the edge as from the label."
+    },
+    {
+      "token": "--nested-padding",
+      "formula": "2.5 × spacing (px-2.5)",
+      "use": "Inline padding of a small control on a side with text; class px-2.5."
+    },
+    {
+      "token": "--nested-icon-padding",
+      "formula": "0",
+      "use": "Inline padding of an xs control on an icon side: the icon box nearly fills its height."
+    },
+    {
+      "token": "--radius-control-sm",
+      "formula": "radius control × 7 ÷ 8",
+      "use": "Corner of a sm control, md's corner scaled by the height; class rounded-control-sm."
+    },
+    {
+      "token": "--radius-control-lg",
+      "formula": "radius control × 9 ÷ 8",
+      "use": "Corner of a lg control, md's corner scaled by the height; class rounded-control-lg."
+    },
+    {
+      "token": "--control-height-sm",
+      "formula": "7 × spacing",
+      "use": "Height of a sm control. The ladder is sm, md and lg, one spacing unit a step (28, 32, 36px at a 16px base). sm and lg are md scaled by their height over md's: padding, icon padding, icon box and corner all follow, written by the control-sm and control-lg classes (control-square-sm, -lg for a square)."
+    },
+    {
+      "token": "--control-padding-sm",
+      "formula": "sm height ÷ 2",
+      "use": "Inline padding of a sm control on a side with text (half its height, as md's px-4 is half of h-8); set by control-sm."
+    },
+    {
+      "token": "--control-icon-padding-sm",
+      "formula": "sm height ÷ 8",
+      "use": "Inline padding of a sm control on an icon side, and its gap (md: 1 spacing, an eighth of h-8); set by control-sm."
+    },
+    {
+      "token": "--control-height-lg",
+      "formula": "9 × spacing",
+      "use": "Height of a lg control. The ladder is sm, md and lg, one spacing unit a step (28, 32, 36px at a 16px base). sm and lg are md scaled by their height over md's: padding, icon padding, icon box and corner all follow, written by the control-sm and control-lg classes (control-square-sm, -lg for a square)."
+    },
+    {
+      "token": "--control-padding-lg",
+      "formula": "lg height ÷ 2",
+      "use": "Inline padding of a lg control on a side with text; set by control-lg."
+    },
+    {
+      "token": "--control-icon-padding-lg",
+      "formula": "lg height ÷ 8",
+      "use": "Inline padding of a lg control on an icon side, and its gap; set by control-lg."
+    },
+    {
+      "token": "--control-icon-box-sm",
+      "formula": "max(sm height × icon box units ÷ 8, icon md)",
+      "use": "Icon box in a sm control: md's box scaled by the height, never smaller than the glyph (icon md), so the glyph never overflows its box."
+    },
+    {
+      "token": "--control-icon-box-lg",
+      "formula": "max(lg height × icon box units ÷ 8, icon md)",
+      "use": "Icon box in a lg control: md's box scaled by the height."
+    }
+  ],
+  "levels": [
+    {
+      "token": "--field-gap",
+      "formula": "margin",
+      "use": "Label to control, control to help."
+    },
+    {
+      "token": "--group-gap",
+      "formula": "0.5 × control height",
+      "use": "Between fields."
+    },
+    {
+      "token": "--surface-padding",
+      "formula": "tier-inner × slot",
+      "use": "Card padding."
+    },
+    {
+      "token": "--section-gap",
+      "formula": "tier × slot",
+      "use": "Above a heading that starts a section."
+    },
+    {
+      "token": "--dialog-padding",
+      "formula": "tier-inner × control height",
+      "use": "Dialog padding."
+    },
+    {
+      "token": "--region-padding",
+      "formula": "slot",
+      "use": "Sidebar padding."
+    },
+    {
+      "token": "--page-margin",
+      "formula": "tier × control height",
+      "use": "Content-area margin and the gap between surfaces."
+    }
+  ],
+  "helpers": [
+    "--tier-inner",
+    "--surface-base",
+    "--dialog-base",
+    "--truncate-bleed"
+  ],
+  "notes": [
+    "The fluid --space-* scale lives in theme.space.css (generated by scripts/utopia.mjs).",
+    "--truncate-bleed (0.3em): the block padding, with the same negative margin, that a truncate label in a control takes, so its overflow clip reaches below the baseline and keeps descenders after the cap-height trim."
+  ],
+  "radius": [
+    {
+      "token": "--radius-control",
+      "formula": "radius units × spacing (2.5)",
+      "use": "A control's corner; class rounded-sm."
+    },
+    {
+      "token": "--radius-nested",
+      "formula": "control − margin",
+      "use": "One level in; class rounded-xs."
+    },
+    {
+      "token": "--radius-surface",
+      "formula": "control + margin",
+      "use": "A card, popover, toast; class rounded-md."
+    },
+    {
+      "token": "--radius-dialog",
+      "formula": "control + 2 × margin",
+      "use": "A dialog; class rounded-lg."
+    },
+    {
+      "token": "--radius-2xs",
+      "formula": "radius-nested ÷ 2",
+      "use": "A corner that should almost point, such as a message bubble's tail; class rounded-2xs (and rounded-ee-2xs for one corner)."
+    },
+    {
+      "token": "--radius-xs",
+      "formula": "radius-nested (control − margin)",
+      "use": "A part inside a control or an item inside a popup; class rounded-xs."
+    },
+    {
+      "token": "--radius-sm",
+      "formula": "radius-control",
+      "use": "A control; class rounded-sm."
+    },
+    {
+      "token": "--radius-md",
+      "formula": "radius-surface (control + margin)",
+      "use": "A card, popover or toast; class rounded-md."
+    },
+    {
+      "token": "--radius-lg",
+      "formula": "radius-dialog (control + 2 × margin)",
+      "use": "A dialog; class rounded-lg."
+    },
+    {
+      "token": "--radius-xl",
+      "formula": "control + 3 × margin",
+      "use": "A sheet or hero panel; class rounded-xl."
+    }
+  ],
+  "container": [
+    {
+      "token": "--container-padding",
+      "formula": "page-margin",
+      "use": "Inline padding of .container."
+    }
+  ],
+  "breakpoints": {
+    "tokens": {
+      "--breakpoint-sm": "640px",
+      "--breakpoint-md": "768px",
+      "--breakpoint-lg": "1024px",
+      "--breakpoint-xl": "1280px",
+      "--breakpoint-2xl": "1536px"
+    },
+    "rule": "Tailwind v4 names and values. CSS can't read a custom property inside @media, so scripts/utilities.mjs reads these values when it writes the sm: … 2xl: variants."
+  },
+  "icons": {
+    "rule": "After Affine UI's <ui-icon>: a square box five spacing units wide with the glyph centred. Phosphor's weights follow the size: ph-bold at sm, ph (regular) at md, ph-light at lg.",
+    "tokens": [
+      {
+        "token": "--icon-box",
+        "formula": "icon box units × spacing (5)",
+        "use": "The icon's box; class icon."
+      },
+      {
+        "token": "--icon-sm",
+        "formula": "0.875 F",
+        "at16": "14px",
+        "use": "Small glyph, the small text step (0.875 × F, as text-sm), so it matches text-sm labels in chips, badges and toolbars; class icon-sm. Carets use it."
+      },
+      {
+        "token": "--icon-md",
+        "formula": "icon md units × spacing (4.5)",
+        "use": "Default glyph; class icon."
+      },
+      {
+        "token": "--icon-lg",
+        "formula": "icon box",
+        "use": "Large glyph; class icon-lg."
+      }
+    ]
+  },
+  "fluid": {
+    "at360": {
+      "F": "14px",
+      "slot": "20px",
+      "margin": "5px",
+      "controlHeight": "30px"
+    },
+    "at800": {
+      "F": "16px",
+      "slot": "24px",
+      "margin": "7px",
+      "controlHeight": "38px"
+    },
+    "at1240": {
+      "F": "18px",
+      "slot": "28px",
+      "margin": "9px",
+      "controlHeight": "46px"
+    }
+  },
+  "tiers": {
+    "rule": "After Affine's space tiers. .tier-product (1×, the default), .tier-content (font +2px, spacing 1.5×) and .tier-brand (font +4px, spacing 2×) are scopes: --F and everything derived from it recompute inside them. --tier multiplies --page-margin and --section-gap; --tier-inner (half strength, at least 1) multiplies --surface-padding and --dialog-padding.",
+    "selectors": ".scope, .tier-product, .tier-content, .tier-brand share the scope declarations in theme.geometry.css, theme.space.css and theme.shadows.css."
+  },
+  "grid": {
+    "source": "affine-ui tokens/grid",
+    "tokens": [
+      {
+        "token": "--grid-gutter",
+        "formula": "2M",
+        "at16": "14px",
+        "use": "Between two columns; class gap-grid."
+      },
+      {
+        "token": "--grid-inset",
+        "formula": "gutter / 2 (M)",
+        "at16": "7px",
+        "use": "A placed element pads itself by this, so two neighbours make one gutter; class p-grid-inset."
+      },
+      {
+        "token": "--grid-margin-regular",
+        "formula": "slot",
+        "at16": "24px",
+        "use": "Page edge padding where there is room; class px-grid. No tier multiplies it."
+      },
+      {
+        "token": "--grid-margin-compact",
+        "formula": "max(gutter, slot / 2)",
+        "at16": "14px",
+        "use": "Page edge padding on narrow screens; class px-grid-compact."
+      }
+    ]
+  },
+  "shell": {
+    "source": "affine-ui tokens/shell",
+    "tokens": [
+      {
+        "token": "--shell-sidebar-width",
+        "formula": "16F + 16",
+        "at16": "272px",
+        "use": "The app's sidebar; class w-sidebar."
+      },
+      {
+        "token": "--shell-rail-width",
+        "formula": "H + 2S",
+        "at16": "86px",
+        "use": "The collapsed sidebar rail; class w-rail."
+      },
+      {
+        "token": "--shell-header-height",
+        "formula": "H + S",
+        "at16": "62px",
+        "use": "The app header; class h-header."
+      },
+      {
+        "token": "--shell-measure",
+        "formula": "44F",
+        "at16": "704px",
+        "use": "A column of text; class max-w-measure."
+      },
+      {
+        "token": "--shell-dock-width",
+        "formula": "sidebar + measure + 2 × page margin",
+        "at16": "1052px",
+        "use": "The page width at which the sidebar docks beside the content."
+      },
+      {
+        "token": "--shell-command-height",
+        "formula": "600px",
+        "at16": "600px",
+        "use": "A command palette's height, fixed so it doesn't jump as its results change; class h-command, which also stops at the viewport below the header."
+      }
+    ]
+  },
+  "marks": {
+    "source": "affine-ui tokens/small",
+    "rule": "A mark (checkbox, radio, switch, slider) is an icon's drawing size: sm F, md between F and the slot (the default), lg the slot. The reset draws native inputs with these; classes mark-sm and mark-lg pick another size.",
+    "tokens": [
+      {
+        "token": "--mark-sm / --mark-md / --mark-lg",
+        "formula": "the icon sizes",
+        "at16": "16 / 20 / 24px"
+      },
+      {
+        "token": "--switch-width-md",
+        "formula": "2 × mark − 4B",
+        "at16": "36px"
+      },
+      {
+        "token": "--switch-thumb-md",
+        "formula": "mark − 4B",
+        "at16": "16px"
+      },
+      {
+        "token": "--range-thumb-md",
+        "formula": "share × mark",
+        "at16": "10px"
+      },
+      {
+        "token": "--range-track-md",
+        "formula": "(mark − cut) / parts, at least B",
+        "at16": "4px"
+      }
+    ]
+  },
+  "nesting": "After Affine UI, one unit runs the whole scale: each radius step is one margin (M) from the next (xs = control − M, sm = control, md = control + M, lg = control + 2M, xl = control + 3M), and the padding between levels is the inset (I = M − border). So a bordered container padded p-inset holds items one radius step down, concentrically: (r + M) − (M − B) − B = r. Pairs: rounded-md p-inset holds rounded-sm; rounded-lg p-inset holds rounded-md; rounded-sm p-inset holds rounded-xs. Any other padding uses rounded-inner (the parent's radius minus its padding and border). A circle or pill (rounded-full) is its own shape and never nests concentrically.",
+  "containers": {
+    "tokens": [
+      "--container-sm",
+      "--container-md",
+      "--container-lg",
+      "--container-xl",
+      "--container-2xl"
+    ],
+    "values": "384, 448, 512, 576, 672px (Tailwind v4's @sm to @2xl: 24, 28, 32, 36, 42rem at 16px)",
+    "use": "@sm: to @2xl: apply a layout class when the nearest @container is at least that wide, so a component adapts to the slot it sits in rather than the window. In px like the breakpoints, because a query can't read a custom property; scripts/utilities.mjs reads these values."
+  },
+  "chrome": {
+    "tokens": [
+      "--text-chrome"
+    ],
+    "value": "14px",
+    "use": "A fixed size for a site's own settings and tool panels, which must not follow the root size or the tier. Put text-chrome with scope on the panel: --F becomes 14px there, so its controls, gaps and radii are fixed too (a 30px control)."
+  },
+  "glyphs": {
+    "tokens": [
+      "--glyph-caret",
+      "--glyph-check"
+    ],
+    "source": "Phosphor Icons (MIT), caret-down-bold and check-bold, inlined as SVG data URIs so Nowind loads nothing extra",
+    "use": "Masks for the drawn indicators: the caret class, the select's picker icon and the selected option's checkmark. Each is painted in currentColor at --icon-sm."
+  },
+  "geometryContract": {
+    "description": "Which height, padding, gap and corner each kind of part in an example takes, so every part of one kind is built the same way. The rows read the Affine geometry above: control height 8 spacing units (2n), margin M, inset M − border, radii one M apart. A lint and a rendered pass (?audit=geometry) will check the examples against it. Every row is written in regular (primitive) classes, the ones examples use: control lengths, space steps, radius steps and rounded-inner.",
+    "kinds": [
+      {
+        "kind": "control",
+        "identify": "button, select, field box, tab, menu item, option",
+        "height": "h-8 (icon only: size-8 p-0)",
+        "padding": "px-4 on a side with text (a half-height cap); ps-0 or pe-0 on a side that ends in an icon, whose icon is a square cell as tall as the control (icon size-8, covering the border with -ms-px, -me-px, or -m-px alone in a square button; size-7 beside control-sm, size-9 beside control-lg) and whose padding step picks the glyph (p-1 large, p-1.5 medium, p-2 small in h-8; a step less in control-sm and a step more in control-lg, so a glyph is one size at every control size); ps-1 or pe-1 on a side that ends in a nested control or a stretched item; py-1 on a control that grows with a wrapped label (min-h-8: a navigation link), so its lines keep off the edges (a one-line label is trimmed to its cap height, so it stays at h-8)",
+        "gap": "none beside an icon cell, which is its own space; gap-1 between the inner items of a field box or a multi-part row, which an edge cell gives back with -me-1 or -ms-1",
+        "corner": "rounded-sm (tabs: none)",
+        "status": "decided",
+        "current": "every control in numeric classes"
+      },
+      {
+        "kind": "text trigger",
+        "identify": "a button or summary with px-0 border-0 bg-transparent: a label that opens something, with no box",
+        "height": "h-8",
+        "padding": "px-0, so its text starts on the text's edge",
+        "gap": "gap-0.5",
+        "corner": "rounded-xs (the focus ring's)",
+        "status": "decided",
+        "current": "Text trigger and Composer's model"
+      },
+      {
+        "kind": "cell",
+        "identify": "td, th",
+        "height": "none: py-2 above and below, so a row is its line plus 2 spacing units a side (40px at a 16px base) and grows when its text wraps. What a cell holds fits that row: a badge (h-6), a checkbox, text; a control takes the small ladder (control-sm, control-square-sm). A table's toolbar and footer pad to the same row: 40px, with ps-5 and pe-5 on the table's edges",
+        "padding": "px-4 between columns; the first and last cells pad their outer side one step below a card's padding (ps-5 pe-4, ps-4 pe-5), between a control's px-4 and a card's p-6, the inset a code block takes too",
+        "gap": "none",
+        "corner": "none",
+        "status": "decided",
+        "current": "33, all on the contract"
+      },
+      {
+        "kind": "small control",
+        "identify": "a button or link inside a toolbar or field, or a toast's dismiss",
+        "height": "h-6 (icon only: size-6 p-0)",
+        "padding": "px-2.5 on a side with text; ps-0 or pe-0 on a side that ends in an icon",
+        "gap": "gap-0.5 between inner items when it holds more than an icon and one label",
+        "corner": "rounded-inner at a surface's padding; rounded-xs one inset inside a control",
+        "status": "decided",
+        "current": "20: 15 rounded-inner, 5 rounded-xs"
+      },
+      {
+        "kind": "control sm",
+        "identify": "a control at control-sm or control-square-sm: a compact action anywhere: a card header, a dense row, a toolbar; and every control inside a table, its cells, its toolbar and its footer (checked: [rule: table-control])",
+        "height": "control-sm, 7 spacing units (icon only: control-square-sm)",
+        "padding": "set by control-sm: half the height on a side with text, an eighth on an icon side",
+        "gap": "set by control-sm: an eighth of the height",
+        "corner": "rounded-control-sm, md's corner × 7/8; rounded-full for a pill",
+        "status": "decided",
+        "current": "md scaled by its height, one spacing unit below; its icon box never drops below the glyph"
+      },
+      {
+        "kind": "control lg",
+        "identify": "a control at control-lg or control-square-lg: a call to action",
+        "height": "control-lg, 9 spacing units (icon only: control-square-lg)",
+        "padding": "set by control-lg: half the height on a side with text, an eighth on an icon side",
+        "gap": "set by control-lg: an eighth of the height",
+        "corner": "rounded-control-lg, md's corner × 9/8; rounded-full for a pill",
+        "status": "decided",
+        "current": "md scaled by its height, one spacing unit above"
+      },
+      {
+        "kind": "control box",
+        "identify": "segmented control, toolbar",
+        "height": "h-8",
+        "padding": "border-2 border-transparent (a 2px inset), no padding; an item pads half its height on a text side (px-3.5, or ps-1 pe-3.5 with a leading icon at the icon padding), so the label clears the pill end",
+        "gap": "none: items touch; a divider between groups",
+        "corner": "rounded-sm; items h-full rounded-inner (icon items aspect-square)",
+        "status": "decided",
+        "current": "9 boxes, 27 items, all on the contract"
+      },
+      {
+        "kind": "badge",
+        "identify": "status pill, tag, label",
+        "height": "h-6, or min-h-6 when it holds a remove button",
+        "padding": "px-2 when it holds only a label (a tighter cap than a control: the round ends already give it room); ps-0 pe-2.5 when it starts with an icon",
+        "gap": "none: the nested icon box already leaves the glyph a bearing on each side, so a gap would push the label further from the icon than the icon sits from the edge",
+        "corner": "rounded-full",
+        "status": "decided",
+        "current": "21, all on the contract"
+      },
+      {
+        "kind": "round marker",
+        "identify": "count, avatar, step number, timeline icon",
+        "height": "size-6 or size-8, with p-0 shrink-0 (leading-none when it holds text)",
+        "padding": "none",
+        "gap": "none",
+        "corner": "rounded-full",
+        "status": "decided",
+        "current": "31"
+      },
+      {
+        "kind": "keycap",
+        "identify": "kbd",
+        "height": "h-6, min-w-6",
+        "padding": "px-1, so a single key is a square (min-w-6) and a combination (⌘+K) is one key that grows",
+        "gap": "none",
+        "corner": "rounded-2xs, a rounded square, so a key reads as a key and not as a circled glyph; rounded-3 where it sits at the end of a field or row, so its corner is concentric with the box's (the box's corner less the key's offset)",
+        "status": "decided",
+        "current": "12 at px-2"
+      },
+      {
+        "kind": "card",
+        "identify": "a bordered surface holding content",
+        "height": "content height",
+        "padding": "p-6",
+        "gap": "none: a card is a block whose parts stack in normal flow, spaced by space-y-* (a margin after each part but the last, so margins collapse), or by each part's own padding where a part bleeds to the card's edge (a chart's plot). A row inside a card keeps its own gap.",
+        "corner": "rounded-md",
+        "status": "decided",
+        "current": "21 on p-6 rounded-md"
+      },
+      {
+        "kind": "option card",
+        "identify": "a selectable card: a label wrapping a radio or checkbox",
+        "height": "content height",
+        "padding": "p-4",
+        "gap": "gap-4",
+        "corner": "rounded-sm",
+        "status": "decided",
+        "current": "2 plan pickers at p-4 rounded-sm"
+      },
+      {
+        "kind": "popover",
+        "identify": "menu, listbox, command palette",
+        "height": "content height",
+        "padding": "p-inset",
+        "gap": "none: items touch",
+        "corner": "rounded-md, holding rounded-sm items",
+        "status": "decided",
+        "current": "3"
+      },
+      {
+        "kind": "tooltip",
+        "identify": "a short label popover",
+        "height": "content height",
+        "padding": "py-2 px-3",
+        "gap": "none",
+        "corner": "rounded-sm",
+        "status": "decided",
+        "current": "1 at p-4 rounded-sm"
+      },
+      {
+        "kind": "alert",
+        "identify": "status or alert surface",
+        "height": "content",
+        "padding": "p-3, one line or titled, as the toast",
+        "gap": "gap-3 between icon and text (one line, or the titled one's title row); titled: gap-1 between lines",
+        "corner": "rounded-md",
+        "status": "decided",
+        "current": "4 one-line at gap-3, 4 titled at gap-1"
+      },
+      {
+        "kind": "toast",
+        "identify": "inverse status surface",
+        "height": "one line: content; detailed: content",
+        "padding": "p-3, one line or detailed, as the alert",
+        "gap": "gap-3 between icon, text and action; detailed: gap-1 between lines",
+        "corner": "rounded-md",
+        "status": "decided",
+        "current": "7, all on the contract"
+      },
+      {
+        "kind": "dialog",
+        "identify": "dialog",
+        "height": "content height",
+        "padding": "p-8",
+        "gap": "gap-6; footer buttons gap-3",
+        "corner": "rounded-lg",
+        "status": "decided",
+        "current": "3"
+      }
+    ],
+    "rules": [
+      "Nesting: an element at a container's padding takes rounded-inner, the container's radius less that padding and border; rounded-xs is the radius one inset inside a control.",
+      "Even insets: a part at a container's end sits the same distance from every edge it faces.",
+      "No text closer than the container's padding to its edge; label text sits in a span so the reset can trim it to its cap height. The rendered check takes the padding of the text's nearest padded box: at tiny sizes (a 12px root on a phone, about 1.5px) the geometry's own padding is accepted; a painted box with no padding still needs 2px.",
+      "Side by side, controls share a height; a box holding controls is a control tall.",
+      "Markers with aspect-square, size-* and rounded-full render as true squares and circles.",
+      "A clipping box (overflow-hidden) never hides its content at any width.",
+      "Picker: a select on the control ladder (h-7, h-8, h-9) opens options as tall as itself with its corner, and the picker's corner is an option's plus the picker's padding and border; a small select inside a field (h-6) opens full-size options, as a menu does. The review opens each picker and measures its options as drawn; the page audit checks a closed one by their declared size."
+    ]
+  },
+  "layoutContract": {
+    "description": "How parts sit on the page at every width and root size. ?audit=layout measures each rule on the rendered page; node scripts/review.mjs form runs it over every page at 375, 768 and 1280px and 12, 16 and 18px roots.",
+    "rules": [
+      {
+        "id": "page-overflow",
+        "rule": "Nothing scrolls the page sideways at any width.",
+        "status": "decided"
+      },
+      {
+        "id": "overlay-overflow",
+        "rule": "An open dialog or popover stays inside the viewport and doesn't scroll sideways. Measured on each one review.mjs opens.",
+        "status": "decided"
+      },
+      {
+        "id": "text-overflow",
+        "rule": "Text stays inside its box: long words and URLs wrap, or the box scrolls (overflow-x-auto) or truncates (truncate).",
+        "status": "decided"
+      },
+      {
+        "id": "padding-symmetry",
+        "rule": "A painted box pads its start and end alike, unless an icon, a nested control or a badge sits at the shorter edge.",
+        "status": "decided"
+      },
+      {
+        "id": "start-edge",
+        "rule": "Text stacked in one column shares a start edge; an indent comes from a marker, icon, avatar or control at the start, not from stray padding.",
+        "status": "review"
+      },
+      {
+        "id": "double-edge",
+        "rule": "A border never lies on the same edge of a bordered container: a table's last row draws no rule inside a framed table, a card's footer draws no line on the card's own border.",
+        "status": "decided"
+      },
+      {
+        "id": "margin-gap",
+        "rule": "A child of a flex or grid container with a gap carries no margin in that direction: the gap is the spacing, and a margin on top of it doubles up.",
+        "status": "decided"
+      },
+      {
+        "id": "stretch",
+        "rule": "A painted pill holding text (a badge, a tag) is as wide as its content: a column's stretch never pulls it wider. Badge and Tag carry w-fit; a square marker sized on purpose (an avatar, a step number) is exempt.",
+        "status": "decided"
+      },
+      {
+        "id": "proximity",
+        "rule": "A value and the smaller line that qualifies it (a price and its unit, a figure and its label) sit closer than two groups: one block spaced space-y-1, or a baseline row. Two such lines four spacing units or more apart read as two groups. A heading and its lead are a group of their own and keep their spacing.",
+        "status": "decided"
+      },
+      {
+        "id": "gutter",
+        "rule": "A page's content sits at least two spacing units in from the viewport's sides: text and bordered boxes are in a Container (container, container-text, container-form, container-wide, container-full), which pads them at the page gutter. A Section's fill may run to the edges; what is on it may not. Content that scrolls sideways is exempt.",
+        "status": "decided"
+      },
+      {
+        "id": "word-break",
+        "rule": "A short word (fourteen characters or fewer: a time, a name, a label) never breaks across lines. A box squeezed narrower than its words gets room, or the word keeps to one line (whitespace-nowrap, shrink-0 on its column). A long token (a URL, an address, a hash) may break, and any word may break at its hyphen, dash or slash.",
+        "status": "decided"
+      }
+    ]
+  }
+}

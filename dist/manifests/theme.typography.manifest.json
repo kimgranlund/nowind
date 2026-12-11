@@ -1,0 +1,194 @@
+{
+  "file": "theme.typography.css",
+  "generated": "scripts/utopia.mjs",
+  "description": "Nowind type: a fluid Utopia scale with Tailwind/Prewind names. Each size is a clamp() from its size at the minimum viewport to its size at the maximum, so it grows with the viewport without media queries.",
+  "method": "Tailwind v4's scale on a Utopia base: size(step) = Tailwind's fraction × base, where base is fluid (minBase at minVw to maxBase at maxVw, interpolated linearly in vw). The fractions are xs 0.75, sm 0.875, base 1, lg 1.125, xl 1.25, 2xl 1.5, 3xl 1.875, 4xl 2.25, 5xl 3, 6xl 3.75, with Tailwind's line heights; at a 16px base every step is Tailwind's exactly, and the whole scale grows with the viewport, the root size and the tier.",
+  "regenerate": "node scripts/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18",
+  "config": {
+    "minVw": 360,
+    "maxVw": 1240,
+    "unit": "px",
+    "rem": 16,
+    "minBase": 14,
+    "maxBase": 18
+  },
+  "naming": {
+    "sizes": "Tailwind v4 / Prewind: --text-xs … --text-6xl. base is step 0.",
+    "lineHeights": "Tailwind v4 pattern: --text-{size}--line-height, unitless.",
+    "faces": "Prewind: --font-body, --font-heading; Tailwind: --font-mono.",
+    "weights": "Tailwind v4: --font-weight-{name}.",
+    "tracking": "Tailwind v4 names; values differ: tight is -0.01em (Tailwind -0.025em), widest 0.16em (Tailwind 0.1em)."
+  },
+  "sizes": [
+    {
+      "token": "--text-xs",
+      "step": -2,
+      "minPx": 10.5,
+      "maxPx": 13.5,
+      "lineHeight": "calc(1 / 0.75)",
+      "value": "clamp(0.6563rem, 0.5795rem + 0.3409 * var(--vw), 0.8438rem)"
+    },
+    {
+      "token": "--text-sm",
+      "step": -1,
+      "minPx": 12.25,
+      "maxPx": 15.75,
+      "lineHeight": "calc(1.25 / 0.875)",
+      "value": "clamp(0.7656rem, 0.6761rem + 0.3977 * var(--vw), 0.9844rem)"
+    },
+    {
+      "token": "--text-base",
+      "step": 0,
+      "minPx": 14,
+      "maxPx": 18,
+      "lineHeight": "calc(1.5 / 1)",
+      "value": "clamp(0.875rem, 0.7727rem + 0.4545 * var(--vw), 1.125rem)"
+    },
+    {
+      "token": "--text-lg",
+      "step": 1,
+      "minPx": 15.75,
+      "maxPx": 20.25,
+      "lineHeight": "calc(1.75 / 1.125)",
+      "value": "clamp(0.9844rem, 0.8693rem + 0.5114 * var(--vw), 1.2656rem)"
+    },
+    {
+      "token": "--text-xl",
+      "step": 2,
+      "minPx": 17.5,
+      "maxPx": 22.5,
+      "lineHeight": "calc(1.75 / 1.25)",
+      "value": "clamp(1.0938rem, 0.9659rem + 0.5682 * var(--vw), 1.4063rem)"
+    },
+    {
+      "token": "--text-2xl",
+      "step": 3,
+      "minPx": 21,
+      "maxPx": 27,
+      "lineHeight": "calc(2 / 1.5)",
+      "value": "clamp(1.3125rem, 1.1591rem + 0.6818 * var(--vw), 1.6875rem)"
+    },
+    {
+      "token": "--text-3xl",
+      "step": 4,
+      "minPx": 26.25,
+      "maxPx": 33.75,
+      "lineHeight": "calc(2.25 / 1.875)",
+      "value": "clamp(1.6406rem, 1.4489rem + 0.8523 * var(--vw), 2.1094rem)"
+    },
+    {
+      "token": "--text-4xl",
+      "step": 5,
+      "minPx": 31.5,
+      "maxPx": 40.5,
+      "lineHeight": "calc(2.5 / 2.25)",
+      "value": "clamp(1.9688rem, 1.7386rem + 1.0227 * var(--vw), 2.5313rem)"
+    },
+    {
+      "token": "--text-5xl",
+      "step": 6,
+      "minPx": 42,
+      "maxPx": 54,
+      "lineHeight": "1",
+      "value": "clamp(2.625rem, 2.3182rem + 1.3636 * var(--vw), 3.375rem)"
+    },
+    {
+      "token": "--text-6xl",
+      "step": 7,
+      "minPx": 52.5,
+      "maxPx": 67.5,
+      "lineHeight": "1",
+      "value": "clamp(3.2813rem, 2.8977rem + 1.7045 * var(--vw), 4.2188rem)"
+    }
+  ],
+  "kicker": {
+    "rule": "A kicker is 0.92 × the size it sits beside, never under 9px, so uppercase mono reads at that size's weight.",
+    "sizes": [
+      {
+        "token": "--kicker-sm",
+        "beside": "--text-xs",
+        "minPx": 9.66,
+        "maxPx": 12.42
+      },
+      {
+        "token": "--kicker-md",
+        "beside": "--text-sm",
+        "minPx": 11.27,
+        "maxPx": 14.49
+      },
+      {
+        "token": "--kicker-lg",
+        "beside": "--text-base",
+        "minPx": 12.88,
+        "maxPx": 16.56
+      }
+    ],
+    "style": [
+      "--kicker-font: var(--font-mono)",
+      "--kicker-weight: var(--font-weight-medium)",
+      "--kicker-tracking: var(--tracking-widest)",
+      "--kicker-transform: uppercase"
+    ],
+    "use": "Set together: font-family, font-weight, letter-spacing, text-transform, font-size --kicker-{size}, color --fg-weak."
+  },
+  "faces": [
+    {
+      "token": "--font-body",
+      "use": "Body face: Inter, loaded from Google Fonts by src/fonts.css (dist/nowind.fonts.css) (variable, 400–700, with optical sizes and italics)."
+    },
+    {
+      "token": "--font-heading",
+      "use": "Headings and display: Inter Tight, 500–800, loaded by fonts.css."
+    },
+    {
+      "token": "--font-display",
+      "use": "Display figures and numerals (prices, metrics): Inter Tight, the face that carries 800. Pair with font-extrabold and tracking-tight."
+    },
+    {
+      "token": "--font-field",
+      "use": "Text input face: Inter Field, the latin Inter file declared again in src/fonts.css with its ascent and descent each raised by the same 14.375% of the size (111.25% and 38.59375%), so the glyphs, widths and baseline are Inter's but the browser draws the caret 1.5em tall, the body line height, instead of 1.21em. Other scripts fall through to --font-body. Chrome and WebKit (Safari) honour the overrides; an engine without ascent-override draws Inter's own caret. Set it with --font-body when you change the body face; font-heading, font-display and font-mono set it on their element so a field inside takes that face."
+    },
+    {
+      "token": "--font-mono",
+      "use": "Kicker, code and figures: IBM Plex Mono 400 and 500, loaded by fonts.css."
+    }
+  ],
+  "features": {
+    "tokens": [
+      "--font-{body,heading,display,mono}--font-feature-settings",
+      "--font-{body,heading,display,mono}--font-variation-settings"
+    ],
+    "rule": "Tailwind v4's per-face hooks: each face's font-* class sets its feature and variation settings with its family; the reset reads body's on html and mono's on code, kbd, samp and pre. Both default to normal.",
+    "served": "Google Fonts serves Inter and Inter Tight with only calt, ccmp, dnom, frac, locl, numr, pnum and tnum, and IBM Plex Mono with only ccmp, dnom, frac and numr: cv*, ss*, case and zero do nothing unless the faces are self-hosted. tabular-nums, proportional-nums and the fractions work as served."
+  },
+  "weights": [
+    "--font-weight-normal: 400",
+    "--font-weight-medium: 500",
+    "--font-weight-semibold: 600",
+    "--font-weight-bold: 700",
+    "--font-weight-extrabold: 800 (Inter Tight only: Inter loads 400–700)"
+  ],
+  "tracking": [
+    "--tracking-tight: -0.01em",
+    "--tracking-normal: 0em",
+    "--tracking-wide: 0.025em",
+    "--tracking-widest: 0.16em"
+  ],
+  "leading": [
+    "--leading-none: 1",
+    "--leading-tight: 1.25",
+    "--leading-snug: 1.375",
+    "--leading-normal: 1.5",
+    "--leading-relaxed: 1.625"
+  ],
+  "fluid": {
+    "token": "--fluid",
+    "value": "1 (fluid) or 0 (fixed)",
+    "rule": "Each size is calc(fraction × 1rem + --fluid × (the Utopia clamp − fraction × 1rem)): at 1 it follows the viewport (base 0.875× to 1.125× the root size from minVw to maxVw), at 0 it is exactly the fraction of the root size at every width. Space, --F and every length derived from it follow.",
+    "use": "Set --fluid: 0 on :root to pin the scale to the root size, so a 14px root gives 14px body text and a 28px control everywhere. Set it on a .scope or a tier region to pin only that region: the sizes are worked out on :root, .scope and the tiers, so on any other element it does nothing. The site's settings panel switches it (Fluid scale)."
+  },
+  "notes": [
+    "Sizes are viewport-fluid while --fluid is 1 (see fluid). Inside a tier each step grows by the tier's text step (--tier-text: 2px content, 4px brand) times the step's Tailwind fraction, so the whole scale grows with the tier's body size. A .scope with its own font-size does not resize them.",
+    "The vw part is --vw: 1vw scaled by the root size over 16px (calc(1vw * (1rem / 16px)), CSS typed arithmetic), so the whole clamp scales with the root font size: a 12px root gives exactly 0.75 of every size at 16px, at any width. Browsers without typed arithmetic keep plain 1vw, where the vw part does not follow the root or zoom; keep maxBase / minBase under about 2.5 (WCAG 1.4.4)."
+  ]
+}

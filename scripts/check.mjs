@@ -87,6 +87,10 @@ const GENERATED = [
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
+  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js"].map((n) => `dist/js/${n}`),
+  "dist/nowind.catalog.json",
+  "dist/manifests/index.json",
+  ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
 ];
 
 // Inter Field (src/fonts.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
@@ -423,6 +427,7 @@ console.log(cut.join(" "));`;
     let generated = true;
     for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
     generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "templates.py") && generated;
+    generated = run(process.execPath, [join(tmp, "scripts", "runtime.mjs")], "runtime.mjs") && generated;
     if (generated)
     for (const f of GENERATED) {
       const a = join(root, f), b = join(tmp, f);
@@ -477,6 +482,7 @@ const BREAKS = [
   ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
   ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
   ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
+  ["runtime copy out of step", "dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "dist/js/a2ui.js: differs from what the scripts write"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

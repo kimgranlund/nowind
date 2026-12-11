@@ -1,0 +1,198 @@
+{
+  "generated": "by scripts/recipes.mjs; edit the RECIPES there, not this file",
+  "description": "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
+  "layer": "recipes (declared between styles and nowind)",
+  "classes": [
+    {
+      "class": "btn",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer h-8 rounded-sm font-medium px-4 text-base",
+      "use": "A button: control height, padding, radius and state layer. Add a tone; with a leading icon add ps-0 and make the icon a cell as tall as the button (icon size-8 p-1.5 -ms-px; size-7 p-1 with btn-sm, size-9 p-2 with btn-lg, so the glyph keeps its size)."
+    },
+    {
+      "class": "btn-primary",
+      "recipe": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
+      "use": "The primary tone for btn."
+    },
+    {
+      "class": "btn-secondary",
+      "recipe": "border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11",
+      "use": "The secondary tone for btn."
+    },
+    {
+      "class": "btn-soft",
+      "recipe": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",
+      "use": "The soft tone for btn."
+    },
+    {
+      "class": "btn-ghost",
+      "recipe": "border-transparent bg-transparent fg-neutral-12 hover:fg-accent-1-11",
+      "use": "The ghost tone for btn."
+    },
+    {
+      "class": "btn-danger",
+      "recipe": "border-transparent bg-danger-9 fg-danger-contrast",
+      "use": "The danger tone for btn."
+    },
+    {
+      "class": "btn-sm",
+      "recipe": "h-7 rounded-3.5 font-medium px-3.5",
+      "use": "A button at the small size (28px, md scaled): write it with btn (btn btn-sm).",
+      "of": "btn",
+      "replaces": "h-8 rounded-sm font-medium px-4"
+    },
+    {
+      "class": "btn-lg",
+      "recipe": "h-9 rounded-4.5 font-medium px-4.5",
+      "use": "A button at the large size (36px, md scaled): write it with btn (btn btn-lg).",
+      "of": "btn",
+      "replaces": "h-8 rounded-sm font-medium px-4"
+    },
+    {
+      "class": "icon-btn",
+      "recipe": "inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm",
+      "use": "A square button holding one icon; give it an aria-label and a tone (btn-primary and the rest)."
+    },
+    {
+      "class": "icon-btn-sm",
+      "recipe": "size-7 p-0 shrink-0 rounded-3.5",
+      "use": "An icon button at the small size: write it with icon-btn (icon-btn icon-btn-sm).",
+      "of": "icon-btn",
+      "replaces": "size-8 p-0 shrink-0 rounded-sm"
+    },
+    {
+      "class": "icon-btn-lg",
+      "recipe": "size-9 p-0 shrink-0 rounded-4.5",
+      "use": "An icon button at the large size: write it with icon-btn (icon-btn icon-btn-lg).",
+      "of": "icon-btn",
+      "replaces": "size-8 p-0 shrink-0 rounded-sm"
+    },
+    {
+      "class": "field",
+      "recipe": "flex items-center border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 cursor-text transition h-8 rounded-sm gap-1 text-base",
+      "use": "A field box around a bare input (and its icons, prefix or suffix): control height, border, hover and invalid borders."
+    },
+    {
+      "class": "field-sm",
+      "recipe": "h-7 rounded-3.5 gap-1",
+      "use": "A field box at the small size: write it with field (field field-sm).",
+      "of": "field",
+      "replaces": "h-8 rounded-sm gap-1"
+    },
+    {
+      "class": "field-lg",
+      "recipe": "h-9 rounded-4.5 gap-1",
+      "use": "A field box at the large size: write it with field (field field-lg).",
+      "of": "field",
+      "replaces": "h-8 rounded-sm gap-1"
+    },
+    {
+      "class": "badge",
+      "recipe": "inline-flex items-center w-fit h-6 shrink-0 rounded-full border text-sm font-medium whitespace-nowrap px-2",
+      "use": "A status pill: small height, pill radius, label size, the tighter padding of a badge with no icon (add ps-0 pe-2.5 for one with a leading icon). Add a tone."
+    },
+    {
+      "class": "badge-neutral",
+      "recipe": "bg-neutral-3 border-neutral-6 fg-neutral-11",
+      "use": "The neutral tone for badge."
+    },
+    {
+      "class": "badge-accent",
+      "recipe": "bg-accent-1-3 border-accent-1-6 fg-accent-1-11",
+      "use": "The accent tone for badge."
+    },
+    {
+      "class": "badge-success",
+      "recipe": "bg-success-3 border-success-6 fg-success-11",
+      "use": "The success tone for badge."
+    },
+    {
+      "class": "badge-warning",
+      "recipe": "bg-warning-3 border-warning-6 fg-warning-11",
+      "use": "The warning tone for badge."
+    },
+    {
+      "class": "badge-danger",
+      "recipe": "bg-danger-3 border-danger-6 fg-danger-11",
+      "use": "The danger tone for badge."
+    },
+    {
+      "class": "badge-info",
+      "recipe": "bg-info-3 border-info-6 fg-info-11",
+      "use": "The info tone for badge."
+    },
+    {
+      "class": "card",
+      "recipe": "p-6 rounded-md border bg-neutral-0 border-neutral-2",
+      "use": "A card: surface padding and radius, border and fill."
+    },
+    {
+      "class": "segmented",
+      "recipe": "inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2",
+      "use": "A segmented control's group: control height, inset border, soft fill. Holds segment buttons with aria-pressed."
+    },
+    {
+      "class": "segment",
+      "recipe": "inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
+      "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
+    },
+    {
+      "class": "select",
+      "recipe": "select-base pe-0 border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full h-8 ps-4 rounded-sm",
+      "use": "A customizable select's box (select-base): control height, text-side padding with the caret as its end cell, border, hover and invalid borders. Put a button with selectedcontent and the options inside, as the Select page shows."
+    },
+    {
+      "class": "select-sm",
+      "recipe": "h-7 rounded-3.5 ps-3.5",
+      "use": "A select at the small size: write it with select (select select-sm).",
+      "of": "select",
+      "replaces": "h-8 ps-4 rounded-sm"
+    },
+    {
+      "class": "select-lg",
+      "recipe": "h-9 rounded-4.5 ps-4.5",
+      "use": "A select at the large size: write it with select (select select-lg).",
+      "of": "select",
+      "replaces": "h-8 ps-4 rounded-sm"
+    },
+    {
+      "class": "textarea",
+      "recipe": "px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full",
+      "use": "A multi-line field: field padding, corner and border, hover border, full width."
+    },
+    {
+      "class": "tab",
+      "recipe": "inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none",
+      "use": "A tab in a tablist: control height, an underline that turns accent when the tab is selected (aria-selected), muted text that lifts on hover."
+    },
+    {
+      "class": "menu-item",
+      "recipe": "flex items-center h-8 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
+      "use": "A row in a menu or popover list: control height, the end cap, hover and press washes, solid when selected. Add ps-4, or ps-0 before a leading icon cell (icon size-8 p-1.5 -ms-px)."
+    },
+    {
+      "class": "alert",
+      "recipe": "p-3 rounded-md border",
+      "use": "An alert's box: padding, corner and border. Lay out its content with flex items-center gap-3 (one line) or flex flex-col gap-1 (a title over a detail), and add a tone."
+    },
+    {
+      "class": "alert-info",
+      "recipe": "border-info-6 bg-info-3",
+      "use": "The info tone for alert: its border and wash."
+    },
+    {
+      "class": "alert-success",
+      "recipe": "border-success-6 bg-success-3",
+      "use": "The success tone for alert: its border and wash."
+    },
+    {
+      "class": "alert-warning",
+      "recipe": "border-warning-6 bg-warning-3",
+      "use": "The warning tone for alert: its border and wash."
+    },
+    {
+      "class": "alert-danger",
+      "recipe": "border-danger-6 bg-danger-3",
+      "use": "The danger tone for alert: its border and wash."
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+{
+  "file": "theme.type-roles.css",
+  "description": "Nowind type roles, after massimo-v4 (packages/ui/src/fonts.ts typeRoles). Each role is a --{role} size that points at a t-shirt size, with Tailwind v4-style companions: --{role}--line-height, --font-weight, --font-family, --letter-spacing, and --font-variant-numeric / --text-transform / --font-style where the role needs them.",
+  "source": "massimo-v4 packages/ui/src/fonts.ts (archived; the live kit is maison-repo packages/ui-kit)",
+  "depends": [
+    "theme.typography.css (--text-*, --kicker-*, --font-*, --tracking-*)"
+  ],
+  "naming": {
+    "pattern": "--{role}, --{role}--{property}",
+    "rule": "Roles sit outside --text-* so they never clash with the t-shirt sizes or the --text-* colour tokens. Companion names follow Tailwind v4's --text-{name}--{property}."
+  },
+  "lineHeight": {
+    "formula": "size + k × (size/2 − 3px), written calc(size × (1 + k/2) − 3k px)",
+    "k": {
+      "0": "figures, keys: set solid",
+      "0.5": "display",
+      "1": "titles, headings, controls, labels",
+      "1.5": "prose, captions, mono",
+      "2": "running body text"
+    },
+    "source": "massimo line(k) = size + k·q, q = size/2 − 3"
+  },
+  "weights": {
+    "400": "body",
+    "450": "control labels (Inter variable)",
+    "500": "kbd",
+    "590": "titles (Inter variable)",
+    "700": "headings",
+    "800": "display"
+  },
+  "snapped": [
+    "subtitle: Massimo F + s/2 → --text-base",
+    "body-sm: Massimo F − s/2 → --text-sm",
+    "heading-sm, lead, quote, title, body-lg share --text-lg; weight and line height tell them apart",
+    "heading-xl and display share --text-3xl"
+  ],
+  "notDone": [
+    "Massimo's display tracking (16px − size)/25 is approximated by --tracking-tight (-0.01em).",
+    "Massimo's text-box trimming, text-wrap balance/pretty, hanging punctuation, opsz and the control face's cv01/ss03 alternates are not tokens; they belong in role classes.",
+    "Massimo's kicker is Inter 450, +0.08em with the case feature; Nowind keeps the Affine kicker (mono 500, 0.16em) through --kicker-*."
+  ],
+  "roles": [
+    {
+      "role": "--display-lg",
+      "size": "var(--text-6xl)",
+      "lineK": 0.5,
+      "weight": 800,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "A landing page's hero",
+      "massimo": "40/14·F → 100/14·F, fluid"
+    },
+    {
+      "role": "--display-md",
+      "size": "var(--text-5xl)",
+      "lineK": 0.5,
+      "weight": 800,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "A section's lead on a landing page",
+      "massimo": "32/14·F → 72/14·F, fluid"
+    },
+    {
+      "role": "--display-sm",
+      "size": "var(--text-4xl)",
+      "lineK": 0.5,
+      "weight": 800,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "An article's or content page's one big title",
+      "massimo": "2F → 52/14·F, fluid"
+    },
+    {
+      "role": "--display",
+      "size": "var(--text-3xl)",
+      "lineK": 0.5,
+      "weight": 800,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "A page's or dashboard's one big title",
+      "massimo": "F + 8s"
+    },
+    {
+      "role": "--heading-xl",
+      "size": "var(--text-3xl)",
+      "lineK": 1,
+      "weight": 700,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "An admin or app page's title",
+      "massimo": "24/14·F → 32/14·F, fluid"
+    },
+    {
+      "role": "--heading-lg",
+      "size": "var(--text-2xl)",
+      "lineK": 1,
+      "weight": 700,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "A page's title in product UI",
+      "massimo": "F + 4s → F + 5s"
+    },
+    {
+      "role": "--heading-md",
+      "size": "var(--text-xl)",
+      "lineK": 1,
+      "weight": 700,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "use": "A section's heading",
+      "massimo": "F + 3s → F + 4s"
+    },
+    {
+      "role": "--heading-sm",
+      "size": "var(--text-lg)",
+      "lineK": 1,
+      "weight": 590,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "A group's heading",
+      "massimo": "F + 2s"
+    },
+    {
+      "role": "--figure",
+      "size": "var(--text-2xl)",
+      "lineK": 0,
+      "weight": 590,
+      "family": "var(--font-heading)",
+      "letterSpacing": "var(--tracking-tight)",
+      "extras": {
+        "font-variant-numeric": "tabular-nums lining-nums"
+      },
+      "use": "A stat's value, a big readout",
+      "massimo": "F + 6s"
+    },
+    {
+      "role": "--lead",
+      "size": "var(--text-lg)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "The paragraph under a page title",
+      "massimo": "F + 2s"
+    },
+    {
+      "role": "--quote",
+      "size": "var(--text-lg)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "extras": {
+        "font-style": "italic"
+      },
+      "use": "A pull quote, a testimonial",
+      "massimo": "F + 2s"
+    },
+    {
+      "role": "--title",
+      "size": "var(--text-lg)",
+      "lineK": 1,
+      "weight": 590,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "A card's or panel's title",
+      "massimo": "F + s"
+    },
+    {
+      "role": "--subtitle",
+      "size": "var(--text-base)",
+      "lineK": 1,
+      "weight": 590,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "A row's title inside a card",
+      "massimo": "F + s/2 (snapped to base)"
+    },
+    {
+      "role": "--body-lg",
+      "size": "var(--text-lg)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "Reading-first pages, articles, help",
+      "massimo": "F + s"
+    },
+    {
+      "role": "--body-md",
+      "size": "var(--text-base)",
+      "lineK": 2,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "Running text",
+      "massimo": "F"
+    },
+    {
+      "role": "--body-sm",
+      "size": "var(--text-sm)",
+      "lineK": 2,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "Dense secondary prose",
+      "massimo": "F − s/2 (snapped to sm)"
+    },
+    {
+      "role": "--caption",
+      "size": "var(--text-sm)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "Secondary text, metadata",
+      "massimo": "F − s"
+    },
+    {
+      "role": "--footnote",
+      "size": "var(--text-xs)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "use": "Legal lines, footnotes, fine print",
+      "massimo": "F − 2s, at least 10px"
+    },
+    {
+      "role": "--title-sm",
+      "size": "var(--text-base)",
+      "lineK": 1,
+      "weight": 450,
+      "family": "var(--font-control)",
+      "letterSpacing": null,
+      "use": "A control's label",
+      "massimo": "F"
+    },
+    {
+      "role": "--control-md",
+      "size": "var(--text-base)",
+      "lineK": 1.5,
+      "weight": 450,
+      "family": "var(--font-control)",
+      "letterSpacing": null,
+      "use": "A field's value, an item's text",
+      "massimo": "F"
+    },
+    {
+      "role": "--data",
+      "size": "var(--text-base)",
+      "lineK": 1,
+      "weight": 400,
+      "family": "var(--font-body)",
+      "letterSpacing": null,
+      "extras": {
+        "font-variant-numeric": "tabular-nums lining-nums"
+      },
+      "use": "Table cells, figures in rows",
+      "massimo": "F"
+    },
+    {
+      "role": "--label",
+      "size": "var(--text-sm)",
+      "lineK": 1,
+      "weight": 600,
+      "family": "var(--font-control)",
+      "letterSpacing": null,
+      "use": "A field's or a stat's name",
+      "massimo": "F − s"
+    },
+    {
+      "role": "--kicker",
+      "size": "var(--kicker-md)",
+      "lineK": 1,
+      "weight": "var(--kicker-weight)",
+      "family": "var(--kicker-font)",
+      "letterSpacing": "var(--kicker-tracking)",
+      "extras": {
+        "text-transform": "var(--kicker-transform)"
+      },
+      "use": "A category over a title, a group's name",
+      "massimo": "max(F/2 + 4, F − 4)"
+    },
+    {
+      "role": "--kicker-sm",
+      "size": "var(--kicker-sm) (from theme.typography.css)",
+      "lineK": 1,
+      "weight": "var(--kicker-weight)",
+      "family": "var(--kicker-font)",
+      "letterSpacing": "var(--kicker-tracking)",
+      "extras": {
+        "text-transform": "var(--kicker-transform)"
+      },
+      "use": "A navigation section's heading",
+      "massimo": "F/2 + 3"
+    },
+    {
+      "role": "--numeral",
+      "size": "var(--text-sm)",
+      "lineK": 1,
+      "weight": 450,
+      "family": "var(--font-control)",
+      "letterSpacing": null,
+      "extras": {
+        "font-variant-numeric": "tabular-nums"
+      },
+      "use": "An ordered step, a count",
+      "massimo": "F − s"
+    },
+    {
+      "role": "--mono",
+      "size": "var(--text-base)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-mono)",
+      "letterSpacing": null,
+      "extras": {
+        "font-variant-numeric": "tabular-nums"
+      },
+      "use": "IDs, paths, tokens, code blocks",
+      "massimo": "F"
+    },
+    {
+      "role": "--mono-sm",
+      "size": "var(--text-sm)",
+      "lineK": 1.5,
+      "weight": 400,
+      "family": "var(--font-mono)",
+      "letterSpacing": null,
+      "extras": {
+        "font-variant-numeric": "tabular-nums"
+      },
+      "use": "Figures that line up, timestamps",
+      "massimo": "F − s"
+    },
+    {
+      "role": "--code",
+      "size": "calc(1em - 1px)",
+      "lineK": "inherit",
+      "weight": 400,
+      "family": "var(--font-mono)",
+      "letterSpacing": null,
+      "extras": {
+        "font-variant-ligatures": "none",
+        "font-variant-numeric": "tabular-nums"
+      },
+      "use": "Inline code in running text",
+      "massimo": "host − 1px"
+    },
+    {
+      "role": "--kbd",
+      "size": "calc(1em - 1px)",
+      "lineK": 0,
+      "weight": 500,
+      "family": "var(--font-mono)",
+      "letterSpacing": null,
+      "extras": {
+        "font-variant-numeric": "tabular-nums"
+      },
+      "use": "A key on a keycap",
+      "massimo": "host − 1px"
+    }
+  ],
+  "sizeContract": {
+    "description": "Which size each kind of text in an example takes. Sizes follow from what an element is, not from where it sits. the examples lint (scripts/templates.py) will classify each element by the 'identify' rule and check its size against this table; a rendered pass will check rows, hierarchy and icon pairing. Every row is decided; 'review' marks elements the classifier cannot place yet.",
+    "kinds": [
+      {
+        "kind": "control",
+        "identify": "button, select, a field box (cursor-text), h-8 or h-6, role tab/option/menuitem, segment",
+        "size": "text-base",
+        "icon": "a cell as tall as the control (size-8 p-1.5; size-6 p-1.5 in a nested control)",
+        "status": "decided",
+        "current": "99 text-base, 86 inherit (inherit resolves to text-base)"
+      },
+      {
+        "kind": "code cell",
+        "identify": "an input with aspect-square: one digit of a one-time code",
+        "size": "text-xl",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-xl, two steps above the control text so each digit reads at a glance"
+      },
+      {
+        "kind": "cell",
+        "identify": "td",
+        "size": "text-base (inherited)",
+        "icon": "icon",
+        "status": "decided",
+        "current": "all text-base since the table change"
+      },
+      {
+        "kind": "navigation",
+        "identify": "a list inside nav: breadcrumbs, pagination, link lists",
+        "size": "text-base",
+        "icon": "icon (a separator caret is icon p-0.5)",
+        "status": "decided",
+        "current": "text-base"
+      },
+      {
+        "kind": "header",
+        "identify": "th",
+        "size": "text-sm font-medium",
+        "icon": "icon p-0.5",
+        "status": "decided",
+        "current": "text-sm"
+      },
+      {
+        "kind": "field label",
+        "identify": "label, legend",
+        "size": "text-sm font-semibold",
+        "icon": "icon p-0.5",
+        "status": "decided",
+        "current": "35 text-sm, 9 text-base, 4 inherit"
+      },
+      {
+        "kind": "supporting",
+        "identify": "help and error text, timestamps, captions, secondary lines (fg-neutral-11 span or p under a title)",
+        "size": "text-sm",
+        "icon": "icon p-0.5",
+        "status": "decided",
+        "current": "mostly text-sm"
+      },
+      {
+        "kind": "link",
+        "identify": "a standalone link (an a with href, not inside running text); an inline, underlined link takes the size around it",
+        "size": "text-base font-medium, or text-sm as a supporting link (See all, a footer link)",
+        "icon": "icon p-0.5",
+        "status": "decided",
+        "current": "text-base, text-sm"
+      },
+      {
+        "kind": "body",
+        "identify": "p in a surface (dialog, card, alert, toast, empty state)",
+        "size": "text-base, in every surface",
+        "icon": "icon; an alert's or toast's leading icon is icon size-6 at any text size, so one-line and titled ones match",
+        "status": "decided",
+        "current": "12 text-sm, 5 text-base"
+      },
+      {
+        "kind": "surface title",
+        "identify": "h2/h3 heading a surface",
+        "size": "text-lg font-semibold: the next size up from the body (text-base), in a card, list, alert, toast or dialog. A value that trails the title on its line (a plan's price, in an items-baseline row) takes the title's size",
+        "icon": "icon size-6 on a title row",
+        "status": "decided",
+        "current": "all text-lg"
+      },
+      {
+        "kind": "badge",
+        "identify": "rounded-full span with text, tag chips, status pills, counts",
+        "size": "text-sm font-medium",
+        "icon": "a cell as tall as the badge (size-6 p-1.5)",
+        "status": "decided",
+        "current": "39 text-sm, 26 inherit (markers and avatars)"
+      },
+      {
+        "kind": "count",
+        "identify": "a small round marker holding a number or initials: size-6 rounded-full (a count or a small avatar)",
+        "size": "text-xs font-medium (tabular-nums for a number)",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-xs"
+      },
+      {
+        "kind": "keycap",
+        "identify": "kbd",
+        "size": "text-sm font-mono",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-sm"
+      },
+      {
+        "kind": "kicker",
+        "identify": "uppercase eyebrow over a title",
+        "size": "text-xs font-mono uppercase tracking-widest",
+        "icon": "none",
+        "status": "decided",
+        "current": "6 text-xs"
+      },
+      {
+        "kind": "figure",
+        "identify": "price or metric",
+        "size": "text-3xl font-display font-extrabold tracking-tight tabular-nums; a figure in a list of figures with their names (a large world clock), and the names beside it, text-2xl; the one figure a widget leads with (its temperature, its date) text-5xl, the display size, with leading-none; a headline Stat (the few figures a page leads with: an annual report's numbers) text-4xl leading-tight, a step over a section heading, with no card around it, so four fit a row, and its label clear of it",
+        "icon": "none",
+        "status": "decided",
+        "current": "6 text-3xl"
+      },
+      {
+        "kind": "unclassified",
+        "identify": "div, span, li or a with no kind above",
+        "size": "inherit",
+        "icon": "matches its text",
+        "status": "review",
+        "current": "~250 elements, mostly wrappers that inherit; about 50 set text-sm or text-base and need a kind"
+      },
+      {
+        "kind": "display headline",
+        "identify": "a hero's headline: an h1 or h2 in the display face that names its section (aria-labelledby)",
+        "size": "text-5xl font-display font-extrabold tracking-tight",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-5xl"
+      },
+      {
+        "kind": "page title",
+        "identify": "role heading at aria-level 1 on a span or div: an app page's own title (Text variant page), over its section and card titles",
+        "size": "text-2xl font-semibold tracking-tight: two steps over a surface title (text-lg), so the page's name outranks its sections; a marketing page's h1 takes the heading roles instead",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-2xl"
+      },
+      {
+        "kind": "section heading",
+        "identify": "an h2 that names a whole section of a page (its section's aria-labelledby): a feature, pricing or call-to-action block",
+        "size": "text-3xl font-bold tracking-tight",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-3xl"
+      },
+      {
+        "kind": "byline",
+        "identify": "a person's name in a figcaption (a quote's attribution), above their role",
+        "size": "text-base font-semibold",
+        "icon": "none",
+        "status": "decided",
+        "current": "text-base"
+      }
+    ],
+    "rules": [
+      "Side by side in one row, text shares a size, unless one side is a figure, a badge or a keycap, or the row aligns baselines (items-baseline), which is how a row mixes sizes on purpose.",
+      "Within a surface: title >= body >= supporting; a dialog title is larger than its buttons.",
+      "An icon takes the step of the text beside it: icon with text-base, icon-sm with text-sm, icon-lg on a title row."
+    ]
+  },
+  "alignmentContract": {
+    "description": "How text lines up with the text and boxes around it. ?audit=layout measures each rule from the font's own metrics (canvas measureText), so the check holds for any face.",
+    "rules": [
+      {
+        "id": "baseline",
+        "rule": "Single-line text side by side in one row shares a baseline, within 1px, whatever its size or face: a row that mixes sizes aligns with items-baseline. A multi-line block beside a value, and text inside a control, stay centred.",
+        "status": "decided"
+      },
+      {
+        "id": "centering",
+        "rule": "A label sits optically centred in its control's padding box: the reset trims a control's label to its cap height and alphabetic baseline (text-box), so items-center centres the letters, not the line box. Within 1px.",
+        "status": "decided"
+      },
+      {
+        "id": "measure",
+        "rule": "Running text is no wider than max-w-text, 68ch of its own font.",
+        "status": "decided"
+      },
+      {
+        "id": "first-line",
+        "rule": "An icon leading text that may wrap (a list item, a callout, a don't) centres on the first line, as a bullet does: items-first-line on the row makes each .icon child one line of the row tall (1lh), and the row carries its first line's text size. With Inter the line box's centre is the capitals' centre, so the glyph sits on the caps. Within 1px.",
+        "status": "decided"
+      }
+    ]
+  }
+}

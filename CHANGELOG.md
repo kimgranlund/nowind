@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The A2UI runtime ships in `dist/`.** `dist/js/a2ui.js` (with `render.mjs`, `chart-geometry.mjs` and `schema.mjs` beside it) renders A2UI surfaces on any page, and `loadCatalog()` reads `dist/nowind.catalog.json`, the catalog with every contract embedded, in one request. Import it from the CDN at a tag.
+- **The glass lens ships as a script.** Link `dist/js/nowind.lens.js` on a page that uses `material-glass` with `lens`, and its glass refracts in Chromium; it follows elements added or resized later, and `window.nowindLens.refresh()` redraws every lens. Before, the refraction ran only on this site's pages.
+- **The manifests ship in `dist/manifests/`,** with `index.json` naming each, so a tool reads the tokens, classes, components and recipes of a pinned version from the CDN.
+
 - **The repository's sources are split by who writes them.** `src/` holds what is edited by hand (`src/theme.css`, `src/fonts.css`, and `src/theme/` with the colours, geometry, type roles and their manifests); `generated/` holds what the scripts write (`generated/reset.css`, `defaults.css`, `nowind.css`, `roles.css`, `shorthands.css`, `classes.md`, the class, component, recipe and defaults manifests, and `generated/theme/` with the scales, shadows, motion, materials and the copied colour library). `dist/` is unchanged, byte for byte; a page that linked a root source file directly (`theme.css`, `nowind.css`) now links it from `src/` or `generated/`.
 
 ## 0.42.1 (2026-12-10)

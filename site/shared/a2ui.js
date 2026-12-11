@@ -18,8 +18,9 @@ export { cellValue, compareCells } from "../../scripts/chart-geometry.mjs";
 export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
   const contracts = {};
+  // A contract is a file beside the catalog, or the contract itself (dist/nowind.catalog.json embeds them, one request).
   await Promise.all(Object.entries(catalog.contracts).map(async ([name, file]) => {
-    contracts[name] = await (await fetch(new URL(file, url))).json();
+    contracts[name] = typeof file === "string" ? await (await fetch(new URL(file, url))).json() : file;
   }));
   return { catalog, contracts };
 }

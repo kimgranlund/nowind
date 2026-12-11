@@ -1,0 +1,297 @@
+{
+  "generated": "by scripts/utilities.mjs; edit DEFAULT_TOKENS there, not this file",
+  "description": "Element defaults, in the defaults layer (after reset, before styles): buttons, text fields, selects, textareas, checkboxes, radios, sliders, links, labels, table cells and dialogs take styled defaults wherever they are. Classless structure is styled too: main (the page), form (stacked parts), a div of buttons (a row), small after a field (help), role status, alert and note (notes), a role group of aria-pressed buttons (segmented), and data-tone on a button or note. Each value reads a token with a fallback; the tokens are not declared anywhere, so setting one on :root or on any region takes effect, and the fallback follows the element's scope and tier. Your CSS in @layer styles beats the defaults, and so does any utility class. Every selector is :where(), so a utility class on the element always wins; the defaults fill only the properties its classes leave unset, so a utility-built control inside the region can still pick up a default it does not set. A button takes the primary fill only with an explicit type=submit; an untyped button in a form submits but stays neutral.",
+  "layer": "defaults",
+  "tokens": [
+    {
+      "token": "--button-height",
+      "fallback": "var(--control-height)",
+      "use": "Button block size, for a button whose classes set no height (h-*, min-h-*, size-* or a recipe)"
+    },
+    {
+      "token": "--button-padding",
+      "fallback": "var(--control-padding)",
+      "use": "Button inline padding"
+    },
+    {
+      "token": "--button-gap",
+      "fallback": "var(--gutter)",
+      "use": "Gap between a button's glyph and label when the glyph isn't an icon cell (an .icon spaces itself, so a button holding one has no gap)"
+    },
+    {
+      "token": "--button-radius",
+      "fallback": "var(--radius-sm)",
+      "use": "Button corner"
+    },
+    {
+      "token": "--button-border",
+      "fallback": "transparent",
+      "use": "Button border colour (the width is the border width)"
+    },
+    {
+      "token": "--button-bg",
+      "fallback": "var(--neutral-a2)",
+      "use": "Button fill"
+    },
+    {
+      "token": "--button-bg-hover",
+      "fallback": "var(--accent-1-5)",
+      "use": "Button fill on hover"
+    },
+    {
+      "token": "--button-bg-active",
+      "fallback": "var(--neutral-a4)",
+      "use": "Button fill while pressed"
+    },
+    {
+      "token": "--button-fg",
+      "fallback": "var(--fg)",
+      "use": "Button text"
+    },
+    {
+      "token": "--button-weight",
+      "fallback": "var(--font-weight-medium)",
+      "use": "Button text weight"
+    },
+    {
+      "token": "--button-primary-bg",
+      "fallback": "var(--solid-accent-1)",
+      "use": "Submit button fill (type=submit)"
+    },
+    {
+      "token": "--button-primary-bg-hover",
+      "fallback": "var(--solid-accent-1-strong)",
+      "use": "Submit button fill on hover"
+    },
+    {
+      "token": "--button-primary-fg",
+      "fallback": "var(--on-solid-accent-1)",
+      "use": "Submit button text"
+    },
+    {
+      "token": "--field-font",
+      "fallback": "var(--font-field)",
+      "use": "Text input face (the body face with a caret as tall as its line)"
+    },
+    {
+      "token": "--field-height",
+      "fallback": "var(--control-height)",
+      "use": "Text input and select block size, for one whose classes set no height and that isn't drawn bare (p-0, border-0) in a field box"
+    },
+    {
+      "token": "--field-width",
+      "fallback": "100%",
+      "use": "Text input, select and textarea inline size"
+    },
+    {
+      "token": "--field-padding",
+      "fallback": "var(--control-padding)",
+      "use": "Field inline padding"
+    },
+    {
+      "token": "--field-padding-block",
+      "fallback": "var(--margin)",
+      "use": "Textarea block padding"
+    },
+    {
+      "token": "--field-radius",
+      "fallback": "var(--radius-sm)",
+      "use": "Field corner"
+    },
+    {
+      "token": "--field-bg",
+      "fallback": "var(--neutral-a2)",
+      "use": "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"
+    },
+    {
+      "token": "--field-border",
+      "fallback": "transparent",
+      "use": "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"
+    },
+    {
+      "token": "--field-border-hover",
+      "fallback": "var(--accent-1-7)",
+      "use": "Field border colour on hover"
+    },
+    {
+      "token": "--field-border-invalid",
+      "fallback": "var(--border-danger)",
+      "use": "Field border colour once the user leaves it invalid"
+    },
+    {
+      "token": "--check-size",
+      "fallback": "var(--mark-md)",
+      "use": "Checkbox, radio, switch and slider size"
+    },
+    {
+      "token": "--check-accent",
+      "fallback": "var(--solid-accent-1)",
+      "use": "Checked fill of a checkbox or radio"
+    },
+    {
+      "token": "--link-color",
+      "fallback": "var(--fg-accent-1-weak)",
+      "use": "Link text"
+    },
+    {
+      "token": "--link-color-hover",
+      "fallback": "var(--fg-accent-1)",
+      "use": "Link text on hover"
+    },
+    {
+      "token": "--link-underline-offset",
+      "fallback": "0.15em",
+      "use": "Link underline offset"
+    },
+    {
+      "token": "--label-size",
+      "fallback": "var(--text-sm)",
+      "use": "Field label size"
+    },
+    {
+      "token": "--label-weight",
+      "fallback": "var(--font-weight-semibold)",
+      "use": "Field label weight"
+    },
+    {
+      "token": "--label-gap",
+      "fallback": "var(--space-3xs)",
+      "use": "Space below a field label that has no class (a classed label is spaced by its stack)"
+    },
+    {
+      "token": "--cell-padding",
+      "fallback": "var(--space-sm)",
+      "use": "Table cell inline padding"
+    },
+    {
+      "token": "--cell-padding-block",
+      "fallback": "var(--space-xs)",
+      "use": "Table cell block padding"
+    },
+    {
+      "token": "--cell-padding-edge",
+      "fallback": "calc(var(--cell-padding, var(--space-sm)) + var(--spacing))",
+      "use": "Inline padding at the table's edges (the first cell's start, the last cell's end): one spacing unit more than --cell-padding, 5 units by default, as the examples' ps-5 and pe-5. A cell under a rowspan counts as first by its place in its row"
+    },
+    {
+      "token": "--cell-border",
+      "fallback": "var(--border-weak)",
+      "use": "Rule under each table row but the last"
+    },
+    {
+      "token": "--table-width",
+      "fallback": "100%",
+      "use": "Width of a classless table"
+    },
+    {
+      "token": "--section-gap",
+      "fallback": "var(--space-xl)",
+      "use": "Space before each section of a classless main after the first"
+    },
+    {
+      "token": "--header-gap",
+      "fallback": "var(--space-sm)",
+      "use": "Space between the parts of a classless page header"
+    },
+    {
+      "token": "--icon-button-size",
+      "fallback": "var(--control-height)",
+      "use": "Side of a square icon button (a labelled button holding only an icon)"
+    },
+    {
+      "token": "--icon-button-glyph",
+      "fallback": "var(--icon-md)",
+      "use": "Glyph size in a square icon button"
+    },
+    {
+      "token": "--page-width",
+      "fallback": "var(--container-max)",
+      "use": "Widest a classless main region grows"
+    },
+    {
+      "token": "--page-padding",
+      "fallback": "var(--page-margin)",
+      "use": "Padding around a classless main region"
+    },
+    {
+      "token": "--flow-gap",
+      "fallback": "var(--space-md)",
+      "use": "Space between blocks in a classless main, article, section or dialog"
+    },
+    {
+      "token": "--form-gap",
+      "fallback": "var(--space-sm)",
+      "use": "Space between the parts of a classless form"
+    },
+    {
+      "token": "--form-width",
+      "fallback": "var(--max-w-form)",
+      "use": "Widest a classless form grows"
+    },
+    {
+      "token": "--button-row-gap",
+      "fallback": "var(--space-xs)",
+      "use": "Space between the buttons of a classless row"
+    },
+    {
+      "token": "--modal-padding",
+      "fallback": "var(--dialog-padding)",
+      "use": "Dialog padding"
+    },
+    {
+      "token": "--modal-radius",
+      "fallback": "var(--radius-lg)",
+      "use": "Dialog corner"
+    },
+    {
+      "token": "--modal-width",
+      "fallback": "var(--max-w-form)",
+      "use": "Widest a dialog grows"
+    },
+    {
+      "token": "--modal-shadow",
+      "fallback": "var(--shadow-xl)",
+      "use": "Dialog shadow"
+    },
+    {
+      "token": "--modal-bg",
+      "fallback": "var(--bg)",
+      "use": "Dialog fill"
+    },
+    {
+      "token": "--alert-padding",
+      "fallback": "var(--space-xs) var(--space-sm)",
+      "use": "Alert padding (role alert, status or note)"
+    },
+    {
+      "token": "--alert-radius",
+      "fallback": "var(--radius-md)",
+      "use": "Alert corner"
+    },
+    {
+      "token": "--help-size",
+      "fallback": "var(--text-sm)",
+      "use": "Help text size (small)"
+    },
+    {
+      "token": "--help-color",
+      "fallback": "var(--fg-weak)",
+      "use": "Help text colour (small)"
+    },
+    {
+      "token": "--segment-bg",
+      "fallback": "var(--neutral-a2)",
+      "use": "Segmented group fill (role group holding aria-pressed buttons)"
+    },
+    {
+      "token": "--segment-pressed-bg",
+      "fallback": "var(--neutral-contrast-white)",
+      "use": "A pressed segment's fill"
+    },
+    {
+      "token": "--segment-pressed-fg",
+      "fallback": "var(--neutral-contrast-black)",
+      "use": "A pressed segment's text"
+    }
+  ]
+}

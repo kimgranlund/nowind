@@ -130,7 +130,15 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md` a
 1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
 2. **Find the part you need** in [`generated/components.manifest.json`](generated/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
 3. **Read its contract** before you write it. [`contracts/components/`](contracts/components) holds one JSON file per component: its props, its parts with their base classes, a class set per variant (size, tone, state), its states and events, its accessibility, examples, the don'ts (each with why and what to use instead) and the alternatives. [`contracts/patterns/`](contracts/patterns), [`contracts/blocks/`](contracts/blocks) and [`contracts/widgets/`](contracts/widgets) hold whole tasks, page sections and glanceable cards as trees of those components. The schemas are in [`contracts/schema/`](contracts/schema).
-4. **Generating UI as data?** [`contracts/a2ui.catalog.json`](contracts/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. [`site/shared/a2ui.js`](site/shared/a2ui.js) renders A2UI messages against it in the browser.
+4. **Generating UI as data?** [`contracts/a2ui.catalog.json`](contracts/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it ships in `dist/js/` with the catalog beside it, each contract embedded (`dist/nowind.catalog.json`, one request):
+
+   ```js
+   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.43.0/dist/js/a2ui.js";
+   const lib = await loadCatalog();
+   const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a) => console.log(a) });
+   ```
+
+   Its source is [`site/shared/a2ui.js`](site/shared/a2ui.js).
 5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 scripts/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
 
 Rules that keep generated markup on the system:
@@ -142,7 +150,7 @@ Rules that keep generated markup on the system:
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
 - Recipes (`btn`, `field`, `card`…) are optional shorthands from [`generated/nowind.recipes.manifest.json`](generated/nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
 
-Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path.
+Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.43.0/dist/manifests/index.json`).
 
 ## Theming
 
@@ -245,7 +253,7 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 - Transitions on by default, spring easings, `animate-spin`, `animate-pulse`
 - Control geometry in plain numeric classes (`h-8 px-4`, `size-8`; small `h-7 px-3.5 rounded-3.5` and large `h-9 px-4.5 rounded-4.5`), icon cells (`icon`, sized by `size-*`, its glyph chosen by a padding step) and nesting radii
 - Radix palettes with alpha steps and roles; `text-{size}` sets the line height, as in Tailwind v4
-- Tiers, materials (`material-frosted`, `material-glass` with a refracting `lens`) and a themed reset for native controls
+- Tiers, materials (`material-frosted`, `material-glass` with a refracting `lens`: link `dist/js/nowind.lens.js` for the refraction, which Chromium draws; elsewhere glass keeps its blur) and a themed reset for native controls
 - Logical sides (`ps-`, `me-`, `start-`, `border-s`, `rounded-e-*`) for right-to-left languages
 
 ### What Nowind leaves out

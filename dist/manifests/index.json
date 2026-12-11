@@ -1,0 +1,75 @@
+{
+  "description": "Nowind's manifests: what each token, class, component and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.",
+  "manifests": [
+    {
+      "file": "classes.manifest.json",
+      "source": "generated/classes.manifest.json",
+      "description": "Every base class, one record each: its category (the generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; generated/nowind.manifest.json says which variants each family takes."
+    },
+    {
+      "file": "components.manifest.json",
+      "source": "generated/components.manifest.json",
+      "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only."
+    },
+    {
+      "file": "nowind.manifest.json",
+      "source": "generated/nowind.manifest.json",
+      "description": "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle."
+    },
+    {
+      "file": "nowind.recipes.manifest.json",
+      "source": "generated/nowind.recipes.manifest.json",
+      "description": "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation."
+    },
+    {
+      "file": "nowind.defaults.manifest.json",
+      "source": "generated/nowind.defaults.manifest.json",
+      "description": "Element defaults, in the defaults layer (after reset, before styles): buttons, text fields, selects, textareas, checkboxes, radios, sliders, links, labels, table cells and dialogs take styled defaults wherever they are. Classless structure is styled too: main (the page), form (stacked parts), a div of buttons (a row), small after a field (help), role status, alert and note (notes), a role group of aria-pressed buttons (segmented), and data-tone on a button or note. Each value reads a token with a fallback; the tokens are not declared anywhere, so setting one on :root or on any region takes effect, and the fallback follows the element's scope and tier. Your CSS in @layer styles beats the defaults, and so does any utility class. Every selector is :where(), so a utility class on the element always wins; the defaults fill only the properties its classes leave unset, so a utility-built control inside the region can still pick up a default it does not set. A button takes the primary fill only with an explicit type=submit; an untyped button in a form submits but stays neutral."
+    },
+    {
+      "file": "theme.behaviour.manifest.json",
+      "source": "src/theme/theme.behaviour.manifest.json",
+      "description": "The behaviour contract: what each interactive element must do in each state, and how the change moves. Nowind styles state through markup (aria-pressed, aria-selected, aria-current, aria-expanded, open, aria-invalid, disabled) and the variants that read it, plus the state layer (state) for hover and press. The examples lint checks the static rules; node scripts/review.mjs behaviour forces each state on every interactive element in headless Chromium (CSS.forcePseudoState over the DevTools protocol) and compares computed styles."
+    },
+    {
+      "file": "theme.colors.manifest.json",
+      "source": "src/theme/theme.colors.manifest.json",
+      "description": "Nowind colour theme: colors-semantic/ maps colour families from colors-raw/ to nine palettes (accent-1, accent-2, accent-3, accent-4, neutral, danger, warning, success, info); theme.colors.css maps those to usage roles. Every value uses light-dark(), so light and dark mode come from color-scheme (colors-raw/globals.css)."
+    },
+    {
+      "file": "theme.geometry.manifest.json",
+      "source": "src/theme/theme.geometry.manifest.json",
+      "description": "Nowind geometry: every length derives from one input, --F, after Affine UI. At the root --F is the body size (--text-base: fluid, 14px at a 360px viewport to 18px at 1240px, or the root size at every width when --fluid is 0), so controls, radii, icons and shadows grow with the type. A .scope sets --F to its own font size (1em), so a part of the page can be pinned or resized."
+    },
+    {
+      "file": "theme.type-roles.manifest.json",
+      "source": "src/theme/theme.type-roles.manifest.json",
+      "description": "Nowind type roles, after massimo-v4 (packages/ui/src/fonts.ts typeRoles). Each role is a --{role} size that points at a t-shirt size, with Tailwind v4-style companions: --{role}--line-height, --font-weight, --font-family, --letter-spacing, and --font-variant-numeric / --text-transform / --font-style where the role needs them."
+    },
+    {
+      "file": "theme.materials.manifest.json",
+      "source": "generated/theme/theme.materials.manifest.json",
+      "description": "Material paint after massimo-v4: the paint roles (shade and lit at an alpha) and the glass faces that the relief classes in generated/nowind.css read. A material never changes a length or a fill of the surface ladder: it adds light (face shading, bevel, cast, inner shadow), a 1px line in place of fills, or transmission on what floats."
+    },
+    {
+      "file": "theme.motion.manifest.json",
+      "source": "generated/theme/theme.motion.manifest.json",
+      "description": "Motion after massimo-v4: Apple's spring presets sampled into CSS linear() easings over the time each takes to settle, so the curve is the spring itself, plus ease curves for color and opacity. --motion-duration and --motion-easing are Affine's single state-change pair, pointed at the fade."
+    },
+    {
+      "file": "theme.shadows.manifest.json",
+      "source": "generated/theme/theme.shadows.manifest.json",
+      "description": "Compound shadows after massimo-v4: every cast is a contact layer plus N key layers, every recess N inset layers, generated from a few constants. Lengths are multiples of --q, declared on :root and .scope, so a scope with a smaller font size casts a smaller shadow."
+    },
+    {
+      "file": "theme.space.manifest.json",
+      "source": "generated/theme/theme.space.manifest.json",
+      "description": "Nowind space: a Utopia-style space scale with Prewind names, written as multiples of --F so it follows the font size like Affine's spacing. At the root --F is the fluid body size, so the values match a Utopia space scale exactly; inside a .scope they follow that scope's font size."
+    },
+    {
+      "file": "theme.typography.manifest.json",
+      "source": "generated/theme/theme.typography.manifest.json",
+      "description": "Nowind type: a fluid Utopia scale with Tailwind/Prewind names. Each size is a clamp() from its size at the minimum viewport to its size at the maximum, so it grows with the viewport without media queries."
+    }
+  ]
+}
