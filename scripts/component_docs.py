@@ -486,7 +486,7 @@ COMPONENTS = [
     <div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="doc-find" type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Search…">
-      <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">⌘S</kbd>
+      <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-3 border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">⌘S</kbd>
     </div>
   </div>
   <div class="flex flex-col gap-2">
@@ -1751,7 +1751,7 @@ def _sizes(html, sizes=("sm", "md", "lg"), wrap="flex flex-wrap items-center gap
 _SIZE_FIELD = f"""<div class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition w-full max-w-form">
   <i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
   <input type="search" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Search projects" aria-label="Search projects">
-  <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">/</kbd>
+  <kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-3 border border-neutral-6 bg-neutral-1 fg-neutral-11 text-sm font-mono">/</kbd>
 </div>"""
 
 _SIZE_DEMOS = {

@@ -1766,7 +1766,7 @@ def geometry_audit():
         "control box": (LADDER["md"]["h"], set(), set(), {"rounded-sm"}),
         "badge": (SMALL_CLASSES - {"size-6", "size-nested"}, {"px-nested", "px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"}, set(), {"rounded-full"}),
         "round marker": (SQUARE_CLASSES, {"p-0"}, None, {"rounded-full"}),
-        "keycap": ({"h-nested", "h-6"}, {"px-1"}, set(), {"rounded-xs"}),
+        "keycap": ({"h-nested", "h-6"}, {"px-1"}, set(), {"rounded-2xs", "rounded-3"}),
         "card": (None, {"p-6", "p-0"}, set(), {"rounded-md"}),  # no gap: a card's parts stack with space-y-* or their own padding
         "option card": (None, {"p-4"}, {"gap-4"}, {"rounded-sm"}),
         "popover": (None, {"p-inset"}, None, {"rounded-md"}),

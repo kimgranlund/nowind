@@ -711,7 +711,7 @@
         "height": "h-6, min-w-6",
         "padding": "px-1, so a single key is a square (min-w-6) and a combination (⌘+K) is one key that grows",
         "gap": "none",
-        "corner": "rounded-xs",
+        "corner": "rounded-2xs, a rounded square, so a key reads as a key and not as a circled glyph; rounded-3 where it sits at the end of a field or row, so its corner is concentric with the box's (the box's corner less the key's offset)",
         "status": "decided",
         "current": "12 at px-2"
       },

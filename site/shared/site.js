@@ -451,6 +451,8 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
     // picker: a customizable select on the control ladder (h-7, h-8, h-9) opens options as tall as itself, nested
     // concentrically in the picker (its corner is an option's plus the picker's padding and border). A small select
     // inside a field (h-6) opens full-size options, as any menu does.
+    // It reads the options' declared size (min-block-size): the picker is closed while the audit runs, so padding or
+    // line-height the browser adds to an open option is not measured here.
     for (const sel of document.querySelectorAll(".select-base:is(.h-7, .h-8, .h-9)")) {
       const o = sel.querySelector("option");
       if (!o || !inScope(sel) || !R(sel).width) continue;
