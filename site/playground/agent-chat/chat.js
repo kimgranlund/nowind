@@ -47,9 +47,11 @@
     jump.hidden = cur.pinned;
     if (fresh !== undefined) jump.querySelector("[data-jump-label]").textContent = fresh ? "New messages below" : "Jump to latest";
   };
-  const toEnd = () => { scroller.scrollTop = scroller.scrollHeight; cur.pinned = true; showJump(false); };
+  const toEnd = () => { scroller.scrollTop = scroller.scrollHeight; cur.top = scroller.scrollTop; cur.pinned = true; showJump(false); };
+  // A scroll event lands a frame after the scroll that caused it, and the feed may have grown since; only a move up
+  // from where the feed last stood unpins it.
   scroller.addEventListener("scroll", () => {
-    cur.pinned = atEnd();
+    cur.pinned = atEnd() || (cur.pinned && scroller.scrollTop >= cur.top - 2);
     cur.top = scroller.scrollTop;
     showJump(cur.pinned ? false : undefined);
   }, { passive: true });
@@ -80,6 +82,9 @@
   // Something was added to thread t: keep its end in view if the reader is there, or say there is more below.
   const follow = (t) => {
     if (t !== cur) return;
+    // The reader may have scrolled up since the feed last moved, before the scroll event says so. (A feed that got
+    // shorter clamps its scroll to the new end, which is not a move up.)
+    if (cur.pinned && scroller.scrollTop < cur.top - 2 && !atEnd()) cur.pinned = false;
     if (cur.pinned) { scroller.scrollTop = scroller.scrollHeight; cur.top = scroller.scrollTop; }
     else showJump(true);
   };
@@ -164,7 +169,7 @@
     return {
       el,
       step(s) { steps.set(s.id, s); paint().then(() => follow(t)); },
-      finish(duration) { total = duration ?? 0; paint(); },
+      finish(duration) { total = duration ?? 0; paint().then(() => follow(t)); },
       delta(piece) { text += piece; el.querySelector("[data-text]").innerHTML = md(text); follow(t); },
       get prose() { return text; },
       done(meta) { const a = el.querySelector("[data-actions]"); a.hidden = false; a.querySelector("[data-meta]").textContent = meta; a.querySelector("[data-copy-answer]").dataset.text = text; a.hidden = !text; },
@@ -285,7 +290,7 @@
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
     form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
       if (running() >= MAX_BUSY) { capped(); return; }
-      input.value = ""; ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
+      input.value = ""; toEnd(); ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
     form.querySelector("[data-stop]").addEventListener("click", () => cur.busy?.abort());
     chips();
     if (mode === "replay") prefill();
@@ -348,6 +353,7 @@
     if (mode !== "live") { note.hidden = false; note.textContent = "In the replay, actions stop here; with a live gateway they go to the agent as your next message."; return; }
     const shown = `${session.labels.action} ${a.name}`;
     const sent = `${session.labels.action} "${a.name}" on surface ${surfaceId}. Context: ${JSON.stringify(a.context)}`;
+    if (t === cur) toEnd();
     ask(sent, shown, t);
   }
 
@@ -355,7 +361,7 @@
     userBubble(shown, t);
     const view = agentTurn(t);
     view.el.setAttribute("aria-busy", "true");
-    if (t === cur) toEnd();
+    follow(t);
     const ctrl = new AbortController();
     t.busy = ctrl;
     t.failed = false;
@@ -373,10 +379,12 @@
     } finally {
       t.busy = null;
       view.el.removeAttribute("aria-busy");
-      // One announcement per finished turn, for the thread on screen: its first words, or what went wrong.
-      if (t === cur) {
+      follow(t);
+      // One announcement per finished turn, for the thread on screen: its first words, or that it stopped. A failed
+      // turn's alert speaks for itself.
+      if (t === cur && !t.failed) {
         const words = view.prose.trim().replace(/```[\s\S]*?(```|$)/g, " code ").replace(/[`*#]/g, "").replace(/\s+/g, " ");
-        announce(t.failed ? `${session.labels.agent}: the answer failed.` : ctrl.signal.aborted ? `${session.labels.agent}: stopped.` : `${session.labels.agent}: ${words.length > 160 ? words.slice(0, 157) + "…" : words || "done."}`);
+        announce(ctrl.signal.aborted ? `${session.labels.agent}: stopped.` : `${session.labels.agent}: ${words.length > 160 ? words.slice(0, 157) + "…" : words || "done."}`);
       }
       setStatus(t, t.failed ? "error" : "idle");
       if (mode === "replay") prefill();
@@ -492,6 +500,7 @@
       for (const x of threads.values()) x.el.hidden = x !== cur;
       syncComposer();
       scroller.scrollTop = cur.pinned ? scroller.scrollHeight : cur.top;
+      cur.top = scroller.scrollTop;
       showJump(false);
     },
     status: (id) => threads.get(id)?.status || "idle",
