@@ -234,6 +234,16 @@ export function checkContracts(root = defaultRoot) {
     }
     // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
     const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
+    // An attribute that loads or navigates (href, src, poster, action, formaction, srcset) takes its value only from a
+    // url prop or field, which the A2UI runtime checks for a safe scheme; a string would pass javascript: through.
+    for (const part of parts(contract.root)) for (const [attr, value] of Object.entries(part.attrs || {})) {
+      if (!/^(href|src|poster|action|formaction|srcset|data)$/i.test(attr) || typeof value !== "string") continue;
+      for (const [, ref] of value.matchAll(/\{([\w.]+)\}/g)) {
+        const [head, field] = ref.split(".");
+        const type = head === "item" && field ? fields[field]?.type : props[ref]?.type;
+        if (type !== undefined && type !== "url") errors.push(`${file}: the ${part.part || part.element} part's ${attr} reads ${ref}, a ${type}. Fix: make ${ref} a url, so the runtime checks its scheme.`);
+      }
+    }
     const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, first: { type: "boolean" }, last: { type: "boolean" }, item: { type: "string" } };
     const derivedNames = Object.keys(contract.derive || {});
     const overDerived = parts(contract.root).some((x) => derivedNames.includes((x.each || "").split(".")[0]));

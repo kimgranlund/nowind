@@ -15,7 +15,7 @@
       "description": "Where it goes, in words."
     },
     "href": {
-      "type": "string",
+      "type": "url",
       "required": true,
       "description": "The address."
     },

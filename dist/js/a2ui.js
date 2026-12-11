@@ -73,7 +73,7 @@ function resize(h, to) {
   h.ownerDocument.getElementById(h.getAttribute("aria-controls"))?.style.setProperty("--w", `${v}%`);
 }
 
-const SAFE_URL = /^(https?:|data:|\/|\.{1,2}\/|#|[^:]*$)/i;
+const SAFE_URL = /^(https?:|data:image\/|\/|\.{1,2}\/|#|[^:]*$)/i;
 // The attribute each marking binding moves, and the value that marks the chosen option.
 const MARKS = { pressed: "aria-pressed", selected: "aria-selected", current: "aria-current" };
 const MARKS_ON = { pressed: "true", selected: "true", current: "page" };
@@ -153,7 +153,7 @@ export class Surface {
       if (p.type === "id") props[k] = `${this.id}-${node.id}`;
       else if (p.type === "children") props[k] = (node[k] || []).map((c) => this.#html(c, trail));
       else if (node[k] !== undefined) props[k] = this.resolve(node[k]);
-      if (p.type === "url" && props[k] !== undefined && !SAFE_URL.test(String(props[k]))) props[k] = undefined;  // only https, http, data and relative addresses
+      if (p.type === "url" && props[k] !== undefined && !SAFE_URL.test(String(props[k]))) props[k] = undefined;  // only https, http, data images and relative addresses
       if ((p.type === "rows" || p.type === "items") && Array.isArray(props[k])) props[k] = withChildren(props[k], (c) => this.#html(c, trail));  // a component in a cell or a header
       if (p.type === "items" && Array.isArray(props[k])) props[k] = props[k].map((it) => Object.fromEntries(Object.entries(it || {}).map(([f, v]) => [f, p.fields?.[f]?.type === "url" && !SAFE_URL.test(String(v)) ? "#" : v])));
     }

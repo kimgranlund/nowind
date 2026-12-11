@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A2UI links are checked like images.** Link's `href` is a `url` now, so the runtime drops a `javascript:` address instead of rendering it, and `data:` is allowed only for images (`data:image/…`). `scripts/contracts.mjs` fails any contract whose `href`, `src`, `poster`, `action` or `formaction` reads a prop or field that isn't a `url`.
+
 - **On npm as `nowind-ui`.** `npm install nowind-ui` gives the same `dist/` as a release: `import "nowind-ui"` for the core, `nowind-ui/dist/…` for any part, and the purge as `npx nowind-purge`. Each release tag publishes it, with npm provenance. Nowind is now MIT licensed.
 
 - **Purge tokens.** `--tokens` also drops every theme token no kept rule reads, following tokens that read other tokens; a docs page comes to 14 to 17 KiB gzipped, from 25 to 30 with rules alone. Tokens your own CSS, markup or scripts name (`var(--accent-1-9)`, `--neutral-${step}`) stay when those files are passed as content.
