@@ -4500,7 +4500,7 @@
         "uppercase",
         "w-full"
       ],
-      "since": "unreleased",
+      "since": "0.44.0",
       "scripted": false,
       "recipes": []
     },

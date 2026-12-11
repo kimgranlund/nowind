@@ -20,7 +20,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.43.0</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.44.0</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8"><a href="docs-home.html" aria-current="true" class="inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium">Docs</a><a href="components-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Playground</a></nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
@@ -79,15 +79,26 @@
             <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">index.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.43.0/dist/nowind.fonts.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.43.0/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.44.0/dist/nowind.fonts.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.44.0/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-44-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.44.0</h2>
+              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time>
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
+          <ul role="list" class="flex flex-col gap-4">
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Chat list.</span><p class="text-base break-words">A new component (<code class="whitespace-normal"><span class="whitespace-nowrap">contracts/</span><span class="whitespace-nowrap">components/</span><span class="whitespace-nowrap">chat-list.json</span></code>, <code>ChatList</code> in the A2UI catalog): conversations newest first, each row its title and time on one line, the last message cut to one line under it, and an unread count; the open one is washed with the accent.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">The design studio lists its chats.</span><p class="text-base break-words">A Chats button in the chat panel's bar opens every thread on the board, the board's and each frame's, drawn by the new Chat list component: what each is doing (Working, Error, its findings) and the last thing you asked. Choosing one selects its frame and brings it into view.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Agent chat follows the reader.</span><p class="text-base break-words">The conversation stays pinned to its end only while you are there: scrolled up, it stays put and a Jump to latest button appears, saying New messages below when an answer arrives. Each thread in the design studio keeps its own place. The log no longer reads every streamed word aloud: a status line announces each finished answer once, and a turn is <code>aria-busy</code> while it streams.</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-43-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.43.0</h2>
-              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time>
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul role="list" class="flex flex-col gap-4">
                 <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">The A2UI runtime ships in `dist/`.</span><p class="text-base break-words"><code class="whitespace-normal"><span class="whitespace-nowrap">dist/</span><span class="whitespace-nowrap">js/</span><span class="whitespace-nowrap">a2ui.js</span></code> (with <code>render.mjs</code>, <code>chart-geometry.mjs</code> and <code>schema.mjs</code> beside it) renders A2UI surfaces on any page, and <code>loadCatalog()</code> reads <code class="whitespace-normal"><span class="whitespace-nowrap">dist/</span><span class="whitespace-nowrap">nowind.catalog.json</span></code>, the catalog with every contract embedded, in one request. Import it from the CDN at a tag.</p></li>
@@ -1066,7 +1077,7 @@
 </main>
 </div>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind 0.43.0. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.44.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="changelog.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>

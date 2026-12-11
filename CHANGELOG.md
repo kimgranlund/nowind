@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.44.0 (2026-12-10)
+
 - **Chat list.** A new component (`contracts/components/chat-list.json`, `ChatList` in the A2UI catalog): conversations newest first, each row its title and time on one line, the last message cut to one line under it, and an unread count; the open one is washed with the accent.
 - **The design studio lists its chats.** A Chats button in the chat panel's bar opens every thread on the board, the board's and each frame's, drawn by the new Chat list component: what each is doing (Working, Error, its findings) and the last thing you asked. Choosing one selects its frame and brings it into view.
 - **Agent chat follows the reader.** The conversation stays pinned to its end only while you are there: scrolled up, it stays put and a Jump to latest button appears, saying New messages below when an answer arrives. Each thread in the design studio keeps its own place. The log no longer reads every streamed word aloud: a status line announces each finished answer once, and a turn is `aria-busy` while it streams.
