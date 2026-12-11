@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.41.0 (2026-12-10)
+
 - **A keyboard key reads as a key.** The Keyboard key chip takes `rounded-2xs`, a quarter of its height, so a one-character key is a rounded square, not a circle (`/` in a circle read as "not allowed"). A key at the end of a field or row takes `rounded-3`, concentric with the box's corner.
 
 - **A field's prefix and suffix are faint.** Units and prefixes beside a field's value (`$`, `kg`, `#`, `https://`) take `fg-neutral-8`, so the value reads first.

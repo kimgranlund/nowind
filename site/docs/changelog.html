@@ -20,7 +20,7 @@
 <div class="sticky top-0 z-30">
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.40.0</span></a>
+    <a href="../index.html" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">0.41.0</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8"><a href="docs-home.html" aria-current="true" class="inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium">Docs</a><a href="components-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Components</a><a href="patterns-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Patterns</a><a href="blocks-index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Blocks</a><a href="../specimen.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Specimen</a><a href="classes.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Classes</a><a href="../playground/index.html" class="inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors">Playground</a></nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
@@ -79,15 +79,29 @@
             <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">index.html</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">HTML</span>
             </figcaption>
-            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.40.0/dist/nowind.fonts.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.40.0/dist/nowind.min.css&quot;&gt;</code></pre>
+            <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.41.0/dist/nowind.fonts.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.41.0/dist/nowind.min.css&quot;&gt;</code></pre>
           </figure>
+          </div>
+        </section>
+        <section id="v0-41-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+          <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.41.0</h2>
+              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time>
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+          <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
+          <ul role="list" class="flex flex-col gap-4">
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A keyboard key reads as a key.</span><p class="text-base break-words">The Keyboard key chip takes <code>rounded-2xs</code>, a quarter of its height, so a one-character key is a rounded square, not a circle (<code class="whitespace-normal"><span class="whitespace-nowrap">/</span></code> in a circle read as "not allowed"). A key at the end of a field or row takes <code>rounded-3</code>, concentric with the box's corner.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A field's prefix and suffix are faint.</span><p class="text-base break-words">Units and prefixes beside a field's value (<code>$</code>, <code>kg</code>, <code>#</code>, <code class="whitespace-normal"><span class="whitespace-nowrap">https:/</span><span class="whitespace-nowrap">/</span></code>) take <code>fg-neutral-8</code>, so the value reads first.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Fields and selects are flat (breaking look).</span><p class="text-base break-words">A field, select or text area rests on a translucent wash (<code>bg-neutral-a2</code>) with no visible border (<code>border-transparent</code>; the width stays, so nothing moves), in every example, the <code>field</code>, <code>select</code> and <code>textarea</code> recipes, and the defaults layer for bare inputs (<code class="whitespace-nowrap">--field-bg</code> now falls back to <code class="whitespace-nowrap">--neutral-a2</code>, <code class="whitespace-nowrap">--field-border</code> to <code>transparent</code>). Hover, focus and errors still colour the border. A read-only field shows an outline and no fill. Set <code class="whitespace-nowrap">--field-border</code> and <code class="whitespace-nowrap">--field-bg</code> to bring the outlined look back.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A field's caret shows whole.</span><p class="text-base break-words">A bare input inside a field box (<code>cursor-text</code>) steps out by one pixel and indents its text by one, so the caret at the start of an empty field is no longer cut off at the input's edge.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">Size captions read as notes.</span><p class="text-base break-words">The docs' size ladders label each row (Small · <code>h-7</code>) in the mono face and violet, apart from the example's own text.</p></li>
+                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">A select's options match its size.</span><p class="text-base break-words">In a <code>select-base</code> picker, options are as tall as the select and take its corner at every size on the control ladder (<code>h-7</code>, <code>h-8</code>, <code>h-9</code>), and the picker's corner nests theirs. They were always the md height, so a small select opened options taller than itself and a large one shorter. The geometry audit checks it (<code>picker</code>).</p></li>
+              </ul>
           </div>
         </section>
         <section id="v0-40-0" class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-base font-semibold">0.40.0</h2>
-              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time>
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span></div>
+              <time datetime="2026-12-10" class="text-sm fg-neutral-11">2026-12-10</time></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <p class="text-base max-w-text break-words">- A rule that may sit on a subtle band (Divider) takes border step 3, which the paint lint now allows on a container or rule. (The page ground moved to neutral 2 for a time and is back on neutral 1: neutral 1 is already grey in light mode, so cards on step 2 read as grey on grey.)</p>
           <p class="text-base max-w-text break-words">- Card takes <code>fill</code>: it fills its row's height and pushes its last part to the bottom, so pricing plans' buttons line up; the pricing pattern uses it. The new <code>push-last</code> class does this for any column (the last child, through a <code>contents</code> wrapper, takes <code class="whitespace-normal"><span class="whitespace-nowrap">margin-block-start:</span> <span class="whitespace-nowrap">auto</span></code>).</p>
@@ -1019,7 +1033,7 @@
 </main>
 </div>
 <footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind 0.40.0. Every page here is built from Nowind utility classes only.</span>
+  <span>Nowind 0.41.0. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="changelog.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
     <a href="index.html" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
