@@ -109,11 +109,11 @@ HEAD = """<!doctype html>
 <title>{title} · Nowind</title>
 <meta name="description" content="{description}">
 <link rel="icon" href="data:,">
-{head_extra}<link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="../../theme.css">
-<link rel="stylesheet" href="../../reset.css">
-<link rel="stylesheet" href="../../defaults.css">
-<link rel="stylesheet" href="../../nowind.css">
+{head_extra}<link rel="stylesheet" href="../../src/fonts.css">
+<link rel="stylesheet" href="../../src/theme.css">
+<link rel="stylesheet" href="../../generated/reset.css">
+<link rel="stylesheet" href="../../generated/defaults.css">
+<link rel="stylesheet" href="../../generated/nowind.css">
 {packs}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -464,7 +464,7 @@ def guide():
 
 
 def radius_section():
-    gm = json.load(open(os.path.join(ROOT, "theme", "theme.geometry.manifest.json")))
+    gm = json.load(open(os.path.join(ROOT, "src", "theme", "theme.geometry.manifest.json")))
     def find(o):
         if isinstance(o, dict):
             for v in o.values():
@@ -479,7 +479,7 @@ def radius_section():
 
 
 def lengths_section():
-    gc = _m("theme/theme.geometry.manifest.json")["geometryContract"]
+    gc = _m("src/theme/theme.geometry.manifest.json")["geometryContract"]
     rows = [[E(k["kind"]), E(k["identify"]), f'<code>{E(k["height"])}</code>', f'<code>{E(k["padding"])}</code>', E(k["gap"]), f'<code>{E(k["corner"])}</code>'] for k in gc["kinds"]]
     return section("lengths", "Where each length goes",
         p(E(gc["description"].split(" A lint")[0]) + " The examples lint enforces it, and <code>?audit=geometry</code> on any page measures the rules below."),
@@ -493,7 +493,7 @@ def reference():
     art = "\n        ".join([
         page_head("Reference", "Page grid and shell",
                   "The classes that place a page: the column gutter and edge padding, the shell's sidebar, header and reading measure, the container levels and the tiers. Each length is derived from the base size <code class=\"whitespace-nowrap\">--F</code>.",
-                  "Nowind __VERSION__ · from classes.md"),
+                  "Nowind __VERSION__ · from generated/classes.md"),
         section("grid", "Page grid",
             p("Grid columns are <code>grid-cols-1</code> to <code>grid-cols-12</code> with <code>col-span-*</code>. These classes set the space between and around them."),
             table(["Class", "Declaration", "Derived from"], [
@@ -637,9 +637,9 @@ def docs_home():
               <span class="text-base font-semibold">{t}</span>
               <span class="text-base fg-neutral-11">{d}</span>
             </a>""" for h, i, t, d in entries)
-    counts = json.load(open(os.path.join(ROOT, "nowind.manifest.json")))["counts"]
-    roles = json.load(open(os.path.join(ROOT, "theme", "theme.type-roles.manifest.json")))["roles"]
-    palettes = json.load(open(os.path.join(ROOT, "theme", "theme.colors.manifest.json")))["palettes"]
+    counts = json.load(open(os.path.join(ROOT, "generated/nowind.manifest.json")))["counts"]
+    roles = json.load(open(os.path.join(ROOT, "src", "theme", "theme.type-roles.manifest.json")))["roles"]
+    palettes = json.load(open(os.path.join(ROOT, "src", "theme", "theme.colors.manifest.json")))["palettes"]
     figures = [(f"{counts['classes']:,}", "utility classes"), (f"{counts['hover']:,}", "hover variants"),
                (f"{counts['state']:,}", "state variants"), (f"{counts['group']:,}", "group variants"),
                (f"{counts['responsive']:,}", "breakpoint variants"), (str(len(roles)), "type roles"), (str(len(palettes)), "colour palettes")]
@@ -655,7 +655,7 @@ def docs_home():
             code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.fonts.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v__VERSION__/dist/nowind.min.css">'),
             callout("note", "Put your own CSS in <code>@layer styles</code>, so a utility class always wins over it.")),
         section("inside", "In the box", f'<dl class="flex flex-col max-w-text">\n{figs}\n          </dl>',
-            '<p class="text-sm fg-neutral-11">Read from <code>nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
+            '<p class="text-sm fg-neutral-11">Read from <code>generated/nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
     ])
     return doc_page("docs-home.html", "Overview", art)
 
@@ -764,9 +764,9 @@ def class_id(name):
 CLASS_NOTES = {}
 
 def read_classes():
-    """Categories from classes.md, the generated list: (title, [(class, declarations)])."""
+    """Categories from generated/classes.md, the generated list: (title, [(class, declarations)])."""
     cats, cur = [], None
-    for line in open(os.path.join(ROOT, "classes.md")):
+    for line in open(os.path.join(ROOT, "generated/classes.md")):
         if line.startswith("## "):
             cur = (line[3:].strip(), [])
             cats.append(cur)
@@ -841,18 +841,18 @@ CLASS_FILTER = """<script>
 PACK_FIX = {
     "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
     "shorthands": "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, h-control is h-8).",
-    "recipes": "write the utility stack the recipe stands for (nowind.recipes.manifest.json lists it).",
+    "recipes": "write the utility stack the recipe stands for (generated/nowind.recipes.manifest.json lists it).",
 }
 _PACKS = None
 
 def pack_classes():
-    """Every base class each opt-in pack ships, from nowind.manifest.json's packs (decided by name in scripts/utilities.mjs),
-    and each recipe from nowind.recipes.manifest.json: {pack: set(classes)}."""
+    """Every base class each opt-in pack ships, from generated/nowind.manifest.json's packs (decided by name in scripts/utilities.mjs),
+    and each recipe from generated/nowind.recipes.manifest.json: {pack: set(classes)}."""
     global _PACKS
     if _PACKS is None:
         root = os.path.join(OUT, "..", "..")
-        m = json.load(open(os.path.join(root, "nowind.manifest.json")))["packs"]
-        rec = json.load(open(os.path.join(root, "nowind.recipes.manifest.json")))
+        m = json.load(open(os.path.join(root, "generated/nowind.manifest.json")))["packs"]
+        rec = json.load(open(os.path.join(root, "generated/nowind.recipes.manifest.json")))
         _PACKS = {"roles": set(m["roles"]), "shorthands": set(m["shorthands"]),
                   "recipes": {r["class"] for r in rec["classes"]}}
     return _PACKS
@@ -918,12 +918,12 @@ def classes_page(role=False):
 {chr(10).join(rows_html)}
           </ul>""", attrs=" data-classes"))
     head = page_head("Reference", title_,
-        f"{kicker_name} {what} {total} of them, with what each declares, read from <code>classes.md</code>. "
+        f"{kicker_name} {what} {total} of them, with what each declares, read from <code>generated/classes.md</code>. "
         f"The rest are in <a href=\"{other}\">{other_title}</a>. "
         "Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. "
         + ("Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." if role else
            "A class marked <em>shorthands pack</em> ships in <code>dist/nowind.shorthands.min.css</code>, for markup written with the older one-class lengths; link it beside <code>nowind.min.css</code> to keep that markup working, and any utility still wins over it."),
-        "Nowind __VERSION__ · generated from classes.md")
+        "Nowind __VERSION__ · generated from generated/classes.md")
     search = f"""<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="{total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">{total} classes</span>
@@ -936,7 +936,7 @@ def classes_page(role=False):
 {cards}
           </nav>""")
     art = "\n        ".join([head, groups, search] + sections)
-    packs = '<link rel="stylesheet" href="../../roles.css">\n' if role else '<link rel="stylesheet" href="../../shorthands.css">\n'
+    packs = '<link rel="stylesheet" href="../../generated/roles.css">\n' if role else '<link rel="stylesheet" href="../../generated/shorthands.css">\n'
     return doc_page(fname, title_, art, toc_items, wide=True, packs=packs).replace("</body>", CLASS_FILTER + "</body>", 1)
 
 
@@ -949,8 +949,8 @@ def _plain(t):
     return E(t)
 
 def colour_page():
-    cm = _m("theme/theme.colors.manifest.json")
-    nm = _m("nowind.manifest.json")
+    cm = _m("src/theme/theme.colors.manifest.json")
+    nm = _m("generated/nowind.manifest.json")
     ramps = []
     for name, pal in cm["palettes"].items():
         sw = "".join(f'<span class="block aspect-square {"rounded-full" if n == 9 else "rounded-sm"} bg-{name}-{n}" title="--{name}-{n}"></span>' for n in range(1, 13))
@@ -980,9 +980,9 @@ def colour_page():
     return doc_page("colour.html", "Colour", art)
 
 def type_space_page():
-    ty = _m("theme/theme.typography.manifest.json")
-    tr = _m("theme/theme.type-roles.manifest.json")
-    sp = _m("theme/theme.space.manifest.json")
+    ty = _m("generated/theme/theme.typography.manifest.json")
+    tr = _m("src/theme/theme.type-roles.manifest.json")
+    sp = _m("generated/theme/theme.space.manifest.json")
     sizes = [[f'<code>text-{t["token"][7:]}</code>', f'<span class="text-{t["token"][7:]}">Aa</span>', f'{t["minPx"]}–{t["maxPx"]}px', str(t["lineHeight"])] for t in ty["sizes"]]
     roles = [[f'<code>text-{r["role"][2:]}</code>', f'<code>{E(r["size"])}</code>', str(r.get("weight", "")), E(r.get("use", ""))] for r in tr["roles"]]
     num = lambda t: f'{t["multiplier"] * 4:g}'
@@ -1045,7 +1045,7 @@ def live_page(name, html_, height):
     """A whole classless page, rendered in its own document (a page's main can't sit inside the docs page's main),
     linking the same stylesheets and following the docs page's colour mode and root size."""
     doc = ('<!doctype html><html><head><meta charset="utf-8">'
-           + "".join(f'<link rel="stylesheet" href="../../{f}">' for f in ("fonts.css", "theme.css", "reset.css", "defaults.css"))
+           + "".join(f'<link rel="stylesheet" href="../../{f}">' for f in ("src/fonts.css", "src/theme.css", "generated/reset.css", "generated/defaults.css"))
            + '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">'
            + '<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>'
            + '</head><body>' + html_ + '</body></html>')
@@ -1215,7 +1215,7 @@ BARE_DEMO = """<h3>A heading</h3>
 
 
 def resets_page():
-    dm = _m("nowind.defaults.manifest.json")
+    dm = _m("generated/nowind.defaults.manifest.json")
     rows = [[f"<code>{E(t['token'])}</code>", f"<code>{E(t['fallback'])}</code>", E(t["use"])] for t in dm["tokens"]]
     art = "\n        ".join([
         page_head("Docs", "Resets",
@@ -1246,7 +1246,7 @@ def resets_page():
 
 
 def recipes_page():
-    m = _m("nowind.recipes.manifest.json")
+    m = _m("generated/nowind.recipes.manifest.json")
     rows = [[f"<code>{E(c['class'])}</code>", f"<code>{E(c['recipe'])}</code>", E(c["use"])] for c in m["classes"]]
     demos = [section(sid, label, p(intro),
                      f"""<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
@@ -1267,10 +1267,10 @@ def recipes_page():
 
 
 def states_page():
-    css = open(os.path.join(ROOT, "nowind.css")).read()
+    css = open(os.path.join(ROOT, "generated/nowind.css")).read()
     def count(prefix):
         return len(set(re.findall(r"\." + re.escape(prefix[:-1]) + r"\\:([a-z0-9-]+)", css)))
-    nm = _m("nowind.manifest.json")
+    nm = _m("generated/nowind.manifest.json")
     rows = [[f"<code>{v}</code>", f"<code>{E(sel)}</code>", E(what), str(count(v))] for v, sel, what in STATE_DOCS]
     grows = [[f"<code>{v}</code>", E(when), str(count(v))] for v, when in GROUP_DOCS]
     toc = [("states", "State variants"), ("groups", "Group variants"), ("breakpoints", "Breakpoints"), ("containers", "Container queries"), ("layer", "State layer"), ("motion", "Transitions and focus"), ("indicators", "Indicators")]
@@ -1300,7 +1300,7 @@ def states_page():
     return doc_page("states.html", "States and variants", art)
 
 def materials_page():
-    mm = _m("theme/theme.materials.manifest.json")
+    mm = _m("generated/theme/theme.materials.manifest.json")
     rows = [[f"<code>material-{k}</code>", E(v)] for k, v in mm["materials"].items()]
     toc = [("materials", "Materials"), ("reliefs", "Parts"), ("glass", "Glass and the lens"), ("backdrops", "Backdrops")]
     art = "\n        ".join([
@@ -1393,7 +1393,7 @@ def entry_extras(x):
     and the recipes whose whole recipe one of its elements already uses."""
     all_html = x["html"] + "".join(e["html"] for e in x.get("examples", []))
     stacks = [set(c.split()) for c in re.findall(r'class="([^"]*)"', all_html)]
-    recipes = {c["class"]: set(c["recipe"].split()) for c in _m("nowind.recipes.manifest.json")["classes"]}
+    recipes = {c["class"]: set(c["recipe"].split()) for c in _m("generated/nowind.recipes.manifest.json")["classes"]}
     return {"since": x.get("since"), "scripted": "<script" in all_html,
             "recipes": sorted(k for k, r in recipes.items() if any(r <= st for st in stacks))}
 
@@ -1451,7 +1451,7 @@ _LINKED = None  # set by --lint-file: {path: the opt-in packs (roles, shorthands
 
 def named_to_numeric(body):
     """An author's named space step (p-md) is an alias of a numeric one (p-6): the lint reads it as that step."""
-    steps = {k: v for k, v in re.findall(r"--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)", open(os.path.join(OUT, "..", "..", "theme", "theme.space.css")).read())}
+    steps = {k: v for k, v in re.findall(r"--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)", open(os.path.join(OUT, "..", "..", "generated", "theme", "theme.space.css")).read())}
     num = lambda m: ("%g" % (float(steps[m.group(3)]) * 4))
     pat = re.compile(r"(?<![\w-])(-?(?:p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)(-)(" + "|".join(steps) + r")(?![\w-])")
     return re.sub(r'class="([^"]*)"', lambda c: 'class="' + pat.sub(lambda m: f"{m.group(1)}-{num(m)}", c.group(1)) + '"', body)
@@ -1627,7 +1627,7 @@ def parse_tree(html_):
 
 def paint_audit():
     """Check every palette class in the examples against the paint contract (paintContract in
-    theme/theme.colors.manifest.json): each class's step must suit its job (fill, border, text, icon), and text and
+    src/theme/theme.colors.manifest.json): each class's step must suit its job (fill, border, text, icon), and text and
     icons on a solid fill take that palette's contrast token. Returns a list of (where, rule, problem, element)."""
     PAL = r"(neutral|accent-\d|danger|warning|success|info)"
     CLS = re.compile(rf"(?:([a-z-]+):)?(bg|fg|border(?:-[trblsexy])?)-{PAL}-(a?\d+|contrast)")
@@ -1681,7 +1681,7 @@ def paint_audit():
 
 
 def behaviour_audit():
-    """Check the behaviour contract's static rule (theme/theme.behaviour.manifest.json, variant-attribute): an element
+    """Check the behaviour contract's static rule (src/theme/theme.behaviour.manifest.json, variant-attribute): an element
     with an on-state variant carries the attribute or element that fires it, so the variant can ever apply.
     Returns a list of (where, rule, problem, element)."""
     FIELDS = ("input", "select", "textarea")
@@ -1714,7 +1714,7 @@ def behaviour_audit():
 
 def geometry_audit():
     """Check every part in the examples against the geometry contract (geometryContract in
-    theme/theme.geometry.manifest.json): each part gets a kind, and its height, padding, gap and corner classes must be
+    src/theme/theme.geometry.manifest.json): each part gets a kind, and its height, padding, gap and corner classes must be
     the kind's. Returns a list of (where, kind, problem, element)."""
     H = lambda t: re.fullmatch(r"h-(control|nested|full|header|[0-9.]+)|size-(control|nested|[0-9.]+)|min-h-.+|control-(square-)?(sm|lg)", t)
     PAD = lambda t: re.fullmatch(r"p[xytbse]?-[a-z0-9]+", t)
@@ -1951,9 +1951,9 @@ def lint_examples():
             if "data-role-demo" in sec[:80] or body not in sec:
                 continue
             errors += bad(sec[sec.index(body) + len(body):], f"site/components.html #{m.group(1)}")
-    errors += [f"{w}: {k}: {prob}. Fix: the contract's classes (geometryContract in theme/theme.geometry.manifest.json). {lab}" for w, k, prob, lab in geometry_audit()]
-    errors += [f"{w}: {k}: {prob}. Fix: the paint contract (paintContract in theme/theme.colors.manifest.json). {lab}" for w, k, prob, lab in paint_audit()]
-    errors += [f"{w}: {k}: {prob}. Fix: the behaviour contract (theme/theme.behaviour.manifest.json). {lab}" for w, k, prob, lab in behaviour_audit()]
+    errors += [f"{w}: {k}: {prob}. Fix: the contract's classes (geometryContract in src/theme/theme.geometry.manifest.json). {lab}" for w, k, prob, lab in geometry_audit()]
+    errors += [f"{w}: {k}: {prob}. Fix: the paint contract (paintContract in src/theme/theme.colors.manifest.json). {lab}" for w, k, prob, lab in paint_audit()]
+    errors += [f"{w}: {k}: {prob}. Fix: the behaviour contract (src/theme/theme.behaviour.manifest.json). {lab}" for w, k, prob, lab in behaviour_audit()]
     css = open(os.path.join(OUT, "..", "..", "dist", "nowind.min.css")).read()
     unesc = lambda m: re.sub(r"\\(.)", r"\1", re.sub(r"\\([0-9a-fA-F]{1,6}) ?", lambda h: chr(int(h.group(1), 16)), m))
     defined = {unesc(m) for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", css)}
@@ -1970,7 +1970,7 @@ def lint_examples():
                 elif pk:
                     errors.append(f"{w}: class {t} is in the {pk} pack (dist/nowind.{pk}.min.css), which the examples don't link. Fix: {PACK_FIX[pk]}")
                 else:
-                    errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (classes.md lists them; variants cover the steps in AGENTS.md).")
+                    errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (generated/classes.md lists them; variants cover the steps in AGENTS.md).")
     data_props = set(re.findall(r"\(--([\w-]+)\)", " ".join(defined)))
     for w, h in example_sources():
         for st in re.findall(r'style="([^"]*)"', h):
@@ -1980,7 +1980,7 @@ def lint_examples():
                     errors.append(f"{w}: style sets {name}, but an example's style may hold only the data properties the utilities read ({', '.join('--' + d for d in sorted(data_props))}). Fix: a class for the look, a data property for where a mark sits.")
     errors += defaults_gap_audit()
     findings, unclassified = type_audit()
-    errors += [f"{w}: {k} text is text-{eff}; the size contract wants text-{want}. Fix: the contract's size (sizeContract in theme/theme.type-roles.manifest.json). {lab}" for w, k, eff, want, lab in findings]
+    errors += [f"{w}: {k} text is text-{eff}; the size contract wants text-{want}. Fix: the contract's size (sizeContract in src/theme/theme.type-roles.manifest.json). {lab}" for w, k, eff, want, lab in findings]
     errors += [f"{w}: {lab} sets text-{own} but has no kind in the size contract. Fix: give it a kind's classes, or let it inherit." for w, own, lab in unclassified]
     return sorted(set(errors))
 
@@ -2072,15 +2072,15 @@ def main():
                          "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["use"]],
                          "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
                          "classes": classes_of(x["html"]), **entry_extras(x)} for x in WIDGETS]}
-    classes = {"file": "nowind.css", "generated": "scripts/templates.py from classes.md",
-               "description": "Every base class, one record each: its category (the classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
+    classes = {"file": "generated/nowind.css", "generated": "scripts/templates.py from generated/classes.md",
+               "description": "Every base class, one record each: its category (the generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; generated/nowind.manifest.json says which variants each family takes.",
                "classes": [{"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl,
                             "page": f"site/docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
-    with open(os.path.join(site, "..", "classes.manifest.json"), "w") as f:
+    with open(os.path.join(site, "..", "generated/classes.manifest.json"), "w") as f:
         f.write(json.dumps(classes, indent=2, ensure_ascii=False) + "\n")
-    with open(os.path.join(site, "..", "components.manifest.json"), "w") as f:
+    with open(os.path.join(site, "..", "generated/components.manifest.json"), "w") as f:
         f.write(json.dumps(comp, indent=2, ensure_ascii=False) + "\n")
-    print("wrote components.manifest.json", len(comp["components"]), "components")
+    print("wrote generated/components.manifest.json", len(comp["components"]), "components")
 
 if "--behaviour-report" in sys.argv:
     g = behaviour_audit()
@@ -2268,10 +2268,10 @@ def expand_defaults(html_):
 
 
 def expand_recipes(html_):
-    """Replace each recipe (nowind.recipes.manifest.json) with the utility stack it stands for, so the
+    """Replace each recipe (generated/nowind.recipes.manifest.json) with the utility stack it stands for, so the
     contracts see what renders. A utility the author added wins over an expanded one that sets the same property, as
     it does in the cascade (btn rounded-full is a pill)."""
-    recipes = {c["class"]: c["recipe"].split() for c in _m("nowind.recipes.manifest.json")["classes"]}
+    recipes = {c["class"]: c["recipe"].split() for c in _m("generated/nowind.recipes.manifest.json")["classes"]}
     props = {k: _box_props({d.split(":")[0].strip() for d in v.strip("`").split(";") if ":" in d and not d.strip().startswith("--")}) for _, rows in read_classes() for k, v in rows}
     def one(m):
         toks = m.group(1).split()

@@ -8,7 +8,7 @@
       "label": "Class registry",
       "type": "database",
       "files": [
-        "classes.manifest.json"
+        "generated/classes.manifest.json"
       ],
       "projection": "classes",
       "maxChars": 110000,
@@ -19,7 +19,7 @@
       "label": "Component registry",
       "type": "database",
       "files": [
-        "components.manifest.json"
+        "generated/components.manifest.json"
       ],
       "projection": "components",
       "maxChars": 120000,
@@ -30,15 +30,15 @@
       "label": "Theme manifests",
       "type": "folder",
       "files": [
-        "theme/theme.colors.manifest.json",
-        "theme/theme.geometry.manifest.json",
-        "theme/theme.type-roles.manifest.json",
-        "theme/theme.typography.manifest.json",
-        "theme/theme.space.manifest.json",
-        "theme/theme.behaviour.manifest.json",
-        "theme/theme.materials.manifest.json",
-        "theme/theme.motion.manifest.json",
-        "theme/theme.shadows.manifest.json"
+        "src/theme/theme.colors.manifest.json",
+        "src/theme/theme.geometry.manifest.json",
+        "src/theme/theme.type-roles.manifest.json",
+        "generated/theme/theme.typography.manifest.json",
+        "generated/theme/theme.space.manifest.json",
+        "src/theme/theme.behaviour.manifest.json",
+        "generated/theme/theme.materials.manifest.json",
+        "generated/theme/theme.motion.manifest.json",
+        "generated/theme/theme.shadows.manifest.json"
       ],
       "projection": "json",
       "maxChars": 110000,

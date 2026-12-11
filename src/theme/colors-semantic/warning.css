@@ -1,4 +1,4 @@
-@import "../colors-raw/amber.css";
+@import "../../../generated/theme/colors-raw/amber.css";
 
 :root {
   --warning-1: var(--colors-amber-1);

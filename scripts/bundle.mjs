@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Bundles theme.css (with every @import inlined), reset.css, defaults.css and nowind.css into one file, plus a minified
+// Bundles src/theme.css (with every @import inlined), generated/reset.css, generated/defaults.css and generated/nowind.css into one file, plus a minified
 // copy, and writes each part minified on its own (dist/nowind.{theme,reset,defaults,utilities}.min.css) for pages that
 // take only some: classless (theme, reset, defaults) or with their own components (theme, reset, utilities).
-// The web fonts stay apart: fonts.css (Google's stylesheet and the Inter Field face) is copied to dist/nowind.fonts.css,
+// The web fonts stay apart: src/fonts.css (Google's stylesheet and the Inter Field face) is copied to dist/nowind.fonts.css,
 // linked on its own, so the bundle and the parts make no request to another host.
 // Usage: node scripts/bundle.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -28,7 +28,7 @@ function inline(file, seen = new Set()) {
   });
 }
 
-const theme = inline(join(root, "theme.css"));
+const theme = inline(join(root, "src/theme.css"));
 // The layer order statement opens each layer file; the bundle declares it once, first, before any layered rule.
 const layerFile = (name) => {
   const css = stripComments(readFileSync(join(root, name), "utf8"));
@@ -39,13 +39,13 @@ const layerFile = (name) => {
   if (!sub) throw new Error(`${name} has no nowind sublayer order statement`);
   return { order: m[0] + "\n" + sub[0], body: rest.replace(sub[0], "") };
 };
-const parts = { reset: layerFile("reset.css"), defaults: layerFile("defaults.css"), utilities: layerFile("nowind.css") };
+const parts = { reset: layerFile("generated/reset.css"), defaults: layerFile("generated/defaults.css"), utilities: layerFile("generated/nowind.css") };
 const order = [parts.utilities.order];
-if (new Set(Object.values(parts).map((x) => x.order)).size !== 1) throw new Error("reset.css, defaults.css and nowind.css declare different layer orders");
+if (new Set(Object.values(parts).map((x) => x.order)).size !== 1) throw new Error("generated/reset.css, generated/defaults.css and generated/nowind.css declare different layer orders");
 const utilities = [parts.reset.body, parts.defaults.body, parts.utilities.body].join("\n");
 
 if (/@import/.test(theme + utilities)) throw new Error("A local @import was left unresolved");
-if (remote.size) throw new Error(`theme.css imports from another host (${[...remote].join(", ")}); remote fonts belong in fonts.css`);
+if (remote.size) throw new Error(`src/theme.css imports from another host (${[...remote].join(", ")}); remote fonts belong in src/fonts.css`);
 
 const tidy = (css) => css.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
 const bundle = `${order[0]}\n\n${tidy(theme)}\n\n${tidy(utilities)}\n`;
@@ -93,9 +93,9 @@ const pieces = {
   utilities: `${order[0]}\n${tidy(parts.utilities.body)}\n`,
 };
 for (const [name, css] of Object.entries(pieces)) writeFileSync(join(dist, `nowind.${name}.min.css`), minify(css));
-writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(root, "fonts.css"), "utf8")).trim() + "\n");
+writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(root, "src/fonts.css"), "utf8")).trim() + "\n");
 // The packs: role classes and shorthands, each its own file, so a page that writes only utilities links neither.
-const packs = { roles: layerFile("roles.css"), shorthands: layerFile("shorthands.css") };
+const packs = { roles: layerFile("generated/roles.css"), shorthands: layerFile("generated/shorthands.css") };
 for (const [name, x] of Object.entries(packs)) {
   if (x.order !== order[0]) throw new Error(`${name}.css declares a different layer order`);
   const css = `${x.order}\n\n${tidy(x.body)}\n`;

@@ -302,7 +302,7 @@ window.nowindQuery = (selector) => [...document.querySelectorAll(selector)].filt
 window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 
 // Type audit (open any page with ?audit=type): checks the rendered examples against the size contract's three rules
-// (sizeContract.rules in theme/theme.type-roles.manifest.json) and logs what breaks them; window.nowindTypeAudit holds
+// (sizeContract.rules in src/theme/theme.type-roles.manifest.json) and logs what breaks them; window.nowindTypeAudit holds
 // the list. Rows: text side by side shares a size, unless one side is a control, figure, badge, keycap or kicker.
 // Order: within a surface, title >= body >= supporting, and a dialog title is larger than its buttons. Icons: an icon
 // sits a step above the text beside it (icon p-0.5 with text-sm, icon with text-base, icon size-6 with a title); a cell
@@ -369,7 +369,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 })();
 
 // Geometry audit (open any page with ?audit=geometry): measures the rendered examples against the geometry contract's
-// rules (geometryContract.rules in theme/theme.geometry.manifest.json) and logs what breaks them; window.nowindGeometryAudit
+// rules (geometryContract.rules in src/theme/theme.geometry.manifest.json) and logs what breaks them; window.nowindGeometryAudit
 // holds the list. Nesting: a part tucked into a rounded container's corner has that radius less its offset. Insets: a
 // part at a container's end sits the same distance from each edge it faces. Edges: no text within 2px of a painted box's
 // edge. Heights: controls side by side share a height. Shape: squares and circles are square. Clipping: no clipping box
@@ -478,7 +478,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 })();
 
 // Layout audit (open any page with ?audit=layout): measures the page against the layout contract (layoutContract in
-// theme/theme.geometry.manifest.json) and the alignment contract (alignmentContract in theme/theme.type-roles.manifest.json);
+// src/theme/theme.geometry.manifest.json) and the alignment contract (alignmentContract in src/theme/theme.type-roles.manifest.json);
 // window.nowindLayoutAudit holds the list. It covers the whole page, chrome included. Baselines and centring come from
 // the font's own metrics (canvas measureText), so they hold for any face.
 (() => {
@@ -662,7 +662,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 })();
 
 // Paint audit (open any page with ?audit=paint): checks the paint contract's rendered rules (paintContract in
-// theme/theme.colors.manifest.json); window.nowindPaintAudit holds the list. Parity: a part that stands apart from its
+// src/theme/theme.colors.manifest.json); window.nowindPaintAudit holds the list. Parity: a part that stands apart from its
 // surface by at least half a step in one mode does in the other. Each fill is composited over its surface and mapped to
 // the nearest neutral step in that mode (by OKLab lightness), so the check counts steps, not contrast; a fill past step 1 (the raised
 // surface, neutral 0, in light) counts on from it by step 1's distance to step 2. Relief: a

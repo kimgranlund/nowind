@@ -1,4 +1,4 @@
-@import "../colors-raw/plum.css";
+@import "../../../generated/theme/colors-raw/plum.css";
 
 :root {
   --accent-3-1: var(--colors-plum-1);

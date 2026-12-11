@@ -1,4 +1,4 @@
-@import "../colors-raw/slate.css";
+@import "../../../generated/theme/colors-raw/slate.css";
 
 :root {
   --neutral-0: light-dark(oklch(0.992 0.002 278), var(--colors-slate-2-dark));

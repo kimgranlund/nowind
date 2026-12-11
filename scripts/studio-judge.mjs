@@ -189,7 +189,7 @@ async function main() {
 </article>`;
   writeFileSync(join(dir, "sheet.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Judged: ${esc(runArg)}</title>
-<link rel="stylesheet" href="../../../fonts.css"><link rel="stylesheet" href="../../../dist/nowind.min.css"></head>
+<link rel="stylesheet" href="../../../src/fonts.css"><link rel="stylesheet" href="../../../dist/nowind.min.css"></head>
 <body class="bg-neutral-2 fg-neutral-12"><main class="block container py-12 space-y-8">
 <div class="space-y-1"><h1 class="text-3xl font-semibold">Judged: ${esc(runArg)}</h1><p class="fg-neutral-11">${esc(model)} at effort ${esc(effort)}, advisory. Overall ${mean((x) => x.overall)}/10. Worst first.</p></div>
 ${[...out].sort((a, b) => (a.overall ?? -1) - (b.overall ?? -1)).map(card).join("\n")}

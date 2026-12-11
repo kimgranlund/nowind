@@ -7,11 +7,11 @@
 <meta name="description" content="One fluid scale for each: sizes grow with the viewport between a phone and a wide screen, and every space step is a multiple of the base size, F. Sizes are…">
 <link rel="icon" href="data:,">
 <script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}var v=document.createElement("style");v.textContent="@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";document.head.append(v);</script>
-<link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="../../theme.css">
-<link rel="stylesheet" href="../../reset.css">
-<link rel="stylesheet" href="../../defaults.css">
-<link rel="stylesheet" href="../../nowind.css">
+<link rel="stylesheet" href="../../src/fonts.css">
+<link rel="stylesheet" href="../../src/theme.css">
+<link rel="stylesheet" href="../../generated/reset.css">
+<link rel="stylesheet" href="../../generated/defaults.css">
+<link rel="stylesheet" href="../../generated/nowind.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -174,10 +174,10 @@
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1"><h2 class="text-xl font-bold font-display tracking-tight text-balance">Faces</h2></div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           <ul class="flex flex-col gap-1 ps-6 list-disc text-base max-w-text">
-            <li><code class="whitespace-nowrap">--font-body</code>: Body face: Inter, loaded from Google Fonts by fonts.css (dist/nowind.fonts.css) (variable, 400–700, with optical sizes and italics).</li>
+            <li><code class="whitespace-nowrap">--font-body</code>: Body face: Inter, loaded from Google Fonts by src/fonts.css (dist/nowind.fonts.css) (variable, 400–700, with optical sizes and italics).</li>
             <li><code class="whitespace-nowrap">--font-heading</code>: Headings and display: Inter Tight, 500–800, loaded by fonts.css.</li>
             <li><code class="whitespace-nowrap">--font-display</code>: Display figures and numerals (prices, metrics): Inter Tight, the face that carries 800. Pair with font-extrabold and tracking-tight.</li>
-            <li><code class="whitespace-nowrap">--font-field</code>: Text input face: Inter Field, the latin Inter file declared again in fonts.css with its ascent and descent each raised by the same 14.375% of the size (111.25% and 38.59375%), so the glyphs, widths and baseline are Inter&#x27;s but the browser draws the caret 1.5em tall, the body line height, instead of 1.21em. Other scripts fall through to --font-body. Chrome and WebKit (Safari) honour the overrides; an engine without ascent-override draws Inter&#x27;s own caret. Set it with --font-body when you change the body face; font-heading, font-display and font-mono set it on their element so a field inside takes that face.</li>
+            <li><code class="whitespace-nowrap">--font-field</code>: Text input face: Inter Field, the latin Inter file declared again in src/fonts.css with its ascent and descent each raised by the same 14.375% of the size (111.25% and 38.59375%), so the glyphs, widths and baseline are Inter&#x27;s but the browser draws the caret 1.5em tall, the body line height, instead of 1.21em. Other scripts fall through to --font-body. Chrome and WebKit (Safari) honour the overrides; an engine without ascent-override draws Inter&#x27;s own caret. Set it with --font-body when you change the body face; font-heading, font-display and font-mono set it on their element so a field inside takes that face.</li>
             <li><code class="whitespace-nowrap">--font-mono</code>: Kicker, code and figures: IBM Plex Mono 400 and 500, loaded by fonts.css.</li>
           </ul>
           </div>

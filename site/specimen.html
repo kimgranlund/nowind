@@ -9,13 +9,13 @@
 <!--nowind:head-->
 <script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}var v=document.createElement("style");v.textContent="@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";document.head.append(v);</script>
 <!--/nowind:head-->
-<link rel="stylesheet" href="../fonts.css">
-<link rel="stylesheet" href="../theme.css">
-<link rel="stylesheet" href="../reset.css">
-<link rel="stylesheet" href="../defaults.css">
-<link rel="stylesheet" href="../nowind.css">
-<link rel="stylesheet" href="../roles.css">
-<link rel="stylesheet" href="../shorthands.css">
+<link rel="stylesheet" href="../src/fonts.css">
+<link rel="stylesheet" href="../src/theme.css">
+<link rel="stylesheet" href="../generated/reset.css">
+<link rel="stylesheet" href="../generated/defaults.css">
+<link rel="stylesheet" href="../generated/nowind.css">
+<link rel="stylesheet" href="../generated/roles.css">
+<link rel="stylesheet" href="../generated/shorthands.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -467,9 +467,9 @@ function ruleRows(rules) {
 }
 
 function buildDefaults() {
-  const rules = layerRules("defaults.css", "defaults");
-  const s = section("defaults", "defaults.css @layer defaults", "Defaults",
-    "The element defaults in defaults.css, read from the stylesheet: styled buttons, fields, checks, links, labels, table cells and dialogs, and classless structure (main, form, button rows, notes, help text, segmented groups, data-tone). Every value is a token with a fallback, so any of them can be set; every selector is :where(), so a class wins.");
+  const rules = layerRules("generated/defaults.css", "defaults");
+  const s = section("defaults", "generated/defaults.css @layer defaults", "Defaults",
+    "The element defaults in generated/defaults.css, read from the stylesheet: styled buttons, fields, checks, links, labels, table cells and dialogs, and classless structure (main, form, button rows, notes, help text, segmented groups, data-tone). Every value is a token with a fallback, so any of them can be set; every selector is :where(), so a class wins.");
   s.append(el("h3", {}, rules.length + " rules"), ruleRows(rules));
 }
 
@@ -485,8 +485,8 @@ function buildReset() {
   };
   for (const sh of document.styleSheets) { try { if (/reset\.css$/.test(sh.href || "")) walk(sh.cssRules, null, false); } catch {} }
 
-  const s = section("reset", "reset.css @layer reset", "Reset",
-    "The reset in reset.css, read from the stylesheet. Every selector is wrapped in :where(), so it has no specificity and any rule of yours wins. The frame shows bare HTML with only the theme and the three layer files, so the element defaults show too.");
+  const s = section("reset", "generated/reset.css @layer reset", "Reset",
+    "The reset in generated/reset.css, read from the stylesheet. Every selector is wrapped in :where(), so it has no specificity and any rule of yours wins. The frame shows bare HTML with only the theme and the three layer files, so the element defaults show too.");
   const frame = el("iframe", { class: "reset-demo", title: "Bare HTML under the Nowind reset" });
   frame.srcdoc = RESET_DEMO;
   frame.addEventListener("load", () => syncFrameMode(frame));
@@ -508,8 +508,8 @@ function syncFrameMode(frame) {
 }
 
 const RESET_DEMO = `<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="../fonts.css">
-<link rel="stylesheet" href="../theme.css"><link rel="stylesheet" href="../reset.css"><link rel="stylesheet" href="../defaults.css"><link rel="stylesheet" href="../nowind.css"></head><body style="padding:24px">
+<link rel="stylesheet" href="../src/fonts.css">
+<link rel="stylesheet" href="../src/theme.css"><link rel="stylesheet" href="../generated/reset.css"><link rel="stylesheet" href="../generated/defaults.css"><link rel="stylesheet" href="../generated/nowind.css"></head><body style="padding:24px">
 <h1>Heading one</h1><h2>Heading two</h2><h3>Heading three</h3><h4>Heading four</h4><h5>Heading five</h5><h6>Heading six</h6>
 <p style="margin-block:12px;max-width:60ch">A paragraph with <a href="#">a plain link</a>, <code>inline code</code>, a <kbd>⌘K</kbd> key and text that wraps with <em>pretty</em> line breaks, so no line ends with one orphaned word.</p>
 <ul role="list" style="margin-block:12px"><li>role="list" keeps list semantics</li><li>without markers or padding</li></ul>
@@ -552,8 +552,8 @@ function buildUtilities() {
     ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d), "typo"],
     ["Layout and misc", () => true, "misc"],
   ];
-  const s = section("utilities", "nowind.css", "Utilities",
-    "Every base class in nowind.css and the two opt-in packs (roles.css, shorthands.css), read from the stylesheets, with its declarations. Type, colour and border classes show a live preview.");
+  const s = section("utilities", "generated/nowind.css", "Utilities",
+    "Every base class in generated/nowind.css and the two opt-in packs (generated/roles.css, generated/shorthands.css), read from the stylesheets, with its declarations. Type, colour and border classes show a live preview.");
   s.append(el("p", { class: "u-variants" },
     `Variants: ${hover} hover:* classes (role-token text and background colours, opacity, cursor; only on devices that can hover) and ${responsive} responsive classes at sm: 640px, md: 768px, lg: 1024px, xl: 1280px and 2xl: 1536px (display, flex, alignment, text alignment).`));
   const input = el("input", { type: "search", placeholder: "Filter classes, e.g. p-6, accent-1, rounded-sm", "aria-label": "Filter utility classes" });

@@ -1,4 +1,4 @@
-@import "../colors-raw/blue.css";
+@import "../../../generated/theme/colors-raw/blue.css";
 
 :root {
   --accent-1-1: var(--colors-blue-1);

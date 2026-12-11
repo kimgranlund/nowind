@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates nowind.css: Prewind-style utility classes over the Nowind theme tokens.
+// Generates generated/nowind.css: Prewind-style utility classes over the Nowind theme tokens.
 // Usage: node scripts/utilities.mjs
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -12,24 +12,24 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 const props = (css) => [...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]);
 
 // ---- Tokens, read from the theme so the classes follow it ----
-const semanticDir = "theme/colors-semantic";
+const semanticDir = "src/theme/colors-semantic";
 const paletteProps = readdirSync(join(root, semanticDir)).filter((f) => f.endsWith(".css")).flatMap((f) => props(read(`${semanticDir}/${f}`)));
-const colorProps = props(read("theme/theme.colors.css"));
+const colorProps = props(read("src/theme/theme.colors.css"));
 const COLORS = [...paletteProps, ...colorProps]
   .filter((p) => !/-contrast-(white|black)$/.test(p) && !/^--shadow/.test(p))
   .map((p) => p.slice(2));
-const typeProps = props(read("theme/theme.typography.css"));
+const typeProps = props(read("generated/theme/theme.typography.css"));
 const SIZES = typeProps.filter((p) => /^--text-[a-z0-9]+$/.test(p)).map((p) => p.slice(7));
 // A heading sized by a text-* class reads as text at that size: the reset's heading role (face, weight, tracking) is for unsized headings only.
 const SIZED = SIZES.map((z) => `.text-${z}`).join(", ");
 const KICKERS = typeProps.filter((p) => /^--kicker-(sm|md|lg)$/.test(p)).map((p) => p.slice(2));
-const roleProps = props(read("theme/theme.type-roles.css"));
+const roleProps = props(read("src/theme/theme.type-roles.css"));
 const ROLES = roleProps.filter((p) => p.endsWith("--font-family")).map((p) => p.slice(2, -"--font-family".length));
 const roleHas = (r, prop) => roleProps.includes(`--${r}--${prop}`);
 const NUM_SLOTS = ["ordinal", "zero", "figure", "spacing", "fraction"];
 const NUMS = NUM_SLOTS.map((n) => `var(--_nums-${n}, )`).join(" ");
 const NUM_SLOT = { ordinal: "ordinal", "slashed-zero": "zero", "lining-nums": "figure", "oldstyle-nums": "figure", "proportional-nums": "spacing", "tabular-nums": "spacing", "diagonal-fractions": "fraction", "stacked-fractions": "fraction" };
-const SPACE = props(read("theme/theme.space.css")).filter((p) => p.startsWith("--space-")).map((p) => p.slice(8));
+const SPACE = props(read("generated/theme/theme.space.css")).filter((p) => p.startsWith("--space-")).map((p) => p.slice(8));
 
 // ---- Class table ----
 const D = new Map();
@@ -162,7 +162,7 @@ for (const r of ROLES) {
   // A role's figures fill their own slots (tabular-nums the spacing slot, lining-nums the figure slot), read from its
   // token, so a numeral class beside the role (text-data oldstyle-nums) replaces one slot instead of clashing.
   if (roleHas(r, "font-variant-numeric")) {
-    const value = (read("theme/theme.type-roles.css").match(new RegExp(`--${r}--font-variant-numeric:\\s*([^;]+);`)) || [])[1] || "";
+    const value = (read("src/theme/theme.type-roles.css").match(new RegExp(`--${r}--font-variant-numeric:\\s*([^;]+);`)) || [])[1] || "";
     for (const kw of value.trim().split(/\s+/)) decl.push(`--_nums-${NUM_SLOT[kw] || "spacing"}: ${kw}`);
     decl.push(`font-variant-numeric: ${NUMS}`);
   }
@@ -408,7 +408,7 @@ const SIZE_ALL = ["size-control", "size-nested", ...SCALED.map((z) => `control-s
 // The control ladder in plain numeric classes (xs to xl): a control set with them trims its label like one set with the control classes.
 const LADDER_NUM = ["6", "7", "8", "9", "10", "11"];
 const TRIM_H = LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`]), TRIM_ALL = [...TRIM_H, ...LADDER_NUM.map((n) => `size-${n}`)];
-// The shorthands pack trims its controls' labels the same way (shorthands.css carries these rules, not the reset).
+// The shorthands pack trims its controls' labels the same way (generated/shorthands.css carries these rules, not the reset).
 const TRIM_RULES = (h, all) => [
   `  :where(:not(select):is(${all.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${h.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }`,
   `  :where(:not(select):is(${all.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }`,
@@ -551,7 +551,7 @@ const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.tes
 const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|table-cell|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|reading-flow-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|(max-)?w-(1[2-9]|[2-9]\d)$|max-w-(none|full|screen|text|prose|form|container|measure)$|(start|end|inset)-(0|auto)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
 const CQ_LAYOUT = LAYOUT.filter((c) => /^(block|inline-block|inline|flex|inline-flex|grid|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|grid-cols-|col-(span|start|end)-|basis-|gap-|items-|justify-|text-(start|center|end)$)/.test(c));
-const geometryCss = read("theme/theme.geometry.css");
+const geometryCss = read("src/theme/theme.geometry.css");
 const BREAKPOINTS = [...geometryCss.matchAll(/--breakpoint-([\w]+):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
 const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
 
@@ -559,7 +559,7 @@ const CONTAINERS = [...geometryCss.matchAll(/--container-(sm|md|lg|xl|2xl):\s*(\
 // get styled defaults. Every value reads a token with a fallback (var(--button-radius, var(--radius-sm))): the
 // tokens are left undeclared, so setting one anywhere (:root or any region) takes effect, and the fallback
 // resolves at the element, following scopes and tiers. All selectors are :where(), so any utility class wins.
-// nowind.defaults.manifest.json lists every token, its fallback and its use.
+// generated/nowind.defaults.manifest.json lists every token, its fallback and its use.
 const DEFAULT_TOKENS = [
   ["button-height", "var(--control-height)", "Button block size, for a button whose classes set no height (h-*, min-h-*, size-* or a recipe)"],
   ["button-padding", "var(--control-padding)", "Button inline padding"],
@@ -1219,7 +1219,7 @@ for (const [prefix, q] of SCROLL_STATES) {
 }
 out.push("}");
 const css = out.join("\n") + "\n";
-// One file per layer: reset.css, defaults.css and nowind.css (the utilities). Each opens with the full layer order, so
+// One file per layer: generated/reset.css, generated/defaults.css and generated/nowind.css (the utilities). Each opens with the full layer order, so
 // the parts cascade the same whichever order a page links them in.
 const ORDER = "@layer reset, defaults, styles, recipes, nowind;\n";
 const iDefaults = css.indexOf("\n@layer defaults {"), iNowind = css.indexOf("@layer nowind {");
@@ -1239,9 +1239,9 @@ const GROUPS = [
   ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d)],
   ["Layout and misc", () => true],
 ];
-// ---- Packs: the core (nowind.css) holds the utilities and the scopes; two opt-in files hold the rest, so a page that
-// writes only utilities carries none of them. roles.css: the role classes (a colour role, a type role, a container
-// level, the shell, motion and marks), in the nowind layer beside the utilities. shorthands.css: one class for what
+// ---- Packs: the core (generated/nowind.css) holds the utilities and the scopes; two opt-in files hold the rest, so a page that
+// writes only utilities carries none of them. generated/roles.css: the role classes (a colour role, a type role, a container
+// level, the shell, motion and marks), in the nowind layer beside the utilities. generated/shorthands.css: one class for what
 // numeric utilities write out (control-sm, h-control, gap-gutter, the named space steps p-md, gap-sm), in the recipes
 // layer, so any utility beats a shorthand whatever order the files are linked in. Every rule that names a pack class
 // goes with it, variants included, so the core names none.
@@ -1328,22 +1328,22 @@ const emitPack = (items) => {
 };
 const parts = splitPacks(css.slice(iNowind).trim());
 const pack = (items, extra = []) => ORDER + SUB_ORDER + "\n" + [...extra, ...emitPack(items)].join("\n").trim() + "\n";
-writeFileSync(join(root, "reset.css"), ORDER + SUB_ORDER + "\n" + css.slice(ORDER.length, iDefaults).trim() + "\n");
-writeFileSync(join(root, "defaults.css"), ORDER + SUB_ORDER + "\n" + css.slice(iDefaults, iNowind).trim() + "\n");
-writeFileSync(join(root, "nowind.css"), pack(parts.core));
-writeFileSync(join(root, "roles.css"), pack(parts.roles));
+writeFileSync(join(root, "generated/reset.css"), ORDER + SUB_ORDER + "\n" + css.slice(ORDER.length, iDefaults).trim() + "\n");
+writeFileSync(join(root, "generated/defaults.css"), ORDER + SUB_ORDER + "\n" + css.slice(iDefaults, iNowind).trim() + "\n");
+writeFileSync(join(root, "generated/nowind.css"), pack(parts.core));
+writeFileSync(join(root, "generated/roles.css"), pack(parts.roles));
 const shorthandExtra = [...TRIM_RULES(H_ALL, [...H_ALL, ...SIZE_ALL]), `  :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }`];
-writeFileSync(join(root, "shorthands.css"), pack(parts.shorthands, ["@layer reset {", ...shorthandExtra, "}"]));
+writeFileSync(join(root, "generated/shorthands.css"), pack(parts.shorthands, ["@layer reset {", ...shorthandExtra, "}"]));
 
 const manifest = {
-  file: "nowind.css",
+  file: "generated/nowind.css",
   generated: "scripts/utilities.mjs",
   description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   setup: {
-    order: "@layer reset, defaults, styles, recipes, nowind; (declared at the top of nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
+    order: "@layer reset, defaults, styles, recipes, nowind; (declared at the top of generated/nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
     link: ["dist/nowind.min.css"],
-    linkWhileDeveloping: ["theme.css", "nowind.css"],
-    bundle: "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: theme.css with every @import inlined, then this file. Run it after this script.",
+    linkWhileDeveloping: ["src/theme.css", "generated/nowind.css"],
+    bundle: "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: src/theme.css with every @import inlined, then this file. Run it after this script.",
     rule: "Put your own global CSS in @layer styles. Unlayered CSS beats every utility.",
   },
   counts: { classes: D.size, hover: HOVER.length, state: STATES.reduce((n, [, , l]) => n + l.length, 0), group: GROUP_CLASSES.length * GROUP_VARIANTS.length, responsive: LAYOUT.length * BREAKPOINTS.length, container: CQ_LAYOUT.length * CONTAINERS.length, bytes: Buffer.byteLength(css) },
@@ -1405,19 +1405,19 @@ const manifest = {
   ],
 };
 manifest.packs = {
-  description: "The opt-in packs and the base classes each ships (PACK in scripts/utilities.mjs, decided by name, not read back from the output): roles in roles.css and dist/nowind.roles.min.css, shorthands in shorthands.css and dist/nowind.shorthands.min.css. Every other class is core (nowind.css), and the core names none of these.",
+  description: "The opt-in packs and the base classes each ships (PACK in scripts/utilities.mjs, decided by name, not read back from the output): roles in generated/roles.css and dist/nowind.roles.min.css, shorthands in generated/shorthands.css and dist/nowind.shorthands.min.css. Every other class is core (generated/nowind.css), and the core names none of these.",
   roles: [...PACK].filter(([, p]) => p === "roles").map(([c]) => c),
   shorthands: [...PACK].filter(([, p]) => p === "shorthands").map(([c]) => c),
 };
-writeFileSync(join(root, "nowind.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
-writeFileSync(join(root, "nowind.defaults.manifest.json"), JSON.stringify({
+writeFileSync(join(root, "generated/nowind.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(join(root, "generated/nowind.defaults.manifest.json"), JSON.stringify({
   generated: "by scripts/utilities.mjs; edit DEFAULT_TOKENS there, not this file",
   description: "Element defaults, in the defaults layer (after reset, before styles): buttons, text fields, selects, textareas, checkboxes, radios, sliders, links, labels, table cells and dialogs take styled defaults wherever they are. Classless structure is styled too: main (the page), form (stacked parts), a div of buttons (a row), small after a field (help), role status, alert and note (notes), a role group of aria-pressed buttons (segmented), and data-tone on a button or note. Each value reads a token with a fallback; the tokens are not declared anywhere, so setting one on :root or on any region takes effect, and the fallback follows the element's scope and tier. Your CSS in @layer styles beats the defaults, and so does any utility class. Every selector is :where(), so a utility class on the element always wins; the defaults fill only the properties its classes leave unset, so a utility-built control inside the region can still pick up a default it does not set. A button takes the primary fill only with an explicit type=submit; an untyped button in a form submits but stays neutral.",
   layer: "defaults",
   tokens: DEFAULT_TOKENS.map(([token, fallback, use]) => ({ token: `--${token}`, fallback, use })),
 }, null, 2) + "\n");
 
-// ---- classes.md: every base class and its declarations, for readers without a local server ----
+// ---- generated/classes.md: every base class and its declarations, for readers without a local server ----
 const CLASS_NOTES = {
   "table-stack": "On a <table> of rows and cells (the Table component with stack). Below md (768px) each row stacks: the cell marked data-primary (else the first) is a line of its own, at the body size and medium weight, and the other cells follow as one supporting line, small and weak, a gap apart (a wrapped line starts on a cell, with no separator to strand); the header row is kept for screen readers only, so give the table role attributes (role=\"table\", \"row\", \"cell\") so it still reads as one.",
   "select-base": "Not a select on its own: it expects the Select structure, a growing <button type=\"button\"> holding <selectedcontent>, with the field's height, padding and border classes (site/docs/c-select.html). Alone, the caret follows the text and the box is shorter than a control.",
@@ -1427,7 +1427,7 @@ for (const [c, d] of D) buckets.get(GROUPS.find(([, f]) => f(c, d))[0]).push([c,
 const md = [
   "# Nowind classes",
   "",
-  "Generated by `scripts/utilities.mjs` from the theme tokens; do not edit. Every base class in `nowind.css` with its declarations.",
+  "Generated by `scripts/utilities.mjs` from the theme tokens; do not edit. Every base class in `generated/nowind.css` with its declarations.",
   "",
   `Variants: \`hover:\` on the ${HOVER.length} role-colour, opacity and cursor classes (inside \`@media (hover: hover)\`); ` +
     `${BREAKPOINTS.map(([b, w]) => `\`${b}:\` ${w}px`).join(", ")} on the ${LAYOUT.length} layout classes (display, flex, alignment, text alignment).`,
@@ -1439,5 +1439,5 @@ for (const [g] of GROUPS) {
   md.push("", `## ${g}`, "", `${list.length} classes.`, "", "| Class | Declarations |", "|---|---|");
   for (const [c, d] of list) md.push(`| \`.${c}\` | \`${d.replace(/\|/g, "\\|")}\`${CLASS_NOTES[c] ? ` — ${CLASS_NOTES[c]}` : ""} |`);
 }
-writeFileSync(join(root, "classes.md"), md.join("\n") + "\n");
-console.log(`nowind.css and classes.md: ${D.size} classes, ${HOVER.length} hover, ${STATES.reduce((n, [, , l]) => n + l.length, 0)} state, ${LAYOUT.length * BREAKPOINTS.length} responsive, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB`);
+writeFileSync(join(root, "generated/classes.md"), md.join("\n") + "\n");
+console.log(`generated/nowind.css and generated/classes.md: ${D.size} classes, ${HOVER.length} hover, ${STATES.reduce((n, [, , l]) => n + l.length, 0)} state, ${LAYOUT.length * BREAKPOINTS.length} responsive, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB`);

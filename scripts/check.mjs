@@ -25,12 +25,12 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
 
 // The CSS Nowind owns: everything except the copied colour library.
 const ownCss = (root) => [
-  join(root, "theme.css"),
-  join(root, "fonts.css"),
-  join(root, "reset.css"),
-  join(root, "defaults.css"),
-  join(root, "nowind.css"),
-  ...walk(join(root, "theme")).filter((p) => p.endsWith(".css") && !p.includes(`${join("theme", "colors-raw")}`)),
+  join(root, "src/theme.css"),
+  join(root, "src/fonts.css"),
+  join(root, "generated/reset.css"),
+  join(root, "generated/defaults.css"),
+  join(root, "generated/nowind.css"),
+  ...[join(root, "src", "theme"), join(root, "generated", "theme")].flatMap((d) => walk(d)).filter((p) => p.endsWith(".css") && !p.includes(`${join("theme", "colors-raw")}`)),
   ...walk(join(root, "dist")).filter((p) => p.endsWith(".css")),
 ];
 
@@ -38,22 +38,22 @@ const ownCss = (root) => [
 const COMPANIONS = new Set(["line-height", "font-weight", "font-family", "letter-spacing", "font-variant-numeric", "text-transform", "font-style", "font-variant-ligatures"]);
 
 const GENERATED = [
-  "nowind.css",
-  "reset.css",
-  "defaults.css",
-  "nowind.manifest.json",
-  "classes.md",
-  "theme/theme.typography.css",
-  "theme/theme.typography.manifest.json",
-  "theme/theme.space.css",
-  "theme/theme.space.manifest.json",
-  "theme/theme.shadows.css",
-  "theme/theme.shadows.manifest.json",
-  "theme/theme.motion.css",
-  "theme/theme.motion.manifest.json",
-  "theme/theme.materials.css",
-  "theme/theme.materials.manifest.json",
-  ...readdirSync(join(repo, "theme", "colors-raw")).filter((n) => /\.(css|json)$/.test(n)).map((n) => `theme/colors-raw/${n}`),
+  "generated/nowind.css",
+  "generated/reset.css",
+  "generated/defaults.css",
+  "generated/nowind.manifest.json",
+  "generated/classes.md",
+  "generated/theme/theme.typography.css",
+  "generated/theme/theme.typography.manifest.json",
+  "generated/theme/theme.space.css",
+  "generated/theme/theme.space.manifest.json",
+  "generated/theme/theme.shadows.css",
+  "generated/theme/theme.shadows.manifest.json",
+  "generated/theme/theme.motion.css",
+  "generated/theme/theme.motion.manifest.json",
+  "generated/theme/theme.materials.css",
+  "generated/theme/theme.materials.manifest.json",
+  ...readdirSync(join(repo, "generated", "theme", "colors-raw")).filter((n) => /\.(css|json)$/.test(n)).map((n) => `generated/theme/colors-raw/${n}`),
   "dist/nowind.bundle.css",
   "dist/nowind.min.css",
   "dist/nowind.lite.min.css",
@@ -64,19 +64,19 @@ const GENERATED = [
   "dist/nowind.utilities.min.css",
   "dist/nowind.recipes.css",
   "dist/nowind.recipes.min.css",
-  "roles.css",
-  "shorthands.css",
+  "generated/roles.css",
+  "generated/shorthands.css",
   "dist/nowind.roles.css",
   "dist/nowind.roles.min.css",
   "dist/nowind.shorthands.css",
   "dist/nowind.shorthands.min.css",
   "dist/nowind.all.min.css",
-  "nowind.recipes.manifest.json",
-  "nowind.defaults.manifest.json",
+  "generated/nowind.recipes.manifest.json",
+  "generated/nowind.defaults.manifest.json",
   ...readdirSync(join(repo, "site", "docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
   "site/shared/search.json",
-  "components.manifest.json",
-  "classes.manifest.json",
+  "generated/components.manifest.json",
+  "generated/classes.manifest.json",
   "site/index.html",
   "site/components.html",
   "site/specimen.html",
@@ -89,17 +89,17 @@ const GENERATED = [
   "contracts/a2ui.catalog.json",
 ];
 
-// Inter Field (fonts.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
+// Inter Field (src/fonts.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
 // caret is as tall as its line and the baseline stays where Inter's is (ascent less descent stays Inter's).
 const INTER_SPREAD = 96.875 - 24.21875;
 const fieldFace = (css) => (css.match(/@font-face\s*\{[^}]*font-family:\s*"Inter Field"[^}]*\}/) || [])[0];
 function fieldFaceErrors(themeCss) {
   const face = fieldFace(themeCss);
-  if (!face) return ['fonts.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the import (AGENTS.md, Fonts).'];
+  if (!face) return ['src/fonts.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the import (AGENTS.md, Fonts).'];
   const pct = (p) => Number((face.match(new RegExp(`${p}:\\s*([\\d.]+)%`)) || [])[1]);
   const a = pct("ascent-override"), d = pct("descent-override"), out = [];
-  if (!(Math.abs(a - d - INTER_SPREAD) < 1e-6)) out.push(`fonts.css: Inter Field's ascent-override (${a}%) less its descent-override (${d}%) isn't Inter's ${INTER_SPREAD}%, so typed text sits off the placeholder's baseline. Fix: raise both by the same amount.`);
-  if (!/src:\s*url\("https:\/\/fonts\.gstatic\.com\/s\/inter\/v\d+\/[\w-]+\.woff2"\)/.test(face)) out.push("fonts.css: Inter Field's src isn't an Inter file on fonts.gstatic.com. Fix: pin the latin, normal Inter file Google's stylesheet serves.");
+  if (!(Math.abs(a - d - INTER_SPREAD) < 1e-6)) out.push(`src/fonts.css: Inter Field's ascent-override (${a}%) less its descent-override (${d}%) isn't Inter's ${INTER_SPREAD}%, so typed text sits off the placeholder's baseline. Fix: raise both by the same amount.`);
+  if (!/src:\s*url\("https:\/\/fonts\.gstatic\.com\/s\/inter\/v\d+\/[\w-]+\.woff2"\)/.test(face)) out.push("src/fonts.css: Inter Field's src isn't an Inter file on fonts.gstatic.com. Fix: pin the latin, normal Inter file Google's stylesheet serves.");
   return out;
 }
 // Online (--font-link, which release.mjs runs): the file Google serves today for latin, normal Inter is the one Inter
@@ -108,8 +108,8 @@ function fieldFaceLinkErrors(themeCss, googleCss) {
   const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
   const block = googleCss.split("/* latin */").slice(1).map((b) => b.slice(0, b.indexOf("}"))).find((b) => /font-family:\s*'Inter';/.test(b) && /font-style:\s*normal/.test(b));
   const served = block && (block.match(/url\(([^)]+)\)/) || [])[1];
-  if (!served) return ["fonts.css: Google's stylesheet serves no latin, normal Inter file. Fix: check the font import URL."];
-  return served === pinned ? [] : [`fonts.css: Inter Field pins ${pinned}, but Google now serves ${served} for latin Inter. Fix: pin the new file (and its unicode-range).`];
+  if (!served) return ["src/fonts.css: Google's stylesheet serves no latin, normal Inter file. Fix: check the font import URL."];
+  return served === pinned ? [] : [`src/fonts.css: Inter Field pins ${pinned}, but Google now serves ${served} for latin Inter. Fix: pin the new file (and its unicode-range).`];
 }
 
 function check(root) {
@@ -140,26 +140,26 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
   }
 
-  // 0b. The packs: the core (reset, defaults, nowind.css) names no class the roles or shorthands pack ships, so a page
+  // 0b. The packs: the core (reset, defaults, generated/nowind.css) names no class the roles or shorthands pack ships, so a page
   // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind,
   // where it would beat every sublayer. Every height on the control ladder trims its label and counts as a control in
   // the audits, so a size added to the ladder can't miss one of the lists (h-9 once did).
   {
     const unesc = (t) => t.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
-    const packs = JSON.parse(readFileSync(join(root, "nowind.manifest.json"), "utf8")).packs;
+    const packs = JSON.parse(readFileSync(join(root, "generated/nowind.manifest.json"), "utf8")).packs;
     const packed = new Map(["roles", "shorthands"].flatMap((p) => packs[p].map((c) => [c, p])));
-    for (const f of ["reset.css", "defaults.css", "nowind.css"]) {
+    for (const f of ["generated/reset.css", "generated/defaults.css", "generated/nowind.css"]) {
       const css = readFileSync(join(root, f), "utf8");
       const named = new Set([...css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)].map((m) => unesc(m[1]).split(":").pop()));
       const hits = [...named].filter((c) => packed.has(c));
       if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in scripts/utilities.mjs), or give the core list numeric classes only.`);
     }
-    for (const f of ["nowind.css", "roles.css", "shorthands.css"]) {
+    for (const f of ["generated/nowind.css", "generated/roles.css", "generated/shorthands.css"]) {
       if (/^@layer nowind \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
     }
     // A recipe whose stack sets a height is exempt from the defaults' minimum height (HAS_HEIGHT), as the h-* stack is,
     // or the recipe renders taller than its stack.
-    const defaultsCss = readFileSync(join(root, "defaults.css"), "utf8");
+    const defaultsCss = readFileSync(join(root, "generated/defaults.css"), "utf8");
     const exempt = [...(defaultsCss.split("\n").find((l) => l.includes("min-block-size") && l.includes("[class*=\"min-h-\"]")) || "").matchAll(/\[class([~*^])="([^"]+)"\]/g)];
     const isExempt = (cls) => exempt.some(([, op, v]) => op === "~" ? cls.split(/\s+/).includes(v) : op === "^" ? cls.startsWith(v) : cls.includes(v));
     const partEl = new Map();
@@ -168,33 +168,33 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
       const walk = (p) => { for (const r of c.recipes || []) if (r.part === p.part) partEl.set(r.name, p.element); (p.children || []).forEach((k) => typeof k === "object" && walk(k)); };
       walk(c.root);
     }
-    for (const r of JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8")).classes) {
+    for (const r of JSON.parse(readFileSync(join(root, "generated/nowind.recipes.manifest.json"), "utf8")).classes) {
       if (/(^|\s)(h|size|min-h)-/.test(r.recipe) && ["button", "input"].includes(partEl.get(r.class)) && !isExempt(r.class))
-        errors.push(`defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in scripts/utilities.mjs.`);
+        errors.push(`generated/defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in scripts/utilities.mjs.`);
     }
     // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
     const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
     const roles = drawn("site/docs/roles.html"), mats = drawn("site/docs/materials.html");
-    if (!roles.h.includes('href="../../roles.css"')) errors.push(`site/docs/roles.html: doesn't link roles.css, so its previews draw nothing. Fix: classes_page in scripts/templates.py.`);
-    else if (roles.h.indexOf('href="../../roles.css"') < roles.h.indexOf('href="../../nowind.css"')) errors.push(`site/docs/roles.html: links roles.css before nowind.css, so a core utility beats a role class on the same element. Fix: doc_page's packs slot in scripts/templates.py.`);
+    if (!roles.h.includes('href="../../generated/roles.css"')) errors.push(`site/docs/roles.html: doesn't link generated/roles.css, so its previews draw nothing. Fix: classes_page in scripts/templates.py.`);
+    else if (roles.h.indexOf('href="../../generated/roles.css"') < roles.h.indexOf('href="../../generated/nowind.css"')) errors.push(`site/docs/roles.html: links generated/roles.css before generated/nowind.css, so a core utility beats a role class on the same element. Fix: doc_page's packs slot in scripts/templates.py.`);
     const undrawn = packs.roles.filter((c) => !roles.used.has(c));
     if (undrawn.length) errors.push(`site/docs/roles.html: draws no preview for ${undrawn.slice(0, 5).map((c) => "." + c).join(", ")}${undrawn.length > 5 ? ` and ${undrawn.length - 5} more` : ""}, so no review renders it. Fix: ROLE_PREVIEW in scripts/templates.py.`);
-    const reliefs = [...readFileSync(join(root, "nowind.css"), "utf8").matchAll(/\.(relief-[\w-]+)/g)].map((m) => m[1]);
+    const reliefs = [...readFileSync(join(root, "generated/nowind.css"), "utf8").matchAll(/\.(relief-[\w-]+)/g)].map((m) => m[1]);
     const unshown = [...new Set(reliefs)].filter((c) => !mats.used.has(c));
     if (unshown.length) errors.push(`site/docs/materials.html: shows no part with ${unshown.map((c) => "." + c).join(", ")}. Fix: MATERIAL_DEMOS["reliefs"] in scripts/templates.py.`);
-    const reset = readFileSync(join(root, "reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
+    const reset = readFileSync(join(root, "generated/reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
     const siteJs = readFileSync(join(root, "site/shared/site.js"), "utf8");
     for (const n of ["6", "7", "8", "9", "10", "11"]) {
-      for (const c of [`h-${n}`, `size-${n}`]) if (!new RegExp(`\\.${c}[,)]`).test(reset)) errors.push(`reset.css: a control sized ${c} doesn't trim its label to its cap height, as every other size on the ladder does. Fix: LADDER_NUM in scripts/utilities.mjs.`);
+      for (const c of [`h-${n}`, `size-${n}`]) if (!new RegExp(`\\.${c}[,)]`).test(reset)) errors.push(`generated/reset.css: a control sized ${c} doesn't trim its label to its cap height, as every other size on the ladder does. Fix: LADDER_NUM in scripts/utilities.mjs.`);
       if (!siteJs.includes(`.h-${n},`)) errors.push(`site/shared/site.js: the audits don't count h-${n} as a control height. Fix: add .h-${n} beside the other ladder heights in its control lists.`);
     }
   }
 
   // The Inter Field face keeps Inter's baseline, and the online link check fails on a stylesheet that serves another file.
   {
-    const theme = readFileSync(join(root, "theme.css"), "utf8");
-    if (/@import\s+(url\()?["']?(https?:)?\/\//.test(theme) || /@font-face/.test(theme)) errors.push("theme.css: imports or declares a font from another host, so the bundle makes an external request. Fix: keep web fonts in fonts.css (AGENTS.md, Fonts).");
-    const themeCss = readFileSync(join(root, "fonts.css"), "utf8");
+    const theme = readFileSync(join(root, "src/theme.css"), "utf8");
+    if (/@import\s+(url\()?["']?(https?:)?\/\//.test(theme) || /@font-face/.test(theme)) errors.push("src/theme.css: imports or declares a font from another host, so the bundle makes an external request. Fix: keep web fonts in src/fonts.css (AGENTS.md, Fonts).");
+    const themeCss = readFileSync(join(root, "src/fonts.css"), "utf8");
     errors.push(...fieldFaceErrors(themeCss));
     const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
     const sheet = (url) => `/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  src: url(${url}) format('woff2');\n}`;
@@ -210,10 +210,10 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
 
   // 3. Every concrete token a manifest names is defined in the CSS.
   const defined = new Set();
-  for (const file of [...ownCss(root), ...walk(join(root, "theme", "colors-raw")).filter((p) => p.endsWith(".css"))]) {
+  for (const file of [...ownCss(root), ...walk(join(root, "generated", "theme", "colors-raw")).filter((p) => p.endsWith(".css"))]) {
     for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) defined.add(m[1]);
   }
-  const manifests = [join(root, "nowind.manifest.json"), ...readdirSync(join(root, "theme")).filter((n) => n.endsWith(".manifest.json")).map((n) => join(root, "theme", n))];
+  const manifests = [join(root, "generated/nowind.manifest.json"), ...["src/theme", "generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".manifest.json")).map((n) => join(root, d, n)))];
   for (const file of manifests) {
     const text = readFileSync(file, "utf8");
     JSON.parse(text);
@@ -227,12 +227,12 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
 
   // 4. Every token the theme declares is in a manifest: named outright, or matched by a manifest pattern
   // ({a,b} for a set, {name} for any part, -N for a number), so a new token can't ship undocumented.
-  const docText = [...manifests, join(root, "nowind.defaults.manifest.json")].map((f) => readFileSync(f, "utf8")).join("\n");
+  const docText = [...manifests, join(root, "generated/nowind.defaults.manifest.json")].map((f) => readFileSync(f, "utf8")).join("\n");
   const named = new Set(docText.match(/--[a-zA-Z](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?/g));
   // A pattern names a family: {a,b} is a set, {1..12} a number, {palette}, {status} and {role} the colour and type-role manifests' names, and any
   // other {name} one part. A pattern counts only with a fixed or bounded part: --{role} alone would match every token.
-  const colors = JSON.parse(readFileSync(join(root, "theme", "theme.colors.manifest.json"), "utf8"));
-  const roles = JSON.parse(readFileSync(join(root, "theme", "theme.type-roles.manifest.json"), "utf8")).roles.map((r) => r.role.slice(2));
+  const colors = JSON.parse(readFileSync(join(root, "src", "theme", "theme.colors.manifest.json"), "utf8"));
+  const roles = JSON.parse(readFileSync(join(root, "src", "theme", "theme.type-roles.manifest.json"), "utf8")).roles.map((r) => r.role.slice(2));
   const VOCAB = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: roles };
   const shapes = [];
   for (const p of new Set(docText.match(/--[a-zA-Z0-9{},.|-]*(\{[^}]*\}|-N\b|-N-)[a-zA-Z0-9{},.|-]*/g) || [])) {
@@ -246,8 +246,8 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     });
     if (bounded || /[a-zA-Z0-9]/.test(p.replace(/\{[^}]*\}/g, "").replace(/-N(?=-|$)/g, ""))) shapes.push(new RegExp("^" + src + "$"));
   }
-  const themeCss = [...readdirSync(join(root, "theme")).filter((n) => n.endsWith(".css")).map((n) => join(root, "theme", n)),
-    ...readdirSync(join(root, "theme", "colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "theme", "colors-semantic", n))];
+  const themeCss = [...["src/theme", "generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
+    ...readdirSync(join(root, "src", "theme", "colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "src", "theme", "colors-semantic", n))];
   const seen = new Set();
   for (const file of themeCss) {
     for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) {
@@ -284,7 +284,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   // 5b. The site's own chrome uses raw utilities too: no role class outside the scopes (tier-*, material-*, relief-*,
   // text-chrome, caret), except on the role class list, which shows each one.
   {
-    const roleSet = new Set(JSON.parse(readFileSync(join(root, "classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
+    const roleSet = new Set(JSON.parse(readFileSync(join(root, "generated/classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
     const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || c === "text-chrome" || c === "caret";
     const chrome = [...pages, ...["agent-chat", "a2ui", "geometry", "studio", ""].map((d) => join(root, "site", "playground", d, "index.html")),
       ...["site/shared/site.js", "site/playground/a2ui/demo.js", "site/playground/agent-chat/chat.js", "site/playground/geometry/jig.js", "site/playground/studio/studio.js"].map((f) => join(root, f))]
@@ -403,7 +403,7 @@ console.log(cut.join(" "));`;
     const covers = (f) => [...refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || rowDirs.some((d) => f.startsWith(d));
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...["site", "scripts", "theme", "dist"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: AGENTS.md doesn't name it. Fix: add it to the table in "Where things live".`);
     for (const r of refs) {
@@ -439,9 +439,9 @@ console.log(cut.join(" "));`;
 const BREAKS = [
   ["role class in an example", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
   ["control without a border", "site/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
-  ["comment in theme CSS", "theme/theme.colors.css", (s) => s.replace(":root {", ":root {\n  /* note */"), "has a comment"],
-  ["color-mix()", "theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
-  ["token no manifest names", "theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
+  ["comment in theme CSS", "src/theme/theme.colors.css", (s) => s.replace(":root {", ":root {\n  /* note */"), "has a comment"],
+  ["color-mix()", "src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
+  ["token no manifest names", "src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["built-from slug that no entry has", "scripts/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
   ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
   ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
@@ -453,7 +453,7 @@ const BREAKS = [
   ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
   ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
   ["pattern tree using a component its docs entry doesn't name", "contracts/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
-  ["manifest naming a missing token inside var()", "theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
+  ["manifest naming a missing token inside var()", "src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
   ["widget tree whose root is the wrong size", "contracts/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
   ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-6 rounded-md border space-y-4"', '"flex flex-col gap-4 p-6 rounded-md border"'), "card: gap gap-4"],
   ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
@@ -476,21 +476,21 @@ const BREAKS = [
   ["don't its rule doesn't flag", "contracts/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
   ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
   ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
-  ["manifest names an undefined token", "theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
-  ["hand-edited generated file", "nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "nowind.css: differs from what the scripts write"],
+  ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
+  ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
   ["padding beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],
   ["gap beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
-  ["web font back in the theme", "theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
-  ["Inter Field off Inter's baseline", "fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
-  ["core names a pack class", "nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "nowind.css: names .control-sm"],
-  ["recipe the height defaults miss", "defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
+  ["web font back in the theme", "src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
+  ["Inter Field off Inter's baseline", "src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
+  ["core names a pack class", "generated/nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "generated/nowind.css: names .control-sm"],
+  ["recipe the height defaults miss", "generated/defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
   ["role class with no preview", "site/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
-  ["pack linked before the core", "site/docs/roles.html", (s) => s.replace('<link rel="stylesheet" href="../../roles.css">\n', "").replace('<link rel="stylesheet" href="../../fonts.css">', '<link rel="stylesheet" href="../../roles.css">\n<link rel="stylesheet" href="../../fonts.css">'), "links roles.css before nowind.css"],
+  ["pack linked before the core", "site/docs/roles.html", (s) => s.replace('<link rel="stylesheet" href="../../generated/roles.css">\n', "").replace('<link rel="stylesheet" href="../../src/fonts.css">', '<link rel="stylesheet" href="../../generated/roles.css">\n<link rel="stylesheet" href="../../src/fonts.css">'), "links generated/roles.css before generated/nowind.css"],
   ["relief shown nowhere", "site/docs/materials.html", (s) => s.replaceAll("relief-etched ", ""), "shows no part with .relief-etched"],
-  ["rule outside a sublayer", "roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "roles.css: has rules directly in @layer nowind"],
-  ["ladder height the reset doesn't trim", "reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
+  ["rule outside a sublayer", "generated/roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "generated/roles.css: has rules directly in @layer nowind"],
+  ["ladder height the reset doesn't trim", "generated/reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
   ["shorthand in an example", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm is in the shorthands pack"],
   ["ladder corner off its height", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "h-7 rounded-sm state"), "control sm: corner rounded-sm"],
   ["control link with the browser's underline", "site/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
@@ -545,10 +545,10 @@ function runBreak([name, file, mutate, expect]) {
 const single = process.argv.indexOf("--self-test-break");
 if (process.argv.includes("--font-link")) {
   // Online: compare Inter Field's pinned file with the one Google's stylesheet serves today.
-  const themeCss = readFileSync(join(repo, "fonts.css"), "utf8");
+  const themeCss = readFileSync(join(repo, "src/fonts.css"), "utf8");
   const url = (themeCss.match(/@import url\("(https:\/\/fonts\.googleapis\.com[^"]+)"\)/) || [])[1];
   const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36" } });
-  const errors = res.ok ? fieldFaceLinkErrors(themeCss, await res.text()) : [`fonts.css: Google's font stylesheet answered ${res.status}. Fix: check the import URL, or the network.`];
+  const errors = res.ok ? fieldFaceLinkErrors(themeCss, await res.text()) : [`src/fonts.css: Google's font stylesheet answered ${res.status}. Fix: check the import URL, or the network.`];
   for (const e of errors) console.log(e);
   console.log(`font link: ${errors.length ? "stale" : "Inter Field pins the file Google serves"}`);
   process.exitCode = errors.length ? 1 : 0;

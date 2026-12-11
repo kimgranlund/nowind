@@ -1,7 +1,7 @@
 {
-  "file": "nowind.css",
-  "generated": "scripts/templates.py from classes.md",
-  "description": "Every base class, one record each: its category (the classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; nowind.manifest.json says which variants each family takes.",
+  "file": "generated/nowind.css",
+  "generated": "scripts/templates.py from generated/classes.md",
+  "description": "Every base class, one record each: its category (the generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; generated/nowind.manifest.json says which variants each family takes.",
   "classes": [
     {
       "class": "gap-px",

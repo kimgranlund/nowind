@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates motion tokens after massimo-v4 (packages/ui/src/motion.ts) into theme/theme.motion.css: Apple's spring
+// Generates motion tokens after massimo-v4 (packages/ui/src/motion.ts) into generated/theme/theme.motion.css: Apple's spring
 // presets sampled into CSS linear() easings, their durations, and the ease curves for color and opacity.
 // Usage: node scripts/motion.mjs
 import { writeFileSync } from "node:fs";
@@ -61,7 +61,7 @@ ${springs.map((s) => `  --duration-${s.name}: ${s.duration};`).join("\n")}
   --motion-easing: var(--ease-standard);
 }
 `;
-writeFileSync(join(root, "theme/theme.motion.css"), css);
+writeFileSync(join(root, "generated/theme/theme.motion.css"), css);
 
 const manifest = {
   file: "theme.motion.css",
@@ -84,5 +84,5 @@ const manifest = {
   ],
   reducedMotion: "The reset cuts every animation and transition to 0.01ms, and their delays to 0, under prefers-reduced-motion: reduce.",
 };
-writeFileSync(join(root, "theme/theme.motion.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(join(root, "generated/theme/theme.motion.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(springs.map((s) => `--ease-${s.name}: settles in ${s.settle}s, runs ${s.duration}`).join("\n"));

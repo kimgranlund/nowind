@@ -1,4 +1,4 @@
-@import "./colors-raw/globals.css";
+@import "../../generated/theme/colors-raw/globals.css";
 @import "./colors-semantic/accent-1.css";
 @import "./colors-semantic/accent-2.css";
 @import "./colors-semantic/accent-3.css";

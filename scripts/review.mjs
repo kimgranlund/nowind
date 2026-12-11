@@ -127,7 +127,7 @@ const PAINT_SELF_TEST = `(async () => {
   return JSON.stringify(out);
 })()`;
 
-// Behaviour (theme/theme.behaviour.manifest.json): marks every interactive element, reads its transitions at rest, then
+// Behaviour (src/theme/theme.behaviour.manifest.json): marks every interactive element, reads its transitions at rest, then
 // freezes transitions and forces :hover, :hover:active and :focus-visible on each through CSS.forcePseudoState,
 // comparing computed styles. Findings: hover, press, focus, on-vs-hover, disabled, target, motion-tokens.
 const BEHAVIOUR_SETUP = `(() => {
@@ -338,11 +338,11 @@ async function behaviourPage(send, sessionId) {
   return out;
 }
 
-// Vocabulary (nowind.recipes.manifest.json): each recipe must render exactly as its utility stack. Builds a
+// Vocabulary (generated/nowind.recipes.manifest.json): each recipe must render exactly as its utility stack. Builds a
 // pair for every class (the recipe's utilities against the class, tones on their base), then compares every computed
 // property, and the state layer's ::after, at rest and with :hover, :hover:active and :focus-visible forced.
 async function vocabularyPage(send, sessionId) {
-  const { classes } = JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8"));
+  const { classes } = JSON.parse(readFileSync(join(root, "generated/nowind.recipes.manifest.json"), "utf8"));
   const byName = Object.fromEntries(classes.map((c) => [c.class, c.recipe]));
   const sized = Object.fromEntries(classes.filter((c) => c.of).map((c) => [c.class, c]));
   const base = (n) => sized[n]?.of || (n.startsWith("btn-") ? "btn" : n.startsWith("badge-") ? "badge" : n.startsWith("alert-") ? "alert" : null);

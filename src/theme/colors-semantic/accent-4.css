@@ -1,4 +1,4 @@
-@import "../colors-raw/crimson.css";
+@import "../../../generated/theme/colors-raw/crimson.css";
 
 :root {
   --accent-4-1: var(--colors-crimson-1);

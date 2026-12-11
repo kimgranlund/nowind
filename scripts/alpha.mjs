@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-solves the alpha steps (a1..a12) of every family in theme/colors-raw/ with Radix's method (getAlphaColor in
+// Re-solves the alpha steps (a1..a12) of every family in generated/theme/colors-raw/ with Radix's method (getAlphaColor in
 // radix-ui/website's generateRadixColors): the least alpha whose colour, composited over the backdrop, gives the solid
 // step. Light is solved over white, as Radix does; dark over the dark page, neutral step 1 (slate-1 dark). The library
 // solves both over a grey, which leaves light a1..a4 of the chromatic families opaque. Rewrites the alpha entries of
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = join(root, "theme/colors-raw");
+const dir = join(root, "generated/theme/colors-raw");
 const page = JSON.parse(readFileSync(join(dir, "slate.json"), "utf8")).steps["1"].dark.srgb;
 const BACKDROP = { light: [1, 1, 1], dark: page };
 

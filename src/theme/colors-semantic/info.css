@@ -1,4 +1,4 @@
-@import "../colors-raw/indigo.css";
+@import "../../../generated/theme/colors-raw/indigo.css";
 
 :root {
   --info-1: var(--colors-indigo-1);

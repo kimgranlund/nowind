@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the material paint tokens after massimo-v4 (packages/ui/src/materials.ts) into theme/theme.materials.css:
+// Generates the material paint tokens after massimo-v4 (packages/ui/src/materials.ts) into generated/theme/theme.materials.css:
 // shade and lit at an alpha (the paint roles), and the glass faces. The relief classes that use them are written by
 // scripts/utilities.mjs.
 // Usage: node scripts/materials.mjs
@@ -50,9 +50,9 @@ const paint = (role) => {
 
 // The glass face is the neutral fill at an alpha: step 1 in light (the page), step 3 in dark (one layer lighter than
 // the page, as Massimo's glass sits lighter than its host). Read from the palette, since no color-mix() is allowed.
-const neutralCss = readFileSync(join(root, "theme/colors-semantic/neutral.css"), "utf8");
+const neutralCss = readFileSync(join(root, "src/theme/colors-semantic/neutral.css"), "utf8");
 const family = neutralCss.match(/colors-raw\/([\w-]+)\.css/)[1];
-const raw = readFileSync(join(root, `theme/colors-raw/${family}.css`), "utf8");
+const raw = readFileSync(join(root, `generated/theme/colors-raw/${family}.css`), "utf8");
 const step = (n, scheme) => raw.match(new RegExp(`--colors-${family}-${n}-${scheme}:\\s*oklch\\(([^)]+)\\)`))[1].trim();
 const face = (alpha) => `light-dark(oklch(${step(1, "light")} / ${alpha}), oklch(${step(3, "dark")} / ${alpha}))`;
 
@@ -63,12 +63,12 @@ ${Object.entries(ROLES).map(([n, role]) => `  --paint-${n}: ${paint(role)};`).jo
   --glass-face-clear: ${face(GLASS_FACE.clear)};
 }
 `;
-writeFileSync(join(root, "theme/theme.materials.css"), css);
+writeFileSync(join(root, "generated/theme/theme.materials.css"), css);
 
 const manifest = {
   file: "theme.materials.css",
   generated: "scripts/materials.mjs",
-  description: "Material paint after massimo-v4: the paint roles (shade and lit at an alpha) and the glass faces that the relief classes in nowind.css read. A material never changes a length or a fill of the surface ladder: it adds light (face shading, bevel, cast, inner shadow), a 1px line in place of fills, or transmission on what floats.",
+  description: "Material paint after massimo-v4: the paint roles (shade and lit at an alpha) and the glass faces that the relief classes in generated/nowind.css read. A material never changes a length or a fill of the surface ladder: it adds light (face shading, bevel, cast, inner shadow), a 1px line in place of fills, or transmission on what floats.",
   source: "massimo-v4 packages/ui/src/materials.ts",
   paint: {
     rule: "Light scheme: shade is rgb(27 28 32), lit is white, each at the role's alpha. Dark scheme: black at 3× the shade alpha and white at ¼ the lit alpha, unless the role names its own dark alpha.",
@@ -89,5 +89,5 @@ const manifest = {
   },
   usage: "Set a material on a region with material-physical, material-frosted, material-glass or material-outline (material-flat resets it). Parts say what they are with relief-raised (buttons), relief-raised-solid (primary buttons), relief-recessed (tracks, wells), relief-field (inputs), relief-etched, relief-ground (cards) and relief-overlay (popovers, dialogs). The nearest material wins: the classes are @scope rules that stop at a nested material.",
 };
-writeFileSync(join(root, "theme/theme.materials.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(join(root, "generated/theme/theme.materials.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(`theme.materials.css: ${Object.keys(ROLES).length} paint roles, glass faces from ${family}`);

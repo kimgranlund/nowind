@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The repository's sources are split by who writes them.** `src/` holds what is edited by hand (`src/theme.css`, `src/fonts.css`, and `src/theme/` with the colours, geometry, type roles and their manifests); `generated/` holds what the scripts write (`generated/reset.css`, `defaults.css`, `nowind.css`, `roles.css`, `shorthands.css`, `classes.md`, the class, component, recipe and defaults manifests, and `generated/theme/` with the scales, shadows, motion, materials and the copied colour library). `dist/` is unchanged, byte for byte; a page that linked a root source file directly (`theme.css`, `nowind.css`) now links it from `src/` or `generated/`.
+
 ## 0.42.1 (2026-12-10)
 
 - Design studio: a text field inside a frame keeps its own keys. ⌘Z undoes typing instead of stepping the frame's version, ⌘D no longer duplicates the frame, and ⌘Backspace deletes text again; Escape still leaves the frame.

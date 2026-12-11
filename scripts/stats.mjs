@@ -240,7 +240,7 @@ const PARTS = (() => {
 })();
 const SETS = { ps: /^(p|px|ps)-/, pe: /^(p|px|pe)-/, pt: /^(p|py|pt)-/, pb: /^(p|py|pb)-/, asym: /^(p|px|ps|pe)-/, radius: /^rounded/, gap: /^gap(-x)?-/, font: /^text-(xs|sm|base|lg|[0-9]?xl)$/ };
 // A recipe class (btn-lg, field, badge) is built from a contract, so what it sets is set by that contract.
-const RECIPES = new Set((() => { try { return JSON.parse(readFileSync(join(root, "nowind.recipes.manifest.json"), "utf8")); } catch { return {}; } })().classes?.map((r) => r.class) || []);
+const RECIPES = new Set((() => { try { return JSON.parse(readFileSync(join(root, "generated/nowind.recipes.manifest.json"), "utf8")); } catch { return {}; } })().classes?.map((r) => r.class) || []);
 const RADIUS_STEP = /^rounded(-(ss|se|es|ee|s|e|t|b))?-(2xs|xs|sm|md|lg|xl|2xl|3xl|inner|control-(sm|lg|xl))$/;
 const SIZE = /^control-(sm|lg|xl|square-(sm|lg|xl))$/;
 function contractFor(all, feat) {

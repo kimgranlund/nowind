@@ -11,8 +11,8 @@
       "Bash(node scripts/serve.mjs:*)"
     ],
     "deny": [
-      "Edit(./nowind.css)",
-      "Edit(./nowind.manifest.json)",
+      "Edit(./generated/nowind.css)",
+      "Edit(./generated/nowind.manifest.json)",
       "Edit(./dist/**)",
       "Edit(./theme/theme.typography.css)",
       "Edit(./theme/theme.typography.manifest.json)",
@@ -21,7 +21,7 @@
       "Edit(./theme/colors-raw/**)",
       "Edit(./theme/theme.shadows.css)",
       "Edit(./theme/theme.shadows.manifest.json)",
-      "Edit(./classes.md)",
+      "Edit(./generated/classes.md)",
       "Edit(./theme/theme.motion.css)",
       "Edit(./theme/theme.motion.manifest.json)",
       "Edit(./theme/theme.materials.css)",

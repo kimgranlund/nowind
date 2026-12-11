@@ -1,17 +1,17 @@
 {
-  "file": "nowind.css",
+  "file": "generated/nowind.css",
   "generated": "scripts/utilities.mjs",
   "description": "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   "setup": {
-    "order": "@layer reset, defaults, styles, recipes, nowind; (declared at the top of nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
+    "order": "@layer reset, defaults, styles, recipes, nowind; (declared at the top of generated/nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
     "link": [
       "dist/nowind.min.css"
     ],
     "linkWhileDeveloping": [
-      "theme.css",
-      "nowind.css"
+      "src/theme.css",
+      "generated/nowind.css"
     ],
-    "bundle": "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: theme.css with every @import inlined, then this file. Run it after this script.",
+    "bundle": "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: src/theme.css with every @import inlined, then this file. Run it after this script.",
     "rule": "Put your own global CSS in @layer styles. Unlayered CSS beats every utility."
   },
   "counts": {
@@ -86,7 +86,7 @@
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, h-control, kicker and type-role classes."
   ],
   "packs": {
-    "description": "The opt-in packs and the base classes each ships (PACK in scripts/utilities.mjs, decided by name, not read back from the output): roles in roles.css and dist/nowind.roles.min.css, shorthands in shorthands.css and dist/nowind.shorthands.min.css. Every other class is core (nowind.css), and the core names none of these.",
+    "description": "The opt-in packs and the base classes each ships (PACK in scripts/utilities.mjs, decided by name, not read back from the output): roles in generated/roles.css and dist/nowind.roles.min.css, shorthands in generated/shorthands.css and dist/nowind.shorthands.min.css. Every other class is core (generated/nowind.css), and the core names none of these.",
     "roles": [
       "text-kicker-sm",
       "text-kicker-md",

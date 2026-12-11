@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates compound shadows after massimo-v4 (packages/ui/src/shadows.ts) into theme/theme.shadows.css.
+// Generates compound shadows after massimo-v4 (packages/ui/src/shadows.ts) into generated/theme/theme.shadows.css.
 // Every cast is a contact layer plus N key layers; every recess is N inset layers. No layer is written by hand.
 // Usage: node scripts/shadows.mjs
 import { writeFileSync } from "node:fs";
@@ -64,7 +64,7 @@ const css = `:root, .scope, .tier-product, .tier-content, .tier-brand {
 ${levels.map((l) => `  --${l.name}:\n    ${shadowCss(l.layers)};`).join("\n")}
 }
 `;
-writeFileSync(join(root, "theme/theme.shadows.css"), css);
+writeFileSync(join(root, "generated/theme/theme.shadows.css"), css);
 
 const composite = (layers, scheme) => 1 - layers.reduce((p, l) => p * (1 - l.a[scheme]), 1);
 const q16 = 0.75 * 16 - 6.75;
@@ -95,5 +95,5 @@ const manifest = {
     at16: l.layers.map((x) => ({ role: x.role, y: round(x.y * q16, 2), blur: round(x.blur * q16, 2), spread: round(x.spread * q16, 2), alpha: { light: round(x.a.light, 3), dark: round(x.a.dark, 3) } })),
   })),
 };
-writeFileSync(join(root, "theme/theme.shadows.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(join(root, "generated/theme/theme.shadows.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(levels.map((l) => `--${l.name} (${l.massimo}): ${l.layers.length} layers`).join("\n"));
