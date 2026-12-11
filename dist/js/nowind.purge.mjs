@@ -18,7 +18,7 @@
 //
 //   node scripts/purge.mjs --self-test   every dist/*.css kept whole when every class is used, purging twice changes
 //                                        nothing, and a page's purge keeps its rules and drops the others
-import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync, mkdirSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -158,7 +158,12 @@ function purgeBlock(s, used) {
   let out = "", i = 0;
   while (i < s.length) {
     let j = i;
-    while (j < s.length && /\s/.test(s[j])) j++;
+    for (;;) {
+      while (j < s.length && /\s/.test(s[j])) j++;
+      if (s[j] !== "/" || s[j + 1] !== "*") break;
+      const e = s.indexOf("*/", j + 2);
+      j = e < 0 ? s.length : e + 2;
+    }
     if (j >= s.length) { out += s.slice(i); break; }
     const gap = s.slice(i, j);
     const end = preludeEnd(s, j);
@@ -240,12 +245,12 @@ export function contentPatterns(text, into = new Set()) {
   return into;
 }
 
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
 const EXT = new Set([".html", ".htm", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".astro", ".md", ".json", ".php", ".erb", ".twig", ".liquid", ".njk"]);
-function files(path, out = []) {
-  const st = statSync(path);
-  if (st.isDirectory()) {
-    for (const name of readdirSync(path)) if (name !== "node_modules" && !name.startsWith(".") && !/purge\.m?js$/.test(name)) files(join(path, name), out);
-  } else if (EXT.has(extname(path).toLowerCase()) || out.explicit) out.push(path);
+function files(path, out = [], walked = false) {
+  if (statSync(path).isDirectory()) {
+    for (const name of readdirSync(path)) if (name !== "node_modules" && !name.startsWith(".")) files(join(path, name), out, true);
+  } else if ((!walked || EXT.has(extname(path).toLowerCase())) && real(path) !== real(fileURLToPath(import.meta.url))) out.push(path);
   return out;
 }
 
@@ -259,6 +264,7 @@ function selfTest() {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const dist = join(root, "dist");
   let failed = 0;
+  if (!existsSync(join(root, "generated", "classes.manifest.json"))) { console.log("purge self-test: runs only in the Nowind repository (scripts/purge.mjs)"); process.exit(0); }
   const ok = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) failed++; };
   const manifest = JSON.parse(readFileSync(join(root, "generated", "classes.manifest.json"), "utf8"));
   const names = (Array.isArray(manifest) ? manifest : manifest.classes || Object.values(manifest)).map((c) => c.class || c.name).filter(Boolean);
@@ -285,11 +291,12 @@ function selfTest() {
   ok(stylesheetClasses(purge(core, new Set(), tpl)).has("fg-info-12"), "a pattern keeps every class it could make");
   ok(purge(core, new Set(), ["material-*", "relief-*"]).includes("@scope (.material-glass)"), "--keep keeps a pattern, and an @scope by its root");
   ok(!purge(core, new Set()).includes("@scope (.material-glass)"), "an @scope whose root is unused is dropped");
+  const commented = "/* a */ @media (width>1px){.flex{display:flex}.grid{display:grid}} /* .grid */ .block{display:block}";
+  ok(purge(commented, new Set(["flex"])) === "/* a */ @media (width>1px){.flex{display:flex}}", "a comment before a rule is kept as a gap, not read as its selector");
   console.log(failed ? `purge self-test: ${failed} failed` : "purge self-test: every check passed");
   process.exit(failed ? 1 : 0);
 }
 
-const real = (p) => { try { return realpathSync(p); } catch { return p; } };
 const isMain = process.argv[1] && real(fileURLToPath(import.meta.url)) === real(process.argv[1]);
 if (isMain) {
   const args = process.argv.slice(2);
@@ -305,6 +312,7 @@ if (isMain) {
     const css = readFileSync(cssFile, "utf8"), candidates = new Set(), patterns = new Set(keep);
     let n = 0;
     for (const c of content) for (const f of files(c)) { const text = readFileSync(f, "utf8"); contentCandidates(text, candidates); contentPatterns(text, patterns); n++; }
+    if (!n) { console.error(`purge: no content file read from ${content.join(", ")}; nothing written. Name the files or folders your classes are in (folders are searched for ${[...EXT].join(" ")}; a file named directly is always read)`); process.exit(1); }
     const result = purge(css, candidates, [...patterns]);
     if (outFile) { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, result); } else process.stdout.write(result);
     const gz = (s) => gzipSync(s).length;
