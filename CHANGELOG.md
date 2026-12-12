@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Releases publish by trusted publishing.** The npm workflow authenticates with GitHub's OIDC token instead of an `NPM_TOKEN` secret, and still signs provenance.
+
 ## 0.46.0 (2026-12-11)
 
 - **Prose leaves components alone.** Inside `.prose` or `[data-prose]`, a classed element still spaces as a block, but nothing inside it takes prose's margins or list indents, and a classed list, quote, `pre`, `code`, image or caption keeps its own look, so a flex row or a tag list inside an article lays out as written.

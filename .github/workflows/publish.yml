@@ -16,18 +16,15 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Check the token
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NPM_TOKEN" ]; then echo "::error::The NPM_TOKEN secret is empty or missing"; exit 1; fi
+      - name: npm with trusted publishing
+        run: npm install -g npm@^11.5.1
 
       - name: Check the tag matches package.json
         run: |
@@ -50,6 +47,4 @@ jobs:
 
       - name: Publish
         if: steps.seen.outputs.published != 'yes'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
