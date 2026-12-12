@@ -1,6 +1,6 @@
 {
   "name": "nowind-ui",
-  "version": "0.45.0",
+  "version": "0.46.0",
   "description": "A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. No build step.",
   "keywords": [
     "css",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.46.0 (2026-12-11)
+
 - **Prose leaves components alone.** Inside `.prose` or `[data-prose]`, a classed element still spaces as a block, but nothing inside it takes prose's margins or list indents, and a classed list, quote, `pre`, `code`, image or caption keeps its own look, so a flex row or a tag list inside an article lays out as written.
 - **VS Code knows the classes.** `dist/vscode/nowind.html-data.json` (`nowind-ui/vscode/html-data.json`) is HTML custom data for every base class: set it in `html.customData` and VS Code completes classes in `class="…"` and shows what each declares, with a link to its docs.
 - **Lint JSX and TSX.** `dist/js/nowind.lint.mjs` (`nowind-ui/lint`, `npx nowind-lint src/`) runs the page lint's class and paint rules on HTML, JSX and TSX files with only Node's own modules: classes the bundle doesn't define or a pack the file doesn't load, two classes setting one property, on-state variants without their attribute, palette steps off their job and text on a solid, with notes on what a partly styled button or field takes from the defaults. It reads `className` strings, template literals and `clsx`, `cn`, `classnames` and `twMerge` calls, checks a conditional class on its own, and counts what it can't read. `scripts/check.mjs` holds it to the Python lint's findings on a shared fixture.

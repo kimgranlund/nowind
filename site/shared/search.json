@@ -307,6 +307,7 @@
 ["Where each length goes", "docs/reference.html#lengths", "Section", "Page grid and shell"],
 ["Breakpoints", "docs/reference.html#breakpoints", "Section", "Page grid and shell"],
 ["Pin a release", "docs/changelog.html#pin", "Section", "Changelog"],
+["0.46.0", "docs/changelog.html#v0-46-0", "Section", "Changelog"],
 ["0.45.0", "docs/changelog.html#v0-45-0", "Section", "Changelog"],
 ["0.44.0", "docs/changelog.html#v0-44-0", "Section", "Changelog"],
 ["0.43.0", "docs/changelog.html#v0-43-0", "Section", "Changelog"],
