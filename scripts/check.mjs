@@ -92,7 +92,7 @@ const GENERATED = [
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
-  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "nowind.lint.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
+  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "nowind.plugins.mjs", "nowind.plugins.d.ts", "nowind.lint.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
   "dist/nowind.catalog.json", "dist/nowind.catalog.runtime.json",
   "dist/manifests/index.json",
   "dist/vscode/nowind.html-data.json",
@@ -430,6 +430,15 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     errors.push(`scripts/purge.mjs --self-test: ${fails.slice(0, 3).join("; ") || String(e.stderr || e.message).trim().split("\n").pop()}. Fix: scripts/purge.mjs, or the stylesheet syntax it no longer reads.`);
   }
 
+  // The build plugins (scripts/plugins.mjs, shipped as dist/js/nowind.plugins.mjs): the Vite plugin's hooks and the
+  // PostCSS plugin's Once, called with stand-ins over scripts/fixtures/plugins, give what the purge command gives.
+  try {
+    execFileSync("node", [join(root, "scripts", "plugins.mjs"), "--self-test"], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  } catch (e) {
+    const fails = String(e.stdout || "").split("\n").filter((l) => l.startsWith("FAIL"));
+    errors.push(`scripts/plugins.mjs --self-test: ${fails.slice(0, 3).join("; ") || String(e.stderr || e.message).trim().split("\n").pop()}. Fix: scripts/plugins.mjs, so a build plugin's output is the purge command's.`);
+  }
+
   // 6. Examples (component snippets, showcase blocks) use regular classes only; scripts/templates.py --lint lists any role class.
   try {
     execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint"], { cwd: root, encoding: "utf8" });
@@ -644,7 +653,7 @@ console.log(cut.join(" "));`;
 }
 
 // The files the checks are made of: a change to any runs every break under --since.
-const SELF_TEST_CHECKERS = ["scripts/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "scripts/contracts.mjs", "scripts/schema.mjs", "scripts/render.mjs", "scripts/purge.mjs"];
+const SELF_TEST_CHECKERS = ["scripts/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "scripts/contracts.mjs", "scripts/schema.mjs", "scripts/render.mjs", "scripts/purge.mjs", "scripts/plugins.mjs"];
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
@@ -692,6 +701,8 @@ const BREAKS = [
   ["lint that drops a rule", "scripts/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
   ["lint drifting from the Python lint", "scripts/lint.mjs", (s) => s.replace("(use opacity-70, which follows its colour)", "(use opacity-70)"), "differs from templates.py --lint-file"],
   ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],
+  ["build plugin that forgets keep", "scripts/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "scripts/plugins.mjs --self-test"],
+  ["build plugin that misses Nowind's renamed layers", "scripts/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "scripts/plugins.mjs --self-test"],
   ["token purge that drops a token another reads", "scripts/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "scripts/purge.mjs --self-test"],
   ["package version out of step with the changelog", "package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "package.json: version 0.0.1"],
   ["link address typed as a plain string", "contracts/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],

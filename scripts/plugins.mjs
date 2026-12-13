@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+// Build plugins: run the purge (purge.mjs) when an app builds, so a Vite or PostCSS build ships only the classes the
+// app uses, with no command of its own. Only Node's own modules and the sibling purge, so its copy
+// (dist/js/nowind.plugins.mjs, beside nowind.purge.mjs) runs with nothing installed.
+//
+//   import { nowindVite } from "nowind-ui/vite";       plugins: [nowindVite()]           in vite.config.js
+//   import { nowindPostcss } from "nowind-ui/postcss"; plugins: [nowindPostcss()]        in postcss.config.js
+//
+// Options, both: content (files, folders or globs from root; default index.html and
+// src/**/*.{html,js,jsx,ts,tsx,vue,svelte,astro,md,mdx}), keep (class or token patterns, as --keep), tokens (as
+// --tokens), force (true runs it in development too; false never), root (default Vite's root, or the working folder).
+//
+// The stylesheet it purges is Nowind's: a CSS file the app imports from nowind-ui, or a sheet whose text opens with
+// Nowind's layer order (`@layer reset, defaults` or `@layer nowind.reset`). Vite's transform runs after Vite's own CSS
+// step, so a CSS file that @imports Nowind first arrives with it inlined and is purged whole; when no module was, a CSS
+// asset that still opens with the layer order is purged at the end. Tokens are pruned only in a sheet that
+// holds the theme and the rules together (the core, all.css, classless.css): a part's tokens are read by other parts.
+// It runs in production builds only: Vite's mode, or NODE_ENV for PostCSS, other than development.
+//
+//   node scripts/plugins.mjs --self-test   both plugins over scripts/fixtures/plugins give what the purge command gives
+import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from "node:fs";
+import { join, resolve, relative, dirname, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { files, purgeContent } from "./purge.mjs";
+
+export const DEFAULT_CONTENT = ["index.html", "src/**/*.{html,js,jsx,ts,tsx,vue,svelte,astro,md,mdx}"];
+
+// Nowind's sheet opens with its layer order, before or after the rename to nowind.* layers.
+const LAYER_ORDER = /^\uFEFF?\s*(?:\/\*[\s\S]*?\*\/\s*)*(?:@charset\s[^;]*;\s*)?@layer\s+(?:reset\s*,\s*defaults\b|nowind\.reset\b)/;
+export const isNowind = (css) => LAYER_ORDER.test(css);
+export const fromNowind = (file) => /[\\/]node_modules[\\/]nowind-ui[\\/][^?#]*\.css$/.test(file || "");
+// A sheet whose tokens may be pruned: it opens with the layer order and declares the theme (--F) itself.
+const selfContained = (css) => isNowind(css) && /(?:^|[{;\s])--F\s*:/.test(css);
+
+const escape = (s) => s.replace(/[.+^$()|[\]\\]/g, "\\$&");
+function globRegex(pattern) {
+  let re = "";
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === "*" && pattern[i + 1] === "*") { i++; if (pattern[i + 1] === "/") { i++; re += "(?:.*/)?"; } else re += ".*"; }
+    else if (c === "*") re += "[^/]*";
+    else if (c === "?") re += "[^/]";
+    else if (c === "{" && pattern.indexOf("}", i) > i) { const end = pattern.indexOf("}", i); re += `(?:${pattern.slice(i + 1, end).split(",").map(escape).join("|")})`; i = end; }
+    else re += escape(c);
+  }
+  return new RegExp(`^${re}$`);
+}
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === "node_modules" || name.startsWith(".")) continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
+
+// The content files, in the order named: a glob matches files under root (skipping node_modules and dot folders), a
+// folder is searched as the purge command searches one, a file is read as it is, and a path that doesn't exist is skipped.
+export function contentFiles(root, content = DEFAULT_CONTENT) {
+  const seen = new Set(), out = [];
+  const add = (f) => { const r = realpathSync(f); if (!seen.has(r)) { seen.add(r); out.push(f); } };
+  for (const entry of [content].flat().filter(Boolean)) {
+    const posix = entry.split(sep).join("/");
+    if (!/[*?{]/.test(posix)) { const p = resolve(root, entry); if (existsSync(p)) files(p).forEach(add); continue; }
+    const parts = posix.split("/"), at = parts.findIndex((s) => /[*?{]/.test(s));
+    const base = resolve(root, parts.slice(0, at).join("/") || "."), re = globRegex(parts.slice(at).join("/"));
+    if (existsSync(base) && statSync(base).isDirectory()) for (const f of walk(base)) if (re.test(relative(base, f).split(sep).join("/"))) add(f);
+  }
+  return out;
+}
+
+function settings(options) {
+  const keep = (Array.isArray(options.keep) ? options.keep : String(options.keep || "").split(",")).map((k) => k.trim()).filter(Boolean);
+  return { content: options.content || DEFAULT_CONTENT, keep, tokens: Boolean(options.tokens) };
+}
+
+// The purge command's output for a sheet over these texts; tokens only in a sheet that holds the theme.
+const purgeSheet = (css, texts, { keep, tokens }) => purgeContent(css, texts, keep, tokens && selfContained(css)).css;
+const noContent = (root, content) => `nowind: no content file found from ${[content].flat().join(", ")} in ${root}, so Nowind is left whole. Set content to the files your classes are in.`;
+
+export function nowindVite(options = {}) {
+  const opts = settings(options);
+  let root = resolve(options.root || process.cwd()), on = false, imported = false, read = null, warned = false;
+  const texts = (ctx) => {
+    if (!read) read = contentFiles(root, opts.content).map((f) => ({ f, text: readFileSync(f, "utf8") }));
+    if (!read.length && !warned) { warned = true; (ctx?.warn ? ctx.warn.bind(ctx) : console.warn)(noContent(root, opts.content)); }
+    return read.map((r) => r.text);
+  };
+  return {
+    name: "nowind-purge",
+    configResolved(config) {
+      root = resolve(config.root || process.cwd(), options.root || ".");
+      on = options.force ?? (config.command === "build" && config.mode !== "development");
+    },
+    buildStart() { read = null; },
+    transform(code, id) {
+      const file = String(id).replace(/[?#].*$/, "");
+      if (!on || !file.endsWith(".css") || (!fromNowind(file) && !isNowind(code))) return null;
+      const t = texts(this);
+      if (!t.length) return null;
+      imported = true;
+      if (this?.addWatchFile) for (const { f } of read) this.addWatchFile(f);
+      return { code: purgeSheet(code, t, opts), map: null };
+    },
+    generateBundle(_, bundle) {
+      if (!on || imported) return;
+      for (const out of Object.values(bundle)) {
+        if (out.type !== "asset" || !String(out.fileName).endsWith(".css")) continue;
+        const css = typeof out.source === "string" ? out.source : new TextDecoder().decode(out.source);
+        if (!isNowind(css)) continue;
+        const t = texts(this);
+        if (t.length) out.source = purgeSheet(css, t, opts);
+      }
+    },
+  };
+}
+
+export function nowindPostcss(options = {}) {
+  const opts = settings(options);
+  return {
+    postcssPlugin: "nowind-purge",
+    Once(root, { result, postcss }) {
+      if (!(options.force ?? process.env.NODE_ENV !== "development")) return;
+      const file = root.source?.input?.file || result?.opts?.from || "", css = root.toString();
+      if (!isNowind(css) && !fromNowind(file)) return;
+      const base = resolve(options.root || process.cwd()), found = contentFiles(base, opts.content);
+      if (!found.length) { result?.warn ? result.warn(noContent(base, opts.content), { plugin: "nowind-purge" }) : console.warn(noContent(base, opts.content)); return; }
+      for (const f of found) result?.messages?.push({ type: "dependency", plugin: "nowind-purge", file: resolve(f), parent: file });
+      const out = purgeSheet(css, found.map((f) => readFileSync(f, "utf8")), opts);
+      if (out === css) return;
+      const next = postcss.parse(out, file ? { from: file } : {});
+      root.removeAll();
+      root.append(next.nodes);
+      root.raws = { ...next.raws };
+    },
+  };
+}
+nowindPostcss.postcss = true;
+
+function selfTest() {
+  const here = dirname(fileURLToPath(import.meta.url)), repo = join(here, "..");
+  if (!existsSync(join(repo, "generated", "classes.manifest.json"))) { console.log("plugins self-test: runs only in the Nowind repository (scripts/plugins.mjs)"); process.exit(0); }
+  const fixture = join(here, "fixtures", "plugins");
+  let failed = 0;
+  const ok = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) failed++; };
+  const sheet = (n) => join(repo, "dist", n), text = (n) => readFileSync(sheet(n), "utf8");
+  const cli = (n, ...args) => execFileSync(process.execPath, [join(here, "purge.mjs"), sheet(n), join(fixture, "index.html"), join(fixture, "src"), ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 26 });
+  const core = text("nowind.min.css"), plain = cli("nowind.min.css"), tight = cli("nowind.min.css", "--keep", "tier-*", "--tokens");
+  ok(plain.length < core.length / 3 && plain !== tight, "the fixture purges the core, and keep and tokens change it");
+  const ctx = { warnings: [], warn(m) { this.warnings.push(m); }, addWatchFile() {} };
+  const vite = (options, config) => { const p = nowindVite(options); p.configResolved({ root: fixture, command: "build", mode: "production", ...config }); p.buildStart.call(ctx); return p; };
+  const viaVite = (p, css, id) => p.transform.call(ctx, css, id)?.code;
+  ok(viaVite(vite({}), core, join("/app", "node_modules", "nowind-ui", "dist", "nowind.min.css")) === plain, "vite: an import from nowind-ui purges as the command does");
+  ok(viaVite(vite({ keep: ["tier-*"], tokens: true }), core, "/app/src/styles/nowind.css?direct") === tight, "vite: a sheet that opens with Nowind's layer order purges as the command does with --keep and --tokens");
+  ok(viaVite(vite({}), ".card{color:red}", "/app/src/app.css") == null, "vite: the app's own CSS is left alone");
+  ok(viaVite(vite({}, { command: "serve", mode: "development" }), core, "/app/node_modules/nowind-ui/dist/nowind.min.css") == null, "vite: nothing runs in development");
+  ok(viaVite(vite({ force: true }, { command: "serve", mode: "development" }), core, "/app/node_modules/nowind-ui/dist/nowind.min.css") === plain, "vite: force runs it in development");
+  const theme = text("nowind.theme.min.css");
+  ok(viaVite(vite({ tokens: true }), theme, "/app/node_modules/nowind-ui/dist/nowind.theme.min.css") === cli("nowind.theme.min.css"), "vite: tokens leave a part's tokens alone, since other parts read them");
+  const bundle = { "assets/index.css": { type: "asset", fileName: "assets/index.css", source: core }, "assets/app.css": { type: "asset", fileName: "assets/app.css", source: ".x{color:red}" } };
+  const late = vite({});
+  late.generateBundle.call(ctx, {}, bundle);
+  ok(bundle["assets/index.css"].source === plain && bundle["assets/app.css"].source === ".x{color:red}", "vite: a CSS asset that opens with Nowind's layer order purges at the end, and no other");
+  const empty = vite({ content: ["missing/**/*.html"] });
+  ok(viaVite(empty, core, "/app/node_modules/nowind-ui/dist/nowind.min.css") == null && ctx.warnings.length === 1, "vite: with no content found it warns and leaves Nowind whole");
+  // PostCSS: a stand-in for the root and the helpers PostCSS passes to Once.
+  const postcssRoot = (css, file) => ({ nodes: [css], raws: {}, source: { input: { file } }, toString() { return this.nodes.join(""); }, removeAll() { this.nodes = []; }, append(nodes) { this.nodes.push(...nodes); } });
+  const helpers = { result: { messages: [], opts: {}, warn() {} }, postcss: { parse: (css) => ({ nodes: [css], raws: { after: "" } }) } };
+  const viaPostcss = (options, css, file) => { const r = postcssRoot(css, file); nowindPostcss({ root: fixture, ...options }).Once(r, helpers); return r.toString(); };
+  ok(nowindPostcss.postcss === true && nowindPostcss().postcssPlugin === "nowind-purge", "postcss: a plugin creator PostCSS accepts");
+  ok(viaPostcss({ keep: "tier-*", tokens: true }, core, "/app/src/main.css") === tight, "postcss: a root that opens with Nowind's layer order purges as the command does with --keep and --tokens");
+  ok(viaPostcss({}, core, "/app/node_modules/nowind-ui/dist/nowind.min.css") === plain, "postcss: an import from nowind-ui purges as the command does");
+  ok(viaPostcss({}, ".x{color:red}", "/app/src/app.css") === ".x{color:red}", "postcss: the app's own CSS is left alone");
+  ok(helpers.result.messages.some((m) => m.type === "dependency" && m.file.endsWith("index.html")), "postcss: each content file is a dependency, so a watcher rebuilds on it");
+  const env = process.env.NODE_ENV;
+  process.env.NODE_ENV = "development";
+  const dev = viaPostcss({}, core, "/app/src/main.css"), forced = viaPostcss({ force: true }, core, "/app/src/main.css");
+  if (env === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = env;
+  ok(dev === core && forced === plain, "postcss: nothing runs when NODE_ENV is development, unless forced");
+  ok(isNowind("@layer reset, defaults, styles;") && isNowind("@layer nowind.reset,nowind.defaults;") && !isNowind(".a{}@layer reset,defaults;"), "Nowind's sheet is known by its layer order, before and after the nowind.* rename");
+  console.log(failed ? `plugins self-test: ${failed} failed` : "plugins self-test: every check passed");
+  process.exit(failed ? 1 : 0);
+}
+
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+if (process.argv[1] && real(fileURLToPath(import.meta.url)) === real(process.argv[1]) && process.argv.includes("--self-test")) selfTest();

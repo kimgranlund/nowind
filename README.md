@@ -109,6 +109,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
 | `nowind-ui/a2ui` | The A2UI runtime in one file, with its types |
 | `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`) |
+| `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/catalog.json`, `/catalog.runtime.json`, `/manifests/*` | The A2UI catalog, its runtime copy, and the manifests |
 
 1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
@@ -117,7 +118,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
 5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), `dist/nowind.roles.min.css` for the role classes, and `dist/nowind.shorthands.min.css` for markup written with the older one-class lengths (`control-sm`, `h-control`).
 6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
-7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)).
+7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)). With Vite or PostCSS, a plugin does it when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)).
 
 **Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer styles`, so a utility class wins over them. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
 
@@ -485,6 +486,33 @@ Give it the stylesheet, then the files or folders your classes are in (HTML, JS 
 - **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
 
 It keeps a rule's text as it was, so a purged file is the same CSS with rules missing, in the same order and layers.
+
+### Build with Vite or PostCSS
+
+With the npm package, a plugin runs the purge when the app builds, so there is no command to add. Import Nowind as usual (`import "nowind-ui";`) and add one plugin:
+
+```js
+// vite.config.js
+import { defineConfig } from "vite";
+import { nowindVite } from "nowind-ui/vite";
+export default defineConfig({ plugins: [nowindVite()] });
+```
+
+```js
+// postcss.config.js
+import { nowindPostcss } from "nowind-ui/postcss";
+export default { plugins: [nowindPostcss()] };
+```
+
+Each finds Nowind's stylesheet in the build (a CSS file imported from `nowind-ui`, or a sheet that opens with Nowind's layer order, such as a CSS file that `@import`s Nowind first) and replaces it with what `nowind-purge` would write for your content. Imported from a script, Nowind is purged alone and your own CSS is left as it is; a CSS file that `@import`s Nowind is purged whole, its own rules by the same test (a rule stays when its classes are in your content). It runs in production builds only (Vite's mode, or `NODE_ENV` for PostCSS, other than `development`), so the dev server keeps every class. `postcss-cli` sets `NODE_ENV` to `development` when it is unset, so build with `NODE_ENV=production` (or `--env production`). Options, the same for both:
+
+- **`content`**: the files, folders or globs your classes are in, from the project's root. Default: `index.html` and `src/**/*.{html,js,jsx,ts,tsx,vue,svelte,astro,md,mdx}`. With none found it warns and leaves Nowind whole.
+- **`keep`**: patterns to keep, as `--keep`: `nowindVite({ keep: ["tier-*", "material-*"] })`.
+- **`tokens`**: `true` drops the tokens no kept rule reads, as `--tokens`. Only in a stylesheet that holds the theme and the rules together (the core, `all.css`, `classless.css`), since one layer reads tokens another declares; import that, not the separate layers.
+- **`force`**: `true` runs it in development too; `false` never.
+- **`root`**: the folder `content` is read from (default: Vite's root, or the working folder).
+
+Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the purge beside it, with their types in `nowind.plugins.d.ts`.
 
 ## Variants
 

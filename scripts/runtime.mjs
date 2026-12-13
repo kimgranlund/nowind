@@ -1,6 +1,6 @@
 // Writes what Nowind ships beside its CSS, for pages and tools outside this repository, all from sources kept elsewhere:
 // dist/js/ (the A2UI runtime, a2ui.js, with the modules it imports, the glass lens, nowind.lens.js, the purge, nowind.purge.mjs,
-// and the lint, nowind.lint.mjs),
+// the build plugins, nowind.plugins.mjs, and the lint, nowind.lint.mjs),
 // dist/nowind.catalog.json (the A2UI catalog with every contract embedded, so the runtime loads it in one request) and
 // dist/manifests/ (every manifest a tool reads: classes, components, recipes, defaults and the theme's, listed in index.json).
 // Run it after a2ui.mjs and templates.py, which write the catalog and the class and component manifests.
@@ -57,6 +57,13 @@ for (const [from, to] of [["purge.mjs", "nowind.purge.mjs"], ["lint.mjs", "nowin
   for (const [, dep] of src.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!dep.startsWith("node:")) throw new Error(`runtime: scripts/${from} imports ${dep}; it may import only Node's own modules, so its copy runs with nothing installed`);
   put(`js/${to}`, src);
 }
+// The build plugins run the purge beside them: Node's own modules and the sibling purge only.
+{
+  const src = read("scripts/plugins.mjs").replaceAll('from "./purge.mjs"', 'from "./nowind.purge.mjs"');
+  for (const [, dep] of src.replace(/^\s*\/\/.*$/gm, "").matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!dep.startsWith("node:") && dep !== "./nowind.purge.mjs") throw new Error(`runtime: scripts/plugins.mjs imports ${dep}; it may import only Node's own modules and ./purge.mjs, so its copy runs with nothing installed`);
+  put("js/nowind.plugins.mjs", src);
+  put("js/nowind.plugins.d.ts", read("scripts/plugins.d.ts"));
+}
 
 // The catalog, each contract embedded in place of its file name.
 const catalog = JSON.parse(read("contracts/a2ui.catalog.json"));
@@ -96,4 +103,4 @@ put("manifests/index.json", JSON.stringify({ description: "Nowind's manifests: w
   }));
   put("vscode/nowind.html-data.json", JSON.stringify({ version: 1.1, globalAttributes: [{ name: "class", description: "Nowind classes: base classes only; variants (hover:, md:, …) prefix them.", valueSet: "nowind" }], valueSets: [{ name: "nowind", values }] }) + "\n");
 }
-console.log(`dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, nowind.lens.js, nowind.purge.mjs, nowind.lint.mjs; dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded, and its runtime copy); dist/manifests: ${index.length} + index.json; dist/vscode/nowind.html-data.json`);
+console.log(`dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, nowind.lens.js, nowind.purge.mjs, nowind.plugins.mjs, nowind.lint.mjs; dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded, and its runtime copy); dist/manifests: ${index.length} + index.json; dist/vscode/nowind.html-data.json`);

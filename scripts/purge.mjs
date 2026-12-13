@@ -251,7 +251,7 @@ export function contentPatterns(text, into = new Set()) {
 
 const real = (p) => { try { return realpathSync(p); } catch { return p; } };
 const EXT = new Set([".html", ".htm", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte", ".astro", ".md", ".json", ".php", ".erb", ".twig", ".liquid", ".njk"]);
-function files(path, out = [], walked = false) {
+export function files(path, out = [], walked = false) {
   if (statSync(path).isDirectory()) {
     for (const name of readdirSync(path)) if (name !== "node_modules" && !name.startsWith(".")) files(join(path, name), out, true);
   } else if ((!walked || EXT.has(extname(path).toLowerCase())) && real(path) !== real(fileURLToPath(import.meta.url))) out.push(path);
@@ -341,6 +341,15 @@ export function purge(css, candidates, keep = [], tokens = null) {
   return tokens ? pruneTokens(rules, tokens.names, [...keep, ...tokens.patterns]) : rules;
 }
 
+// What the command does with the content it read: its classes, the patterns its templates make (after `keep`) and,
+// with `tokens`, the custom properties it names, then the purge. The build plugins (plugins.mjs) call it too, so a
+// plugin's output is the command's.
+export function purgeContent(css, texts, keep = [], tokens = false) {
+  const candidates = new Set(), patterns = new Set(keep), names = new Set(), tokenPatterns = new Set();
+  for (const text of texts) { contentCandidates(text, candidates); contentPatterns(text, patterns); if (tokens) contentTokens(text, names, tokenPatterns); }
+  return { css: purge(css, candidates, [...patterns], tokens ? { names, patterns: [...tokenPatterns] } : null), patterns: patterns.size };
+}
+
 function selfTest() {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
   const dist = join(root, "dist");
@@ -391,7 +400,7 @@ if (isMain) {
   if (args.includes("--self-test")) selfTest();
   else {
     const opt = (name) => { const i = args.indexOf(name); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
-    const tokensAt = args.indexOf("--tokens"), tokens = tokensAt >= 0 ? { names: new Set(), patterns: new Set() } : null;
+    const tokensAt = args.indexOf("--tokens"), tokens = tokensAt >= 0;
     if (tokensAt >= 0) args.splice(tokensAt, 1);
     const outFile = opt("--out"), keep = (opt("--keep") || "").split(",").map((s) => s.trim()).filter(Boolean);
     const [cssFile, ...content] = args;
@@ -401,14 +410,12 @@ if (isMain) {
     }
     const missing = [cssFile, ...content].filter((p) => !existsSync(p));
     if (missing.length) { console.error(`purge: no such file or folder: ${missing.join(", ")}`); process.exit(2); }
-    const css = readFileSync(cssFile, "utf8"), candidates = new Set(), patterns = new Set(keep);
-    let n = 0;
-    for (const c of content) for (const f of files(c)) { const text = readFileSync(f, "utf8"); contentCandidates(text, candidates); contentPatterns(text, patterns); if (tokens) contentTokens(text, tokens.names, tokens.patterns); n++; }
+    const css = readFileSync(cssFile, "utf8"), texts = content.flatMap((c) => files(c)).map((f) => readFileSync(f, "utf8")), n = texts.length;
     if (!n) { console.error(`purge: no content file read from ${content.join(", ")}; nothing written. Name the files or folders your classes are in (folders are searched for ${[...EXT].join(" ")}; a file named directly is always read)`); process.exit(1); }
-    const result = purge(css, candidates, [...patterns], tokens && { names: tokens.names, patterns: [...tokens.patterns] });
+    const { css: result, patterns } = purgeContent(css, texts, keep, tokens);
     if (outFile) { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, result); } else process.stdout.write(result);
     const gz = (s) => gzipSync(s).length;
     const bytes = (s) => Buffer.byteLength(s);
-    console.error(`purge: ${n} file(s), ${patterns.size} pattern(s); ${bytes(css)} → ${bytes(result)} bytes, ${gz(css)} → ${gz(result)} gzipped`);
+    console.error(`purge: ${n} file(s), ${patterns} pattern(s); ${bytes(css)} → ${bytes(result)} bytes, ${gz(css)} → ${gz(result)} gzipped`);
   }
 }

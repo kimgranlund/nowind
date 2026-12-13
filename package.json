@@ -48,6 +48,14 @@
     },
     "./lens": "./dist/js/nowind.lens.js",
     "./purge": "./dist/js/nowind.purge.mjs",
+    "./vite": {
+      "types": "./dist/js/nowind.plugins.d.ts",
+      "default": "./dist/js/nowind.plugins.mjs"
+    },
+    "./postcss": {
+      "types": "./dist/js/nowind.plugins.d.ts",
+      "default": "./dist/js/nowind.plugins.mjs"
+    },
     "./lint": "./dist/js/nowind.lint.mjs",
     "./catalog.json": "./dist/nowind.catalog.json",
     "./catalog.runtime.json": "./dist/nowind.catalog.runtime.json",

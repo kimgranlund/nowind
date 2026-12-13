@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Purge at build time.** `nowind-ui/vite` and `nowind-ui/postcss` run the purge when an app builds: `plugins: [nowindVite()]` in `vite.config.js` or `[nowindPostcss()]` in `postcss.config.js` replaces Nowind's stylesheet with only the classes the app's files use, in production builds, with the purge's `keep` and `tokens` as options and no dependency ([Build with Vite or PostCSS](README.md#build-with-vite-or-postcss)). `scripts/check.mjs` holds both to the purge command's output on a fixture.
 - **Self-hosted fonts.** `dist/nowind.fonts.local.css` (`nowind-ui/fonts.local.css`) declares the same faces as `nowind.fonts.css` from Google's own files kept in `dist/fonts/` with their licences (latin and latin-ext), Inter Field included, so a page can load Nowind with no request to Google.
 - **The package says what it needs.** `engines` asks for Node 18 or later (the `nowind-lint` and `nowind-purge` commands), and Phosphor's icon font is listed as an optional peer, `@phosphor-icons/web`.
 - **Every release installs its own package first.** `scripts/pack-smoke.mjs` packs the package, installs the tarball into an empty project and resolves every export, imports every module and runs every command; `release.mjs` runs it before it tags and the publish workflow before it publishes.
