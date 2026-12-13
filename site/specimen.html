@@ -435,8 +435,8 @@ function ruleRows(rules) {
 }
 
 function buildDefaults() {
-  const rules = layerRules("generated/defaults.css", "defaults");
-  const s = section("defaults", "generated/defaults.css @layer defaults", "Defaults",
+  const rules = layerRules("generated/defaults.css", "nowind.defaults");
+  const s = section("defaults", "generated/defaults.css @layer nowind.defaults", "Defaults",
     "The element defaults in generated/defaults.css, read from the stylesheet: styled buttons, fields, checks, links, labels, table cells and dialogs, and classless structure (main, form, button rows, notes, help text, segmented groups, data-tone). Every value is a token with a fallback, so any of them can be set; every selector is :where(), so a class wins.");
   s.append(el("h3", {}, rules.length + " rules"), ruleRows(rules));
 }
@@ -446,14 +446,14 @@ function buildReset() {
   const walk = (list, media, inReset) => {
     for (const r of list) {
       const name = r.constructor.name;
-      if (name === "CSSLayerBlockRule") { walk(r.cssRules, media, r.name === "reset"); continue; }
+      if (name === "CSSLayerBlockRule") { walk(r.cssRules, media, r.name === "nowind.reset"); continue; }
       if (name === "CSSMediaRule") { if (inReset) walk(r.cssRules, r.conditionText, inReset); continue; }
       if (inReset && r.selectorText) rules.push([r.selectorText, r.style.cssText.replace(/; /g, ";\n"), media]);
     }
   };
   for (const sh of document.styleSheets) { try { if (/reset\.css$/.test(sh.href || "")) walk(sh.cssRules, null, false); } catch {} }
 
-  const s = section("reset", "generated/reset.css @layer reset", "Reset",
+  const s = section("reset", "generated/reset.css @layer nowind.reset", "Reset",
     "The reset in generated/reset.css, read from the stylesheet. Every selector is wrapped in :where(), so it has no specificity and any rule of yours wins. The frame shows bare HTML with only the theme and the three layer files, so the element defaults show too.");
   const frame = el("iframe", { class: "reset-demo", title: "Bare HTML under the Nowind reset" });
   frame.srcdoc = RESET_DEMO;

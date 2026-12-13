@@ -1,5 +1,5 @@
-@layer reset, defaults, styles, recipes, nowind;
-@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
 
 :root {
   color-scheme: light dark;
@@ -1885,7 +1885,7 @@
 
 @property --first-line { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
-@layer reset {
+@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea, select) { border-width: var(--border-width); border-color: var(--border-weak); }
@@ -2124,7 +2124,7 @@
   }
 }
 
-@layer defaults {
+@layer nowind.defaults {
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class~="control-sm"], [class~="control-lg"], [class*="control-square-"], [class*="btn"], [class*="segment"], [class*="field"], [class~="tab"], [class~="menu-item"], [class~="select"], [class~="select-sm"], [class~="select-lg"])) { min-block-size: var(--button-height, var(--control-height)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:has(> .icon)) { gap: 0; }
@@ -2204,7 +2204,7 @@
   :where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, var(--button-bg-active, var(--neutral-a4))); }
 }
 
-@layer nowind.base {
+@layer nowind.utilities.base {
   .p-0 { padding: 0; --_inset: 0px; }
   .p-3xs { padding: var(--space-3xs); --_inset: var(--space-3xs); }
   .p-2xs { padding: var(--space-2xs); --_inset: var(--space-2xs); }
@@ -5384,7 +5384,7 @@
     .relief-overlay, :scope.relief-overlay { background-color: var(--bg); background-image: none; border-color: transparent; box-shadow: inset 0 0 0 1px var(--fg-weak); }
   }
 }
-@layer nowind.bp-sm {
+@layer nowind.utilities.bp-sm {
   @media (min-width: 640px) {
     .sm\:p-0 { padding: 0; --_inset: 0px; }
     .sm\:p-3xs { padding: var(--space-3xs); --_inset: var(--space-3xs); }
@@ -5864,7 +5864,7 @@
     .sm\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.bp-md {
+@layer nowind.utilities.bp-md {
   @media (min-width: 768px) {
     .md\:p-0 { padding: 0; --_inset: 0px; }
     .md\:p-3xs { padding: var(--space-3xs); --_inset: var(--space-3xs); }
@@ -6344,7 +6344,7 @@
     .md\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.bp-lg {
+@layer nowind.utilities.bp-lg {
   @media (min-width: 1024px) {
     .lg\:p-0 { padding: 0; --_inset: 0px; }
     .lg\:p-3xs { padding: var(--space-3xs); --_inset: var(--space-3xs); }
@@ -6824,7 +6824,7 @@
     .lg\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.bp-xl {
+@layer nowind.utilities.bp-xl {
   @media (min-width: 1280px) {
     .xl\:p-0 { padding: 0; --_inset: 0px; }
     .xl\:p-3xs { padding: var(--space-3xs); --_inset: var(--space-3xs); }
@@ -7304,7 +7304,7 @@
     .xl\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.bp-2xl {
+@layer nowind.utilities.bp-2xl {
   @media (min-width: 1536px) {
     .\32 xl\:p-0 { padding: 0; --_inset: 0px; }
     .\32 xl\:p-3xs { padding: var(--space-3xs); --_inset: var(--space-3xs); }
@@ -7784,7 +7784,7 @@
     .\32 xl\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.cq-sm {
+@layer nowind.utilities.cq-sm {
   @container (min-width: 384px) {
     .\@sm\:gap-0 { gap: 0; }
     .\@sm\:gap-x-0 { column-gap: 0; }
@@ -8037,7 +8037,7 @@
     .\@sm\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.cq-md {
+@layer nowind.utilities.cq-md {
   @container (min-width: 448px) {
     .\@md\:gap-0 { gap: 0; }
     .\@md\:gap-x-0 { column-gap: 0; }
@@ -8290,7 +8290,7 @@
     .\@md\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.cq-lg {
+@layer nowind.utilities.cq-lg {
   @container (min-width: 512px) {
     .\@lg\:gap-0 { gap: 0; }
     .\@lg\:gap-x-0 { column-gap: 0; }
@@ -8543,7 +8543,7 @@
     .\@lg\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.cq-xl {
+@layer nowind.utilities.cq-xl {
   @container (min-width: 576px) {
     .\@xl\:gap-0 { gap: 0; }
     .\@xl\:gap-x-0 { column-gap: 0; }
@@ -8796,7 +8796,7 @@
     .\@xl\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.cq-2xl {
+@layer nowind.utilities.cq-2xl {
   @container (min-width: 672px) {
     .\@2xl\:gap-0 { gap: 0; }
     .\@2xl\:gap-x-0 { column-gap: 0; }
@@ -9049,7 +9049,7 @@
     .\@2xl\:gap-inset { gap: var(--inset); }
   }
 }
-@layer nowind.scroll {
+@layer nowind.utilities.scroll {
   @container scroll-state(stuck: block-start) {
     .stuck\:bg-accent-1-9 { background-color: var(--accent-1-9); }
     .stuck\:fg-accent-1-11 { color: var(--accent-1-11); --_wash: var(--accent-1-9); }
@@ -9117,7 +9117,7 @@
     .snapped\:shadow-none { --_shadow: 0 0 #0000; box-shadow: var(--_inset-shadow, 0 0 #0000), var(--_shadow, 0 0 #0000); }
   }
 }
-@layer nowind.state {
+@layer nowind.utilities.state {
   .focus\:not-sr-only:focus, .focus-visible\:not-sr-only:focus-visible { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
   @media (hover: hover) {
     .hover\:bg-accent-1-1:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--accent-1-1); }

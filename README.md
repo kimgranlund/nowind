@@ -6,7 +6,7 @@ If you know Tailwind, you know Nowind's layout, spacing and sizing: `flex`, `p-4
 
 Nowind is directly derived from four systems, and brings its own math to tie them together:
 
-- **[Prewind](https://github.com/codepilotsf/prewind)**: the no-build utility library Nowind grew from. Its shape (one CSS file, `@layer reset, styles, prewind`, t-shirt sizes, a theme file of CSS variables, global first) is Nowind's shape.
+- **[Prewind](https://github.com/codepilotsf/prewind)**: the no-build utility library Nowind grew from. Its shape (one CSS file, a reset layer before global styles before the utilities, t-shirt sizes, a theme file of CSS variables, global first) is Nowind's shape.
 - **[Tailwind CSS](https://tailwindcss.com)**: the class vocabulary and the runtime tag system: `property-value` names, v4 names where they differ (`rounded-xs`, `shadow-xs`, `h-dvh`), `hover:`, state and breakpoint variants, `group-*`, `@container` queries.
 - **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, mapped to roles by contrast, light and dark through `light-dark()`.
 - **[Utopia](https://utopia.fyi)**: fluid type and space scales that grow with the viewport between two sizes, with no media queries.
@@ -31,7 +31,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 
 Prewind works global first. Nowind keeps that order for people, and adds a rule for machines:
 
-1. **Tokens and global CSS** for what should look the same everywhere: retune the theme, or put site-wide rules in `@layer styles`.
+1. **Tokens and global CSS** for what should look the same everywhere: retune the theme, or put site-wide rules in `@layer nowind.styles`.
 2. **Utility classes** for everything else. Markup carries its own look, so generated UI needs no stylesheet.
 3. **No inline styles.** The scale has a step for every common case; if a value isn't on it, it belongs in the token layer.
 
@@ -88,10 +88,10 @@ Always include the theme, or your own replacement for it: every other part reads
 </article>
 ```
 
-Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults` styles bare elements; `recipes` holds the optional recipe classes, and stays empty unless you link them). Put your own CSS in `@layer styles` and a utility class always wins over it:
+Nowind declares its layers under one `nowind` layer: `nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities` (`nowind.defaults` styles bare elements; `nowind.recipes` holds the optional recipe classes, and stays empty unless you link them; the utilities sit in sublayers of `nowind.utilities`). Your own `reset` or `styles` layer, or Tailwind's, never merges with one of Nowind's. Put your own CSS in `@layer nowind.styles` and a utility class always wins over it:
 
 ```css
-@layer styles {
+@layer nowind.styles {
   .site-nav { display: flex; gap: var(--space-md); }
 }
 ```
@@ -121,19 +121,19 @@ The A2UI runtime, its catalogs and the components manifest are a package of thei
 6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
 7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)). With Vite or PostCSS, a plugin does it when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)).
 
-**Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer styles`, so a utility class wins over them. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
+**Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer nowind.styles`, so a utility class wins over them; a layer of your own with another name, declared after Nowind loads, comes after the whole `nowind` layer and beats its utilities too. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
 
 **Beside Tailwind.** Don't load both on one page: the class names overlap (`p-4`, `h-8`, `rounded-sm`) but Nowind's lengths are fluid, and whichever stylesheet comes later wins. Move a page at a time, or keep Tailwind and read Nowind's tokens from `src/theme.css` only.
 
 ### The theme
 
-`src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `src/theme/` (written by hand) and `generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in `@layer styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
+`src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `src/theme/` (written by hand) and `generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in `@layer nowind.styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
 
 Fonts load from their own file, `src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, and Inter Field (`--font-field`), each with a system fallback. Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
 
 ### The included reset
 
-The reset (`generated/reset.css`, the `reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons and links a focus ring and text fields an accent border, themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
+The reset (`generated/reset.css`, the `nowind.reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons and links a focus ring and text fields an accent border, themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
 
 ## For coding agents
 
@@ -180,7 +180,7 @@ A page follows the OS setting; `data-color-mode="dark"` (or `light`) on any elem
 ### Tokens in your own CSS
 
 ```css
-@layer styles {
+@layer nowind.styles {
   .callout {
     padding: var(--space-md);
     background: var(--component-accent-1-weak);
@@ -354,7 +354,7 @@ Status colours follow one pattern across every palette: step 3 fills, 6 draws th
 
 ## Element defaults
 
-Bare elements look finished without a class: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells take styled defaults from the `defaults` layer. `type="submit"` takes the primary fill, and a classless `dialog` takes the dialog padding, corner, width and shadow.
+Bare elements look finished without a class: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells take styled defaults from the `nowind.defaults` layer. `type="submit"` takes the primary fill, and a classless `dialog` takes the dialog padding, corner, width and shadow.
 
 Plain structure does the rest, where the element has no class:
 
@@ -396,7 +396,7 @@ Every value reads a token with a fallback, and the tokens aren't declared anywhe
 .toolbar  { --button-height: var(--nested-height); } /* one region */
 ```
 
-The `defaults` layer sits after `reset` and before `styles`, so your own CSS in `@layer styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the recipes, or `bg-danger-9 fg-danger-contrast`. [`generated/nowind.defaults.manifest.json`](generated/nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
+The `nowind.defaults` layer sits after `nowind.reset` and before `nowind.styles`, so your own CSS in `@layer nowind.styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the recipes, or `bg-danger-9 fg-danger-contrast`. [`generated/nowind.defaults.manifest.json`](generated/nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
 
 ## Recipes
 
@@ -428,7 +428,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
 
-Each is generated from its utility stack and checked to render the same in every state; [`generated/nowind.recipes.manifest.json`](generated/nowind.recipes.manifest.json) lists every recipe. They sit in a `recipes` layer that comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
+Each is generated from its utility stack and checked to render the same in every state; [`generated/nowind.recipes.manifest.json`](generated/nowind.recipes.manifest.json) lists every recipe. They sit in the `nowind.recipes` layer, which comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
 
 ## Check your page
 

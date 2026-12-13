@@ -32,10 +32,10 @@ const theme = inline(join(root, "src/theme.css"));
 // The layer order statement opens each layer file; the bundle declares it once, first, before any layered rule.
 const layerFile = (name) => {
   const css = stripComments(readFileSync(join(root, name), "utf8"));
-  const m = css.match(/@layer\s+[\w\s,-]+;/);
+  const m = css.match(/@layer\s+nowind\.reset\b[\w\s,.-]*;/);
   if (!m) throw new Error(`${name} has no @layer order statement`);
   const rest = css.replace(m[0], "");
-  const sub = rest.match(/@layer\s+nowind\.[\w\s,.-]+;/);
+  const sub = rest.match(/@layer\s+nowind\.utilities\.[\w\s,.-]+;/);
   if (!sub) throw new Error(`${name} has no nowind sublayer order statement`);
   return { order: m[0] + "\n" + sub[0], body: rest.replace(sub[0], "") };
 };

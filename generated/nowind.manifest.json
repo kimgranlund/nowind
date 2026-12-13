@@ -3,7 +3,7 @@
   "generated": "scripts/utilities.mjs",
   "description": "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   "setup": {
-    "order": "@layer reset, defaults, styles, recipes, nowind; (declared at the top of generated/nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
+    "order": "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
     "link": [
       "dist/nowind.min.css"
     ],
@@ -12,7 +12,7 @@
       "generated/nowind.css"
     ],
     "bundle": "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: src/theme.css with every @import inlined, then this file. Run it after this script.",
-    "rule": "Put your own global CSS in @layer styles. Unlayered CSS beats every utility."
+    "rule": "Put your own global CSS in @layer nowind.styles. Unlayered CSS beats every utility."
   },
   "counts": {
     "classes": 3189,
@@ -21,7 +21,7 @@
     "group": 108,
     "responsive": 2525,
     "container": 1290,
-    "bytes": 592901
+    "bytes": 592963
   },
   "naming": "property-value, as Prewind and Tailwind: p-md, gap-lg, bg-solid-accent-1. Colour classes take the token name without --; text-color roles are the token name alone (fg-weak, fg-accent-1).",
   "variants": {

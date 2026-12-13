@@ -1,7 +1,7 @@
-@layer reset, defaults, styles, recipes, nowind;
-@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
 
-@layer nowind.base {
+@layer nowind.utilities.base {
   .text-kicker-sm { font-size: var(--kicker-sm); line-height: calc(var(--kicker-sm) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform); }
   .text-kicker-md { font-size: var(--kicker-md); line-height: calc(var(--kicker-md) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform); }
   .text-display-sm { font-size: var(--display-sm); line-height: var(--display-sm--line-height); font-weight: var(--display-sm--font-weight); font-family: var(--display-sm--font-family); letter-spacing: var(--display-sm--letter-spacing); --_tracking: var(--display-sm--letter-spacing); }
@@ -138,7 +138,7 @@
   .h-header > .h-full { height: auto; align-self: stretch; }
   .h-header > .h-full:not(.aspect-square) { min-height: 0; }
 }
-@layer nowind.bp-sm {
+@layer nowind.utilities.bp-sm {
   @media (min-width: 640px) {
     .sm\:p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
     .sm\:px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -167,7 +167,7 @@
     .sm\:max-w-measure { max-width: var(--shell-measure); }
   }
 }
-@layer nowind.bp-md {
+@layer nowind.utilities.bp-md {
   @media (min-width: 768px) {
     .md\:p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
     .md\:px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -196,7 +196,7 @@
     .md\:max-w-measure { max-width: var(--shell-measure); }
   }
 }
-@layer nowind.bp-lg {
+@layer nowind.utilities.bp-lg {
   @media (min-width: 1024px) {
     .lg\:p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
     .lg\:px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -225,7 +225,7 @@
     .lg\:max-w-measure { max-width: var(--shell-measure); }
   }
 }
-@layer nowind.bp-xl {
+@layer nowind.utilities.bp-xl {
   @media (min-width: 1280px) {
     .xl\:p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
     .xl\:px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -254,7 +254,7 @@
     .xl\:max-w-measure { max-width: var(--shell-measure); }
   }
 }
-@layer nowind.bp-2xl {
+@layer nowind.utilities.bp-2xl {
   @media (min-width: 1536px) {
     .\32 xl\:p-surface { padding: calc(var(--surface-padding) - var(--border-width)); --_inset: calc(var(--surface-padding) - var(--border-width)); }
     .\32 xl\:px-surface { padding-inline: calc(var(--surface-padding) - var(--border-width)); }
@@ -283,7 +283,7 @@
     .\32 xl\:max-w-measure { max-width: var(--shell-measure); }
   }
 }
-@layer nowind.cq-sm {
+@layer nowind.utilities.cq-sm {
   @container (min-width: 384px) {
     .\@sm\:gap-field { gap: var(--field-gap); }
     .\@sm\:gap-row { gap: var(--row-gap); }
@@ -294,7 +294,7 @@
     .\@sm\:gap-x-grid { column-gap: var(--grid-gutter); }
   }
 }
-@layer nowind.cq-md {
+@layer nowind.utilities.cq-md {
   @container (min-width: 448px) {
     .\@md\:gap-field { gap: var(--field-gap); }
     .\@md\:gap-row { gap: var(--row-gap); }
@@ -305,7 +305,7 @@
     .\@md\:gap-x-grid { column-gap: var(--grid-gutter); }
   }
 }
-@layer nowind.cq-lg {
+@layer nowind.utilities.cq-lg {
   @container (min-width: 512px) {
     .\@lg\:gap-field { gap: var(--field-gap); }
     .\@lg\:gap-row { gap: var(--row-gap); }
@@ -316,7 +316,7 @@
     .\@lg\:gap-x-grid { column-gap: var(--grid-gutter); }
   }
 }
-@layer nowind.cq-xl {
+@layer nowind.utilities.cq-xl {
   @container (min-width: 576px) {
     .\@xl\:gap-field { gap: var(--field-gap); }
     .\@xl\:gap-row { gap: var(--row-gap); }
@@ -327,7 +327,7 @@
     .\@xl\:gap-x-grid { column-gap: var(--grid-gutter); }
   }
 }
-@layer nowind.cq-2xl {
+@layer nowind.utilities.cq-2xl {
   @container (min-width: 672px) {
     .\@2xl\:gap-field { gap: var(--field-gap); }
     .\@2xl\:gap-row { gap: var(--row-gap); }
@@ -338,7 +338,7 @@
     .\@2xl\:gap-x-grid { column-gap: var(--grid-gutter); }
   }
 }
-@layer nowind.state {
+@layer nowind.utilities.state {
   @media (hover: hover) {
     .hover\:bg-scrim:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--scrim); }
     .hover\:bg-inverse:hover:where(:not(:disabled, [aria-disabled="true"])) { background-color: var(--bg-inverse); }

@@ -1,5 +1,5 @@
-@layer reset, defaults, styles, recipes, nowind;
-@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
 
 @property --_wash { syntax: "*"; inherits: false; }
 
@@ -7,7 +7,7 @@
 
 @property --first-line { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
-@layer reset {
+@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea, select) { border-width: var(--border-width); border-color: var(--border-weak); }

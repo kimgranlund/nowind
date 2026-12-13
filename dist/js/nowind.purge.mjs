@@ -372,7 +372,7 @@ function selfTest() {
   const kept = stylesheetClasses(once);
   for (const c of ["flex", "md:grid", "gap-4", "hover:fg-accent-1-11", "p-0.5", "start-(--x)", "h-8", "px-4", "rounded-sm"]) ok(kept.has(c), `a page's class is kept: ${c}`);
   for (const c of ["block", "p-4", "hover:fg-accent-1-12", "lg:grid"]) ok(!kept.has(c), `an unused class is dropped: ${c}`);
-  ok(once.startsWith("@layer reset,defaults,styles,recipes,nowind;"), "the layer order statement stays first");
+  ok(once.startsWith("@layer nowind.reset,nowind.defaults,nowind.styles,nowind.recipes,nowind.utilities;"), "the layer order statement stays first");
   ok(/--accent-1-9:/.test(once), "the theme's tokens stay");
   ok(once.length < core.length / 3, `the page's stylesheet is a fraction of the core (${once.length} of ${core.length} bytes)`);
   ok([...contentCandidates("{?item.count:pe-1:pe-4}")].includes("pe-4"), "a class inside a template's choice is found");

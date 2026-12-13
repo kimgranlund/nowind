@@ -1,7 +1,7 @@
-@layer reset, defaults, styles, recipes, nowind;
-@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
 
-@layer reset {
+@layer nowind.reset {
   :where(:not(select):is(.h-6, .min-h-6, .h-7, .min-h-7, .btn, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-6, .min-h-6, .h-7, .min-h-7, .btn, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11):not(:has(> *)) { text-box: trim-both cap alphabetic; }
   :where(:not(select):is(.h-6, .min-h-6, .h-7, .min-h-7, .btn, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
   :where(:is(button, a).px-0.border-0.btn-ghost:focus-visible) { outline: none; position: relative; }
@@ -51,11 +51,11 @@
   :where(:not(select):is(.h-6, .min-h-6, .h-7, .min-h-7, .menu-item, .min-h-8, .h-9, .min-h-9, .h-10, .min-h-10, .h-11, .min-h-11, .size-6, .size-7, .size-8, .size-9, .size-10, .size-11)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
 }
 
-@layer defaults {
+@layer nowind.defaults {
   :where(.field) > :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea) { border-radius: 0; }
 }
 
-@layer recipes {
+@layer nowind.recipes {
   .btn { padding-inline: calc(var(--spacing) * 4); height: calc(var(--spacing) * 8); display: inline-flex; justify-content: center; align-items: center; font-size: var(--text-base); line-height: var(--_leading, var(--text-base--line-height)); font-weight: var(--font-weight-medium); border-width: var(--border-width); --_bw: var(--border-width); border-radius: var(--radius-sm); --_nest: max(0px, calc(var(--radius-sm) - var(--_inset) - var(--_bw))); cursor: pointer; isolation: isolate; }
   :where(.btn) { position: relative; }
   .btn::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; transition-duration: var(--_duration, var(--motion-duration)); transition-timing-function: var(--_ease, var(--motion-easing)); }
@@ -191,7 +191,7 @@
   .alert-danger { background-color: var(--danger-3); border-color: var(--danger-6); }
 }
 
-@layer nowind.base {
+@layer nowind.utilities.base {
   .field > .select-base::picker(select) { position-anchor: --nw-field; }
   .select option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); }
   .select option::checkmark { content: ""; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }

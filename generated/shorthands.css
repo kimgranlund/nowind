@@ -1,12 +1,12 @@
-@layer reset, defaults, styles, recipes, nowind;
-@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
 
-@layer reset {
+@layer nowind.reset {
   :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .size-control, .size-nested, .control-square-sm, .control-square-lg)) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(.h-control, .h-nested, .control-sm, .control-lg):not(:has(> *)) { text-box: trim-both cap alphabetic; }
   :where(:not(select):is(.h-control, .h-nested, .control-sm, .control-lg, .size-control, .size-nested, .control-square-sm, .control-square-lg)) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }
   :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }
 }
-@layer nowind.base {
+@layer nowind.utilities.base {
   .rounded-control-sm { border-radius: var(--radius-control-sm); --_nest: max(0px, calc(var(--radius-control-sm) - var(--_inset) - var(--_bw))); }
   .rounded-control-lg { border-radius: var(--radius-control-lg); --_nest: max(0px, calc(var(--radius-control-lg) - var(--_inset) - var(--_bw))); }
   .h-control { min-height: var(--control-height); }
@@ -67,7 +67,7 @@
   .px-nested:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(--nested-icon-padding); }
   @supports selector(::-webkit-calendar-picker-indicator) { input.px-nested:where(:is(.h-nested, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])) { padding-inline-end: 0; } input.px-nested:where(:is(.h-nested, .h-full):is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]))::-webkit-calendar-picker-indicator { inline-size: calc(var(--nested-height) - 2 * var(--border-width)); block-size: calc(var(--nested-height) - 2 * var(--border-width)); padding: calc((var(--nested-height) - 2 * var(--border-width) - var(--icon-md)) / 2); } }
 }
-@layer nowind.bp-sm {
+@layer nowind.utilities.bp-sm {
   @media (min-width: 640px) {
     .sm\:px-control { padding-inline: var(--control-padding); }
     .sm\:px-nested { padding-inline: var(--nested-padding); }
@@ -75,7 +75,7 @@
     .sm\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.bp-md {
+@layer nowind.utilities.bp-md {
   @media (min-width: 768px) {
     .md\:px-control { padding-inline: var(--control-padding); }
     .md\:px-nested { padding-inline: var(--nested-padding); }
@@ -83,7 +83,7 @@
     .md\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.bp-lg {
+@layer nowind.utilities.bp-lg {
   @media (min-width: 1024px) {
     .lg\:px-control { padding-inline: var(--control-padding); }
     .lg\:px-nested { padding-inline: var(--nested-padding); }
@@ -91,7 +91,7 @@
     .lg\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.bp-xl {
+@layer nowind.utilities.bp-xl {
   @media (min-width: 1280px) {
     .xl\:px-control { padding-inline: var(--control-padding); }
     .xl\:px-nested { padding-inline: var(--nested-padding); }
@@ -99,7 +99,7 @@
     .xl\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.bp-2xl {
+@layer nowind.utilities.bp-2xl {
   @media (min-width: 1536px) {
     .\32 xl\:px-control { padding-inline: var(--control-padding); }
     .\32 xl\:px-nested { padding-inline: var(--nested-padding); }
@@ -107,31 +107,31 @@
     .\32 xl\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.cq-sm {
+@layer nowind.utilities.cq-sm {
   @container (min-width: 384px) {
     .\@sm\:gap-gutter { gap: var(--gutter); }
     .\@sm\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.cq-md {
+@layer nowind.utilities.cq-md {
   @container (min-width: 448px) {
     .\@md\:gap-gutter { gap: var(--gutter); }
     .\@md\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.cq-lg {
+@layer nowind.utilities.cq-lg {
   @container (min-width: 512px) {
     .\@lg\:gap-gutter { gap: var(--gutter); }
     .\@lg\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.cq-xl {
+@layer nowind.utilities.cq-xl {
   @container (min-width: 576px) {
     .\@xl\:gap-gutter { gap: var(--gutter); }
     .\@xl\:gap-gutter-half { gap: calc(var(--gutter) / 2); }
   }
 }
-@layer nowind.cq-2xl {
+@layer nowind.utilities.cq-2xl {
   @container (min-width: 672px) {
     .\@2xl\:gap-gutter { gap: var(--gutter); }
     .\@2xl\:gap-gutter-half { gap: calc(var(--gutter) / 2); }

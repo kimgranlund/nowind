@@ -272,7 +272,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   }
 
   // 0b. The packs: the core (reset, defaults, generated/nowind.css) names no class the roles or shorthands pack ships, so a page
-  // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind,
+  // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind.utilities,
   // where it would beat every sublayer. Every height on the control ladder trims its label and counts as a control in
   // the audits, so a size added to the ladder can't miss one of the lists (h-9 once did).
   {
@@ -286,7 +286,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
       if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in scripts/utilities.mjs), or give the core list numeric classes only.`);
     }
     for (const f of ["generated/nowind.css", "generated/roles.css", "generated/shorthands.css"]) {
-      if (/^@layer nowind \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
+      if (/^@layer nowind(\.utilities)? \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind.utilities, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
     }
     // A recipe whose stack sets a height is exempt from the defaults' minimum height (HAS_HEIGHT), as the h-* stack is,
     // or the recipe renders taller than its stack.
@@ -347,6 +347,26 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const css = readFileSync(file, "utf8");
     if (/\/\*/.test(css)) errors.push(`${rel(file)}: has a comment. Fix: move the note into its manifest.`);
     if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
+  }
+
+  // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
+  // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
+  // declares a bare reset, defaults, styles, recipes or utilities layer. The theme and the fonts are unlayered.
+  {
+    const steps = ["sm", "md", "lg", "xl", "2xl"];
+    const order = "@layer nowind.reset,nowind.defaults,nowind.styles,nowind.recipes,nowind.utilities;"
+      + `@layer ${["base", ...steps.map((b) => `bp-${b}`), ...steps.map((c) => `cq-${c}`), "scroll", "state"].map((x) => `nowind.utilities.${x}`).join(",")};`;
+    const flat = (css) => css.replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1").trimStart();
+    const layerFiles = ["generated/reset.css", "generated/defaults.css", "generated/nowind.css", "generated/roles.css", "generated/shorthands.css",
+      ...walk(join(root, "dist")).filter((p) => p.endsWith(".css")).map(rel).filter((f) => !["dist/nowind.theme.min.css", "dist/nowind.fonts.css", "dist/nowind.fonts.local.css"].includes(f))];
+    for (const f of layerFiles) {
+      if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node scripts/utilities.mjs, bundle.mjs, recipes.mjs).`);
+    }
+    const css = [...new Set([...ownCss(root), ...["generated/roles.css", "generated/shorthands.css", "examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
+    for (const file of css) {
+      const bare = readFileSync(file, "utf8").match(/@layer\s+(?:[\w.-]+\s*,\s*)*(reset|defaults|styles|recipes|utilities)\b(?![\w.-])/);
+      if (bare) errors.push(`${rel(file)}: declares a bare @layer ${bare[1]}, outside the nowind layer, so it merges with any page's own ${bare[1]} layer. Fix: name it nowind.${bare[1]}.`);
+    }
   }
 
   // 3. Every concrete token a manifest names is defined in the CSS.
@@ -780,12 +800,14 @@ const BREAKS = [
   ["local fonts behind the import", "src/fonts.css", (s) => s.replace("&family=IBM+Plex+Mono:wght@400;500", "&family=IBM+Plex+Mono:wght@400;500&family=Roboto"), "but src/fonts.css imports"],
   ["local Inter Field off src/fonts.css", "generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
   ["Inter Field off Inter's baseline", "src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
-  ["core names a pack class", "generated/nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "generated/nowind.css: names .control-sm"],
+  ["core names a pack class", "generated/nowind.css", (s) => s.replace("@layer nowind.utilities.base {", "@layer nowind.utilities.base {\n  .control-sm { padding: 0; }"), "generated/nowind.css: names .control-sm"],
   ["recipe the height defaults miss", "generated/defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
   ["role class with no preview", "site/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
   ["pack linked before the core", "site/docs/roles.html", (s) => s.replace('<link rel="stylesheet" href="../../generated/roles.css">\n', "").replace('<link rel="stylesheet" href="../../src/fonts.css">', '<link rel="stylesheet" href="../../generated/roles.css">\n<link rel="stylesheet" href="../../src/fonts.css">'), "links generated/roles.css before generated/nowind.css"],
   ["relief shown nowhere", "site/docs/materials.html", (s) => s.replaceAll("relief-etched ", ""), "shows no part with .relief-etched"],
-  ["rule outside a sublayer", "generated/roles.css", (s) => s + "@layer nowind {\n  .x-test { color: red; }\n}\n", "generated/roles.css: has rules directly in @layer nowind"],
+  ["rule outside a sublayer", "generated/roles.css", (s) => s + "@layer nowind.utilities {\n  .x-test { color: red; }\n}\n", "generated/roles.css: has rules directly in @layer nowind.utilities"],
+  ["bare layer outside nowind", "generated/shorthands.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "generated/shorthands.css: declares a bare @layer styles"],
+  ["layer order not nested", "dist/nowind.roles.min.css", (s) => s.replace("nowind.utilities.base,", "nowind.base,"), "dist/nowind.roles.min.css: doesn't open with Nowind's nested layer order"],
   ["ladder height the reset doesn't trim", "generated/reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
   ["shorthand in an example", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm is in the shorthands pack"],
   ["ladder corner off its height", "site/components.html", (s) => s.replace("h-7 rounded-3.5 state", "h-7 rounded-sm state"), "control sm: corner rounded-sm"],

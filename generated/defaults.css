@@ -1,7 +1,7 @@
-@layer reset, defaults, styles, recipes, nowind;
-@layer nowind.base, nowind.bp-sm, nowind.bp-md, nowind.bp-lg, nowind.bp-xl, nowind.bp-2xl, nowind.cq-sm, nowind.cq-md, nowind.cq-lg, nowind.cq-xl, nowind.cq-2xl, nowind.scroll, nowind.state;
+@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;
+@layer nowind.utilities.base, nowind.utilities.bp-sm, nowind.utilities.bp-md, nowind.utilities.bp-lg, nowind.utilities.bp-xl, nowind.utilities.bp-2xl, nowind.utilities.cq-sm, nowind.utilities.cq-md, nowind.utilities.cq-lg, nowind.utilities.cq-xl, nowind.utilities.cq-2xl, nowind.utilities.scroll, nowind.utilities.state;
 
-@layer defaults {
+@layer nowind.defaults {
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]) { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap, var(--gutter)); padding-inline: var(--button-padding, var(--control-padding)); border: var(--border-width) solid var(--button-border, transparent); border-radius: var(--button-radius, var(--radius-sm)); background-color: var(--button-bg, var(--neutral-a2)); color: var(--button-fg, var(--fg)); font-weight: var(--button-weight, var(--font-weight-medium)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:not([class^="h-"], [class*=" h-"], [class*="min-h-"], [class*="size-"], [class~="control-sm"], [class~="control-lg"], [class*="control-square-"], [class*="btn"], [class*="segment"], [class*="field"], [class~="tab"], [class~="menu-item"], [class~="select"], [class~="select-sm"], [class~="select-lg"])) { min-block-size: var(--button-height, var(--control-height)); }
   :where(button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]):where(:has(> .icon)) { gap: 0; }

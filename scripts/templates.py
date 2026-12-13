@@ -654,7 +654,7 @@ def docs_home():
         section("start", "Start in one line",
             p("Link the minified bundle from the CDN. The link pins release __VERSION__, so your site won't change until you change the version."),
             code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">'),
-            callout("note", "Put your own CSS in <code>@layer styles</code>, so a utility class always wins over it.")),
+            callout("note", "Put your own CSS in <code>@layer nowind.styles</code>, so a utility class always wins over it.")),
         section("inside", "In the box", f'<dl class="flex flex-col max-w-text">\n{figs}\n          </dl>',
             '<p class="text-sm fg-neutral-11">Read from <code>generated/nowind.manifest.json</code>, the type-role manifest and the colour manifest when the pages are built.</p>'),
     ])
@@ -1226,7 +1226,7 @@ def resets_page():
                 p("The example below has no classes: it is what the reset and the element defaults give you together."),
                 *live("bare.html", BARE_DEMO, role_demo=True)),
         section("defaults", "Element defaults",
-                p("The <code>defaults</code> layer gives bare elements a finished look: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells. Structure does the rest, with no class anywhere: a <code>form</code> stacks its parts; a <code>div</code> of buttons becomes a row; <code>small</code> after a field is its help text; <code>role=\"status\"</code>, <code>\"alert\"</code> and <code>\"note\"</code> become info, danger and neutral notes; a <code>role=\"group\"</code> of <code>aria-pressed</code> buttons becomes a segmented control; and a classless <code>main</code> centres the page. <code>data-tone</code> (danger, accent, success, warning, info) tints a button or a note. A button with <code>type=\"submit\"</code> takes the primary fill. Nothing below carries a class."),
+                p("The <code>nowind.defaults</code> layer gives bare elements a finished look: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells. Structure does the rest, with no class anywhere: a <code>form</code> stacks its parts; a <code>div</code> of buttons becomes a row; <code>small</code> after a field is its help text; <code>role=\"status\"</code>, <code>\"alert\"</code> and <code>\"note\"</code> become info, danger and neutral notes; a <code>role=\"group\"</code> of <code>aria-pressed</code> buttons becomes a segmented control; and a classless <code>main</code> centres the page. <code>data-tone</code> (danger, accent, success, warning, info) tints a button or a note. A button with <code>type=\"submit\"</code> takes the primary fill. Nothing below carries a class."),
                 p("The defaults fill only what an element's classes leave unset, so a utility class still wins, and a utility-built control picks up a default for any property it doesn't set."),
                 *live("defaults.html", DEFAULTS_DEMO)),
         section("page", "Pages", p("A classless <code>main</code> centres the page and spaces its sections; a <code>header</code> in it is a row, title at the start and actions at the end; a <code>div</code> holding only a table scrolls sideways when narrow; and a button with an <code>aria-label</code> holding only an icon is square."),
@@ -1236,12 +1236,12 @@ def resets_page():
         section("tokens", "Default tokens", p("No token is declared, so each one is free to set. Its fallback resolves at the element, so it follows the element's scope and tier."),
                 table(["Token", "Fallback", "Use"], rows)),
         section("override", "Override a default",
-                p("Four ways, from widest to narrowest. A token on <code>:root</code> changes every element; on a region, only that region; a rule in <code>@layer styles</code> beats the defaults outright; a utility class changes one element."),
-                code("override.css", "CSS", ":root { --button-radius: 9999px; }               /* everywhere */\n.settings { --field-border: var(--border); }       /* one region */\n@layer styles { button { font-weight: 600; } }     /* beats the defaults layer */"),
+                p("Four ways, from widest to narrowest. A token on <code>:root</code> changes every element; on a region, only that region; a rule in <code>@layer nowind.styles</code> beats the defaults outright; a utility class changes one element."),
+                code("override.css", "CSS", ":root { --button-radius: 9999px; }               /* everywhere */\n.settings { --field-border: var(--border); }       /* one region */\n@layer nowind.styles { button { font-weight: 600; } }  /* beats the defaults layer */"),
                 code("override.html", "HTML", '<button class="rounded-none">Square</button>      <!-- one element: the class wins -->')),
         section("layers", "Layers",
-                p("Nowind declares <code>@layer reset, defaults, styles, recipes, nowind</code>. The reset sits in <code>reset</code> and the element defaults in <code>defaults</code>; put your own CSS in <code>styles</code>, where it beats both; the optional recipes fill <code>components</code>; the utilities in <code>nowind</code> win over all of them."),
-                code("layers.css", "CSS", "@layer styles {\n  .site-nav { display: flex; gap: var(--space-md); }\n}")),
+                p("Nowind declares <code>@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities</code>, all under one <code>nowind</code> layer, so your own <code>reset</code> or <code>styles</code> layer (or Tailwind's) never merges with one of Nowind's. The reset sits in <code>nowind.reset</code> and the element defaults in <code>nowind.defaults</code>; put your own CSS in <code>nowind.styles</code>, where it beats both; the optional recipes fill <code>nowind.recipes</code>; the utilities in <code>nowind.utilities</code> win over all of them. CSS outside any layer beats every layer."),
+                code("layers.css", "CSS", "@layer nowind.styles {\n  .site-nav { display: flex; gap: var(--space-md); }\n}")),
     ])
     return doc_page("resets.html", "Resets", art)
 
@@ -1257,7 +1257,7 @@ def recipes_page():
     art = "\n        ".join([
         page_head("Docs", "Recipes",
                   "The stacks that repeat most in the examples, as single classes in an optional second file. Each is written from its utility recipe and checked to render the same in every state, and any utility you add still wins. The rest of these docs show the utilities, so you can always see what a class is made of."),
-        section("link", "Link it", p("After the main stylesheet. The classes sit in a <code>recipes</code> layer that comes before the utilities."),
+        section("link", "Link it", p("After the main stylesheet. The classes sit in the <code>nowind.recipes</code> layer, which comes before the utilities."),
                 code("index.html", "HTML", '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.fonts.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.recipes.min.css">')),
         *demos,
         section("defaults", "Element defaults", p('For markup with no classes at all, the <a href="resets.html#defaults">Resets</a> page shows the <code>defaults</code> layer, which styles bare buttons, fields and tables from overridable tokens.')),

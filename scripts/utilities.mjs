@@ -727,7 +727,7 @@ const DEFAULTS_CSS = [
   `:where(button[data-tone]):where(:not(:disabled)):active { background-color: var(--_tone-solid-hover, ${DT["button-bg-active"]}); }`,
 ].map((r) => "  " + r).join("\n");
 
-const reset = `@layer reset {
+const reset = `@layer nowind.reset {
   :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea, select) { border-width: var(--border-width); border-color: var(--border-weak); }
@@ -967,14 +967,16 @@ const reset = `@layer reset {
 }
 `;
 
+// Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer never merges with one of them.
+const ORDER = "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities;\n";
 const out = [];
-out.push("@layer reset, defaults, styles, recipes, nowind;\n");
+out.push(ORDER);
 out.push("@property --_wash { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --_leading { syntax: \"*\"; inherits: false; }\n");
 out.push("@property --first-line { syntax: \"<length>\"; inherits: true; initial-value: 0px; }\n");
 out.push(reset);
-out.push(`\n@layer defaults {\n${DEFAULTS_CSS}\n}\n`);
-out.push("@layer nowind {");
+out.push(`\n@layer nowind.defaults {\n${DEFAULTS_CSS}\n}\n`);
+out.push("@layer nowind.utilities {");
 add("state", "isolation: isolate");
 for (const [c, d] of D) out.push(rule(c, d));
 
@@ -1254,9 +1256,8 @@ out.push("}");
 const css = out.join("\n") + "\n";
 // One file per layer: generated/reset.css, generated/defaults.css and generated/nowind.css (the utilities). Each opens with the full layer order, so
 // the parts cascade the same whichever order a page links them in.
-const ORDER = "@layer reset, defaults, styles, recipes, nowind;\n";
-const iDefaults = css.indexOf("\n@layer defaults {"), iNowind = css.indexOf("@layer nowind {");
-if (!css.startsWith(ORDER) || iDefaults < 0 || iNowind < 0) throw new Error("utilities: expected the layer order, then reset, defaults and nowind blocks");
+const iDefaults = css.indexOf("\n@layer nowind.defaults {"), iNowind = css.indexOf("@layer nowind.utilities {");
+if (!css.startsWith(ORDER) || iDefaults < 0 || iNowind < 0) throw new Error("utilities: expected the layer order, then nowind.reset, nowind.defaults and nowind.utilities blocks");
 const GROUPS = [
   ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|ps-control|pe-control|gap-gutter|gap-px)/.test(c)],
   ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
@@ -1274,7 +1275,7 @@ const GROUPS = [
 ];
 // ---- Packs: the core (generated/nowind.css) holds the utilities and the scopes; two opt-in files hold the rest, so a page that
 // writes only utilities carries none of them. generated/roles.css: the role classes (a colour role, a type role, a container
-// level, the shell, motion and marks), in the nowind layer beside the utilities. generated/shorthands.css: one class for what
+// level, the shell, motion and marks), in the nowind.utilities layer beside the utilities. generated/shorthands.css: one class for what
 // numeric utilities write out (control-sm, h-control, gap-gutter, the named space steps p-md, gap-sm), in the recipes
 // layer, so any utility beats a shorthand whatever order the files are linked in. Every rule that names a pack class
 // goes with it, variants included, so the core names none.
@@ -1306,13 +1307,13 @@ const packOfRule = (line) => {
   if (found.size > 1) throw new Error(`utilities: a rule names classes from two packs: ${line.trim().slice(0, 160)}`);
   return [...found][0] || "core";
 };
-// Sublayers of nowind, so the core and the packs cascade as one file did: each kind of rule has its own sublayer, in
+// Sublayers of nowind.utilities, so the core and the packs cascade as one file did: each kind of rule has its own sublayer, in
 // the order one file gave it. A pack's base classes sit in base after the core's (a page links packs after the core),
 // as they sat late in the one file, so a compound rule (.control-sm > .icon) still wins by specificity; a breakpoint
 // variant beats every base class and the smaller breakpoints, from any file; interaction states (hover, focus, aria
 // states, group) come last, as their higher specificity made them win before.
 const SUB = ["base", ...BREAKPOINTS.map(([b]) => `bp-${b}`), ...CONTAINERS.map(([c]) => `cq-${c}`), "scroll", "state"];
-const SUB_ORDER = `@layer ${SUB.map((x) => `nowind.${x}`).join(", ")};\n`;
+const SUB_ORDER = `@layer ${SUB.map((x) => `nowind.utilities.${x}`).join(", ")};\n`;
 const STATE_PREFIX = /^(hover|active|focus-visible|focus-within|has-focus|selected|current|pressed|expanded|open|invalid|has-invalid|has-checked|disabled|group-hover|group-focus-within|group-open)$/;
 const subOf = (chain, line) => {
   for (const w of chain) {
@@ -1334,7 +1335,7 @@ function splitPacks(block) {
   const files = { core: [], roles: [], shorthands: [] }, stack = [];
   for (const line of block.split("\n")) {
     const t = line.trim();
-    if (!t || t === "@layer nowind {") continue;
+    if (!t || t === "@layer nowind.utilities {") continue;
     if (t.endsWith("{") && !t.includes("}")) { stack.push(line); continue; }
     if (t === "}") { if (stack.length) stack.pop(); continue; }
     const p = packOfRule(line);
@@ -1348,7 +1349,7 @@ const emitPack = (items) => {
   for (const sub of SUB) {
     const mine = items.filter((x) => x.sub === sub);
     if (!mine.length) continue;
-    out.push(`@layer nowind.${sub} {`);
+    out.push(`@layer nowind.utilities.${sub} {`);
     let open = [];
     for (const { chain, rule } of mine) {
       if (chain.join("\n") !== open.join("\n")) { open.forEach(() => out.push("  }")); open = chain; open.forEach((w) => out.push(w)); }
@@ -1366,18 +1367,18 @@ writeFileSync(join(root, "generated/defaults.css"), ORDER + SUB_ORDER + "\n" + c
 writeFileSync(join(root, "generated/nowind.css"), pack(parts.core));
 writeFileSync(join(root, "generated/roles.css"), pack(parts.roles));
 const shorthandExtra = [...TRIM_RULES(H_ALL, [...H_ALL, ...SIZE_ALL]), `  :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }`];
-writeFileSync(join(root, "generated/shorthands.css"), pack(parts.shorthands, ["@layer reset {", ...shorthandExtra, "}"]));
+writeFileSync(join(root, "generated/shorthands.css"), pack(parts.shorthands, ["@layer nowind.reset {", ...shorthandExtra, "}"]));
 
 const manifest = {
   file: "generated/nowind.css",
   generated: "scripts/utilities.mjs",
   description: "Prewind-style utility classes over the Nowind theme, with Tailwind v4 names where they overlap. One plain stylesheet, no build step for consumers: every class already exists. Regenerate after changing theme tokens, then rebuild the bundle.",
   setup: {
-    order: "@layer reset, defaults, styles, recipes, nowind; (declared at the top of generated/nowind.css; defaults styles bare elements, and your CSS in styles beats it; recipes is empty unless dist/nowind.recipes.css is linked)",
+    order: "@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; (declared at the top of every layer file, with the utilities' sublayers after it; every layer sits under one nowind layer, so a page's own reset or styles layer never merges with Nowind's; nowind.defaults styles bare elements, and your CSS in nowind.styles beats it; nowind.recipes is empty unless dist/nowind.recipes.css is linked)",
     link: ["dist/nowind.min.css"],
     linkWhileDeveloping: ["src/theme.css", "generated/nowind.css"],
     bundle: "node scripts/bundle.mjs writes dist/nowind.bundle.css and dist/nowind.min.css: src/theme.css with every @import inlined, then this file. Run it after this script.",
-    rule: "Put your own global CSS in @layer styles. Unlayered CSS beats every utility.",
+    rule: "Put your own global CSS in @layer nowind.styles. Unlayered CSS beats every utility.",
   },
   counts: { classes: D.size, hover: HOVER.length, state: STATES.reduce((n, [, , l]) => n + l.length, 0), group: GROUP_CLASSES.length * GROUP_VARIANTS.length, responsive: LAYOUT.length * BREAKPOINTS.length, container: CQ_LAYOUT.length * CONTAINERS.length, bytes: Buffer.byteLength(css) },
   naming: "property-value, as Prewind and Tailwind: p-md, gap-lg, bg-solid-accent-1. Colour classes take the token name without --; text-color roles are the token name alone (fg-weak, fg-accent-1).",
@@ -1461,9 +1462,9 @@ manifest.packs = {
 writeFileSync(join(root, "generated/nowind.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 writeFileSync(join(root, "generated/nowind.defaults.manifest.json"), JSON.stringify({
   generated: "by scripts/utilities.mjs; edit DEFAULT_TOKENS there, not this file",
-  description: "Element defaults, in the defaults layer (after reset, before styles): buttons, text fields, selects, textareas, checkboxes, radios, sliders, links, labels, table cells and dialogs take styled defaults wherever they are. Classless structure is styled too: main (the page), form (stacked parts), a div of buttons (a row), small after a field (help), role status, alert and note (notes), a role group of aria-pressed buttons (segmented), and data-tone on a button or note. Each value reads a token with a fallback; the tokens are not declared anywhere, so setting one on :root or on any region takes effect, and the fallback follows the element's scope and tier. Your CSS in @layer styles beats the defaults, and so does any utility class. Every selector is :where(), so a utility class on the element always wins; the defaults fill only the properties its classes leave unset, so a utility-built control inside the region can still pick up a default it does not set. A button takes the primary fill only with an explicit type=submit; an untyped button in a form submits but stays neutral.",
+  description: "Element defaults, in the nowind.defaults layer (after nowind.reset, before nowind.styles): buttons, text fields, selects, textareas, checkboxes, radios, sliders, links, labels, table cells and dialogs take styled defaults wherever they are. Classless structure is styled too: main (the page), form (stacked parts), a div of buttons (a row), small after a field (help), role status, alert and note (notes), a role group of aria-pressed buttons (segmented), and data-tone on a button or note. Each value reads a token with a fallback; the tokens are not declared anywhere, so setting one on :root or on any region takes effect, and the fallback follows the element's scope and tier. Your CSS in @layer styles beats the defaults, and so does any utility class. Every selector is :where(), so a utility class on the element always wins; the defaults fill only the properties its classes leave unset, so a utility-built control inside the region can still pick up a default it does not set. A button takes the primary fill only with an explicit type=submit; an untyped button in a form submits but stays neutral.",
   interface: { note: "Every token here is an input: set it on :root or a region. See interface in src/theme/theme.colors.manifest.json for the deprecation rule.", inputs: DEFAULT_TOKENS.map(([token]) => `--${token}`), public: [] },
-  layer: "defaults",
+  layer: "nowind.defaults",
   tokens: DEFAULT_TOKENS.map(([token, fallback, use]) => ({ token: `--${token}`, fallback, use })),
 }, null, 2) + "\n");
 

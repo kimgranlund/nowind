@@ -490,7 +490,7 @@ async function main() {
       await go(`${BASE}/site/components.html`);
       const before = await vocabularyPage(send, sessionId), clean = before.length === 0;
       if (!clean) console.error("vocabulary before the break:", JSON.stringify(before.slice(0, 3)));
-      await ev(`(() => { const s = document.createElement("style"); s.id = "nwt-v"; s.textContent = "@layer recipes { .btn { padding-inline: 3px !important; } }"; document.head.append(s); return 1; })()`);
+      await ev(`(() => { const s = document.createElement("style"); s.id = "nwt-v"; s.textContent = "@layer nowind.recipes { .btn { padding-inline: 3px !important; } }"; document.head.append(s); return 1; })()`);
       const got = (await vocabularyPage(send, sessionId)).some((f) => f.rule === "equivalence");
       res.equivalence = !clean ? "already reported before the break" : got ? "caught" : "missed";
     }

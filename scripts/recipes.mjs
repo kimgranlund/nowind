@@ -2,7 +2,7 @@
 // Recipes: each is a recipe of Nowind utility classes, written out by copying every utility rule the recipe
 // uses (pseudo-states, variants and media queries included) under the new class. A recipe is therefore the
 // same as its utility stack, by construction. They ship in their own file, dist/nowind.recipes.css, in the
-// `recipes` layer, which the main bundle orders before `nowind`, so any utility on the element still wins.
+// `nowind.recipes` layer, which the main bundle orders before `nowind.utilities`, so any utility on the element still wins.
 // Writes dist/nowind.recipes.css, its minified copy and nowind.recipes.manifest.json.
 // Usage: node scripts/recipes.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -100,12 +100,12 @@ function inWhere(sel, tokens, name) {
 const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { if (sel[i] === "(") d++; else if (sel[i] === ")") d--; else if (sel[i] === "," && !d) { parts.push(sel.slice(s, i).trim()); s = i + 1; } } parts.push(sel.slice(s).trim()); return parts; };
 
 const tree = ["generated/reset.css", "generated/defaults.css", "generated/nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
-// The utilities sit in nowind's sublayers (nowind.base, nowind.bp-md, nowind.state …), in cascade order: read them as one list.
-const nowindLayers = tree.filter((n) => n.type === "at" && /^@layer nowind\.[\w-]+$/.test(n.head));
+// The utilities sit in nowind.utilities' sublayers (nowind.utilities.base, .bp-md, .state …), in cascade order: read them as one list.
+const nowindLayers = tree.filter((n) => n.type === "at" && /^@layer nowind\.utilities\.[\w-]+$/.test(n.head));
 const utilities = nowindLayers.length ? { kids: nowindLayers.flatMap((n) => n.kids) } : null;
 const SUB_ORDER = readFileSync(join(root, "generated/nowind.css"), "utf8").split("\n")[1];
-const reset = tree.find((n) => n.type === "at" && n.head === "@layer reset");
-const defaults = tree.find((n) => n.type === "at" && n.head === "@layer defaults");  // any rule there keyed on a recipe class follows the class (none today: its rules are on elements)
+const reset = tree.find((n) => n.type === "at" && n.head === "@layer nowind.reset");
+const defaults = tree.find((n) => n.type === "at" && n.head === "@layer nowind.defaults");  // any rule there keyed on a recipe class follows the class (none today: its rules are on elements)
 if (!utilities || !reset || !defaults) throw new Error("recipes: generated/reset.css, generated/defaults.css and generated/nowind.css each need their @layer block");
 
 const defined = new Set();
@@ -113,7 +113,7 @@ const walk = (nodes, fn) => nodes.forEach((n) => n.type === "at" ? walk(n.kids, 
 const unesc = (c) => c.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
 walk(utilities.kids, (r) => { for (const m of r.head.matchAll(/\.((?:[\w-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)) defined.add(unesc(m[1])); });
 
-// A rule that styles a child of the class (.h-nested > .icon) must stay in the nowind layer, where it outranks the
+// A rule that styles a child of the class (.h-nested > .icon) must stay in the nowind.utilities layer, where it outranks the
 // child's own utilities (icon-sm) as it does for the stack; rules on the element itself go in recipes.
 const flat = (sel) => { let o = "", d = 0; for (const ch of sel) { if (ch === "(") d++; if (!d) o += ch; if (ch === ")") d--; } return o; };
 const targetsChild = (sel, name) => new RegExp(`\\.${name}(?![\\w-])[^\\s>+~]*\\s*[>+~\\s]\\s*[^\\s]`).test(flat(sel));
@@ -180,7 +180,8 @@ for (const parent of RECIPES) for (const child of RECIPES) {
 }
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
-const css = `@layer reset, defaults, styles, recipes, nowind;\n${SUB_ORDER}\n${block("reset", resetRules)}${block("defaults", defaultRules)}${block("recipes", sections)}${block("nowind.base", childRules)}`;
+const ORDER = readFileSync(join(root, "generated/nowind.css"), "utf8").split("\n")[0];
+const css = `${ORDER}\n${SUB_ORDER}\n${block("nowind.reset", resetRules)}${block("nowind.defaults", defaultRules)}${block("nowind.recipes", sections)}${block("nowind.utilities.base", childRules)}`;
 const min = css.replace(/\s+/g, " ").replace(/\s*([{};])\s*/g, "$1").replace(/;}/g, "}").replace(/,\s+(?![^(]*\))/g, ",").trim() + "\n";
 let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("recipes: unbalanced braces"); }
 if (depth) throw new Error("recipes: unbalanced braces");
@@ -200,7 +201,7 @@ writeFileSync(join(root, "dist/nowind.recipes.min.css"), min);
 writeFileSync(join(root, "generated/nowind.recipes.manifest.json"), JSON.stringify({
   generated: "by scripts/recipes.mjs; edit the RECIPES there, not this file",
   description: "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
-  layer: "recipes (declared between styles and nowind)",
+  layer: "nowind.recipes (declared between nowind.styles and nowind.utilities)",
   classes: manifest,
 }, null, 2) + "\n");
 console.log(`dist/nowind.recipes.css  ${RECIPES.length} classes, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB (${(gzipSync(min).length / 1024).toFixed(1)} KiB gzip minified)`);
