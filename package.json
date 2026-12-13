@@ -48,6 +48,7 @@
       "default": "./dist/js/nowind.plugins.mjs"
     },
     "./lint": "./dist/js/nowind.lint.mjs",
+    "./tokens.json": "./dist/nowind.tokens.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
@@ -61,6 +62,7 @@
     "dist/nowind.fonts.css",
     "dist/nowind.fonts.local.css",
     "dist/fonts/",
+    "dist/nowind.tokens.json",
     "dist/js/",
     "dist/manifests/",
     "dist/vscode/",

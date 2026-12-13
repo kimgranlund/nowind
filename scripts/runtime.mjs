@@ -4,8 +4,9 @@
 // nowind.lint.mjs), dist/manifests/ (every manifest a tool reads: classes, recipes, defaults and the theme's, listed in
 // index.json) and dist/vscode/. For nowind-a2ui, in a2ui/dist/: js/ (the A2UI runtime, a2ui.js, with the modules it
 // imports, and the same runtime in one file), nowind.catalog.json (the A2UI catalog with every contract embedded, so the
-// runtime loads it in one request), its runtime copy and manifests/components.manifest.json.
-// Run it after a2ui.mjs and templates.py, which write the catalog and the class and component manifests.
+// runtime loads it in one request), its runtime copy and manifests/components.manifest.json. Also dist/nowind.tokens.json (the token interface as DTCG
+// tokens, a copy of generated/nowind.tokens.json).
+// Run it after a2ui.mjs, tokens.mjs and templates.py, which write the catalog, the tokens and the class and component manifests.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,6 +103,9 @@ const index = MANIFESTS.map((p) => {
 });
 put("manifests/index.json", JSON.stringify({ description: "Nowind's manifests: what each token, class and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.", manifests: index }, null, 2) + "\n");
 
+// The token interface as DTCG tokens, for design tools: a copy of what scripts/tokens.mjs writes.
+put("nowind.tokens.json", read("generated/nowind.tokens.json"));
+
 // VS Code's HTML custom data: every base class as a value of class, with what it declares and its docs page, so the
 // editor completes and explains Nowind's classes (html.customData in a workspace's settings).
 {
@@ -112,4 +116,4 @@ put("manifests/index.json", JSON.stringify({ description: "Nowind's manifests: w
   }));
   put("vscode/nowind.html-data.json", JSON.stringify({ version: 1.1, globalAttributes: [{ name: "class", description: "Nowind classes: base classes only; variants (hover:, md:, …) prefix them.", valueSet: "nowind" }], valueSets: [{ name: "nowind", values }] }) + "\n");
 }
-console.log(`dist/js: nowind.lens.js, nowind.purge.mjs, nowind.plugins.mjs, nowind.lint.mjs; dist/manifests: ${index.length} + index.json; dist/vscode/nowind.html-data.json; a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs; a2ui/dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded, and its runtime copy); a2ui/dist/manifests/components.manifest.json`);
+console.log(`dist/js: nowind.lens.js, nowind.purge.mjs, nowind.plugins.mjs, nowind.lint.mjs; dist/manifests: ${index.length} + index.json; dist/vscode/nowind.html-data.json; dist/nowind.tokens.json; a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs; a2ui/dist/nowind.catalog.json (${Object.keys(catalog.contracts).length} contracts embedded, and its runtime copy); a2ui/dist/manifests/components.manifest.json`);

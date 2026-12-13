@@ -594,6 +594,26 @@ A brand is a short file that sets inputs only, linked after the stylesheet ([`ex
 
 Set the same inputs on a `scope` or `tier-*` region to brand only that region. For more than inputs reach (your own palettes, type scale or geometry), change the theme itself: see [Changing the theme](#changing-the-theme).
 
+### In design tools
+
+`dist/nowind.tokens.json` (`nowind-ui/tokens.json`) is the token interface as a W3C Design Tokens file (DTCG 2025.10): every input and public token in the lock, with its value worked out, for Figma, Tokens Studio and Style Dictionary.
+
+- **Values are resolved**, never `var()`, `calc()` or `light-dark()`, at the default base: a 16px root, `--fluid: 0` (no viewport scaling), the product tier, no scope. So `--spacing` is 4px and `--text-base` 16px; a page with a larger root or the fluid scale draws larger.
+- **Types**: colours as sRGB colour objects (`colorSpace`, `components`, `alpha` and `hex`, the shape the colour library's own `colors-raw/*.dtcg.json` uses), lengths as `dimension` in px, `fontFamily`, `fontWeight`, `duration`, `cubicBezier`, `shadow` (each layer's colour, offsets, blur and spread) and `number`. What DTCG has no type for stays its CSS value as a `string`, and its `$description` says so: the spring easings (`linear()`), lengths in `em` or `ch`, percentages and keywords.
+- **Light and dark**: `$value` is the light value; a token that changes with the mode carries its dark value in `$extensions["dev.nowind"].modes.dark`.
+- **Names**: tokens are grouped by their name's parts (`--accent-1-9` is `accent-1` › `9`, `--heading-md--line-height` is `heading` › `md` › `line-height`); a name that is also a group's prefix (`--bg` beside `--bg-strong`) is that group's `$root`. Each token's `$extensions["dev.nowind"]` names its CSS property (`css`) and whether it is an `input` or `public`.
+
+In Figma, load the file with Tokens Studio (W3C DTCG format) or a plugin that imports DTCG files into variables. In Style Dictionary 4 or later, which reads DTCG files, point a source at it:
+
+```js
+export default {
+  source: ["node_modules/nowind-ui/dist/nowind.tokens.json"],
+  platforms: { js: { transformGroup: "js", buildPath: "build/", files: [{ destination: "tokens.js", format: "javascript/es6" }] } },
+};
+```
+
+The file goes one way: change a token in your CSS (an input) and it reaches every class; importing values back from a design tool isn't supported.
+
 ## Changing the theme
 
 **Colors.** Each palette is one file in `src/theme/colors-semantic/`. Switch a palette's family by changing its import, and set its contrast token from the family's `solidLabel`. [AGENTS.md](AGENTS.md) has the steps for adding a palette.

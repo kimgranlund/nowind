@@ -100,6 +100,7 @@ const GENERATED = [
   ...A2UI_FILES.map((n) => `a2ui/dist/${n}`),
   "dist/manifests/index.json",
   "dist/vscode/nowind.html-data.json",
+  "generated/nowind.tokens.json", "dist/nowind.tokens.json",
   ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
 ];
 
@@ -194,6 +195,37 @@ function interfaceErrors(root) {
   const example = join(root, "examples/brand.css");
   if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
   for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node scripts/check.mjs --lock-tokens, which adds it (and never removes one).`);
+  return errors;
+}
+
+// The token interface as DTCG tokens (generated/nowind.tokens.json, which design tools load): exactly the lock's inputs
+// and public tokens that aren't deprecated, each with a $type and a resolved $value (no var(), calc() or light-dark(),
+// in light or dark), found by the CSS name each carries, not by its path.
+const DTCG = "generated/nowind.tokens.json";
+function dtcgErrors(root) {
+  if (!existsSync(join(root, DTCG))) return [`${DTCG}: missing. Fix: node scripts/tokens.mjs.`];
+  const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
+  const gone = new Set((lock.deprecated || []).map((d) => d.token));
+  const kind = new Map([...lock.inputs.map((t) => [t, "input"]), ...lock.public.map((t) => [t, "public"])].filter(([t]) => !gone.has(t)));
+  const errors = [], seen = new Set();
+  const visit = (node, path) => {
+    for (const [k, v] of Object.entries(node)) {
+      if ((k.startsWith("$") && k !== "$root") || !v || typeof v !== "object") continue;
+      if (!("$value" in v)) { visit(v, [...path, k]); continue; }
+      const ext = v.$extensions?.["dev.nowind"] || {};
+      const name = ext.css || [...path, k].join(".");
+      if (!ext.css) errors.push(`${DTCG}: the token at ${[...path, k].join(".")} names no CSS property ($extensions["dev.nowind"].css). Fix: node scripts/tokens.mjs.`);
+      if (!v.$type) errors.push(`${DTCG}: ${name} has no $type. Fix: give scripts/tokens.mjs a type for it.`);
+      const residue = /var\(|calc\(|light-dark\(/.exec(JSON.stringify([v.$value, ext.modes?.dark ?? null]));
+      if (residue) errors.push(`${DTCG}: ${name}'s value isn't resolved: it keeps ${residue[0]}. Fix: resolve it in scripts/tokens.mjs.`);
+      if (seen.has(name)) errors.push(`${DTCG}: holds ${name} twice.`);
+      seen.add(name);
+      if (!kind.has(name)) errors.push(`${DTCG}: holds ${name}, which isn't an input or public token in ${LOCK}. Fix: node scripts/tokens.mjs.`);
+      else if (ext.interface !== kind.get(name)) errors.push(`${DTCG}: marks ${name} ${ext.interface}, but ${LOCK} has it ${kind.get(name)}. Fix: node scripts/tokens.mjs.`);
+    }
+  };
+  visit(JSON.parse(readFileSync(join(root, DTCG), "utf8")), []);
+  for (const t of kind.keys()) if (!seen.has(t)) errors.push(`${DTCG}: lacks ${t}, which ${LOCK} has. Fix: node scripts/tokens.mjs.`);
   return errors;
 }
 
@@ -358,6 +390,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
 
   // 4b. The token interface holds: no released input or public token disappears without a deprecation entry.
   errors.push(...interfaceErrors(root));
+  errors.push(...dtcgErrors(root));
 
   // Tailwind classes Nowind leaves out (nowind.manifest.json's tailwind.omitted) stay out of the bundle, what to write
   // instead exists, and README.md's "What Nowind leaves out" names each.
@@ -666,14 +699,14 @@ console.log(cut.join(" "));`;
     // A script that fails is a finding, not a crash: the remaining checks still report.
     const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`scripts/${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
     let generated = true;
-    for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
+    for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs", "tokens.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
     generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "templates.py") && generated;
     generated = run(process.execPath, [join(tmp, "scripts", "runtime.mjs")], "runtime.mjs") && generated;
     if (generated)
     for (const f of GENERATED) {
       const a = join(root, f), b = join(tmp, f);
       if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in AGENTS.md order.`); continue; }
-      if (!readFileSync(a).equals(readFileSync(b))) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs and recipes.mjs.`);
+      if (!readFileSync(a).equals(readFileSync(b))) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs, recipes.mjs, tokens.mjs and runtime.mjs.`);
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -786,7 +819,10 @@ const BREAKS = [
   ["public token removed without a deprecation", "src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
   ["input dropped from its manifest's marks", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],
   ["deprecated token removed before its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.46.0", "use": "--max-w-text", "removeIn": "999.0.0" }]')]], null, "--max-w-form is deprecated until 999.0.0, but the theme no longer declares it"],
-  ["control: deprecated token removed in its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')]], null, "!--max-w-form"],
+  ["control: deprecated token removed in its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')],
+    ...["generated/nowind.tokens.json", "dist/nowind.tokens.json"].map((f) => [f, (s) => { const j = JSON.parse(s); delete j["max-w"].form; return JSON.stringify(j, null, 2) + "\n"; }])], null, "!--max-w-form"],
+  ["DTCG token left unresolved", "generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
+  ["DTCG tokens missing a lock token", "generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which src/theme/tokens.lock.json has"],
   ["brand example setting an internal token", "examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["Tailwind omission the bundle defines", "generated/nowind.manifest.json", (s) => s.replace('"match": "^size-full$"', '"match": "^size-8$"'), "but the bundle defines size-8"],
   ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace(/(nowind-ui@[^/]+)\/dist\/nowind\.min\.css/, "$1/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
