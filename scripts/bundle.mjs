@@ -5,7 +5,7 @@
 // The web fonts stay apart: src/fonts.css (Google's stylesheet and the Inter Field face) is copied to dist/nowind.fonts.css,
 // linked on its own, so the bundle and the parts make no request to another host.
 // Usage: node scripts/bundle.mjs
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -85,6 +85,10 @@ for (const [name, css] of Object.entries(pieces)) writeFileSync(join(dist, `nowi
 const classless = minify(`${order[0]}\n\n${tidy(theme)}\n\n${tidy([parts.reset.body, parts.defaults.body].join("\n"))}\n`);
 writeFileSync(join(dist, "nowind.classless.min.css"), classless);
 writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(root, "src/fonts.css"), "utf8")).trim() + "\n");
+// The self-hosted fonts (scripts/fonts.mjs): the same faces read from dist/fonts/, so a page makes no request to Google.
+writeFileSync(join(dist, "nowind.fonts.local.css"), readFileSync(join(root, "generated/fonts.local.css"), "utf8"));
+rmSync(join(dist, "fonts"), { recursive: true, force: true });
+cpSync(join(root, "generated/fonts"), join(dist, "fonts"), { recursive: true });
 // The packs: role classes and shorthands, each its own file, so a page that writes only utilities links neither.
 const packs = { roles: layerFile("generated/roles.css"), shorthands: layerFile("generated/shorthands.css") };
 for (const [name, x] of Object.entries(packs)) {

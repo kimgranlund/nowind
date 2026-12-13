@@ -59,7 +59,7 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
-The links pin release `v0.46.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project. The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. Leave it out to self-host your fonts or use others (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`), and no request goes to Google; without it every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
+The links pin release `v0.46.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project. The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
 
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
@@ -98,7 +98,7 @@ Nowind declares the layers `reset, defaults, styles, recipes, nowind` (`defaults
 
 ### Use it in your project
 
-Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`). Import its parts by name:
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`). It has no dependencies; its commands (`nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
 
 | Import | File |
 |---|---|
@@ -106,7 +106,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/classless.css`, `nowind-ui/all.css` | The classless preset; the core with every pack |
 | `nowind-ui/theme.css`, `/reset.css`, `/defaults.css`, `/utilities.css` | One layer each |
 | `nowind-ui/roles.css`, `/recipes.css`, `/shorthands.css` | The packs |
-| `nowind-ui/fonts.css` | The web fonts |
+| `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
 | `nowind-ui/a2ui` | The A2UI runtime in one file, with its types |
 | `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`) |
 | `nowind-ui/catalog.json`, `/catalog.runtime.json`, `/manifests/*` | The A2UI catalog, its runtime copy, and the manifests |
@@ -127,7 +127,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 
 `src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `src/theme/` (written by hand) and `generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in `@layer styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
 
-Fonts load from their own file, `src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, and Inter Field (`--font-field`), each with a system fallback. Without it the theme makes no request to another host.
+Fonts load from their own file, `src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, and Inter Field (`--font-field`), each with a system fallback. Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
 
 ### The included reset
 

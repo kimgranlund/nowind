@@ -75,6 +75,7 @@ try {
   run("font link", process.execPath, ["scripts/check.mjs", "--font-link"]);
   run("check", process.execPath, ["scripts/check.mjs"]);
   run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test", "--force"]);
+  run("pack smoke", process.execPath, ["scripts/pack-smoke.mjs"]);
   run("review all", process.execPath, ["scripts/review.mjs", "all"]);
 } catch (e) {
   restore();

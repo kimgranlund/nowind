@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// The package as people get it: packs it with npm, installs the tarball into an empty project and checks what that
+// project sees. Every export resolves to a file that is there (a pattern export through each file the package ships
+// under it), every JavaScript export imports (a browser-only module may stop at a missing document or window), every command runs, every file package.json lists is in the tarball,
+// and the default stylesheet is the core. release.mjs runs it before it tags, and .github/workflows/publish.yml before
+// it publishes. Offline: the package has no dependencies, so npm installs the tarball alone.
+//   node scripts/pack-smoke.mjs [package folder]   (default: the repository root)
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), ".."));
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+const errors = [];
+const work = realpathSync(mkdtempSync(join(tmpdir(), "nowind-pack-")));
+try {
+  const packed = JSON.parse(execFileSync(npm, ["pack", "--json", "--pack-destination", work], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0];
+  const shipped = new Set(packed.files.map((f) => f.path));
+  for (const entry of pkg.files || []) {
+    const hit = entry.endsWith("/") ? [...shipped].some((f) => f.startsWith(entry)) : entry.includes("*") ? [...shipped].some((f) => new RegExp(`^${entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`).test(f)) : shipped.has(entry);
+    if (!hit) errors.push(`files: ${entry} matches nothing in the tarball. Fix: build it (AGENTS.md, After a change) or drop it from files.`);
+  }
+  const app = join(work, "app");
+  execFileSync("mkdir", ["-p", app]);
+  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "smoke", private: true, type: "module" }));
+  execFileSync(npm, ["install", "--no-audit", "--no-fund", "--offline", "--ignore-scripts", "--omit=peer", join(work, packed.filename)], { cwd: app, stdio: ["ignore", "ignore", "pipe"] });
+  const installed = join(app, "node_modules", pkg.name);
+  const require = createRequire(join(app, "index.js"));
+  const files = (dir) => readdirSync(dir).flatMap((n) => statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)]);
+  const targets = (v) => typeof v === "string" ? [v] : Object.values(v).flatMap(targets);
+  let checked = 0;
+  for (const [key, value] of Object.entries(pkg.exports || {})) {
+    const subpaths = [];
+    if (key.includes("*")) {
+      const [pre, post] = targets(value)[0].split("*");
+      const base = join(installed, pre);
+      const found = existsSync(base) ? files(base).map((f) => f.slice(base.length)).filter((f) => f.endsWith(post)) : [];
+      if (!found.length) errors.push(`exports ${key}: no shipped file matches ${targets(value)[0]}.`);
+      for (const f of found) subpaths.push(key.replace("*", f.slice(0, f.length - post.length)));
+    } else subpaths.push(key);
+    for (const sub of subpaths) {
+      const spec = sub === "." ? pkg.name : `${pkg.name}/${sub.slice(2)}`;
+      let file;
+      try { file = require.resolve(spec); } catch {
+        const pick = (v) => typeof v === "string" ? v : pick(v.import ?? v.default ?? v.require ?? Object.values(v).find((x) => typeof x === "string" && !x.endsWith(".d.ts")));
+        const target = key.includes("*") ? pick(value).replace("*", sub.slice(key.indexOf("*"))) : pick(value);
+        file = join(installed, target);
+      }
+      if (!realpathSync(dirname(file)).startsWith(installed) && !file.startsWith(installed)) { errors.push(`exports ${sub}: ${spec} resolves outside the installed package (${file}).`); continue; }
+      if (!existsSync(file)) { errors.push(`exports ${sub}: resolves to ${file}, which the tarball doesn't hold.`); continue; }
+      checked++;
+      for (const t of targets(value)) if (/\.d\.ts$/.test(t) && !key.includes("*") && !existsSync(join(installed, t))) errors.push(`exports ${sub}: its types ${t} aren't in the tarball.`);
+      if (/\.m?js$/.test(file) && !/\.d\.ts$/.test(file)) {
+        try { execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(spec)})`], { cwd: app, stdio: ["ignore", "ignore", "pipe"] }); }
+        catch (e) { if (!/ReferenceError: (document|window|navigator|HTMLElement|customElements|matchMedia) is not defined/.test(String(e.stderr))) errors.push(`exports ${sub}: importing ${spec} fails (${String(e.stderr).trim().split("\n").find((l) => /Error/.test(l)) || "exit " + e.status}).`); }
+      }
+    }
+  }
+  for (const [name, path] of Object.entries(typeof pkg.bin === "string" ? { [pkg.name]: pkg.bin } : pkg.bin || {})) {
+    const bin = join(app, "node_modules", ".bin", name);
+    if (!existsSync(bin)) { errors.push(`bin ${name}: npm didn't link it (${path}).`); continue; }
+    const r = (() => { try { return execFileSync(bin, [], { cwd: app, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { return String(e.stdout) + String(e.stderr); } })();
+    if (!/usage/i.test(r)) errors.push(`bin ${name}: running it with no arguments printed no usage line.`);
+  }
+  if (pkg.style) { const s = join(installed, pkg.style); if (!existsSync(s) || !readFileSync(s, "utf8").startsWith("@layer")) errors.push(`style: ${pkg.style} isn't a Nowind stylesheet in the tarball.`); }
+  console.log(`pack smoke: ${pkg.name}@${pkg.version}, ${packed.entryCount} files, ${(packed.size / 1024).toFixed(0)} KiB packed; ${checked} export paths resolved`);
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}
+for (const e of errors) console.error(`pack smoke: ${e}`);
+process.exit(errors.length ? 1 : 0);

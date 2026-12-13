@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Self-hosted fonts.** `dist/nowind.fonts.local.css` (`nowind-ui/fonts.local.css`) declares the same faces as `nowind.fonts.css` from Google's own files kept in `dist/fonts/` with their licences (latin and latin-ext), Inter Field included, so a page can load Nowind with no request to Google.
+- **The package says what it needs.** `engines` asks for Node 18 or later (the `nowind-lint` and `nowind-purge` commands), and Phosphor's icon font is listed as an optional peer, `@phosphor-icons/web`.
+- **Every release installs its own package first.** `scripts/pack-smoke.mjs` packs the package, installs the tarball into an empty project and resolves every export, imports every module and runs every command; `release.mjs` runs it before it tags and the publish workflow before it publishes.
 - **CDN links come from npm.** Every link in the README and the docs is `https://cdn.jsdelivr.net/npm/nowind-ui@<version>/…`, the published package, in place of the GitHub copy; `check.mjs` fails a link to a file the package doesn't ship.
 - **Releases publish by trusted publishing.** The npm workflow authenticates with GitHub's OIDC token instead of an `NPM_TOKEN` secret, and still signs provenance.
 

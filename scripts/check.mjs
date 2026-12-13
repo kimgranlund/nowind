@@ -61,6 +61,8 @@ const GENERATED = [
   "dist/nowind.min.css",
   "dist/nowind.classless.min.css",
   "dist/nowind.fonts.css",
+  "dist/nowind.fonts.local.css",
+  ...readdirSync(join(repo, "generated", "fonts")).map((n) => `dist/fonts/${n}`),
   "dist/nowind.theme.min.css",
   "dist/nowind.reset.min.css",
   "dist/nowind.defaults.min.css",
@@ -292,6 +294,16 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
     const sheet = (url) => `/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  src: url(${url}) format('woff2');\n}`;
     if (pinned && (fieldFaceLinkErrors(themeCss, sheet(pinned)).length || !fieldFaceLinkErrors(themeCss, sheet("https://fonts.gstatic.com/s/inter/v99/new.woff2")).length)) errors.push("scripts/check.mjs: the font link check misreads a Google stylesheet. Fix: fieldFaceLinkErrors.");
+    // The self-hosted fonts (scripts/fonts.mjs) follow src/fonts.css: Inter Field is the same face read from its local copy,
+    // and every file a local face names is in generated/fonts/.
+    const localCss = existsSync(join(root, "generated/fonts.local.css")) ? readFileSync(join(root, "generated/fonts.local.css"), "utf8") : "";
+    const localField = fieldFace(localCss);
+    const strip = (face) => (face || "").replace(/url\("[^"]+"\)/, "url()").replace(/\s+/g, " ").trim();
+    if (!localField || strip(localField) !== strip(fieldFace(themeCss))) errors.push("generated/fonts.local.css: its Inter Field face isn't src/fonts.css's. Fix: node scripts/fonts.mjs (online), then node scripts/bundle.mjs.");
+    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!existsSync(join(root, "generated/fonts", f))) errors.push(`generated/fonts.local.css: names fonts/${f}, which generated/fonts/ doesn't hold. Fix: node scripts/fonts.mjs (online).`);
+    const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")));
+    const famsLocal = new Set([...localCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field"));
+    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but src/fonts.css imports ${[...famsRemote].join(", ")}. Fix: node scripts/fonts.mjs (online).`);
   }
 
   // 1. No comments in the CSS. 2. No color-mix().
@@ -623,7 +635,7 @@ console.log(cut.join(" "));`;
     for (const f of GENERATED) {
       const a = join(root, f), b = join(tmp, f);
       if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in AGENTS.md order.`); continue; }
-      if (readFileSync(a, "utf8") !== readFileSync(b, "utf8")) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs and recipes.mjs.`);
+      if (!readFileSync(a).equals(readFileSync(b))) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs and recipes.mjs.`);
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -690,6 +702,8 @@ const BREAKS = [
   ["padding beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],
   ["gap beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
   ["web font back in the theme", "src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
+  ["local fonts behind the import", "src/fonts.css", (s) => s.replace("&family=IBM+Plex+Mono:wght@400;500", "&family=IBM+Plex+Mono:wght@400;500&family=Roboto"), "but src/fonts.css imports"],
+  ["local Inter Field off src/fonts.css", "generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
   ["Inter Field off Inter's baseline", "src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["core names a pack class", "generated/nowind.css", (s) => s.replace("@layer nowind.base {", "@layer nowind.base {\n  .control-sm { padding: 0; }"), "generated/nowind.css: names .control-sm"],
   ["recipe the height defaults miss", "generated/defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
@@ -733,7 +747,7 @@ const BREAKS = [
   ["control: deprecated token removed in its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')]], null, "!--max-w-form"],
   ["brand example setting an internal token", "examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["Tailwind omission the bundle defines", "generated/nowind.manifest.json", (s) => s.replace('"match": "^size-full$"', '"match": "^size-8$"'), "but the bundle defines size-8"],
-  ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace("nowind-ui@0.46.0/dist/nowind.min.css", "nowind-ui@0.46.0/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
+  ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace(/(nowind-ui@[^/]+)\/dist\/nowind\.min\.css/, "$1/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 

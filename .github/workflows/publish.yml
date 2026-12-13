@@ -45,6 +45,10 @@ jobs:
         if: steps.seen.outputs.published != 'yes'
         run: npm pack --dry-run
 
+      - name: Install the tarball and resolve every export
+        if: steps.seen.outputs.published != 'yes'
+        run: node scripts/pack-smoke.mjs
+
       - name: Publish
         if: steps.seen.outputs.published != 'yes'
         run: npm publish --provenance --access public
