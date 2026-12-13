@@ -37,9 +37,9 @@ export const fromNowind = (file) => /[\\/]node_modules[\\/]nowind-ui[\\/][^?#]*\
 const declaresTheme = (css) => /(?:^|[{;\s])--F\s*:/.test(css);
 // A sheet whose tokens may be pruned: it opens with the layer order and declares the theme (--F) itself.
 const selfContained = (css) => isNowind(css) && declaresTheme(css);
-// Vite turns a CSS id with a query such as ?raw, ?url, ?inline or ?worker into a JavaScript module before a plugin's
-// transform sees it; only a plain CSS id, or one marked ?direct or ?used, still holds CSS.
-const cssQuery = (id) => { const q = String(id).match(/\?([^#]*)/)?.[1]; return !q || q.split("&").every((k) => /^(?:direct|used|t=\d+|v=[\w.-]+|lang\.css)$/.test(k)); };
+// Vite loads a CSS id with ?raw, ?url or ?worker as a JavaScript module, so a plugin's transform sees JavaScript; a
+// plain id, or one marked ?direct, ?used or ?inline, is still CSS there (?inline becomes a string later, in vite:css-post).
+const cssQuery = (id) => { const q = String(id).match(/\?([^#]*)/)?.[1]; return !q || q.split("&").every((k) => /^(?:direct|used|inline|t=\d+|v=[\w.-]+|lang\.css)$/.test(k)); };
 const varReads = (css, into = new Set()) => { for (const m of css.matchAll(/var\(\s*(--[\w-]+)/g)) into.add(m[1]); return into; };
 const warnOf = (ctx) => (ctx?.warn ? ctx.warn.bind(ctx) : console.warn);
 
@@ -88,13 +88,26 @@ function settings(options) {
 // The purge command's output for a sheet over these texts; tokens only in a sheet that holds the theme.
 const purgeSheet = (css, texts, { keep, tokens }) => purgeContent(css, texts, keep, tokens && selfContained(css)).css;
 const declared = (css, into = new Set()) => { for (const m of css.matchAll(/(?:^|[{;\s])(--[\w-]+)\s*:/g)) into.add(m[1]); return into; };
+// The custom properties Nowind declares, read from the stylesheets the package ships beside this file (dist/nowind.*.min.css,
+// one folder up from dist/js, or dist/ from scripts/ here). Only these may be pruned: a custom property the app declares,
+// in its own file or after Nowind in the same one, is never Nowind's to drop. None found, nothing is pruned.
+let THEME = null;
+const themeTokens = () => {
+  if (THEME) return THEME;
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = [join(here, ".."), join(here, "..", "dist")].find((d) => existsSync(join(d, "nowind.theme.min.css")));
+  THEME = new Set();
+  if (dir) for (const n of readdirSync(dir)) if (/^nowind\..*\.min\.css$/.test(n)) declared(readFileSync(join(dir, n), "utf8"), THEME);
+  return THEME;
+};
 const holdsButLeft = (file) => `nowind: ${file} holds Nowind's layer order after other rules, so it is left whole. Import Nowind first in it (the fonts may come before), or from a file of its own.`;
 const noContent = (root, content) => `nowind: no content file found from ${[content].flat().join(", ")} in ${root}, so Nowind is left whole. Set content to the files your classes are in.`;
 
 export function nowindVite(options = {}) {
   const opts = settings(options);
   let root = resolve(options.root || process.cwd()), on = false, imported = false, read = null, warned = false;
-  const unpurged = new Set(), ours = new Set();
+  const unpurged = new Set();
+  let themed = false;
   const texts = (ctx) => {
     if (!read) read = contentFiles(root, opts.content).map((f) => ({ f, text: readFileSync(f, "utf8") }));
     if (!read.length && !warned) { warned = true; (ctx?.warn ? ctx.warn.bind(ctx) : console.warn)(noContent(root, opts.content)); }
@@ -106,7 +119,7 @@ export function nowindVite(options = {}) {
       root = resolve(config.root || process.cwd(), options.root || ".");
       on = options.force ?? (config.command === "build" && config.mode !== "development");
     },
-    buildStart() { read = null; imported = false; unpurged.clear(); ours.clear(); },
+    buildStart() { read = null; imported = false; unpurged.clear(); themed = false; },
     // Classes are purged here, each module alone. Tokens wait for generateBundle, where every sheet that may read them
     // (a pack imported beside the core) is in the bundle.
     transform(code, id) {
@@ -119,7 +132,7 @@ export function nowindVite(options = {}) {
       const t = texts(this);
       if (!t.length) return null;
       imported = true;
-      if (opts.tokens && declaresTheme(code)) declared(code, ours);
+      if (declaresTheme(code)) themed = true;
       if (this?.addWatchFile) for (const { f } of read) this.addWatchFile(f);
       return { code: purgeSheet(code, t, { ...opts, tokens: false }), map: null };
     },
@@ -132,14 +145,15 @@ export function nowindVite(options = {}) {
         if (!isNowind(css)) { if (ORDER.test(css)) warnOf(this)(holdsButLeft(out.fileName)); continue; }
         const t = texts(this);
         if (!t.length) continue;
-        if (opts.tokens && declaresTheme(css)) declared(css, ours);
+        if (declaresTheme(css)) themed = true;
         out.source = purgeSheet(css, t, { ...opts, tokens: false });
       }
-      if (!opts.tokens || !ours.size) return;
+      const ours = themeTokens();
+      if (!opts.tokens || !themed || !ours.size) return;
       const t = texts(this);
       if (!t.length) return;
       // Seeds: what the content names, every var() any CSS asset reads (so a token a pack or the app reads stays), and
-      // every custom property Nowind's theme doesn't declare (the app's own, which this never drops).
+      // every custom property no shipped Nowind stylesheet declares (the app's own, which this never drops).
       const named = new Set(), patterns = new Set();
       for (const text of t) contentTokens(text, named, patterns);
       for (const out of assets) for (const n of declared(source(out))) if (!ours.has(n)) named.add(n);
@@ -192,16 +206,17 @@ function selfTest() {
   ok(viaVite(vite({}), core, join("/app", "node_modules", "nowind-ui", "dist", "nowind.min.css")) === plain, "vite: an import from nowind-ui purges as the command does");
   const throughBundle = (p, css, id) => { const b = { "assets/index.css": { type: "asset", fileName: "assets/index.css", source: p.transform.call(ctx, css, id)?.code ?? css } }; p.generateBundle.call(ctx, {}, b); return b["assets/index.css"].source; };
   ok(throughBundle(vite({ keep: ["tier-*"], tokens: true }), core, "/app/src/styles/nowind.css?direct") === tight, "vite: a sheet that opens with Nowind's layer order purges as the command does with --keep and --tokens");
-  for (const q of ["?raw", "?url", "?inline", "?worker"]) ok(viaVite(vite({}), `export default ${JSON.stringify(core.slice(0, 200))}`, `/app/node_modules/nowind-ui/dist/nowind.min.css${q}`) == null && viaVite(vite({}), core, `/app/node_modules/nowind-ui/dist/nowind.min.css${q}`) == null, `vite: an import with ${q}, a JavaScript module, is left alone`);
+  for (const q of ["?raw", "?url", "?worker"]) ok(viaVite(vite({}), `export default ${JSON.stringify(core.slice(0, 200))}`, `/app/node_modules/nowind-ui/dist/nowind.min.css${q}`) == null && viaVite(vite({}), core, `/app/node_modules/nowind-ui/dist/nowind.min.css${q}`) == null, `vite: an import with ${q}, a JavaScript module, is left alone`);
   const recipes = text("nowind.recipes.min.css"), pair = vite({ tokens: true });
   const keptRecipes = pair.transform.call(ctx, recipes, "/app/node_modules/nowind-ui/dist/nowind.recipes.min.css").code;
   const packRead = [...keptRecipes.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]).find((n) => plain.includes(`${n}:`) && !tight.includes(`${n}:`));
   const pairBundle = { "assets/a.css": { type: "asset", fileName: "assets/a.css", source: pair.transform.call(ctx, core, "/app/node_modules/nowind-ui/dist/nowind.min.css").code }, "assets/b.css": { type: "asset", fileName: "assets/b.css", source: keptRecipes } };
   pair.generateBundle.call(ctx, {}, pairBundle);
   ok(Boolean(packRead) && pairBundle["assets/a.css"].source.includes(`${packRead}:`), `vite: tokens keep what a pack imported beside the core reads (${packRead})`);
-  const appProp = vite({ tokens: true }), appBundle = { "assets/index.css": { type: "asset", fileName: "assets/index.css", source: appProp.transform.call(ctx, core, "/app/node_modules/nowind-ui/dist/nowind.min.css").code + ":root{--app-only:1px}" } };
+  const appProp = vite({ tokens: true }), appBundle = { "assets/index.css": { type: "asset", fileName: "assets/index.css", source: appProp.transform.call(ctx, core + ":root{--app-only:1px}", "/app/src/app.css").code + ":root{--app-after:1px}" } };
   appProp.generateBundle.call(ctx, {}, appBundle);
-  ok(appBundle["assets/index.css"].source.includes("--app-only:1px"), "vite: tokens never drop the app's own custom properties");
+  ok(appBundle["assets/index.css"].source.includes("--app-only:1px") && appBundle["assets/index.css"].source.includes("--app-after:1px") && appBundle["assets/index.css"].source.length < plain.length, "vite: tokens never drop the app's own custom properties, in Nowind's module or after it, and still prune Nowind's");
+  ok(viaVite(vite({}), core, "/app/node_modules/nowind-ui/dist/nowind.min.css?inline") === plain, "vite: an ?inline import, still CSS at transform, purges as the command does");
   const fonts = text("nowind.fonts.css").replace(/\/\*[\s\S]*?\*\//g, "");
   ok(isNowind(fonts + core) && viaVite(vite({}), fonts + core, "/app/src/app.css") != null, "vite: a sheet that imports the fonts before Nowind is still Nowind's");
   const before = ctx.warnings.length;
