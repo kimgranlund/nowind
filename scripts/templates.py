@@ -49,7 +49,7 @@ TITLES.update({f"docs/b-{x['slug']}.html": x["name"] for x in BLOCKS})
 TITLES["docs/blocks-index.html"] = "Blocks"
 TITLES.update({f"docs/w-{x['slug']}.html": x["name"] for x in WIDGETS})
 TITLES["docs/widgets-index.html"] = "Widgets"
-# Each contract's alternatives and rendered don'ts, by docs slug (scripts/contracts.mjs renders them).
+# Each contract's alternatives and rendered don'ts, by docs slug (tooling/checks/contracts.mjs renders them).
 _EXTRAS = None
 
 # The control ladder, one margin a step: xs (nested), sm, md (control), lg, xl. Each size has a height, a square and
@@ -77,10 +77,10 @@ CTRL_PAD = {o[2] for o in _OLD.values()}
 def contract_extras(slug):
     global _EXTRAS
     if _EXTRAS is None:
-        _EXTRAS = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts", "contracts.mjs"), "--docs-extras"], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+        _EXTRAS = json.loads(subprocess.run(["node", os.path.join(ROOT, "tooling", "checks", "contracts.mjs"), "--docs-extras"], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
     return _EXTRAS.get(slug, {"alternatives": [], "donts": []})
 
-# A widget's example is its three trees drawn by scripts/contracts.mjs: small and medium side by side from lg (one column on a phone,
+# A widget's example is its three trees drawn by tooling/checks/contracts.mjs: small and medium side by side from lg (one column on a phone,
 # a small one half the width below lg), large below, so no size is drawn smaller than a widget is.
 def _widget_html(w):
     contract_extras(w["slug"])  # loads the extras, which carry each widget drawn at each size
@@ -847,7 +847,7 @@ PACK_FIX = {
 _PACKS = None
 
 def pack_classes():
-    """Every base class each opt-in pack ships, from generated/nowind.manifest.json's packs (decided by name in scripts/utilities.mjs),
+    """Every base class each opt-in pack ships, from generated/nowind.manifest.json's packs (decided by name in tooling/build/utilities.mjs),
     and each recipe from generated/nowind.recipes.manifest.json: {pack: set(classes)}."""
     global _PACKS
     if _PACKS is None:
@@ -869,7 +869,7 @@ SCOPES = re.compile(r"(tier-|material-|relief-).+|text-chrome|caret|scope")
 
 def is_role(cat, k):
     """Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6,
-    border-warning-7). The rule lives once, in isRoleClass in scripts/utilities.mjs: a role class ships in the roles pack,
+    border-warning-7). The rule lives once, in isRoleClass in tooling/build/utilities.mjs: a role class ships in the roles pack,
     or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope), which stays in the core."""
     return k in pack_classes()["roles"] or SCOPES.fullmatch(k) is not None
 

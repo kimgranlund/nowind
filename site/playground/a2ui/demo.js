@@ -100,7 +100,7 @@ $("[data-reset]").addEventListener("click", () => { editor.value = sample; apply
 apply();
 
 // ?gallery draws every block, every pattern and every catalog component through the runtime, each in its own example frame, so the
-// rendered review (scripts/review.mjs) checks what an agent's surfaces look like; the root's data-gallery says when it
+// rendered review (tooling/checks/review.mjs) checks what an agent's surfaces look like; the root's data-gallery says when it
 // is done.
 if (new URLSearchParams(location.search).has("gallery")) {
   document.documentElement.dataset.gallery = "drawing";

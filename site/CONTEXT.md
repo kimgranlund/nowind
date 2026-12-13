@@ -7,7 +7,7 @@
 | Write or change an example, a hand page or the chrome | [`site/INSTRUCTIONS.md`](INSTRUCTIONS.md) | Before any edit here |
 | Add a component, pattern, block or widget page, or a playground project | [`site/CONTRIBUTING.md`](CONTRIBUTING.md) | Doing one of those |
 | Find what a file here is | [Files](#files) | Before editing it; a generated page changes through `scripts/templates.py` |
-| Check a page in the browser | [Checks and audits](../scripts/CONTEXT.md#checks-and-audits) | After a change a page shows |
+| Check a page in the browser | [Checks and audits](../tooling/checks/CONTEXT.md#checks-and-audits) | After a change a page shows |
 
 Human check: the page on the dev server (`node scripts/serve.mjs`, port 8765), with `?audit=form` and `?audit=paint`.
 

@@ -270,7 +270,7 @@ Every length inside a tier recomputes: type, space, controls, radii and shadows.
 
 ### What Nowind leaves out
 
-Layout, spacing, sizing, type sizes, borders, radius, shadows and motion keep Tailwind v4's names. Colour does not. Each Tailwind class below is left out on purpose; write the class beside it instead. `generated/nowind.manifest.json` (`tailwind.omitted`) lists the same, and `scripts/check.mjs` keeps the list true.
+Layout, spacing, sizing, type sizes, borders, radius, shadows and motion keep Tailwind v4's names. Colour does not. Each Tailwind class below is left out on purpose; write the class beside it instead. `generated/nowind.manifest.json` (`tailwind.omitted`) lists the same, and `tooling/checks/check.mjs` keeps the list true.
 
 | Tailwind | Nowind |
 |---|---|
@@ -579,7 +579,7 @@ Every token is one of three kinds, marked under `interface` in each manifest (`d
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
 - **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 
-An input or public token, once released, stays: it is deprecated first, and still declared until the release its deprecation entry names, in [`src/theme/tokens.lock.json`](src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `scripts/check.mjs` fails a change that drops one without it.
+An input or public token, once released, stays: it is deprecated first, and still declared until the release its deprecation entry names, in [`src/theme/tokens.lock.json`](src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
 
 A brand is a short file that sets inputs only, linked after the stylesheet ([`examples/brand.css`](examples/brand.css), `nowind-ui/brand.example.css`):
 
@@ -618,24 +618,24 @@ The file goes one way: change a token in your CSS (an input) and it reaches ever
 
 **Colors.** Each palette is one file in `src/theme/colors-semantic/`. Switch a palette's family by changing its import, and set its contrast token from the family's `solidLabel`. [src/CONTRIBUTING.md](src/CONTRIBUTING.md) has the steps for adding a palette.
 
-**Type and space.** Regenerate the fluid base with your own viewport range and base sizes (the step fractions are Tailwind's, in `scripts/utopia.mjs`):
+**Type and space.** Regenerate the fluid base with your own viewport range and base sizes (the step fractions are Tailwind's, in `tooling/build/utopia.mjs`):
 
 ```bash
-node scripts/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18
+node tooling/build/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18
 ```
 
 **Geometry.** Every control length in `src/theme/theme.geometry.css` is a multiple of `--spacing`, a quarter of the base size, so the controls keep their proportions at every base size: `--slot-units`, `--margin-units`, `--icon-box-units`, `--icon-md-units` and `--radius-units` set the slot, margin, icon box, glyph and control corner. Raise or lower `--radius-units` to change every corner at once, and nesting stays exact.
 
-**Shadows, motion and materials** are generated from a few constants in `scripts/shadows.mjs`, `scripts/motion.mjs` and `scripts/materials.mjs`.
+**Shadows, motion and materials** are generated from a few constants in `tooling/build/shadows.mjs`, `tooling/build/motion.mjs` and `tooling/build/materials.mjs`.
 
 After any change, regenerate the classes and the bundle:
 
 ```bash
-node scripts/utilities.mjs
-node scripts/bundle.mjs
+node tooling/build/utilities.mjs
+node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the script order and the rules for every task, and routes each folder to its contract (`scripts/CONTEXT.md`, `src/CONTEXT.md`, `contracts/CONTEXT.md`, `site/CONTEXT.md`), which lists its files and rules; `scripts/check.mjs` enforces them.
+The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `scripts/CONTEXT.md`, `src/CONTEXT.md`, `contracts/CONTEXT.md`, `site/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them.
 
 ## Browser support
 

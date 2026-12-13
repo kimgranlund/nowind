@@ -2,8 +2,8 @@
 // Statistical review (prototype): learns the system's norms from the rendered examples instead of checking hand-written
 // rules, and ranks what is rare for its kind. Advisory: it never fails a run.
 //
-// Usage: node scripts/stats.mjs [--pages site/components.html | all] [--widths 375,1280] [--roots 12,16,18] [--top 25]
-//        node scripts/stats.mjs --self-test   plants three breaks in the showcase (an off-rung button, a half-unit indent,
+// Usage: node tooling/checks/stats.mjs [--pages site/components.html | all] [--widths 375,1280] [--roots 12,16,18] [--top 25]
+//        node tooling/checks/stats.mjs --self-test   plants three breaks in the showcase (an off-rung button, a half-unit indent,
 //                                             a p-10 card) and confirms each is found, and that a contract's value (the
 //                                             choice cards' p-4) and a container level (a dialog's p-8) are not
 //
@@ -25,7 +25,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const selfTest = args.includes("--self-test");

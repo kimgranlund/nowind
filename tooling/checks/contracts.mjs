@@ -3,19 +3,19 @@
 // combination of its variant props and its examples through scripts/render.mjs and lints the result with the examples
 // lint, and checks that every element in the component's docs examples that its recipe would render (same element,
 // all the part's base classes) is a combination the recipe can make. Also builds the recipes a contract
-// lists, for scripts/recipes.mjs.
-// Usage: node scripts/contracts.mjs [--check]   (check.mjs runs it with --check; prints findings, exits 1 on any)
+// lists, for tooling/build/recipes.mjs.
+// Usage: node tooling/checks/contracts.mjs [--check]   (check.mjs runs it with --check; prints findings, exits 1 on any)
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, realpathSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { validate } from "./schema.mjs";
-import { render, renderTree, parts, holds, childIds } from "./render.mjs";
-import { checkSurface } from "./playground-gateway.mjs";
-import { DERIVE } from "./chart-geometry.mjs";
+import { validate } from "../../scripts/schema.mjs";
+import { render, renderTree, parts, holds, childIds } from "../../scripts/render.mjs";
+import { checkSurface } from "../../scripts/playground-gateway.mjs";
+import { DERIVE } from "../../scripts/chart-geometry.mjs";
 
-const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function loadContracts(root = defaultRoot) {
   const dir = join(root, "contracts", "components");
@@ -142,7 +142,7 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
   try { files = readdirSync(dir).filter((n) => n.endsWith(".json")).sort(); } catch { return errors; }
   const schema = JSON.parse(readFileSync(join(root, "contracts", "schema", `${{ blocks: "block", widgets: "widget" }[kind] || "pattern"}.schema.json`), "utf8"));
   let catalog = null;
-  try { catalog = JSON.parse(readFileSync(join(root, "contracts", "a2ui.catalog.json"), "utf8")); } catch { errors.push("contracts/a2ui.catalog.json: missing. Fix: node scripts/a2ui.mjs"); }
+  try { catalog = JSON.parse(readFileSync(join(root, "contracts", "a2ui.catalog.json"), "utf8")); } catch { errors.push("contracts/a2ui.catalog.json: missing. Fix: node tooling/build/a2ui.mjs"); }
   for (const name of files) {
     const file = `contracts/${kind}/${name}`;
     let item;

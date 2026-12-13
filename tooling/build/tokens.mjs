@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes generated/nowind.tokens.json: Nowind's token interface (every input and public token in
 // src/theme/tokens.lock.json that isn't deprecated) as W3C Design Tokens (DTCG 2025.10), with resolved values, for
-// Figma's variables, Tokens Studio and Style Dictionary. scripts/runtime.mjs copies it to dist/nowind.tokens.json.
+// Figma's variables, Tokens Studio and Style Dictionary. tooling/build/runtime.mjs copies it to dist/nowind.tokens.json.
 //
 // Values are resolved at the default base: a 16px root, --fluid 0, the product tier, no scope. A small evaluator
 // reads the theme CSS (src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 const json = (p) => JSON.parse(read(p));
 const ROOT_PX = 16;
@@ -356,7 +356,7 @@ export function buildTokens() {
   const describe = describer();
   const errors = [];
   const tree = {
-    $description: "Nowind's token interface: every input (a token you may set) and public token (one you may read) in src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by scripts/tokens.mjs; edit the theme, not this file.",
+    $description: "Nowind's token interface: every input (a token you may set) and public token (one you may read) in src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by tooling/build/tokens.mjs; edit the theme, not this file.",
     $extensions: { "dev.nowind": { base: { rootFontSize: { value: ROOT_PX, unit: "px" }, fluid: 0, tier: "product", scope: "none", mode: "light" } } },
   };
   let count = 0;
@@ -384,7 +384,7 @@ export function buildTokens() {
     }
     count++;
   }
-  if (errors.length) throw new Error(`scripts/tokens.mjs: ${errors.length} token(s) unresolved:\n  ${errors.join("\n  ")}`);
+  if (errors.length) throw new Error(`tooling/build/tokens.mjs: ${errors.length} token(s) unresolved:\n  ${errors.join("\n  ")}`);
   return { tree, count };
 }
 

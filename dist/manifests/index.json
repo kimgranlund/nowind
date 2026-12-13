@@ -24,12 +24,12 @@
     {
       "file": "tokens.lock.json",
       "source": "src/theme/tokens.lock.json",
-      "description": "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node scripts/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one."
+      "description": "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node tooling/checks/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one."
     },
     {
       "file": "theme.behaviour.manifest.json",
       "source": "src/theme/theme.behaviour.manifest.json",
-      "description": "The behaviour contract: what each interactive element must do in each state, and how the change moves. Nowind styles state through markup (aria-pressed, aria-selected, aria-current, aria-expanded, open, aria-invalid, disabled) and the variants that read it, plus the state layer (state) for hover and press. The examples lint checks the static rules; node scripts/review.mjs behaviour forces each state on every interactive element in headless Chromium (CSS.forcePseudoState over the DevTools protocol) and compares computed styles."
+      "description": "The behaviour contract: what each interactive element must do in each state, and how the change moves. Nowind styles state through markup (aria-pressed, aria-selected, aria-current, aria-expanded, open, aria-invalid, disabled) and the variants that read it, plus the state layer (state) for hover and press. The examples lint checks the static rules; node tooling/checks/review.mjs behaviour forces each state on every interactive element in headless Chromium (CSS.forcePseudoState over the DevTools protocol) and compares computed styles."
     },
     {
       "file": "theme.colors.manifest.json",

@@ -4,14 +4,14 @@
 // same as its utility stack, by construction. They ship in their own file, dist/nowind.recipes.css, in the
 // `nowind.recipes` layer, which the main bundle orders before `nowind.utilities`, so any utility on the element still wins.
 // Writes dist/nowind.recipes.css, its minified copy and nowind.recipes.manifest.json.
-// Usage: node scripts/recipes.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
+// Usage: node tooling/build/recipes.mjs   (run after utilities.mjs; check.mjs confirms the output matches)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { recipeClasses } from "./contracts.mjs";
+import { recipeClasses } from "../checks/contracts.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const BADGE_TONES = { neutral: "neutral", accent: "accent-1", success: "success", warning: "warning", danger: "danger", info: "info" };
 
@@ -199,7 +199,7 @@ writeFileSync(join(root, "dist/nowind.recipes.min.css"), min);
   writeFileSync(join(root, "dist/nowind.all.min.css"), all);
 }
 writeFileSync(join(root, "generated/nowind.recipes.manifest.json"), JSON.stringify({
-  generated: "by scripts/recipes.mjs; edit the RECIPES there, not this file",
+  generated: "by tooling/build/recipes.mjs; edit the RECIPES there, not this file",
   description: "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
   layer: "nowind.recipes (declared between nowind.styles and nowind.utilities)",
   classes: manifest,

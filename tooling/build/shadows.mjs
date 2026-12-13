@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Generates compound shadows after massimo-v4 (packages/ui/src/shadows.ts) into generated/theme/theme.shadows.css.
 // Every cast is a contact layer plus N key layers; every recess is N inset layers. No layer is written by hand.
-// Usage: node scripts/shadows.mjs
+// Usage: node tooling/build/shadows.mjs
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const E = {
   ratio: 2, blur: 2, spread: 0.25, lean: 0, contactY: 1 / 16, contactBlur: 1 / 8,
@@ -70,7 +70,7 @@ const composite = (layers, scheme) => 1 - layers.reduce((p, l) => p * (1 - l.a[s
 const q16 = 0.75 * 16 - 6.75;
 const manifest = {
   file: "theme.shadows.css",
-  generated: "scripts/shadows.mjs",
+  generated: "tooling/build/shadows.mjs",
   description: "Compound shadows after massimo-v4: every cast is a contact layer plus N key layers, every recess N inset layers, generated from a few constants. Lengths are multiples of --q, declared on :root and .scope, so a scope with a smaller font size casts a smaller shadow.",
   interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: [], public: ["--shadow-{xs,sm,md,lg,xl}", "--inset-shadow-{xs,sm}"] },
   source: "massimo-v4 packages/ui/src/shadows.ts",

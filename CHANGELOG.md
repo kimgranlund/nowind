@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Scripts by job.** The generators moved to `tooling/build/`, the checks, the review and the package smoke test to `tooling/checks/`, the release script to `tooling/release/`, and the studio eval to `evals/`, each folder with its own contract (`tooling/build/CONTEXT.md` holds the script order, `tooling/release/CONTEXT.md` the release steps). `scripts/` keeps the tools that ship (the purge, the lint, the build plugins), the modules they share, the docs builder and the dev server. Run them as `node tooling/build/utilities.mjs`, `node tooling/checks/check.mjs` and `node tooling/release/release.mjs`; what the packages ship is unchanged. For maintainers only.
+
 ## 0.47.0 (2026-12-12)
 
 - **Build plugins: three fixes.** The Vite plugin leaves a Nowind CSS import with `?raw`, `?url` or `?worker` alone (Vite has made it JavaScript; `?inline` is still CSS there and is purged); with `tokens`, it prunes at the end of the build, so a pack imported beside the core keeps the tokens it reads and the app's own custom properties stay; and a CSS file that imports the fonts before Nowind is purged too, while one that holds Nowind after its own rules is left whole with a warning.

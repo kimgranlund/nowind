@@ -5,10 +5,10 @@
 // record per prompt and seed. A sample passes when it drew a surface that passed the catalog and no audit or tree check
 // found anything at any width. Compare two runs to see what a fix improved and what it made worse.
 //
-// Usage: node scripts/studio-eval.mjs run [--prompts a,b] [--seeds n] [--repair n] [--max-turns n] [--label name]
+// Usage: node evals/studio-eval.mjs run [--prompts a,b] [--seeds n] [--repair n] [--max-turns n] [--label name]
 //                                        [--model sonnet-5.5] [--thinking off] [--replay]
-//        node scripts/studio-eval.mjs compare [runA runB]     the last two runs by default; exits 1 on a regression
-//        node scripts/studio-eval.mjs --self-test             draws a surface broken four ways and confirms each check fires
+//        node evals/studio-eval.mjs compare [runA runB]     the last two runs by default; exits 1 on a regression
+//        node evals/studio-eval.mjs --self-test             draws a surface broken four ways and confirms each check fires
 //   --seeds      draws per prompt (answers vary; default 1)
 //   --repair     rounds of sending the findings back to the agent and drawing again (default 0, as the first drawing)
 //   --max-turns  stops before the gateway has been asked more than this many times (default 40): it spends API credits
@@ -51,7 +51,7 @@ if (args[0] === "compare") {
   process.exit(worse.length ? 1 : 0);
 }
 const selfTest = args.includes("--self-test");
-if (args[0] !== "run" && !selfTest) { console.error("studio-eval: say run or compare. Usage is at the top of scripts/studio-eval.mjs."); process.exit(2); }
+if (args[0] !== "run" && !selfTest) { console.error("studio-eval: say run or compare. Usage is at the top of evals/studio-eval.mjs."); process.exit(2); }
 
 // ---- run ----------------------------------------------------------------------------------------------------------------
 const replayMode = args.includes("--replay");

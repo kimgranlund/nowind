@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Self-hosted fonts: fetches the stylesheet src/fonts.css imports from Google Fonts, keeps its latin and latin-ext faces,
 // downloads each file into generated/fonts/ with the fonts' licences, and writes generated/fonts.local.css: the same faces
-// read from ./fonts/, then the Inter Field face from src/fonts.css pointed at its local copy. scripts/bundle.mjs copies both
+// read from ./fonts/, then the Inter Field face from src/fonts.css pointed at its local copy. tooling/build/bundle.mjs copies both
 // to dist/ (nowind.fonts.local.css and dist/fonts/), so a page links one stylesheet and makes no request to Google.
 // Online. Run it after changing the import or Inter Field's pinned file in src/fonts.css (check.mjs fails when they differ).
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const out = join(root, "generated", "fonts");
 const SUBSETS = ["latin", "latin-ext"];
 const LICENCES = { inter: "Inter", intertight: "Inter Tight", ibmplexmono: "IBM Plex Mono" };
@@ -42,7 +42,7 @@ for (const [, subset, body] of faces) {
   blocks.push(`@font-face { font-family: "${family}"; font-style: ${style}; font-weight: ${weight}; font-display: swap; src: url("./fonts/${name}") format("woff2"); unicode-range: ${range}; }`);
 }
 const pinned = field.match(/url\("([^"]+)"\)/)[1];
-if (!local.has(pinned)) throw new Error(`fonts: Inter Field pins ${pinned}, which Google's stylesheet no longer serves; run node scripts/check.mjs --font-link`);
+if (!local.has(pinned)) throw new Error(`fonts: Inter Field pins ${pinned}, which Google's stylesheet no longer serves; run node tooling/checks/check.mjs --font-link`);
 blocks.push(field.replace(pinned, `./fonts/${local.get(pinned)}`).replace(/\s+/g, " "));
 for (const [dir, family] of Object.entries(LICENCES)) {
   const text = await get(`https://raw.githubusercontent.com/google/fonts/main/ofl/${dir}/OFL.txt`, "text");

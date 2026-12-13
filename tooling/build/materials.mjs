@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Generates the material paint tokens after massimo-v4 (packages/ui/src/materials.ts) into generated/theme/theme.materials.css:
 // shade and lit at an alpha (the paint roles), and the glass faces. The relief classes that use them are written by
-// scripts/utilities.mjs.
-// Usage: node scripts/materials.mjs
+// tooling/build/utilities.mjs.
+// Usage: node tooling/build/materials.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const SHADE = { light: "27 28 32", dark: "0 0 0" };
 const LIT = "255 255 255";
@@ -67,7 +67,7 @@ writeFileSync(join(root, "generated/theme/theme.materials.css"), css);
 
 const manifest = {
   file: "theme.materials.css",
-  generated: "scripts/materials.mjs",
+  generated: "tooling/build/materials.mjs",
   description: "Material paint after massimo-v4: the paint roles (shade and lit at an alpha) and the glass faces that the relief classes in generated/nowind.css read. A material never changes a length or a fill of the surface ladder: it adds light (face shading, bevel, cast, inner shadow), a 1px line in place of fills, or transmission on what floats.",
   source: "massimo-v4 packages/ui/src/materials.ts",
   paint: {

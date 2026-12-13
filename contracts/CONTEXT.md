@@ -1,12 +1,12 @@
 # contracts: what each component, pattern, block and widget accepts and renders
 
-`contracts/` holds the contracts as data, their schemas and the A2UI catalog written from them. `scripts/contracts.mjs` checks them; `scripts/render.mjs` draws them.
+`contracts/` holds the contracts as data, their schemas and the A2UI catalog written from them. `tooling/checks/contracts.mjs` checks them; `scripts/render.mjs` draws them.
 
 | Task | Read next | Load when |
 |---|---|---|
 | Change or add a contract | [`contracts/CONTRIBUTING.md`](CONTRIBUTING.md) | Before any edit here |
 | Change a contract's classes | [`site/INSTRUCTIONS.md`](../site/INSTRUCTIONS.md) | Before the edit: the examples rules hold for a contract's classes |
-| Find what a file here is | [Files](#files) | Before editing it; `contracts/a2ui.catalog.json` changes through `scripts/a2ui.mjs` |
+| Find what a file here is | [Files](#files) | Before editing it; `contracts/a2ui.catalog.json` changes through `tooling/build/a2ui.mjs` |
 
 ## Files
 
@@ -18,8 +18,8 @@
 | `contracts/schema/component.schema.json` | The component contract schema, built from the shared definitions | yes |
 | `contracts/schema/pattern.schema.json` | The pattern contract schema: a pattern as a component tree (the flat node list A2UI uses) with the data it opens with | yes |
 | `contracts/schema/block.schema.json` | The block contract schema: a block as a component tree whose nodes may embed a pattern (`{id, pattern, set, drop}`: its root takes the node's id, `set` changes a pattern node's props by id, `null` clearing one, `drop` leaves nodes out) | yes |
-| `contracts/blocks/*.json` | Block contracts: every block (a whole section of a page) as a component tree, built from Section, the layout primitives and its components, embedding the patterns its docs entry names. `expandBlock` in `scripts/contracts.mjs` expands each embedded pattern into the flat list (ids prefixed with the node's id, its data and bound paths moved under it); the expanded tree is checked like a pattern's, and the tree must embed exactly the patterns its docs entry names. All 9 are trees | yes |
-| `contracts/patterns/*.json` | Pattern contracts: every pattern as a component tree, each node a component contract and its props, with `data` for every bound path. `scripts/contracts.mjs` renders and lints each, runs the gateway's A2UI surface check on it, fails a node root can't reach, and matches the components it uses to its docs entry (`DRAWN_BY` maps form-controls, sortable-table and rich-text to the contracts that draw them; layout and text primitives need no naming). All 28 are trees | yes |
-| `contracts/a2ui.catalog.json` | The A2UI catalog: each contract that names itself for A2UI (`a2ui.name`) as a JSON Schema (props as literals or `{path}` bindings, children as ids, an action when it has events), the message shapes, the contract file behind each component, the pattern trees as `patterns`, the block trees, expanded, as `blocks`, and the widget trees, one per size, as `widgets` | no, `node scripts/a2ui.mjs` |
-| `contracts/widgets/*.json` | Widget contracts: one component tree per size (`sizes.small`, `.medium`, `.large`), each rooted in a Widget at that size, over one data model. `scripts/contracts.mjs` checks each tree as it checks a pattern's and matches the components they use to the docs entry | yes |
+| `contracts/blocks/*.json` | Block contracts: every block (a whole section of a page) as a component tree, built from Section, the layout primitives and its components, embedding the patterns its docs entry names. `expandBlock` in `tooling/checks/contracts.mjs` expands each embedded pattern into the flat list (ids prefixed with the node's id, its data and bound paths moved under it); the expanded tree is checked like a pattern's, and the tree must embed exactly the patterns its docs entry names. All 9 are trees | yes |
+| `contracts/patterns/*.json` | Pattern contracts: every pattern as a component tree, each node a component contract and its props, with `data` for every bound path. `tooling/checks/contracts.mjs` renders and lints each, runs the gateway's A2UI surface check on it, fails a node root can't reach, and matches the components it uses to its docs entry (`DRAWN_BY` maps form-controls, sortable-table and rich-text to the contracts that draw them; layout and text primitives need no naming). All 28 are trees | yes |
+| `contracts/a2ui.catalog.json` | The A2UI catalog: each contract that names itself for A2UI (`a2ui.name`) as a JSON Schema (props as literals or `{path}` bindings, children as ids, an action when it has events), the message shapes, the contract file behind each component, the pattern trees as `patterns`, the block trees, expanded, as `blocks`, and the widget trees, one per size, as `widgets` | no, `node tooling/build/a2ui.mjs` |
+| `contracts/widgets/*.json` | Widget contracts: one component tree per size (`sizes.small`, `.medium`, `.large`), each rooted in a Widget at that size, over one data model. `tooling/checks/contracts.mjs` checks each tree as it checks a pattern's and matches the components they use to the docs entry | yes |
 | `contracts/schema/widget.schema.json` | The widget contract schema: `sizes` with a tree for each size, and the data they share | yes |

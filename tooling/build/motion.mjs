@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Generates motion tokens after massimo-v4 (packages/ui/src/motion.ts) into generated/theme/theme.motion.css: Apple's spring
 // presets sampled into CSS linear() easings, their durations, and the ease curves for color and opacity.
-// Usage: node scripts/motion.mjs
+// Usage: node tooling/build/motion.mjs
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const SPRINGS = {
   smooth: { response: 0.5, bounce: 0, use: "No overshoot: the default for anything that moves (a sliding thumb, a sheet)." },
@@ -65,7 +65,7 @@ writeFileSync(join(root, "generated/theme/theme.motion.css"), css);
 
 const manifest = {
   file: "theme.motion.css",
-  generated: "scripts/motion.mjs",
+  generated: "tooling/build/motion.mjs",
   description: "Motion after massimo-v4: Apple's spring presets sampled into CSS linear() easings over the time each takes to settle, so the curve is the spring itself, plus ease curves for color and opacity. --motion-duration and --motion-easing are Affine's single state-change pair, pointed at the fade.",
   interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: ["--motion-duration", "--motion-easing"], public: ["--ease-{name}", "--duration-{name}"] },
   source: "massimo-v4 packages/ui/src/motion.ts; affine-ui tokens/motion",

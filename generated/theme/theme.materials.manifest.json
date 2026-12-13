@@ -1,6 +1,6 @@
 {
   "file": "theme.materials.css",
-  "generated": "scripts/materials.mjs",
+  "generated": "tooling/build/materials.mjs",
   "description": "Material paint after massimo-v4: the paint roles (shade and lit at an alpha) and the glass faces that the relief classes in generated/nowind.css read. A material never changes a length or a fill of the surface ladder: it adds light (face shading, bevel, cast, inner shadow), a 1px line in place of fills, or transmission on what floats.",
   "source": "massimo-v4 packages/ui/src/materials.ts",
   "paint": {

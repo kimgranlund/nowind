@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Cuts a release locally, and only if everything passes. Never pushes.
 //
-// Usage: node scripts/release.mjs <version> --reviewed
+// Usage: node tooling/release/release.mjs <version> --reviewed
 //   1. First review the changes since the last tag: run /code-review in Claude Code on that range (this script prints
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
@@ -16,13 +16,13 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
 const version = args.find((a) => !a.startsWith("--"));
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).trim();
 const fail = (msg) => { console.error(`release: ${msg}`); process.exit(1); };
 
-if (!version || !/^\d+\.\d+\.\d+$/.test(version)) fail("give the version as X.Y.Z, e.g. node scripts/release.mjs 0.12.1 --reviewed");
+if (!version || !/^\d+\.\d+\.\d+$/.test(version)) fail("give the version as X.Y.Z, e.g. node tooling/release/release.mjs 0.12.1 --reviewed");
 const last = git("describe", "--tags", "--abbrev=0").replace(/^v/, "");
 const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split(".").map(Number)); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
 if (!newer(version, last)) fail(`${version} is not newer than the last release, ${last}`);
@@ -32,7 +32,7 @@ if (!commits) fail(`nothing to release: no commits since v${last}`);
 if (!args.includes("--reviewed")) {
   console.log(`release: review the changes since v${last} first. In Claude Code, run /code-review on the range v${last}..HEAD:`);
   console.log(`  ${commits} commit${commits === 1 ? "" : "s"}, ${git("diff", "--shortstat", `v${last}..HEAD`)}`);
-  console.log(`Fix what it finds, then run: node scripts/release.mjs ${version} --reviewed`);
+  console.log(`Fix what it finds, then run: node tooling/release/release.mjs ${version} --reviewed`);
   process.exit(1);
 }
 if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") fail("release from main");
@@ -73,16 +73,16 @@ try {
     if (r.status !== 0) { console.log("failed"); console.log(out.split("\n").filter((l) => /error|fail|missed|finding/i.test(l)).slice(0, 20).join("\n")); throw new Error(label); }
     console.log("ok"); steps.push(label);
   };
-  run("bundle", process.execPath, ["scripts/bundle.mjs"]);
-  run("recipes", process.execPath, ["scripts/recipes.mjs"]);
+  run("bundle", process.execPath, ["tooling/build/bundle.mjs"]);
+  run("recipes", process.execPath, ["tooling/build/recipes.mjs"]);
   run("templates", "python3", ["scripts/templates.py"]);
-  run("runtime", process.execPath, ["scripts/runtime.mjs"]);
-  run("font link", process.execPath, ["scripts/check.mjs", "--font-link"]);
-  run("check", process.execPath, ["scripts/check.mjs"]);
-  run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test", "--force"]);
-  run("pack smoke", process.execPath, ["scripts/pack-smoke.mjs"]);
-  run("pack smoke a2ui", process.execPath, ["scripts/pack-smoke.mjs", "a2ui"]);
-  run("review all", process.execPath, ["scripts/review.mjs", "all"]);
+  run("runtime", process.execPath, ["tooling/build/runtime.mjs"]);
+  run("font link", process.execPath, ["tooling/checks/check.mjs", "--font-link"]);
+  run("check", process.execPath, ["tooling/checks/check.mjs"]);
+  run("check self-test", process.execPath, ["tooling/checks/check.mjs", "--self-test", "--force"]);
+  run("pack smoke", process.execPath, ["tooling/checks/pack-smoke.mjs"]);
+  run("pack smoke a2ui", process.execPath, ["tooling/checks/pack-smoke.mjs", "a2ui"]);
+  run("review all", process.execPath, ["tooling/checks/review.mjs", "all"]);
 } catch (e) {
   restore();
   fail(`stopped at ${e.message}; every file is back as it was. Fix it, commit, and run again.`);

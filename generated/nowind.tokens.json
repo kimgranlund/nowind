@@ -1,5 +1,5 @@
 {
-  "$description": "Nowind's token interface: every input (a token you may set) and public token (one you may read) in src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by scripts/tokens.mjs; edit the theme, not this file.",
+  "$description": "Nowind's token interface: every input (a token you may set) and public token (one you may read) in src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by tooling/build/tokens.mjs; edit the theme, not this file.",
   "$extensions": {
     "dev.nowind": {
       "base": {

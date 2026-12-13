@@ -1,5 +1,5 @@
 {
-  "description": "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node scripts/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one.",
+  "description": "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node tooling/checks/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one.",
   "inputs": [
     "--F",
     "--accent-1-1",

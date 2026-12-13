@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Generates the type and space scales into theme/: Tailwind v4's steps as fractions of a fluid Utopia base.
-// Usage: node scripts/utopia.mjs [--min-vw 360 --max-vw 1240 --min-base 14 --max-base 18]
+// Usage: node tooling/build/utopia.mjs [--min-vw 360 --max-vw 1240 --min-base 14 --max-base 18]
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const defaults = { minVw: 360, maxVw: 1240, minBase: 14, maxBase: 18, rem: 16 };
 const args = process.argv.slice(2);
@@ -124,11 +124,11 @@ ${space.map((s) => `  --space-${s.name}: calc(${s.factor} * var(--F));`).join("\
 `;
 
 const viewport = { minVw: cfg.minVw, maxVw: cfg.maxVw, unit: "px", rem: cfg.rem };
-const regenerate = "node scripts/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18";
+const regenerate = "node tooling/build/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18";
 
 const typeManifest = {
   file: "theme.typography.css",
-  generated: "scripts/utopia.mjs",
+  generated: "tooling/build/utopia.mjs",
   description: "Nowind type: a fluid Utopia scale with Tailwind/Prewind names. Each size is a clamp() from its size at the minimum viewport to its size at the maximum, so it grows with the viewport without media queries.",
   interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: ["--fluid", "--font-{body,heading,display,mono}"], public: ["--font-field", "--text-base", "--text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}", "--text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}--line-height", "--font-weight-{normal,medium,semibold,bold,extrabold}", "--leading-{none,tight,snug,normal,relaxed}", "--tracking-{tight,normal,wide,widest}"] },
   method: "Tailwind v4's scale on a Utopia base: size(step) = Tailwind's fraction × base, where base is fluid (minBase at minVw to maxBase at maxVw, interpolated linearly in vw). The fractions are xs 0.75, sm 0.875, base 1, lg 1.125, xl 1.25, 2xl 1.5, 3xl 1.875, 4xl 2.25, 5xl 3, 6xl 3.75, with Tailwind's line heights; at a 16px base every step is Tailwind's exactly, and the whole scale grows with the viewport, the root size and the tier.",
@@ -177,7 +177,7 @@ const typeManifest = {
 
 const spaceManifest = {
   file: "theme.space.css",
-  generated: "scripts/utopia.mjs",
+  generated: "tooling/build/utopia.mjs",
   description: "Nowind space: a Utopia-style space scale with Prewind names, written as multiples of --F so it follows the font size like Affine's spacing. At the root --F is the fluid body size, so the values match a Utopia space scale exactly; inside a .scope they follow that scope's font size.",
   interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: [], public: ["--spacing", "--space-{3xs,2xs,xs,sm,md,lg,xl,2xl,3xl,4xl}"] },
   method: "space(step) = multiplier × --F. At the root --F = --text-base = Utopia's base (minBase at minVw to maxBase at maxVw), so space(step) = base × multiplier, interpolated linearly in vw.",

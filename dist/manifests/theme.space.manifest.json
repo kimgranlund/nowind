@@ -1,6 +1,6 @@
 {
   "file": "theme.space.css",
-  "generated": "scripts/utopia.mjs",
+  "generated": "tooling/build/utopia.mjs",
   "description": "Nowind space: a Utopia-style space scale with Prewind names, written as multiples of --F so it follows the font size like Affine's spacing. At the root --F is the fluid body size, so the values match a Utopia space scale exactly; inside a .scope they follow that scope's font size.",
   "interface": {
     "note": "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.",
@@ -15,7 +15,7 @@
     "theme.geometry.css (--F)",
     "theme.typography.css (--text-base, which --F follows at the root)"
   ],
-  "regenerate": "node scripts/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18",
+  "regenerate": "node tooling/build/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18",
   "config": {
     "minVw": 360,
     "maxVw": 1240,

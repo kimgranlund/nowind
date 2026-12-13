@@ -4,7 +4,7 @@
 // under it), every JavaScript export imports (a browser-only module may stop at a missing document or window), every command runs, every file package.json lists is in the tarball,
 // and the default stylesheet is the core. release.mjs runs it before it tags, and .github/workflows/publish.yml before
 // it publishes. Offline: the package has no dependencies, so npm installs the tarball alone.
-//   node scripts/pack-smoke.mjs [package folder]   (default: the repository root)
+//   node tooling/checks/pack-smoke.mjs [package folder]   (default: the repository root)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +12,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
-const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), ".."));
+const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const errors = [];
@@ -22,7 +22,7 @@ try {
   const shipped = new Set(packed.files.map((f) => f.path));
   for (const entry of pkg.files || []) {
     const hit = entry.endsWith("/") ? [...shipped].some((f) => f.startsWith(entry)) : entry.includes("*") ? [...shipped].some((f) => new RegExp(`^${entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`).test(f)) : shipped.has(entry);
-    if (!hit) errors.push(`files: ${entry} matches nothing in the tarball. Fix: build it (AGENTS.md, After a change) or drop it from files.`);
+    if (!hit) errors.push(`files: ${entry} matches nothing in the tarball. Fix: build it (tooling/build/CONTEXT.md, After a change) or drop it from files.`);
   }
   const app = join(work, "app");
   execFileSync("mkdir", ["-p", app]);

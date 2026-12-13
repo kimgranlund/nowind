@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "nod
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dist = join(root, "dist"), a2uiDist = join(root, "a2ui", "dist");
 const read = (p) => readFileSync(join(root, p), "utf8");
 const write = (at) => (p, s) => { mkdirSync(dirname(join(at, p)), { recursive: true }); writeFileSync(join(at, p), s); };
@@ -103,7 +103,7 @@ const index = MANIFESTS.map((p) => {
 });
 put("manifests/index.json", JSON.stringify({ description: "Nowind's manifests: what each token, class and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.", manifests: index }, null, 2) + "\n");
 
-// The token interface as DTCG tokens, for design tools: a copy of what scripts/tokens.mjs writes.
+// The token interface as DTCG tokens, for design tools: a copy of what tooling/build/tokens.mjs writes.
 put("nowind.tokens.json", read("generated/nowind.tokens.json"));
 
 // VS Code's HTML custom data: every base class as a value of class, with what it declares and its docs page, so the

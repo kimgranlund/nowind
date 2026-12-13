@@ -1,5 +1,5 @@
 {
-  "generated": "by scripts/recipes.mjs; edit the RECIPES there, not this file",
+  "generated": "by tooling/build/recipes.mjs; edit the RECIPES there, not this file",
   "description": "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
   "layer": "nowind.recipes (declared between nowind.styles and nowind.utilities)",
   "classes": [

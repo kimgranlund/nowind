@@ -4,12 +4,12 @@
 // step. Light is solved over white, as Radix does; dark over the dark page, neutral step 1 (slate-1 dark). The library
 // solves both over a grey, which leaves light a1..a4 of the chromatic families opaque. Rewrites the alpha entries of
 // each {family}.json, {family}.dtcg.json and {family}.css; the solid steps are untouched.
-// Usage: node scripts/alpha.mjs
+// Usage: node tooling/build/alpha.mjs
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dir = join(root, "generated/theme/colors-raw");
 const page = JSON.parse(readFileSync(join(dir, "slate.json"), "utf8")).steps["1"].dark.srgb;
 const BACKDROP = { light: [1, 1, 1], dark: page };

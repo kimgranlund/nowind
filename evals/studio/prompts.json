@@ -1,5 +1,5 @@
 {
-  "description": "The design studio's test set: prompts the agent draws with render_ui, scored by scripts/studio-eval.mjs. A prompt marked holdout is never fixed against; its score shows whether a fix works in general. A holdout that was fixed against loses the mark (retired says when) and a new prompt is held out in its place. Ids are stable: a run compares with the last by id.",
+  "description": "The design studio's test set: prompts the agent draws with render_ui, scored by evals/studio-eval.mjs. A prompt marked holdout is never fixed against; its score shows whether a fix works in general. A holdout that was fixed against loses the mark (retired says when) and a new prompt is held out in its place. Ids are stable: a run compares with the last by id.",
   "widths": [375, 768, 1280],
   "prompts": [
     { "id": "hero-csv", "kind": "marketing", "prompt": "A landing page hero for a tool that cleans CSV files." },

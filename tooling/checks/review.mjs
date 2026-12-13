@@ -2,9 +2,9 @@
 // Universal theme review: loads every site page in headless Chromium across a matrix and collects what each domain's
 // rendered audit finds. No dependencies: it drives the browser over the DevTools protocol with Node's own WebSocket.
 //
-// Usage: node scripts/review.mjs [domain] [--pages a,b] [--widths 375,768] [--roots 12,16] [--quick] [--strict] [--jobs n]
-//        node scripts/review.mjs all         the release gate: every domain with --strict (fail on any finding), then the self-test
-//        node scripts/review.mjs --self-test   break the showcase twenty-two ways and confirm the layout, paint, behaviour and vocabulary checks catch each
+// Usage: node tooling/checks/review.mjs [domain] [--pages a,b] [--widths 375,768] [--roots 12,16] [--quick] [--strict] [--jobs n]
+//        node tooling/checks/review.mjs all         the release gate: every domain with --strict (fail on any finding), then the self-test
+//        node tooling/checks/review.mjs --self-test   break the showcase twenty-two ways and confirm the layout, paint, behaviour and vocabulary checks catch each
 //   domain  form (type, geometry, layout; the default), paint (colour by step in light and dark) behaviour (hover,
 //           press, focus, on, disabled, targets and motion, forced per element over the DevTools protocol) or vocabulary
 //           (each recipe renders as its utility stack, in every state); one width and root
@@ -20,7 +20,7 @@ import { availableParallelism, homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def; };
 const VALUE_FLAGS = ["--pages", "--widths", "--roots", "--jobs"];

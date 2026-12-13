@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nowind:contracts:component:v1",
   "title": "Nowind component contract",
-  "description": "One component as data: what it accepts (props), what it renders (parts, each with base classes and a class set per variant value), the states and events it has, and how it is named for assistive technology. scripts/render.mjs turns props into markup; scripts/contracts.mjs checks every contract renders lint-clean in every combination, that the docs examples match its recipe, and builds the recipes it lists. The shape an A2UI catalog is exported from.",
+  "description": "One component as data: what it accepts (props), what it renders (parts, each with base classes and a class set per variant value), the states and events it has, and how it is named for assistive technology. scripts/render.mjs turns props into markup; tooling/checks/contracts.mjs checks every contract renders lint-clean in every combination, that the docs examples match its recipe, and builds the recipes it lists. The shape an A2UI catalog is exported from.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -71,7 +71,7 @@
     },
     "pseudo": {
       "type": "array",
-      "description": "Pseudo-elements a utility class draws for this component (a carousel's ::scroll-button keys and ::scroll-marker dots). scripts/utilities.mjs writes their CSS from here: the classes a recipe of another contract renders (from), minus drop, plus add and class, then a class set per state, and a glyph. Placement stays in the generator.",
+      "description": "Pseudo-elements a utility class draws for this component (a carousel's ::scroll-button keys and ::scroll-marker dots). tooling/build/utilities.mjs writes their CSS from here: the classes a recipe of another contract renders (from), minus drop, plus add and class, then a class set per state, and a glyph. Placement stays in the generator.",
       "items": {
         "$ref": "common.schema.json#/$defs/Pseudo"
       }

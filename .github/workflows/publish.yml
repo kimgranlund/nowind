@@ -53,7 +53,7 @@ jobs:
 
       - name: Install the nowind-ui tarball and resolve every export
         if: steps.seen.outputs.ui != 'yes'
-        run: node scripts/pack-smoke.mjs
+        run: node tooling/checks/pack-smoke.mjs
 
       - name: Publish nowind-ui
         if: steps.seen.outputs.ui != 'yes'
@@ -66,7 +66,7 @@ jobs:
 
       - name: Install the nowind-a2ui tarball and resolve every export
         if: steps.seen.outputs.a2ui != 'yes'
-        run: node scripts/pack-smoke.mjs a2ui
+        run: node tooling/checks/pack-smoke.mjs a2ui
 
       - name: Publish nowind-a2ui
         if: steps.seen.outputs.a2ui != 'yes'

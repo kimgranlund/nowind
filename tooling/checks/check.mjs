@@ -1,25 +1,25 @@
 #!/usr/bin/env node
 // Checks the rules AGENTS.md and the folder contracts it routes to state. Usage:
-//   node scripts/check.mjs              check this repository
-//   node scripts/check.mjs --self-test  break a copy over ninety ways (and run a few controls it must accept), several at once, and confirm each check fails;
-//                                       skipped when no file in the repository has changed since it last passed on
-//                                       this machine
-//   node scripts/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
-//   node scripts/check.mjs --self-test --force --since main   a lane's gate: every break if a checker changed since main,
-//                                       else only the breaks whose target file changed
-//   node scripts/check.mjs --lock-tokens  add every input and public token the manifests mark to src/theme/tokens.lock.json (never removes one)
-//   node scripts/check.mjs --font-link  online: Inter Field pins the Inter file Google's stylesheet serves (release.mjs runs it)
+//   node tooling/checks/check.mjs              check this repository
+//   node tooling/checks/check.mjs --self-test  break a copy over ninety ways (and run a few controls it must accept), several at once, and confirm each check fails;
+//                                               skipped when no file in the repository has changed since it last passed on
+//                                               this machine
+//   node tooling/checks/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
+//   node tooling/checks/check.mjs --self-test --force --since main   a lane's gate: every break if a checker changed since main,
+//                                               else only the breaks whose target file changed
+//   node tooling/checks/check.mjs --lock-tokens  add every input and public token the manifests mark to src/theme/tokens.lock.json (never removes one)
+//   node tooling/checks/check.mjs --font-link  online: Inter Field pins the Inter file Google's stylesheet serves (release.mjs runs it)
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 import { tmpdir, availableParallelism } from "node:os";
 import { execFileSync, execFile } from "node:child_process";
-import { validate } from "./schema.mjs";
+import { validate } from "../../scripts/schema.mjs";
 import { checkContracts } from "./contracts.mjs";
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
-const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const walk = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
@@ -180,7 +180,7 @@ function interfaceErrors(root) {
   const { errors, inputs, public: pub, universe: known } = tokenInterface(root);
   const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   const semver = (v) => String(v).split(".").map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
-  if (!existsSync(join(root, LOCK))) return [...errors, `${LOCK}: missing. Fix: node scripts/check.mjs --lock-tokens.`];
+  if (!existsSync(join(root, LOCK))) return [...errors, `${LOCK}: missing. Fix: node tooling/checks/check.mjs --lock-tokens.`];
   const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
   const gone = new Map((lock.deprecated || []).map((d) => [d.token, d]));
   for (const d of lock.deprecated || []) {
@@ -194,7 +194,7 @@ function interfaceErrors(root) {
   }
   const example = join(root, "examples/brand.css");
   if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
-  for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node scripts/check.mjs --lock-tokens, which adds it (and never removes one).`);
+  for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node tooling/checks/check.mjs --lock-tokens, which adds it (and never removes one).`);
   return errors;
 }
 
@@ -203,7 +203,7 @@ function interfaceErrors(root) {
 // in light or dark), found by the CSS name each carries, not by its path.
 const DTCG = "generated/nowind.tokens.json";
 function dtcgErrors(root) {
-  if (!existsSync(join(root, DTCG))) return [`${DTCG}: missing. Fix: node scripts/tokens.mjs.`];
+  if (!existsSync(join(root, DTCG))) return [`${DTCG}: missing. Fix: node tooling/build/tokens.mjs.`];
   const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
   const gone = new Set((lock.deprecated || []).map((d) => d.token));
   const kind = new Map([...lock.inputs.map((t) => [t, "input"]), ...lock.public.map((t) => [t, "public"])].filter(([t]) => !gone.has(t)));
@@ -214,18 +214,18 @@ function dtcgErrors(root) {
       if (!("$value" in v)) { visit(v, [...path, k]); continue; }
       const ext = v.$extensions?.["dev.nowind"] || {};
       const name = ext.css || [...path, k].join(".");
-      if (!ext.css) errors.push(`${DTCG}: the token at ${[...path, k].join(".")} names no CSS property ($extensions["dev.nowind"].css). Fix: node scripts/tokens.mjs.`);
-      if (!v.$type) errors.push(`${DTCG}: ${name} has no $type. Fix: give scripts/tokens.mjs a type for it.`);
+      if (!ext.css) errors.push(`${DTCG}: the token at ${[...path, k].join(".")} names no CSS property ($extensions["dev.nowind"].css). Fix: node tooling/build/tokens.mjs.`);
+      if (!v.$type) errors.push(`${DTCG}: ${name} has no $type. Fix: give tooling/build/tokens.mjs a type for it.`);
       const residue = /var\(|calc\(|light-dark\(/.exec(JSON.stringify([v.$value, ext.modes?.dark ?? null]));
-      if (residue) errors.push(`${DTCG}: ${name}'s value isn't resolved: it keeps ${residue[0]}. Fix: resolve it in scripts/tokens.mjs.`);
+      if (residue) errors.push(`${DTCG}: ${name}'s value isn't resolved: it keeps ${residue[0]}. Fix: resolve it in tooling/build/tokens.mjs.`);
       if (seen.has(name)) errors.push(`${DTCG}: holds ${name} twice.`);
       seen.add(name);
-      if (!kind.has(name)) errors.push(`${DTCG}: holds ${name}, which isn't an input or public token in ${LOCK}. Fix: node scripts/tokens.mjs.`);
-      else if (ext.interface !== kind.get(name)) errors.push(`${DTCG}: marks ${name} ${ext.interface}, but ${LOCK} has it ${kind.get(name)}. Fix: node scripts/tokens.mjs.`);
+      if (!kind.has(name)) errors.push(`${DTCG}: holds ${name}, which isn't an input or public token in ${LOCK}. Fix: node tooling/build/tokens.mjs.`);
+      else if (ext.interface !== kind.get(name)) errors.push(`${DTCG}: marks ${name} ${ext.interface}, but ${LOCK} has it ${kind.get(name)}. Fix: node tooling/build/tokens.mjs.`);
     }
   };
   visit(JSON.parse(readFileSync(join(root, DTCG), "utf8")), []);
-  for (const t of kind.keys()) if (!seen.has(t)) errors.push(`${DTCG}: lacks ${t}, which ${LOCK} has. Fix: node scripts/tokens.mjs.`);
+  for (const t of kind.keys()) if (!seen.has(t)) errors.push(`${DTCG}: lacks ${t}, which ${LOCK} has. Fix: node tooling/build/tokens.mjs.`);
   return errors;
 }
 
@@ -235,7 +235,7 @@ function lockTokens(root) {
   if (errors.length) return errors;
   const path = join(root, LOCK);
   const lock = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { description: "", inputs: [], public: [], deprecated: [] };
-  lock.description = "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node scripts/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one.";
+  lock.description = "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node tooling/checks/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one.";
   lock.inputs = [...new Set([...lock.inputs, ...inputs])].sort();
   lock.public = [...new Set([...lock.public, ...pub])].filter((t) => !lock.inputs.includes(t)).sort();
   lock.deprecated ||= [];
@@ -283,10 +283,10 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
       const css = readFileSync(join(root, f), "utf8");
       const named = new Set([...css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)].map((m) => unesc(m[1]).split(":").pop()));
       const hits = [...named].filter((c) => packed.has(c));
-      if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in scripts/utilities.mjs), or give the core list numeric classes only.`);
+      if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in tooling/build/utilities.mjs), or give the core list numeric classes only.`);
     }
     for (const f of ["generated/nowind.css", "generated/roles.css", "generated/shorthands.css"]) {
-      if (/^@layer nowind(\.utilities)? \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind.utilities, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in scripts/utilities.mjs).`);
+      if (/^@layer nowind(\.utilities)? \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind.utilities, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in tooling/build/utilities.mjs).`);
     }
     // A recipe whose stack sets a height is exempt from the defaults' minimum height (HAS_HEIGHT), as the h-* stack is,
     // or the recipe renders taller than its stack.
@@ -301,7 +301,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
     for (const r of JSON.parse(readFileSync(join(root, "generated/nowind.recipes.manifest.json"), "utf8")).classes) {
       if (/(^|\s)(h|size|min-h)-/.test(r.recipe) && ["button", "input"].includes(partEl.get(r.class)) && !isExempt(r.class))
-        errors.push(`generated/defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in scripts/utilities.mjs.`);
+        errors.push(`generated/defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in tooling/build/utilities.mjs.`);
     }
     // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
     const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
@@ -316,7 +316,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const reset = readFileSync(join(root, "generated/reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
     const siteJs = readFileSync(join(root, "site/shared/site.js"), "utf8");
     for (const n of ["6", "7", "8", "9", "10", "11"]) {
-      for (const c of [`h-${n}`, `size-${n}`]) if (!new RegExp(`\\.${c}[,)]`).test(reset)) errors.push(`generated/reset.css: a control sized ${c} doesn't trim its label to its cap height, as every other size on the ladder does. Fix: LADDER_NUM in scripts/utilities.mjs.`);
+      for (const c of [`h-${n}`, `size-${n}`]) if (!new RegExp(`\\.${c}[,)]`).test(reset)) errors.push(`generated/reset.css: a control sized ${c} doesn't trim its label to its cap height, as every other size on the ladder does. Fix: LADDER_NUM in tooling/build/utilities.mjs.`);
       if (!siteJs.includes(`.h-${n},`)) errors.push(`site/shared/site.js: the audits don't count h-${n} as a control height. Fix: add .h-${n} beside the other ladder heights in its control lists.`);
     }
   }
@@ -329,17 +329,17 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     errors.push(...fieldFaceErrors(themeCss));
     const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
     const sheet = (url) => `/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  src: url(${url}) format('woff2');\n}`;
-    if (pinned && (fieldFaceLinkErrors(themeCss, sheet(pinned)).length || !fieldFaceLinkErrors(themeCss, sheet("https://fonts.gstatic.com/s/inter/v99/new.woff2")).length)) errors.push("scripts/check.mjs: the font link check misreads a Google stylesheet. Fix: fieldFaceLinkErrors.");
-    // The self-hosted fonts (scripts/fonts.mjs) follow src/fonts.css: Inter Field is the same face read from its local copy,
+    if (pinned && (fieldFaceLinkErrors(themeCss, sheet(pinned)).length || !fieldFaceLinkErrors(themeCss, sheet("https://fonts.gstatic.com/s/inter/v99/new.woff2")).length)) errors.push("tooling/checks/check.mjs: the font link check misreads a Google stylesheet. Fix: fieldFaceLinkErrors.");
+    // The self-hosted fonts (tooling/build/fonts.mjs) follow src/fonts.css: Inter Field is the same face read from its local copy,
     // and every file a local face names is in generated/fonts/.
     const localCss = existsSync(join(root, "generated/fonts.local.css")) ? readFileSync(join(root, "generated/fonts.local.css"), "utf8") : "";
     const localField = fieldFace(localCss);
     const strip = (face) => (face || "").replace(/url\("[^"]+"\)/, "url()").replace(/\s+/g, " ").trim();
-    if (!localField || strip(localField) !== strip(fieldFace(themeCss))) errors.push("generated/fonts.local.css: its Inter Field face isn't src/fonts.css's. Fix: node scripts/fonts.mjs (online), then node scripts/bundle.mjs.");
-    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!existsSync(join(root, "generated/fonts", f))) errors.push(`generated/fonts.local.css: names fonts/${f}, which generated/fonts/ doesn't hold. Fix: node scripts/fonts.mjs (online).`);
+    if (!localField || strip(localField) !== strip(fieldFace(themeCss))) errors.push("generated/fonts.local.css: its Inter Field face isn't src/fonts.css's. Fix: node tooling/build/fonts.mjs (online), then node tooling/build/bundle.mjs.");
+    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!existsSync(join(root, "generated/fonts", f))) errors.push(`generated/fonts.local.css: names fonts/${f}, which generated/fonts/ doesn't hold. Fix: node tooling/build/fonts.mjs (online).`);
     const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")));
     const famsLocal = new Set([...localCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field"));
-    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but src/fonts.css imports ${[...famsRemote].join(", ")}. Fix: node scripts/fonts.mjs (online).`);
+    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but src/fonts.css imports ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
   }
 
   // 1. No comments in the CSS. 2. No color-mix().
@@ -360,7 +360,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const layerFiles = ["generated/reset.css", "generated/defaults.css", "generated/nowind.css", "generated/roles.css", "generated/shorthands.css",
       ...walk(join(root, "dist")).filter((p) => p.endsWith(".css")).map(rel).filter((f) => !["dist/nowind.theme.min.css", "dist/nowind.fonts.css", "dist/nowind.fonts.local.css"].includes(f))];
     for (const f of layerFiles) {
-      if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node scripts/utilities.mjs, bundle.mjs, recipes.mjs).`);
+      if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node tooling/build/utilities.mjs, bundle.mjs, recipes.mjs).`);
     }
     const css = [...new Set([...ownCss(root), ...["generated/roles.css", "generated/shorthands.css", "examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
     for (const file of css) {
@@ -379,7 +379,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const text = readFileSync(file, "utf8");
     JSON.parse(text);
     // A token followed by "-{", "-N" or a placeholder is a pattern, a flag followed by a number is a CLI option, and a
-    // data property a class reads (h-(--h)) is set by the markup, not the theme (DATA_PROPS in scripts/utilities.mjs).
+    // data property a class reads (h-(--h)) is set by the markup, not the theme (DATA_PROPS in tooling/build/utilities.mjs).
     for (const m of text.matchAll(/(?<![\w}-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
       if (COMPANIONS.has(m[0].slice(2)) || DATA_PROPS.has(m[0])) continue;
       if (!defined.has(m[0])) errors.push(`${rel(file)}: names ${m[0]}, which no CSS file defines. Fix: update the manifest in the same change as the CSS.`);
@@ -644,8 +644,8 @@ console.log(cut.join(" "));`;
   }
 
   // 9. Component contracts (contracts/components/*.json) pass their schema and themselves, render lint-clean in every
-  // combination, and match the docs examples (scripts/contracts.mjs).
-  if (existsSync(join(root, "contracts", "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`scripts/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  // combination, and match the docs examples (tooling/checks/contracts.mjs).
+  if (existsSync(join(root, "contracts", "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
 
   // 7. AGENTS.md and the folder contracts name every file in the repo (by path, glob or directory), and every path they
   // name exists. A folder contract (CONTEXT.md, INSTRUCTIONS.md, CONTRIBUTING.md, or a package root's AGENTS.md) names
@@ -683,7 +683,7 @@ console.log(cut.join(" "));`;
     const home = (f) => docs.filter((d) => d.name.endsWith("CONTEXT.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist", "examples", "a2ui"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...["site", "scripts", "tooling/build", "tooling/checks", "tooling/release", "evals", "src", "src/theme", "generated", "generated/theme", "dist", "examples", "a2ui"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
     for (const d of docs) for (const r of d.refs) {
@@ -700,7 +700,7 @@ console.log(cut.join(" "));`;
   {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
     const released = /^## (\d+\.\d+\.\d+) \(/m.exec(readFileSync(join(root, "CHANGELOG.md"), "utf8"))?.[1];
-    if (pkg.version !== released) errors.push(`package.json: version ${pkg.version}, but the newest release in CHANGELOG.md is ${released}. Fix: scripts/release.mjs sets it; set it to ${released}.`);
+    if (pkg.version !== released) errors.push(`package.json: version ${pkg.version}, but the newest release in CHANGELOG.md is ${released}. Fix: tooling/release/release.mjs sets it; set it to ${released}.`);
     if (pkg.name !== "nowind-ui") errors.push(`package.json: name ${pkg.name}, but the npm package is nowind-ui.`);
     if (pkg.repository?.url !== "git+https://github.com/kimgranlund/nowind.git") errors.push("package.json: repository.url must be git+https://github.com/kimgranlund/nowind.git, or npm's provenance check fails the publish.");
     const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
@@ -710,7 +710,7 @@ console.log(cut.join(" "));`;
     const moved = A2UI_FILES.map((n) => `dist/${n}`);
     for (const t of [...leaves(pkg.exports), ...(pkg.files || [])]) if (moved.includes(t.replace(/^\.\//, ""))) errors.push(`package.json: ships ${t}, which moved to nowind-a2ui (a2ui/). Fix: drop it from nowind-ui's files and exports.`);
     for (const k of Object.keys(pkg.exports || {})) if (/^\.\/(a2ui|catalog)/.test(k)) errors.push(`package.json: exports ${k}, which moved to nowind-a2ui (a2ui/). Fix: drop it; import from nowind-a2ui.`);
-    for (const m of moved) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to nowind-a2ui (a2ui/dist). Fix: delete it; node scripts/runtime.mjs writes a2ui/dist.`);
+    for (const m of moved) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to nowind-a2ui (a2ui/dist). Fix: delete it; node tooling/build/runtime.mjs writes a2ui/dist.`);
 
     // nowind-a2ui: the same version as nowind-ui, which it names as an optional peer, the same repository in a2ui/, no
     // dependencies, and every path it exports or ships exists.
@@ -718,12 +718,12 @@ console.log(cut.join(" "));`;
     if (!a2) errors.push("a2ui/package.json: missing. Fix: nowind-a2ui ships the A2UI runtime from a2ui/.");
     else {
       if (a2.name !== "nowind-a2ui") errors.push(`a2ui/package.json: name ${a2.name}, but the npm package is nowind-a2ui.`);
-      if (a2.version !== pkg.version) errors.push(`a2ui/package.json: version ${a2.version}, but nowind-ui is ${pkg.version}. Fix: the two packages release together; scripts/release.mjs sets both.`);
-      if (a2.peerDependencies?.["nowind-ui"] !== pkg.version) errors.push(`a2ui/package.json: its nowind-ui peer is ${a2.peerDependencies?.["nowind-ui"]}, but nowind-ui is ${pkg.version}. Fix: scripts/release.mjs sets it.`);
+      if (a2.version !== pkg.version) errors.push(`a2ui/package.json: version ${a2.version}, but nowind-ui is ${pkg.version}. Fix: the two packages release together; tooling/release/release.mjs sets both.`);
+      if (a2.peerDependencies?.["nowind-ui"] !== pkg.version) errors.push(`a2ui/package.json: its nowind-ui peer is ${a2.peerDependencies?.["nowind-ui"]}, but nowind-ui is ${pkg.version}. Fix: tooling/release/release.mjs sets it.`);
       if (!a2.peerDependenciesMeta?.["nowind-ui"]?.optional) errors.push("a2ui/package.json: the nowind-ui peer must be optional (peerDependenciesMeta), since the CSS may come from a link.");
       if (a2.repository?.url !== pkg.repository?.url || a2.repository?.directory !== "a2ui") errors.push(`a2ui/package.json: repository must be ${pkg.repository?.url} with directory a2ui, or npm's provenance check fails the publish.`);
       if (a2.dependencies && Object.keys(a2.dependencies).length) errors.push("a2ui/package.json: has dependencies; nowind-a2ui has none.");
-      for (const t of [...leaves(a2.exports), ...(a2.files || [])].filter((t) => !t.includes("*"))) if (!existsSync(join(root, "a2ui", t))) errors.push(`a2ui/package.json: names ${t}, which doesn't exist in a2ui/. Fix: the path, or node scripts/runtime.mjs.`);
+      for (const t of [...leaves(a2.exports), ...(a2.files || [])].filter((t) => !t.includes("*"))) if (!existsSync(join(root, "a2ui", t))) errors.push(`a2ui/package.json: names ${t}, which doesn't exist in a2ui/. Fix: the path, or node tooling/build/runtime.mjs.`);
     }
   }
 
@@ -742,16 +742,16 @@ console.log(cut.join(" "));`;
   try {
     cpSync(root, tmp, { recursive: true, filter: (p) => !p.includes(`${join(root, ".git")}`) });
     // A script that fails is a finding, not a crash: the remaining checks still report.
-    const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`scripts/${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
+    const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
     let generated = true;
-    for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs", "tokens.mjs"]) generated = run(process.execPath, [join(tmp, "scripts", script)], script) && generated;
-    generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "templates.py") && generated;
-    generated = run(process.execPath, [join(tmp, "scripts", "runtime.mjs")], "runtime.mjs") && generated;
+    for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs", "tokens.mjs"]) generated = run(process.execPath, [join(tmp, "tooling", "build", script)], `tooling/build/${script}`) && generated;
+    generated = run("python3", [join(tmp, "scripts", "templates.py"), join(tmp, "site", "docs")], "scripts/templates.py") && generated;
+    generated = run(process.execPath, [join(tmp, "tooling", "build", "runtime.mjs")], "tooling/build/runtime.mjs") && generated;
     if (generated)
     for (const f of GENERATED) {
       const a = join(root, f), b = join(tmp, f);
-      if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in AGENTS.md order.`); continue; }
-      if (!readFileSync(a).equals(readFileSync(b))) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node scripts/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs, recipes.mjs, tokens.mjs and runtime.mjs.`);
+      if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in the order tooling/build/CONTEXT.md gives.`); continue; }
+      if (!readFileSync(a).equals(readFileSync(b))) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node tooling/build/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs, recipes.mjs, tokens.mjs and runtime.mjs.`);
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -760,7 +760,7 @@ console.log(cut.join(" "));`;
 }
 
 // The files the checks are made of: a change to any runs every break under --since.
-const SELF_TEST_CHECKERS = ["scripts/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "scripts/contracts.mjs", "scripts/schema.mjs", "scripts/render.mjs", "scripts/purge.mjs", "scripts/plugins.mjs"];
+const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "tooling/checks/contracts.mjs", "scripts/schema.mjs", "scripts/render.mjs", "scripts/purge.mjs", "scripts/plugins.mjs"];
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
@@ -819,6 +819,7 @@ const BREAKS = [
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file no entry names", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: neither AGENTS.md nor a contract of its folder names it"],
   ["generated file no row names", "generated/unlisted.css", () => "@layer nowind;\n", "generated/unlisted.css: neither AGENTS.md nor a contract of its folder names it"],
+  ["a build script no contract names", "tooling/build/stray.mjs", () => "export {};\n", "tooling/build/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["file named only by another folder's contract", [["site/stray.html", () => "<!doctype html>\n"], ["scripts/CONTEXT.md", (s) => s + "\n`site/stray.html` is named here.\n"]], null, "site/stray.html: neither AGENTS.md nor a contract of its folder names it"],
   ["folder contract naming a missing path", "scripts/CONTEXT.md", (s) => s + "\n`scripts/missing.mjs` is named here.\n", "scripts/CONTEXT.md: names scripts/missing.mjs, which doesn't exist"],
   ["folder contract no route reaches", "contracts/schema/CONTEXT.md", () => "# contracts/schema\n", "contracts/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],

@@ -4,7 +4,7 @@
 // audits measure rules; the judge reads the drawing as a designer would, to catch what passes every rule and still looks
 // wrong. Advisory: it never fails, until its scores have been checked against a person's (sheet.html is for that).
 //
-// Usage: node scripts/studio-judge.mjs [run] [--prompts a,b] [--model claude-fable-5-2] [--effort high]
+// Usage: node evals/studio-judge.mjs [run] [--prompts a,b] [--model claude-fable-5-2] [--effort high]
 //   run        a folder in review/eval (the newest with results.jsonl by default)
 // Writes judge.jsonl, judge.md and sheet.html (every sample's screenshots beside its scores) into the run's folder.
 // Spends API credits: the key comes from ANTHROPIC_API_KEY, or .env at the repository root, as the gateway's does.
@@ -26,7 +26,7 @@ const MAX_TILES = 5, TILE = 1000;
 
 const runs = existsSync(OUT) ? readdirSync(OUT).filter((d) => existsSync(join(OUT, d, "results.jsonl"))).sort() : [];
 const runArg = args[0] && !args[0].startsWith("--") ? args[0].replace(/\/+$/, "").split("/").pop() : runs.at(-1);
-if (!runArg || !existsSync(join(OUT, runArg, "results.jsonl"))) { console.error("studio-judge: no eval run to judge. Fix: run `node scripts/studio-eval.mjs run` first, or name a run in review/eval."); process.exit(2); }
+if (!runArg || !existsSync(join(OUT, runArg, "results.jsonl"))) { console.error("studio-judge: no eval run to judge. Fix: run `node evals/studio-eval.mjs run` first, or name a run in review/eval."); process.exit(2); }
 const dir = join(OUT, runArg);
 const suite = JSON.parse(readFileSync(join(root, "evals/studio/prompts.json"), "utf8"));
 const promptOf = new Map(suite.prompts.map((p) => [p.id, p.prompt]));
