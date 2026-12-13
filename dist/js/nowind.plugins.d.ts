@@ -3,7 +3,7 @@ export interface NowindPurgeOptions {
   content?: string | string[];
   /** Class or token patterns to keep (a * matches any run), as the purge's --keep: "tier-*", "--brand-*". */
   keep?: string | string[];
-  /** Also drop every theme token no kept rule reads, as the purge's --tokens. Only in a sheet holding the theme and the rules (the core, all.css, classless.css). */
+  /** Also drop every theme token no kept rule reads, as the purge's --tokens. Only in a sheet holding the theme and the rules (the core, all.css, classless.css); Vite keeps every token another CSS asset in the build reads, PostCSS prunes each root alone. */
   tokens?: boolean;
   /** true runs it in development too, false never; by default it runs in production builds only. */
   force?: boolean;
