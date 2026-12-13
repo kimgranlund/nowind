@@ -40,6 +40,10 @@ const ownCss = (root) => [
 // Companion suffixes (--{role}--line-height) are named on their own in prose; they are not tokens.
 const COMPANIONS = new Set(["line-height", "font-weight", "font-family", "letter-spacing", "font-variant-numeric", "text-transform", "font-style", "font-variant-ligatures"]);
 
+// What nowind-a2ui (a2ui/) ships from a2ui/dist, and nowind-ui no longer does.
+const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
+  "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
+
 const GENERATED = [
   "generated/nowind.css",
   "generated/reset.css",
@@ -92,8 +96,8 @@ const GENERATED = [
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
   "contracts/a2ui.catalog.json",
-  ...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "nowind.lens.js", "nowind.purge.mjs", "nowind.plugins.mjs", "nowind.plugins.d.ts", "nowind.lint.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `dist/js/${n}`),
-  "dist/nowind.catalog.json", "dist/nowind.catalog.runtime.json",
+  ...["nowind.lens.js", "nowind.purge.mjs", "nowind.plugins.mjs", "nowind.plugins.d.ts", "nowind.lint.mjs"].map((n) => `dist/js/${n}`),
+  ...A2UI_FILES.map((n) => `a2ui/dist/${n}`),
   "dist/manifests/index.json",
   "dist/vscode/nowind.html-data.json",
   ...(existsSync(join(repo, "dist", "manifests")) ? readdirSync(join(repo, "dist", "manifests")).filter((n) => n !== "index.json").map((n) => `dist/manifests/${n}`) : []),
@@ -371,14 +375,20 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
   }
 
-  // CDN links point at the npm package (cdn.jsdelivr.net/npm/nowind-ui@X/…) and at files it ships.
+  // CDN links point at the npm packages (cdn.jsdelivr.net/npm/nowind-ui@X/…, and nowind-a2ui@X/… for the runtime) and
+  // at files the package they name ships.
   {
-    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-    const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
-    for (const page of ["README.md", "site/index.html", "scripts/templates.py"]) {
+    const packages = [["nowind-ui", "package.json", ""], ["nowind-a2ui", "a2ui/package.json", "a2ui/"]];
+    for (const page of ["README.md", "a2ui/README.md", "site/index.html", "scripts/templates.py"]) {
+      if (!existsSync(join(root, page))) continue;
       const text = readFileSync(join(root, page), "utf8");
       if (/cdn\.jsdelivr\.net\/gh\/kimgranlund\/nowind@/.test(text)) errors.push(`${page}: links the GitHub copy on jsDelivr. Fix: link the npm package, https://cdn.jsdelivr.net/npm/nowind-ui@<version>/….`);
-      for (const m of text.matchAll(/cdn\.jsdelivr\.net\/npm\/nowind-ui@[^/]+\/([^"'`)\s<&]+)/g)) if (!ships(m[1]) || !existsSync(join(root, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which the npm package doesn't ship. Fix: link a file under package.json's files.`);
+      for (const [name, file, dir] of packages) {
+        if (!existsSync(join(root, file))) continue;
+        const pkg = JSON.parse(readFileSync(join(root, file), "utf8"));
+        const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
+        for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name}@[^/]+\\/([^"'\`)\\s<&]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
+      }
     }
   }
 
@@ -596,7 +606,7 @@ console.log(cut.join(" "));`;
     const covers = (f) => [...refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || rowDirs.some((d) => f.startsWith(d));
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist", "examples"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist", "examples", "a2ui"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: AGENTS.md doesn't name it. Fix: add it to the table in "Where things live".`);
     for (const r of refs) {
@@ -618,6 +628,25 @@ console.log(cut.join(" "));`;
     const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
     const targets = [pkg.style, ...Object.values(pkg.bin || {}), ...leaves(pkg.exports), ...(pkg.files || [])].filter((t) => !t.includes("*"));
     for (const t of targets) if (!existsSync(join(root, t))) errors.push(`package.json: names ${t}, which doesn't exist. Fix: the path, or the script that writes it.`);
+    // The A2UI runtime, catalogs and components manifest ship in nowind-a2ui, not here.
+    const moved = A2UI_FILES.map((n) => `dist/${n}`);
+    for (const t of [...leaves(pkg.exports), ...(pkg.files || [])]) if (moved.includes(t.replace(/^\.\//, ""))) errors.push(`package.json: ships ${t}, which moved to nowind-a2ui (a2ui/). Fix: drop it from nowind-ui's files and exports.`);
+    for (const k of Object.keys(pkg.exports || {})) if (/^\.\/(a2ui|catalog)/.test(k)) errors.push(`package.json: exports ${k}, which moved to nowind-a2ui (a2ui/). Fix: drop it; import from nowind-a2ui.`);
+    for (const m of moved) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to nowind-a2ui (a2ui/dist). Fix: delete it; node scripts/runtime.mjs writes a2ui/dist.`);
+
+    // nowind-a2ui: the same version as nowind-ui, which it names as an optional peer, the same repository in a2ui/, no
+    // dependencies, and every path it exports or ships exists.
+    const a2 = existsSync(join(root, "a2ui", "package.json")) ? JSON.parse(readFileSync(join(root, "a2ui", "package.json"), "utf8")) : null;
+    if (!a2) errors.push("a2ui/package.json: missing. Fix: nowind-a2ui ships the A2UI runtime from a2ui/.");
+    else {
+      if (a2.name !== "nowind-a2ui") errors.push(`a2ui/package.json: name ${a2.name}, but the npm package is nowind-a2ui.`);
+      if (a2.version !== pkg.version) errors.push(`a2ui/package.json: version ${a2.version}, but nowind-ui is ${pkg.version}. Fix: the two packages release together; scripts/release.mjs sets both.`);
+      if (a2.peerDependencies?.["nowind-ui"] !== pkg.version) errors.push(`a2ui/package.json: its nowind-ui peer is ${a2.peerDependencies?.["nowind-ui"]}, but nowind-ui is ${pkg.version}. Fix: scripts/release.mjs sets it.`);
+      if (!a2.peerDependenciesMeta?.["nowind-ui"]?.optional) errors.push("a2ui/package.json: the nowind-ui peer must be optional (peerDependenciesMeta), since the CSS may come from a link.");
+      if (a2.repository?.url !== pkg.repository?.url || a2.repository?.directory !== "a2ui") errors.push(`a2ui/package.json: repository must be ${pkg.repository?.url} with directory a2ui, or npm's provenance check fails the publish.`);
+      if (a2.dependencies && Object.keys(a2.dependencies).length) errors.push("a2ui/package.json: has dependencies; nowind-a2ui has none.");
+      for (const t of [...leaves(a2.exports), ...(a2.files || [])].filter((t) => !t.includes("*"))) if (!existsSync(join(root, "a2ui", t))) errors.push(`a2ui/package.json: names ${t}, which doesn't exist in a2ui/. Fix: the path, or node scripts/runtime.mjs.`);
+    }
   }
 
   // The colour roles are worked out on every scope the geometry is, so a palette set on a scoped region reaches them.
@@ -697,7 +726,9 @@ const BREAKS = [
   ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
   ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
   ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
-  ["runtime copy out of step", "dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "dist/js/a2ui.js: differs from what the scripts write"],
+  ["runtime copy out of step", "a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "a2ui/dist/js/a2ui.js: differs from what the scripts write"],
+  ["A2UI package version out of step with nowind-ui", "a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "a2ui/package.json: version 0.0.1, but nowind-ui is"],
+  ["A2UI runtime back in nowind-ui's files", "package.json", (s) => s.replace('"dist/js/",', '"dist/js/",\n    "dist/nowind.catalog.json",'), "package.json: ships dist/nowind.catalog.json, which moved to nowind-a2ui"],
   ["lint that drops a rule", "scripts/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
   ["lint drifting from the Python lint", "scripts/lint.mjs", (s) => s.replace("(use opacity-70, which follows its colour)", "(use opacity-70)"), "differs from templates.py --lint-file"],
   ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],

@@ -8,7 +8,7 @@
 //
 // Content is files or folders (searched for .html, .htm, .js, .mjs, .cjs, .jsx, .ts, .tsx, .vue, .svelte, .astro, .md,
 // .json, .php, .erb, .twig, .liquid, .njk). Every file is read whole, so classes built in strings count. A page drawn by
-// the A2UI runtime takes its classes from the catalog: pass dist/nowind.catalog.json as content too. --keep keeps
+// the A2UI runtime takes its classes from the catalog: pass nowind-a2ui's dist/ as content too. --keep keeps
 // classes whose names match (a * matches any run), for names a script puts together at run time.
 //
 // A selector is kept when every class in it outside :not() is used; inside :is(), :where(), :has() and the other

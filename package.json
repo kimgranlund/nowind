@@ -7,8 +7,7 @@
     "design-system",
     "utility-css",
     "tailwind",
-    "design-tokens",
-    "a2ui"
+    "design-tokens"
   ],
   "homepage": "https://kimgranlund.github.io/nowind/",
   "bugs": {
@@ -38,14 +37,6 @@
     "./fonts.local.css": "./dist/nowind.fonts.local.css",
     "./vscode/html-data.json": "./dist/vscode/nowind.html-data.json",
     "./brand.example.css": "./examples/brand.css",
-    "./a2ui": {
-      "types": "./dist/js/a2ui.bundle.d.ts",
-      "default": "./dist/js/a2ui.bundle.js"
-    },
-    "./a2ui/modules": {
-      "types": "./dist/js/a2ui.d.ts",
-      "default": "./dist/js/a2ui.js"
-    },
     "./lens": "./dist/js/nowind.lens.js",
     "./purge": "./dist/js/nowind.purge.mjs",
     "./vite": {
@@ -57,8 +48,6 @@
       "default": "./dist/js/nowind.plugins.mjs"
     },
     "./lint": "./dist/js/nowind.lint.mjs",
-    "./catalog.json": "./dist/nowind.catalog.json",
-    "./catalog.runtime.json": "./dist/nowind.catalog.runtime.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
@@ -72,8 +61,6 @@
     "dist/nowind.fonts.css",
     "dist/nowind.fonts.local.css",
     "dist/fonts/",
-    "dist/nowind.catalog.json",
-    "dist/nowind.catalog.runtime.json",
     "dist/js/",
     "dist/manifests/",
     "dist/vscode/",

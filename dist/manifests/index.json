@@ -1,15 +1,10 @@
 {
-  "description": "Nowind's manifests: what each token, class, component and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.",
+  "description": "Nowind's manifests: what each token, class and recipe is, how it is derived and what it is for. Each file is a copy of its source in the repository.",
   "manifests": [
     {
       "file": "classes.manifest.json",
       "source": "generated/classes.manifest.json",
       "description": "Every base class, one record each: its category (the generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; generated/nowind.manifest.json says which variants each family takes."
-    },
-    {
-      "file": "components.manifest.json",
-      "source": "generated/components.manifest.json",
-      "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only."
     },
     {
       "file": "nowind.manifest.json",

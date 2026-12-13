@@ -5,11 +5,12 @@
 //   1. First review the changes since the last tag: run /code-review in Claude Code on that range (this script prints
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
-//      changelog's Unreleased entries under the new version; moves the README and landing-page links to the new tag; sets package.json's version;
+//      changelog's Unreleased entries under the new version; moves the README and landing-page links to the new tag; sets package.json's version
+//      and a2ui/package.json's (nowind-a2ui, with its nowind-ui peer);
 //      regenerates (bundle, recipes, templates, runtime); runs check.mjs, its self-test and review.mjs all. If any step
 //      fails it puts every file back and stops. Otherwise it commits "Release <version>" and tags v<version>.
 //   3. Push yourself, after reading the result: git push origin main && git push origin v<version>. Pushing the tag
-//      publishes nowind-ui to npm (.github/workflows/publish.yml).
+//      publishes nowind-ui and nowind-a2ui to npm (.github/workflows/publish.yml).
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -50,7 +51,9 @@ try {
   writeFileSync(changelog, log.replace("## Unreleased\n", `## Unreleased\n\n## ${version} (${date})\n`));
   const [lmaj, lmin] = last.split("."), [vmaj, vmin] = version.split(".");
   const readme = join(root, "README.md");
-  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
+  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`nowind-a2ui@${last}`, `nowind-a2ui@${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
+  const a2uiReadme = join(root, "a2ui/README.md");
+  writeFileSync(a2uiReadme, readFileSync(a2uiReadme, "utf8").replaceAll(`nowind-a2ui@${last}`, `nowind-a2ui@${version}`));
   const contractFiles = ["components", "patterns", "blocks", "widgets"].flatMap((d) => readdirSync(join(root, "contracts", d)).filter((n) => n.endsWith(".json")).map((n) => `contracts/${d}/${n}`));
   for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py", "scripts/widget_docs.py", ...contractFiles]) {
     const file = join(root, f);
@@ -58,6 +61,8 @@ try {
   }
   const pkg = join(root, "package.json");
   writeFileSync(pkg, readFileSync(pkg, "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`));
+  const a2uiPkg = join(root, "a2ui/package.json");
+  writeFileSync(a2uiPkg, readFileSync(a2uiPkg, "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`).replace(/"nowind-ui": "[^"]+"/, `"nowind-ui": "${version}"`));
   const landing = join(root, "site/index.html");
   writeFileSync(landing, readFileSync(landing, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
 
@@ -76,6 +81,7 @@ try {
   run("check", process.execPath, ["scripts/check.mjs"]);
   run("check self-test", process.execPath, ["scripts/check.mjs", "--self-test", "--force"]);
   run("pack smoke", process.execPath, ["scripts/pack-smoke.mjs"]);
+  run("pack smoke a2ui", process.execPath, ["scripts/pack-smoke.mjs", "a2ui"]);
   run("review all", process.execPath, ["scripts/review.mjs", "all"]);
 } catch (e) {
   restore();
