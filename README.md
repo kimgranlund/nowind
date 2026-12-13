@@ -42,8 +42,8 @@ Markup drives state, too: set `aria-pressed`, `aria-selected`, `aria-current`, `
 Link the fonts and the bundle:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.min.css">
 ```
 
 That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Three packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
@@ -65,14 +65,14 @@ Most pages want those two links. Nowind also ships each layer on its own, for pa
 
 ```html
 <!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 22 KiB gzipped) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.classless.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.classless.min.css">
 
 <!-- With your own components: tokens and utilities, no element defaults to fight your buttons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.theme.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.reset.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.utilities.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.theme.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.reset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.utilities.min.css">
 ```
 
 Always include the theme, or your own replacement for it: every other part reads its tokens. Each layer file declares the same layer order, so the parts can come in any order after it.
@@ -143,7 +143,7 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md` a
 4. **Generating UI as data?** [`contracts/a2ui.catalog.json`](contracts/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it ships in `dist/js/` as one file with no imports (`a2ui.bundle.js`, types in `a2ui.bundle.d.ts`; `import { Surface } from "nowind-ui/a2ui"` from npm). By default it loads the runtime catalog, `dist/nowind.catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `dist/nowind.catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `dist/js/a2ui.js` is the same runtime as separate modules:
 
    ```js
-   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/js/a2ui.bundle.js";
+   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/js/a2ui.bundle.js";
    const lib = await loadCatalog();
    const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a) => console.log(a) });
    ```
@@ -160,7 +160,7 @@ Rules that keep generated markup on the system:
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
 - Recipes (`btn`, `field`, `card`…) are optional shorthands from [`generated/nowind.recipes.manifest.json`](generated/nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
 
-Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/manifests/index.json`).
+Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/manifests/index.json`).
 
 ## Theming
 
@@ -401,8 +401,8 @@ The `defaults` layer sits after `reset` and before `styles`, so your own CSS in 
 The most repeated stacks in the examples also come as single classes, in an optional second file:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kimgranlund/nowind@v0.46.0/dist/nowind.recipes.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.46.0/dist/nowind.recipes.min.css">
 
 <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>
 <span class="badge badge-success"><span>Paid</span></span>

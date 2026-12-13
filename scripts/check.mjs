@@ -359,6 +359,17 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
   }
 
+  // CDN links point at the npm package (cdn.jsdelivr.net/npm/nowind-ui@X/…) and at files it ships.
+  {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
+    for (const page of ["README.md", "site/index.html", "scripts/templates.py"]) {
+      const text = readFileSync(join(root, page), "utf8");
+      if (/cdn\.jsdelivr\.net\/gh\/kimgranlund\/nowind@/.test(text)) errors.push(`${page}: links the GitHub copy on jsDelivr. Fix: link the npm package, https://cdn.jsdelivr.net/npm/nowind-ui@<version>/….`);
+      for (const m of text.matchAll(/cdn\.jsdelivr\.net\/npm\/nowind-ui@[^/]+\/([^"'`)\s<&]+)/g)) if (!ships(m[1]) || !existsSync(join(root, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which the npm package doesn't ship. Fix: link a file under package.json's files.`);
+    }
+  }
+
   // 5. Controls share one recipe: every interactive element sized as a control has a border width (transparent on solid
   // or ghost fills, never border-0), a radius class and control padding. Examples have no control classes, so this covers the site's own chrome.
   const pages = [...readdirSync(join(root, "site")).filter((n) => n.endsWith(".html")).map((n) => join(root, "site", n)),
@@ -722,6 +733,7 @@ const BREAKS = [
   ["control: deprecated token removed in its release", [["src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')]], null, "!--max-w-form"],
   ["brand example setting an internal token", "examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["Tailwind omission the bundle defines", "generated/nowind.manifest.json", (s) => s.replace('"match": "^size-full$"', '"match": "^size-8$"'), "but the bundle defines size-8"],
+  ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace("nowind-ui@0.46.0/dist/nowind.min.css", "nowind-ui@0.46.0/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
   ["hover tint in place of state", "site/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **CDN links come from npm.** Every link in the README and the docs is `https://cdn.jsdelivr.net/npm/nowind-ui@<version>/…`, the published package, in place of the GitHub copy; `check.mjs` fails a link to a file the package doesn't ship.
 - **Releases publish by trusted publishing.** The npm workflow authenticates with GitHub's OIDC token instead of an `NPM_TOKEN` secret, and still signs provenance.
 
 ## 0.46.0 (2026-12-11)

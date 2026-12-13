@@ -50,7 +50,7 @@ try {
   writeFileSync(changelog, log.replace("## Unreleased\n", `## Unreleased\n\n## ${version} (${date})\n`));
   const [lmaj, lmin] = last.split("."), [vmaj, vmin] = version.split(".");
   const readme = join(root, "README.md");
-  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
+  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
   const contractFiles = ["components", "patterns", "blocks", "widgets"].flatMap((d) => readdirSync(join(root, "contracts", d)).filter((n) => n.endsWith(".json")).map((n) => `contracts/${d}/${n}`));
   for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py", "scripts/widget_docs.py", ...contractFiles]) {
     const file = join(root, f);
@@ -59,7 +59,7 @@ try {
   const pkg = join(root, "package.json");
   writeFileSync(pkg, readFileSync(pkg, "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`));
   const landing = join(root, "site/index.html");
-  writeFileSync(landing, readFileSync(landing, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
+  writeFileSync(landing, readFileSync(landing, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
 
   const run = (label, cmd, a) => {
     process.stdout.write(`release: ${label} … `);
