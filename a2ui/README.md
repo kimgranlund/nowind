@@ -18,7 +18,7 @@ const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a)
 Or from the CDN, with no install:
 
 ```js
-import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/nowind-a2ui@0.46.0/dist/js/a2ui.bundle.js";
+import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/nowind-a2ui@0.47.0/dist/js/a2ui.bundle.js";
 ```
 
 | Import | File |

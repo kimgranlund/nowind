@@ -1,6 +1,6 @@
 {
   "name": "nowind-a2ui",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "description": "Nowind's A2UI runtime: renders A2UI surfaces with Nowind's component contracts, with its catalog and components manifest. No dependencies.",
   "keywords": [
     "a2ui",
@@ -45,7 +45,7 @@
     "node": ">=18"
   },
   "peerDependencies": {
-    "nowind-ui": "0.46.0"
+    "nowind-ui": "0.47.0"
   },
   "peerDependenciesMeta": {
     "nowind-ui": {
