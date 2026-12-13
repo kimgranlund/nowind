@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the rules AGENTS.md states. Usage:
+// Checks the rules AGENTS.md and the folder contracts it routes to state. Usage:
 //   node scripts/check.mjs              check this repository
 //   node scripts/check.mjs --self-test  break a copy over ninety ways (and run a few controls it must accept), several at once, and confirm each check fails;
 //                                       skipped when no file in the repository has changed since it last passed on
@@ -110,7 +110,7 @@ const INTER_SPREAD = 96.875 - 24.21875;
 const fieldFace = (css) => (css.match(/@font-face\s*\{[^}]*font-family:\s*"Inter Field"[^}]*\}/) || [])[0];
 function fieldFaceErrors(themeCss) {
   const face = fieldFace(themeCss);
-  if (!face) return ['src/fonts.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the import (AGENTS.md, Fonts).'];
+  if (!face) return ['src/fonts.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the import (src/INSTRUCTIONS.md, Fonts).'];
   const pct = (p) => Number((face.match(new RegExp(`${p}:\\s*([\\d.]+)%`)) || [])[1]);
   const a = pct("ascent-override"), d = pct("descent-override"), out = [];
   if (!(Math.abs(a - d - INTER_SPREAD) < 1e-6)) out.push(`src/fonts.css: Inter Field's ascent-override (${a}%) less its descent-override (${d}%) isn't Inter's ${INTER_SPREAD}%, so typed text sits off the placeholder's baseline. Fix: raise both by the same amount.`);
@@ -324,7 +324,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   // The Inter Field face keeps Inter's baseline, and the online link check fails on a stylesheet that serves another file.
   {
     const theme = readFileSync(join(root, "src/theme.css"), "utf8");
-    if (/@import\s+(url\()?["']?(https?:)?\/\//.test(theme) || /@font-face/.test(theme)) errors.push("src/theme.css: imports or declares a font from another host, so the bundle makes an external request. Fix: keep web fonts in src/fonts.css (AGENTS.md, Fonts).");
+    if (/@import\s+(url\()?["']?(https?:)?\/\//.test(theme) || /@font-face/.test(theme)) errors.push("src/theme.css: imports or declares a font from another host, so the bundle makes an external request. Fix: keep web fonts in src/fonts.css (src/INSTRUCTIONS.md, Fonts).");
     const themeCss = readFileSync(join(root, "src/fonts.css"), "utf8");
     errors.push(...fieldFaceErrors(themeCss));
     const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
@@ -464,7 +464,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
       if (!t.some((x) => /^rounded(-|$)/.test(x))) miss.push("a radius (rounded-sm)");
       if (H && !t.some((x) => /^p[xse]-/.test(x)) && !t.includes("w-full")) miss.push("inline padding (px-4, or ps-1 at an icon edge)");
       }
-      if (miss.length) errors.push(`${rel(file)}: <${m[1]} class="${m[2].slice(0, 60)}…"> lacks ${miss.join(", ")}. Fix: follow the control recipe in AGENTS.md.`);
+      if (miss.length) errors.push(`${rel(file)}: <${m[1]} class="${m[2].slice(0, 60)}…"> lacks ${miss.join(", ")}. Fix: follow the control recipe in site/INSTRUCTIONS.md.`);
     }
   }
 
@@ -647,27 +647,52 @@ console.log(cut.join(" "));`;
   // combination, and match the docs examples (scripts/contracts.mjs).
   if (existsSync(join(root, "contracts", "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`scripts/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
 
-  // 7. AGENTS.md names every file in the repo (by path, glob or directory), and every path it names exists.
+  // 7. AGENTS.md and the folder contracts name every file in the repo (by path, glob or directory), and every path they
+  // name exists. A folder contract (CONTEXT.md, INSTRUCTIONS.md, CONTRIBUTING.md, or a package root's AGENTS.md) names
+  // files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
+  // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but a package root has an
+  // AGENTS.md or CLAUDE.md.
   {
-    const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
-    const fenced = [...agents.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
-    const prose = agents.replace(/```[\s\S]*?```/g, "");
-    const tokens = [...fenced, ...[...prose.matchAll(/`([^`\n]+)`/g)].map((m) => m[1])].flatMap((t) => t.split(/\s+/));
-    const refs = new Set(tokens.filter((t) => /^[\w.*/-]+$/.test(t) && /[./]/.test(t)));
+    const PACKAGE_ROOTS = ["a2ui"];
+    const mdFiles = (dir) => readdirSync(join(root, dir)).flatMap((n) => {
+      const p = dir ? `${dir}/${n}` : n;
+      if (statSync(join(root, p)).isDirectory()) return n.startsWith(".") || n === "node_modules" || n === "review" ? [] : mdFiles(p);
+      return n.endsWith(".md") ? [p] : [];
+    });
+    const nested = mdFiles("").filter((p) => p.includes("/"));
+    for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root and a package root (${PACKAGE_ROOTS.join(", ")}) have an AGENTS.md or CLAUDE.md; put the folder's routes and rows in its CONTEXT.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
+    const contracts = nested.filter((p) => /(^|\/)(CONTEXT|INSTRUCTIONS|CONTRIBUTING)\.md$/.test(p) || PACKAGE_ROOTS.some((d) => p === `${d}/AGENTS.md`));
+    const parse = (name) => {
+      const text = readFileSync(join(root, name), "utf8");
+      const fenced = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
+      const prose = text.replace(/```[\s\S]*?```/g, "");
+      const tokens = [...fenced, ...[...prose.matchAll(/`([^`\n]+)`/g)].map((m) => m[1])].flatMap((t) => t.split(/\s+/));
+      const rows = text.split("\n").filter((l) => l.startsWith("| "));
+      const handed = rows.filter((l) => /^\| (`[\w/-]+\/`(, )?)+ \|/.test(l) && /[\w/-]+\/CONTEXT\.md/.test(l));
+      return { name, rows, handed, refs: new Set(tokens.filter((t) => /^[\w.*/-]+$/.test(t) && /[./]/.test(t))), rowDirs: rows.filter((l) => !handed.includes(l)).map((l) => /^\| `([\w/-]+\/)`/.exec(l)?.[1]).filter(Boolean), scope: [""] };
+    };
+    const top = parse("AGENTS.md");
+    const docs = [top, ...contracts.map((c) => ({ ...parse(c), scope: [`${dirname(c)}/`] }))];
+    for (const row of top.handed) {
+      const folders = [...row.split(" | ")[0].matchAll(/`([\w/-]+\/)`/g)].map((m) => m[1]);
+      const to = new Set([...row.matchAll(/([\w/-]+)\/CONTEXT\.md/g)].map((m) => `${m[1]}/`));
+      for (const d of docs) if (to.has(d.scope[0])) d.scope.push(...folders);
+    }
     const glob = (pat) => new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$");
-    const rowDirs = [...agents.matchAll(/^\| `([\w/-]+\/)`/gm)].map((m) => m[1]);
-    const covers = (f) => [...refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || rowDirs.some((d) => f.startsWith(d));
+    const covers = (f) => docs.some((d) => d.scope.some((s) => f.startsWith(s)) && ([...d.refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || d.rowDirs.some((dir) => f.startsWith(dir))));
+    const home = (f) => docs.filter((d) => d.name.endsWith("CONTEXT.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
       ...["site", "scripts", "src", "src/theme", "generated", "generated/theme", "dist", "examples", "a2ui"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
-    for (const f of listed) if (!covers(f)) errors.push(`${f}: AGENTS.md doesn't name it. Fix: add it to the table in "Where things live".`);
-    for (const r of refs) {
+    for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
+    for (const d of docs) for (const r of d.refs) {
       if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py)|\/)$/.test(r.split(/[#:]/)[0])) continue;
       const path = r.split(/[#:]/)[0];
-      const ok = path.includes("*") ? readdirSync(join(root, dirname(path))).some((n) => glob(path).test(`${dirname(path)}/${n}`)) : existsSync(join(root, path));
-      if (!ok) errors.push(`AGENTS.md: names ${r}, which doesn't exist. Fix: update the path.`);
+      const ok = path.includes("*") ? existsSync(join(root, dirname(path))) && readdirSync(join(root, dirname(path))).some((n) => glob(path).test(`${dirname(path)}/${n}`)) : existsSync(join(root, path));
+      if (!ok) errors.push(`${d.name}: names ${r}, which doesn't exist. Fix: update the path.`);
     }
+    for (const c of contracts) if (!top.rows.some((l) => l.includes(c))) errors.push(`${c}: no route row in AGENTS.md reaches it, so no agent reads it. Fix: add a row to the route table in AGENTS.md that names it and says when to load it.`);
   }
 
   // The npm package: its version is the newest release in the changelog, provenance needs the exact repository URL,
@@ -792,7 +817,12 @@ const BREAKS = [
   ["link address typed as a plain string", "contracts/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
   ["roles declared on the root alone", "src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
-  ["file AGENTS.md doesn't name", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: AGENTS.md doesn't name it"],
+  ["file no entry names", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: neither AGENTS.md nor a contract of its folder names it"],
+  ["generated file no row names", "generated/unlisted.css", () => "@layer nowind;\n", "generated/unlisted.css: neither AGENTS.md nor a contract of its folder names it"],
+  ["file named only by another folder's contract", [["site/stray.html", () => "<!doctype html>\n"], ["scripts/CONTEXT.md", (s) => s + "\n`site/stray.html` is named here.\n"]], null, "site/stray.html: neither AGENTS.md nor a contract of its folder names it"],
+  ["folder contract naming a missing path", "scripts/CONTEXT.md", (s) => s + "\n`scripts/missing.mjs` is named here.\n", "scripts/CONTEXT.md: names scripts/missing.mjs, which doesn't exist"],
+  ["folder contract no route reaches", "contracts/schema/CONTEXT.md", () => "# contracts/schema\n", "contracts/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
+  ["nested entry file", "site/AGENTS.md", () => "# site\n", "site/AGENTS.md: a nested entry file"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
   ["padding beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],
   ["gap beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],

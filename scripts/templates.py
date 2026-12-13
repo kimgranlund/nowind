@@ -1971,7 +1971,7 @@ def lint_examples():
                 elif pk:
                     errors.append(f"{w}: class {t} is in the {pk} pack (dist/nowind.{pk}.min.css), which the examples don't link. Fix: {PACK_FIX[pk]}")
                 else:
-                    errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (generated/classes.md lists them; variants cover the steps in AGENTS.md).")
+                    errors.append(f"{w}: class {t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (generated/classes.md lists them; variants cover the steps in src/INSTRUCTIONS.md, Naming).")
     data_props = set(re.findall(r"\(--([\w-]+)\)", " ".join(defined)))
     for w, h in example_sources():
         for st in re.findall(r'style="([^"]*)"', h):

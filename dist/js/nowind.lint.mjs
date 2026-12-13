@@ -586,7 +586,7 @@ function undefinedClasses(html, linked, out) {
     const pk = PACKS.find((k) => packs[k].has(t));
     if (pk && linked.has(pk)) continue;
     if (pk) out.push({ line, rule: "undefined-class", message: `class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}` });
-    else out.push({ line, rule: "undefined-class", message: `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (generated/classes.md lists them; variants cover the steps in AGENTS.md).` });
+    else out.push({ line, rule: "undefined-class", message: `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (generated/classes.md lists them; variants cover the steps in src/INSTRUCTIONS.md, Naming).` });
   }
 }
 

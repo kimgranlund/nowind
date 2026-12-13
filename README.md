@@ -137,7 +137,7 @@ The reset (`generated/reset.css`, the `nowind.reset` layer, every selector in `:
 
 ## For coding agents
 
-If you are an agent writing markup with Nowind, this is the route. `AGENTS.md` and `CLAUDE.md` in this repository are for changing Nowind itself; you don't need them to use it.
+If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, `CLAUDE.md` and the folder contracts `AGENTS.md` routes to (`CONTEXT.md`, `INSTRUCTIONS.md`, `CONTRIBUTING.md`) are for changing Nowind itself; you don't need them to use it.
 
 1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
 2. **Find the part you need** in [`generated/components.manifest.json`](generated/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
@@ -616,7 +616,7 @@ The file goes one way: change a token in your CSS (an input) and it reaches ever
 
 ## Changing the theme
 
-**Colors.** Each palette is one file in `src/theme/colors-semantic/`. Switch a palette's family by changing its import, and set its contrast token from the family's `solidLabel`. [AGENTS.md](AGENTS.md) has the steps for adding a palette.
+**Colors.** Each palette is one file in `src/theme/colors-semantic/`. Switch a palette's family by changing its import, and set its contrast token from the family's `solidLabel`. [src/CONTRIBUTING.md](src/CONTRIBUTING.md) has the steps for adding a palette.
 
 **Type and space.** Regenerate the fluid base with your own viewport range and base sizes (the step fractions are Tailwind's, in `scripts/utopia.mjs`):
 
@@ -635,7 +635,7 @@ node scripts/utilities.mjs
 node scripts/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) lists every file, the script order and the rules `scripts/check.mjs` enforces.
+The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the script order and the rules for every task, and routes each folder to its contract (`scripts/CONTEXT.md`, `src/CONTEXT.md`, `contracts/CONTEXT.md`, `site/CONTEXT.md`), which lists its files and rules; `scripts/check.mjs` enforces them.
 
 ## Browser support
 
