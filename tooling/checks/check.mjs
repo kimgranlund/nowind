@@ -801,6 +801,7 @@ const BREAKS = [
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
   ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["hand-edited generated file", "packages/core/generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "packages/core/generated/nowind.css: differs from what the build writes"],
+  ["a built file the build no longer writes", "packages/core/dist/stale.css", (s) => s + ".stale { color: red; }\n", "packages/core/dist/stale.css: a built file the build no longer writes"],
   ["file no entry names", "apps/docs/unlisted.html", () => "<!doctype html>\n", "apps/docs/unlisted.html: neither AGENTS.md nor a contract of its folder names it"],
   ["generated file no row names", "packages/core/generated/unlisted.css", () => "@layer nowind;\n", "packages/core/generated/unlisted.css: neither AGENTS.md nor a contract of its folder names it"],
   ["a build script no contract names", "tooling/build/stray.mjs", () => "export {};\n", "tooling/build/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
