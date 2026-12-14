@@ -75,7 +75,7 @@ for (const [from, to] of [["purge.mjs", "nowind.purge.mjs"], ["lint.mjs", "nowin
 }
 
 // The catalogs and the components manifest go with the runtime: copies of what tooling/build/a2ui.mjs and
-// scripts/templates.py write into packages/catalogs/dist/, since jsDelivr serves only the package's own tarball and the
+// apps/docs/build/templates.py write into packages/catalogs/dist/, since jsDelivr serves only the package's own tarball and the
 // bundle loads ../nowind.catalog.runtime.json beside itself.
 const catalog = JSON.parse(read("packages/catalogs/dist/nowind.catalog.json"));
 for (const n of ["nowind.catalog.json", "nowind.catalog.runtime.json"]) putA2ui(n, read(`packages/catalogs/dist/${n}`));

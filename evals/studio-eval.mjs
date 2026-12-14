@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The design studio's eval: asks the studio agent (the playground gateway) to draw each prompt in evals/studio/prompts.json,
-// draws what it sent in the studio's canvas page (site/playground/studio/canvas.html) in headless Chromium at each width,
+// draws what it sent in the studio's canvas page (apps/playground/studio/canvas.html, served at /site/playground/studio/) in headless Chromium at each width,
 // runs the canvas's type, geometry and layout audits and the tree checks below, screenshots each drawing, and writes one
 // record per prompt and seed. A sample passes when it drew a surface that passed the catalog and no audit or tree check
 // found anything at any width. Compare two runs to see what a fix improved and what it made worse.
@@ -26,7 +26,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : def; };
 const OUT = join(root, "review", "eval");
-const STUDIO = join(root, "site/playground/studio");
+const STUDIO = join(root, "apps/playground/studio");
 const session = JSON.parse(readFileSync(join(STUDIO, "session.json"), "utf8"));
 const suite = JSON.parse(readFileSync(join(root, "evals/studio/prompts.json"), "utf8"));
 
@@ -140,7 +140,7 @@ async function main() {
   if (state === "other") { console.error("studio-eval: ports 8765-8799 all serve something else. Fix: stop one of those servers."); process.exit(2); }
   const base = `http://localhost:${port}`;
   if (state === "none") {
-    server = spawn(process.execPath, [join(root, "scripts/serve.mjs"), String(port)], { stdio: "ignore" });
+    server = spawn(process.execPath, [join(root, "apps/playground/serve.mjs"), String(port)], { stdio: "ignore" });
     for (let i = 0; i < 50 && (await probe(port)) !== "ours"; i++) await new Promise((r) => setTimeout(r, 100));
   }
   const bin = chromePath();

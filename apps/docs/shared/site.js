@@ -1,5 +1,5 @@
 // Site search: ⌘K or Ctrl+K (or "/") opens a command palette over every page, block heading, component and class.
-// The index, search.json beside this script, is written by scripts/templates.py and loaded on first open. Results come
+// The index, search.json beside this script, is written by apps/docs/build/templates.py and loaded on first open. Results come
 // in groups (pages, components, sections, classes), one line each; Tab cycles the filter, ↑↓ move, Enter opens.
 (() => {
   const here = new URL(".", document.currentScript.src);

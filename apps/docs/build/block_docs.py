@@ -1,4 +1,4 @@
-"""Block docs data for scripts/templates.py: one entry per block, a whole section of a page (a hero, a footer, an app
+"""Block docs data for apps/docs/build/templates.py: one entry per block, a whole section of a page (a hero, a footer, an app
 shell) put together from the components and patterns. Same shape as pattern_docs.py: "components" and "patterns" are
 the slugs it is built from, linked from its page. Utility classes only."""
 

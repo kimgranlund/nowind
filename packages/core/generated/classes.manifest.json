@@ -1,6 +1,6 @@
 {
   "file": "packages/core/generated/nowind.css",
-  "generated": "scripts/templates.py from packages/core/generated/classes.md",
+  "generated": "apps/docs/build/templates.py from packages/core/generated/classes.md",
   "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
   "classes": [
     {

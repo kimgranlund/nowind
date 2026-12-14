@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+// The link check: every static link in the site resolves to a file the site serves. Usage:
+//   node tooling/checks/links.mjs                  the mounted site: index.html, apps/docs/ and apps/playground/ through apps/mounts.mjs
+//   node tooling/checks/links.mjs --staged <dir>   a staged site (tooling/build/pages.mjs): <dir>/index.html and <dir>/site/, URLs as paths under <dir>
+//   node tooling/checks/links.mjs --self-test      fixtures it must catch, and controls it must accept
+// A link is a double-quoted href or src inside an HTML tag, an href, src or relative import in a script, or an @import
+// in a stylesheet. Text outside a tag (an escaped code sample) is never read. Absolute URLs, fragments, templates and
+// the playground's /api/ routes are skipped.
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { MOUNTS, toDisk, toUrl } from "../../apps/mounts.mjs";
+
+const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+// A page's deliberate missing file, as [the page's URL, the value as written]: the specimen's broken image.
+const ALLOW_MISSING = [["/site/specimen.html", "missing.png"]];
+
+// The staged site's URL folder for apps/docs/ (the /site/ mount), under the staging folder.
+const URL_SITE = MOUNTS.find(([, d]) => d === "apps/docs/")[0].slice(1);
+const EXT = /\.(html|js|mjs|css)$/;
+const SKIP_DIRS = new Set(["node_modules", "__pycache__"]);
+
+const walk = (dir) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  if (statSync(p).isDirectory()) return SKIP_DIRS.has(n) ? [] : walk(p);
+  return EXT.test(n) ? [p] : [];
+});
+
+// The values a file links to, by its kind.
+export function refs(file, text) {
+  const attrs = (s) => [...s.matchAll(/\b(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+  if (file.endsWith(".html")) return [...text.matchAll(/<[a-zA-Z][^<>]*>/g)].flatMap((m) => attrs(m[0]));
+  if (file.endsWith(".css")) return [...text.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/g)].map((m) => m[1]);
+  const imports = [
+    ...text.matchAll(/\b(?:import|export)\s[^;"'`]*?\sfrom\s*["']([^"']+)["']/g),
+    ...text.matchAll(/\bimport\s*["']([^"']+)["']/g),
+    ...text.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
+  ].map((m) => m[1]).filter((v) => /^(\.\.?\/|\/)/.test(v));
+  return [...attrs(text), ...imports];
+}
+
+const skipped = (v) => !v || /^(https?:|\/\/|mailto:|data:|#|javascript:|\/api\/)/.test(v) || v.includes("${") || v.includes("{{");
+
+// Every finding in a set of files: [{ file, value, url }], and how many values were resolved.
+// files: [{ path (shown), url (the page's URL), text }]; exists(url) says whether the site serves a file at a URL path.
+function check(files, exists) {
+  const findings = [];
+  let n = 0;
+  for (const { path, url, text } of files) {
+    for (const raw of refs(path, text)) {
+      if (skipped(raw)) continue;
+      if (ALLOW_MISSING.some(([page, v]) => page === url && v === raw)) continue;
+      const value = raw.replace(/[?#].*$/, "");
+      if (!value) continue;
+      let target;
+      try { target = decodeURIComponent(new URL(value, "http://x" + url).pathname); } catch { target = null; }
+      n++;
+      if (target === null || !exists(target)) findings.push({ file: path, value: raw, url: target ?? value });
+    }
+  }
+  return { findings, n };
+}
+
+const isFile = (p) => existsSync(p) && statSync(p).isFile();
+
+// The mounted site: every file under each mount's disk side but packages/, at the URL toUrl gives it.
+export function mounted(root = repo) {
+  const disk = MOUNTS.map(([, d]) => d).filter((d) => !d.startsWith("packages/"));
+  const files = disk.flatMap((d) => (d.endsWith("/") ? walk(join(root, d)) : [join(root, d)]))
+    .map((p) => relative(root, p).split(sep).join("/"))
+    .map((rel) => ({ path: rel, url: toUrl(rel) }))
+    .filter((f) => f.url !== null)
+    .map((f) => ({ ...f, text: readFileSync(join(root, f.path), "utf8") }));
+  return check(files, (url) => { const d = toDisk(url); return d !== null && isFile(join(root, d)); });
+}
+
+// A staged site (what Pages serves): <dir>/index.html and every file under <dir>/site/, with URLs as paths under <dir>.
+export function staged(dir) {
+  const site = join(dir, URL_SITE);
+  const list = [join(dir, "index.html"), ...(existsSync(site) ? walk(site) : [])].filter(isFile);
+  const files = list.map((p) => {
+    const rel = relative(dir, p).split(sep).join("/");
+    return { path: rel, url: "/" + rel, text: readFileSync(p, "utf8") };
+  });
+  return check(files, (url) => isFile(join(dir, url.endsWith("/") ? url + "index.html" : url)));
+}
+
+function report({ findings, n }) {
+  for (const f of findings) console.log(`${f.file}: links ${f.value}, which the site doesn't serve (${f.url})`);
+  console.log(`links: ${n} links, ${findings.length} missing`);
+  return findings.length ? 1 : 0;
+}
+
+function selfTest() {
+  const page = (body) => `<!doctype html><html><body>${body}</body></html>`;
+  const cases = [
+    ["missing file", false, { "site/index.html": page('<a href="gone.html">Gone</a>') }],
+    ["linked file", true, { "site/index.html": page('<link rel="stylesheet" href="../packages/core/dist/nowind.min.css"><a href="docs/a.html">A</a><script src="shared/site.js"></script>'), "site/docs/a.html": page('<a href="../index.html">Home</a>'), "site/shared/site.js": 'import { x } from "./x.mjs";\n', "site/shared/x.mjs": "export const x = 1;\n" }],
+    ["escaped tag in a code sample", true, { "site/index.html": page('<pre><code>&lt;link href="nowind.min.css"&gt;</code></pre>') }],
+    ["allowed missing file", true, { "site/specimen.html": page('<img alt="Broken image" src="missing.png">') }],
+  ];
+  let ok = true;
+  for (const [name, accept, files] of cases) {
+    const dir = mkdtempSync(join(tmpdir(), "nowind-links-"));
+    try {
+      for (const [f, text] of Object.entries({ "index.html": '<a href="site/">Nowind</a>', "site/index.html": page(""), "packages/core/dist/nowind.min.css": "", ...files })) {
+        mkdirSync(dirname(join(dir, f)), { recursive: true });
+        writeFileSync(join(dir, f), text);
+      }
+      const { findings } = staged(dir);
+      const pass = accept ? findings.length === 0 : findings.some((x) => x.value === "gone.html");
+      ok &&= pass;
+      const label = accept ? `control "${name}" is accepted` : `"${name}" is caught`;
+      console.log(`${pass ? "PASS" : "FAIL"}  links self-test ${label}${pass ? "" : `: ${findings.map((x) => `${x.file} ${x.value}`).join(", ") || "nothing found"}`}`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  console.log(ok ? "links self-test: every case passed" : "links self-test: a case failed");
+  return ok ? 0 : 1;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const at = process.argv.indexOf("--staged");
+  if (process.argv.includes("--self-test")) process.exitCode = selfTest();
+  else if (at > -1) {
+    const dir = process.argv[at + 1];
+    if (!dir || !existsSync(join(dir, "index.html"))) { console.log(`links: ${dir || "(no folder)"} has no index.html. Fix: node tooling/build/pages.mjs <dir> first.`); process.exitCode = 1; }
+    else process.exitCode = report(staged(dir));
+  } else process.exitCode = report(mounted());
+}

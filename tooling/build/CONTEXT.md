@@ -43,7 +43,7 @@ node tooling/build/bundle.mjs                # always last
 node tooling/build/recipes.mjs               # after bundle.mjs: the recipes follow the utilities
 node tooling/build/a2ui.mjs                  # after a contract changes: the A2UI catalogs follow the contracts
 node tooling/build/tokens.mjs                # after any token, manifest or lock change: the DTCG tokens follow the theme
-python3 scripts/templates.py                 # after a release (it reads CHANGELOG.md), a class change (it reads packages/core/generated/classes.md) or a change to the templates
+python3 apps/docs/build/templates.py                 # after a release (it reads CHANGELOG.md), a class change (it reads packages/core/generated/classes.md) or a change to the templates
 node tooling/build/runtime.mjs               # after templates.py: dist/js, dist/manifests and packages/a2ui/dist (the runtime and its catalogs) follow their sources
 node tooling/checks/check.mjs --lock-tokens  # after marking a new input or public token: adds it to packages/core/src/theme/tokens.lock.json; then run tokens.mjs and runtime.mjs again
 node tooling/checks/check.mjs                # before every commit

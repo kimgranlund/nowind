@@ -1,4 +1,4 @@
-"""Component docs data for scripts/templates.py: one entry per component, each a single HTML snippet that is both
+"""Component docs data for apps/docs/build/templates.py: one entry per component, each a single HTML snippet that is both
 rendered live and shown as code, with when to use it and when not to. Utility classes only."""
 
 import re
@@ -69,7 +69,7 @@ def drawn(cid, eid=None):
     global _DRAWN
     if _DRAWN is None:
         import json, os, subprocess
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
         js = ("import {readdirSync, readFileSync} from 'node:fs'; import {render, renderTree} from './packages/components/lib/render.mjs'; const o = {}, byId = {};"
               "const read = (d) => readdirSync(d).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(readFileSync(d + '/' + n, 'utf8')));"
               "for (const c of read('packages/components/components')) { byId[c.id] = c; o[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)])); }"

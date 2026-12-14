@@ -9,7 +9,7 @@
 | Add a palette or a type role, or change faces, weights, tracking or leading | [`packages/core/src/CONTRIBUTING.md`](CONTRIBUTING.md) | Doing one of those |
 | Regenerate what follows the theme | [After a change](../../../tooling/build/CONTEXT.md#after-a-change) | After any token change |
 
-Then check the result in `site/specimen.html` through the dev server (`node scripts/serve.mjs`, port 8765); browsers block reading stylesheets from `file://`, and the server turns caching off so an edited stylesheet and its imports reload fresh. The `specimen` entry in `.claude/launch.json` starts it.
+Then check the result in `apps/docs/specimen.html` through the dev server (`node apps/playground/serve.mjs`, port 8765); browsers block reading stylesheets from `file://`, and the server turns caching off so an edited stylesheet and its imports reload fresh. The `specimen` entry in `.claude/launch.json` starts it.
 
 ## Files
 
@@ -23,7 +23,7 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 | `packages/core/src/theme/theme.geometry.css` | `--F` geometry, radius, container, breakpoints. At the root `--F` is `var(--text-base)`, so geometry is fluid; `.scope` sets `--F: 1em` | yes |
 | `packages/core/src/theme/theme.type-roles.css` | Type roles (`--heading-md`, `--heading-md--line-height`, …) | yes |
 | `packages/core/src/theme/tokens.lock.json` | The released token interface, append-only: every input and public token the manifests' `interface` blocks have marked, and `deprecated` (`{token, since, use, removeIn}`), the only way one leaves. `node tooling/checks/check.mjs --lock-tokens` adds what is newly marked and never removes a name; `tooling/build/runtime.mjs` ships it in `packages/core/dist/manifests/` | yes: only `deprecated` by hand |
-| `packages/core/src/lens.js` | The glass lens: a displacement map per `.lens` element at its size and corner radius, following elements added or resized later, with `data-lens` on the root (on in Chromium, off where the reader asks for less transparency). Every site page loads it from `site/shared/site.js`; people link its copy, `packages/core/dist/js/nowind.lens.js` | yes |
+| `packages/core/src/lens.js` | The glass lens: a displacement map per `.lens` element at its size and corner radius, following elements added or resized later, with `data-lens` on the root (on in Chromium, off where the reader asks for less transparency). Every site page loads it from `apps/docs/shared/site.js`; people link its copy, `packages/core/dist/js/nowind.lens.js` | yes |
 | `packages/core/src/theme/*.manifest.json`, `packages/core/generated/theme/*.manifest.json`, `packages/core/generated/nowind.manifest.json` | What each token or class is, how it is derived, what to use it for | see [Manifests](#manifests) |
 
 ## Manifests

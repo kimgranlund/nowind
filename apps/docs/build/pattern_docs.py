@@ -1,4 +1,4 @@
-"""Pattern docs data for scripts/templates.py: one entry per pattern, a composition of components that answers one task
+"""Pattern docs data for apps/docs/build/templates.py: one entry per pattern, a composition of components that answers one task
 (sign in, change a setting, filter a list). Same shape as component_docs.py, plus "components": the component slugs it
 is built from, linked from its page. Utility classes only."""
 

@@ -5,7 +5,7 @@
 | Task | Read next | Load when |
 |---|---|---|
 | Change or add a contract | [`packages/components/CONTRIBUTING.md`](CONTRIBUTING.md) | Before any edit here or in `packages/patterns/` |
-| Change a contract's classes | [`site/INSTRUCTIONS.md`](../../site/INSTRUCTIONS.md) | Before the edit: the examples rules hold for a contract's classes |
+| Change a contract's classes | [`apps/docs/INSTRUCTIONS.md`](../../apps/docs/INSTRUCTIONS.md) | Before the edit: the examples rules hold for a contract's classes |
 | Find what a file here is | [Files](#files) | Before editing it |
 
 ## Files

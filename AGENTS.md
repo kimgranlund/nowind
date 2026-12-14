@@ -17,13 +17,15 @@ Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules
 | Change a generator or a generated file | [`tooling/build/CONTEXT.md`](tooling/build/CONTEXT.md), then [`packages/core/CONTEXT.md`](packages/core/CONTEXT.md) for core's built files | Before the first edit in `tooling/build/` or a file a script writes |
 | Change a check, the review or the studio eval | [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md) | Before the first edit in `tooling/checks/` or `evals/`, or when a check fails |
 | Change the purge, the lint or the build plugins | [`packages/tools/CONTEXT.md`](packages/tools/CONTEXT.md) | Before the first edit in `packages/tools/` |
-| Change the docs builder or the dev server | [`scripts/CONTEXT.md`](scripts/CONTEXT.md) | Before the first edit in `scripts/` |
+| Change the mount table, or move a folder the site serves | [`apps/CONTEXT.md`](apps/CONTEXT.md) | Before the first edit of `apps/mounts.mjs` |
+| Change the docs builder | [`apps/docs/CONTEXT.md`, Builder](apps/docs/CONTEXT.md#builder) | Before the first edit in `apps/docs/build/` |
+| Change a playground demo, the dev server or the gateway | [`apps/playground/CONTEXT.md`](apps/playground/CONTEXT.md) | Before the first edit in `apps/playground/` |
 | Change the `nowind-ui` package | [`packages/nowind-ui/CONTEXT.md`](packages/nowind-ui/CONTEXT.md) | Before the first edit in `packages/nowind-ui/` |
 | Change what the packages ship or how they publish | [`tooling/release/CONTEXT.md`, Packaging](tooling/release/CONTEXT.md#packaging) | Before editing `package.json` or `.github/workflows/publish.yml` |
 | Change a contract | [`packages/components/CONTEXT.md`](packages/components/CONTEXT.md) or [`packages/patterns/CONTEXT.md`](packages/patterns/CONTEXT.md), then [`packages/components/CONTRIBUTING.md`](packages/components/CONTRIBUTING.md) | Before the first edit in `packages/components/` or `packages/patterns/` |
 | Change the A2UI catalogs | [`packages/catalogs/CONTEXT.md`](packages/catalogs/CONTEXT.md) | Before the first edit in `packages/catalogs/` |
-| Write an example, a page or the site's chrome | [`site/CONTEXT.md`](site/CONTEXT.md), then [`site/INSTRUCTIONS.md`](site/INSTRUCTIONS.md) | Before the first edit in `site/`, a contract's classes or a `scripts/*_docs.py` snippet |
-| Add a docs page or a playground project | [`site/CONTRIBUTING.md`](site/CONTRIBUTING.md) | Doing one |
+| Write an example, a page or the site's chrome | [`apps/docs/CONTEXT.md`](apps/docs/CONTEXT.md), then [`apps/docs/INSTRUCTIONS.md`](apps/docs/INSTRUCTIONS.md) | Before the first edit in `apps/docs/`, a contract's classes or an `apps/docs/build/*_docs.py` snippet |
+| Add a docs page or a playground project | [`apps/docs/CONTRIBUTING.md`](apps/docs/CONTRIBUTING.md) | Doing one |
 | Change the A2UI runtime | [`packages/a2ui/CONTEXT.md`](packages/a2ui/CONTEXT.md) | Before the first edit in `packages/a2ui/` |
 | Cut a release | [`tooling/release/CONTEXT.md`, Releasing](tooling/release/CONTEXT.md#releasing) | The owner asks for one |
 
@@ -37,7 +39,7 @@ Files no folder contract holds, and folders with no contract.
 | `README.md` | How people use Nowind | yes, in the same change as what it describes |
 | `CHANGELOG.md` | Releases; `## Unreleased` collects changes until a release dates it | yes, with every change people would notice |
 | `LICENSE` | MIT | yes |
-| `index.html`, `site/index.html` | The root redirects to `site/`; `site/index.html` is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
+| `index.html`, `apps/docs/index.html` | The root redirects to site/, the URL `apps/docs/index.html` is served at (`apps/mounts.mjs`); it is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
 | `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
 
 ## Rules for every task

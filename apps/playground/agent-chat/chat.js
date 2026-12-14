@@ -1,5 +1,5 @@
 // Agent chat: renders the session (session.json) with Nowind's composer, trace and response-action markup, and talks to
-// the local playground gateway (node scripts/serve.mjs) at /api/playground/{id}/*. Where no gateway answers (a static
+// the local playground gateway (node apps/playground/serve.mjs) at /api/playground/{id}/*. Where no gateway answers (a static
 // host) or it has no key, it plays the recorded conversation in replay.jsonl through the same UI. A page may hold several
 // threads, each its own conversation with its own history and turn, run in parallel (the studio gives each frame one):
 // root.chat.use(id) shows a thread in the panel, and each thread reports its state as a nowind:thread event on the root.

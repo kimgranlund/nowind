@@ -163,7 +163,7 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
    ```
 
    Its source is [`packages/a2ui/src/a2ui.js`](packages/a2ui/src/a2ui.js), with its types in [`packages/a2ui/src/a2ui.d.ts`](packages/a2ui/src/a2ui.d.ts).
-5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 scripts/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
+5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 apps/docs/build/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
 
 Rules that keep generated markup on the system:
 
@@ -447,7 +447,7 @@ Each is generated from its utility stack and checked to render the same in every
 Nowind's own examples are held to a set of contracts: one size for each kind of text, one geometry for each kind of part, a palette step for each job, and state variants that can fire. Run the same checks on your markup, by hand or as the last step of generating it:
 
 ```bash
-python3 scripts/templates.py --lint-file page.html
+python3 apps/docs/build/templates.py --lint-file page.html
 ```
 
 The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
@@ -647,7 +647,7 @@ node tooling/build/utilities.mjs
 node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `scripts/CONTEXT.md`, `packages/core/src/CONTEXT.md`, `packages/components/CONTEXT.md`, `site/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them.
+The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `packages/core/src/CONTEXT.md`, `packages/components/CONTEXT.md`, `apps/docs/CONTEXT.md`, `apps/playground/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them.
 
 ## Browser support
 

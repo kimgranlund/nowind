@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lint: the author rules of the examples lint (python3 scripts/templates.py --lint-file) for HTML, JSX and TSX, with no
+// Lint: the author rules of the examples lint (python3 apps/docs/build/templates.py --lint-file) for HTML, JSX and TSX, with no
 // dependencies: only Node's own modules, so it runs from a copy (dist/js/nowind.lint.mjs) with nothing installed.
 //
 //   node nowind.lint.mjs <files or folders…> [--packs roles,shorthands,recipes] [--json]
@@ -41,7 +41,7 @@ const find = (beside, repo, pkg) => {
 const split = (s) => (s || "").split(/\s+/).filter(Boolean);
 const meets = (a, b) => { for (const x of a) if (b.has(x)) return true; return false; };
 
-// The control ladder's height and square classes (SIZED_CLASSES and SMALL_CLASSES in scripts/templates.py).
+// The control ladder's height and square classes (SIZED_CLASSES and SMALL_CLASSES in apps/docs/build/templates.py).
 const SMALL = new Set(["h-nested", "h-6", "min-h-6", "size-nested", "size-6"]);
 const SIZED = new Set([...SMALL, "h-control", "h-8", "min-h-8", "size-control", "size-8", "control-sm", "h-7", "min-h-7", "control-square-sm", "size-7", "control-lg", "h-9", "min-h-9", "control-square-lg", "size-9"]);
 const BOX = new Set(["h-header", ...SIZED]);
@@ -77,7 +77,7 @@ function data() {
   return DATA;
 }
 
-// A box's parts its properties set, so a shorthand covers its sides (_box_props in scripts/templates.py).
+// A box's parts its properties set, so a shorthand covers its sides (_box_props in apps/docs/build/templates.py).
 function boxProps(list) {
   const out = new Set();
   for (const p of list) {

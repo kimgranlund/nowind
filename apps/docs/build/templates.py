@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stamp the Nowind docs templates (designed with the massimo-vignelli agent). Shared parts are defined once here.
-Usage: python3 scripts/templates.py [output-dir]   (default: site/docs/)"""
+Usage: python3 apps/docs/build/templates.py [output-dir]   (default: apps/docs/docs/)"""
 import html, json, os, re, subprocess, sys
 from html.parser import HTMLParser
 
@@ -10,11 +10,11 @@ from pattern_docs import PATTERNS  # noqa: E402
 from block_docs import BLOCKS  # noqa: E402
 from widget_docs import WIDGETS  # noqa: E402
 
-OUT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "docs")
+OUT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 E = html.escape
 
 # ---------------------------------------------------------------- site map
-# Every page of the site in four sections, docs and hand-written alike. Paths are relative to site/.
+# Every page of the site in four sections, docs and hand-written alike. Paths are relative to site/ (the URL; on disk, site_file).
 GROUP_ORDER = list(dict.fromkeys(c["group"] for c in COMPONENTS))
 BY_GROUP = sorted(COMPONENTS, key=lambda c: GROUP_ORDER.index(c["group"]))
 SECTIONS = [
@@ -35,6 +35,11 @@ SECTIONS = [
     ("Playground", [("playground/index.html", "All demos"), ("playground/agent-chat/index.html", "Agent chat"), ("playground/a2ui/index.html", "A2UI surface"), ("playground/geometry/index.html", "Geometry jig"), ("playground/studio/index.html", "Design studio")]),
 ]
 HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html", "playground/index.html", "playground/agent-chat/index.html", "playground/a2ui/index.html", "playground/geometry/index.html", "playground/studio/index.html"]
+def site_file(path):
+    """A site path (as the URLs under /site/ name it) to its file on disk: the two /site/ mounts of apps/mounts.mjs."""
+    if path.startswith("playground/"):
+        return os.path.join(ROOT, "apps", "playground", path[len("playground/"):])
+    return os.path.join(ROOT, "apps", "docs", path)
 ORDER = [path for _, pages in SECTIONS for path, _ in pages]
 LABELS = {path: label for _, pages in SECTIONS for path, label in pages}
 TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/states.html": "States and variants",
@@ -91,7 +96,7 @@ def _widget_html(w):
   <div class="sm:col-span-2">{sizes["large"]}</div>
 </div>"""
 # Every documented snippet: (entry, page prefix, its source file).
-ITEMS = [(c, "c", "scripts/component_docs.py") for c in COMPONENTS] + [(x, "p", "scripts/pattern_docs.py") for x in PATTERNS] + [(x, "b", "scripts/block_docs.py") for x in BLOCKS] + [(x, "w", "scripts/widget_docs.py") for x in WIDGETS]
+ITEMS = [(c, "c", "apps/docs/build/component_docs.py") for c in COMPONENTS] + [(x, "p", "apps/docs/build/pattern_docs.py") for x in PATTERNS] + [(x, "b", "apps/docs/build/block_docs.py") for x in BLOCKS] + [(x, "w", "apps/docs/build/widget_docs.py") for x in WIDGETS]
 
 def rel(target, frm):
     """A link from the page at site path frm to site path target."""
@@ -550,7 +555,7 @@ def reference():
 
 
 # ---------------------------------------------------------------- releases, read from CHANGELOG.md
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 for _w in WIDGETS:
     _w["html"] = _widget_html(_w)
 
@@ -757,7 +762,7 @@ def index():
 
 
 # ---------------------------------------------------------------- class list
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 
 def class_id(name):
     return "class-" + re.sub(r"[^a-z0-9-]", "_", name)
@@ -851,9 +856,8 @@ def pack_classes():
     and each recipe from packages/core/generated/nowind.recipes.manifest.json: {pack: set(classes)}."""
     global _PACKS
     if _PACKS is None:
-        root = os.path.join(OUT, "..", "..")
-        m = json.load(open(os.path.join(root, "packages/core/generated/nowind.manifest.json")))["packs"]
-        rec = json.load(open(os.path.join(root, "packages/core/generated/nowind.recipes.manifest.json")))
+        m = json.load(open(os.path.join(ROOT, "packages/core/generated/nowind.manifest.json")))["packs"]
+        rec = json.load(open(os.path.join(ROOT, "packages/core/generated/nowind.recipes.manifest.json")))
         _PACKS = {"roles": set(m["roles"]), "shorthands": set(m["shorthands"]),
                   "recipes": {r["class"] for r in rec["classes"]}}
     return _PACKS
@@ -1452,7 +1456,7 @@ _LINKED = None  # set by --lint-file: {path: the opt-in packs (roles, shorthands
 
 def named_to_numeric(body):
     """An author's named space step (p-md) is an alias of a numeric one (p-6): the lint reads it as that step."""
-    steps = {k: v for k, v in re.findall(r"--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)", open(os.path.join(OUT, "..", "..", "packages/core/generated", "theme", "theme.space.css")).read())}
+    steps = {k: v for k, v in re.findall(r"--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)", open(os.path.join(ROOT, "packages/core/generated", "theme", "theme.space.css")).read())}
     num = lambda m: ("%g" % (float(steps[m.group(3)]) * 4))
     pat = re.compile(r"(?<![\w-])(-?(?:p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)(-)(" + "|".join(steps) + r")(?![\w-])")
     return re.sub(r'class="([^"]*)"', lambda c: 'class="' + pat.sub(lambda m: f"{m.group(1)}-{num(m)}", c.group(1)) + '"', body)
@@ -1463,13 +1467,13 @@ def example_sources():
     if _FILE_SOURCES is not None:
         return _FILE_SOURCES
     out = [(f"{src} {c['slug']} {x['id']}", x["html"]) for c, _, src in ITEMS for x in [{"id": "example", "html": c["html"]}] + c.get("examples", [])]
-    out += [(f"scripts/templates.py states {k}", STATE_DEMOS[k]) for k in ("breakpoints", "containers")]
-    page = open(os.path.join(OUT, "..", "components.html")).read()
+    out += [(f"apps/docs/build/templates.py states {k}", STATE_DEMOS[k]) for k in ("breakpoints", "containers")]
+    page = open(site_file("components.html")).read()
     body = 'md:col-span-9 min-w-0 flex flex-col gap-4">'
     for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
         sec = m.group(0)
         if "data-role-demo" not in sec[:80] and body in sec:
-            out.append((f"site/components.html #{m.group(1)}", sec[sec.index(body) + len(body):]))
+            out.append((f"apps/docs/components.html #{m.group(1)}", sec[sec.index(body) + len(body):]))
     return out
 
 
@@ -1945,21 +1949,21 @@ def lint_examples():
                 for r in c.get(key, []):
                     if r not in slugs[key]:
                         errors.append(f"{src} {c['slug']}: {key} names {r!r}, which no entry has. Fix: use a slug from {'COMPONENTS' if key == 'components' else 'PATTERNS'}.")
-        page = open(os.path.join(OUT, "..", "components.html")).read()
+        page = open(site_file("components.html")).read()
         body = 'md:col-span-9 min-w-0 flex flex-col gap-4">'
         for m in re.finditer(r'<section id="([^"]+)"(.*?)\n  </section>', page, flags=re.S):
             sec = m.group(0)
             if "data-role-demo" in sec[:80] or body not in sec:
                 continue
-            errors += bad(sec[sec.index(body) + len(body):], f"site/components.html #{m.group(1)}")
+            errors += bad(sec[sec.index(body) + len(body):], f"apps/docs/components.html #{m.group(1)}")
     errors += [f"{w}: {k}: {prob}. Fix: the contract's classes (geometryContract in packages/core/src/theme/theme.geometry.manifest.json). {lab}" for w, k, prob, lab in geometry_audit()]
     errors += [f"{w}: {k}: {prob}. Fix: the paint contract (paintContract in packages/core/src/theme/theme.colors.manifest.json). {lab}" for w, k, prob, lab in paint_audit()]
     errors += [f"{w}: {k}: {prob}. Fix: the behaviour contract (packages/core/src/theme/theme.behaviour.manifest.json). {lab}" for w, k, prob, lab in behaviour_audit()]
-    css = open(os.path.join(OUT, "..", "..", "packages/core/dist", "nowind.min.css")).read()
+    css = open(os.path.join(ROOT, "packages/core/dist", "nowind.min.css")).read()
     unesc = lambda m: re.sub(r"\\(.)", r"\1", re.sub(r"\\([0-9a-fA-F]{1,6}) ?", lambda h: chr(int(h.group(1), 16)), m))
     defined = {unesc(m) for m in re.findall(r"\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)", css)}
-    hand = [(f"site/{n}", open(os.path.join(OUT, "..", n)).read()) for n in ("components.html", "utilities.html")]
-    hand += [(f"site/docs/materials.html {k}", v) for k, v in MATERIAL_DEMOS.items()]  # role demos: only the class names are checked here
+    hand = [(f"apps/docs/{n}", open(site_file(n)).read()) for n in ("components.html", "utilities.html")]
+    hand += [(f"apps/docs/docs/materials.html {k}", v) for k, v in MATERIAL_DEMOS.items()]  # role demos: only the class names are checked here
     for w, h in example_sources() + hand:
         for t in sorted({t for c in re.findall(r'class="([^"]*)"', h) for t in c.split()}):
             if t not in defined and not re.match(r"ph(-|$)", t):
@@ -2011,10 +2015,9 @@ def main():
         with open(os.path.join(OUT, name), "w") as f:
             f.write(text)
         print("wrote", name, len(text))
-    site = os.path.join(OUT, "..")
     # Hand-written pages keep their content; the band, section row, footer and search script between the markers are stamped here.
     for path in HAND_PAGES:
-        fp = os.path.join(site, path)
+        fp = site_file(path)
         text = open(fp).read()
         text = re.sub(r"<!--nowind:top-->.*?<!--/nowind:top-->", lambda m: "<!--nowind:top-->\n" + top(path) + "<!--/nowind:top-->", text, flags=re.S)
         text = re.sub(r"<!--nowind:head-->.*?<!--/nowind:head-->", lambda m: "<!--nowind:head-->\n" + HEAD_EXTRA + "<!--/nowind:head-->", text, flags=re.S)
@@ -2042,11 +2045,11 @@ def main():
     for cat, crows in read_classes():
         for k, decl in crows:
             rows.append(["." + k, f"docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}", "Class", decl])
-    with open(os.path.join(site, "shared", "search.json"), "w") as f:
+    with open(site_file("shared/search.json"), "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n")
     print("wrote search.json", len(rows), "entries")
     # The component manifest: each component's contract as data, from the same source as its pages.
-    comp = {"file": "site/docs/c-*.html", "generated": "scripts/templates.py from scripts/component_docs.py",
+    comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.py from apps/docs/build/component_docs.py",
             "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
             "components": [{"slug": c["slug"], "name": c["name"], "group": c["group"], "page": f"site/docs/c-{c['slug']}.html",
                             "summary": html.unescape(re.sub(r"<[^>]+>", "", c["summary"])),
@@ -2073,13 +2076,13 @@ def main():
                          "use": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["use"]],
                          "avoid": [html.unescape(re.sub(r"<[^>]+>", "", t)) for t in x["avoid"]],
                          "classes": classes_of(x["html"]), **entry_extras(x)} for x in WIDGETS]}
-    classes = {"file": "packages/core/generated/nowind.css", "generated": "scripts/templates.py from packages/core/generated/classes.md",
+    classes = {"file": "packages/core/generated/nowind.css", "generated": "apps/docs/build/templates.py from packages/core/generated/classes.md",
                "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
                "classes": [{"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl,
                             "page": f"site/docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
-    with open(os.path.join(site, "..", "packages/core/generated/classes.manifest.json"), "w") as f:
+    with open(os.path.join(ROOT, "packages/core/generated/classes.manifest.json"), "w") as f:
         f.write(json.dumps(classes, indent=2, ensure_ascii=False) + "\n")
-    with open(os.path.join(site, "..", "packages/catalogs/dist/components.manifest.json"), "w") as f:
+    with open(os.path.join(ROOT, "packages/catalogs/dist/components.manifest.json"), "w") as f:
         f.write(json.dumps(comp, indent=2, ensure_ascii=False) + "\n")
     print("wrote packages/catalogs/dist/components.manifest.json", len(comp["components"]), "components")
 
@@ -2290,7 +2293,7 @@ def expand_recipes(html_):
 if "--lint-file" in sys.argv:
     paths = [a for a in sys.argv[sys.argv.index("--lint-file") + 1:] if not a.startswith("--")]
     if not paths:
-        print("usage: python3 scripts/templates.py --lint-file page.html [more.html …]"); sys.exit(2)
+        print("usage: python3 apps/docs/build/templates.py --lint-file page.html [more.html …]"); sys.exit(2)
     srcs, raw, _LINKED = [], [], {}
     for path in paths:
         text = open(path).read()

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nowind:playground:gateway:v1",
   "title": "Playground gateway",
-  "description": "How the local gateway (scripts/playground-gateway.mjs, mounted by scripts/serve.mjs) calls a model: providers, the key's environment variable, models and their thinking options as request fragments merged provider \u2192 model \u2192 thinking. Never sent to the browser whole: /config returns only labels and values. After maison-ui's chat.config.json.",
+  "description": "How the local gateway (apps/playground/playground-gateway.mjs, mounted by apps/playground/serve.mjs) calls a model: providers, the key's environment variable, models and their thinking options as request fragments merged provider \u2192 model \u2192 thinking. Never sent to the browser whole: /config returns only labels and values. After maison-ui's chat.config.json.",
   "type": "object",
   "additionalProperties": false,
   "required": [

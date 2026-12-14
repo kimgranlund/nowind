@@ -24,6 +24,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toUrl } from "../../apps/mounts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -32,8 +33,8 @@ const selfTest = args.includes("--self-test");
 // --pages all: every site page the review loads (the A2UI demo as its gallery), less the specimen, whose own
 // stylesheet draws tokens rather than examples.
 const ALL = () => [
-  ...readdirSync(join(root, "site")).filter((n) => n.endsWith(".html") && n !== "specimen.html" && n !== "index.html").map((n) => `site/${n}`),
-  ...readdirSync(join(root, "site/docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
+  ...readdirSync(join(root, "apps/docs")).filter((n) => n.endsWith(".html") && n !== "specimen.html" && n !== "index.html").map((n) => toUrl(`apps/docs/${n}`).slice(1)),
+  ...readdirSync(join(root, "apps/docs/docs")).filter((n) => n.endsWith(".html")).map((n) => toUrl(`apps/docs/docs/${n}`).slice(1)),
   "site/playground/index.html", "site/playground/agent-chat/index.html", "site/playground/a2ui/index.html?gallery",
 ];
 const pages = opt("pages", "site/components.html") === "all" ? ALL() : opt("pages", "site/components.html").split(",");
@@ -185,7 +186,7 @@ process.on("exit", () => { try { chrome?.kill(); } catch {} try { server?.kill()
 async function browser() {
   let port = 8765, state = await probe(port);
   while (state === "other" && port < 8799) state = await probe(++port);
-  if (state === "none") { server = spawn(process.execPath, [join(root, "scripts/serve.mjs"), String(port)], { stdio: "ignore" }); for (let i = 0; i < 50 && (await probe(port)) !== "ours"; i++) await new Promise((r) => setTimeout(r, 100)); }
+  if (state === "none") { server = spawn(process.execPath, [join(root, "apps/playground/serve.mjs"), String(port)], { stdio: "ignore" }); for (let i = 0; i < 50 && (await probe(port)) !== "ours"; i++) await new Promise((r) => setTimeout(r, 100)); }
   const bin = chromePath();
   if (!bin) { console.error("stats: no Chromium found. Fix: set NOWIND_CHROME."); process.exit(2); }
   chrome = spawn(bin, ["--headless", "--remote-debugging-port=0", "--no-first-run", "--hide-scrollbars", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });

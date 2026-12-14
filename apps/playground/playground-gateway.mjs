@@ -1,4 +1,4 @@
-// The playground gateway: serves /api/playground/{project}/config, /context and /chat for the demos in site/playground,
+// The playground gateway: serves /api/playground/{project}/config, /context and /chat for the demos in apps/playground,
 // after maison-ui's chat gateway. A project is a folder with session.json, which names its gateway and context files.
 // The key stays here: it comes from the environment variable the gateway file names, or from .env at the repository
 // root. The browser sends only a model, a thinking level, the messages and context source ids; the gateway builds the
@@ -10,8 +10,8 @@
 import { readFile, stat } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { validate } from "../packages/components/lib/schema.mjs";
-import { childIds } from "../packages/components/lib/render.mjs";
+import { validate } from "../../packages/components/lib/schema.mjs";
+import { childIds } from "../../packages/components/lib/render.mjs";
 
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 
@@ -253,7 +253,7 @@ export function createPlaygroundGateway(root) {
   };
 
   const load = async (project) => {
-    const dir = join(root, "site", "playground", project);
+    const dir = join(root, "apps", "playground", project);
     const session = JSON.parse(await readFile(join(dir, "session.json"), "utf8"));
     const gateway = JSON.parse(await readFile(join(dir, session.connection.gateway), "utf8"));
     const context = JSON.parse(await readFile(join(dir, session.connection.context), "utf8"));
@@ -399,7 +399,7 @@ export function createPlaygroundGateway(root) {
         if (sources.length) send({ type: "step", id: "context", label: `Read ${n(sources.length, "context source")}${cuts.length ? `; ${cuts.join(", ")} cut to fit` : ""}`, status: "done", time: secs(started), brief: `read ${n(sources.length, "source")}`, detail: read.join("\n") });
         blocks[blocks.length - 1].cache_control = { type: "ephemeral" };
         // The A2UI tool is offered while the session's catalog source is attached: the agent can then draw surfaces.
-        const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "site", "playground", m[1], session.a2ui.catalog)) : null;
+        const ui = session.a2ui && sources.some((s) => s.id === session.a2ui.source) ? await loadCatalog(join(root, "apps", "playground", m[1], session.a2ui.catalog)) : null;
         // The surfaces update_ui can change: those the page says it shows (the studio's frame), then each drawn in this
         // turn. The tool is offered only to a page that sends its surfaces.
         const known = new Map(Object.entries(body.surfaces && typeof body.surfaces === "object" ? body.surfaces : {})

@@ -12,8 +12,8 @@
     "empty": "Ask how to build something with Nowind, which class does what, or which component fits.",
     "live": "Live",
     "replay": "Replay",
-    "replayNote": "No gateway answered, so this plays a sample conversation written for the demo, through the same interface. Run node scripts/serve.mjs with ANTHROPIC_API_KEY set to chat live.",
-    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node scripts/serve.mjs.",
+    "replayNote": "No gateway answered, so this plays a sample conversation written for the demo, through the same interface. Run node apps/playground/serve.mjs with ANTHROPIC_API_KEY set to chat live.",
+    "noKey": "The gateway is running but has no key. Set ANTHROPIC_API_KEY in the environment or in .env, then restart node apps/playground/serve.mjs.",
     "action": "Pressed"
   },
   "composer": {

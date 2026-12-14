@@ -62,12 +62,12 @@ try {
     if (existsSync(file)) writeFileSync(file, links(readFileSync(file, "utf8")));
   }
   const contractFiles = ["components/components", "patterns/patterns", "patterns/blocks", "patterns/widgets"].flatMap((d) => readdirSync(join(root, "packages", d)).filter((n) => n.endsWith(".json")).map((n) => `packages/${d}/${n}`));
-  for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py", "scripts/widget_docs.py", ...contractFiles]) {
+  for (const f of ["apps/docs/build/component_docs.py", "apps/docs/build/pattern_docs.py", "apps/docs/build/block_docs.py", "apps/docs/build/widget_docs.py", ...contractFiles]) {
     const file = join(root, f);
     writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
   }
   setVersion(root, version);
-  const landing = join(root, "site/index.html");
+  const landing = join(root, "apps/docs/index.html");
   writeFileSync(landing, links(readFileSync(landing, "utf8")).replaceAll(`v${last}`, `v${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
 
   const run = (label, cmd, a) => {
@@ -80,7 +80,7 @@ try {
   run("bundle", process.execPath, ["tooling/build/bundle.mjs"]);
   run("recipes", process.execPath, ["tooling/build/recipes.mjs"]);
   run("a2ui", process.execPath, ["tooling/build/a2ui.mjs"]);
-  run("templates", "python3", ["scripts/templates.py"]);
+  run("templates", "python3", ["apps/docs/build/templates.py"]);
   run("runtime", process.execPath, ["tooling/build/runtime.mjs"]);
   run("font link", process.execPath, ["tooling/checks/check.mjs", "--font-link"]);
   run("check", process.execPath, ["tooling/checks/check.mjs"]);

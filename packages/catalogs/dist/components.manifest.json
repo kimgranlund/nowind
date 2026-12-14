@@ -1,6 +1,6 @@
 {
   "file": "site/docs/c-*.html",
-  "generated": "scripts/templates.py from scripts/component_docs.py",
+  "generated": "apps/docs/build/templates.py from apps/docs/build/component_docs.py",
   "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
   "components": [
     {

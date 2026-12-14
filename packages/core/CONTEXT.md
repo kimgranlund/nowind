@@ -32,7 +32,7 @@ Everything in `packages/core/generated/` and `packages/core/dist/` is written by
 | `packages/core/generated/nowind.defaults.manifest.json` | The element defaults: every token the `nowind.defaults` layer reads, its fallback and its use | no, `tooling/build/utilities.mjs` (`DEFAULT_TOKENS`) |
 | `packages/core/generated/nowind.recipes.manifest.json` | Every recipe, its utility stack and its use; a size recipe also names its base (`of`) and the classes it swaps out (`replaces`) | no, `tooling/build/recipes.mjs` |
 | `packages/core/generated/classes.md` | Every class and its declarations | no, `tooling/build/utilities.mjs` |
-| `packages/core/generated/classes.manifest.json` | Every base class as a record: category, `role` or regular, what it declares, its docs page | no, `python3 scripts/templates.py` |
+| `packages/core/generated/classes.manifest.json` | Every base class as a record: category, `role` or regular, what it declares, its docs page | no, `python3 apps/docs/build/templates.py` |
 | `packages/core/generated/theme/colors-raw/` | The radix-hct-colors library; its alpha steps re-solved by `tooling/build/alpha.mjs` | no, copied in, then `tooling/build/alpha.mjs` |
 | `packages/core/generated/theme/theme.shadows.css` | Compound shadows (casts and recesses) after Massimo | no, `tooling/build/shadows.mjs` |
 | `packages/core/generated/theme/theme.motion.css` | Spring easings (CSS `linear()`) and durations after Massimo | no, `tooling/build/motion.mjs` |

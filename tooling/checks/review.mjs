@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { availableParallelism, homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toUrl } from "../../apps/mounts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -50,15 +51,18 @@ const widths = (opt("widths", quick ? "1280" : DOMAINS[domain]?.widths || "375,7
 const roots = (opt("roots", quick ? "16" : DOMAINS[domain]?.roots || "12,16,18")).split(",").map(Number);
 let PORT = 8765, BASE = `http://localhost:${PORT}`;
 
+// A file on disk to the page URL the server serves it at (apps/mounts.mjs), without the leading slash.
+const urlOf = (disk) => toUrl(disk).slice(1);
+
 const pages = (() => {
   const want = opt("pages", "");
   const found = [
-    ...readdirSync(join(root, "site")).filter((n) => n.endsWith(".html")).map((n) => `site/${n}`),
-    ...readdirSync(join(root, "site/docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
+    ...readdirSync(join(root, "apps/docs")).filter((n) => n.endsWith(".html")).map((n) => urlOf(`apps/docs/${n}`)),
+    ...readdirSync(join(root, "apps/docs/docs")).filter((n) => n.endsWith(".html")).map((n) => urlOf(`apps/docs/docs/${n}`)),
     // The playground: its index, each project's page, and the A2UI demo's gallery (every pattern and component drawn
     // through the runtime, as an agent's surfaces are).
     "site/playground/index.html",
-    ...readdirSync(join(root, "site/playground"), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(root, "site/playground", d.name, "index.html"))).map((d) => `site/playground/${d.name}/index.html`),
+    ...readdirSync(join(root, "apps/playground"), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(root, "apps/playground", d.name, "index.html"))).map((d) => urlOf(`apps/playground/${d.name}/index.html`)),
     "site/playground/a2ui/index.html?gallery",
   ].filter((p) => p !== "site/docs/classes.html" && p !== "site/docs/roles.html" || want);
   if (!want && DOMAINS[domain]?.pages) return DOMAINS[domain].pages.split(",");
@@ -421,7 +425,7 @@ async function main() {
   if (state === "other") { console.error("review: ports 8765-8799 all serve something else. Fix: stop one of those servers."); process.exit(2); }
   PORT = port; BASE = `http://localhost:${PORT}`;
   if (state === "none") {
-    server = spawn(process.execPath, [join(root, "scripts/serve.mjs"), String(PORT)], { stdio: "ignore" });
+    server = spawn(process.execPath, [join(root, "apps/playground/serve.mjs"), String(PORT)], { stdio: "ignore" });
     for (let i = 0; i < 50 && (await probe(PORT)) !== "ours"; i++) await new Promise((r) => setTimeout(r, 100));
   }
   const bin = chromePath();

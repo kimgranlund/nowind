@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { render, renderTree, parts, holds, childIds } from "../../packages/components/lib/render.mjs";
-import { checkSurface } from "../../scripts/playground-gateway.mjs";
+import { checkSurface } from "../../apps/playground/playground-gateway.mjs";
 import { DERIVE } from "../../packages/components/lib/chart-geometry.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -137,7 +137,7 @@ export function loadPatterns(root = defaultRoot) {
 export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, patterns = {}) {
   const errors = [];
   const dir = join(root, "packages", "patterns", kind);
-  const docsFile = { blocks: "scripts/block_docs.py", widgets: "scripts/widget_docs.py" }[kind] || "scripts/pattern_docs.py";
+  const docsFile = { blocks: "apps/docs/build/block_docs.py", widgets: "apps/docs/build/widget_docs.py" }[kind] || "apps/docs/build/pattern_docs.py";
   let files = [];
   try { files = readdirSync(dir).filter((n) => n.endsWith(".json")).sort(); } catch { return errors; }
   const schema = JSON.parse(readFileSync(join(root, "packages", "patterns", "schema", `${{ blocks: "block", widgets: "widget" }[kind] || "pattern"}.schema.json`), "utf8"));
@@ -213,7 +213,7 @@ export function checkContracts(root = defaultRoot) {
   // The schemas $ref each other by file name: the component and shared schemas in packages/components, the tree schemas in packages/patterns.
   const registry = Object.fromEntries([schemaDir, join(root, "packages", "patterns", "schema")].flatMap((d) => readdirSync(d).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(d, n), "utf8"))])));
   const dumped = JSON.parse(execFileSync("python3", ["-c",
-    "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;from block_docs import BLOCKS;from widget_docs import WIDGETS;print(json.dumps({'widgetDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in WIDGETS},'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS],'patternDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in PATTERNS},'blockDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[]),'patterns':x.get('patterns',[])} for x in BLOCKS}}))"],
+    "import json,sys;sys.path.insert(0,'apps/docs/build');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;from block_docs import BLOCKS;from widget_docs import WIDGETS;print(json.dumps({'widgetDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in WIDGETS},'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS],'patternDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in PATTERNS},'blockDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[]),'patterns':x.get('patterns',[])} for x in BLOCKS}}))"],
     { cwd: root, encoding: "utf8" }));
   const docs = dumped.docs, slugs = new Set([...Object.keys(docs), ...dumped.patterns]);
   const byId = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
@@ -227,7 +227,7 @@ export function checkContracts(root = defaultRoot) {
     seen.add(contract.id);
     const slug = contract.docs || contract.id;
     if (slug !== "none" && docs[slug] && dumped.since[slug] !== contract.since) errors.push(`${file}: since is ${contract.since}, but its docs entry says ${dumped.since[slug]}. Fix: make them match (release.mjs dates both).`);
-    if (slug !== "none" && !docs[slug]) errors.push(`${file}: no docs entry ${slug} in scripts/component_docs.py. Fix: set docs to its slug, or none.`);
+    if (slug !== "none" && !docs[slug]) errors.push(`${file}: no docs entry ${slug} in apps/docs/build/component_docs.py. Fix: set docs to its slug, or none.`);
     const props = contract.props;
     for (const [k, p] of Object.entries(props)) {
       if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
@@ -364,7 +364,7 @@ export function checkContracts(root = defaultRoot) {
     try {
       const pages = dontPages.filter((x) => x.d.rule).map((x, i) => { const page = join(dir, `dont-${i}.html`); writeFileSync(page, `<!doctype html><body>\n${x.html}\n</body>`); return { ...x, page }; });
       let out = "";
-      try { out = execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint-file", ...pages.map((p) => p.page)], { cwd: root, encoding: "utf8" }); } catch (e) { out = String(e.stdout); }
+      try { out = execFileSync("python3", [join(root, "apps", "docs", "build", "templates.py"), "--lint-file", ...pages.map((p) => p.page)], { cwd: root, encoding: "utf8" }); } catch (e) { out = String(e.stdout); }
       for (const p of pages) if (!out.split("\n").some((l) => l.startsWith(p.page) && l.includes(`[rule: ${p.d.rule}]`))) errors.push(`${p.file}: don't ${p.d.id} should break ${p.d.rule}, but the examples lint doesn't flag it. Fix: the example, or the rule.`);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
@@ -373,7 +373,7 @@ export function checkContracts(root = defaultRoot) {
     const page = join(dir, "contracts.html");
     writeFileSync(page, `<!doctype html><body>\n${fixtures.join("\n")}\n</body>`);
     try {
-      execFileSync("python3", [join(root, "scripts", "templates.py"), "--lint-file", page], { cwd: root, encoding: "utf8" });
+      execFileSync("python3", [join(root, "apps", "docs", "build", "templates.py"), "--lint-file", page], { cwd: root, encoding: "utf8" });
     } catch (e) {
       for (const line of String(e.stdout).split("\n").filter((l) => l && !l.startsWith("note"))) errors.push(`components (rendered): ${line.replace(page, "contracts.html")}`);
     } finally {
@@ -383,7 +383,7 @@ export function checkContracts(root = defaultRoot) {
   return errors;
 }
 
-// For the docs (scripts/templates.py): each contract's alternatives and rendered don'ts, by docs slug.
+// For the docs (apps/docs/build/templates.py): each contract's alternatives and rendered don'ts, by docs slug.
 export function docsExtras(root = defaultRoot) {
   const all = loadContracts(root);
   const byId = Object.fromEntries(all.map(({ contract }) => [contract.id, contract]));
