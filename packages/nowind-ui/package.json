@@ -91,5 +91,8 @@
     "@phosphor-icons/web": {
       "optional": true
     }
+  },
+  "scripts": {
+    "test": "node test/check.mjs && node test/check.mjs --self-test"
   }
 }

@@ -36,13 +36,16 @@ export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
   try {
     cpSync(repo, tmp, { recursive: true, filter: (p) => p !== join(repo, ".git") && !p.startsWith(join(repo, ".git") + sep) });
-    // A break may change several files: file is then a list of [file, change] pairs.
+    // A break may change several files: file is then a list of [file, change] pairs. A change that returns null
+    // deletes the file, and applies only if the file was there.
     for (const [f, change] of Array.isArray(file) ? file : [[file, mutate]]) {
       const target = join(tmp, f);
-      const before = existsSync(target) ? readFileSync(target, "utf8") : "";
+      const had = existsSync(target);
+      const before = had ? readFileSync(target, "utf8") : "";
       const after = change(before);
-      if (after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation of ${f} did not apply` };
-      writeFileSync(target, after);
+      if (after === null ? !had : after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation of ${f} did not apply` };
+      if (after === null) rmSync(target);
+      else writeFileSync(target, after);
     }
     const errors = suite.check(tmp, options);
     if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };

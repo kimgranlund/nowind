@@ -49,5 +49,6 @@ node apps/docs/build/templates.mjs           # after a release (it reads CHANGEL
 node tooling/build/runtime.mjs               # after templates.mjs: dist/js, dist/manifests and packages/a2ui/dist (the runtime and its catalogs) follow their sources
 node tooling/checks/check.mjs --lock-tokens  # after marking a new input or public token: adds it to packages/core/src/theme/tokens.lock.json; then run tokens.mjs and runtime.mjs again
 node tooling/checks/check.mjs                # before every commit
+npm test                                     # before landing: check.mjs and its self-test, every suite; npm test -w <package> for one package's own
 node tooling/checks/review.mjs all           # before a release (release.mjs runs it): every review domain in strict mode, then its self-test
 ```

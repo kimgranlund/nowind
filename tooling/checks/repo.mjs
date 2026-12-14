@@ -9,9 +9,12 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, sourceFiles, allFiles, build } from "../build/build.mjs";
-import { repo, CHECKERS, isMain, main } from "./breaks.mjs";
+import { repo, CHECKERS, builtErrors, isMain, main } from "./breaks.mjs";
 
 export function check(root, { twice = false } = {}) {
+  // Every check reads the built files, so an unbuilt tree stops here.
+  const built = builtErrors(root);
+  if (built.length) return built;
   const errors = [];
   // 0b. The packs: the core (reset, defaults, packages/core/generated/nowind.css) names no class the roles or shorthands pack ships, so a page
   // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind.utilities,
@@ -253,6 +256,7 @@ export const BREAKS = [
   ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
   ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
+  ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
 export { CHECKERS };

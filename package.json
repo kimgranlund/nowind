@@ -6,7 +6,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "node tooling/build/build.mjs"
+    "build": "node tooling/build/build.mjs",
+    "test": "node tooling/checks/check.mjs && node tooling/checks/check.mjs --self-test"
   },
   "engines": {
     "node": ">=18"

@@ -59,5 +59,8 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "scripts": {
+    "test": "node test/check.mjs && node test/check.mjs --self-test"
   }
 }

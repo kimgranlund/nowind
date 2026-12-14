@@ -3,7 +3,7 @@
 // repository-wide one (tooling/checks/repo.mjs), each package's own (packages/<dir>/test/check.mjs) and the apps'
 // (tooling/checks/apps.mjs). Each suite also runs on its own, and npm test -w <package> runs a package's. Usage:
 //   node tooling/checks/check.mjs              check this repository
-//   node tooling/checks/check.mjs --self-test  break a copy over ninety ways (and run a few controls it must accept), several at once, and confirm each check fails;
+//   node tooling/checks/check.mjs --self-test  break a copy over a hundred ways (and run a few controls it must accept), several at once, and confirm each check fails;
 //                                               skipped when no file in the repository has changed since it last passed on
 //                                               this machine
 //   node tooling/checks/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
