@@ -26,7 +26,13 @@ jobs:
       - name: npm with trusted publishing
         run: npm install -g npm@^11.5.1
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      # The steps whose id starts with build run locally too: tooling/checks/workflows.mjs.
       - name: Check the tag matches every package's version
+        id: build-tag
         run: |
           tag="${GITHUB_REF_NAME#v}"
           node tooling/build/packages.mjs > "$RUNNER_TEMP/packages.txt"
@@ -37,8 +43,22 @@ jobs:
           done < "$RUNNER_TEMP/packages.txt"
           echo "version=$tag" >> "$GITHUB_ENV"
 
-      # In tooling/build/packages.mjs order, dependencies first: skip a version already on npm, list the tarball,
-      # install it with the packages it depends on and resolve every export, then publish.
+      # The built files are never committed: build every package's dist/ from the tagged sources.
+      - name: Build
+        id: build
+        run: npm run build
+
+      # Every package, in tooling/build/packages.mjs order, before any is published: list the tarball, install it with
+      # the packages it depends on and resolve every export.
+      - name: Smoke every package
+        id: build-smoke
+        run: |
+          while read -r dir name; do
+            (cd "packages/$dir" && npm pack --dry-run)
+            node tooling/checks/pack-smoke.mjs "packages/$dir"
+          done < "$RUNNER_TEMP/packages.txt"
+
+      # Dependencies first: skip a version already on npm, then publish.
       - name: Publish each package
         run: |
           while read -r dir name; do
@@ -46,7 +66,5 @@ jobs:
               echo "$name@$version is already on npm; skipping it"
               continue
             fi
-            (cd "packages/$dir" && npm pack --dry-run)
-            node tooling/checks/pack-smoke.mjs "packages/$dir"
             (cd "packages/$dir" && npm publish --provenance --access public)
           done < "$RUNNER_TEMP/packages.txt"

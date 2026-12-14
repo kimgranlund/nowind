@@ -21,7 +21,7 @@ Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules
 | Change the docs builder | [`apps/docs/CONTEXT.md`, Builder](apps/docs/CONTEXT.md#builder) | Before the first edit in `apps/docs/build/` |
 | Change a playground demo, the dev server or the gateway | [`apps/playground/CONTEXT.md`](apps/playground/CONTEXT.md) | Before the first edit in `apps/playground/` |
 | Change the `nowind-ui` package | [`packages/nowind-ui/CONTEXT.md`](packages/nowind-ui/CONTEXT.md) | Before the first edit in `packages/nowind-ui/` |
-| Change what the packages ship or how they publish | [`tooling/release/CONTEXT.md`, Packaging](tooling/release/CONTEXT.md#packaging) | Before editing `package.json` or `.github/workflows/publish.yml` |
+| Change what the packages ship or how they publish | [`tooling/release/CONTEXT.md`, Packaging](tooling/release/CONTEXT.md#packaging) | Before editing `package.json`, `.github/workflows/publish.yml` or `.github/workflows/pages.yml` |
 | Change a contract | [`packages/components/CONTEXT.md`](packages/components/CONTEXT.md) or [`packages/patterns/CONTEXT.md`](packages/patterns/CONTEXT.md), then [`packages/components/CONTRIBUTING.md`](packages/components/CONTRIBUTING.md) | Before the first edit in `packages/components/` or `packages/patterns/` |
 | Change the A2UI catalogs | [`packages/catalogs/CONTEXT.md`](packages/catalogs/CONTEXT.md) | Before the first edit in `packages/catalogs/` |
 | Write an example, a page or the site's chrome | [`apps/docs/CONTEXT.md`](apps/docs/CONTEXT.md), then [`apps/docs/INSTRUCTIONS.md`](apps/docs/INSTRUCTIONS.md) | Before the first edit in `apps/docs/`, a contract's classes or an `apps/docs/build/*_docs.py` snippet |

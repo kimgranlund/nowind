@@ -6,7 +6,7 @@
 // A link is a double-quoted href or src inside an HTML tag, an href, src or relative import in a script, or an @import
 // in a stylesheet. Text outside a tag (an escaped code sample) is never read. Absolute URLs, fragments, templates and
 // the playground's /api/ routes are skipped.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -122,7 +122,7 @@ function selfTest() {
   return ok ? 0 : 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf("--staged");
   if (process.argv.includes("--self-test")) process.exitCode = selfTest();
   else if (at > -1) {

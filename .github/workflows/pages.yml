@@ -1,0 +1,53 @@
+name: Deploy the site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      # The built files are never committed: build them, then stage what Pages serves through the mount table
+      # (apps/mounts.mjs) and check every link in it. tooling/checks/workflows.mjs runs these steps locally.
+      - name: Build
+        id: build
+        run: npm run build
+
+      - name: Stage the site and check its links
+        id: build-stage
+        run: node tooling/build/pages.mjs _site && node tooling/checks/links.mjs --staged _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

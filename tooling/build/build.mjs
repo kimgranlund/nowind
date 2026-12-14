@@ -96,7 +96,7 @@ export function allFiles(root) {
   return out.sort();
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     build(repo);
     console.log(`build: ${STEPS.length} steps ran`);
