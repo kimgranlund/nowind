@@ -11,21 +11,21 @@
       "Bash(node scripts/serve.mjs:*)"
     ],
     "deny": [
-      "Edit(./generated/nowind.css)",
-      "Edit(./generated/nowind.manifest.json)",
-      "Edit(./dist/**)",
-      "Edit(./generated/theme/theme.typography.css)",
-      "Edit(./generated/theme/theme.typography.manifest.json)",
-      "Edit(./generated/theme/theme.space.css)",
-      "Edit(./generated/theme/theme.space.manifest.json)",
-      "Edit(./generated/theme/colors-raw/**)",
-      "Edit(./generated/theme/theme.shadows.css)",
-      "Edit(./generated/theme/theme.shadows.manifest.json)",
-      "Edit(./generated/classes.md)",
-      "Edit(./generated/theme/theme.motion.css)",
-      "Edit(./generated/theme/theme.motion.manifest.json)",
-      "Edit(./generated/theme/theme.materials.css)",
-      "Edit(./generated/theme/theme.materials.manifest.json)"
+      "Edit(./packages/core/generated/nowind.css)",
+      "Edit(./packages/core/generated/nowind.manifest.json)",
+      "Edit(./packages/*/dist/**)",
+      "Edit(./packages/core/generated/theme/theme.typography.css)",
+      "Edit(./packages/core/generated/theme/theme.typography.manifest.json)",
+      "Edit(./packages/core/generated/theme/theme.space.css)",
+      "Edit(./packages/core/generated/theme/theme.space.manifest.json)",
+      "Edit(./packages/core/generated/theme/colors-raw/**)",
+      "Edit(./packages/core/generated/theme/theme.shadows.css)",
+      "Edit(./packages/core/generated/theme/theme.shadows.manifest.json)",
+      "Edit(./packages/core/generated/classes.md)",
+      "Edit(./packages/core/generated/theme/theme.motion.css)",
+      "Edit(./packages/core/generated/theme/theme.motion.manifest.json)",
+      "Edit(./packages/core/generated/theme/theme.materials.css)",
+      "Edit(./packages/core/generated/theme/theme.materials.manifest.json)"
     ]
   }
 }
