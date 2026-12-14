@@ -57,7 +57,7 @@ Each names its check, or says it is judgement. A folder's own rules are in its `
 
 ## After a change
 
-Run the scripts in the order [`tooling/build/CONTEXT.md`, After a change](tooling/build/CONTEXT.md#after-a-change) gives, as far down as the change reaches; what each check covers is in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#checks-and-audits). Land a lane after `node tooling/checks/check.mjs` and `node tooling/checks/check.mjs --self-test --force --since main`.
+`npm run build` is the one build: it runs every generator in order and assembles each package's dist and the docs site. No built file is committed, so a fresh checkout has none until it runs. For a partial run, run the scripts in the order [`tooling/build/CONTEXT.md`, After a change](tooling/build/CONTEXT.md#after-a-change) gives, as far down as the change reaches; what each check covers is in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#checks-and-audits). Land a lane after `npm run build`, `node tooling/checks/check.mjs` and `node tooling/checks/check.mjs --self-test --force --since main`.
 
 ## Keep the context current
 

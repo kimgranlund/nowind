@@ -59,7 +59,7 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
-The links pin release `v0.47.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project. The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
+The links pin release `v0.47.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
 
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
@@ -302,7 +302,7 @@ Margins and colours have no breakpoint variants either: breakpoint and container
 
 ## Reference
 
-Every class and its declarations: [packages/core/generated/classes.md](packages/core/generated/classes.md), or browse them as [regular](https://kimgranlund.github.io/nowind/site/docs/classes.html) and [role](https://kimgranlund.github.io/nowind/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The examples here and in the docs use regular classes, so every step they choose is visible.
+Every class and its declarations: [the class list](https://kimgranlund.github.io/nowind/site/docs/classes.html), or browse them as [regular](https://kimgranlund.github.io/nowind/site/docs/classes.html) and [role](https://kimgranlund.github.io/nowind/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The examples here and in the docs use regular classes, so every step they choose is visible.
 
 | Group | Examples |
 |---|---|
@@ -647,7 +647,7 @@ node tooling/build/utilities.mjs
 node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `packages/core/src/CONTEXT.md`, `packages/components/CONTEXT.md`, `apps/docs/CONTEXT.md`, `apps/playground/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them.
+The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `packages/core/src/CONTEXT.md`, `packages/components/CONTEXT.md`, `apps/docs/CONTEXT.md`, `apps/playground/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them.
 
 ## Browser support
 
