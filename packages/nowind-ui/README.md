@@ -98,7 +98,7 @@ Nowind declares its layers under one `nowind` layer: `nowind.reset, nowind.defau
 
 ### Use it in your project
 
-Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`). It has no dependencies; its commands (`nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`), the one most people install. It installs `@nowind-ui/core` and `@nowind-ui/tools`, and ships their files itself, so every path below works from the CDN; its commands (`nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
 
 | Import | File |
 |---|---|
@@ -111,7 +111,19 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
 
-The A2UI runtime, its catalogs and the components manifest are a package of their own, `nowind-a2ui` ([Generating UI as data](#for-coding-agents)), so a site that wants only the CSS doesn't install them.
+Nowind is seven packages on npm at one shared version, built from the folders under `packages/` in its repository:
+
+| Package | What it holds |
+|---|---|
+| `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
+| `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools |
+| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`) and the Vite and PostCSS plugins |
+| `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
+| `@nowind-ui/patterns` | The pattern, block and widget trees and their schemas |
+| `@nowind-ui/catalogs` | The A2UI catalogs and the components manifest |
+| `@nowind-ui/a2ui` | The A2UI runtime, with its catalogs ([Generating UI as data](#for-coding-agents)) |
+
+The A2UI runtime, its catalogs and the components manifest are packages of their own, so a site that wants only the CSS doesn't install them. `nowind-a2ui` is now `@nowind-ui/a2ui`.
 
 1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
@@ -142,10 +154,10 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
 1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
 2. **Find the part you need** in [`packages/catalogs/dist/components.manifest.json`](packages/catalogs/dist/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
 3. **Read its contract** before you write it. [`packages/components/components/`](packages/components/components) holds one JSON file per component: its props, its parts with their base classes, a class set per variant (size, tone, state), its states and events, its accessibility, examples, the don'ts (each with why and what to use instead) and the alternatives. [`packages/patterns/patterns/`](packages/patterns/patterns), [`packages/patterns/blocks/`](packages/patterns/blocks) and [`packages/patterns/widgets/`](packages/patterns/widgets) hold whole tasks, page sections and glanceable cards as trees of those components. The schemas are in [`packages/components/schema/`](packages/components/schema) and [`packages/patterns/schema/`](packages/patterns/schema).
-4. **Generating UI as data?** [`packages/catalogs/dist/a2ui.catalog.json`](packages/catalogs/dist/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it is its own npm package, `nowind-a2ui` (`npm install nowind-a2ui`, then `import { Surface } from "nowind-a2ui"`): one file with no imports (`dist/js/a2ui.bundle.js`, with its types). It draws Nowind's classes, so the page links or imports `nowind-ui` too. By default it loads the runtime catalog, `nowind-a2ui/catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `nowind-a2ui/catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `nowind-a2ui/modules` is the same runtime as separate modules, and `nowind-a2ui/components.manifest.json` the components manifest. From the CDN:
+4. **Generating UI as data?** [`packages/catalogs/dist/a2ui.catalog.json`](packages/catalogs/dist/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it is its own npm package, `@nowind-ui/a2ui` (`npm install @nowind-ui/a2ui`, then `import { Surface } from "@nowind-ui/a2ui"`): one file with no imports (`dist/js/a2ui.bundle.js`, with its types). It draws Nowind's classes, so the page links or imports `nowind-ui` too. By default it loads the runtime catalog, `@nowind-ui/a2ui/catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `@nowind-ui/a2ui/catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `@nowind-ui/a2ui/modules` is the same runtime as separate modules, and `@nowind-ui/a2ui/components.manifest.json` the components manifest. From the CDN:
 
    ```js
-   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/nowind-a2ui@0.47.0/dist/js/a2ui.bundle.js";
+   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@0.47.0/dist/js/a2ui.bundle.js";
    const lib = await loadCatalog();
    const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a) => console.log(a) });
    ```
@@ -482,7 +494,7 @@ With the npm package installed, the same command is `npx nowind-purge node_modul
 Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 25 to 30 KiB gzipped, the theme's 16 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
 
 - **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
-- **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `node_modules/nowind-a2ui/dist/` as content too.
+- **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `node_modules/@nowind-ui/a2ui/dist/` as content too.
 - **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 14 to 17 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
 - **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
 

@@ -360,7 +360,7 @@ async function vocabularyPage(send, sessionId) {
     pairs.push({ n: `${holder} ${tone}`, tag: "button", a: `${byName[holder]} ${byName[tone]}`, c: `${holder} ${tone}` });
   const ev = async (expression) => { const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId); if (exceptionDetails) throw new Error(exceptionDetails.exception?.description?.split("\n")[0] || exceptionDetails.text); return result.value; };
   await ev(READY);
-  await ev(`new Promise((r) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/dist/nowind.recipes.css"; l.onload = r; document.head.append(l); })`);
+  await ev(`new Promise((r) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/packages/core/dist/nowind.recipes.css"; l.onload = r; document.head.append(l); })`);
   await ev(`(() => {
     const pairs = ${JSON.stringify(pairs)};
     const box = document.createElement("div"); box.id = "nwv"; box.className = "flex flex-wrap items-start gap-4 p-inset rounded-md border";

@@ -26,49 +26,27 @@ jobs:
       - name: npm with trusted publishing
         run: npm install -g npm@^11.5.1
 
-      - name: Check the tag matches both package.json files
+      - name: Check the tag matches every package's version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          pkg="$(node -p "require('./package.json').version")"
-          a2ui="$(node -p "require('./packages/a2ui/package.json').version")"
-          if [ "$tag" != "$pkg" ]; then echo "::error::Tag v$tag but package.json says $pkg"; exit 1; fi
-          if [ "$tag" != "$a2ui" ]; then echo "::error::Tag v$tag but packages/a2ui/package.json says $a2ui"; exit 1; fi
-          echo "version=$pkg" >> "$GITHUB_ENV"
+          node tooling/build/packages.mjs > "$RUNNER_TEMP/packages.txt"
+          test -s "$RUNNER_TEMP/packages.txt" || { echo "::error::tooling/build/packages.mjs lists no packages"; exit 1; }
+          while read -r dir name; do
+            v="$(node -p "require('./packages/$dir/package.json').version")"
+            if [ "$tag" != "$v" ]; then echo "::error::Tag v$tag but packages/$dir/package.json ($name) says $v"; exit 1; fi
+          done < "$RUNNER_TEMP/packages.txt"
+          echo "version=$tag" >> "$GITHUB_ENV"
 
-      - name: Skip a version already on npm
-        id: seen
+      # In tooling/build/packages.mjs order, dependencies first: skip a version already on npm, list the tarball,
+      # install it with the packages it depends on and resolve every export, then publish.
+      - name: Publish each package
         run: |
-          if npm view "nowind-ui@$version" version >/dev/null 2>&1; then
-            echo "nowind-ui@$version is already on npm; nothing to publish"
-            echo "ui=yes" >> "$GITHUB_OUTPUT"
-          fi
-          if npm view "nowind-a2ui@$version" version >/dev/null 2>&1; then
-            echo "nowind-a2ui@$version is already on npm; nothing to publish"
-            echo "a2ui=yes" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: List the nowind-ui tarball
-        if: steps.seen.outputs.ui != 'yes'
-        run: npm pack --dry-run
-
-      - name: Install the nowind-ui tarball and resolve every export
-        if: steps.seen.outputs.ui != 'yes'
-        run: node tooling/checks/pack-smoke.mjs
-
-      - name: Publish nowind-ui
-        if: steps.seen.outputs.ui != 'yes'
-        run: npm publish --provenance --access public
-
-      - name: List the nowind-a2ui tarball
-        if: steps.seen.outputs.a2ui != 'yes'
-        working-directory: packages/a2ui
-        run: npm pack --dry-run
-
-      - name: Install the nowind-a2ui tarball and resolve every export
-        if: steps.seen.outputs.a2ui != 'yes'
-        run: node tooling/checks/pack-smoke.mjs packages/a2ui
-
-      - name: Publish nowind-a2ui
-        if: steps.seen.outputs.a2ui != 'yes'
-        working-directory: packages/a2ui
-        run: npm publish --provenance --access public
+          while read -r dir name; do
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already on npm; skipping it"
+              continue
+            fi
+            (cd "packages/$dir" && npm pack --dry-run)
+            node tooling/checks/pack-smoke.mjs "packages/$dir"
+            (cd "packages/$dir" && npm publish --provenance --access public)
+          done < "$RUNNER_TEMP/packages.txt"

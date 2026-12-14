@@ -5,16 +5,19 @@
 //   1. First review the changes since the last tag: run /code-review in Claude Code on that range (this script prints
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
-//      changelog's Unreleased entries under the new version; moves the README and landing-page links to the new tag; sets package.json's version
-//      and packages/a2ui/package.json's (@nowind-ui/a2ui, with its ranges on the other packages);
-//      regenerates (bundle, recipes, templates, runtime); runs check.mjs, its self-test and review.mjs all. If any step
+//      changelog's Unreleased entries under the new version; moves the CDN links to the new tag (nowind-ui@, nowind-a2ui@
+//      and each @nowind-ui/<dir>@, in README.md, every packages/<dir>/README.md and the landing page); stamps "since";
+//      sets every package's version and its ranges on the others (setVersion, tooling/build/packages.mjs);
+//      regenerates (bundle, recipes, a2ui, templates, runtime); runs check.mjs, its self-test, the pack smoke of every
+//      package in tooling/build/packages.mjs and review.mjs all. If any step
 //      fails it puts every file back and stops. Otherwise it commits "Release <version>" and tags v<version>.
 //   3. Push yourself, after reading the result: git push origin main && git push origin v<version>. Pushing the tag
-//      publishes nowind-ui and nowind-a2ui to npm (.github/workflows/publish.yml).
+//      publishes every package in tooling/build/packages.mjs, in order, to npm (.github/workflows/publish.yml).
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PACKAGES, setVersion } from "../build/packages.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -50,21 +53,22 @@ try {
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   writeFileSync(changelog, log.replace("## Unreleased\n", `## Unreleased\n\n## ${version} (${date})\n`));
   const [lmaj, lmin] = last.split("."), [vmaj, vmin] = version.split(".");
+  // The CDN links: nowind-ui@, the retired nowind-a2ui@ and each scoped package's @nowind-ui/<dir>@.
+  const links = (s) => [...new Set(["nowind-ui", "nowind-a2ui", ...PACKAGES.map((p) => p.name)])].reduce((t, n) => t.replaceAll(`${n}@${last}`, `${n}@${version}`), s);
   const readme = join(root, "README.md");
-  writeFileSync(readme, readFileSync(readme, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`nowind-a2ui@${last}`, `nowind-a2ui@${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
-  const a2uiReadme = join(root, "packages/a2ui/README.md");
-  writeFileSync(a2uiReadme, readFileSync(a2uiReadme, "utf8").replaceAll(`nowind-a2ui@${last}`, `nowind-a2ui@${version}`));
+  writeFileSync(readme, links(readFileSync(readme, "utf8")).replaceAll(`v${last}`, `v${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
+  for (const { dir } of PACKAGES) {
+    const file = join(root, "packages", dir, "README.md");
+    if (existsSync(file)) writeFileSync(file, links(readFileSync(file, "utf8")));
+  }
   const contractFiles = ["components/components", "patterns/patterns", "patterns/blocks", "patterns/widgets"].flatMap((d) => readdirSync(join(root, "packages", d)).filter((n) => n.endsWith(".json")).map((n) => `packages/${d}/${n}`));
   for (const f of ["scripts/component_docs.py", "scripts/pattern_docs.py", "scripts/block_docs.py", "scripts/widget_docs.py", ...contractFiles]) {
     const file = join(root, f);
     writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
   }
-  const pkg = join(root, "package.json");
-  writeFileSync(pkg, readFileSync(pkg, "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`));
-  const a2uiPkg = join(root, "packages/a2ui/package.json");
-  writeFileSync(a2uiPkg, readFileSync(a2uiPkg, "utf8").replace(/"version": "[^"]+"/, `"version": "${version}"`).replace(/("@nowind-ui\/[\w-]+": )"[^"]+"/g, `$1"${version}"`));
+  setVersion(root, version);
   const landing = join(root, "site/index.html");
-  writeFileSync(landing, readFileSync(landing, "utf8").replaceAll(`v${last}`, `v${version}`).replaceAll(`nowind-ui@${last}`, `nowind-ui@${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
+  writeFileSync(landing, links(readFileSync(landing, "utf8")).replaceAll(`v${last}`, `v${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));
 
   const run = (label, cmd, a) => {
     process.stdout.write(`release: ${label} … `);
@@ -75,13 +79,13 @@ try {
   };
   run("bundle", process.execPath, ["tooling/build/bundle.mjs"]);
   run("recipes", process.execPath, ["tooling/build/recipes.mjs"]);
+  run("a2ui", process.execPath, ["tooling/build/a2ui.mjs"]);
   run("templates", "python3", ["scripts/templates.py"]);
   run("runtime", process.execPath, ["tooling/build/runtime.mjs"]);
   run("font link", process.execPath, ["tooling/checks/check.mjs", "--font-link"]);
   run("check", process.execPath, ["tooling/checks/check.mjs"]);
   run("check self-test", process.execPath, ["tooling/checks/check.mjs", "--self-test", "--force"]);
-  run("pack smoke", process.execPath, ["tooling/checks/pack-smoke.mjs"]);
-  run("pack smoke a2ui", process.execPath, ["tooling/checks/pack-smoke.mjs", "packages/a2ui"]);
+  for (const { dir, name } of PACKAGES) run(`pack smoke ${name}`, process.execPath, ["tooling/checks/pack-smoke.mjs", `packages/${dir}`]);
   run("review all", process.execPath, ["tooling/checks/review.mjs", "all"]);
 } catch (e) {
   restore();
