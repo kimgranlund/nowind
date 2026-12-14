@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Both readings agree</title>
+  <link rel="stylesheet" href="nowind.min.css">
+  <style>.card > p { margin: 0 }</style>
+</head>
+<body class="bg-neutral-1 fg-neutral-12">
+  <!-- a comment with <div class="p-4"> inside is not an element -->
+  <main class='flex flex-col gap-4 p-6'>
+    <h1 class="text-2xl">Title &amp; subtitle</h1>
+    <p class="text-sm fg-neutral-11">Line one<br>line two<img src="a.png" alt=""><input class="w-full" type="text"></p>
+    <ul class="flex gap-2">
+      <li class="px-2"><a class="underline" href="#a">One</a></li>
+      <li class="px-2"><a class="underline" href="#b" data-x=a>Two</a></li>
+    </ul>
+    <section class="card p-4 rounded-lg"><p>Body</p><hr class="my-2"></section>
+    <script>const html = '<div class="p-8">not markup</div>';</script>
+    <div class="grid grid-cols-2 gap-4"><span class="font-medium">A</span><span>B</span></div>
+  </main>
+</body>
+</html>

@@ -580,6 +580,11 @@ function parseTree(html, { docs = false } = {}) {
   });
   return nodes;
 }
+// Each element's tag and class tokens as one reading of a page sees them (docs: the docs lint's tokenizer; otherwise
+// the CLI's). The tools suite holds the two readings of one page together.
+export function readClasses(html, { docs = false } = {}) {
+  return parseTree(html, { docs }).map((n) => `${[...ancestors(n)].length} ${n.tag}${n.toks.map((t) => " " + t.replace(/^\?/, "")).join("")}`);
+}
 const ancestors = function* (n) { for (let a = n.parent; a; a = a.parent) yield a; };
 const alltext = (n) => n.text + n.kids.map(alltext).join("");
 const label = (n, k) => `<${n.tag} class="${n.toks.join(" ").slice(0, k)}">`;

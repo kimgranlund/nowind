@@ -6,6 +6,7 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
@@ -61,11 +62,32 @@ export function check(root) {
       if (diff.length) errors.push(`packages/tools/src/lint.mjs: reads bad.tsx unlike bad.html, the same markup: ${diff[0].slice(0, 200)}. Fix: the JSX reader in packages/tools/src/lint.mjs.`);
     }
   }
+
+  // The docs lint and the nowind-lint command read pages with two tokenizers (lint.mjs parseTree, docs or not). On markup
+  // both read the same way (packages/tools/fixtures/lint/agree.html, and the good and bad fixtures) they must see the same
+  // elements, nesting and classes; they differ by design only inside iframe, xmp, noembed, noframes, textarea and title.
+  {
+    const read = (f, docs) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+      `import { readClasses } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)}; import { readFileSync } from "node:fs";` +
+      `process.stdout.write(JSON.stringify(readClasses(readFileSync(${JSON.stringify(join(root, "packages/tools/fixtures/lint", f))}, "utf8"), { docs: ${docs} })));`],
+      { cwd: root, encoding: "utf8", stdio: "pipe" }));
+    for (const f of ["agree.html", "good.html", "bad.html"]) {
+      let a, b;
+      try { a = read(f, true); b = read(f, false); }
+      catch (e) { errors.push(`packages/tools/src/lint.mjs: readClasses fails on packages/tools/fixtures/lint/${f} (${String(e.stderr || e.message).trim().split("\n").pop()}). Fix: packages/tools/src/lint.mjs.`); continue; }
+      const i = a.findIndex((x, k) => x !== b[k]);
+      if (i >= 0 || a.length !== b.length) {
+        const k = i >= 0 ? i : Math.min(a.length, b.length);
+        errors.push(`packages/tools/src/lint.mjs: the docs and CLI readings of packages/tools/fixtures/lint/${f} differ at element ${k + 1}: docs "${(a[k] ?? "none").trim()}", CLI "${(b[k] ?? "none").trim()}". Fix: make the two tokenizers in packages/tools/src/lint.mjs read it alike.`);
+      }
+    }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
   ["purge that keeps an unused class", "packages/tools/src/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
