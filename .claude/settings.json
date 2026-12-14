@@ -8,7 +8,7 @@
       "Bash(node tooling/build/utilities.mjs)",
       "Bash(node tooling/build/bundle.mjs)",
       "Bash(node tooling/checks/check.mjs:*)",
-      "Bash(node scripts/serve.mjs:*)"
+      "Bash(node apps/playground/serve.mjs:*)"
     ],
     "deny": [
       "Edit(./packages/core/generated/nowind.css)",

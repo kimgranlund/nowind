@@ -4,7 +4,7 @@
     {
       "name": "specimen",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve.mjs", "8765"],
+      "runtimeArgs": ["apps/playground/serve.mjs", "8765"],
       "port": 8765
     }
   ]

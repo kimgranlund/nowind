@@ -37,5 +37,8 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "scripts": {
+    "test": "node ../../tooling/checks/pack-smoke.mjs ."
   }
 }
