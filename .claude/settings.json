@@ -1,31 +1,31 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node scripts/utopia.mjs:*)",
-      "Bash(node scripts/shadows.mjs)",
-      "Bash(node scripts/motion.mjs)",
-      "Bash(node scripts/materials.mjs)",
-      "Bash(node scripts/utilities.mjs)",
-      "Bash(node scripts/bundle.mjs)",
-      "Bash(node scripts/check.mjs:*)",
+      "Bash(node tooling/build/utopia.mjs:*)",
+      "Bash(node tooling/build/shadows.mjs)",
+      "Bash(node tooling/build/motion.mjs)",
+      "Bash(node tooling/build/materials.mjs)",
+      "Bash(node tooling/build/utilities.mjs)",
+      "Bash(node tooling/build/bundle.mjs)",
+      "Bash(node tooling/checks/check.mjs:*)",
       "Bash(node scripts/serve.mjs:*)"
     ],
     "deny": [
       "Edit(./generated/nowind.css)",
       "Edit(./generated/nowind.manifest.json)",
       "Edit(./dist/**)",
-      "Edit(./theme/theme.typography.css)",
-      "Edit(./theme/theme.typography.manifest.json)",
-      "Edit(./theme/theme.space.css)",
-      "Edit(./theme/theme.space.manifest.json)",
-      "Edit(./theme/colors-raw/**)",
-      "Edit(./theme/theme.shadows.css)",
-      "Edit(./theme/theme.shadows.manifest.json)",
+      "Edit(./generated/theme/theme.typography.css)",
+      "Edit(./generated/theme/theme.typography.manifest.json)",
+      "Edit(./generated/theme/theme.space.css)",
+      "Edit(./generated/theme/theme.space.manifest.json)",
+      "Edit(./generated/theme/colors-raw/**)",
+      "Edit(./generated/theme/theme.shadows.css)",
+      "Edit(./generated/theme/theme.shadows.manifest.json)",
       "Edit(./generated/classes.md)",
-      "Edit(./theme/theme.motion.css)",
-      "Edit(./theme/theme.motion.manifest.json)",
-      "Edit(./theme/theme.materials.css)",
-      "Edit(./theme/theme.materials.manifest.json)"
+      "Edit(./generated/theme/theme.motion.css)",
+      "Edit(./generated/theme/theme.motion.manifest.json)",
+      "Edit(./generated/theme/theme.materials.css)",
+      "Edit(./generated/theme/theme.materials.manifest.json)"
     ]
   }
 }
