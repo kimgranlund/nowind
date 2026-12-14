@@ -18,7 +18,7 @@
 // so Vite prunes them at generateBundle, keeping every token another CSS asset reads.
 // It runs in production builds only: Vite's mode, or NODE_ENV for PostCSS, other than development.
 //
-//   node scripts/plugins.mjs --self-test   both plugins over scripts/fixtures/plugins give what the purge command gives
+//   node packages/tools/src/plugins.mjs --self-test   both plugins over packages/tools/fixtures/plugins give what the purge command gives
 import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from "node:fs";
 import { join, resolve, relative, dirname, sep } from "node:path";
 import { fileURLToPath } from "node:url";

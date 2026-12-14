@@ -20,7 +20,7 @@
 // other tokens. A token the content names (`var(--accent-1-9)` in your own CSS or a style attribute, `--x` in a script)
 // stays, so pass your own stylesheets as content; --keep '--brand-*' keeps tokens by pattern.
 //
-//   node scripts/purge.mjs --self-test   every dist/*.css kept whole when every class is used, purging twice changes
+//   node packages/tools/src/purge.mjs --self-test   every dist/*.css kept whole when every class is used, purging twice changes
 //                                        nothing, and a page's purge keeps its rules and drops the others
 import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync, mkdirSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
