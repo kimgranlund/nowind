@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Writes generated/nowind.tokens.json: Nowind's token interface (every input and public token in
-// src/theme/tokens.lock.json that isn't deprecated) as W3C Design Tokens (DTCG 2025.10), with resolved values, for
+// Writes packages/core/generated/nowind.tokens.json: Nowind's token interface (every input and public token in
+// packages/core/src/theme/tokens.lock.json that isn't deprecated) as W3C Design Tokens (DTCG 2025.10), with resolved values, for
 // Figma's variables, Tokens Studio and Style Dictionary. tooling/build/runtime.mjs copies it to dist/nowind.tokens.json.
 //
 // Values are resolved at the default base: a 16px root, --fluid 0, the product tier, no scope. A small evaluator
-// reads the theme CSS (src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
+// reads the theme CSS (packages/core/src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
 // fallback), picks a light-dark() branch, and evaluates calc(), min(), max() and clamp() in px (rem and em at 16px).
-// The element defaults' tokens, which no CSS declares, resolve their fallback from generated/nowind.defaults.manifest.json.
-// A library colour (--colors-{family}-...) is the family's own DTCG colour from generated/theme/colors-raw/*.dtcg.json;
+// The element defaults' tokens, which no CSS declares, resolve their fallback from packages/core/generated/nowind.defaults.manifest.json.
+// A library colour (--colors-{family}-...) is the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
 // any other colour is converted to sRGB in the same shape. Every token resolves in light and dark; one whose value
 // differs carries its dark value in $extensions["dev.nowind"].modes.dark. Anything left unresolved stops the script.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -113,7 +113,7 @@ function libraryColor(name, mode) {
   else if ((m = /^--colors-([a-z]+)-a(\d+)(?:-(light|dark))?$/.exec(name))) path = [m[1], "alpha", m[3] || mode, `a${m[2]}`];
   else if ((m = /^--palette-([a-z]+)-(\d+)$/.exec(name))) path = [m[1], "tonal", m[2]];
   else return null;
-  const file = `generated/theme/colors-raw/${m[1]}.dtcg.json`;
+  const file = `packages/core/generated/theme/colors-raw/${m[1]}.dtcg.json`;
   if (!library.has(file)) library.set(file, existsSync(join(root, file)) ? json(file) : null);
   const lib = library.get(file);
   const leaf = lib && path.reduce((o, k) => o?.[k], lib.colors);
@@ -293,10 +293,10 @@ function typed(name, decls, mode) {
 // Descriptions: the manifest entry naming the token, its type role, its colour role or its palette step.
 function describer() {
   const exact = new Map(), patterns = [];
-  const files = ["src/theme/theme.colors.manifest.json", "src/theme/theme.geometry.manifest.json", "src/theme/theme.type-roles.manifest.json",
-    "generated/theme/theme.typography.manifest.json", "generated/theme/theme.space.manifest.json", "generated/theme/theme.shadows.manifest.json",
-    "generated/theme/theme.motion.manifest.json", "generated/nowind.defaults.manifest.json"];
-  const colors = json("src/theme/theme.colors.manifest.json");
+  const files = ["packages/core/src/theme/theme.colors.manifest.json", "packages/core/src/theme/theme.geometry.manifest.json", "packages/core/src/theme/theme.type-roles.manifest.json",
+    "packages/core/generated/theme/theme.typography.manifest.json", "packages/core/generated/theme/theme.space.manifest.json", "packages/core/generated/theme/theme.shadows.manifest.json",
+    "packages/core/generated/theme/theme.motion.manifest.json", "packages/core/generated/nowind.defaults.manifest.json"];
+  const colors = json("packages/core/src/theme/theme.colors.manifest.json");
   const palettes = Object.keys(colors.palettes), statuses = ["danger", "warning", "success", "info"];
   const regex = (p) => new RegExp("^" + p.replace(/-N(?=-|$)/g, "-\\d+").replace(/\{(\d+\.\.\d+)\}/g, "\\d+").replace(/\{palette\}/g, `(${palettes.join("|")})`)
     .replace(/\{status\}/g, `(${statuses.join("|")})`).replace(/\{([^}]*,[^}]*)\}/g, (_, x) => `(${x.split(",").join("|")})`).replace(/\{[^}]*\}/g, "[a-z0-9-]+") + "$");
@@ -315,7 +315,7 @@ function describer() {
   };
   for (const f of files) walk(json(f));
   for (const [t, step] of Object.entries(colors.inverse?.tokens || {})) add(t, `${colors.inverse.use} (${step})`);
-  const roles = new Map(json("src/theme/theme.type-roles.manifest.json").roles.map((r) => [r.role, r.use]));
+  const roles = new Map(json("packages/core/src/theme/theme.type-roles.manifest.json").roles.map((r) => [r.role, r.use]));
   return (token) => {
     let m;
     if (exact.has(token)) return exact.get(token);
@@ -345,18 +345,18 @@ function pathOf(name, palettes) {
 }
 
 export function buildTokens() {
-  const decls = declarations(load(join(root, "src/theme.css")));
-  for (const t of json("generated/nowind.defaults.manifest.json").tokens) if (!decls.has(t.token)) decls.set(t.token, t.fallback);
+  const decls = declarations(load(join(root, "packages/core/src/theme.css")));
+  for (const t of json("packages/core/generated/nowind.defaults.manifest.json").tokens) if (!decls.has(t.token)) decls.set(t.token, t.fallback);
   for (const [k, v] of Object.entries(BASE)) decls.set(k, v);
-  const lock = json("src/theme/tokens.lock.json");
+  const lock = json("packages/core/src/theme/tokens.lock.json");
   const gone = new Set((lock.deprecated || []).map((d) => d.token));
   const inputs = new Set(lock.inputs);
   const names = [...lock.inputs, ...lock.public].filter((t) => !gone.has(t)).sort();
-  const palettes = Object.keys(json("src/theme/theme.colors.manifest.json").palettes);
+  const palettes = Object.keys(json("packages/core/src/theme/theme.colors.manifest.json").palettes);
   const describe = describer();
   const errors = [];
   const tree = {
-    $description: "Nowind's token interface: every input (a token you may set) and public token (one you may read) in src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by tooling/build/tokens.mjs; edit the theme, not this file.",
+    $description: "Nowind's token interface: every input (a token you may set) and public token (one you may read) in packages/core/src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by tooling/build/tokens.mjs; edit the theme, not this file.",
     $extensions: { "dev.nowind": { base: { rootFontSize: { value: ROOT_PX, unit: "px" }, fluid: 0, tier: "product", scope: "none", mode: "light" } } },
   };
   let count = 0;
@@ -395,6 +395,6 @@ export function tokensOf(tree, path = []) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { tree, count } = buildTokens();
-  writeFileSync(join(root, "generated/nowind.tokens.json"), JSON.stringify(tree, null, 2) + "\n");
-  console.log(`generated/nowind.tokens.json: ${count} tokens`);
+  writeFileSync(join(root, "packages/core/generated/nowind.tokens.json"), JSON.stringify(tree, null, 2) + "\n");
+  console.log(`packages/core/generated/nowind.tokens.json: ${count} tokens`);
 }

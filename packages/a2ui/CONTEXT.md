@@ -1,6 +1,6 @@
 # packages/a2ui: the A2UI runtime
 
-`packages/a2ui/` is the npm package `@nowind-ui/a2ui`, published as `nowind-a2ui` until 0.47.0: the A2UI runtime (`src/`), and what it ships (`dist/`: the runtime, its catalogs and the components manifest), apart from `nowind-ui` so a site that wants only the CSS doesn't install them. Using it: [`packages/a2ui/README.md`](README.md). In the repository the runtime imports `packages/components/lib/` and loads `packages/catalogs/dist/a2ui.catalog.json` by relative paths, so the site needs no install.
+`packages/a2ui/` is the npm package `@nowind-ui/a2ui`, published as `nowind-a2ui` until 0.47.0: the A2UI runtime (`packages/a2ui/src/`), and what it ships (`packages/a2ui/dist/`: the runtime, its catalogs and the components manifest), apart from `nowind-ui` so a site that wants only the CSS doesn't install them. Using it: [`packages/a2ui/README.md`](README.md). In the repository the runtime imports `packages/components/lib/` and loads `packages/catalogs/dist/a2ui.catalog.json` by relative paths, so the site needs no install.
 
 | Task | Read next | Load when |
 |---|---|---|

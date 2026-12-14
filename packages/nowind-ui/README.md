@@ -1,0 +1,646 @@
+# Nowind
+
+A runtime CSS foundation with no build step and no dependencies. Link one file and every class already exists: no purging, no compiler, no config. Nowind gives HTML a small, closed set of style tags over a token layer you can retune, so whoever writes the markup, a person, a CMS or an agent, never has to author a stylesheet or reach for inline styles.
+
+If you know Tailwind, you know Nowind's layout, spacing and sizing: `flex`, `p-4`, `gap-2`, `rounded-md`, `shadow-sm`, `max-w-md`, `hover:`, `md:` have the same names. Colour does not: text is `fg-neutral-11`, not `text-gray-700` ([what Nowind leaves out](#what-nowind-leaves-out)). The differences: spacing is Tailwind's numeric scale (`p-4`, `h-9`, `gap-2.5`) and, beside it, t-shirt steps (`p-md`), both scaling fluidly with the base size, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
+
+Nowind is directly derived from four systems, and brings its own math to tie them together:
+
+- **[Prewind](https://github.com/codepilotsf/prewind)**: the no-build utility library Nowind grew from. Its shape (one CSS file, a reset layer before global styles before the utilities, t-shirt sizes, a theme file of CSS variables, global first) is Nowind's shape.
+- **[Tailwind CSS](https://tailwindcss.com)**: the class vocabulary and the runtime tag system: `property-value` names, v4 names where they differ (`rounded-xs`, `shadow-xs`, `h-dvh`), `hover:`, state and breakpoint variants, `group-*`, `@container` queries.
+- **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, mapped to roles by contrast, light and dark through `light-dark()`.
+- **[Utopia](https://utopia.fyi)**: fluid type and space scales that grow with the viewport between two sizes, with no media queries.
+- **Nowind's own scaling**: one input, `--F` (the body size), drives every length after Affine UI's geometry: control heights (2n at base size n: 32px at 16), insets, gutters, icon boxes and a radius scale that nests concentrically. The fluid scale follows the root font size too, and three tiers (product, content, brand) re-run the whole system at a larger rhythm for a region.
+
+## Why Nowind
+
+**It is a runtime system.** Every class is in the file before the page loads, so it works with HTML that arrives at runtime: streamed responses, CMS output, server-rendered fragments and UI generated on the fly. There is nothing to compile and nothing to purge.
+
+**It is built for agents and generative UI.** A model writing interface markup does best with a vocabulary it already knows, a small set of choices and defaults that look right without help. Nowind gives it exactly that: Tailwind names, a constrained scale, and no need to write CSS or `style=""`. Every class, token and component is also described as data, so an agent can look things up instead of guessing:
+
+- [`packages/core/generated/nowind.manifest.json`](packages/core/generated/nowind.manifest.json): every class group, variant and count
+- [`packages/catalogs/dist/components.manifest.json`](packages/catalogs/dist/components.manifest.json): every documented component (button, dialog, table…) pattern (sign in, settings section, filter bar…) and block (hero, footer, app shell…): its purpose, use, avoid and the utility classes its example uses
+- [`packages/core/generated/nowind.recipes.manifest.json`](packages/core/generated/nowind.recipes.manifest.json): every recipe (`btn`, `field`, `badge`…) and the utility stack it stands for
+- `packages/core/src/theme/*.manifest.json` and `packages/core/generated/theme/*.manifest.json`: every token, what it is for and how it is derived
+
+**The defaults are the product.** Unstyled HTML already looks considered: the reset themes headings, links, fields, selects, checkboxes, radios, switches, sliders, file inputs, `progress`, `meter` and the dialog backdrop, with focus rings, transitions and reduced-motion handling built in. A button is one control tall and a card pads to nest its children's corners without anyone choosing a number. Smaller and larger sizes are there when a design asks for them (nested controls, tiers, icon cells at other steps), but the default is always the sensible one.
+
+**The tokens are yours.** Every class reads a CSS variable. Change a palette, the type scale, the viewport range or the corner curvature in the token layer and every class follows.
+
+## Philosophy: classes first
+
+Prewind works global first. Nowind keeps that order for people, and adds a rule for machines:
+
+1. **Tokens and global CSS** for what should look the same everywhere: retune the theme, or put site-wide rules in `@layer nowind.styles`.
+2. **Utility classes** for everything else. Markup carries its own look, so generated UI needs no stylesheet.
+3. **No inline styles.** The scale has a step for every common case; if a value isn't on it, it belongs in the token layer.
+
+Markup drives state, too: set `aria-pressed`, `aria-selected`, `aria-current`, `open` or `aria-invalid` and the `pressed:`, `selected:`, `current:`, `open:` and `invalid:` variants follow. No script swaps classes.
+
+## Getting started
+
+Link the fonts and the bundle:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.min.css">
+```
+
+That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Three packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
+
+| File | Link it for | Size (gzip) |
+|---|---|---|
+| `dist/nowind.min.css` | The core, always | 68 KiB |
+| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 22 KiB |
+| `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
+| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
+| `dist/nowind.shorthands.min.css` | Deprecated, and removed in 1.0.0: the older one-class lengths (`control-sm`, `h-control`, `px-control`, `rounded-control-lg`, `gap-gutter`), for markup written with them; write the numeric classes instead (`h-8 px-4`) | 1.4 KiB |
+| `dist/nowind.all.min.css` | The core and all three packs in one file, for a demo or a CodePen | 78 KiB |
+
+Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
+
+The links pin release `v0.47.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project. The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
+
+Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
+
+```html
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 22 KiB gzipped) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.classless.min.css">
+
+<!-- With your own components: tokens and utilities, no element defaults to fight your buttons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.theme.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.reset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.utilities.min.css">
+```
+
+Always include the theme, or your own replacement for it: every other part reads its tokens. Each layer file declares the same layer order, so the parts can come in any order after it.
+
+```html
+<article class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-2 shadow-sm">
+  <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Release</span>
+  <h3 class="text-base font-semibold">Nowind 0.47</h3>
+  <p class="fg-neutral-11">Fluid type, Radix palettes and one geometric system.</p>
+  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast font-medium">
+    <i class="icon ph ph-arrow-right size-8 p-1.5 -ms-px"></i><span>Read more</span>
+  </button>
+</article>
+```
+
+Nowind declares its layers under one `nowind` layer: `nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities` (`nowind.defaults` styles bare elements; `nowind.recipes` holds the optional recipe classes, and stays empty unless you link them; the utilities sit in sublayers of `nowind.utilities`). Your own `reset` or `styles` layer, or Tailwind's, never merges with one of Nowind's. Put your own CSS in `@layer nowind.styles` and a utility class always wins over it:
+
+```css
+@layer nowind.styles {
+  .site-nav { display: flex; gap: var(--space-md); }
+}
+```
+
+### Use it in your project
+
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`). It has no dependencies; its commands (`nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
+
+| Import | File |
+|---|---|
+| `nowind-ui` or `nowind-ui/core.css` | The core (`nowind.min.css`) |
+| `nowind-ui/classless.css`, `nowind-ui/all.css` | The classless preset; the core with every pack |
+| `nowind-ui/theme.css`, `/reset.css`, `/defaults.css`, `/utilities.css` | One layer each |
+| `nowind-ui/roles.css`, `/recipes.css`, `/shorthands.css` | The packs |
+| `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
+| `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`) |
+| `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
+| `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
+
+The A2UI runtime, its catalogs and the components manifest are a package of their own, `nowind-a2ui` ([Generating UI as data](#for-coding-agents)), so a site that wants only the CSS doesn't install them.
+
+1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
+2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
+3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
+4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
+5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), `dist/nowind.roles.min.css` for the role classes, and `dist/nowind.shorthands.min.css` for markup written with the older one-class lengths (`control-sm`, `h-control`).
+6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
+7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)). With Vite or PostCSS, a plugin does it when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)).
+
+**Beside CSS you already have.** CSS outside any layer beats every layer, so an existing stylesheet overrides Nowind's utilities wherever both set a property. Move your rules into `@layer nowind.styles`, so a utility class wins over them; a layer of your own with another name, declared after Nowind loads, comes after the whole `nowind` layer and beats its utilities too. A reset of your own repeats Nowind's: drop it, or link only the theme and utilities.
+
+**Beside Tailwind.** Don't load both on one page: the class names overlap (`p-4`, `h-8`, `rounded-sm`) but Nowind's lengths are fluid, and whichever stylesheet comes later wins. Move a page at a time, or keep Tailwind and read Nowind's tokens from `packages/core/src/theme.css` only.
+
+### The theme
+
+`packages/core/src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `packages/core/src/theme/` (written by hand) and `packages/core/generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in `@layer nowind.styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
+
+Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, and Inter Field (`--font-field`), each with a system fallback. Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
+
+### The included reset
+
+The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons and links a focus ring and text fields an accent border, themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
+
+## For coding agents
+
+If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, `CLAUDE.md` and the folder contracts `AGENTS.md` routes to (`CONTEXT.md`, `INSTRUCTIONS.md`, `CONTRIBUTING.md`) are for changing Nowind itself; you don't need them to use it.
+
+1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
+2. **Find the part you need** in [`packages/catalogs/dist/components.manifest.json`](packages/catalogs/dist/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
+3. **Read its contract** before you write it. [`packages/components/components/`](packages/components/components) holds one JSON file per component: its props, its parts with their base classes, a class set per variant (size, tone, state), its states and events, its accessibility, examples, the don'ts (each with why and what to use instead) and the alternatives. [`packages/patterns/patterns/`](packages/patterns/patterns), [`packages/patterns/blocks/`](packages/patterns/blocks) and [`packages/patterns/widgets/`](packages/patterns/widgets) hold whole tasks, page sections and glanceable cards as trees of those components. The schemas are in [`packages/components/schema/`](packages/components/schema) and [`packages/patterns/schema/`](packages/patterns/schema).
+4. **Generating UI as data?** [`packages/catalogs/dist/a2ui.catalog.json`](packages/catalogs/dist/a2ui.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it is its own npm package, `nowind-a2ui` (`npm install nowind-a2ui`, then `import { Surface } from "nowind-a2ui"`): one file with no imports (`dist/js/a2ui.bundle.js`, with its types). It draws Nowind's classes, so the page links or imports `nowind-ui` too. By default it loads the runtime catalog, `nowind-a2ui/catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `nowind-a2ui/catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `nowind-a2ui/modules` is the same runtime as separate modules, and `nowind-a2ui/components.manifest.json` the components manifest. From the CDN:
+
+   ```js
+   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/nowind-a2ui@0.47.0/dist/js/a2ui.bundle.js";
+   const lib = await loadCatalog();
+   const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a) => console.log(a) });
+   ```
+
+   Its source is [`packages/a2ui/src/a2ui.js`](packages/a2ui/src/a2ui.js), with its types in [`packages/a2ui/src/a2ui.d.ts`](packages/a2ui/src/a2ui.d.ts).
+5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 scripts/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
+
+Rules that keep generated markup on the system:
+
+- Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
+- A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
+- A card is `p-6 rounded-md border`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
+- Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge), text 11–12. There is no `dark:`; every colour already switches with the mode.
+- State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
+- Recipes (`btn`, `field`, `card`…) are optional shorthands from [`packages/core/generated/nowind.recipes.manifest.json`](packages/core/generated/nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
+
+Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/index.json`).
+
+## Theming
+
+### Colors
+
+After Radix, each palette is twelve steps plus twelve alpha steps, regenerated in HCT so the steps are even in perceived lightness, and each step switches for dark mode by itself through `light-dark()`. There is no `dark:` variant.
+
+Palettes: `neutral` (slate), `accent-1` (blue), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
+
+- **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-accent-1-contrast` (text on step 9).
+- **Roles** by contrast, for your own CSS and role classes: `--bg`, `--component-weak` / `--component` / `--component-strong` (rest, hover, pressed), `--border-weak` / `--border` / `--border-strong`, `--solid` / `--solid-strong`, `--fg-subtle` / `--fg-weak` / `--fg` / `--fg-strong`, each with a palette suffix (`--border-danger`, `--fg-accent-1-weak`). Every role is a token; classes exist for the roles of neutral, `accent-1` and the four statuses (`fg-danger`, `bg-component-accent-1`), while `accent-2` to `accent-4` use their raw steps (`bg-accent-2-4`, `fg-accent-3-11`).
+
+A page follows the OS setting; `data-color-mode="dark"` (or `light`) on any element forces a mode inside it.
+
+### Tokens in your own CSS
+
+```css
+@layer nowind.styles {
+  .callout {
+    padding: var(--space-md);
+    background: var(--component-accent-1-weak);
+    border: var(--border-width) solid var(--border-accent-1-weak);
+    border-radius: var(--radius-md);
+    color: var(--fg-accent-1);
+  }
+}
+```
+
+The full list, with what each token is for, is in the manifests in `packages/core/src/theme/` and `packages/core/generated/theme/`.
+
+## Fluid sizing
+
+Nowind starts from Tailwind's scales and then runs them through its own systems.
+
+**Tailwind's steps.** Type is Tailwind v4's scale as fractions of the base, with Tailwind's line heights: `text-xs` 0.75, `sm` 0.875, `base` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.5, `3xl` 1.875, `4xl` 2.25, `5xl` 3, `6xl` 3.75. Space is Tailwind's spacing unit, `--spacing`, a quarter of the base: the numeric classes take Tailwind v3's steps (`p-0.5` to `p-96`, `h-9`, `size-10`, `w-64`, `inset-4`, `-mt-px`), each N × `--spacing`, and the t-shirt names are the same values: `3xs` 1, `2xs` 2, `xs` 3, `sm` 4, `md` 6, `lg` 8, `xl` 12, `2xl` 16, `3xl` 24, `4xl` 32. `h-N` and `w-N` set height and width, as in Tailwind; the control classes (`h-control`) keep a minimum height. Breakpoints and the `@container` query widths are Tailwind's; page widths are `max-w-text`, `max-w-form` and `container`. A page's bands follow one model: a `<section>` is the band (the full width and its background, no padding); a container inside it gives the content the page gutter, a width and the space above and below (`container`, `container-text` for a reading measure, `container-form`, `container-wide`, `container-full`, with `py-*`); the content stacks inside on `space-y-*`, and `push-last` on a column sends its last part to the bottom (a card's actions in a row of cards). Sections stack with no gap. At a 16px base every step is Tailwind's exactly.
+
+**Utopia's base.** The base itself is fluid, as in Prewind: a CSS `clamp()` from 14px on a phone to 18px on a wide screen, so every step grows with the viewport and keeps its ratio to the base. Both ends follow the root font size (a 14px root runs from 12.25px to 15.75px). Set `--fluid: 0` on `:root` and the scale stops following the viewport: the base is the root size at every width (a 14px root gives 14px text in a 28px control), and every step, space and length follows. Set it on a `.scope` or a tier region (`tier-product`, `-content`, `-brand`) to pin only that region; the sizes are worked out on those elements, so on any other element it does nothing.
+
+Nowind's own systems act on that base:
+
+- **One input.** Space steps are multiples of `--F`, the body size, and so is every control length. At the root `--F` is the fluid body size; inside a `.scope` or a tier it is that element's own font size, so a region with smaller type spaces itself to match.
+- **Proportional geometry, after Affine.** Every control length is a multiple of `--spacing` (n/4): the slot (6 units, 1.5n), the margin (1 unit), the control height (slot + 2 margins, 8 units, 2n), the small control (6 units), the icon box (5 units), the inset (margin − border) and the gutter. A control keeps its proportions at every base size. Controls, fields, segmented controls, toolbars, table rows and menu items share one height.
+- **The root scales everything.** The vw term of every clamp is scaled by the root font size (CSS typed arithmetic), so `html { font-size: 14px }` resizes type, space, radii and controls by 14/16 at any width. Breakpoints stay in px.
+
+| Base size n | 12 | 14 | 16 | 18 |
+|---|---|---|---|---|
+| Control height (2n, `h-8`) | 24 | 28 | 32 | 36 |
+| Slot, small control (1.5n, `h-6`) | 18 | 21 | 24 | 27 |
+
+### Radius and nesting
+
+One unit runs the radius scale: each step is one margin from the next (`rounded-xs` control − M, `rounded-sm` the control, `rounded-md` + M for cards and popovers, `rounded-lg` + 2M for dialogs, `rounded-xl` + 3M; below them `rounded-2xs`, half of `rounded-xs`, for a corner that almost points, such as a message tail). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border.
+
+```html
+<div popover class="p-inset rounded-md border">
+  <a class="h-8 px-4 rounded-sm">Rename</a>
+</div>
+```
+
+### Sizes
+
+A smaller or larger component is a region with a smaller or larger base: wrap it in `scope text-sm` or `scope text-lg` and every length inside recomputes from that size. Inside a scope, leave `text-base` off so the component's text follows too.
+
+```html
+<div class="scope text-sm">
+  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent bg-neutral-a2 font-medium">
+    <i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span>
+  </button>
+</div>
+```
+
+### Tiers
+
+A tier re-runs the whole system for a region at a different rhythm, as product, editorial and marketing surfaces need:
+
+| Class | Body size | Spacing |
+|---|---|---|
+| `tier-product` | the base | 1× |
+| `tier-content` | + 2px | 1.5× |
+| `tier-brand` | + 4px | 2× |
+
+Every length inside a tier recomputes: type, space, controls, radii and shadows. Tiers nest without stacking: a `tier-product` frame inside a `tier-content` page is product-sized again.
+
+## Nowind, Prewind and Tailwind
+
+**Choose Nowind when:**
+
+- You want one runtime file, no build, no dependencies
+- Markup is written or generated at runtime, by people, a CMS or a model
+- You want defaults that look right and a constrained scale over arbitrary values
+- You want Radix-style palettes, fluid sizing and dark mode without configuration
+
+**Choose Tailwind when:** you want arbitrary values (`w-[347px]`), a build step's tree-shaking, or a plugin ecosystem.
+
+### What Nowind adds to Prewind
+
+- Grid (`grid-cols-1` … `12`, `col-span-*`), container queries (`@container`, `@md:`) and a `2xl:` breakpoint
+- State variants driven by ARIA (`pressed:`, `selected:`, `current:`, `expanded:`, `open:`, `invalid:`, `has-checked:`, `disabled:`) and group variants (`group-hover:`, `group-open:`)
+- A state layer: `state` washes the text color over any element on hover, focus, press and selection, in any palette
+- Transitions on by default, spring easings, `animate-spin`, `animate-pulse`
+- Control geometry in plain numeric classes (`h-8 px-4`, `size-8`; small `h-7 px-3.5 rounded-3.5` and large `h-9 px-4.5 rounded-4.5`), icon cells (`icon`, sized by `size-*`, its glyph chosen by a padding step) and nesting radii
+- Radix palettes with alpha steps and roles; `text-{size}` sets the line height, as in Tailwind v4
+- Tiers, materials (`material-frosted`, `material-glass` with a refracting `lens`: link `dist/js/nowind.lens.js` for the refraction, which Chromium draws; elsewhere glass keeps its blur) and a themed reset for native controls
+- Logical sides (`ps-`, `me-`, `start-`, `border-s`, `rounded-e-*`) for right-to-left languages
+
+### What Nowind leaves out
+
+Layout, spacing, sizing, type sizes, borders, radius, shadows and motion keep Tailwind v4's names. Colour does not. Each Tailwind class below is left out on purpose; write the class beside it instead. `packages/core/generated/nowind.manifest.json` (`tailwind.omitted`) lists the same, and `tooling/checks/check.mjs` keeps the list true.
+
+| Tailwind | Nowind |
+|---|---|
+| `text-{color}-{50…950}`, `bg-{color}-{50…950}`, `border-{color}-{50…950}` (`text-gray-700`, `bg-blue-500`) | a 12-step palette under Nowind's names, with `fg-` for text: `fg-neutral-11`, `bg-accent-1-9`, `border-neutral-6` |
+| `text-white`, `text-black` | `fg-white`, `fg-black` (`text-*` is the size) |
+| `focus:*` (`focus:outline-none`) | `focus-visible:` colour variants; the focus ring is the reset's |
+| `place-*` | `items-center justify-items-center` (grid) or `items-center justify-center` (flex) |
+| `space-x-*` | `gap-*` |
+| `divide-*` | a `border-t` on each item |
+| `ring-*` | `border` and `focus-visible:` border colours |
+| `line-clamp-*` | `truncate` for one line |
+| `order-*`, `translate-*`, `scale-*`, `inset-x-*` | grid placement (`col-start-*`) and logical insets (`start-0 end-0`) |
+| `size-full` | `w-full h-full` |
+| `dark:*`, `bg-opacity-*`, arbitrary values (`w-[347px]`) | nothing: colours are `light-dark()`, transparency is an alpha step (`bg-accent-1-a3`), and a value the scale lacks belongs in the token layer |
+
+Margins and colours have no breakpoint variants either: breakpoint and container variants cover layout only. The linter below names any class the bundle doesn't define.
+
+## Reference
+
+Every class and its declarations: [packages/core/generated/classes.md](packages/core/generated/classes.md), or browse them as [regular](https://kimgranlund.github.io/nowind/site/docs/classes.html) and [role](https://kimgranlund.github.io/nowind/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The examples here and in the docs use regular classes, so every step they choose is visible.
+
+| Group | Examples |
+|---|---|
+| Spacing | `p-4`, `px-6`, `mt-3`, `-mt-px`, `gap-2.5`, `space-y-4` (and the named `p-md`, `gap-sm`), `mx-auto`, `p-inset` |
+| Type | `text-xs` … `text-6xl`, `font-medium` … `font-extrabold`, `font-display`, `font-mono`, `tracking-tight`, `uppercase`, `tabular-nums`, `truncate` |
+| Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
+| Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-2xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
+| Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
+| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; small and large `h-7 px-3.5 rounded-3.5` and `h-9 px-4.5 rounded-4.5` (28 and 36px at a 16px base; squares `size-7 p-0`, `size-9 p-0`; icon cells `size-7` and `size-9`, their padding a step less or more so a glyph keeps its size), with `control-sm`, `control-lg`, `control-square-*` and `rounded-control-*` as shorthands for authors; `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
+| Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
+| Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `max-w-md` … `max-w-7xl`, `min-h-dvh`, `aspect-video`, `aspect-square` |
+
+### Text sizes in practice
+
+Leave a page's headings unsized where they head the page or a section: the reset gives `h1`–`h6` the heading roles (`text-heading-xl` and down). A title inside a card, list, alert or dialog is smaller than a section heading, so size it from the contract below (`text-lg font-semibold`, the next size up from the body); a classless `dialog` sizes its own heading. Every example follows one size contract, enforced by the examples lint: controls, table cells and body copy are `text-base`; labels, table headers, supporting lines and badges `text-sm`; titles `text-lg font-semibold`, the next size up from the body; and an icon takes the step of the text beside it. The [Type and space](https://kimgranlund.github.io/nowind/site/docs/type-space.html) page has the table.
+
+### Buttons, fields and icons
+
+Buttons and fields come three ways: a bare `<button>` or `<input>` takes the element defaults; a recipe (`btn`, `field`) is one class for the common stack; and the utility stacks below build or override any part. When a control holds an icon, wrap its text in a `<span>` (`<button><i class="icon …"></i><span>Save</span></button>`), so the reset can trim it to its cap height and centre the letters (table cells keep their padding, so a cell lines up with its header). An icon that leads a line of text that may wrap (a list item, a callout) sits on the first line with `items-first-line` on the row; put the text size on the row, since the icon takes the row's line height: `<li class="flex items-first-line gap-1 text-base"><i class="icon ph ph-check"></i><span>…</span></li>`.
+
+```html
+<button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 font-medium">
+  <i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span>
+</button>
+
+<div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border bg-neutral-1 cursor-text">
+  <i class="icon ph ph-scales fg-neutral-11 size-8 p-1.5 -ms-px -me-1"></i>
+  <input inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent" value="72.5">
+  <span class="fg-neutral-11">kg</span>
+</div>
+```
+
+Icons use [Phosphor](https://phosphoricons.com)'s web font; link the weights you use (`ph` regular, `ph-bold`, and `ph-fill` for a filled glyph such as Rating's stars):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
+```
+
+Every glyph sits in an `icon` box, one slot square.
+
+### Patterns
+
+Each pattern is a stack of utility classes. Where the element defaults already give that look (a bare select, label or table cell), you can leave the classes off; the stacks are for building the look yourself or changing part of it. A square button is `size-8 p-0` (`size-6 p-0` small). The [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html) show each one live with its code. The ones people reach for first:
+
+| Pattern | Classes |
+|---|---|
+| Card | `p-md rounded-md border border-neutral-2 bg-neutral-1`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-2` |
+| Segmented control | Group `<div role="group">` with `inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
+| Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none` with the initials; `size-6` for a small one |
+| Badge | `inline-flex items-center h-6 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; with an icon first, `ps-0 pe-2.5` and `icon size-6 p-1.5 -ms-px` |
+| Alert | One line: `flex items-center gap-xs p-xs rounded-md border border-info-6 bg-info-3`, icon `icon size-6 fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail a `p` in `text-base fg-info-11` |
+| Select | `<select class="select-base h-8 px-4 rounded-sm border border-neutral-5 hover:border-neutral-7 bg-neutral-1 w-full">`; `select-base` opts in to the styled picker, with its caret and check |
+| Switch | `<input type="checkbox" role="switch">`; the reset draws it |
+| Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
+| Dialog | `<dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full">`, title `text-lg font-semibold`, actions `flex justify-end gap-xs`. Open it with `commandfor` and `command="show-modal"`; a button with `commandfor` and `command="close"` closes it |
+| Table | Wrapper `rounded-md border border-neutral-2 overflow-x-auto`; cells `py-2 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-8`; controls in a table, its toolbar or footer on the small ladder (`h-7 px-3.5 rounded-3.5`), rows `border-b border-neutral-2`, numbers `text-end tabular-nums` |
+
+Status colours follow one pattern across every palette: step 3 fills, 6 draws the border, 11 is text and icons, 12 is strong text, and 9 is the solid fill with `fg-{palette}-contrast` on it.
+
+## Element defaults
+
+Bare elements look finished without a class: buttons, text fields, selects, textareas, checkboxes, radios, switches, sliders, links, labels and table cells take styled defaults from the `nowind.defaults` layer. `type="submit"` takes the primary fill, and a classless `dialog` takes the dialog padding, corner, width and shadow.
+
+Plain structure does the rest, where the element has no class:
+
+| Write | Get |
+|---|---|
+| `<main>` | A centred page with page padding |
+| `<main>`, `<article>`, `<section>`, `<dialog>` | Their children spaced a flow gap apart, and a main's sections a section gap; a `<blockquote>` or `<pre>` among them is drawn as a quote or a code block |
+| `<header>` in `body` or `main` | A row: title at the start, actions at the end (wrap two or more actions in a `<div>`, which becomes a button row) |
+| `<table>` | Full width; in a `<div>` of its own, it scrolls sideways when narrow |
+| `<button aria-label="…">` with no class, holding only an `<i>` or `<svg>` | A square icon button |
+| `<form>` | Its parts stacked a field gap apart, up to the form width |
+| `<div>` holding a label, a field and an optional `<small>` | One field: label, field and help text, each on its own line |
+| `<div>` of buttons | A button row (at the end, in a dialog) |
+| `<small>` after a field | Help text |
+| `role="status"`, `"alert"`, `"note"` | An info, danger or neutral note |
+| `<div role="group">` of `aria-pressed` buttons | A segmented control; name it with `aria-label` on the group |
+| `data-tone="danger"` (or accent, success, warning, info, neutral) on a button or note | That tone, so a destructive button needs no class |
+
+Content you don't write element by element (a CMS's body, rendered Markdown) goes in a prose scope: `class="prose"` or `data-prose` on its container, at any depth, classed or not (WordPress's `.entry-content`, an Astro `<article>`). Inside it every block is spaced a flow gap apart, a heading after a block a larger gap, lists are indented, and `blockquote`, `pre`, inline `code`, `figure` captions and images are styled. Each look reads a token you may set (`--flow-gap`, `--prose-heading-gap`, `--list-indent`, `--quote-border`, `--pre-bg`, `--code-bg` and the rest in the [element defaults](https://kimgranlund.github.io/nowind/site/docs/reference.html)), and any class on an element inside still wins. A classed element inside (a card, a flex row, a tag list) is spaced as a block, but prose leaves its insides alone.
+
+The element looks (buttons, fields, checks, links, labels, table cells) apply whether or not an element has classes: a class replaces only the properties it sets. The structure rules in this table apply only to an element with no class, so classing a `section`, `form` or `div` turns off its spacing or row; give it the utilities you want instead.
+
+```html
+<form>
+  <label for="email">Email</label>
+  <input id="email" type="email">
+  <label><input type="checkbox"> Send me updates</label>
+  <div>
+    <button type="button">Cancel</button>
+    <button type="submit">Save</button>
+  </div>
+</form>
+```
+
+Every value reads a token with a fallback, and the tokens aren't declared anywhere, so you can set one wherever it should apply:
+
+```css
+:root     { --button-radius: 9999px; }               /* everywhere */
+.toolbar  { --button-height: var(--nested-height); } /* one region */
+```
+
+The `nowind.defaults` layer sits after `nowind.reset` and before `nowind.styles`, so your own CSS in `@layer nowind.styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the recipes, or `bg-danger-9 fg-danger-contrast`. [`packages/core/generated/nowind.defaults.manifest.json`](packages/core/generated/nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
+
+## Recipes
+
+The most repeated stacks in the examples also come as single classes, in an optional second file:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.recipes.min.css">
+
+<button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>
+<span class="badge badge-success"><span>Paid</span></span>
+```
+
+| Class | Is the stack |
+|---|---|
+| `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7 p-1` with `btn-sm`, `size-9 p-2` with `btn-lg`, so the glyph keeps its size) |
+| `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
+| `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `h-9 px-4.5 rounded-4.5` in place of `h-8 px-4 rounded-sm` |
+| `icon-btn` | A square, one-icon button |
+| `icon-btn-sm`, `icon-btn-lg` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
+| `field` | `flex items-center gap-1 h-8 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition`, with your padding (`px-4`, `ps-1` before an icon), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
+| `field-sm`, `field-lg` | A size for `field`: `field field-lg` |
+| `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
+| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |
+| `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
+| `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
+| `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full` |
+| `tab` | A tab in a tablist: an underline that turns accent when `aria-selected` |
+| `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
+| `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
+
+Each is generated from its utility stack and checked to render the same in every state; [`packages/core/generated/nowind.recipes.manifest.json`](packages/core/generated/nowind.recipes.manifest.json) lists every recipe. They sit in the `nowind.recipes` layer, which comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
+
+## Check your page
+
+Nowind's own examples are held to a set of contracts: one size for each kind of text, one geometry for each kind of part, a palette step for each job, and state variants that can fire. Run the same checks on your markup, by hand or as the last step of generating it:
+
+```bash
+python3 scripts/templates.py --lint-file page.html
+```
+
+The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
+
+It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
+
+### In JSX and TSX
+
+The class and paint rules come as a JS module too, for React, Preact and Solid components as well as HTML. It needs Node and nothing else, and ships in the package:
+
+```bash
+npx nowind-lint src/                      # or: node dist/js/nowind.lint.mjs src/ page.html
+```
+
+It reports `file:line: [rule] message. Fix: …` and exits 1 on any finding:
+
+- **undefined-class**: a class the core doesn't define, or a pack's class (`p-surface`) in a file that neither links nor imports the pack (`import "nowind-ui/roles.css"`). An app that imports its CSS in one entry file says so with `--packs roles,recipes`.
+- **same-property**: two classes on one element that set the same property (`flex grid`, `p-4 px-2`); an icon cell's default size gives way to a size class.
+- **variant-attribute**: an on-state variant without the attribute that fires it (`pressed:` without `aria-pressed`).
+- **step-by-job**, **on-solid** and **on-state**: a palette step off its job, text on a solid that isn't its contrast token, and grey text in a row that turns solid when chosen.
+
+Notes (`[defaults]`, never a failure) name what a partly styled button or field takes from the element defaults. Recipes count as the stacks they stand for, as above. In JSX it reads `className` and `class` strings, template literals and the string arguments of `clsx`, `cn`, `classnames`, `twMerge` and `cx`. A class inside a condition (`small && "h-6"`, a ternary in a template, an object key) is checked on its own but never paired with another, so `cn("h-8", small && "h-6")` passes; a class a template fills in (`` `fg-${tone}-11` ``) and any expression it can't read (a variable, a ternary) are skipped and counted in the summary, and so are variants on a component (`<Button>`) or an element with spread props, whose attributes it can't see. `--json` prints the findings as data, and `import { lint } from "nowind-ui/lint"` runs it on a string. It holds the rules above only; the full page lint (sizes, geometry, names, rhythm) is the Python one.
+
+### In VS Code
+
+`dist/vscode/nowind.html-data.json` (`nowind-ui/vscode/html-data.json`) describes every base class to VS Code's HTML support: completion in `class="…"`, and on hover what the class declares and a link to its docs. Point the workspace at it in `.vscode/settings.json`:
+
+```json
+{ "html.customData": ["./node_modules/nowind-ui/dist/vscode/nowind.html-data.json"] }
+```
+
+It covers HTML files and base classes; type a variant's prefix (`hover:`, `md:`) yourself. For JSX, `nowind-lint` above names any class the bundle doesn't define.
+
+## Purge
+
+The core is 68 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:
+
+```bash
+node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
+```
+
+With the npm package installed, the same command is `npx nowind-purge node_modules/nowind-ui/dist/nowind.min.css src/ --out public/nowind.css`.
+
+Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 25 to 30 KiB gzipped, the theme's 16 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
+
+- **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
+- **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `node_modules/nowind-a2ui/dist/` as content too.
+- **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 14 to 17 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
+- **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
+
+It keeps a rule's text as it was, so a purged file is the same CSS with rules missing, in the same order and layers.
+
+### Build with Vite or PostCSS
+
+With the npm package, a plugin runs the purge when the app builds, so there is no command to add. Import Nowind as usual (`import "nowind-ui";`) and add one plugin:
+
+```js
+// vite.config.js
+import { defineConfig } from "vite";
+import { nowindVite } from "nowind-ui/vite";
+export default defineConfig({ plugins: [nowindVite()] });
+```
+
+```js
+// postcss.config.js
+import { nowindPostcss } from "nowind-ui/postcss";
+export default { plugins: [nowindPostcss()] };
+```
+
+Each finds Nowind's stylesheet in the build (a CSS file imported from `nowind-ui`, or a sheet that opens with Nowind's layer order, such as a CSS file that `@import`s Nowind first) and replaces it with what `nowind-purge` would write for your content. Imported from a script, Nowind is purged alone and your own CSS is left as it is; a CSS file that `@import`s Nowind is purged whole, its own rules by the same test (a rule stays when its classes are in your content). It runs in production builds only (Vite's mode, or `NODE_ENV` for PostCSS, other than `development`), so the dev server keeps every class. `postcss-cli` sets `NODE_ENV` to `development` when it is unset, so build with `NODE_ENV=production` (or `--env production`). Options, the same for both:
+
+- **`content`**: the files, folders or globs your classes are in, from the project's root. Default: `index.html` and `src/**/*.{html,js,jsx,ts,tsx,vue,svelte,astro,md,mdx}`. With none found it warns and leaves Nowind whole.
+- **`keep`**: patterns to keep, as `--keep`: `nowindVite({ keep: ["tier-*", "material-*"] })`.
+- **`tokens`**: `true` drops the tokens no kept rule reads, as `--tokens`. Only in a stylesheet that holds the theme and the rules together (the core, `all.css`, `classless.css`), since one layer reads tokens another declares; import that, not the separate layers.
+- **`force`**: `true` runs it in development too; `false` never.
+- **`root`**: the folder `content` is read from (default: Vite's root, or the working folder).
+
+Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the purge beside it, with their types in `nowind.plugins.d.ts`.
+
+## Variants
+
+| Prefix | Covers | Example |
+|---|---|---|
+| `hover:` | Colour roles, the control steps of neutral, accent-1 and danger, opacity, cursor (only on devices that can hover). For hover and press tints use `state` with `hover:fg-accent-1-11`; `hover:underline` only for a link inside running text; keep `hover:bg-*` for an element whose pressed or selected state changes its fill | `hover:fg-accent-1-11` |
+| `active:`, `focus-visible:`, `focus-within:`, `has-focus:` | Colors; borders for focus (`has-focus:` when a text input inside has focus, not a button) | `focus-within:border-accent-1-8` |
+| `selected:`, `current:`, `pressed:`, `expanded:`, `open:`, `has-checked:` | Colors, and `shadow-xs`/`-sm`/`-none` to lift a chosen item | `pressed:bg-white pressed:fg-black` |
+| `invalid:`, `has-invalid:`, `disabled:` | Colors; opacity and cursor for disabled | `has-invalid:border-danger-7` |
+| `group-hover:`, `group-focus-within:`, `group-open:` | Opacity, visibility, rotation, text color | `group-open:rotate-180` |
+| `sm:` 640, `md:` 768, `lg:` 1024, `xl:` 1280, `2xl:` 1536 | Layout: display, grid, flex, alignment, widths, inline padding, gaps | `md:grid-cols-3` |
+| `@sm:` 384, `@md:` 448, `@lg:` 512 | A component's layout (display, direction, grid, basis, gaps, alignment), against the nearest `@container` | `@md:flex-row` |
+
+```html
+<button role="tab" aria-selected="true"
+        class="h-8 px-4 border-b-2 border-transparent selected:border-accent-1-8 fg-neutral-11 selected:fg-neutral-12">
+  <span>Profile</span>
+</button>
+```
+
+## Customise
+
+Most changes are a token or two, set after the stylesheet in `:root`. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. On a region that is not a scope, only the raw steps (`bg-accent-1-9`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
+
+```css
+.partner { --accent-1-9: var(--colors-crimson-9); --accent-1-10: var(--colors-crimson-10); /* … */ }
+```
+
+```html
+<section class="partner scope">…</section>
+```
+
+At the root:
+
+```css
+:root {
+  --font-body: "Söhne", system-ui, sans-serif;  /* also --font-heading, --font-display, --font-mono; load the font yourself */
+  --radius-units: 5;             /* rounder corners everywhere (4 spacing units by default, half a control: a pill; 2.5 squarer) */
+  --border-width: 1.5px;         /* every border and ring */
+  --fluid: 0;                    /* a fixed scale at the root size instead of the fluid one; every length follows */
+  --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
+  --state-hover: 0.3;            /* how strongly hover tints (also --state-active, --state-selected) */
+  --motion-duration: 120ms;      /* how fast states change */
+}
+```
+
+| You want | Set |
+|---|---|
+| Your fonts | `--font-body`, `--font-heading`, `--font-display`, `--font-mono` |
+| Rounder or squarer corners | `--radius-units` |
+| Thicker or thinner lines | `--border-width` |
+| A fixed or different base size | `--fluid: 0` and the root font size (`html { font-size: 18px }`): every control, space and type step follows it |
+| Element defaults | any token in [`packages/core/generated/nowind.defaults.manifest.json`](packages/core/generated/nowind.defaults.manifest.json) |
+| Hover and press strength | `--state-hover`, `--state-active`, `--state-selected` |
+| Motion | `--motion-duration`, `--motion-easing` |
+| Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries blue, violet, plum, crimson, slate, red, amber, green and indigo |
+
+### The token interface
+
+Every token is one of three kinds, marked under `interface` in each manifest (`dist/manifests/`):
+
+- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--border-width`, the four fonts, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
+- **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
+- **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
+
+An input or public token, once released, stays: it is deprecated first, and still declared until the release its deprecation entry names, in [`packages/core/src/theme/tokens.lock.json`](packages/core/src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
+
+A brand is a short file that sets inputs only, linked after the stylesheet ([`packages/core/examples/brand.css`](packages/core/examples/brand.css), `nowind-ui/brand.example.css`):
+
+```css
+:root {
+  --accent-1-1: var(--colors-crimson-1);   /* … through --accent-1-12, and --accent-1-a1 … a12 */
+  --font-body: "Söhne", "Inter", system-ui, sans-serif;
+  --radius-units: 3;
+  --button-radius: 9999px;
+}
+```
+
+Set the same inputs on a `scope` or `tier-*` region to brand only that region. For more than inputs reach (your own palettes, type scale or geometry), change the theme itself: see [Changing the theme](#changing-the-theme).
+
+### In design tools
+
+`dist/nowind.tokens.json` (`nowind-ui/tokens.json`) is the token interface as a W3C Design Tokens file (DTCG 2025.10): every input and public token in the lock, with its value worked out, for Figma, Tokens Studio and Style Dictionary.
+
+- **Values are resolved**, never `var()`, `calc()` or `light-dark()`, at the default base: a 16px root, `--fluid: 0` (no viewport scaling), the product tier, no scope. So `--spacing` is 4px and `--text-base` 16px; a page with a larger root or the fluid scale draws larger.
+- **Types**: colours as sRGB colour objects (`colorSpace`, `components`, `alpha` and `hex`, the shape the colour library's own `colors-raw/*.dtcg.json` uses), lengths as `dimension` in px, `fontFamily`, `fontWeight`, `duration`, `cubicBezier`, `shadow` (each layer's colour, offsets, blur and spread) and `number`. What DTCG has no type for stays its CSS value as a `string`, and its `$description` says so: the spring easings (`linear()`), lengths in `em` or `ch`, percentages and keywords.
+- **Light and dark**: `$value` is the light value; a token that changes with the mode carries its dark value in `$extensions["dev.nowind"].modes.dark`.
+- **Names**: tokens are grouped by their name's parts (`--accent-1-9` is `accent-1` › `9`, `--heading-md--line-height` is `heading` › `md` › `line-height`); a name that is also a group's prefix (`--bg` beside `--bg-strong`) is that group's `$root`. Each token's `$extensions["dev.nowind"]` names its CSS property (`css`) and whether it is an `input` or `public`.
+
+In Figma, load the file with Tokens Studio (W3C DTCG format) or a plugin that imports DTCG files into variables. In Style Dictionary 4 or later, which reads DTCG files, point a source at it:
+
+```js
+export default {
+  source: ["node_modules/nowind-ui/dist/nowind.tokens.json"],
+  platforms: { js: { transformGroup: "js", buildPath: "build/", files: [{ destination: "tokens.js", format: "javascript/es6" }] } },
+};
+```
+
+The file goes one way: change a token in your CSS (an input) and it reaches every class; importing values back from a design tool isn't supported.
+
+## Changing the theme
+
+**Colors.** Each palette is one file in `packages/core/src/theme/colors-semantic/`. Switch a palette's family by changing its import, and set its contrast token from the family's `solidLabel`. [packages/core/src/CONTRIBUTING.md](packages/core/src/CONTRIBUTING.md) has the steps for adding a palette.
+
+**Type and space.** Regenerate the fluid base with your own viewport range and base sizes (the step fractions are Tailwind's, in `tooling/build/utopia.mjs`):
+
+```bash
+node tooling/build/utopia.mjs --min-vw 360 --max-vw 1240 --min-base 14 --max-base 18
+```
+
+**Geometry.** Every control length in `packages/core/src/theme/theme.geometry.css` is a multiple of `--spacing`, a quarter of the base size, so the controls keep their proportions at every base size: `--slot-units`, `--margin-units`, `--icon-box-units`, `--icon-md-units` and `--radius-units` set the slot, margin, icon box, glyph and control corner. Raise or lower `--radius-units` to change every corner at once, and nesting stays exact.
+
+**Shadows, motion and materials** are generated from a few constants in `tooling/build/shadows.mjs`, `tooling/build/motion.mjs` and `tooling/build/materials.mjs`.
+
+After any change, regenerate the classes and the bundle:
+
+```bash
+node tooling/build/utilities.mjs
+node tooling/build/bundle.mjs
+```
+
+The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `scripts/CONTEXT.md`, `packages/core/src/CONTEXT.md`, `packages/components/CONTEXT.md`, `site/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them.
+
+## Browser support
+
+Nowind uses `light-dark()`, `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size` and the glass lens (Chromium only).
+
+## Credits
+
+Derived from [Prewind](https://github.com/codepilotsf/prewind) by [Codepilot](https://codepilot.com), with the class system of [Tailwind CSS](https://tailwindcss.com), the color system of [Radix Colors](https://www.radix-ui.com/colors) and the fluid scales of [Utopia](https://utopia.fyi). Geometry after Affine UI; type roles, shadows, motion and materials after the Massimo kit.

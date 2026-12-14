@@ -130,7 +130,7 @@ const typeManifest = {
   file: "theme.typography.css",
   generated: "tooling/build/utopia.mjs",
   description: "Nowind type: a fluid Utopia scale with Tailwind/Prewind names. Each size is a clamp() from its size at the minimum viewport to its size at the maximum, so it grows with the viewport without media queries.",
-  interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: ["--fluid", "--font-{body,heading,display,mono}"], public: ["--font-field", "--text-base", "--text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}", "--text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}--line-height", "--font-weight-{normal,medium,semibold,bold,extrabold}", "--leading-{none,tight,snug,normal,relaxed}", "--tracking-{tight,normal,wide,widest}"] },
+  interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in packages/core/src/theme/theme.colors.manifest.json.", inputs: ["--fluid", "--font-{body,heading,display,mono}"], public: ["--font-field", "--text-base", "--text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}", "--text-{xs,sm,base,lg,xl,2xl,3xl,4xl,5xl,6xl}--line-height", "--font-weight-{normal,medium,semibold,bold,extrabold}", "--leading-{none,tight,snug,normal,relaxed}", "--tracking-{tight,normal,wide,widest}"] },
   method: "Tailwind v4's scale on a Utopia base: size(step) = Tailwind's fraction × base, where base is fluid (minBase at minVw to maxBase at maxVw, interpolated linearly in vw). The fractions are xs 0.75, sm 0.875, base 1, lg 1.125, xl 1.25, 2xl 1.5, 3xl 1.875, 4xl 2.25, 5xl 3, 6xl 3.75, with Tailwind's line heights; at a 16px base every step is Tailwind's exactly, and the whole scale grows with the viewport, the root size and the tier.",
   regenerate,
   config: { ...viewport, minBase: cfg.minBase, maxBase: cfg.maxBase },
@@ -149,10 +149,10 @@ const typeManifest = {
     use: "Set together: font-family, font-weight, letter-spacing, text-transform, font-size --kicker-{size}, color --fg-weak.",
   },
   faces: [
-    { token: "--font-body", use: "Body face: Inter, loaded from Google Fonts by src/fonts.css (dist/nowind.fonts.css) (variable, 400–700, with optical sizes and italics)." },
+    { token: "--font-body", use: "Body face: Inter, loaded from Google Fonts by packages/core/src/fonts.css (dist/nowind.fonts.css) (variable, 400–700, with optical sizes and italics)." },
     { token: "--font-heading", use: "Headings and display: Inter Tight, 500–800, loaded by fonts.css." },
     { token: "--font-display", use: "Display figures and numerals (prices, metrics): Inter Tight, the face that carries 800. Pair with font-extrabold and tracking-tight." },
-    { token: "--font-field", use: "Text input face: Inter Field, the latin Inter file declared again in src/fonts.css with its ascent and descent each raised by the same 14.375% of the size (111.25% and 38.59375%), so the glyphs, widths and baseline are Inter's but the browser draws the caret 1.5em tall, the body line height, instead of 1.21em. Other scripts fall through to --font-body. Chrome and WebKit (Safari) honour the overrides; an engine without ascent-override draws Inter's own caret. Set it with --font-body when you change the body face; font-heading, font-display and font-mono set it on their element so a field inside takes that face." },
+    { token: "--font-field", use: "Text input face: Inter Field, the latin Inter file declared again in packages/core/src/fonts.css with its ascent and descent each raised by the same 14.375% of the size (111.25% and 38.59375%), so the glyphs, widths and baseline are Inter's but the browser draws the caret 1.5em tall, the body line height, instead of 1.21em. Other scripts fall through to --font-body. Chrome and WebKit (Safari) honour the overrides; an engine without ascent-override draws Inter's own caret. Set it with --font-body when you change the body face; font-heading, font-display and font-mono set it on their element so a field inside takes that face." },
     { token: "--font-mono", use: "Kicker, code and figures: IBM Plex Mono 400 and 500, loaded by fonts.css." },
   ],
   features: {
@@ -179,7 +179,7 @@ const spaceManifest = {
   file: "theme.space.css",
   generated: "tooling/build/utopia.mjs",
   description: "Nowind space: a Utopia-style space scale with Prewind names, written as multiples of --F so it follows the font size like Affine's spacing. At the root --F is the fluid body size, so the values match a Utopia space scale exactly; inside a .scope they follow that scope's font size.",
-  interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: [], public: ["--spacing", "--space-{3xs,2xs,xs,sm,md,lg,xl,2xl,3xl,4xl}"] },
+  interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in packages/core/src/theme/theme.colors.manifest.json.", inputs: [], public: ["--spacing", "--space-{3xs,2xs,xs,sm,md,lg,xl,2xl,3xl,4xl}"] },
   method: "space(step) = multiplier × --F. At the root --F = --text-base = Utopia's base (minBase at minVw to maxBase at maxVw), so space(step) = base × multiplier, interpolated linearly in vw.",
   depends: ["theme.geometry.css (--F)", "theme.typography.css (--text-base, which --F follows at the root)"],
   regenerate,
@@ -189,10 +189,10 @@ const spaceManifest = {
   notes: ["minPx and maxPx are the root values at minVw and maxVw. Inside a .scope the value is multiplier × that scope's font size."],
 };
 
-writeFileSync(join(root, "generated/theme/theme.typography.css"), typeCss);
-writeFileSync(join(root, "generated/theme/theme.space.css"), spaceCss);
-writeFileSync(join(root, "generated/theme/theme.typography.manifest.json"), JSON.stringify(typeManifest, null, 2) + "\n");
-writeFileSync(join(root, "generated/theme/theme.space.manifest.json"), JSON.stringify(spaceManifest, null, 2) + "\n");
+writeFileSync(join(root, "packages/core/generated/theme/theme.typography.css"), typeCss);
+writeFileSync(join(root, "packages/core/generated/theme/theme.space.css"), spaceCss);
+writeFileSync(join(root, "packages/core/generated/theme/theme.typography.manifest.json"), JSON.stringify(typeManifest, null, 2) + "\n");
+writeFileSync(join(root, "packages/core/generated/theme/theme.space.manifest.json"), JSON.stringify(spaceManifest, null, 2) + "\n");
 
 console.table(text.map((t) => ({ token: `--text-${t.name}`, min: t.min, max: t.max })));
 console.table(kicker.map((k) => ({ token: `--kicker-${k.name}`, min: k.min, max: k.max })));

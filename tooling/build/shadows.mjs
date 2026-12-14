@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates compound shadows after massimo-v4 (packages/ui/src/shadows.ts) into generated/theme/theme.shadows.css.
+// Generates compound shadows after massimo-v4 (packages/ui/src/shadows.ts) into packages/core/generated/theme/theme.shadows.css.
 // Every cast is a contact layer plus N key layers; every recess is N inset layers. No layer is written by hand.
 // Usage: node tooling/build/shadows.mjs
 import { writeFileSync } from "node:fs";
@@ -64,7 +64,7 @@ const css = `:root, .scope, .tier-product, .tier-content, .tier-brand {
 ${levels.map((l) => `  --${l.name}:\n    ${shadowCss(l.layers)};`).join("\n")}
 }
 `;
-writeFileSync(join(root, "generated/theme/theme.shadows.css"), css);
+writeFileSync(join(root, "packages/core/generated/theme/theme.shadows.css"), css);
 
 const composite = (layers, scheme) => 1 - layers.reduce((p, l) => p * (1 - l.a[scheme]), 1);
 const q16 = 0.75 * 16 - 6.75;
@@ -72,7 +72,7 @@ const manifest = {
   file: "theme.shadows.css",
   generated: "tooling/build/shadows.mjs",
   description: "Compound shadows after massimo-v4: every cast is a contact layer plus N key layers, every recess N inset layers, generated from a few constants. Lengths are multiples of --q, declared on :root and .scope, so a scope with a smaller font size casts a smaller shadow.",
-  interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in src/theme/theme.colors.manifest.json.", inputs: [], public: ["--shadow-{xs,sm,md,lg,xl}", "--inset-shadow-{xs,sm}"] },
+  interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in packages/core/src/theme/theme.colors.manifest.json.", inputs: [], public: ["--shadow-{xs,sm,md,lg,xl}", "--inset-shadow-{xs,sm}"] },
   source: "massimo-v4 packages/ui/src/shadows.ts",
   depends: ["theme.geometry.css (--q)"],
   method: {
@@ -96,5 +96,5 @@ const manifest = {
     at16: l.layers.map((x) => ({ role: x.role, y: round(x.y * q16, 2), blur: round(x.blur * q16, 2), spread: round(x.spread * q16, 2), alpha: { light: round(x.a.light, 3), dark: round(x.a.dark, 3) } })),
   })),
 };
-writeFileSync(join(root, "generated/theme/theme.shadows.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(join(root, "packages/core/generated/theme/theme.shadows.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(levels.map((l) => `--${l.name} (${l.massimo}): ${l.layers.length} layers`).join("\n"));

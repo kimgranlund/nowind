@@ -1,0 +1,76 @@
+{
+  "name": "@nowind-ui/core",
+  "version": "0.47.0",
+  "description": "Nowind's CSS: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step.",
+  "keywords": [
+    "css",
+    "design-system",
+    "utility-css",
+    "tailwind",
+    "design-tokens"
+  ],
+  "homepage": "https://kimgranlund.github.io/nowind/",
+  "bugs": {
+    "url": "https://github.com/kimgranlund/nowind/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimgranlund/nowind.git",
+    "directory": "packages/core"
+  },
+  "license": "MIT",
+  "author": "Kim Granlund",
+  "type": "module",
+  "style": "dist/nowind.min.css",
+  "exports": {
+    ".": "./dist/nowind.min.css",
+    "./core.css": "./dist/nowind.min.css",
+    "./classless.css": "./dist/nowind.classless.min.css",
+    "./all.css": "./dist/nowind.all.min.css",
+    "./theme.css": "./dist/nowind.theme.min.css",
+    "./reset.css": "./dist/nowind.reset.min.css",
+    "./defaults.css": "./dist/nowind.defaults.min.css",
+    "./utilities.css": "./dist/nowind.utilities.min.css",
+    "./roles.css": "./dist/nowind.roles.min.css",
+    "./recipes.css": "./dist/nowind.recipes.min.css",
+    "./shorthands.css": "./dist/nowind.shorthands.min.css",
+    "./fonts.css": "./dist/nowind.fonts.css",
+    "./fonts.local.css": "./dist/nowind.fonts.local.css",
+    "./vscode/html-data.json": "./dist/vscode/nowind.html-data.json",
+    "./brand.example.css": "./examples/brand.css",
+    "./lens": "./dist/js/nowind.lens.js",
+    "./tokens.json": "./dist/nowind.tokens.json",
+    "./manifests/*": "./dist/manifests/*",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/*.min.css",
+    "dist/nowind.fonts.css",
+    "dist/nowind.fonts.local.css",
+    "dist/fonts/",
+    "dist/nowind.tokens.json",
+    "dist/js/",
+    "dist/manifests/",
+    "dist/vscode/",
+    "examples/brand.css"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@phosphor-icons/web": "^2.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@phosphor-icons/web": {
+      "optional": true
+    }
+  }
+}

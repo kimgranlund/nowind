@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// Self-hosted fonts: fetches the stylesheet src/fonts.css imports from Google Fonts, keeps its latin and latin-ext faces,
-// downloads each file into generated/fonts/ with the fonts' licences, and writes generated/fonts.local.css: the same faces
-// read from ./fonts/, then the Inter Field face from src/fonts.css pointed at its local copy. tooling/build/bundle.mjs copies both
+// Self-hosted fonts: fetches the stylesheet packages/core/src/fonts.css imports from Google Fonts, keeps its latin and latin-ext faces,
+// downloads each file into packages/core/generated/fonts/ with the fonts' licences, and writes packages/core/generated/fonts.local.css: the same faces
+// read from ./fonts/, then the Inter Field face from packages/core/src/fonts.css pointed at its local copy. tooling/build/bundle.mjs copies both
 // to dist/ (nowind.fonts.local.css and dist/fonts/), so a page links one stylesheet and makes no request to Google.
-// Online. Run it after changing the import or Inter Field's pinned file in src/fonts.css (check.mjs fails when they differ).
+// Online. Run it after changing the import or Inter Field's pinned file in packages/core/src/fonts.css (check.mjs fails when they differ).
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const out = join(root, "generated", "fonts");
+const out = join(root, "packages/core/generated", "fonts");
 const SUBSETS = ["latin", "latin-ext"];
 const LICENCES = { inter: "Inter", intertight: "Inter Tight", ibmplexmono: "IBM Plex Mono" };
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 
-const src = readFileSync(join(root, "src", "fonts.css"), "utf8");
+const src = readFileSync(join(root, "packages/core/src", "fonts.css"), "utf8");
 const href = src.match(/@import\s+url\("([^"]+)"\)/)[1];
 const field = src.match(/@font-face\s*\{[^}]*font-family:\s*"Inter Field"[^}]*\}/)[0];
 const get = async (url, as) => {
@@ -48,5 +48,5 @@ for (const [dir, family] of Object.entries(LICENCES)) {
   const text = await get(`https://raw.githubusercontent.com/google/fonts/main/ofl/${dir}/OFL.txt`, "text");
   writeFileSync(join(out, `OFL-${dir}.txt`), text.replace(/^/, `${family}\n\n`));
 }
-writeFileSync(join(root, "generated", "fonts.local.css"), blocks.join("\n") + "\n");
-console.log(`fonts: ${blocks.length - 1} faces and Inter Field in generated/fonts.local.css, ${local.size} files in generated/fonts/`);
+writeFileSync(join(root, "packages/core/generated", "fonts.local.css"), blocks.join("\n") + "\n");
+console.log(`fonts: ${blocks.length - 1} faces and Inter Field in packages/core/generated/fonts.local.css, ${local.size} files in packages/core/generated/fonts/`);

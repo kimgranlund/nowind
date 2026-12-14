@@ -99,14 +99,14 @@ function inWhere(sel, tokens, name) {
 }
 const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { if (sel[i] === "(") d++; else if (sel[i] === ")") d--; else if (sel[i] === "," && !d) { parts.push(sel.slice(s, i).trim()); s = i + 1; } } parts.push(sel.slice(s).trim()); return parts; };
 
-const tree = ["generated/reset.css", "generated/defaults.css", "generated/nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
+const tree = ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
 // The utilities sit in nowind.utilities' sublayers (nowind.utilities.base, .bp-md, .state …), in cascade order: read them as one list.
 const nowindLayers = tree.filter((n) => n.type === "at" && /^@layer nowind\.utilities\.[\w-]+$/.test(n.head));
 const utilities = nowindLayers.length ? { kids: nowindLayers.flatMap((n) => n.kids) } : null;
-const SUB_ORDER = readFileSync(join(root, "generated/nowind.css"), "utf8").split("\n")[1];
+const SUB_ORDER = readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8").split("\n")[1];
 const reset = tree.find((n) => n.type === "at" && n.head === "@layer nowind.reset");
 const defaults = tree.find((n) => n.type === "at" && n.head === "@layer nowind.defaults");  // any rule there keyed on a recipe class follows the class (none today: its rules are on elements)
-if (!utilities || !reset || !defaults) throw new Error("recipes: generated/reset.css, generated/defaults.css and generated/nowind.css each need their @layer block");
+if (!utilities || !reset || !defaults) throw new Error("recipes: packages/core/generated/reset.css, packages/core/generated/defaults.css and packages/core/generated/nowind.css each need their @layer block");
 
 const defined = new Set();
 const walk = (nodes, fn) => nodes.forEach((n) => n.type === "at" ? walk(n.kids, fn) : n.type === "rule" && fn(n));
@@ -148,7 +148,7 @@ const sections = [], childRules = [], resetRules = [], defaultRules = [], manife
 for (const { name, use, recipe, of, replaces } of RECIPES) {
   const tokens = recipe.split(/\s+/);
   const missing = tokens.filter((t) => !defined.has(t));
-  if (missing.length) throw new Error(`recipes: ${name} uses ${missing.join(", ")}, which generated/nowind.css doesn't define`);
+  if (missing.length) throw new Error(`recipes: ${name} uses ${missing.join(", ")}, which packages/core/generated/nowind.css doesn't define`);
   if (of) {
     // A size recipe stands for the base's stack with its md classes swapped out: whatever those classes set on the
     // element that this recipe's classes don't (btn's own --_nest, from rounded-sm) goes back to the layer below.
@@ -180,28 +180,28 @@ for (const parent of RECIPES) for (const child of RECIPES) {
 }
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
-const ORDER = readFileSync(join(root, "generated/nowind.css"), "utf8").split("\n")[0];
+const ORDER = readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8").split("\n")[0];
 const css = `${ORDER}\n${SUB_ORDER}\n${block("nowind.reset", resetRules)}${block("nowind.defaults", defaultRules)}${block("nowind.recipes", sections)}${block("nowind.utilities.base", childRules)}`;
 const min = css.replace(/\s+/g, " ").replace(/\s*([{};])\s*/g, "$1").replace(/;}/g, "}").replace(/,\s+(?![^(]*\))/g, ",").trim() + "\n";
 let depth = 0; for (const ch of css) { depth += ch === "{" ? 1 : ch === "}" ? -1 : 0; if (depth < 0) throw new Error("recipes: unbalanced braces"); }
 if (depth) throw new Error("recipes: unbalanced braces");
 
-mkdirSync(join(root, "dist"), { recursive: true });
-writeFileSync(join(root, "dist/nowind.recipes.css"), css);
-writeFileSync(join(root, "dist/nowind.recipes.min.css"), min);
+mkdirSync(join(root, "packages/core/dist"), { recursive: true });
+writeFileSync(join(root, "packages/core/dist/nowind.recipes.css"), css);
+writeFileSync(join(root, "packages/core/dist/nowind.recipes.min.css"), min);
 // nowind.all.min.css: the core and every pack in one file, for a page that wants one link (a demo, a CodePen). Written
 // here because this script runs last; each part declares the same layer order, so one statement opens the file.
 {
-  const read = (f) => readFileSync(join(root, "dist", f), "utf8");
+  const read = (f) => readFileSync(join(root, "packages/core/dist", f), "utf8");
   const head = (css) => css.match(/^@layer[^;]+;@layer[^;]+;/)?.[0] ?? "";
   const files = ["nowind.min.css", "nowind.roles.min.css", "nowind.recipes.min.css", "nowind.shorthands.min.css"].map(read);
   const all = files.map((css, i) => (i ? css.slice(head(css).length) : css).trim()).join("\n") + "\n";
-  writeFileSync(join(root, "dist/nowind.all.min.css"), all);
+  writeFileSync(join(root, "packages/core/dist/nowind.all.min.css"), all);
 }
-writeFileSync(join(root, "generated/nowind.recipes.manifest.json"), JSON.stringify({
+writeFileSync(join(root, "packages/core/generated/nowind.recipes.manifest.json"), JSON.stringify({
   generated: "by tooling/build/recipes.mjs; edit the RECIPES there, not this file",
   description: "Recipes for the most repeated utility stacks in the examples (mined by count and length). Each is written by copying the utility rules its recipe uses, so it is the same as its stack. They ship in dist/nowind.recipes.css, in the recipes layer, which comes before nowind. A size recipe (btn-lg) goes with its base (btn btn-lg) and replaces the base's md size classes: any utility on the element still wins. The examples and the site use the utility classes; these are for people writing markup by hand or by generation.",
   layer: "nowind.recipes (declared between nowind.styles and nowind.utilities)",
   classes: manifest,
 }, null, 2) + "\n");
-console.log(`dist/nowind.recipes.css  ${RECIPES.length} classes, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB (${(gzipSync(min).length / 1024).toFixed(1)} KiB gzip minified)`);
+console.log(`packages/core/dist/nowind.recipes.css  ${RECIPES.length} classes, ${(Buffer.byteLength(css) / 1024).toFixed(1)} KiB (${(gzipSync(min).length / 1024).toFixed(1)} KiB gzip minified)`);

@@ -5,8 +5,8 @@
 // and the default stylesheet is the core. release.mjs runs it before it tags, and .github/workflows/publish.yml before
 // it publishes. Offline: it also packs every package of tooling/build/packages.mjs the target's dependencies name,
 // recursively, and installs the tarballs together, so the target's own ranges resolve to this tree's packages.
-//   node tooling/checks/pack-smoke.mjs [package folder]   (default: the repository root)
-import { execFileSync } from "node:child_process";
+//   node tooling/checks/pack-smoke.mjs [package folder]   (default: every package of tooling/build/packages.mjs, in order)
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
@@ -15,7 +15,17 @@ import { createRequire } from "node:module";
 import { PACKAGES } from "../build/packages.mjs";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const root = resolve(process.argv[2] || repo);
+// No folder: smoke each package in its own process, one line each, and fail when any fails.
+if (!process.argv[2]) {
+  let failed = 0;
+  for (const { dir } of PACKAGES) {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), join(repo, "packages", dir)], { encoding: "utf8" });
+    process.stdout.write(r.stdout); process.stderr.write(r.stderr);
+    if (r.status !== 0) failed++;
+  }
+  process.exit(failed ? 1 : 0);
+}
+const root = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const errors = [];

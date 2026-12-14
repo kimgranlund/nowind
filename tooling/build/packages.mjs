@@ -7,7 +7,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const SCOPE = "@nowind-ui";
-export const PACKAGES = ["components", "patterns", "catalogs", "a2ui"].map((dir) => ({ dir, name: `${SCOPE}/${dir}` }));
+export const PACKAGES = [...["core", "components", "patterns", "catalogs", "tools", "a2ui"].map((dir) => ({ dir, name: `${SCOPE}/${dir}` })), { dir: "nowind-ui", name: "nowind-ui" }];
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   for (const p of PACKAGES) console.log(`${p.dir} ${p.name}`);

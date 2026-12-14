@@ -1,6 +1,6 @@
 # Nowind: agent guide
 
-Nowind is a plain-CSS design system: theme tokens plus Prewind-style utility classes with Tailwind v4 names where they overlap. People link `dist/nowind.min.css`, and `dist/nowind.fonts.css` for the default faces. There is no build step for them; the scripts here are for maintaining Nowind.
+Nowind is a plain-CSS design system: theme tokens plus Prewind-style utility classes with Tailwind v4 names where they overlap. People link `packages/core/dist/nowind.min.css`, and `packages/core/dist/nowind.fonts.css` for the default faces. There is no build step for them; the scripts here are for maintaining Nowind.
 
 Read `README.md` for what Nowind is and how people use it. This file says how to change it. Read the contract a route names before the first edit in its folder.
 
@@ -11,12 +11,14 @@ Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules
 | Task | Read next | Load when |
 |---|---|---|
 | Use Nowind in a page or an app | [`README.md`](README.md) | You aren't changing Nowind: stop there |
-| Change a token, palette, font, type role or manifest | [`src/CONTEXT.md`](src/CONTEXT.md), then [`src/INSTRUCTIONS.md`](src/INSTRUCTIONS.md) | Before the first edit in `src/` or `generated/theme/` |
-| Name a token, class or variant | [`src/INSTRUCTIONS.md`, Naming](src/INSTRUCTIONS.md#naming) | Adding or renaming one |
-| Add a palette or a type role, or change faces | [`src/CONTRIBUTING.md`](src/CONTRIBUTING.md) | Doing one |
-| Change a generator or a generated file | [`tooling/build/CONTEXT.md`](tooling/build/CONTEXT.md) | Before the first edit in `tooling/build/`, `generated/` or `dist/` |
+| Change a token, palette, font, type role or manifest | [`packages/core/src/CONTEXT.md`](packages/core/src/CONTEXT.md), then [`packages/core/src/INSTRUCTIONS.md`](packages/core/src/INSTRUCTIONS.md) | Before the first edit in `packages/core/src/` or `packages/core/generated/theme/` |
+| Name a token, class or variant | [`packages/core/src/INSTRUCTIONS.md`, Naming](packages/core/src/INSTRUCTIONS.md#naming) | Adding or renaming one |
+| Add a palette or a type role, or change faces | [`packages/core/src/CONTRIBUTING.md`](packages/core/src/CONTRIBUTING.md) | Doing one |
+| Change a generator or a generated file | [`tooling/build/CONTEXT.md`](tooling/build/CONTEXT.md), then [`packages/core/CONTEXT.md`](packages/core/CONTEXT.md) for core's built files | Before the first edit in `tooling/build/` or a file a script writes |
 | Change a check, the review or the studio eval | [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md) | Before the first edit in `tooling/checks/` or `evals/`, or when a check fails |
-| Change a shipped tool, the docs builder or the dev server | [`scripts/CONTEXT.md`](scripts/CONTEXT.md) | Before the first edit in `scripts/` |
+| Change the purge, the lint or the build plugins | [`packages/tools/CONTEXT.md`](packages/tools/CONTEXT.md) | Before the first edit in `packages/tools/` |
+| Change the docs builder or the dev server | [`scripts/CONTEXT.md`](scripts/CONTEXT.md) | Before the first edit in `scripts/` |
+| Change the `nowind-ui` package | [`packages/nowind-ui/CONTEXT.md`](packages/nowind-ui/CONTEXT.md) | Before the first edit in `packages/nowind-ui/` |
 | Change what the packages ship or how they publish | [`tooling/release/CONTEXT.md`, Packaging](tooling/release/CONTEXT.md#packaging) | Before editing `package.json` or `.github/workflows/publish.yml` |
 | Change a contract | [`packages/components/CONTEXT.md`](packages/components/CONTEXT.md) or [`packages/patterns/CONTEXT.md`](packages/patterns/CONTEXT.md), then [`packages/components/CONTRIBUTING.md`](packages/components/CONTRIBUTING.md) | Before the first edit in `packages/components/` or `packages/patterns/` |
 | Change the A2UI catalogs | [`packages/catalogs/CONTEXT.md`](packages/catalogs/CONTEXT.md) | Before the first edit in `packages/catalogs/` |
@@ -36,10 +38,7 @@ Files no folder contract holds, and folders with no contract.
 | `CHANGELOG.md` | Releases; `## Unreleased` collects changes until a release dates it | yes, with every change people would notice |
 | `LICENSE` | MIT | yes |
 | `index.html`, `site/index.html` | The root redirects to `site/`; `site/index.html` is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
-| `examples/brand.css` | A brand override that sets inputs only (crimson as the brand, fonts, corners, a button default), exported from `package.json` as `./brand.example.css`; `check.mjs` fails a token it sets that isn't an input | yes |
 | `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
-| `generated/`, `dist/` | Written by the scripts, never by hand: their rows are in [`tooling/build/CONTEXT.md`](tooling/build/CONTEXT.md#what-the-scripts-write) | no |
-| `generated/theme/` | The generated theme and the copied colour library: their rows are in [`src/CONTEXT.md`](src/CONTEXT.md) | no |
 
 ## Rules for every task
 
@@ -47,10 +46,10 @@ Each names its check, or says it is judgement. A folder's own rules are in its `
 
 - **No comments in the CSS.** Notes, reasons and formulas go in the manifests. (checked) Check: `check.mjs` 1.
 - **Every theme value uses a token.** Utilities read tokens; tokens read other tokens or a palette. Judgement: no check.
-- **The token interface holds.** Each token manifest (the colour, geometry and type-role manifests, the typography, space, shadow and motion manifests through their scripts, and the defaults manifest through `tooling/build/utilities.mjs`) carries an `interface` block: `inputs` (tokens people set), `public` (tokens people read) as names or patterns, every other token internal. A new input or public token goes into `src/theme/tokens.lock.json` with `node tooling/checks/check.mjs --lock-tokens`; one in the lock leaves (from the CSS or from the marks) only through a deprecation entry there, and stays declared until its `removeIn` release. A mark that matches no token fails. (checked) Check: `check.mjs` 4b.
+- **The token interface holds.** Each token manifest (the colour, geometry and type-role manifests, the typography, space, shadow and motion manifests through their scripts, and the defaults manifest through `tooling/build/utilities.mjs`) carries an `interface` block: `inputs` (tokens people set), `public` (tokens people read) as names or patterns, every other token internal. A new input or public token goes into `packages/core/src/theme/tokens.lock.json` with `node tooling/checks/check.mjs --lock-tokens`; one in the lock leaves (from the CSS or from the marks) only through a deprecation entry there, and stays declared until its `removeIn` release. A mark that matches no token fails. (checked) Check: `check.mjs` 4b.
 - **Colours are `light-dark()`.** Never add a separate dark theme or a `dark:` variant. Check: `check.mjs`, `dark:*` omitted.
 - **No `color-mix()`.** Use the alpha steps (`--{palette}-a{1..12}`) for transparency. (checked) Check: `check.mjs` 2.
-- **Layers:** every layer sits under one `nowind` layer, so an app's own `reset` or `styles` layer (or Tailwind's) never merges with one of Nowind's: `nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities`, one source file each (`generated/reset.css`, `generated/defaults.css`, `generated/nowind.css`; `nowind.recipes` ships in `dist/`), every file opening with the full order so parts linked in any order cascade the same; `nowind.recipes` is empty unless `dist/nowind.recipes.css` is linked, so any utility beats a recipe. Authors' own CSS goes in `@layer nowind.styles` (beats the defaults, loses to the utilities) or stays unlayered (beats everything). `nowind.utilities` has sublayers, declared in a second statement every file opens with: `nowind.utilities.base, .bp-sm … .bp-2xl, .cq-sm … .cq-2xl, .scroll, .state`. Every rule goes in the sublayer of its kind (a base class in `base`, a breakpoint variant in its `bp-*`, hover, focus, the aria states and group variants in `state`), so the core and the packs (`generated/roles.css`, `generated/shorthands.css`), linked after it, cascade as one file did (a pack's base rules came late in it); nothing sits in `nowind.utilities` outside a sublayer. Every layer file and `dist/*.css` but the theme and fonts opens with the nested order, and no Nowind CSS declares a bare `reset`, `defaults`, `styles`, `recipes` or `utilities` layer (checked). The core names no pack class (checked). The reset wraps every selector in `:where()`. Its heading roles apply only to headings without a `text-{size}` class; a sized heading reads as text at that size. Check: `check.mjs` 0b, 2b.
+- **Layers:** every layer sits under one `nowind` layer, so an app's own `reset` or `styles` layer (or Tailwind's) never merges with one of Nowind's: `nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities`, one source file each (`packages/core/generated/reset.css`, `packages/core/generated/defaults.css`, `packages/core/generated/nowind.css`; `nowind.recipes` ships in `packages/core/dist/`), every file opening with the full order so parts linked in any order cascade the same; `nowind.recipes` is empty unless `packages/core/dist/nowind.recipes.css` is linked, so any utility beats a recipe. Authors' own CSS goes in `@layer nowind.styles` (beats the defaults, loses to the utilities) or stays unlayered (beats everything). `nowind.utilities` has sublayers, declared in a second statement every file opens with: `nowind.utilities.base, .bp-sm … .bp-2xl, .cq-sm … .cq-2xl, .scroll, .state`. Every rule goes in the sublayer of its kind (a base class in `base`, a breakpoint variant in its `bp-*`, hover, focus, the aria states and group variants in `state`), so the core and the packs (`packages/core/generated/roles.css`, `packages/core/generated/shorthands.css`), linked after it, cascade as one file did (a pack's base rules came late in it); nothing sits in `nowind.utilities` outside a sublayer. Every layer file and `packages/core/dist/*.css` but the theme and fonts opens with the nested order, and no Nowind CSS declares a bare `reset`, `defaults`, `styles`, `recipes` or `utilities` layer (checked). The core names no pack class (checked). The reset wraps every selector in `:where()`. Its heading roles apply only to headings without a `text-{size}` class; a sized heading reads as text at that size. Check: `check.mjs` 0b, 2b.
 - **Contrast is out of scope.** Don't add contrast checks. Judgement.
 - **Logical sides.** Examples and the site say start and end, not left and right: `ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s-*`, `rounded-e-*`. The physical classes exist for authors who need them; the examples lint rejects them. (checked) Check: the examples lint (`check.mjs` 6).
 
@@ -62,7 +61,7 @@ Run the scripts in the order [`tooling/build/CONTEXT.md`, After a change](toolin
 
 Every change updates, in the same commit, what describes it:
 
-- **Manifests.** A hand-written manifest changes with its CSS. A generated one (`generated/nowind.manifest.json`, `packages/catalogs/dist/components.manifest.json`, the typography, space, shadow, motion and materials manifests) changes through its script's text, never by hand.
+- **Manifests.** A hand-written manifest changes with its CSS. A generated one (`packages/core/generated/nowind.manifest.json`, `packages/catalogs/dist/components.manifest.json`, the typography, space, shadow, motion and materials manifests) changes through its script's text, never by hand.
 - **Entry files.** `AGENTS.md`, or the folder contract that holds the row or rule, when a file, script, rule or naming pattern changes; `README.md` when how people use Nowind changes.
 - **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and `CHANGELOG.md` under `## Unreleased`.
 - **Checks.** A new rule gets a check in `tooling/checks/check.mjs` or the examples lint, and a self-test break that proves the check fires.
@@ -71,4 +70,4 @@ Every change updates, in the same commit, what describes it:
 
 ## Git
 
-The repository is `github.com/kimgranlund/nowind`, branch `main`. Commit generated files (`generated/nowind.css`, `generated/classes.md`, `dist/`, the generated manifests) with the change that produced them, after `node tooling/checks/check.mjs` passes.
+The repository is `github.com/kimgranlund/nowind`, branch `main`. Commit generated files (`packages/core/generated/nowind.css`, `packages/core/generated/classes.md`, `packages/core/dist/`, the generated manifests) with the change that produced them, after `node tooling/checks/check.mjs` passes.
