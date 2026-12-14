@@ -17,7 +17,7 @@
 
 ## Built files
 
-Everything in `packages/core/generated/` and `packages/core/dist/` is written by a script in `tooling/build/` (each row names it) and committed with the change that produced it.
+Everything in `packages/core/generated/` and `packages/core/dist/` is written by a script in `tooling/build/` (each row names it). The built files are ignored (`OUTPUTS` in `tooling/build/build.mjs`, and `.gitignore`) and built by `npm run build`, never committed. The committed inputs here are `packages/core/generated/theme/colors-raw/` (copied in, then re-solved by `tooling/build/alpha.mjs`, which the build runs) and `packages/core/generated/fonts/` with `packages/core/generated/fonts.local.css` (written by the online `tooling/build/fonts.mjs`, which the build doesn't run).
 
 | Path | What it is | Edit by hand? |
 |---|---|---|

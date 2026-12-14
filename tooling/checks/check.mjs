@@ -12,12 +12,13 @@
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { tmpdir, availableParallelism } from "node:os";
 import { execFileSync, execFile } from "node:child_process";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { checkContracts } from "./contracts.mjs";
 import { PACKAGES } from "../build/packages.mjs";
+import { OUTPUTS, isOutput, sourceFiles, allFiles, build } from "../build/build.mjs";
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -44,69 +45,6 @@ const COMPANIONS = new Set(["line-height", "font-weight", "font-family", "letter
 // What @nowind-ui/a2ui (packages/a2ui/) ships from packages/a2ui/dist, and nowind-ui no longer does.
 const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
   "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
-
-const GENERATED = [
-  "packages/core/generated/nowind.css",
-  "packages/core/generated/reset.css",
-  "packages/core/generated/defaults.css",
-  "packages/core/generated/nowind.manifest.json",
-  "packages/core/generated/classes.md",
-  "packages/core/generated/theme/theme.typography.css",
-  "packages/core/generated/theme/theme.typography.manifest.json",
-  "packages/core/generated/theme/theme.space.css",
-  "packages/core/generated/theme/theme.space.manifest.json",
-  "packages/core/generated/theme/theme.shadows.css",
-  "packages/core/generated/theme/theme.shadows.manifest.json",
-  "packages/core/generated/theme/theme.motion.css",
-  "packages/core/generated/theme/theme.motion.manifest.json",
-  "packages/core/generated/theme/theme.materials.css",
-  "packages/core/generated/theme/theme.materials.manifest.json",
-  ...readdirSync(join(repo, "packages/core/generated", "theme", "colors-raw")).filter((n) => /\.(css|json)$/.test(n)).map((n) => `packages/core/generated/theme/colors-raw/${n}`),
-  "packages/core/dist/nowind.bundle.css",
-  "packages/core/dist/nowind.min.css",
-  "packages/core/dist/nowind.classless.min.css",
-  "packages/core/dist/nowind.fonts.css",
-  "packages/core/dist/nowind.fonts.local.css",
-  ...readdirSync(join(repo, "packages/core/generated", "fonts")).map((n) => `packages/core/dist/fonts/${n}`),
-  "packages/core/dist/nowind.theme.min.css",
-  "packages/core/dist/nowind.reset.min.css",
-  "packages/core/dist/nowind.defaults.min.css",
-  "packages/core/dist/nowind.utilities.min.css",
-  "packages/core/dist/nowind.recipes.css",
-  "packages/core/dist/nowind.recipes.min.css",
-  "packages/core/generated/roles.css",
-  "packages/core/generated/shorthands.css",
-  "packages/core/dist/nowind.roles.css",
-  "packages/core/dist/nowind.roles.min.css",
-  "packages/core/dist/nowind.shorthands.css",
-  "packages/core/dist/nowind.shorthands.min.css",
-  "packages/core/dist/nowind.all.min.css",
-  "packages/core/generated/nowind.recipes.manifest.json",
-  "packages/core/generated/nowind.defaults.manifest.json",
-  ...readdirSync(join(repo, "apps", "docs", "docs")).filter((n) => n.endsWith(".html")).map((n) => `apps/docs/docs/${n}`),
-  "apps/docs/shared/search.json",
-  "packages/core/generated/classes.manifest.json",
-  "apps/docs/index.html",
-  "apps/docs/components.html",
-  "apps/docs/specimen.html",
-  "apps/docs/utilities.html",
-  "apps/playground/index.html",
-  "apps/playground/agent-chat/index.html",
-  "apps/playground/a2ui/index.html",
-  "apps/playground/geometry/index.html",
-  "apps/playground/studio/index.html",
-  ...["a2ui.catalog.json", "nowind.catalog.json", "nowind.catalog.runtime.json", "components.manifest.json"].map((n) => `packages/catalogs/dist/${n}`),
-  "packages/core/dist/js/nowind.lens.js",
-  // nowind-ui: file copies of core and tools (tooling/build/runtime.mjs), since jsDelivr serves only its own tarball.
-  ...walk(join(repo, "packages/core/dist")).map((p) => `packages/nowind-ui/dist/${relative(join(repo, "packages/core/dist"), p)}`),
-  ...["nowind.purge.mjs", "nowind.plugins.mjs", "nowind.plugins.d.ts", "nowind.lint.mjs"].map((n) => `packages/nowind-ui/dist/js/${n}`),
-  ...["README.md", "CHANGELOG.md", "examples/brand.css"].map((n) => `packages/nowind-ui/${n}`),
-  ...A2UI_FILES.map((n) => `packages/a2ui/dist/${n}`),
-  "packages/core/dist/manifests/index.json",
-  "packages/core/dist/vscode/nowind.html-data.json",
-  "packages/core/generated/nowind.tokens.json", "packages/core/dist/nowind.tokens.json",
-  ...(existsSync(join(repo, "packages/core/dist", "manifests")) ? readdirSync(join(repo, "packages/core/dist", "manifests")).filter((n) => n !== "index.json").map((n) => `packages/core/dist/manifests/${n}`) : []),
-];
 
 // Inter Field (packages/core/src/fonts.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
 // caret is as tall as its line and the baseline stays where Inter's is (ascent less descent stays Inter's).
@@ -247,7 +185,7 @@ function lockTokens(root) {
   return [];
 }
 
-function check(root) {
+function check(root, { twice = false } = {}) {
   const errors = [];
   {
     // A sortable table sorts its cells by what they say: durations by length, figures by size, so a queue sorted by
@@ -752,30 +690,59 @@ console.log(cut.join(" "));`;
     if (geometry !== roles) errors.push(`packages/core/src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
   }
 
-  // 4. Generated files match what the scripts write.
-  const tmp = mkdtempSync(join(tmpdir(), "nowind-check-"));
-  try {
-    cpSync(root, tmp, { recursive: true, filter: (p) => !p.includes(`${join(root, ".git")}`) });
-    // A script that fails is a finding, not a crash: the remaining checks still report.
-    const run = (cmd, args, label) => { try { execFileSync(cmd, args, { cwd: tmp, stdio: ["ignore", "ignore", "pipe"] }); return true; } catch (e) { errors.push(`${label}: fails (${String(e.stderr || e.message).trim().split("\n").filter((l) => /Error/.test(l))[0] || "exit " + e.status}). Fix: the script or the files it reads.`); return false; } };
-    let generated = true;
-    for (const script of ["alpha.mjs", "utopia.mjs", "shadows.mjs", "motion.mjs", "materials.mjs", "utilities.mjs", "bundle.mjs", "recipes.mjs", "a2ui.mjs", "tokens.mjs"]) generated = run(process.execPath, [join(tmp, "tooling", "build", script)], `tooling/build/${script}`) && generated;
-    generated = run("python3", [join(tmp, "apps", "docs", "build", "templates.py"), join(tmp, "apps", "docs", "docs")], "apps/docs/build/templates.py") && generated;
-    generated = run(process.execPath, [join(tmp, "tooling", "build", "runtime.mjs")], "tooling/build/runtime.mjs") && generated;
-    if (generated)
-    for (const f of GENERATED) {
-      const a = join(root, f), b = join(tmp, f);
-      if (!existsSync(a)) { errors.push(`${f}: missing. Fix: run the scripts in the order tooling/build/CONTEXT.md gives.`); continue; }
-      if (!readFileSync(a).equals(readFileSync(b))) errors.push(`${f}: differs from what the scripts write. Fix: edit the script or the theme, then run node tooling/build/alpha.mjs, utopia.mjs, shadows.mjs, utilities.mjs, bundle.mjs, recipes.mjs, tokens.mjs and runtime.mjs.`);
+  // 4. The build is deterministic and the tree is what it writes: the sources (sourceFiles) are copied into a fresh
+  // folder and built (with twice, into a second one too, and the two compared byte for byte); every built file in root
+  // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
+  // file the build writes matches an OUTPUTS pattern, and .gitignore lists every pattern.
+  {
+    const fresh = () => {
+      const dir = mkdtempSync(join(tmpdir(), "nowind-check-"));
+      for (const f of sourceFiles(root)) cpSync(join(root, f), join(dir, f));
+      return dir;
+    };
+    const dirs = [];
+    try {
+      const built = [];
+      for (let k = 0; k < (twice ? 2 : 1); k++) {
+        const dir = fresh();
+        dirs.push(dir);
+        try { build(dir); built.push(dir); } catch (e) { errors.push(`${e.message}. Fix: the script or the files it reads.`); break; }
+      }
+      if (built.length === dirs.length) {
+        const [a, b] = built;
+        const filesA = allFiles(a);
+        if (b) {
+          const filesB = new Set(allFiles(b));
+          for (const f of new Set([...filesA, ...filesB])) {
+            const same = filesA.includes(f) && filesB.has(f) && readFileSync(join(a, f)).equals(readFileSync(join(b, f)));
+            if (!same) errors.push(`${f}: is not deterministic: two fresh builds differ. Fix: make the script that writes it write the same bytes from the same sources (no time, randomness or file order).`);
+          }
+        }
+        const sources = new Set(sourceFiles(root));
+        for (const f of filesA) {
+          if (isOutput(f)) {
+            if (!existsSync(join(root, f))) errors.push(`${f}: missing. Fix: npm run build.`);
+            else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
+          } else if (!sources.has(f)) {
+            errors.push(`${f}: the build writes it, but no OUTPUTS pattern (tooling/build/build.mjs) covers it. Fix: add a pattern, and the line to .gitignore.`);
+          } else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) {
+            errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
+          }
+        }
+        const writes = new Set(filesA.filter(isOutput));
+        for (const f of allFiles(root).filter(isOutput)) if (!writes.has(f)) errors.push(`${f}: a built file the build no longer writes. Fix: delete it, then npm run build.`);
+      }
+    } finally {
+      for (const d of dirs) rmSync(d, { recursive: true, force: true });
     }
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
+    for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
   }
   return errors;
 }
 
 // The files the checks are made of: a change to any runs every break under --since.
-const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "apps/docs/build/templates.py", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs"];
+const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.py", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs"];
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
@@ -819,7 +786,7 @@ const BREAKS = [
   ["alternative that isn't a component", "packages/components/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
   ["contract since that disagrees with its docs entry", "packages/components/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
-  ["runtime copy out of step", "packages/a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../components/lib/render.mjs"'), "packages/a2ui/dist/js/a2ui.js: differs from what the scripts write"],
+  ["runtime copy out of step", "packages/a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../components/lib/render.mjs"'), "packages/a2ui/dist/js/a2ui.js: differs from what the build writes"],
   ["A2UI package version out of step with nowind-ui", "packages/a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/a2ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
   ["an internal range off the shared version", "packages/a2ui/package.json", (s) => s.replace(/"@nowind-ui\/catalogs": "[^"]+"/, '"@nowind-ui/catalogs": "0.0.1"'), "packages/a2ui/package.json: depends on @nowind-ui/catalogs 0.0.1"],
   ["an A2UI styles peer made required", "packages/a2ui/package.json", (s) => s.replace('"optional": true', '"optional": false'), "packages/a2ui/package.json: the @nowind-ui/core peer must be optional"],
@@ -833,7 +800,7 @@ const BREAKS = [
   ["package version out of step with the changelog", "packages/nowind-ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/nowind-ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
   ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
-  ["hand-edited generated file", "packages/core/generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "packages/core/generated/nowind.css: differs from what the scripts write"],
+  ["hand-edited generated file", "packages/core/generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "packages/core/generated/nowind.css: differs from what the build writes"],
   ["file no entry names", "apps/docs/unlisted.html", () => "<!doctype html>\n", "apps/docs/unlisted.html: neither AGENTS.md nor a contract of its folder names it"],
   ["generated file no row names", "packages/core/generated/unlisted.css", () => "@layer nowind;\n", "packages/core/generated/unlisted.css: neither AGENTS.md nor a contract of its folder names it"],
   ["a build script no contract names", "tooling/build/stray.mjs", () => "export {};\n", "tooling/build/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
@@ -897,14 +864,18 @@ const BREAKS = [
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
   ["Tailwind omission the bundle defines", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"match": "^size-full$"', '"match": "^size-8$"'), "but the bundle defines size-8"],
   ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace(/(nowind-ui@[^/]+)\/dist\/nowind\.min\.css/, "$1/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
+  ["a build that is not deterministic", "tooling/build/bundle.mjs", (s) => s.replace('writeFileSync(join(dist, "nowind.classless.min.css"), classless);', 'writeFileSync(join(dist, "nowind.classless.min.css"), classless + ".t" + Date.now() + "{}");'), "is not deterministic", { twice: true }],
+  ["an output no OUTPUTS pattern covers", "tooling/build/runtime.mjs", (s) => s + '\nwriteFileSync(join(root, "packages/core/generated/stray.txt"), "stray\\n");\n', "no OUTPUTS pattern"],
+  ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
+  ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 
 // One break in a copy of the repository: whether check() caught it, and the line that says so.
-function runBreak([name, file, mutate, expect]) {
+function runBreak([name, file, mutate, expect, options = {}]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
   try {
-    cpSync(repo, tmp, { recursive: true, filter: (p) => !p.includes(`${join(repo, ".git")}`) });
+    cpSync(repo, tmp, { recursive: true, filter: (p) => p !== join(repo, ".git") && !p.startsWith(join(repo, ".git") + sep) });
     // A break may change several files: file is then a list of [file, change] pairs.
     for (const [f, change] of Array.isArray(file) ? file : [[file, mutate]]) {
       const target = join(tmp, f);
@@ -913,7 +884,7 @@ function runBreak([name, file, mutate, expect]) {
       if (after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation of ${f} did not apply` };
       writeFileSync(target, after);
     }
-    const errors = check(tmp);
+    const errors = check(tmp, options);
     if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
     // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
     if (expect.startsWith("!")) {
@@ -968,7 +939,8 @@ if (process.argv.includes("--lock-tokens")) {
       const changed = new Set([...git("diff", "--name-only", ref), ...git("ls-files", "--others", "--exclude-standard")]);
       const checkers = [...changed].filter((f) => SELF_TEST_CHECKERS.includes(f));
       const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
-      if (!checkers.length) picked = picked.filter((i) => targets(BREAKS[i]).some((f) => changed.has(f)));
+      // git never reports an ignored built file as changed, so a break that edits one always runs.
+      if (!checkers.length) picked = picked.filter((i) => targets(BREAKS[i]).some((f) => changed.has(f) || isOutput(f)));
       console.log(checkers.length ? `self-test: ${checkers.join(", ")} changed since ${ref}, so every break runs` : `self-test: ${picked.length} of ${BREAKS.length} breaks target a file changed since ${ref}`);
     }
     if (!picked.length) { console.log("self-test: nothing a break tests changed, so none ran"); process.exit(0); }
@@ -993,8 +965,13 @@ if (process.argv.includes("--lock-tokens")) {
     console.log(ok ? "self-test: every break was caught" : "self-test: a break was missed");
     process.exitCode = ok ? 0 : 1;
   }
+} else if (!existsSync(join(repo, "packages/core/dist/nowind.min.css"))) {
+  // The built files are ignored, so a fresh checkout has none until it builds.
+  console.log("ERROR packages/core/dist/nowind.min.css: missing, so the tree isn't built. Fix: npm run build.");
+  console.log("check: 1 error(s)");
+  process.exitCode = 1;
 } else {
-  const errors = check(repo);
+  const errors = check(repo, { twice: true });
   for (const e of errors) console.log(`ERROR ${e}`);
   console.log(`check: ${errors.length} error(s)`);
   process.exitCode = errors.length ? 1 : 0;

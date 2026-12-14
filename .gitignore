@@ -7,3 +7,18 @@ docs/loops/**/shots/
 .claude/settings.local.json
 review/
 __pycache__/
+# Built by npm run build (OUTPUTS in tooling/build/build.mjs), never committed.
+/packages/*/dist/
+/packages/core/generated/nowind.css
+/packages/core/generated/reset.css
+/packages/core/generated/defaults.css
+/packages/core/generated/roles.css
+/packages/core/generated/shorthands.css
+/packages/core/generated/*.json
+/packages/core/generated/classes.md
+/packages/core/generated/theme/theme.*
+/packages/nowind-ui/README.md
+/packages/nowind-ui/CHANGELOG.md
+/packages/nowind-ui/examples/
+/apps/docs/docs/*.html
+/apps/docs/shared/search.json

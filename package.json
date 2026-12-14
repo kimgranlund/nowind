@@ -5,6 +5,9 @@
   "workspaces": [
     "packages/*"
   ],
+  "scripts": {
+    "build": "node tooling/build/build.mjs"
+  },
   "engines": {
     "node": ">=18"
   }

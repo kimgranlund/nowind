@@ -72,4 +72,4 @@ Every change updates, in the same commit, what describes it:
 
 ## Git
 
-The repository is `github.com/kimgranlund/nowind`, branch `main`. Commit generated files (`packages/core/generated/nowind.css`, `packages/core/generated/classes.md`, `packages/core/dist/`, the generated manifests) with the change that produced them, after `node tooling/checks/check.mjs` passes.
+The repository is `github.com/kimgranlund/nowind`, branch `main`. Built files (every package's dist folder, the generated CSS and manifests, the built docs pages and `search.json`: `OUTPUTS` in `tooling/build/build.mjs`) are ignored and never committed. Commit sources only, after `npm run build` and `node tooling/checks/check.mjs` pass.

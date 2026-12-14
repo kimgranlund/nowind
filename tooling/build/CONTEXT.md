@@ -1,6 +1,6 @@
 # tooling/build: the generators
 
-`tooling/build/` holds the scripts that write `packages/core/generated/`, `packages/core/dist/`, `packages/catalogs/dist/` and `packages/a2ui/dist/` from the sources in `packages/core/src/`, `packages/components/` and `packages/patterns/`, and the package list they share. Each package's contract holds the rows of what the scripts write into it, under [What the scripts write](#what-the-scripts-write); this contract holds the order to run the scripts in, under [After a change](#after-a-change). The checks that compare their output are in [`tooling/checks/CONTEXT.md`](../checks/CONTEXT.md).
+`tooling/build/` holds the one build (`build.mjs`, `npm run build`) and the scripts it runs, which write `packages/core/generated/`, `packages/core/dist/`, `packages/catalogs/dist/` and `packages/a2ui/dist/` from the sources in `packages/core/src/`, `packages/components/` and `packages/patterns/`, and the package list they share. Each package's contract holds the rows of what the scripts write into it, under [What the scripts write](#what-the-scripts-write); this contract holds the order to run the scripts in, under [After a change](#after-a-change). The checks that compare their output are in [`tooling/checks/CONTEXT.md`](../checks/CONTEXT.md).
 
 Contents: [Scripts](#scripts) · [What the scripts write](#what-the-scripts-write) · [After a change](#after-a-change)
 
@@ -16,6 +16,7 @@ A script with no row here is described by its line in [After a change](#after-a-
 
 | Path | What it is | Edit by hand? |
 |---|---|---|
+| `tooling/build/build.mjs` | The one build (`npm run build`): runs every generator below in the order [After a change](#after-a-change) gives (`STEPS`: `alpha.mjs` to `tokens.mjs`, then `apps/docs/build/templates.py`, then `runtime.mjs`), each from the tree's own copy with the tree as its working directory, and stops at the first that fails. It runs neither `fonts.mjs` (online) nor the copying in of the colour library, whose outputs are committed sources. `OUTPUTS` is the build's manifest: an anchored `.gitignore` pattern for everything it writes, each a line of `.gitignore`, so no built file is committed; `isOutput(path)` tests one, and `sourceFiles(root)` lists every other file (all but `.git`, `node_modules`, `.sdlc`, `review`, `.claude`, `.env`, `.DS_Store` and `__pycache__`), what `tooling/checks/check.mjs` copies to build fresh | yes |
 | `tooling/build/alpha.mjs` | Re-solves every family's alpha steps in `packages/core/generated/theme/colors-raw/` (`.json`, `.dtcg.json`, `.css`) with Radix's method: light over white, dark over the dark page (slate step 1), so each composites to its solid step and the light a1-a8 are translucent. Run it after copying the library in | yes |
 | `tooling/build/fonts.mjs` | Online: fetches the stylesheet `packages/core/src/fonts.css` imports from Google Fonts, keeps its latin and latin-ext faces, downloads each file and the fonts' SIL Open Font Licences into `packages/core/generated/fonts/`, and writes `packages/core/generated/fonts.local.css` (the same faces from `./fonts/`, then Inter Field on its local file). Run it after changing the import or Inter Field's pinned file; `check.mjs` fails when the local faces' families or Inter Field differ from `packages/core/src/fonts.css` | yes |
 | `tooling/build/recipes.mjs` | The recipes: `RECIPES`, each read from the contract that lists it (btn, its tones and its sizes from Button; icon-btn and its sizes from Icon button; field and its sizes from Text field; card, badge and its tones, segmented and segment, select and its sizes, textarea, tab, menu-item, and alert and its tones from theirs), a stack of utility classes, written by copying every rule the stack uses under the new class: its reset, defaults (any rule keyed on one of its classes) and utility rules, and a rule between two classes of one contract's stacks (`.h-control > .h-full` becomes `.segmented > .segment`); a compound of a size recipe's class with its base's (`.select-base.h-7`) holds on the pair (`.select.select-sm`). A size recipe (`of` and `replaces` in its contract entry) goes with its base (`btn btn-lg`) and stands for the base's stack with its md size classes swapped for its own; it reverts (`revert-layer`) whatever those md classes set that its own don't | yes |
@@ -29,7 +30,7 @@ Each package's contract has a row for every file the scripts write into it, nami
 
 ## After a change
 
-Run the scripts in this order, as far down as the change reaches:
+`npm run build` runs every generator below in order and is the one build: a fresh checkout has no built file until it runs. The built files are ignored and never committed. For a partial run, run the scripts in this order, as far down as the change reaches:
 
 ```bash
 node tooling/build/alpha.mjs                 # only after copying packages/core/generated/theme/colors-raw/ in
@@ -43,7 +44,7 @@ node tooling/build/bundle.mjs                # always last
 node tooling/build/recipes.mjs               # after bundle.mjs: the recipes follow the utilities
 node tooling/build/a2ui.mjs                  # after a contract changes: the A2UI catalogs follow the contracts
 node tooling/build/tokens.mjs                # after any token, manifest or lock change: the DTCG tokens follow the theme
-python3 apps/docs/build/templates.py                 # after a release (it reads CHANGELOG.md), a class change (it reads packages/core/generated/classes.md) or a change to the templates
+python3 apps/docs/build/templates.py         # after a release (it reads CHANGELOG.md), a class change (it reads packages/core/generated/classes.md) or a change to the templates
 node tooling/build/runtime.mjs               # after templates.py: dist/js, dist/manifests and packages/a2ui/dist (the runtime and its catalogs) follow their sources
 node tooling/checks/check.mjs --lock-tokens  # after marking a new input or public token: adds it to packages/core/src/theme/tokens.lock.json; then run tokens.mjs and runtime.mjs again
 node tooling/checks/check.mjs                # before every commit
