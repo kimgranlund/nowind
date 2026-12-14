@@ -22,7 +22,7 @@
     },
     "id": {
       "$ref": "common.schema.json#/$defs/Id",
-      "description": "The pattern's slug in apps/docs/build/pattern_docs.py."
+      "description": "The pattern's slug in apps/docs/build/pattern_docs.mjs."
     },
     "name": {
       "type": "string"

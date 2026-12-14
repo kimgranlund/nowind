@@ -24,7 +24,7 @@ Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules
 | Change what the packages ship or how they publish | [`tooling/release/CONTEXT.md`, Packaging](tooling/release/CONTEXT.md#packaging) | Before editing `package.json`, `.github/workflows/publish.yml` or `.github/workflows/pages.yml` |
 | Change a contract | [`packages/components/CONTEXT.md`](packages/components/CONTEXT.md) or [`packages/patterns/CONTEXT.md`](packages/patterns/CONTEXT.md), then [`packages/components/CONTRIBUTING.md`](packages/components/CONTRIBUTING.md) | Before the first edit in `packages/components/` or `packages/patterns/` |
 | Change the A2UI catalogs | [`packages/catalogs/CONTEXT.md`](packages/catalogs/CONTEXT.md) | Before the first edit in `packages/catalogs/` |
-| Write an example, a page or the site's chrome | [`apps/docs/CONTEXT.md`](apps/docs/CONTEXT.md), then [`apps/docs/INSTRUCTIONS.md`](apps/docs/INSTRUCTIONS.md) | Before the first edit in `apps/docs/`, a contract's classes or an `apps/docs/build/*_docs.py` snippet |
+| Write an example, a page or the site's chrome | [`apps/docs/CONTEXT.md`](apps/docs/CONTEXT.md), then [`apps/docs/INSTRUCTIONS.md`](apps/docs/INSTRUCTIONS.md) | Before the first edit in `apps/docs/`, a contract's classes or an `apps/docs/build/*_docs.mjs` snippet |
 | Add a docs page or a playground project | [`apps/docs/CONTRIBUTING.md`](apps/docs/CONTRIBUTING.md) | Doing one |
 | Change the A2UI runtime | [`packages/a2ui/CONTEXT.md`](packages/a2ui/CONTEXT.md) | Before the first edit in `packages/a2ui/` |
 | Cut a release | [`tooling/release/CONTEXT.md`, Releasing](tooling/release/CONTEXT.md#releasing) | The owner asks for one |

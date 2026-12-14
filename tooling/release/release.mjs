@@ -53,7 +53,7 @@ function versionStep(at) {
     if (existsSync(file)) writeFileSync(file, links(readFileSync(file, "utf8")));
   }
   const contractFiles = ["components/components", "patterns/patterns", "patterns/blocks", "patterns/widgets"].flatMap((d) => readdirSync(join(at, "packages", d)).filter((n) => n.endsWith(".json")).map((n) => `packages/${d}/${n}`));
-  for (const f of ["apps/docs/build/component_docs.py", "apps/docs/build/pattern_docs.py", "apps/docs/build/block_docs.py", "apps/docs/build/widget_docs.py", ...contractFiles]) {
+  for (const f of ["apps/docs/build/component_docs.mjs", "apps/docs/build/pattern_docs.mjs", "apps/docs/build/block_docs.mjs", "apps/docs/build/widget_docs.mjs", ...contractFiles]) {
     const file = join(at, f);
     writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
   }

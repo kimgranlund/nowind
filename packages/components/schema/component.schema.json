@@ -31,7 +31,7 @@
     "docs": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "The docs entry (apps/docs/build/component_docs.py slug) when it differs from id, or none for a component with no docs page of its own (a layout primitive)."
+      "description": "The docs entry (apps/docs/build/component_docs.mjs slug) when it differs from id, or none for a component with no docs page of its own (a layout primitive)."
     },
     "name": {
       "type": "string"

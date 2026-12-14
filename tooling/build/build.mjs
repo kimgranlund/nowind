@@ -60,7 +60,7 @@ export function sourceFiles(root) {
 // working directory.
 export const STEPS = [
   ...["alpha", "utopia", "shadows", "motion", "materials", "utilities", "bundle", "recipes", "a2ui", "tokens"].map((n) => [`tooling/build/${n}.mjs`, process.execPath]),
-  ["apps/docs/build/templates.py", "python3"],
+  ["apps/docs/build/templates.mjs", process.execPath],
   ["tooling/build/runtime.mjs", process.execPath],
 ];
 

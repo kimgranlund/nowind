@@ -1,4 +1,4 @@
-// Component docs data for apps/docs/build/templates.py: one entry per component, each a single HTML snippet that is both
+// Component docs data for apps/docs/build/templates.mjs: one entry per component, each a single HTML snippet that is both
 // rendered live and shown as code, with when to use it and when not to. Utility classes only.
 
 const escape = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#x27;");

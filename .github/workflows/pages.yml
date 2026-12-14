@@ -24,10 +24,6 @@ jobs:
         with:
           node-version: 24
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
       # The built files are never committed: build them, then stage what Pages serves through the mount table
       # (apps/mounts.mjs) and check every link in it. tooling/checks/workflows.mjs runs these steps locally.
       - name: Build

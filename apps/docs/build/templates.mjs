@@ -2,9 +2,9 @@
 // Stamp the Nowind docs templates (designed with the massimo-vignelli agent). Shared parts are defined once here.
 // Usage: node apps/docs/build/templates.mjs [output-dir]   (default: apps/docs/docs/)
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { COMPONENTS } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
@@ -12,7 +12,8 @@ import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
 import { behaviourAudit, classData, classHome, defaultNotes, defaultsGapAudit, expandDefaults, expandRecipes, geometryAudit, linkedPacks, markupRules, namedToNumeric, paintAudit, typeAudit } from "../../../packages/tools/src/lint.mjs";
 
-// Python's semantics where the output depends on them: html.escape and html.unescape, str.split() and splitlines(),
+// The builder's string semantics where the output depends on them (it began as a Python script, and its pages stayed
+// byte for byte the same): html.escape and html.unescape, str.split() and splitlines(),
 // sorted() in code-point order, json.dumps with its separators, str.format and the g and , format specs.
 const anchored = (re, how) => new RegExp(how === "full" ? `^(?:${re.source})$` : `^(?:${re.source})`, re.flags);
 const cmp = (a, b) => { if (Array.isArray(a)) { for (let i = 0; i < Math.min(a.length, b.length); i++) { const c = cmp(a[i], b[i]); if (c) return c; } return a.length - b.length; } return a < b ? -1 : a > b ? 1 : 0; };
@@ -121,7 +122,7 @@ function _widget_html(w) {
 </div>`;
 }
 // Every documented snippet: (entry, page prefix, its source file).
-export const ITEMS = [...[...[...COMPONENTS.map((c) => [c, "c", "apps/docs/build/component_docs.py"]), ...PATTERNS.map((x) => [x, "p", "apps/docs/build/pattern_docs.py"])], ...BLOCKS.map((x) => [x, "b", "apps/docs/build/block_docs.py"])], ...WIDGETS.map((x) => [x, "w", "apps/docs/build/widget_docs.py"])];
+export const ITEMS = [...COMPONENTS.map((c) => [c, "c", "apps/docs/build/component_docs.mjs"]), ...PATTERNS.map((x) => [x, "p", "apps/docs/build/pattern_docs.mjs"]), ...BLOCKS.map((x) => [x, "b", "apps/docs/build/block_docs.mjs"]), ...WIDGETS.map((x) => [x, "w", "apps/docs/build/widget_docs.mjs"])];
 
 // A link from the page at site path frm to site path target.
 export function rel(target, frm) {
@@ -1438,7 +1439,7 @@ export function entry_extras(x) {
   const stacks = findall(/class="([^"]*)"/g, all_html).map((c) => new Set(split(c)));
   const recipes = Object.fromEntries(_m("packages/core/generated/nowind.recipes.manifest.json")["classes"].map((c) => [c["class"], new Set(split(c["recipe"]))]));
   return {"since": x["since"], "scripted": all_html.includes("<script"),
-            "recipes": sorted(Object.entries(recipes).filter(([k, r]) => stacks.some((st) => r.isSubsetOf(st))).map(([k, r]) => k))};
+            "recipes": sorted(Object.entries(recipes).filter(([k, r]) => stacks.some((st) => [...r].every((x) => st.has(x)))).map(([k, r]) => k))};
 }
 
 export function kind_index(items, prefix, name, intro) {
@@ -1555,7 +1556,7 @@ export function main() {
   writeFileSync(site_file("shared/search.json"), "[\n" + rows.map((r) => pyjson(r, null)).join(",\n") + "\n]\n");
   console.log("wrote search.json", rows.length, "entries");
   // The component manifest: each component's contract as data, from the same source as its pages.
-  const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.py from apps/docs/build/component_docs.py",
+  const comp = {"file": "site/docs/c-*.html", "generated": "apps/docs/build/templates.mjs from apps/docs/build/component_docs.mjs",
             "description": "Every component, pattern and block Nowind documents: where its page is, what it is for, when to use it and not, and the classes its examples use; a pattern or block also lists the components (and patterns) it is built from. since is the release it shipped in (unreleased until release.mjs dates it), scripted says its examples carry a script, and recipe lists the recipes (nowind.recipes.css) whose whole recipe one of its elements uses, so it can be written shorter. Examples use regular classes only.",
             "components": BY_GROUP.map((c) => ({"slug": c["slug"], "name": c["name"], "group": c["group"], "page": `site/docs/c-${c["slug"]}.html`,
                             "summary": unescape(c["summary"].replace(/<[^>]+>/g, "")),
@@ -1581,7 +1582,7 @@ export function main() {
                          "use": x["use"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
                          "avoid": x["avoid"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
                          "classes": classes_of(x["html"]), ...entry_extras(x)}))};
-  const classes = {"file": "packages/core/generated/nowind.css", "generated": "apps/docs/build/templates.py from packages/core/generated/classes.md",
+  const classes = {"file": "packages/core/generated/nowind.css", "generated": "apps/docs/build/templates.mjs from packages/core/generated/classes.md",
                "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
                "classes": read_classes().flatMap(([cat, crows]) => crows.map(([k, decl]) => ({"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl,
                             "page": `site/docs/${CLASS_PAGES[is_role(cat, k)][0]}#${class_id(k)}`})))};
@@ -1598,7 +1599,7 @@ let _RAW_SOURCES = null; // set by --lint-file: the pages before the defaults ar
 let _FILE_SOURCES = null; // set by --lint-file: (path, html) pairs checked in place of the examples
 let _LINKED = null; // set by --lint-file: {path: the opt-in packs (roles, shorthands, recipes) its <link>s load}
 
-// Python's repr() of a string (or None), as the registry lines quote a value.
+// A string (or a missing value) quoted as the registry lines quote it: in single quotes unless it holds one, None when missing.
 const repr = (v) => {
   if (v == null) return "None";
   if (typeof v !== "string") return String(v);
@@ -1622,7 +1623,7 @@ function showcase_sections() {
 export function example_sources() {
   if (_FILE_SOURCES !== null) return _FILE_SOURCES;
   const out = ITEMS.flatMap(([c, _, src]) => [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])].map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
-  out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.py states ${k}`, STATE_DEMOS[k]]));
+  out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.mjs states ${k}`, STATE_DEMOS[k]]));
   out.push(...showcase_sections());
   return out;
 }
@@ -1727,7 +1728,7 @@ export function run(argv) {
   if (argv.includes("--lint-file")) {
     const paths = argv.slice(argv.indexOf("--lint-file") + 1).filter((a) => !a.startsWith("--"));
     if (!paths.length) {
-      print("usage: python3 apps/docs/build/templates.py --lint-file page.html [more.html …]");
+      print("usage: node apps/docs/build/templates.mjs --lint-file page.html [more.html …]");
       return done(2);
     }
     const srcs = [], raw = [];
@@ -1758,4 +1759,4 @@ export function run(argv) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = run(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) process.exitCode = run(process.argv.slice(2));

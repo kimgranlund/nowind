@@ -372,7 +372,7 @@
     }
   ],
   "sizeContract": {
-    "description": "Which size each kind of text in an example takes. Sizes follow from what an element is, not from where it sits. the examples lint (apps/docs/build/templates.py) will classify each element by the 'identify' rule and check its size against this table; a rendered pass will check rows, hierarchy and icon pairing. Every row is decided; 'review' marks elements the classifier cannot place yet.",
+    "description": "Which size each kind of text in an example takes. Sizes follow from what an element is, not from where it sits. the examples lint (apps/docs/build/templates.mjs) will classify each element by the 'identify' rule and check its size against this table; a rendered pass will check rows, hierarchy and icon pairing. Every row is decided; 'review' marks elements the classifier cannot place yet.",
     "kinds": [
       {
         "kind": "control",

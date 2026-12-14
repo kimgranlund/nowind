@@ -7,7 +7,7 @@
 // request), its runtime copy and the components manifest (manifests/). For nowind-ui, packages/nowind-ui/: dist/ (a copy
 // of core's, with the purge, the build plugins and the lint from packages/tools/src in dist/js/), README.md, CHANGELOG.md
 // and examples/brand.css.
-// Run it after a2ui.mjs, tokens.mjs and templates.py, which write the catalogs, the tokens and the class and component manifests.
+// Run it after a2ui.mjs, tokens.mjs and templates.mjs, which write the catalogs, the tokens and the class and component manifests.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, cpSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,7 +75,7 @@ for (const [from, to] of [["purge.mjs", "nowind.purge.mjs"], ["lint.mjs", "nowin
 }
 
 // The catalogs and the components manifest go with the runtime: copies of what tooling/build/a2ui.mjs and
-// apps/docs/build/templates.py write into packages/catalogs/dist/, since jsDelivr serves only the package's own tarball and the
+// apps/docs/build/templates.mjs write into packages/catalogs/dist/, since jsDelivr serves only the package's own tarball and the
 // bundle loads ../nowind.catalog.runtime.json beside itself.
 const catalog = JSON.parse(read("packages/catalogs/dist/nowind.catalog.json"));
 for (const n of ["nowind.catalog.json", "nowind.catalog.runtime.json"]) putA2ui(n, read(`packages/catalogs/dist/${n}`));

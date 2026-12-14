@@ -248,13 +248,13 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
     const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
     const roles = drawn("apps/docs/docs/roles.html"), mats = drawn("apps/docs/docs/materials.html");
-    if (!roles.h.includes('href="../../packages/core/generated/roles.css"')) errors.push(`apps/docs/docs/roles.html: doesn't link packages/core/generated/roles.css, so its previews draw nothing. Fix: classes_page in apps/docs/build/templates.py.`);
-    else if (roles.h.indexOf('href="../../packages/core/generated/roles.css"') < roles.h.indexOf('href="../../packages/core/generated/nowind.css"')) errors.push(`apps/docs/docs/roles.html: links packages/core/generated/roles.css before packages/core/generated/nowind.css, so a core utility beats a role class on the same element. Fix: doc_page's packs slot in apps/docs/build/templates.py.`);
+    if (!roles.h.includes('href="../../packages/core/generated/roles.css"')) errors.push(`apps/docs/docs/roles.html: doesn't link packages/core/generated/roles.css, so its previews draw nothing. Fix: classes_page in apps/docs/build/templates.mjs.`);
+    else if (roles.h.indexOf('href="../../packages/core/generated/roles.css"') < roles.h.indexOf('href="../../packages/core/generated/nowind.css"')) errors.push(`apps/docs/docs/roles.html: links packages/core/generated/roles.css before packages/core/generated/nowind.css, so a core utility beats a role class on the same element. Fix: doc_page's packs slot in apps/docs/build/templates.mjs.`);
     const undrawn = packs.roles.filter((c) => !roles.used.has(c));
-    if (undrawn.length) errors.push(`apps/docs/docs/roles.html: draws no preview for ${undrawn.slice(0, 5).map((c) => "." + c).join(", ")}${undrawn.length > 5 ? ` and ${undrawn.length - 5} more` : ""}, so no review renders it. Fix: ROLE_PREVIEW in apps/docs/build/templates.py.`);
+    if (undrawn.length) errors.push(`apps/docs/docs/roles.html: draws no preview for ${undrawn.slice(0, 5).map((c) => "." + c).join(", ")}${undrawn.length > 5 ? ` and ${undrawn.length - 5} more` : ""}, so no review renders it. Fix: ROLE_PREVIEW in apps/docs/build/templates.mjs.`);
     const reliefs = [...readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8").matchAll(/\.(relief-[\w-]+)/g)].map((m) => m[1]);
     const unshown = [...new Set(reliefs)].filter((c) => !mats.used.has(c));
-    if (unshown.length) errors.push(`apps/docs/docs/materials.html: shows no part with ${unshown.map((c) => "." + c).join(", ")}. Fix: MATERIAL_DEMOS["reliefs"] in apps/docs/build/templates.py.`);
+    if (unshown.length) errors.push(`apps/docs/docs/materials.html: shows no part with ${unshown.map((c) => "." + c).join(", ")}. Fix: MATERIAL_DEMOS["reliefs"] in apps/docs/build/templates.mjs.`);
     const reset = readFileSync(join(root, "packages/core/generated/reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
     const siteJs = readFileSync(join(root, "apps/docs/shared/site.js"), "utf8");
     for (const n of ["6", "7", "8", "9", "10", "11"]) {
@@ -374,7 +374,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
   // in tooling/build/packages.mjs) and at files the package they name ships.
   {
     const packages = [...PACKAGES.filter(({ dir }) => existsSync(join(root, "packages", dir, "package.json"))).map(({ dir, name }) => [name, `packages/${dir}/package.json`, `packages/${dir}/`])];
-    for (const page of ["README.md", ...PACKAGES.map(({ dir }) => `packages/${dir}/README.md`), "apps/docs/index.html", "apps/docs/build/templates.py"]) {
+    for (const page of ["README.md", ...PACKAGES.map(({ dir }) => `packages/${dir}/README.md`), "apps/docs/index.html", "apps/docs/build/templates.mjs"]) {
       if (!existsSync(join(root, page))) continue;
       const text = readFileSync(join(root, page), "utf8");
       if (/cdn\.jsdelivr\.net\/gh\/kimgranlund\/nowind@/.test(text)) errors.push(`${page}: links the GitHub copy on jsDelivr. Fix: link the npm package, https://cdn.jsdelivr.net/npm/nowind-ui@<version>/….`);
@@ -444,16 +444,16 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     errors.push(`packages/tools/src/plugins.mjs --self-test: ${fails.slice(0, 3).join("; ") || String(e.stderr || e.message).trim().split("\n").pop()}. Fix: packages/tools/src/plugins.mjs, so a build plugin's output is the purge command's.`);
   }
 
-  // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.py --lint lists any role class.
+  // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
   try {
-    execFileSync("python3", [join(root, "apps", "docs", "build", "templates.py"), "--lint"], { cwd: root, encoding: "utf8" });
+    execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8" });
   } catch (e) {
     const lines = String(e.stdout || "").split("\n").filter(Boolean);
     if (lines.length) errors.push(...lines);
-    else errors.push(`apps/docs/build/templates.py --lint failed: ${String(e.stderr || e.message).trim().split("\n").pop()}`);
+    else errors.push(`apps/docs/build/templates.mjs --lint failed: ${String(e.stderr || e.message).trim().split("\n").pop()}`);
   }
 
-  // 6b. The page lint (templates.py --lint-file) passes a page written with recipes, expanding them to
+  // 6b. The page lint (templates.mjs --lint-file) passes a page written with recipes, expanding them to
   // their stacks, and still catches a real fault in one.
   {
     const dir = mkdtempSync(join(tmpdir(), "nowind-lintfile-"));
@@ -462,24 +462,24 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const bad = page('<button class="btn btn-primary h-nested"><span>Save</span></button>');
     const gap = page('<div class="flex border-b border-neutral-6" role="tablist"><button role="tab" aria-selected="true" class="inline-flex items-center h-control px-control gap-gutter border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-12 text-base font-medium rounded-none"><span>Profile</span></button></div>');
     writeFileSync(join(dir, "good.html"), good); writeFileSync(join(dir, "bad.html"), bad); writeFileSync(join(dir, "gap.html"), gap);
-    const lint = (f) => { try { execFileSync("python3", [join(root, "apps", "docs", "build", "templates.py"), "--lint-file", join(dir, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }); return ""; } catch (e) { return (e.stdout || "") + (e.stderr || "") || "failed"; } };
+    const lint = (f) => { try { execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint-file", join(dir, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }); return ""; } catch (e) { return (e.stdout || "") + (e.stderr || "") || "failed"; } };
     const g = lint("good.html"), b = lint("bad.html");
-    if (g) errors.push(`templates.py --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expand_recipes in apps/docs/build/templates.py.`);
-    if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.py --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaults_gap_audit in apps/docs/build/templates.py must see the author's own classes.");
-    if (!b) errors.push("templates.py --lint-file: passes a page whose btn also carries h-nested. Fix: the page lint must expand recipes before the geometry rules run.");
+    if (g) errors.push(`templates.mjs --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expandRecipes in packages/tools/src/lint.mjs.`);
+    if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.mjs --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaultsGapAudit in packages/tools/src/lint.mjs must see the author's own classes.");
+    if (!b) errors.push("templates.mjs --lint-file: passes a page whose btn also carries h-nested. Fix: the page lint must expand recipes before the geometry rules run.");
     const packBody = '<main class="p-surface"><div class="p-md rounded-md border"><button class="inline-flex items-center control-sm rounded-control-sm border"><span>Save</span></button></div></main>';
     const links = (k) => k.map((x) => `<link rel="stylesheet" href="dist/nowind.${x}.min.css">`).join("");
     writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles", "shorthands"])}</head><body>${packBody}</body></html>`);
     writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head>${links(["shorthands"])}</head><body>${packBody}</body></html>`);
     const pk = lint("packs.html");
-    if (pk) errors.push(`templates.py --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: _LINKED and named_to_numeric in apps/docs/build/templates.py.`);
-    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.py --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in lint_examples.");
+    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: _LINKED in apps/docs/build/templates.mjs and namedToNumeric in packages/tools/src/lint.mjs.`);
+    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in lint_examples in apps/docs/build/templates.mjs.");
     rmSync(dir, { recursive: true, force: true });
   }
 
   // 6c. The JS lint (packages/tools/src/lint.mjs, shipped as dist/js/nowind.lint.mjs) passes the good fixtures, reports each
-  // finding its bad fixtures mark (an "expect: rule" comment on the line), finds in the TSX what it finds in the HTML
-  // with the same markup, and says on the HTML what templates.py --lint-file says, so the port can't drift.
+  // finding its bad fixtures mark (an "expect: rule" comment on the line), and finds in the TSX what it finds in the HTML
+  // with the same markup. The docs lint (templates.mjs --lint-file) runs on the same rules, so the two can't drift.
   {
     const fx = join(root, "packages/tools/fixtures/lint");
     const where = (f) => `packages/tools/fixtures/lint/${f}`;
@@ -508,24 +508,6 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
       const a = found["bad.html"].map(full).sort(), b = found["bad.tsx"].map(full).sort();
       const diff = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
       if (diff.length) errors.push(`packages/tools/src/lint.mjs: reads bad.tsx unlike bad.html, the same markup: ${diff[0].slice(0, 200)}. Fix: the JSX reader in packages/tools/src/lint.mjs.`);
-    }
-    const py = (f) => { try { return { code: 0, out: execFileSync("python3", [join(root, "apps", "docs", "build", "templates.py"), "--lint-file", join(fx, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }) }; } catch (e) { return { code: e.status, out: String(e.stdout || "") }; } };
-    const good = py("good.html");
-    if (good.code || /^note: /m.test(good.out)) errors.push(`templates.py --lint-file: flags the good fixture ${where("good.html")}: ${good.out.split("\n")[0].slice(0, 200)}. Fix: the fixture, so both lints pass it.`);
-    if (found["bad.html"]) {
-      const path = join(fx, "bad.html"), theirs = [];
-      for (const line of py("bad.html").out.split("\n").filter(Boolean)) {
-        const note = line.startsWith(`note: ${path}: `), body = line.slice(note ? `note: ${path}: `.length : `${path}: `.length);
-        const tagged = /^(step-by-job|on-solid|on-state|variant-attribute): ([\s\S]*)$/.exec(body);
-        if (note) theirs.push(`defaults ${body}`);
-        else if (tagged) theirs.push(`${tagged[1]} ${tagged[2]}`);
-        else if (/ both set [\w -]+; which wins depends on stylesheet order/.test(body)) theirs.push(`same-property ${body}`);
-        else if (/^class \S+ is (not in the bundle|in the \w+ pack)/.test(body)) theirs.push(`undefined-class ${body}`);
-        else errors.push(`templates.py --lint-file: reports on ${where("bad.html")} what packages/tools/src/lint.mjs doesn't port: ${line.slice(0, 200)}. Fix: keep the fixture to the ported rules.`);
-      }
-      const ours = found["bad.html"].map((x) => `${x.rule} ${x.message}`);
-      const diff = [...theirs.filter((x) => !ours.includes(x)).map((x) => `only templates.py: ${x}`), ...ours.filter((x) => !theirs.includes(x)).map((x) => `only packages/tools/src/lint.mjs: ${x}`)];
-      if (diff.length) errors.push(`packages/tools/src/lint.mjs: differs from templates.py --lint-file on ${where("bad.html")}: ${diff[0].slice(0, 220)}. Fix: port the change to packages/tools/src/lint.mjs.`);
     }
   }
 
@@ -742,7 +724,7 @@ console.log(cut.join(" "));`;
 }
 
 // The files the checks are made of: a change to any runs every break under --since.
-const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.py", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs"];
+const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.mjs", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs"];
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
@@ -751,21 +733,21 @@ const BREAKS = [
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
-  ["built-from slug that no entry has", "apps/docs/build/pattern_docs.py", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
-  ["entry without a release", "apps/docs/build/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
+  ["built-from slug that no entry has", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
+  ["entry without a release", "apps/docs/build/block_docs.mjs", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
   ["playground session naming a missing context source", "apps/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
   ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
   ["variant on a derived value its function doesn't make", "packages/components/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
-  ["full-size control inside a table's frame", "apps/docs/build/pattern_docs.py", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
-  ["card spacing its text and controls at one text step", "apps/docs/build/component_docs.py", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
+  ["full-size control inside a table's frame", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
+  ["card spacing its text and controls at one text step", "apps/docs/build/component_docs.mjs", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
-  ["docs example the recipe can't make", "apps/docs/build/component_docs.py", (s) => s.replace('h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
+  ["docs example the recipe can't make", "apps/docs/build/component_docs.mjs", (s) => s.replace('h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
   ["pattern tree naming a missing child", "packages/patterns/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
   ["pattern tree using a component its docs entry doesn't name", "packages/patterns/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
   ["widget tree whose root is the wrong size", "packages/patterns/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
   ["card stacking its parts with a gap", "packages/components/components/card.json", (s) => s.replace('"p-6 rounded-md border space-y-4"', '"flex flex-col gap-4 p-6 rounded-md border"'), "card: gap gap-4"],
-  ["example style setting a property that isn't data", "apps/docs/build/component_docs.py", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
+  ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["block tree embedding a pattern its docs entry doesn't name", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
   ["title spaced from its supporting line", "packages/patterns/patterns/settings-section.json", (s) => s.replace('"id": "head",\n      "component": "column",\n      "gap": "3xs",', '"id": "head",\n      "component": "column",\n      "gap": "md",'), "a title and its supporting line are one group"],
   ["section holding content straight", "packages/patterns/blocks/stats-band.json", (s) => s.replace('"component": "container"', '"component": "column"'), "a Section is a band and holds Containers"],
@@ -792,7 +774,6 @@ const BREAKS = [
   ["an A2UI styles peer made required", "packages/a2ui/package.json", (s) => s.replace('"optional": true', '"optional": false'), "packages/a2ui/package.json: the @nowind-ui/core peer must be optional"],
   ["A2UI runtime back in nowind-ui's files", "packages/nowind-ui/package.json", (s) => s.replace('"dist/js/",', '"dist/js/",\n    "dist/nowind.catalog.json",'), "packages/nowind-ui/package.json: ships dist/nowind.catalog.json, which moved to @nowind-ui/a2ui"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
-  ["lint drifting from the Python lint", "packages/tools/src/lint.mjs", (s) => s.replace("(use opacity-70, which follows its colour)", "(use opacity-70)"), "differs from templates.py --lint-file"],
   ["purge that keeps an unused class", "packages/tools/src/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
   ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],
@@ -844,16 +825,16 @@ const BREAKS = [
   ["oval round marker", "apps/docs/components.html", (s) => s.replace(/size-6 p-0 shrink-0 rounded-full border-2/, "p-1 shrink-0 rounded-full border-2"), "so it is an oval"],
   ["control gap from the space scale", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-8 px-4 )/, "$1gap-xs "), "control: gap gap-xs"],
   ["control sized by padding", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-4\b/, "$1py-3 px-4"), "<button> is sized by padding"],
-  ["text padding at an icon edge", "apps/docs/build/component_docs.py", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-accent-1-9", "py-3 px-4 rounded-md bg-accent-1-9"), "pads its icon edge like a text edge"],
+  ["text padding at an icon edge", "apps/docs/build/component_docs.mjs", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-accent-1-9", "py-3 px-4 rounded-md bg-accent-1-9"), "pads its icon edge like a text edge"],
   ["page CSS reusing a Nowind class", "apps/docs/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
-  ["text trigger off the geometry contract", "apps/docs/build/component_docs.py", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
+  ["text trigger off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
   ["site text trigger without its corner", "apps/docs/specimen.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
   ["class that doesn't exist in a role demo", "apps/docs/components.html", (s) => s.replace('relief-ground bg-neutral-1 border border-neutral-2 space-y-4">', 'relief-ground bg-neutral-1 border border-neutral-2 space-y-nope">'), "class space-y-nope is not in the bundle"],
   ["frame border step on a control", "apps/docs/components.html", (s) => s.replace("border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8", "border border-neutral-2 hover:border-accent-1-7 focus-within:border-accent-1-8"), "border border-neutral-2 (borders take"],
   ["quiet text inside a chosen row", "apps/docs/components.html", (s) => s.replace('<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document', '<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
-  ["icon row with no alignment", "apps/docs/build/component_docs.py", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex gap-1'), "an icon leads a row of text with no alignment"],
-  ["scroll-state variant with no container", "apps/docs/build/component_docs.py", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],
-  ["first-line row at another size", "apps/docs/build/component_docs.py", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
+  ["icon row with no alignment", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex gap-1'), "an icon leads a row of text with no alignment"],
+  ["scroll-state variant with no container", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],
+  ["first-line row at another size", "apps/docs/build/component_docs.mjs", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
   ["hover that keeps the text colour", "apps/docs/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
   ["public token removed without a deprecation", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
   ["input dropped from its manifest's marks", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],

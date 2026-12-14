@@ -1,5 +1,5 @@
-// Pattern docs data for apps/docs/build/templates.py: one entry per pattern, a composition of components that answers one task
-// (sign in, change a setting, filter a list). Same shape as component_docs.py, plus "components": the component slugs it
+// Pattern docs data for apps/docs/build/templates.mjs: one entry per pattern, a composition of components that answers one task
+// (sign in, change a setting, filter a list). Same shape as component_docs.mjs, plus "components": the component slugs it
 // is built from, linked from its page. Utility classes only.
 
 import { BTN, BTN_PRIMARY, BTN_SECONDARY, BOX, BARE, CARD, GHOST_ICON, response_actions, trace_step, trace_rolled, composer, otp, drawn, CONTROLS_SCRIPT } from "./component_docs.mjs";

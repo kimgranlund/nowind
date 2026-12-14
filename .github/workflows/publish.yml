@@ -26,10 +26,6 @@ jobs:
       - name: npm with trusted publishing
         run: npm install -g npm@^11.5.1
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
       # The steps whose id starts with build run locally too: tooling/checks/workflows.mjs.
       - name: Check the tag matches every package's version
         id: build-tag

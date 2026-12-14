@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Lint: the author rules of the examples lint (python3 apps/docs/build/templates.py --lint-file) for HTML, JSX and TSX, with no
-// dependencies: only Node's own modules, so it runs from a copy (dist/js/nowind.lint.mjs) with nothing installed.
+// Lint: the one lint, for authors' HTML, JSX and TSX, with no dependencies: only Node's own modules, so it runs from a copy
+// (dist/js/nowind.lint.mjs) with nothing installed. The docs lint (node apps/docs/build/templates.mjs --lint and
+// --lint-file) runs on the same rules: its exports are at "The docs lint's rules" below.
 //
 //   node nowind.lint.mjs <files or folders…> [--packs roles,shorthands,recipes] [--json]
 //
@@ -45,13 +46,15 @@ const meets = (a, b) => { for (const x of a) if (b.has(x)) return true; return f
 // (the control) keep the old control classes beside the numeric ones; sm and lg are md scaled by their height, one class
 // (control-sm, control-square-sm) or the numeric ones (h-7 px-3.5 rounded-3.5, h-9 px-4.5 rounded-4.5).
 const S = (...a) => new Set(a);
+const union = (...sets) => new Set(sets.flatMap((x) => [...x]));
+const minus = (a, b) => new Set([...a].filter((x) => !b.has(x)));
 const LADDER = {
   xs: { h: S("h-nested", "h-6", "min-h-6"), sq: S("size-nested", "size-6"), pad: S("px-nested", "px-2.5", "ps-2.5", "pe-2.5", "ps-0", "pe-0", "p-0"), gap: S("gap-0"), r: S("rounded-inner", "rounded-xs") },
   md: { h: S("h-control", "h-8", "min-h-8"), sq: S("size-control", "size-8"), pad: S("px-control", "px-4", "ps-4", "pe-4", "ps-1", "pe-1", "ps-0", "pe-0", "p-0"), gap: S("gap-1"), r: S("rounded-sm") },
   sm: { h: S("control-sm", "h-7", "min-h-7"), sq: S("control-square-sm", "size-7"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-3.5", "ps-3.5", "pe-3.5"), gap: S("gap-1"), r: S("rounded-control-sm", "rounded-3.5") },
   lg: { h: S("control-lg", "h-9", "min-h-9"), sq: S("control-square-lg", "size-9"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-4.5", "ps-4.5", "pe-4.5"), gap: S("gap-1"), r: S("rounded-control-lg", "rounded-4.5") },
 };
-const SMALL = LADDER.xs.h.union(LADDER.xs.sq);
+const SMALL = union(LADDER.xs.h, LADDER.xs.sq);
 const SIZED = new Set(Object.values(LADDER).flatMap((v) => [...v.h, ...v.sq]));
 const SQUARE = new Set(Object.values(LADDER).flatMap((v) => [...v.sq]));
 const OLD_SIZED = S("h-nested", "size-nested", "h-control", "size-control");
@@ -838,7 +841,7 @@ export function markupRules(html, where, { examples = false } = {}) {
   // full-size controls in one row.
   const stack = [[]];
   let rows = 0;
-  const LARGER = SIZED.difference(SMALL);
+  const LARGER = minus(SIZED, SMALL);
   walkDocs(html, {
     start(t, attrs) {
       let cls = split(attrs.class);
@@ -996,8 +999,8 @@ export function geometryAudit(sources) {
       if (subset(["px-0", "border-0", "bg-transparent"], toks) && ["button", "summary"].includes(t)) return "text trigger";
       if (toks.has("h-full")) return "item in a control box";
       if (meets(SMALL)) return "small control";
-      for (const z of ["sm", "lg"]) if (meets(LADDER[z].h.union(LADDER[z].sq))) return `control ${z}`;
-      if (t === "summary" && !meets(LADDER.md.h.union(LADDER.md.sq))) return null;
+      for (const z of ["sm", "lg"]) if (meets(union(LADDER[z].h, LADDER[z].sq))) return `control ${z}`;
+      if (t === "summary" && !meets(union(LADDER.md.h, LADDER.md.sq))) return null;
       if (role === "tab" || toks.has("border-b-2")) return "tab";
       return "control";
     }
@@ -1015,19 +1018,19 @@ export function geometryAudit(sources) {
     return null;
   }
   // kind: [allowed height, allowed padding, allowed gap, allowed corner]; null means any, an empty set none.
-  const L = LADDER, U = (a, ...b) => a.union(S(...b));
+  const L = LADDER, U = (a, ...b) => union(a, b);
   const RULES = {
-    control: [L.md.h.union(L.md.sq), L.md.pad, U(L.md.gap, "gap-gutter"), S("rounded-sm", "rounded-full", "rounded-none")],
+    control: [union(L.md.h, L.md.sq), L.md.pad, U(L.md.gap, "gap-gutter"), S("rounded-sm", "rounded-full", "rounded-none")],
     "text trigger": [S("h-control", "h-8"), S("px-0"), S("gap-gutter-half", "gap-0.5"), S("rounded-xs")],
     tab: [S("h-control", "h-8"), U(L.md.pad, "px-control"), S("gap-gutter", "gap-1"), S("rounded-none", "rounded-t-sm")],
     "control in a cell": [null, S(), S("gap-gutter-half", "gap-0.5"), S()],
     "field box": [L.md.h, U(L.md.pad, "pe-0"), U(L.md.gap, "gap-gutter"), S("rounded-sm")],
     "small control": [SMALL, L.xs.pad, U(L.xs.gap, "gap-gutter-half"), S("rounded-inner", "rounded-xs", "rounded-full")],
-    "control sm": [L.sm.h.union(L.sm.sq), L.sm.pad, U(L.sm.gap, "gap-gutter"), U(L.sm.r, "rounded-full")],
-    "control lg": [L.lg.h.union(L.lg.sq), L.lg.pad, U(L.lg.gap, "gap-gutter"), U(L.lg.r, "rounded-full")],
+    "control sm": [union(L.sm.h, L.sm.sq), L.sm.pad, U(L.sm.gap, "gap-gutter"), U(L.sm.r, "rounded-full")],
+    "control lg": [union(L.lg.h, L.lg.sq), L.lg.pad, U(L.lg.gap, "gap-gutter"), U(L.lg.r, "rounded-full")],
     "item in a control box": [S("h-full"), U(L.xs.pad, "ps-0", "pe-0", "ps-1", "pe-1", "pe-3.5", "px-3.5"), S("gap-gutter-half", "gap-0", "gap-0.5"), S("rounded-inner")],
     "control box": [L.md.h, S(), S(), S("rounded-sm")],
-    badge: [SMALL.difference(S("size-6", "size-nested")), S("px-nested", "px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"), S(), S("rounded-full")],
+    badge: [minus(SMALL, S("size-6", "size-nested")), S("px-nested", "px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"), S(), S("rounded-full")],
     "round marker": [SQUARE, S("p-0"), null, S("rounded-full")],
     keycap: [S("h-nested", "h-6"), S("px-1"), S(), S("rounded-2xs", "rounded-3")],
     card: [null, S("p-6", "p-0"), S(), S("rounded-md")],

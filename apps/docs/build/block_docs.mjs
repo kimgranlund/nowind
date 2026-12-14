@@ -1,5 +1,5 @@
-// Block docs data for apps/docs/build/templates.py: one entry per block, a whole section of a page (a hero, a footer, an app
-// shell) put together from the components and patterns. Same shape as pattern_docs.py: "components" and "patterns" are
+// Block docs data for apps/docs/build/templates.mjs: one entry per block, a whole section of a page (a hero, a footer, an app
+// shell) put together from the components and patterns. Same shape as pattern_docs.mjs: "components" and "patterns" are
 // the slugs it is built from, linked from its page. Utility classes only.
 
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, GHOST_ICON, BOX, BARE } from "./component_docs.mjs";

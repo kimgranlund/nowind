@@ -163,7 +163,7 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
    ```
 
    Its source is [`packages/a2ui/src/a2ui.js`](packages/a2ui/src/a2ui.js), with its types in [`packages/a2ui/src/a2ui.d.ts`](packages/a2ui/src/a2ui.d.ts).
-5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `python3 apps/docs/build/templates.py --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
+5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `node apps/docs/build/templates.mjs --lint-file page.html` from a clone. Each finding names the element, the rule and the fix.
 
 Rules that keep generated markup on the system:
 
@@ -447,10 +447,10 @@ Each is generated from its utility stack and checked to render the same in every
 Nowind's own examples are held to a set of contracts: one size for each kind of text, one geometry for each kind of part, a palette step for each job, and state variants that can fire. Run the same checks on your markup, by hand or as the last step of generating it:
 
 ```bash
-python3 apps/docs/build/templates.py --lint-file page.html
+node apps/docs/build/templates.mjs --lint-file page.html
 ```
 
-The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Python 3 and nothing else.
+The linter lives in the repository, not in the CSS you link: clone it (`git clone https://github.com/kimgranlund/nowind`) and run the command from the clone, with any path to your page. It needs Node 18 or later and nothing else.
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
 
@@ -469,7 +469,7 @@ It reports `file:line: [rule] message. Fix: …` and exits 1 on any finding:
 - **variant-attribute**: an on-state variant without the attribute that fires it (`pressed:` without `aria-pressed`).
 - **step-by-job**, **on-solid** and **on-state**: a palette step off its job, text on a solid that isn't its contrast token, and grey text in a row that turns solid when chosen.
 
-Notes (`[defaults]`, never a failure) name what a partly styled button or field takes from the element defaults. Recipes count as the stacks they stand for, as above. In JSX it reads `className` and `class` strings, template literals and the string arguments of `clsx`, `cn`, `classnames`, `twMerge` and `cx`. A class inside a condition (`small && "h-6"`, a ternary in a template, an object key) is checked on its own but never paired with another, so `cn("h-8", small && "h-6")` passes; a class a template fills in (`` `fg-${tone}-11` ``) and any expression it can't read (a variable, a ternary) are skipped and counted in the summary, and so are variants on a component (`<Button>`) or an element with spread props, whose attributes it can't see. `--json` prints the findings as data, and `import { lint } from "nowind-ui/lint"` runs it on a string. It holds the rules above only; the full page lint (sizes, geometry, names, rhythm) is the Python one.
+Notes (`[defaults]`, never a failure) name what a partly styled button or field takes from the element defaults. Recipes count as the stacks they stand for, as above. In JSX it reads `className` and `class` strings, template literals and the string arguments of `clsx`, `cn`, `classnames`, `twMerge` and `cx`. A class inside a condition (`small && "h-6"`, a ternary in a template, an object key) is checked on its own but never paired with another, so `cn("h-8", small && "h-6")` passes; a class a template fills in (`` `fg-${tone}-11` ``) and any expression it can't read (a variable, a ternary) are skipped and counted in the summary, and so are variants on a component (`<Button>`) or an element with spread props, whose attributes it can't see. `--json` prints the findings as data, and `import { lint } from "nowind-ui/lint"` runs it on a string. It holds the rules above only; the full page lint (sizes, geometry, names, rhythm) is `node apps/docs/build/templates.mjs --lint-file`, which runs these rules and those on the same engine.
 
 ### In VS Code
 
