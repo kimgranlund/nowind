@@ -15,8 +15,9 @@ import { fileURLToPath } from "node:url";
 import { dirname, join, relative } from "node:path";
 import { tmpdir, availableParallelism } from "node:os";
 import { execFileSync, execFile } from "node:child_process";
-import { validate } from "../../scripts/schema.mjs";
+import { validate } from "../../packages/components/lib/schema.mjs";
 import { checkContracts } from "./contracts.mjs";
+import { PACKAGES } from "../build/packages.mjs";
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -40,7 +41,7 @@ const ownCss = (root) => [
 // Companion suffixes (--{role}--line-height) are named on their own in prose; they are not tokens.
 const COMPANIONS = new Set(["line-height", "font-weight", "font-family", "letter-spacing", "font-variant-numeric", "text-transform", "font-style", "font-variant-ligatures"]);
 
-// What nowind-a2ui (a2ui/) ships from a2ui/dist, and nowind-ui no longer does.
+// What @nowind-ui/a2ui (packages/a2ui/) ships from packages/a2ui/dist, and nowind-ui no longer does.
 const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
   "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
 
@@ -84,7 +85,6 @@ const GENERATED = [
   "generated/nowind.defaults.manifest.json",
   ...readdirSync(join(repo, "site", "docs")).filter((n) => n.endsWith(".html")).map((n) => `site/docs/${n}`),
   "site/shared/search.json",
-  "generated/components.manifest.json",
   "generated/classes.manifest.json",
   "site/index.html",
   "site/components.html",
@@ -95,9 +95,9 @@ const GENERATED = [
   "site/playground/a2ui/index.html",
   "site/playground/geometry/index.html",
   "site/playground/studio/index.html",
-  "contracts/a2ui.catalog.json",
+  ...["a2ui.catalog.json", "nowind.catalog.json", "nowind.catalog.runtime.json", "components.manifest.json"].map((n) => `packages/catalogs/dist/${n}`),
   ...["nowind.lens.js", "nowind.purge.mjs", "nowind.plugins.mjs", "nowind.plugins.d.ts", "nowind.lint.mjs"].map((n) => `dist/js/${n}`),
-  ...A2UI_FILES.map((n) => `a2ui/dist/${n}`),
+  ...A2UI_FILES.map((n) => `packages/a2ui/dist/${n}`),
   "dist/manifests/index.json",
   "dist/vscode/nowind.html-data.json",
   "generated/nowind.tokens.json", "dist/nowind.tokens.json",
@@ -248,13 +248,13 @@ function check(root) {
   {
     // A sortable table sorts its cells by what they say: durations by length, figures by size, so a queue sorted by
     // waiting time puts 2 h 40 min above 48 min.
-    const probe = `import { compareCells } from ${JSON.stringify(join(root, "site", "shared", "a2ui.js"))};
+    const probe = `import { compareCells } from ${JSON.stringify(join(root, "packages", "a2ui", "src", "a2ui.js"))};
 console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["\u20ac1.2M", "\u20ac950k", "9", "1,284"], ["99.98%", "100%", "\u22123.5%"]].map((l) => l.sort(compareCells))));`;
     const want = JSON.stringify([["31 min", "48 min", "1 h 05 min", "2 h 40 min"], ["9", "1,284", "\u20ac950k", "\u20ac1.2M"], ["\u22123.5%", "99.98%", "100%"]]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`site/shared/a2ui.js: a sortable table sorts its cells out of order (${got}, not ${want}). Fix: compareCells, so durations and figures sort by their value.`);
-    } catch (e) { errors.push(`site/shared/a2ui.js: compareCells couldn't run (${e.message.split("\n")[0]}).`); }
+      if (got !== want) errors.push(`packages/a2ui/src/a2ui.js: a sortable table sorts its cells out of order (${got}, not ${want}). Fix: compareCells, so durations and figures sort by their value.`);
+    } catch (e) { errors.push(`packages/a2ui/src/a2ui.js: compareCells couldn't run (${e.message.split("\n")[0]}).`); }
   }
   const rel = (p) => relative(root, p);
 
@@ -294,8 +294,8 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     const exempt = [...(defaultsCss.split("\n").find((l) => l.includes("min-block-size") && l.includes("[class*=\"min-h-\"]")) || "").matchAll(/\[class([~*^])="([^"]+)"\]/g)];
     const isExempt = (cls) => exempt.some(([, op, v]) => op === "~" ? cls.split(/\s+/).includes(v) : op === "^" ? cls.startsWith(v) : cls.includes(v));
     const partEl = new Map();
-    for (const f of readdirSync(join(root, "contracts", "components"))) {
-      const c = JSON.parse(readFileSync(join(root, "contracts", "components", f), "utf8"));
+    for (const f of readdirSync(join(root, "packages", "components", "components"))) {
+      const c = JSON.parse(readFileSync(join(root, "packages", "components", "components", f), "utf8"));
       const walk = (p) => { for (const r of c.recipes || []) if (r.part === p.part) partEl.set(r.name, p.element); (p.children || []).forEach((k) => typeof k === "object" && walk(k)); };
       walk(c.root);
     }
@@ -428,11 +428,11 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     }
   }
 
-  // CDN links point at the npm packages (cdn.jsdelivr.net/npm/nowind-ui@X/…, and nowind-a2ui@X/… for the runtime) and
-  // at files the package they name ships.
+  // CDN links point at the npm packages (cdn.jsdelivr.net/npm/nowind-ui@X/…, and @nowind-ui/<dir>@X/… for each package
+  // in tooling/build/packages.mjs) and at files the package they name ships.
   {
-    const packages = [["nowind-ui", "package.json", ""], ["nowind-a2ui", "a2ui/package.json", "a2ui/"]];
-    for (const page of ["README.md", "a2ui/README.md", "site/index.html", "scripts/templates.py"]) {
+    const packages = [["nowind-ui", "package.json", ""], ...PACKAGES.filter(({ dir }) => existsSync(join(root, "packages", dir, "package.json"))).map(({ dir, name }) => [name, `packages/${dir}/package.json`, `packages/${dir}/`])];
+    for (const page of ["README.md", ...PACKAGES.map(({ dir }) => `packages/${dir}/README.md`), "site/index.html", "scripts/templates.py"]) {
       if (!existsSync(join(root, page))) continue;
       const text = readFileSync(join(root, page), "utf8");
       if (/cdn\.jsdelivr\.net\/gh\/kimgranlund\/nowind@/.test(text)) errors.push(`${page}: links the GitHub copy on jsDelivr. Fix: link the npm package, https://cdn.jsdelivr.net/npm/nowind-ui@<version>/….`);
@@ -440,7 +440,7 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
         if (!existsSync(join(root, file))) continue;
         const pkg = JSON.parse(readFileSync(join(root, file), "utf8"));
         const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
-        for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name}@[^/]+\\/([^"'\`)\\s<&]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
+        for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name.replace(/[./]/g, "\\$&")}@[^/]+\\/([^"'\`)\\s<&]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
       }
     }
   }
@@ -643,24 +643,24 @@ console.log(cut.join(" "));`;
     }
   }
 
-  // 9. Component contracts (contracts/components/*.json) pass their schema and themselves, render lint-clean in every
+  // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
-  if (existsSync(join(root, "contracts", "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  if (existsSync(join(root, "packages", "components", "components"))) { try { errors.push(...checkContracts(root)); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
 
   // 7. AGENTS.md and the folder contracts name every file in the repo (by path, glob or directory), and every path they
   // name exists. A folder contract (CONTEXT.md, INSTRUCTIONS.md, CONTRIBUTING.md, or a package root's AGENTS.md) names
   // files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
-  // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but a package root has an
-  // AGENTS.md or CLAUDE.md.
+  // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but the root has an
+  // AGENTS.md or CLAUDE.md (every package under packages/ has a CONTEXT.md).
   {
-    const PACKAGE_ROOTS = ["a2ui"];
+    const PACKAGE_ROOTS = [];
     const mdFiles = (dir) => readdirSync(join(root, dir)).flatMap((n) => {
       const p = dir ? `${dir}/${n}` : n;
       if (statSync(join(root, p)).isDirectory()) return n.startsWith(".") || n === "node_modules" || n === "review" ? [] : mdFiles(p);
       return n.endsWith(".md") ? [p] : [];
     });
     const nested = mdFiles("").filter((p) => p.includes("/"));
-    for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root and a package root (${PACKAGE_ROOTS.join(", ")}) have an AGENTS.md or CLAUDE.md; put the folder's routes and rows in its CONTEXT.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
+    for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root has an AGENTS.md or CLAUDE.md; put the folder's routes and rows in its CONTEXT.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
     const contracts = nested.filter((p) => /(^|\/)(CONTEXT|INSTRUCTIONS|CONTRIBUTING)\.md$/.test(p) || PACKAGE_ROOTS.some((d) => p === `${d}/AGENTS.md`));
     const parse = (name) => {
       const text = readFileSync(join(root, name), "utf8");
@@ -683,7 +683,8 @@ console.log(cut.join(" "));`;
     const home = (f) => docs.filter((d) => d.name.endsWith("CONTEXT.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...["site", "scripts", "tooling/build", "tooling/checks", "tooling/release", "evals", "src", "src/theme", "generated", "generated/theme", "dist", "examples", "a2ui"].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...["site", "scripts", "tooling/build", "tooling/checks", "tooling/release", "evals", "src", "src/theme", "generated", "generated/theme", "dist", "examples", "packages",
+        ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
     for (const d of docs) for (const r of d.refs) {
@@ -708,22 +709,34 @@ console.log(cut.join(" "));`;
     for (const t of targets) if (!existsSync(join(root, t))) errors.push(`package.json: names ${t}, which doesn't exist. Fix: the path, or the script that writes it.`);
     // The A2UI runtime, catalogs and components manifest ship in nowind-a2ui, not here.
     const moved = A2UI_FILES.map((n) => `dist/${n}`);
-    for (const t of [...leaves(pkg.exports), ...(pkg.files || [])]) if (moved.includes(t.replace(/^\.\//, ""))) errors.push(`package.json: ships ${t}, which moved to nowind-a2ui (a2ui/). Fix: drop it from nowind-ui's files and exports.`);
-    for (const k of Object.keys(pkg.exports || {})) if (/^\.\/(a2ui|catalog)/.test(k)) errors.push(`package.json: exports ${k}, which moved to nowind-a2ui (a2ui/). Fix: drop it; import from nowind-a2ui.`);
-    for (const m of moved) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to nowind-a2ui (a2ui/dist). Fix: delete it; node tooling/build/runtime.mjs writes a2ui/dist.`);
+    for (const t of [...leaves(pkg.exports), ...(pkg.files || [])]) if (moved.includes(t.replace(/^\.\//, ""))) errors.push(`package.json: ships ${t}, which moved to @nowind-ui/a2ui (packages/a2ui/). Fix: drop it from nowind-ui's files and exports.`);
+    for (const k of Object.keys(pkg.exports || {})) if (/^\.\/(a2ui|catalog)/.test(k)) errors.push(`package.json: exports ${k}, which moved to @nowind-ui/a2ui (packages/a2ui/). Fix: drop it; import from @nowind-ui/a2ui.`);
+    for (const m of moved) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to @nowind-ui/a2ui (packages/a2ui/dist). Fix: delete it; node tooling/build/runtime.mjs writes packages/a2ui/dist.`);
 
-    // nowind-a2ui: the same version as nowind-ui, which it names as an optional peer, the same repository in a2ui/, no
-    // dependencies, and every path it exports or ships exists.
-    const a2 = existsSync(join(root, "a2ui", "package.json")) ? JSON.parse(readFileSync(join(root, "a2ui", "package.json"), "utf8")) : null;
-    if (!a2) errors.push("a2ui/package.json: missing. Fix: nowind-a2ui ships the A2UI runtime from a2ui/.");
-    else {
-      if (a2.name !== "nowind-a2ui") errors.push(`a2ui/package.json: name ${a2.name}, but the npm package is nowind-a2ui.`);
-      if (a2.version !== pkg.version) errors.push(`a2ui/package.json: version ${a2.version}, but nowind-ui is ${pkg.version}. Fix: the two packages release together; tooling/release/release.mjs sets both.`);
-      if (a2.peerDependencies?.["nowind-ui"] !== pkg.version) errors.push(`a2ui/package.json: its nowind-ui peer is ${a2.peerDependencies?.["nowind-ui"]}, but nowind-ui is ${pkg.version}. Fix: tooling/release/release.mjs sets it.`);
-      if (!a2.peerDependenciesMeta?.["nowind-ui"]?.optional) errors.push("a2ui/package.json: the nowind-ui peer must be optional (peerDependenciesMeta), since the CSS may come from a link.");
-      if (a2.repository?.url !== pkg.repository?.url || a2.repository?.directory !== "a2ui") errors.push(`a2ui/package.json: repository must be ${pkg.repository?.url} with directory a2ui, or npm's provenance check fails the publish.`);
-      if (a2.dependencies && Object.keys(a2.dependencies).length) errors.push("a2ui/package.json: has dependencies; nowind-a2ui has none.");
-      for (const t of [...leaves(a2.exports), ...(a2.files || [])].filter((t) => !t.includes("*"))) if (!existsSync(join(root, "a2ui", t))) errors.push(`a2ui/package.json: names ${t}, which doesn't exist in a2ui/. Fix: the path, or node tooling/build/runtime.mjs.`);
+  }
+
+  // Every package under packages/ (tooling/build/packages.mjs): its name, the version every package shares (the newest
+  // release in the changelog), the exact repository URL provenance needs with its own folder, every range on another
+  // of Nowind's packages at that version, every path it exports, ships or runs, and a copy of the root's LICENSE.
+  {
+    const released = /^## (\d+\.\d+\.\d+) \(/m.exec(readFileSync(join(root, "CHANGELOG.md"), "utf8"))?.[1];
+    const url = "git+https://github.com/kimgranlund/nowind.git";
+    const ours = new Set([...PACKAGES.map((p) => p.name), "nowind-ui"]);
+    const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
+    const license = readFileSync(join(root, "LICENSE"));
+    for (const { dir, name } of PACKAGES) {
+      const at = `packages/${dir}`, file = `${at}/package.json`;
+      if (!existsSync(join(root, at))) continue;
+      if (!existsSync(join(root, file))) { errors.push(`${file}: missing. Fix: every folder under packages/ is a package (tooling/build/packages.mjs names it ${name}).`); continue; }
+      const p = JSON.parse(readFileSync(join(root, file), "utf8"));
+      if (p.name !== name) errors.push(`${file}: name ${p.name}, but tooling/build/packages.mjs names it ${name}.`);
+      if (p.version !== released) errors.push(`${file}: version ${p.version}, but the newest release in CHANGELOG.md is ${released}. Fix: every package shares the version; tooling/release/release.mjs sets it.`);
+      if (p.repository?.url !== url || p.repository?.directory !== at) errors.push(`${file}: repository must be ${url} with directory ${at}, or npm's provenance check fails the publish.`);
+      for (const k of ["dependencies", "peerDependencies"]) for (const [dep, range] of Object.entries(p[k] || {})) if (ours.has(dep) && range !== released) errors.push(`${file}: depends on ${dep} ${range}, but every package is ${released}. Fix: set it to ${released}; tooling/release/release.mjs sets every range with the version.`);
+      const targets = [p.style, p.types, ...Object.values(p.bin || {}), ...leaves(p.exports), ...(p.files || [])].filter((t) => t && !t.includes("*"));
+      for (const t of targets) if (!existsSync(join(root, at, t))) errors.push(`${file}: names ${t}, which doesn't exist in ${at}/. Fix: the path, or the script that writes it (tooling/build/CONTEXT.md).`);
+      if (!existsSync(join(root, at, "LICENSE")) || !readFileSync(join(root, at, "LICENSE")).equals(license)) errors.push(`${at}/LICENSE: isn't a copy of LICENSE. Fix: copy it.`);
+      if (dir === "a2ui" && !p.peerDependenciesMeta?.["@nowind-ui/core"]?.optional) errors.push(`${file}: the @nowind-ui/core peer must be optional (peerDependenciesMeta), since the CSS may come from a link.`);
     }
   }
 
@@ -760,7 +773,7 @@ console.log(cut.join(" "));`;
 }
 
 // The files the checks are made of: a change to any runs every break under --since.
-const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "tooling/checks/contracts.mjs", "scripts/schema.mjs", "scripts/render.mjs", "scripts/purge.mjs", "scripts/plugins.mjs"];
+const SELF_TEST_CHECKERS = ["tooling/checks/check.mjs", "scripts/templates.py", "scripts/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "scripts/purge.mjs", "scripts/plugins.mjs"];
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 const BREAKS = [
@@ -773,40 +786,42 @@ const BREAKS = [
   ["entry without a release", "scripts/block_docs.py", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
   ["playground session naming a missing context source", "site/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
   ["playground context source cut at its maxChars", "site/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
-  ["variant on a derived value its function doesn't make", "contracts/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
+  ["variant on a derived value its function doesn't make", "packages/components/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
   ["full-size control inside a table's frame", "scripts/pattern_docs.py", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
   ["card spacing its text and controls at one text step", "scripts/component_docs.py", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
   ["playground gateway off its schema", "site/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["docs example the recipe can't make", "scripts/component_docs.py", (s) => s.replace('h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
-  ["pattern tree naming a missing child", "contracts/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
-  ["pattern tree using a component its docs entry doesn't name", "contracts/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
+  ["pattern tree naming a missing child", "packages/patterns/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
+  ["pattern tree using a component its docs entry doesn't name", "packages/patterns/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
   ["manifest naming a missing token inside var()", "src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
-  ["widget tree whose root is the wrong size", "contracts/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
-  ["card stacking its parts with a gap", "contracts/components/card.json", (s) => s.replace('"p-6 rounded-md border space-y-4"', '"flex flex-col gap-4 p-6 rounded-md border"'), "card: gap gap-4"],
+  ["widget tree whose root is the wrong size", "packages/patterns/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
+  ["card stacking its parts with a gap", "packages/components/components/card.json", (s) => s.replace('"p-6 rounded-md border space-y-4"', '"flex flex-col gap-4 p-6 rounded-md border"'), "card: gap gap-4"],
   ["example style setting a property that isn't data", "scripts/component_docs.py", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
-  ["block tree embedding a pattern its docs entry doesn't name", "contracts/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
-  ["title spaced from its supporting line", "contracts/patterns/settings-section.json", (s) => s.replace('"id": "head",\n      "component": "column",\n      "gap": "3xs",', '"id": "head",\n      "component": "column",\n      "gap": "md",'), "a title and its supporting line are one group"],
-  ["section holding content straight", "contracts/blocks/stats-band.json", (s) => s.replace('"component": "container"', '"component": "column"'), "a Section is a band and holds Containers"],
-  ["gap between stacked sections", "contracts/blocks/call-to-action.json", (s) => s.replace('"gap": "none"', '"gap": "md"'), "Sections stack with no gap"],
-  ["page title at a section title's size", "contracts/patterns/page-header.json", (s) => s.replace('"variant": "page"', '"variant": "title"'), "names the page, over"],
-  ["stats one per row on a phone", "contracts/blocks/dashboard.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
-  ["stat label too long for a phone's half row", "contracts/blocks/dashboard.json", (s) => s.replace('"label": "Invoices"', '"label": "Invoices this quarter"'), "wraps on a phone, where two Stats share a row"],
-  ["table cells sorted as plain text", "scripts/chart-geometry.mjs", (s) => s.replace("if (x !== null && y !== null) return x - y;", ""), "sorts its cells out of order"],
-  ["headline stats two to a phone's row", "contracts/blocks/stats-band.json", (s) => s.replace('"phone": "1",', '"phone": "2",'), "which a phone's half row can't hold"],
-  ["table primary column without stack", "contracts/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
-  ["shell column region that always shows", "contracts/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
-  ["block tree changing a node its pattern lacks", "contracts/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
-  ["contract variant without a class set", "contracts/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",', ""), "has no class set for tone=soft"],
-  ["hand-edited A2UI catalog", "contracts/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "a2ui.catalog.json: differs"],
-  ["pseudo part drawn by a class the contract doesn't render", "contracts/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
-  ["contract off the shared schema", "contracts/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
-  ["don't its rule doesn't flag", "contracts/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
-  ["alternative that isn't a component", "contracts/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
-  ["contract since that disagrees with its docs entry", "contracts/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
+  ["block tree embedding a pattern its docs entry doesn't name", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
+  ["title spaced from its supporting line", "packages/patterns/patterns/settings-section.json", (s) => s.replace('"id": "head",\n      "component": "column",\n      "gap": "3xs",', '"id": "head",\n      "component": "column",\n      "gap": "md",'), "a title and its supporting line are one group"],
+  ["section holding content straight", "packages/patterns/blocks/stats-band.json", (s) => s.replace('"component": "container"', '"component": "column"'), "a Section is a band and holds Containers"],
+  ["gap between stacked sections", "packages/patterns/blocks/call-to-action.json", (s) => s.replace('"gap": "none"', '"gap": "md"'), "Sections stack with no gap"],
+  ["page title at a section title's size", "packages/patterns/patterns/page-header.json", (s) => s.replace('"variant": "page"', '"variant": "title"'), "names the page, over"],
+  ["stats one per row on a phone", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
+  ["stat label too long for a phone's half row", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"label": "Invoices"', '"label": "Invoices this quarter"'), "wraps on a phone, where two Stats share a row"],
+  ["table cells sorted as plain text", "packages/components/lib/chart-geometry.mjs", (s) => s.replace("if (x !== null && y !== null) return x - y;", ""), "sorts its cells out of order"],
+  ["headline stats two to a phone's row", "packages/patterns/blocks/stats-band.json", (s) => s.replace('"phone": "1",', '"phone": "2",'), "which a phone's half row can't hold"],
+  ["table primary column without stack", "packages/patterns/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
+  ["shell column region that always shows", "packages/patterns/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
+  ["block tree changing a node its pattern lacks", "packages/patterns/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
+  ["contract variant without a class set", "packages/components/components/button.json", (s) => s.replace('"soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-accent-1-12",', ""), "has no class set for tone=soft"],
+  ["hand-edited A2UI catalog", "packages/catalogs/dist/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "packages/catalogs/dist/a2ui.catalog.json: differs"],
+  ["pseudo part drawn by a class the contract doesn't render", "packages/components/components/carousel.json", (s) => s.replace('"utility": "scroll-markers"', '"utility": "scroll-dots"'), "which no part of the contract renders"],
+  ["contract off the shared schema", "packages/components/components/button.json", (s) => s.replace('"type": "string",\n      "required": true', '"type": "text",\n      "required": true'), "must be one of string"],
+  ["don't its rule doesn't flag", "packages/components/components/button.json", (s) => s.replace('"label": "Publish",\n          "tone": "primary"', '"label": "Publish",\n          "tone": "secondary"'), "doesn't flag it"],
+  ["alternative that isn't a component", "packages/components/components/link.json", (s) => s.replace('"use": "breadcrumbs"', '"use": "breadcrumb-trail"'), "isn't a component or pattern"],
+  ["contract since that disagrees with its docs entry", "packages/components/components/card.json", (s) => s.replace('"since": "0.6.0"', '"since": "0.5.0"'), "but its docs entry says"],
   ["manifest names an undefined token", "src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
-  ["runtime copy out of step", "a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../scripts/render.mjs"'), "a2ui/dist/js/a2ui.js: differs from what the scripts write"],
-  ["A2UI package version out of step with nowind-ui", "a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "a2ui/package.json: version 0.0.1, but nowind-ui is"],
-  ["A2UI runtime back in nowind-ui's files", "package.json", (s) => s.replace('"dist/js/",', '"dist/js/",\n    "dist/nowind.catalog.json",'), "package.json: ships dist/nowind.catalog.json, which moved to nowind-a2ui"],
+  ["runtime copy out of step", "packages/a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../components/lib/render.mjs"'), "packages/a2ui/dist/js/a2ui.js: differs from what the scripts write"],
+  ["A2UI package version out of step with nowind-ui", "packages/a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/a2ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
+  ["an internal range off the shared version", "packages/a2ui/package.json", (s) => s.replace(/"@nowind-ui\/catalogs": "[^"]+"/, '"@nowind-ui/catalogs": "0.0.1"'), "packages/a2ui/package.json: depends on @nowind-ui/catalogs 0.0.1"],
+  ["an A2UI styles peer made required", "packages/a2ui/package.json", (s) => s.replace('"optional": true', '"optional": false'), "packages/a2ui/package.json: the @nowind-ui/core peer must be optional"],
+  ["A2UI runtime back in nowind-ui's files", "package.json", (s) => s.replace('"dist/js/",', '"dist/js/",\n    "dist/nowind.catalog.json",'), "package.json: ships dist/nowind.catalog.json, which moved to @nowind-ui/a2ui"],
   ["lint that drops a rule", "scripts/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
   ["lint drifting from the Python lint", "scripts/lint.mjs", (s) => s.replace("(use opacity-70, which follows its colour)", "(use opacity-70)"), "differs from templates.py --lint-file"],
   ["purge that keeps an unused class", "scripts/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "scripts/purge.mjs --self-test"],
@@ -814,7 +829,7 @@ const BREAKS = [
   ["build plugin that misses Nowind's renamed layers", "scripts/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "scripts/plugins.mjs --self-test"],
   ["token purge that drops a token another reads", "scripts/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "scripts/purge.mjs --self-test"],
   ["package version out of step with the changelog", "package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "package.json: version 0.0.1"],
-  ["link address typed as a plain string", "contracts/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
+  ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
   ["roles declared on the root alone", "src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["hand-edited generated file", "generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "generated/nowind.css: differs from what the scripts write"],
   ["file no entry names", "site/unlisted.html", () => "<!doctype html>\n", "site/unlisted.html: neither AGENTS.md nor a contract of its folder names it"],
@@ -822,7 +837,7 @@ const BREAKS = [
   ["a build script no contract names", "tooling/build/stray.mjs", () => "export {};\n", "tooling/build/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["file named only by another folder's contract", [["site/stray.html", () => "<!doctype html>\n"], ["scripts/CONTEXT.md", (s) => s + "\n`site/stray.html` is named here.\n"]], null, "site/stray.html: neither AGENTS.md nor a contract of its folder names it"],
   ["folder contract naming a missing path", "scripts/CONTEXT.md", (s) => s + "\n`scripts/missing.mjs` is named here.\n", "scripts/CONTEXT.md: names scripts/missing.mjs, which doesn't exist"],
-  ["folder contract no route reaches", "contracts/schema/CONTEXT.md", () => "# contracts/schema\n", "contracts/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
+  ["folder contract no route reaches", "packages/components/schema/CONTEXT.md", () => "# packages/components/schema\n", "packages/components/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
   ["nested entry file", "site/AGENTS.md", () => "# site\n", "site/AGENTS.md: a nested entry file"],
   ["small control beside full-size ones", "site/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
   ["padding beside an icon cell", "site/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],

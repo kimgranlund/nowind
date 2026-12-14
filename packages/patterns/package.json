@@ -1,0 +1,46 @@
+{
+  "name": "@nowind-ui/patterns",
+  "version": "0.47.0",
+  "description": "Nowind's pattern, block and widget contracts: component trees built from @nowind-ui/components, with their schemas.",
+  "keywords": [
+    "design-system",
+    "patterns",
+    "contracts",
+    "nowind"
+  ],
+  "homepage": "https://kimgranlund.github.io/nowind/",
+  "bugs": {
+    "url": "https://github.com/kimgranlund/nowind/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimgranlund/nowind.git",
+    "directory": "packages/patterns"
+  },
+  "license": "MIT",
+  "author": "Kim Granlund",
+  "type": "module",
+  "exports": {
+    "./patterns/*": "./patterns/*",
+    "./blocks/*": "./blocks/*",
+    "./widgets/*": "./widgets/*",
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "patterns/",
+    "blocks/",
+    "widgets/",
+    "schema/"
+  ],
+  "dependencies": {
+    "@nowind-ui/components": "0.47.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

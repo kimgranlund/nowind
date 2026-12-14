@@ -18,10 +18,11 @@ Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules
 | Change a check, the review or the studio eval | [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md) | Before the first edit in `tooling/checks/` or `evals/`, or when a check fails |
 | Change a shipped tool, the docs builder or the dev server | [`scripts/CONTEXT.md`](scripts/CONTEXT.md) | Before the first edit in `scripts/` |
 | Change what the packages ship or how they publish | [`tooling/release/CONTEXT.md`, Packaging](tooling/release/CONTEXT.md#packaging) | Before editing `package.json` or `.github/workflows/publish.yml` |
-| Change a contract or the A2UI catalog | [`contracts/CONTEXT.md`](contracts/CONTEXT.md), then [`contracts/CONTRIBUTING.md`](contracts/CONTRIBUTING.md) | Before the first edit in `contracts/` |
+| Change a contract | [`packages/components/CONTEXT.md`](packages/components/CONTEXT.md) or [`packages/patterns/CONTEXT.md`](packages/patterns/CONTEXT.md), then [`packages/components/CONTRIBUTING.md`](packages/components/CONTRIBUTING.md) | Before the first edit in `packages/components/` or `packages/patterns/` |
+| Change the A2UI catalogs | [`packages/catalogs/CONTEXT.md`](packages/catalogs/CONTEXT.md) | Before the first edit in `packages/catalogs/` |
 | Write an example, a page or the site's chrome | [`site/CONTEXT.md`](site/CONTEXT.md), then [`site/INSTRUCTIONS.md`](site/INSTRUCTIONS.md) | Before the first edit in `site/`, a contract's classes or a `scripts/*_docs.py` snippet |
 | Add a docs page or a playground project | [`site/CONTRIBUTING.md`](site/CONTRIBUTING.md) | Doing one |
-| Change the `nowind-a2ui` package | [`a2ui/AGENTS.md`](a2ui/AGENTS.md), its own entry | Before the first edit in `a2ui/` |
+| Change the A2UI runtime | [`packages/a2ui/CONTEXT.md`](packages/a2ui/CONTEXT.md) | Before the first edit in `packages/a2ui/` |
 | Cut a release | [`tooling/release/CONTEXT.md`, Releasing](tooling/release/CONTEXT.md#releasing) | The owner asks for one |
 
 ## Files at the root
@@ -61,7 +62,7 @@ Run the scripts in the order [`tooling/build/CONTEXT.md`, After a change](toolin
 
 Every change updates, in the same commit, what describes it:
 
-- **Manifests.** A hand-written manifest changes with its CSS. A generated one (`generated/nowind.manifest.json`, `generated/components.manifest.json`, the typography, space, shadow, motion and materials manifests) changes through its script's text, never by hand.
+- **Manifests.** A hand-written manifest changes with its CSS. A generated one (`generated/nowind.manifest.json`, `packages/catalogs/dist/components.manifest.json`, the typography, space, shadow, motion and materials manifests) changes through its script's text, never by hand.
 - **Entry files.** `AGENTS.md`, or the folder contract that holds the row or rule, when a file, script, rule or naming pattern changes; `README.md` when how people use Nowind changes.
 - **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and `CHANGELOG.md` under `## Unreleased`.
 - **Checks.** A new rule gets a check in `tooling/checks/check.mjs` or the examples lint, and a self-test break that proves the check fires.

@@ -1,5 +1,5 @@
 // The A2UI runtime: draws a surface from A2UI messages with Nowind's component contracts. Each component a message
-// names is rendered by scripts/render.mjs from its contract (listed in contracts/a2ui.catalog.json), so a surface is
+// names is rendered by packages/components/lib/render.mjs from its contract (listed in packages/catalogs/dist/a2ui.catalog.json), so a surface is
 // made only of recipes the contracts check. Messages (A2UI's flat form):
 //   {createSurface: {surfaceId, catalogId: "nowind"}}
 //   {updateComponents: {surfaceId, components: [{id, component: "Button", label: "Send", action: {...}}, …]}}
@@ -9,13 +9,13 @@
 // component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
 // values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
-import { render, withChildren } from "../../scripts/render.mjs";
-import { validate } from "../../scripts/schema.mjs";
-import { compareCells } from "../../scripts/chart-geometry.mjs";
+import { render, withChildren } from "./render.mjs";
+import { validate } from "./schema.mjs";
+import { compareCells } from "./chart-geometry.mjs";
 
-export { cellValue, compareCells } from "../../scripts/chart-geometry.mjs";
+export { cellValue, compareCells } from "./chart-geometry.mjs";
 
-export async function loadCatalog(url = new URL("../../contracts/a2ui.catalog.json", import.meta.url)) {
+export async function loadCatalog(url = new URL("../nowind.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
   const contracts = {};
   // A contract is a file beside the catalog, or the contract itself (dist/nowind.catalog.json embeds them, one request).

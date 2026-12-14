@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const BADGE_TONES = { neutral: "neutral", accent: "accent-1", success: "success", warning: "warning", danger: "danger", info: "info" };
 
-// Button, field and card come from their contracts (contracts/components/*.json), so a recipe is the same
+// Button, field and card come from their contracts (packages/components/components/*.json), so a recipe is the same
 // class set the contract's recipe renders; the rest are defined here until their components have contracts.
 const fromContracts = Object.fromEntries(recipeClasses(root).map((r) => [r.name, r]));
 const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Error(`no contract lists the recipe ${name}`); return r; };

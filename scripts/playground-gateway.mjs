@@ -10,8 +10,8 @@
 import { readFile, stat } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { validate } from "./schema.mjs";
-import { childIds } from "./render.mjs";
+import { validate } from "../packages/components/lib/schema.mjs";
+import { childIds } from "../packages/components/lib/render.mjs";
 
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 

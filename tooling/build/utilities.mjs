@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadContracts } from "../checks/contracts.mjs";
-import { partClasses, withDefaults } from "../../scripts/render.mjs";
+import { partClasses, withDefaults } from "../../packages/components/lib/render.mjs";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -1046,7 +1046,7 @@ out.push("  .icon.animate-spin { animation: none; }");
 // nested-size mark, the accent when its slide is the current one. A parent scopes the anchor, so carousels don't share it.
 // A CSS carousel's keys and dots. Placement is here: the keys float over the scroller's inline ends, anchored to its
 // middle, where the neighbouring slides peek in (slides take 3/4 of the row), so they sit over a slide's edge, not its content. Their
-// look is the carousel contract's (contracts/components/carousel.json, pseudo): each is built from another contract's
+// look is the carousel contract's (packages/components/components/carousel.json, pseudo): each is built from another contract's
 // recipe (the keys from Button at size icon), with a class set per state and a glyph, so they follow the button recipe.
 out.push("  :where(:has(> .scroll-buttons)) { anchor-scope: --nw-carousel; }");
 out.push("  .scroll-buttons::scroll-button(*) { position: absolute; position-anchor: --nw-carousel; top: anchor(center); translate: 0 -50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-style: solid; line-height: 1; transition: opacity var(--motion-duration) var(--motion-easing), background-color var(--motion-duration) var(--motion-easing); }");

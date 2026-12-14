@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Component contracts (contracts/components/*.json, schemas in contracts/schema): checks each against its schema and itself, renders every
-// combination of its variant props and its examples through scripts/render.mjs and lints the result with the examples
+// Component contracts (packages/components/components/*.json, schemas in packages/components/schema and packages/patterns/schema): checks each against its schema and itself, renders every
+// combination of its variant props and its examples through packages/components/lib/render.mjs and lints the result with the examples
 // lint, and checks that every element in the component's docs examples that its recipe would render (same element,
 // all the part's base classes) is a combination the recipe can make. Also builds the recipes a contract
 // lists, for tooling/build/recipes.mjs.
@@ -10,17 +10,17 @@ import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { validate } from "../../scripts/schema.mjs";
-import { render, renderTree, parts, holds, childIds } from "../../scripts/render.mjs";
+import { validate } from "../../packages/components/lib/schema.mjs";
+import { render, renderTree, parts, holds, childIds } from "../../packages/components/lib/render.mjs";
 import { checkSurface } from "../../scripts/playground-gateway.mjs";
-import { DERIVE } from "../../scripts/chart-geometry.mjs";
+import { DERIVE } from "../../packages/components/lib/chart-geometry.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function loadContracts(root = defaultRoot) {
-  const dir = join(root, "contracts", "components");
+  const dir = join(root, "packages", "components", "components");
   return readdirSync(dir).filter((n) => n.endsWith(".json")).sort()
-    .map((n) => ({ file: `contracts/components/${n}`, contract: JSON.parse(readFileSync(join(dir, n), "utf8")) }));
+    .map((n) => ({ file: `packages/components/components/${n}`, contract: JSON.parse(readFileSync(join(dir, n), "utf8")) }));
 }
 
 // A recipe's from entry: base, prop.value, or prop|condition.value (size|!icon.md: the set for one condition), or literal classes.
@@ -81,7 +81,7 @@ const DRAWN_BY = { "form-controls": ["checkbox", "choice-group", "slider"], "sor
 // Layout and text primitives any pattern may use without naming them.
 const PRIMITIVES = new Set(["column", "row", "region", "grid", "section", "container", "heading", "text", "message", "divider", "list", "link", "icon", "image", "popover", "widget", "dots", "event"]);
 
-// A block's tree (contracts/blocks/{slug}.json) may embed a pattern: a node {id, pattern, set, drop} stands for that
+// A block's tree (packages/patterns/blocks/{slug}.json) may embed a pattern: a node {id, pattern, set, drop} stands for that
 // pattern's tree, its root taking the node's id and every other node the id prefixed with it (hero-f1). set changes a
 // pattern node's props by its id (null clears one), drop leaves nodes out (and whatever only they hold); the pattern's data moves under
 // the node's id, and every bound path in it with it (/email becomes /signup/email). The result is the flat list A2UI
@@ -91,7 +91,7 @@ export function expandBlock(block, patterns) {
   for (const n of block.tree) {
     if (!n.pattern) { nodes.push(n); continue; }
     const p = patterns[n.pattern];
-    if (!p) { problems.push(`node ${n.id} embeds ${n.pattern}, which is no pattern in contracts/patterns`); continue; }
+    if (!p) { problems.push(`node ${n.id} embeds ${n.pattern}, which is no pattern in packages/patterns/patterns`); continue; }
     const ids = new Set(p.tree.map((x) => x.id)), drop = new Set(n.drop || []);
     for (const k of [...Object.keys(n.set || {}), ...drop]) if (!ids.has(k)) problems.push(`node ${n.id}: pattern ${n.pattern} has no node ${k}`);
     if (drop.has("root")) problems.push(`node ${n.id}: drops the root of ${n.pattern}; embed something else instead`);
@@ -123,28 +123,28 @@ export function expandBlock(block, patterns) {
 }
 
 export function loadPatterns(root = defaultRoot) {
-  const dir = join(root, "contracts", "patterns");
+  const dir = join(root, "packages", "patterns", "patterns");
   let names = [];
   try { names = readdirSync(dir).filter((n) => n.endsWith(".json")).sort(); } catch { return {}; }
   return Object.fromEntries(names.map((n) => { const p = JSON.parse(readFileSync(join(dir, n), "utf8")); return [p.id, p]; }));
 }
 
-// The trees (contracts/patterns/{slug}.json and contracts/blocks/{slug}.json): each a component tree that renders,
+// The trees (packages/patterns/patterns/{slug}.json and packages/patterns/blocks/{slug}.json): each a component tree that renders,
 // passes the A2UI surface check the agent's surfaces pass (catalog schemas, ids, a root, bound paths with starting data),
 // reaches every node, and uses the components its docs entry names (through DRAWN_BY), and no others beyond the
 // primitives. A block also embeds exactly the patterns its docs entry names, and its own nodes, not the ones a pattern
 // brings, are what its components are matched against.
 export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, patterns = {}) {
   const errors = [];
-  const dir = join(root, "contracts", kind);
+  const dir = join(root, "packages", "patterns", kind);
   const docsFile = { blocks: "scripts/block_docs.py", widgets: "scripts/widget_docs.py" }[kind] || "scripts/pattern_docs.py";
   let files = [];
   try { files = readdirSync(dir).filter((n) => n.endsWith(".json")).sort(); } catch { return errors; }
-  const schema = JSON.parse(readFileSync(join(root, "contracts", "schema", `${{ blocks: "block", widgets: "widget" }[kind] || "pattern"}.schema.json`), "utf8"));
+  const schema = JSON.parse(readFileSync(join(root, "packages", "patterns", "schema", `${{ blocks: "block", widgets: "widget" }[kind] || "pattern"}.schema.json`), "utf8"));
   let catalog = null;
-  try { catalog = JSON.parse(readFileSync(join(root, "contracts", "a2ui.catalog.json"), "utf8")); } catch { errors.push("contracts/a2ui.catalog.json: missing. Fix: node tooling/build/a2ui.mjs"); }
+  try { catalog = JSON.parse(readFileSync(join(root, "packages", "catalogs", "dist", "a2ui.catalog.json"), "utf8")); } catch { errors.push("packages/catalogs/dist/a2ui.catalog.json: missing. Fix: node tooling/build/a2ui.mjs"); }
   for (const name of files) {
-    const file = `contracts/${kind}/${name}`;
+    const file = `packages/patterns/${kind}/${name}`;
     let item;
     try { item = JSON.parse(readFileSync(join(dir, name), "utf8")); } catch (e) { errors.push(`${file}: not JSON (${e.message}).`); continue; }
     const before = errors.length;
@@ -208,9 +208,10 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
 
 export function checkContracts(root = defaultRoot) {
   const errors = [];
-  const schemaDir = join(root, "contracts", "schema");
+  const schemaDir = join(root, "packages", "components", "schema");
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
-  const registry = Object.fromEntries(readdirSync(schemaDir).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(schemaDir, n), "utf8"))]));
+  // The schemas $ref each other by file name: the component and shared schemas in packages/components, the tree schemas in packages/patterns.
+  const registry = Object.fromEntries([schemaDir, join(root, "packages", "patterns", "schema")].flatMap((d) => readdirSync(d).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(d, n), "utf8"))])));
   const dumped = JSON.parse(execFileSync("python3", ["-c",
     "import json,sys;sys.path.insert(0,'scripts');from component_docs import COMPONENTS;from pattern_docs import PATTERNS;from block_docs import BLOCKS;from widget_docs import WIDGETS;print(json.dumps({'widgetDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in WIDGETS},'docs':{c['slug']:[c['html']]+[x['html'] for x in c.get('examples',[])] for c in COMPONENTS},'since':{c['slug']:c.get('since') for c in COMPONENTS},'patterns':[x['slug'] for x in PATTERNS],'patternDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[])} for x in PATTERNS},'blockDocs':{x['slug']:{'since':x.get('since'),'components':x.get('components',[]),'patterns':x.get('patterns',[])} for x in BLOCKS}}))"],
     { cwd: root, encoding: "utf8" }));
@@ -388,7 +389,7 @@ export function docsExtras(root = defaultRoot) {
   const byId = Object.fromEntries(all.map(({ contract }) => [contract.id, contract]));
   const out = {};
   // Each widget drawn at each size, for its docs page: the markup comes from the trees, never written twice.
-  const widgetDir = join(root, "contracts", "widgets");
+  const widgetDir = join(root, "packages", "patterns", "widgets");
   out._widgets = {};
   for (const name of existsSync(widgetDir) ? readdirSync(widgetDir).filter((n) => n.endsWith(".json")).sort() : []) {
     const w = JSON.parse(readFileSync(join(widgetDir, name), "utf8"));

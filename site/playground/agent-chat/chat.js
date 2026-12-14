@@ -143,7 +143,7 @@
       const box = el.querySelector("[data-trace]");
       if (!box || !steps.size) return;
       let lib, render;
-      try { [{ lib }, { render }] = await Promise.all([a2ui(), import(new URL("../../../scripts/render.mjs", here))]); } catch (e) {
+      try { [{ lib }, { render }] = await Promise.all([a2ui(), import(new URL("../../../packages/components/lib/render.mjs", here))]); } catch (e) {
         // Without the catalog the trace still says where the turn stands, as plain text.
         box.hidden = false; box.className = "ps-4 text-base fg-neutral-11"; box.textContent = [...steps.values()].at(-1).label;
         console.warn("trace: the catalog didn't load", e);
@@ -337,7 +337,7 @@
 
   // One load of the runtime and catalog, shared by every caller that asks while it is still loading.
   let a2uiLib = null;
-  const a2ui = () => (a2uiLib ||= import(new URL("../../shared/a2ui.js", here)).then(async (mod) => ({ lib: await mod.loadCatalog(), Surface: mod.Surface })).catch((e) => { a2uiLib = null; throw e; }));
+  const a2ui = () => (a2uiLib ||= import(new URL("../../../packages/a2ui/src/a2ui.js", here)).then(async (mod) => ({ lib: await mod.loadCatalog(), Surface: mod.Surface })).catch((e) => { a2uiLib = null; throw e; }));
 
   // The canvas's checks found something in a drawing: with a live gateway the findings go back to the agent as the next
   // turn, once the current one ends, so it redraws. Returns false in the replay, which has no agent to ask.

@@ -701,7 +701,7 @@ PATTERNS = [
 ]
 
 
-# Patterns drawn from their trees: the snippet is contracts/patterns/{slug}.json rendered by scripts/render.mjs, so the
+# Patterns drawn from their trees: the snippet is packages/patterns/patterns/{slug}.json rendered by packages/components/lib/render.mjs, so the
 # markup lives once, in the tree.
 from component_docs import drawn, CONTROLS_SCRIPT  # noqa: E402
 

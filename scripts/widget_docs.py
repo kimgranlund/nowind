@@ -1,5 +1,5 @@
 """Each widget (a glanceable card at three sizes): slug, the release it shipped in, name, Phosphor icon, group, summary,
-the components it is built from, and use and avoid. Its examples are its trees in contracts/widgets/{slug}.json, drawn by
+the components it is built from, and use and avoid. Its examples are its trees in packages/patterns/widgets/{slug}.json, drawn by
 tooling/checks/contracts.mjs at each size, so the markup is never written twice."""
 
 WIDGETS = [

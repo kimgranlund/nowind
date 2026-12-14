@@ -1,7 +1,7 @@
 // The design studio's canvas: a page of its own inside an iframe, so a surface meets a real viewport (its md: and lg:
 // classes answer to the canvas width) and its own colour scheme. The studio calls draw(), audit(), setLook() and
 // inspect() on this window, and hears what happens in it as messages (a wheel, a key, a pick, a double-click).
-import { loadCatalog, Surface } from "../../shared/a2ui.js";
+import { loadCatalog, Surface } from "../../../packages/a2ui/src/a2ui.js";
 
 const root = document.querySelector("[data-root]");
 const lib = await loadCatalog();

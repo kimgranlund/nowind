@@ -30,9 +30,9 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME#v}"
           pkg="$(node -p "require('./package.json').version")"
-          a2ui="$(node -p "require('./a2ui/package.json').version")"
+          a2ui="$(node -p "require('./packages/a2ui/package.json').version")"
           if [ "$tag" != "$pkg" ]; then echo "::error::Tag v$tag but package.json says $pkg"; exit 1; fi
-          if [ "$tag" != "$a2ui" ]; then echo "::error::Tag v$tag but a2ui/package.json says $a2ui"; exit 1; fi
+          if [ "$tag" != "$a2ui" ]; then echo "::error::Tag v$tag but packages/a2ui/package.json says $a2ui"; exit 1; fi
           echo "version=$pkg" >> "$GITHUB_ENV"
 
       - name: Skip a version already on npm
@@ -61,14 +61,14 @@ jobs:
 
       - name: List the nowind-a2ui tarball
         if: steps.seen.outputs.a2ui != 'yes'
-        working-directory: a2ui
+        working-directory: packages/a2ui
         run: npm pack --dry-run
 
       - name: Install the nowind-a2ui tarball and resolve every export
         if: steps.seen.outputs.a2ui != 'yes'
-        run: node tooling/checks/pack-smoke.mjs a2ui
+        run: node tooling/checks/pack-smoke.mjs packages/a2ui
 
       - name: Publish nowind-a2ui
         if: steps.seen.outputs.a2ui != 'yes'
-        working-directory: a2ui
+        working-directory: packages/a2ui
         run: npm publish --provenance --access public

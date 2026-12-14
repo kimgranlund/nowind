@@ -301,7 +301,7 @@ return { validate };
 })();
 
 const __render = (() => {
-// Renders a component contract (contracts/components/*.json) with props into Nowind markup: an HTML string, no DOM, so
+// Renders a component contract (packages/components/components/*.json) with props into Nowind markup: an HTML string, no DOM, so
 // it runs the same in node (tooling/checks/contracts.mjs) and in a browser (the playground). The contract's parts say what to
 // render; its variants pick classes by prop value. Small template forms, used in class, attrs and text:
 //   {prop}             the prop's value (escaped)
@@ -499,7 +499,7 @@ return { withDefaults, get, holds, partClasses, derived, render, parts, childIds
 })();
 
 // The A2UI runtime: draws a surface from A2UI messages with Nowind's component contracts. Each component a message
-// names is rendered by scripts/render.mjs from its contract (listed in contracts/a2ui.catalog.json), so a surface is
+// names is rendered by packages/components/lib/render.mjs from its contract (listed in packages/catalogs/dist/a2ui.catalog.json), so a surface is
 // made only of recipes the contracts check. Messages (A2UI's flat form):
 //   {createSurface: {surfaceId, catalogId: "nowind"}}
 //   {updateComponents: {surfaceId, components: [{id, component: "Button", label: "Send", action: {...}}, …]}}

@@ -223,7 +223,7 @@ const modeOf = (vals) => { const m = new Map(); for (const v of vals) m.set(v, (
 // sets the feature is one of the part's.
 const GEOM = /^-?(p[xysebt]?|ps|pe|pt|pb|rounded(-[se])?|gap|text|h|size)-/;
 const PARTS = (() => {
-  const out = [], dir = join(root, "contracts/components");
+  const out = [], dir = join(root, "packages/components/components");
   const strings = (x, acc) => { if (typeof x === "string") x.split(/\s+/).forEach((c) => c && acc.add(c)); else if (x && typeof x === "object") Object.values(x).forEach((v) => strings(v, acc)); return acc; };
   const walk = (id, x) => {
     if (Array.isArray(x)) return x.forEach((v) => walk(id, v));

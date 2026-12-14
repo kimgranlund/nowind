@@ -59,21 +59,21 @@ CALENDAR_DAYS = """    <button class="inline-flex items-center justify-center si
 GHOST_ICON = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11"
 
 
-# Components drawn from their contracts: the snippet is the contract's example rendered by scripts/render.mjs, so the
+# Components drawn from their contracts: the snippet is the contract's example rendered by packages/components/lib/render.mjs, so the
 # markup lives once, in the contract, and the docs, the A2UI catalog and the runtime draw the same thing.
 _DRAWN = None
 
 
 def drawn(cid, eid=None):
-    """The markup of contract cid's example eid, drawn by scripts/render.mjs; with no eid, pattern cid's tree."""
+    """The markup of contract cid's example eid, drawn by packages/components/lib/render.mjs; with no eid, pattern cid's tree."""
     global _DRAWN
     if _DRAWN is None:
         import json, os, subprocess
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        js = ("import {readdirSync, readFileSync} from 'node:fs'; import {render, renderTree} from './scripts/render.mjs'; const o = {}, byId = {};"
+        js = ("import {readdirSync, readFileSync} from 'node:fs'; import {render, renderTree} from './packages/components/lib/render.mjs'; const o = {}, byId = {};"
               "const read = (d) => readdirSync(d).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(readFileSync(d + '/' + n, 'utf8')));"
-              "for (const c of read('contracts/components')) { byId[c.id] = c; o[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)])); }"
-              "o._patterns = Object.fromEntries(read('contracts/patterns').map((p) => [p.id, renderTree(p.tree, byId, {prefix: 'doc-' + p.id + '-', data: p.data || {}})]));"
+              "for (const c of read('packages/components/components')) { byId[c.id] = c; o[c.id] = Object.fromEntries((c.examples || []).map((x) => [x.id, render(c, x.props)])); }"
+              "o._patterns = Object.fromEntries(read('packages/patterns/patterns').map((p) => [p.id, renderTree(p.tree, byId, {prefix: 'doc-' + p.id + '-', data: p.data || {}})]));"
               "process.stdout.write(JSON.stringify(o));")
         _DRAWN = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=root, capture_output=True, text=True, check=True).stdout)
     return _DRAWN["_patterns"][cid] if eid is None else _DRAWN[cid][eid]
@@ -1889,7 +1889,7 @@ COMPONENTS += [
 
 # Toolbar and Resizable split take their keys and drag from the A2UI runtime's controls(), the same code a surface runs.
 CONTROLS_SCRIPT = """<script type="module">
-import { controls } from "../shared/a2ui.js";
+import { controls } from "../../packages/a2ui/src/a2ui.js";
 controls(document);
 </script>"""
 

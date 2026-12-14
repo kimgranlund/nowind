@@ -6,8 +6,8 @@
 // components, and the next message changes only those. Each frame keeps its last versions (undo) and can be duplicated.
 // The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the toolbar), and it
 // is kept in localStorage, threads included, so a reload keeps your frames and their conversations.
-import { loadCatalog } from "../../shared/a2ui.js";
-import { render } from "../../../scripts/render.mjs";
+import { loadCatalog } from "../../../packages/a2ui/src/a2ui.js";
+import { render } from "../../../packages/components/lib/render.mjs";
 
 const board = document.querySelector("[data-board]");
 const world = board.querySelector("[data-world]");

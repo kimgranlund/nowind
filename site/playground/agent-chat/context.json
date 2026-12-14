@@ -19,7 +19,7 @@
       "label": "Component registry",
       "type": "database",
       "files": [
-        "generated/components.manifest.json"
+        "packages/catalogs/dist/components.manifest.json"
       ],
       "projection": "components",
       "maxChars": 120000,
@@ -49,7 +49,7 @@
       "label": "A2UI catalog",
       "type": "code",
       "files": [
-        "contracts/a2ui.catalog.json"
+        "packages/catalogs/dist/a2ui.catalog.json"
       ],
       "projection": "catalog",
       "maxChars": 180000,

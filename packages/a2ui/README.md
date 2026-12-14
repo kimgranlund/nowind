@@ -31,4 +31,4 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/nowind-a2ui@0
 
 `loadCatalog()` finds its catalog one folder up from the runtime, so keep `dist/` as it is. Pass the full catalog's URL to `loadCatalog` when a page needs the patterns, blocks and widgets.
 
-Its source is in the [Nowind repository](https://github.com/kimgranlund/nowind) (`site/shared/a2ui.js`); [CHANGELOG.md](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) lists what changed. MIT.
+Its source is in the [Nowind repository](https://github.com/kimgranlund/nowind) (`packages/a2ui/src/a2ui.js`); [CHANGELOG.md](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) lists what changed. MIT.

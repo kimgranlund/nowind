@@ -1423,7 +1423,7 @@ def blocks_index():
 
 
 def widgets_index():
-    return kind_index(WIDGETS, "w", "Widgets", f"{len(WIDGETS)} widgets, each a glanceable card (the weather, a metric, a calendar) at three sizes, small, medium and large, drawn from its component trees in contracts/widgets/. Every page shows the three sizes and links the components it uses.")
+    return kind_index(WIDGETS, "w", "Widgets", f"{len(WIDGETS)} widgets, each a glanceable card (the weather, a metric, a calendar) at three sizes, small, medium and large, drawn from its component trees in packages/patterns/widgets/. Every page shows the three sizes and links the components it uses.")
 
 
 def components_index():
@@ -2079,9 +2079,9 @@ def main():
                             "page": f"site/docs/{CLASS_PAGES[is_role(cat, k)][0]}#{class_id(k)}"} for cat, crows in read_classes() for k, decl in crows]}
     with open(os.path.join(site, "..", "generated/classes.manifest.json"), "w") as f:
         f.write(json.dumps(classes, indent=2, ensure_ascii=False) + "\n")
-    with open(os.path.join(site, "..", "generated/components.manifest.json"), "w") as f:
+    with open(os.path.join(site, "..", "packages/catalogs/dist/components.manifest.json"), "w") as f:
         f.write(json.dumps(comp, indent=2, ensure_ascii=False) + "\n")
-    print("wrote generated/components.manifest.json", len(comp["components"]), "components")
+    print("wrote packages/catalogs/dist/components.manifest.json", len(comp["components"]), "components")
 
 if "--behaviour-report" in sys.argv:
     g = behaviour_audit()

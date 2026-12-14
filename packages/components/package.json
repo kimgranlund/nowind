@@ -1,0 +1,41 @@
+{
+  "name": "@nowind-ui/components",
+  "version": "0.47.0",
+  "description": "Nowind's component contracts as data, their schemas, and the modules that render them: render, chart geometry and the JSON Schema validator. No dependencies.",
+  "keywords": [
+    "design-system",
+    "components",
+    "contracts",
+    "nowind"
+  ],
+  "homepage": "https://kimgranlund.github.io/nowind/",
+  "bugs": {
+    "url": "https://github.com/kimgranlund/nowind/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kimgranlund/nowind.git",
+    "directory": "packages/components"
+  },
+  "license": "MIT",
+  "author": "Kim Granlund",
+  "type": "module",
+  "exports": {
+    "./lib/*": "./lib/*",
+    "./components/*": "./components/*",
+    "./schema/*": "./schema/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "components/",
+    "schema/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

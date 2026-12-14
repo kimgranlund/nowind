@@ -33,7 +33,7 @@ Then check the result in `site/specimen.html` through the dev server (`node scri
 
 ## Manifests
 
-Manifests: [`generated/theme/theme.typography.manifest.json`](../generated/theme/theme.typography.manifest.json), [`generated/theme/theme.space.manifest.json`](../generated/theme/theme.space.manifest.json), [`generated/theme/theme.shadows.manifest.json`](../generated/theme/theme.shadows.manifest.json), [`generated/nowind.manifest.json`](../generated/nowind.manifest.json) and [`generated/components.manifest.json`](../generated/components.manifest.json) are written by their scripts; change the script, not the file. These are hand-written; update them in the same change as their CSS:
+Manifests: [`generated/theme/theme.typography.manifest.json`](../generated/theme/theme.typography.manifest.json), [`generated/theme/theme.space.manifest.json`](../generated/theme/theme.space.manifest.json), [`generated/theme/theme.shadows.manifest.json`](../generated/theme/theme.shadows.manifest.json), [`generated/nowind.manifest.json`](../generated/nowind.manifest.json) and [`packages/catalogs/dist/components.manifest.json`](../packages/catalogs/dist/components.manifest.json) are written by their scripts; change the script, not the file. These are hand-written; update them in the same change as their CSS:
 
 - [`src/theme/theme.colors.manifest.json`](theme/theme.colors.manifest.json): palettes, families, contrast, roles, and each library family's `solidLabel`.
 - [`src/theme/theme.geometry.manifest.json`](theme/theme.geometry.manifest.json): `--F` inputs, derived lengths, radius, container, breakpoints.

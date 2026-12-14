@@ -3,7 +3,8 @@
 // project sees. Every export resolves to a file that is there (a pattern export through each file the package ships
 // under it), every JavaScript export imports (a browser-only module may stop at a missing document or window), every command runs, every file package.json lists is in the tarball,
 // and the default stylesheet is the core. release.mjs runs it before it tags, and .github/workflows/publish.yml before
-// it publishes. Offline: the package has no dependencies, so npm installs the tarball alone.
+// it publishes. Offline: it also packs every package of tooling/build/packages.mjs the target's dependencies name,
+// recursively, and installs the tarballs together, so the target's own ranges resolve to this tree's packages.
 //   node tooling/checks/pack-smoke.mjs [package folder]   (default: the repository root)
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -11,8 +12,10 @@ import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { PACKAGES } from "../build/packages.mjs";
 
-const root = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
+const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const root = resolve(process.argv[2] || repo);
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const errors = [];
@@ -20,6 +23,16 @@ const work = realpathSync(mkdtempSync(join(tmpdir(), "nowind-pack-")));
 try {
   const packed = JSON.parse(execFileSync(npm, ["pack", "--json", "--pack-destination", work], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0];
   const shipped = new Set(packed.files.map((f) => f.path));
+  // The dependency closure: each package the target depends on that this repository holds, packed beside it.
+  const byName = new Map(PACKAGES.map((p) => [p.name, join(repo, "packages", p.dir)]));
+  const closure = [], todo = Object.keys(pkg.dependencies || {});
+  while (todo.length) {
+    const name = todo.shift();
+    if (!byName.has(name) || closure.includes(name)) continue;
+    closure.push(name);
+    todo.push(...Object.keys(JSON.parse(readFileSync(join(byName.get(name), "package.json"), "utf8")).dependencies || {}));
+  }
+  const tarballs = [join(work, packed.filename), ...closure.map((name) => join(work, JSON.parse(execFileSync(npm, ["pack", "--json", "--pack-destination", work], { cwd: byName.get(name), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }))[0].filename))];
   for (const entry of pkg.files || []) {
     const hit = entry.endsWith("/") ? [...shipped].some((f) => f.startsWith(entry)) : entry.includes("*") ? [...shipped].some((f) => new RegExp(`^${entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`).test(f)) : shipped.has(entry);
     if (!hit) errors.push(`files: ${entry} matches nothing in the tarball. Fix: build it (tooling/build/CONTEXT.md, After a change) or drop it from files.`);
@@ -27,7 +40,7 @@ try {
   const app = join(work, "app");
   execFileSync("mkdir", ["-p", app]);
   writeFileSync(join(app, "package.json"), JSON.stringify({ name: "smoke", private: true, type: "module" }));
-  execFileSync(npm, ["install", "--no-audit", "--no-fund", "--offline", "--ignore-scripts", "--omit=peer", join(work, packed.filename)], { cwd: app, stdio: ["ignore", "ignore", "pipe"] });
+  execFileSync(npm, ["install", "--no-audit", "--no-fund", "--offline", "--ignore-scripts", "--omit=peer", ...tarballs], { cwd: app, stdio: ["ignore", "ignore", "pipe"] });
   const installed = join(app, "node_modules", pkg.name);
   const require = createRequire(join(app, "index.js"));
   const files = (dir) => readdirSync(dir).flatMap((n) => statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)]);
@@ -67,7 +80,7 @@ try {
     if (!/usage/i.test(r)) errors.push(`bin ${name}: running it with no arguments printed no usage line.`);
   }
   if (pkg.style) { const s = join(installed, pkg.style); if (!existsSync(s) || !readFileSync(s, "utf8").startsWith("@layer")) errors.push(`style: ${pkg.style} isn't a Nowind stylesheet in the tarball.`); }
-  console.log(`pack smoke: ${pkg.name}@${pkg.version}, ${packed.entryCount} files, ${(packed.size / 1024).toFixed(0)} KiB packed; ${checked} export paths resolved`);
+  console.log(`pack smoke: ${pkg.name}@${pkg.version}, ${packed.entryCount} files, ${(packed.size / 1024).toFixed(0)} KiB packed; ${checked} export paths resolved${closure.length ? `; installed with ${closure.join(", ")}` : ""}`);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
