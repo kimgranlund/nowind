@@ -1,0 +1,300 @@
+#!/usr/bin/env node
+// The core package's checks: its CSS, tokens, manifests, the token interface and the Inter Field face. Usage:
+//   node packages/core/test/check.mjs                     check this repository
+//   node packages/core/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node packages/core/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
+// tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { repo, walk, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+
+const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
+
+// The CSS Nowind owns: everything except the copied colour library.
+const ownCss = (root) => [
+  join(root, "packages/core/src/theme.css"),
+  join(root, "packages/core/src/fonts.css"),
+  join(root, "packages/core/generated/reset.css"),
+  join(root, "packages/core/generated/defaults.css"),
+  join(root, "packages/core/generated/nowind.css"),
+  ...[join(root, "packages/core/src", "theme"), join(root, "packages/core/generated", "theme")].flatMap((d) => walk(d)).filter((p) => p.endsWith(".css") && !p.includes(`${join("theme", "colors-raw")}`)),
+  ...walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css")),
+];
+
+// Companion suffixes (--{role}--line-height) are named on their own in prose; they are not tokens.
+const COMPANIONS = new Set(["line-height", "font-weight", "font-family", "letter-spacing", "font-variant-numeric", "text-transform", "font-style", "font-variant-ligatures"]);
+
+// Inter Field (packages/core/src/fonts.css): Inter's latin file again with its ascent and descent raised by the same amount, so a field's
+// caret is as tall as its line and the baseline stays where Inter's is (ascent less descent stays Inter's).
+const INTER_SPREAD = 96.875 - 24.21875;
+export const fieldFace = (css) => (css.match(/@font-face\s*\{[^}]*font-family:\s*"Inter Field"[^}]*\}/) || [])[0];
+function fieldFaceErrors(themeCss) {
+  const face = fieldFace(themeCss);
+  if (!face) return ['packages/core/src/fonts.css: no "Inter Field" @font-face, which --font-field names. Fix: declare it after the import (packages/core/src/INSTRUCTIONS.md, Fonts).'];
+  const pct = (p) => Number((face.match(new RegExp(`${p}:\\s*([\\d.]+)%`)) || [])[1]);
+  const a = pct("ascent-override"), d = pct("descent-override"), out = [];
+  if (!(Math.abs(a - d - INTER_SPREAD) < 1e-6)) out.push(`packages/core/src/fonts.css: Inter Field's ascent-override (${a}%) less its descent-override (${d}%) isn't Inter's ${INTER_SPREAD}%, so typed text sits off the placeholder's baseline. Fix: raise both by the same amount.`);
+  if (!/src:\s*url\("https:\/\/fonts\.gstatic\.com\/s\/inter\/v\d+\/[\w-]+\.woff2"\)/.test(face)) out.push("packages/core/src/fonts.css: Inter Field's src isn't an Inter file on fonts.gstatic.com. Fix: pin the latin, normal Inter file Google's stylesheet serves.");
+  return out;
+}
+// Online (--font-link, which release.mjs runs): the file Google serves today for latin, normal Inter is the one Inter
+// Field pins, so a version bump at Google can't quietly drop fields back to the short caret.
+export function fieldFaceLinkErrors(themeCss, googleCss) {
+  const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
+  const block = googleCss.split("/* latin */").slice(1).map((b) => b.slice(0, b.indexOf("}"))).find((b) => /font-family:\s*'Inter';/.test(b) && /font-style:\s*normal/.test(b));
+  const served = block && (block.match(/url\(([^)]+)\)/) || [])[1];
+  if (!served) return ["packages/core/src/fonts.css: Google's stylesheet serves no latin, normal Inter file. Fix: check the font import URL."];
+  return served === pinned ? [] : [`packages/core/src/fonts.css: Inter Field pins ${pinned}, but Google now serves ${served} for latin Inter. Fix: pin the new file (and its unicode-range).`];
+}
+
+// A manifest pattern as a regular expression: {a,b} a set, {1..12} a number, -N a number, {palette}, {status} and {role}
+// the colour and type-role manifests' names, any other {name} one part. Null when nothing in it is fixed or bounded
+// (--{role} alone would match every token).
+function patternRegex(p, vocab) {
+  let bounded = false;
+  const src = p.replace(/[.,|]+$/, "").replace(/\{([^}]*)\}|-N(?=-|$)/g, (all, x) => {
+    if (x === undefined) { bounded = true; return "-\\d+"; }
+    if (/^\d+\.\.\d+$/.test(x)) { bounded = true; return "\\d+"; }
+    if (x.includes(",")) { bounded = true; return `(${x.split(",").join("|")})`; }
+    if (vocab[x]) { bounded = true; return `(${vocab[x].join("|")})`; }
+    return "[a-z0-9-]+";
+  });
+  return bounded || /[a-zA-Z0-9]/.test(p.replace(/\{[^}]*\}/g, "").replace(/-N(?=-|$)/g, "")) ? new RegExp("^" + src + "$") : null;
+}
+
+// The token interface: the inputs and public tokens each manifest marks under interface, expanded over the tokens the
+// theme declares (and the colour library files it imports) and the element defaults' tokens, which no CSS declares.
+const INTERFACE_MANIFESTS = ["packages/core/src/theme/theme.colors.manifest.json", "packages/core/src/theme/theme.geometry.manifest.json", "packages/core/src/theme/theme.type-roles.manifest.json",
+  "packages/core/generated/theme/theme.typography.manifest.json", "packages/core/generated/theme/theme.space.manifest.json", "packages/core/generated/theme/theme.shadows.manifest.json",
+  "packages/core/generated/theme/theme.motion.manifest.json", "packages/core/generated/nowind.defaults.manifest.json"];
+export const LOCK = "packages/core/src/theme/tokens.lock.json";
+export function tokenInterface(root) {
+  const errors = [];
+  const read = (f) => JSON.parse(readFileSync(join(root, f), "utf8"));
+  const colors = read("packages/core/src/theme/theme.colors.manifest.json");
+  const vocab = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: read("packages/core/src/theme/theme.type-roles.manifest.json").roles.map((r) => r.role.slice(2)) };
+  const files = [...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
+    ...readdirSync(join(root, "packages/core/src/theme/colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "packages/core/src/theme/colors-semantic", n))];
+  for (const f of [...files]) for (const m of readFileSync(f, "utf8").matchAll(/@import\s+"([^"]*colors-raw\/[^"]+\.css)"/g)) files.push(join(dirname(f), m[1]));
+  const universe = new Set();
+  for (const f of new Set(files)) if (existsSync(f)) for (const m of readFileSync(f, "utf8").matchAll(/(--[\w-]+)\s*:/g)) universe.add(m[1]);
+  const defaults = read("packages/core/generated/nowind.defaults.manifest.json").tokens.map((t) => t.token);
+  for (const t of defaults) universe.add(t);
+  const inputs = new Set(), pub = new Set();
+  for (const f of INTERFACE_MANIFESTS) {
+    const marks = read(f).interface;
+    if (!marks) { errors.push(`${f}: has no interface block. Fix: mark its inputs and public tokens (an empty list when it has none).`); continue; }
+    for (const kind of ["inputs", "public"]) for (const p of marks[kind] || []) {
+      const re = patternRegex(p, vocab) || new RegExp("^" + p + "$");
+      const hits = [...universe].filter((t) => re.test(t));
+      if (!hits.length) errors.push(`${f}: interface.${kind} names ${p}, which matches no token. Fix: name a token the theme declares, or drop the mark.`);
+      for (const t of hits) (kind === "inputs" ? inputs : pub).add(t);
+    }
+  }
+  for (const t of inputs) pub.delete(t);
+  return { errors, inputs, public: pub, defaults, universe };
+}
+
+// The released interface: every input and public token, in the lock, kept until a deprecation entry lets it go.
+function interfaceErrors(root) {
+  const { errors, inputs, public: pub, universe: known } = tokenInterface(root);
+  const version = JSON.parse(readFileSync(join(root, "packages/core/package.json"), "utf8")).version;
+  const semver = (v) => String(v).split(".").map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
+  if (!existsSync(join(root, LOCK))) return [...errors, `${LOCK}: missing. Fix: node tooling/checks/check.mjs --lock-tokens.`];
+  const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
+  const gone = new Map((lock.deprecated || []).map((d) => [d.token, d]));
+  for (const d of lock.deprecated || []) {
+    if (!d.since || !d.use || !d.removeIn) errors.push(`${LOCK}: the deprecation of ${d.token} lacks since, use or removeIn. Fix: give all three.`);
+    if (!lock.inputs.includes(d.token) && !lock.public.includes(d.token)) errors.push(`${LOCK}: deprecates ${d.token}, which the interface never held. Fix: drop the entry.`);
+    if (d.removeIn && semver(version) < semver(d.removeIn) && !known.has(d.token)) errors.push(`${LOCK}: ${d.token} is deprecated until ${d.removeIn}, but the theme no longer declares it (packages/core/package.json is ${version}). Fix: keep it, as an alias of ${d.use || "its replacement"}, until ${d.removeIn}.`);
+  }
+  for (const [kind, now] of [["inputs", inputs], ["public", pub]]) for (const t of lock[kind]) {
+    if (gone.has(t)) continue;
+    if (kind === "inputs" ? !inputs.has(t) : !inputs.has(t) && !pub.has(t)) errors.push(`${LOCK}: ${kind === "inputs" ? "input" : "public token"} ${t} disappeared from the interface without a deprecation entry. Fix: keep it (an alias is enough), or add {token, since, use, removeIn} to deprecated in ${LOCK}.`);
+  }
+  const example = join(root, "packages/core/examples/brand.css");
+  if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`packages/core/examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
+  for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node tooling/checks/check.mjs --lock-tokens, which adds it (and never removes one).`);
+  return errors;
+}
+
+// The token interface as DTCG tokens (packages/core/generated/nowind.tokens.json, which design tools load): exactly the lock's inputs
+// and public tokens that aren't deprecated, each with a $type and a resolved $value (no var(), calc() or light-dark(),
+// in light or dark), found by the CSS name each carries, not by its path.
+const DTCG = "packages/core/generated/nowind.tokens.json";
+function dtcgErrors(root) {
+  if (!existsSync(join(root, DTCG))) return [`${DTCG}: missing. Fix: node tooling/build/tokens.mjs.`];
+  const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
+  const gone = new Set((lock.deprecated || []).map((d) => d.token));
+  const kind = new Map([...lock.inputs.map((t) => [t, "input"]), ...lock.public.map((t) => [t, "public"])].filter(([t]) => !gone.has(t)));
+  const errors = [], seen = new Set();
+  const visit = (node, path) => {
+    for (const [k, v] of Object.entries(node)) {
+      if ((k.startsWith("$") && k !== "$root") || !v || typeof v !== "object") continue;
+      if (!("$value" in v)) { visit(v, [...path, k]); continue; }
+      const ext = v.$extensions?.["dev.nowind"] || {};
+      const name = ext.css || [...path, k].join(".");
+      if (!ext.css) errors.push(`${DTCG}: the token at ${[...path, k].join(".")} names no CSS property ($extensions["dev.nowind"].css). Fix: node tooling/build/tokens.mjs.`);
+      if (!v.$type) errors.push(`${DTCG}: ${name} has no $type. Fix: give tooling/build/tokens.mjs a type for it.`);
+      const residue = /var\(|calc\(|light-dark\(/.exec(JSON.stringify([v.$value, ext.modes?.dark ?? null]));
+      if (residue) errors.push(`${DTCG}: ${name}'s value isn't resolved: it keeps ${residue[0]}. Fix: resolve it in tooling/build/tokens.mjs.`);
+      if (seen.has(name)) errors.push(`${DTCG}: holds ${name} twice.`);
+      seen.add(name);
+      if (!kind.has(name)) errors.push(`${DTCG}: holds ${name}, which isn't an input or public token in ${LOCK}. Fix: node tooling/build/tokens.mjs.`);
+      else if (ext.interface !== kind.get(name)) errors.push(`${DTCG}: marks ${name} ${ext.interface}, but ${LOCK} has it ${kind.get(name)}. Fix: node tooling/build/tokens.mjs.`);
+    }
+  };
+  visit(JSON.parse(readFileSync(join(root, DTCG), "utf8")), []);
+  for (const t of kind.keys()) if (!seen.has(t)) errors.push(`${DTCG}: lacks ${t}, which ${LOCK} has. Fix: node tooling/build/tokens.mjs.`);
+  return errors;
+}
+
+// Adds every input and public token the manifests mark to the lock; never removes or narrows one.
+export function lockTokens(root) {
+  const { errors, inputs, public: pub } = tokenInterface(root);
+  if (errors.length) return errors;
+  const path = join(root, LOCK);
+  const lock = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { description: "", inputs: [], public: [], deprecated: [] };
+  lock.description = "The released token interface, append-only: every input (a token you may set) and public token (one you may read) Nowind has marked. node tooling/checks/check.mjs --lock-tokens adds what the manifests' interface blocks mark and never removes a name. A token here leaves the theme only with an entry in deprecated: {token, since, use, removeIn}. check.mjs fails a token that disappears without one.";
+  lock.inputs = [...new Set([...lock.inputs, ...inputs])].sort();
+  lock.public = [...new Set([...lock.public, ...pub])].filter((t) => !lock.inputs.includes(t)).sort();
+  lock.deprecated ||= [];
+  writeFileSync(path, JSON.stringify(lock, null, 2) + "\n");
+  return [];
+}
+
+export function check(root) {
+  const errors = [];
+  const rel = (p) => relative(root, p);
+
+  // The Inter Field face keeps Inter's baseline, and the online link check fails on a stylesheet that serves another file.
+  {
+    const theme = readFileSync(join(root, "packages/core/src/theme.css"), "utf8");
+    if (/@import\s+(url\()?["']?(https?:)?\/\//.test(theme) || /@font-face/.test(theme)) errors.push("packages/core/src/theme.css: imports or declares a font from another host, so the bundle makes an external request. Fix: keep web fonts in packages/core/src/fonts.css (packages/core/src/INSTRUCTIONS.md, Fonts).");
+    const themeCss = readFileSync(join(root, "packages/core/src/fonts.css"), "utf8");
+    errors.push(...fieldFaceErrors(themeCss));
+    const pinned = ((fieldFace(themeCss) || "").match(/url\("([^"]+)"\)/) || [])[1];
+    const sheet = (url) => `/* latin */\n@font-face {\n  font-family: 'Inter';\n  font-style: normal;\n  src: url(${url}) format('woff2');\n}`;
+    if (pinned && (fieldFaceLinkErrors(themeCss, sheet(pinned)).length || !fieldFaceLinkErrors(themeCss, sheet("https://fonts.gstatic.com/s/inter/v99/new.woff2")).length)) errors.push("tooling/checks/check.mjs: the font link check misreads a Google stylesheet. Fix: fieldFaceLinkErrors.");
+    // The self-hosted fonts (tooling/build/fonts.mjs) follow packages/core/src/fonts.css: Inter Field is the same face read from its local copy,
+    // and every file a local face names is in packages/core/generated/fonts/.
+    const localCss = existsSync(join(root, "packages/core/generated/fonts.local.css")) ? readFileSync(join(root, "packages/core/generated/fonts.local.css"), "utf8") : "";
+    const localField = fieldFace(localCss);
+    const strip = (face) => (face || "").replace(/url\("[^"]+"\)/, "url()").replace(/\s+/g, " ").trim();
+    if (!localField || strip(localField) !== strip(fieldFace(themeCss))) errors.push("packages/core/generated/fonts.local.css: its Inter Field face isn't packages/core/src/fonts.css's. Fix: node tooling/build/fonts.mjs (online), then node tooling/build/bundle.mjs.");
+    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!existsSync(join(root, "packages/core/generated/fonts", f))) errors.push(`packages/core/generated/fonts.local.css: names fonts/${f}, which packages/core/generated/fonts/ doesn't hold. Fix: node tooling/build/fonts.mjs (online).`);
+    const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")));
+    const famsLocal = new Set([...localCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field"));
+    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`packages/core/generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but packages/core/src/fonts.css imports ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
+  }
+
+  // 1. No comments in the CSS. 2. No color-mix().
+  for (const file of ownCss(root)) {
+    const css = readFileSync(file, "utf8");
+    if (/\/\*/.test(css)) errors.push(`${rel(file)}: has a comment. Fix: move the note into its manifest.`);
+    if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
+  }
+
+  // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
+  // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
+  // declares a bare reset, defaults, styles, recipes or utilities layer. The theme and the fonts are unlayered.
+  {
+    const steps = ["sm", "md", "lg", "xl", "2xl"];
+    const order = "@layer nowind.reset,nowind.defaults,nowind.styles,nowind.recipes,nowind.utilities;"
+      + `@layer ${["base", ...steps.map((b) => `bp-${b}`), ...steps.map((c) => `cq-${c}`), "scroll", "state"].map((x) => `nowind.utilities.${x}`).join(",")};`;
+    const flat = (css) => css.replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1").trimStart();
+    const layerFiles = ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css", "packages/core/generated/roles.css", "packages/core/generated/shorthands.css",
+      ...walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css")).map(rel).filter((f) => !["packages/core/dist/nowind.theme.min.css", "packages/core/dist/nowind.fonts.css", "packages/core/dist/nowind.fonts.local.css"].includes(f))];
+    for (const f of layerFiles) {
+      if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node tooling/build/utilities.mjs, bundle.mjs, recipes.mjs).`);
+    }
+    const css = [...new Set([...ownCss(root), ...["packages/core/generated/roles.css", "packages/core/generated/shorthands.css", "packages/core/examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
+    for (const file of css) {
+      const bare = readFileSync(file, "utf8").match(/@layer\s+(?:[\w.-]+\s*,\s*)*(reset|defaults|styles|recipes|utilities)\b(?![\w.-])/);
+      if (bare) errors.push(`${rel(file)}: declares a bare @layer ${bare[1]}, outside the nowind layer, so it merges with any page's own ${bare[1]} layer. Fix: name it nowind.${bare[1]}.`);
+    }
+  }
+
+  // 3. Every concrete token a manifest names is defined in the CSS.
+  const defined = new Set();
+  for (const file of [...ownCss(root), ...walk(join(root, "packages/core/generated", "theme", "colors-raw")).filter((p) => p.endsWith(".css"))]) {
+    for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) defined.add(m[1]);
+  }
+  const manifests = [join(root, "packages/core/generated/nowind.manifest.json"), ...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".manifest.json")).map((n) => join(root, d, n)))];
+  for (const file of manifests) {
+    const text = readFileSync(file, "utf8");
+    JSON.parse(text);
+    // A token followed by "-{", "-N" or a placeholder is a pattern, a flag followed by a number is a CLI option, and a
+    // data property a class reads (h-(--h)) is set by the markup, not the theme (DATA_PROPS in tooling/build/utilities.mjs).
+    for (const m of text.matchAll(/(?<![\w}-])--[a-z][a-z0-9-]*[a-z0-9](?![\w{-]|\s\d)/g)) {
+      if (COMPANIONS.has(m[0].slice(2)) || DATA_PROPS.has(m[0])) continue;
+      if (!defined.has(m[0])) errors.push(`${rel(file)}: names ${m[0]}, which no CSS file defines. Fix: update the manifest in the same change as the CSS.`);
+    }
+  }
+
+  // 4. Every token the theme declares is in a manifest: named outright, or matched by a manifest pattern
+  // ({a,b} for a set, {name} for any part, -N for a number), so a new token can't ship undocumented.
+  const docText = [...manifests, join(root, "packages/core/generated/nowind.defaults.manifest.json")].map((f) => readFileSync(f, "utf8")).join("\n");
+  const named = new Set(docText.match(/--[a-zA-Z](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?/g));
+  // A pattern names a family: {a,b} is a set, {1..12} a number, {palette}, {status} and {role} the colour and type-role manifests' names, and any
+  // other {name} one part. A pattern counts only with a fixed or bounded part: --{role} alone would match every token.
+  const colors = JSON.parse(readFileSync(join(root, "packages/core/src", "theme", "theme.colors.manifest.json"), "utf8"));
+  const roles = JSON.parse(readFileSync(join(root, "packages/core/src", "theme", "theme.type-roles.manifest.json"), "utf8")).roles.map((r) => r.role.slice(2));
+  const VOCAB = { palette: Object.keys(colors.palettes), status: ["danger", "warning", "success", "info"], role: roles };
+  const shapes = [...new Set(docText.match(/--[a-zA-Z0-9{},.|-]*(\{[^}]*\}|-N\b|-N-)[a-zA-Z0-9{},.|-]*/g) || [])].map((p) => patternRegex(p, VOCAB)).filter(Boolean);
+  const themeCss = [...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".css")).map((n) => join(root, d, n))),
+    ...readdirSync(join(root, "packages/core/src", "theme", "colors-semantic")).filter((n) => n.endsWith(".css")).map((n) => join(root, "packages/core/src", "theme", "colors-semantic", n))];
+  const seen = new Set();
+  for (const file of themeCss) {
+    for (const m of readFileSync(file, "utf8").matchAll(/(--[\w-]+)\s*:/g)) {
+      const t = m[1];
+      if (seen.has(t) || t.startsWith("--_")) continue;
+      seen.add(t);
+      if (!named.has(t) && !shapes.some((r) => r.test(t))) errors.push(`${rel(file)}: declares ${t}, which no manifest names or matches. Fix: add it (or its pattern) to the manifest in the same change.`);
+    }
+  }
+
+  // 4b. The token interface holds: no released input or public token disappears without a deprecation entry.
+  errors.push(...interfaceErrors(root));
+  errors.push(...dtcgErrors(root));
+
+  // The colour roles are worked out on every scope the geometry is, so a palette set on a scoped region reaches them.
+  {
+    const scopesOf = (file) => {
+      const m = /^(:root(?:, *\.[\w-]+)+) *\{/m.exec(readFileSync(join(root, file), "utf8"));
+      return m ? m[1].split(",").map((x) => x.trim()).sort().join(", ") : "";
+    };
+    const geometry = scopesOf("packages/core/src/theme/theme.geometry.css"), roles = scopesOf("packages/core/src/theme/theme.colors.css");
+    if (geometry !== roles) errors.push(`packages/core/src/theme/theme.colors.css: the role block is declared on ${roles || ":root alone"}, but the scopes are ${geometry}. Fix: declare it on the same selectors, so a palette set on a scope reaches its roles.`);
+  }
+  return errors;
+}
+
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+export const BREAKS = [
+  ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
+  ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
+  ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
+  ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
+  ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
+  ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
+  ["web font back in the theme", "packages/core/src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
+  ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&family=IBM+Plex+Mono:wght@400;500", "&family=IBM+Plex+Mono:wght@400;500&family=Roboto"), "but packages/core/src/fonts.css imports"],
+  ["local Inter Field off src/fonts.css", "packages/core/generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
+  ["Inter Field off Inter's baseline", "packages/core/src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
+  ["bare layer outside nowind", "packages/core/generated/shorthands.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "packages/core/generated/shorthands.css: declares a bare @layer styles"],
+  ["layer order not nested", "packages/core/dist/nowind.roles.min.css", (s) => s.replace("nowind.utilities.base,", "nowind.base,"), "packages/core/dist/nowind.roles.min.css: doesn't open with Nowind's nested layer order"],
+  ["public token removed without a deprecation", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
+  ["input dropped from its manifest's marks", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],
+  ["deprecated token removed before its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.46.0", "use": "--max-w-text", "removeIn": "999.0.0" }]')]], null, "--max-w-form is deprecated until 999.0.0, but the theme no longer declares it"],
+  ["control: deprecated token removed in its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.1.0" }]')],
+    ...["packages/core/generated/nowind.tokens.json", "packages/core/dist/nowind.tokens.json"].map((f) => [f, (s) => { const j = JSON.parse(s); delete j["max-w"].form; return JSON.stringify(j, null, 2) + "\n"; }])], null, "!--max-w-form"],
+  ["DTCG token left unresolved", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
+  ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],
+  ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
+];
+
+export { CHECKERS };
+export const SUITE = { name: "core", file: join(repo, "packages/core/test/check.mjs"), check, BREAKS, CHECKERS };
+
+if (isMain(import.meta.url)) await main(SUITE);

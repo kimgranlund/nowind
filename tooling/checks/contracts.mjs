@@ -206,7 +206,7 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
   return errors;
 }
 
-export function checkContracts(root = defaultRoot) {
+export function checkContracts(root = defaultRoot, { parts: only = ["contracts", "trees"] } = {}) {
   const errors = [];
   const schemaDir = join(root, "packages", "components", "schema");
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
@@ -220,145 +220,149 @@ export function checkContracts(root = defaultRoot) {
   const dontPages = [];
   const fixtures = [];
   const seen = new Set();
-  for (const { file, contract } of loadContracts(root)) {
-    validate(contract, schema, file, errors, "", schema, registry);
-    if (errors.length && errors.some((e) => e.startsWith(file))) continue;
-    if (seen.has(contract.id)) errors.push(`${file}: id ${contract.id} is used twice.`);
-    seen.add(contract.id);
-    const slug = contract.docs || contract.id;
-    if (slug !== "none" && docs[slug] && dumped.since[slug] !== contract.since) errors.push(`${file}: since is ${contract.since}, but its docs entry says ${dumped.since[slug]}. Fix: make them match (release.mjs dates both).`);
-    if (slug !== "none" && !docs[slug]) errors.push(`${file}: no docs entry ${slug} in apps/docs/build/component_docs.mjs. Fix: set docs to its slug, or none.`);
-    const props = contract.props;
-    for (const [k, p] of Object.entries(props)) {
-      if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
-      if (p.default !== undefined && p.type === "enum" && !p.values.includes(p.default)) errors.push(`${file}: prop ${k} defaults to ${p.default}, which isn't one of its values.`);
-    }
-    // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
-    const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
-    // An attribute that loads or navigates (href, src, poster, action, formaction, srcset) takes its value only from a
-    // url prop or field, which the A2UI runtime checks for a safe scheme; a string would pass javascript: through.
-    for (const part of parts(contract.root)) for (const [attr, value] of Object.entries(part.attrs || {})) {
-      if (!/^(href|src|poster|action|formaction|srcset|data)$/i.test(attr) || typeof value !== "string") continue;
-      for (const [, ref] of value.matchAll(/\{([\w.]+)\}/g)) {
-        const [head, field] = ref.split(".");
-        const type = head === "item" && field ? fields[field]?.type : props[ref]?.type;
-        if (type !== undefined && type !== "url") errors.push(`${file}: the ${part.part || part.element} part's ${attr} reads ${ref}, a ${type}. Fix: make ${ref} a url, so the runtime checks its scheme.`);
+  if (only.includes("contracts")) {
+    for (const { file, contract } of loadContracts(root)) {
+      validate(contract, schema, file, errors, "", schema, registry);
+      if (errors.length && errors.some((e) => e.startsWith(file))) continue;
+      if (seen.has(contract.id)) errors.push(`${file}: id ${contract.id} is used twice.`);
+      seen.add(contract.id);
+      const slug = contract.docs || contract.id;
+      if (slug !== "none" && docs[slug] && dumped.since[slug] !== contract.since) errors.push(`${file}: since is ${contract.since}, but its docs entry says ${dumped.since[slug]}. Fix: make them match (release.mjs dates both).`);
+      if (slug !== "none" && !docs[slug]) errors.push(`${file}: no docs entry ${slug} in apps/docs/build/component_docs.mjs. Fix: set docs to its slug, or none.`);
+      const props = contract.props;
+      for (const [k, p] of Object.entries(props)) {
+        if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
+        if (p.default !== undefined && p.type === "enum" && !p.values.includes(p.default)) errors.push(`${file}: prop ${k} defaults to ${p.default}, which isn't one of its values.`);
       }
-    }
-    const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, first: { type: "boolean" }, last: { type: "boolean" }, item: { type: "string" } };
-    const derivedNames = Object.keys(contract.derive || {});
-    const overDerived = parts(contract.root).some((x) => derivedNames.includes((x.each || "").split(".")[0]));
-    const known = (n) => {
-      const [head, rest] = n.split(".");
-      if (derivedNames.includes(head)) return { type: "derived", values: DERIVE[contract.derive[head]]?.values?.[rest] };  // computed before rendering (derive); a function may name a field's values
-      if (rest === undefined) return props[n] || REPEAT[n];
-      if (head === "item" && overDerived && !fields[rest]) return { type: "derived", field: true, required: true };  // a field of a derived list
-      if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
-      if (head === "row") return REPEAT[rest];
-    };
-    const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>]/)[0].trim();
-    for (const part of parts(contract.root)) {
-      for (const [key, values] of Object.entries(part.variants || {})) {
-        const [prop, cond] = key.split("|");
-        for (const t of (cond || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
-        const p = known(prop);
-        if (!p) { errors.push(`${file}: part ${part.part} has variants for ${prop}, which isn't a prop.`); continue; }
-        if (p.type === "derived" && !p.values) continue;  // a derived field whose function names no values: nothing to hold it to
-        const want = [...(p.type === "boolean" ? ["false", "true"] : p.values || []), ...(p.field && !p.required ? ["undefined"] : [])];  // an optional field may be left out
-        for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
-        for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);
+      // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
+      const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
+      // An attribute that loads or navigates (href, src, poster, action, formaction, srcset) takes its value only from a
+      // url prop or field, which the A2UI runtime checks for a safe scheme; a string would pass javascript: through.
+      for (const part of parts(contract.root)) for (const [attr, value] of Object.entries(part.attrs || {})) {
+        if (!/^(href|src|poster|action|formaction|srcset|data)$/i.test(attr) || typeof value !== "string") continue;
+        for (const [, ref] of value.matchAll(/\{([\w.]+)\}/g)) {
+          const [head, field] = ref.split(".");
+          const type = head === "item" && field ? fields[field]?.type : props[ref]?.type;
+          if (type !== undefined && type !== "url") errors.push(`${file}: the ${part.part || part.element} part's ${attr} reads ${ref}, a ${type}. Fix: make ${ref} a url, so the runtime checks its scheme.`);
+        }
       }
-      if (part.slot && props[part.slot]?.type !== "children") errors.push(`${file}: part ${part.part} has slot ${part.slot}, which isn't a children prop.`);
-      const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {}), ...Object.values(part.wrap?.attrs || {})].filter((x) => typeof x === "string").join(" ").replace(/\{\?([^:}]+):/g, "{$1:");
-      for (const m of texts.matchAll(PROP_REF)) if (!known(m[1])) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
-      for (const t of (part.when || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
-    }
-    for (const c of contract.recipes || []) {
-      const part = parts(contract.root).find((p) => p.part === c.part);
-      if (!part) { errors.push(`${file}: recipe ${c.name} takes part ${c.part}, which the anatomy doesn't have.`); continue; }
-      const base = new Set((part.class || "").split(/\s+/));
-      for (const k of c.from) {
-        const m = k.match(RECIPE_KEY);
-        const key = m && variantKey(part, m[1]);
-        if (k === "base" || (key && m[2] in part.variants[key])) continue;
-        if (m) { errors.push(`${file}: recipe ${c.name} takes ${k}, which part ${c.part} has no class set for.`); continue; }
-        for (const cls of k.split(/\s+/)) if (!base.has(cls)) errors.push(`${file}: recipe ${c.name} takes ${cls}, which isn't in part ${c.part}'s base.`);
+      const REPEAT = { index: { type: "number" }, ordinal: { type: "number" }, first: { type: "boolean" }, last: { type: "boolean" }, item: { type: "string" } };
+      const derivedNames = Object.keys(contract.derive || {});
+      const overDerived = parts(contract.root).some((x) => derivedNames.includes((x.each || "").split(".")[0]));
+      const known = (n) => {
+        const [head, rest] = n.split(".");
+        if (derivedNames.includes(head)) return { type: "derived", values: DERIVE[contract.derive[head]]?.values?.[rest] };  // computed before rendering (derive); a function may name a field's values
+        if (rest === undefined) return props[n] || REPEAT[n];
+        if (head === "item" && overDerived && !fields[rest]) return { type: "derived", field: true, required: true };  // a field of a derived list
+        if (["item", "prev", "column"].includes(head) && fields[rest]) return { ...fields[rest], field: true, required: head !== "prev" && fields[rest].required };  // the first item has no prev
+        if (head === "row") return REPEAT[rest];
+      };
+      const nameOf = (t) => t.replace(/^!/, "").split(/!?=|[<>]/)[0].trim();
+      for (const part of parts(contract.root)) {
+        for (const [key, values] of Object.entries(part.variants || {})) {
+          const [prop, cond] = key.split("|");
+          for (const t of (cond || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part}'s ${key} variants depend on ${n}, which isn't a prop.`); }
+          const p = known(prop);
+          if (!p) { errors.push(`${file}: part ${part.part} has variants for ${prop}, which isn't a prop.`); continue; }
+          if (p.type === "derived" && !p.values) continue;  // a derived field whose function names no values: nothing to hold it to
+          const want = [...(p.type === "boolean" ? ["false", "true"] : p.values || []), ...(p.field && !p.required ? ["undefined"] : [])];  // an optional field may be left out
+          for (const v of want) if (!(v in values)) errors.push(`${file}: part ${part.part} has no class set for ${prop}=${v}. Fix: add one (empty when it adds nothing).`);
+          for (const v of Object.keys(values)) if (!want.includes(v)) errors.push(`${file}: part ${part.part} has a class set for ${prop}=${v}, which ${prop} can't be.`);
+        }
+        if (part.slot && props[part.slot]?.type !== "children") errors.push(`${file}: part ${part.part} has slot ${part.slot}, which isn't a children prop.`);
+        const texts = [part.class, part.text, part.when, part.each, ...Object.values(part.attrs || {}), ...Object.values(part.wrap?.attrs || {})].filter((x) => typeof x === "string").join(" ").replace(/\{\?([^:}]+):/g, "{$1:");
+        for (const m of texts.matchAll(PROP_REF)) if (!known(m[1])) errors.push(`${file}: part ${part.part} names {${m[1]}}, which isn't a prop.`);
+        for (const t of (part.when || "").split("&")) { const n = nameOf(t); if (n && !known(n)) errors.push(`${file}: part ${part.part} is shown when ${n}, which isn't a prop.`); }
       }
-      if (c.of) {
-        const of = (contract.recipes || []).find((r) => r.name === c.of);
-        if (!of || of.of) errors.push(`${file}: recipe ${c.name} is written with ${c.of}, which isn't a base recipe of this contract.`);
-        else if (of.part !== c.part) errors.push(`${file}: recipe ${c.name} takes part ${c.part}, but ${c.of} takes ${of.part}.`);
-        else if (!c.replaces || !c.replaces.split(/\s+/).every((r) => of.from.includes(r))) errors.push(`${file}: recipe ${c.name} replaces ${c.replaces}, which ${c.of} doesn't take.`);
-      } else if (c.replaces) errors.push(`${file}: recipe ${c.name} replaces ${c.replaces} but names no base recipe (of).`);
-    }
-    // Pseudo parts: each is drawn by a class this contract renders, and takes its recipe from a contract that exists.
-    const rendered = new Set(parts(contract.root).flatMap((pt) => [...(pt.class || "").split(/\s+/), ...Object.values(pt.variants || {}).flatMap((v) => Object.values(v).flatMap((c) => c.split(/\s+/)))]));
-    for (const ps of contract.pseudo || []) {
-      if (!rendered.has(ps.utility)) errors.push(`${file}: pseudo ${ps.part} is drawn by ${ps.utility}, which no part of the contract renders. Fix: a variant that adds it.`);
-      if (ps.from && !loadContracts(root).some(({ contract: c }) => c.id === ps.from.contract)) errors.push(`${file}: pseudo ${ps.part} takes its recipe from ${ps.from.contract}, which has no contract.`);
-    }
-    // Alternatives and don'ts: each names a real component or pattern; a don't renders, and one with a rule must be
-    // flagged by the examples lint with that rule (checked below, one page per don't).
-    for (const alt of contract.alternatives || []) if (!slugs.has(alt.use)) errors.push(`${file}: alternative ${alt.use} isn't a component or pattern.`);
-    for (const d of contract.donts || []) {
-      if (d.instead && !slugs.has(d.instead)) errors.push(`${file}: don't ${d.id} says use ${d.instead} instead, which isn't a component or pattern.`);
-      const forms = ["props", "tree", "html"].filter((k) => d[k] !== undefined);
-      if (forms.length !== 1) { errors.push(`${file}: don't ${d.id} needs exactly one of props, tree or html.`); continue; }
-      let html;
-      try { html = d.html ?? (d.tree ? renderTree(d.tree, byId) : render(contract, d.props)); } catch (e) { errors.push(`${file}: don't ${d.id} doesn't render (${e.message}).`); continue; }
-      dontPages.push({ file, d, html });
-    }
-    // Render every combination and every example, for the lint.
-    const all = combos(contract);
-    if (all.length > 5000) errors.push(`${file}: ${all.length} combinations of its enum and boolean props, more than the 5,000 the check renders. Fix: fewer variant props, or split the component.`);
-    // A hero figure belongs in a widget (the size contract allows text-5xl only there), so its fixture sits in a widget's frame.
-    const frame = (combo, html) => (contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
-    for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${frame(combo, render(contract, { ...sample(contract), ...combo }))}</div>`);
-    for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
-    // The docs examples: every element a recipe part would render is a combination the recipe can make. An element
-    // may carry the base classes of several parts (a caret and a mark icon are both icon icon-sm ph-bold): it passes
-    // when one of them makes it, and an error names the most specific.
-    const base = (part) => (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
-    const judge = (part, cls) => {
-      const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
-      const templated = (part.class || "").split(/\s+/).filter((c) => c.includes("{")).map((c) => new RegExp("^" + c.replace(/\{[^}]+\}/g, "[a-z0-9-]+") + "$"));
-      let rest = new Set(cls);
-      for (const c of base) rest.delete(c);
-      // Keys for one prop (tone|style=soft, tone|style=solid) are tried together: the best match among them wins. When
-      // every key for a prop carries a condition, the element may be one where none holds (the last step's rule).
-      const byProp = {};
-      // A key's group is its prop and the name its condition tests: size|icon and size|!icon are alternatives, size
-      // (no condition) applies beside them.
-      const group = (key) => { const [p, c] = key.split("|"); return c ? `${p}|${c.replace(/^!/, "").split(/[=!<>&]/)[0]}` : p; };
-      for (const [key, values] of Object.entries(part.variants)) (byProp[group(key)] ||= []).push([key, values]);
-      for (const [prop, sets] of Object.entries(byProp)) {
-        const options = sets.flatMap(([, values]) => Object.entries(values)).map(([v, c]) => [v, c.split(/\s+/).filter(Boolean)])
-          .filter(([, c]) => c.every((x) => rest.has(x))).sort((a, b) => b[1].length - a[1].length);
-        if (!options.length && sets.every(([key]) => key.includes("|"))) continue;
-        if (!options.length) return `matches no ${prop} value`;
-        for (const c of options[0][1]) rest.delete(c);
+      for (const c of contract.recipes || []) {
+        const part = parts(contract.root).find((p) => p.part === c.part);
+        if (!part) { errors.push(`${file}: recipe ${c.name} takes part ${c.part}, which the anatomy doesn't have.`); continue; }
+        const base = new Set((part.class || "").split(/\s+/));
+        for (const k of c.from) {
+          const m = k.match(RECIPE_KEY);
+          const key = m && variantKey(part, m[1]);
+          if (k === "base" || (key && m[2] in part.variants[key])) continue;
+          if (m) { errors.push(`${file}: recipe ${c.name} takes ${k}, which part ${c.part} has no class set for.`); continue; }
+          for (const cls of k.split(/\s+/)) if (!base.has(cls)) errors.push(`${file}: recipe ${c.name} takes ${cls}, which isn't in part ${c.part}'s base.`);
+        }
+        if (c.of) {
+          const of = (contract.recipes || []).find((r) => r.name === c.of);
+          if (!of || of.of) errors.push(`${file}: recipe ${c.name} is written with ${c.of}, which isn't a base recipe of this contract.`);
+          else if (of.part !== c.part) errors.push(`${file}: recipe ${c.name} takes part ${c.part}, but ${c.of} takes ${of.part}.`);
+          else if (!c.replaces || !c.replaces.split(/\s+/).every((r) => of.from.includes(r))) errors.push(`${file}: recipe ${c.name} replaces ${c.replaces}, which ${c.of} doesn't take.`);
+        } else if (c.replaces) errors.push(`${file}: recipe ${c.name} replaces ${c.replaces} but names no base recipe (of).`);
       }
-      const extra = [...rest].filter((c) => !LAYOUT.test(c) && !templated.some((r) => r.test(c)));
-      return extra.length ? `adds ${extra.join(" ")}, which the recipe doesn't make` : "";
-    };
-    const checked = parts(contract.root).map((part) => ({ part, base: (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{")) }))
-      .filter(({ base }) => base.length);  // a part without variants only clears an element; it is never what an error names
-    for (const html of (slug === "none" ? [] : docs[slug]) || []) {
-      for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*class="([^"]*)"/g)) {
-        const cls = m[2].split(/\s+/).filter(Boolean);
-        const candidates = checked.filter(({ part, base }) => part.element === m[1] && base.every((c) => cls.includes(c))).sort((a, b) => b.base.length - a.base.length);
-        if (!candidates.some(({ part }) => part.variants)) continue;
-        if (candidates.some(({ part }) => !part.variants && (base(part).length === cls.filter((c) => !LAYOUT.test(c)).length || cls.every((c) => base(part).includes(c))))) continue;  // a plain part makes the element: its classes, layout aside, or all of them
-        const verdicts = candidates.filter(({ part }) => part.variants).map(({ part }) => [part, judge(part, cls)]);
-        if (verdicts.some(([, v]) => !v)) continue;
-        const [part, why] = verdicts[0];
-        errors.push(`${file}: a ${part.part} in the ${slug} docs examples ${why}: class="${m[2]}". Fix: ${why.startsWith("adds") ? "a variant in the contract, or drop it from the example" : "the recipe, or the example"}.`);
+      // Pseudo parts: each is drawn by a class this contract renders, and takes its recipe from a contract that exists.
+      const rendered = new Set(parts(contract.root).flatMap((pt) => [...(pt.class || "").split(/\s+/), ...Object.values(pt.variants || {}).flatMap((v) => Object.values(v).flatMap((c) => c.split(/\s+/)))]));
+      for (const ps of contract.pseudo || []) {
+        if (!rendered.has(ps.utility)) errors.push(`${file}: pseudo ${ps.part} is drawn by ${ps.utility}, which no part of the contract renders. Fix: a variant that adds it.`);
+        if (ps.from && !loadContracts(root).some(({ contract: c }) => c.id === ps.from.contract)) errors.push(`${file}: pseudo ${ps.part} takes its recipe from ${ps.from.contract}, which has no contract.`);
+      }
+      // Alternatives and don'ts: each names a real component or pattern; a don't renders, and one with a rule must be
+      // flagged by the examples lint with that rule (checked below, one page per don't).
+      for (const alt of contract.alternatives || []) if (!slugs.has(alt.use)) errors.push(`${file}: alternative ${alt.use} isn't a component or pattern.`);
+      for (const d of contract.donts || []) {
+        if (d.instead && !slugs.has(d.instead)) errors.push(`${file}: don't ${d.id} says use ${d.instead} instead, which isn't a component or pattern.`);
+        const forms = ["props", "tree", "html"].filter((k) => d[k] !== undefined);
+        if (forms.length !== 1) { errors.push(`${file}: don't ${d.id} needs exactly one of props, tree or html.`); continue; }
+        let html;
+        try { html = d.html ?? (d.tree ? renderTree(d.tree, byId) : render(contract, d.props)); } catch (e) { errors.push(`${file}: don't ${d.id} doesn't render (${e.message}).`); continue; }
+        dontPages.push({ file, d, html });
+      }
+      // Render every combination and every example, for the lint.
+      const all = combos(contract);
+      if (all.length > 5000) errors.push(`${file}: ${all.length} combinations of its enum and boolean props, more than the 5,000 the check renders. Fix: fewer variant props, or split the component.`);
+      // A hero figure belongs in a widget (the size contract allows text-5xl only there), so its fixture sits in a widget's frame.
+      const frame = (combo, html) => (contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
+      for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${frame(combo, render(contract, { ...sample(contract), ...combo }))}</div>`);
+      for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
+      // The docs examples: every element a recipe part would render is a combination the recipe can make. An element
+      // may carry the base classes of several parts (a caret and a mark icon are both icon icon-sm ph-bold): it passes
+      // when one of them makes it, and an error names the most specific.
+      const base = (part) => (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
+      const judge = (part, cls) => {
+        const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
+        const templated = (part.class || "").split(/\s+/).filter((c) => c.includes("{")).map((c) => new RegExp("^" + c.replace(/\{[^}]+\}/g, "[a-z0-9-]+") + "$"));
+        let rest = new Set(cls);
+        for (const c of base) rest.delete(c);
+        // Keys for one prop (tone|style=soft, tone|style=solid) are tried together: the best match among them wins. When
+        // every key for a prop carries a condition, the element may be one where none holds (the last step's rule).
+        const byProp = {};
+        // A key's group is its prop and the name its condition tests: size|icon and size|!icon are alternatives, size
+        // (no condition) applies beside them.
+        const group = (key) => { const [p, c] = key.split("|"); return c ? `${p}|${c.replace(/^!/, "").split(/[=!<>&]/)[0]}` : p; };
+        for (const [key, values] of Object.entries(part.variants)) (byProp[group(key)] ||= []).push([key, values]);
+        for (const [prop, sets] of Object.entries(byProp)) {
+          const options = sets.flatMap(([, values]) => Object.entries(values)).map(([v, c]) => [v, c.split(/\s+/).filter(Boolean)])
+            .filter(([, c]) => c.every((x) => rest.has(x))).sort((a, b) => b[1].length - a[1].length);
+          if (!options.length && sets.every(([key]) => key.includes("|"))) continue;
+          if (!options.length) return `matches no ${prop} value`;
+          for (const c of options[0][1]) rest.delete(c);
+        }
+        const extra = [...rest].filter((c) => !LAYOUT.test(c) && !templated.some((r) => r.test(c)));
+        return extra.length ? `adds ${extra.join(" ")}, which the recipe doesn't make` : "";
+      };
+      const checked = parts(contract.root).map((part) => ({ part, base: (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{")) }))
+        .filter(({ base }) => base.length);  // a part without variants only clears an element; it is never what an error names
+      for (const html of (slug === "none" ? [] : docs[slug]) || []) {
+        for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*class="([^"]*)"/g)) {
+          const cls = m[2].split(/\s+/).filter(Boolean);
+          const candidates = checked.filter(({ part, base }) => part.element === m[1] && base.every((c) => cls.includes(c))).sort((a, b) => b.base.length - a.base.length);
+          if (!candidates.some(({ part }) => part.variants)) continue;
+          if (candidates.some(({ part }) => !part.variants && (base(part).length === cls.filter((c) => !LAYOUT.test(c)).length || cls.every((c) => base(part).includes(c))))) continue;  // a plain part makes the element: its classes, layout aside, or all of them
+          const verdicts = candidates.filter(({ part }) => part.variants).map(({ part }) => [part, judge(part, cls)]);
+          if (verdicts.some(([, v]) => !v)) continue;
+          const [part, why] = verdicts[0];
+          errors.push(`${file}: a ${part.part} in the ${slug} docs examples ${why}: class="${m[2]}". Fix: ${why.startsWith("adds") ? "a variant in the contract, or drop it from the example" : "the recipe, or the example"}.`);
+        }
       }
     }
   }
-  errors.push(...checkTrees(root, "patterns", byId, dumped.patternDocs, registry, fixtures));
-  errors.push(...checkTrees(root, "blocks", byId, dumped.blockDocs, registry, fixtures, loadPatterns(root)));
-  errors.push(...checkTrees(root, "widgets", byId, dumped.widgetDocs, registry, fixtures));
+  if (only.includes("trees")) {
+    errors.push(...checkTrees(root, "patterns", byId, dumped.patternDocs, registry, fixtures));
+    errors.push(...checkTrees(root, "blocks", byId, dumped.blockDocs, registry, fixtures, loadPatterns(root)));
+    errors.push(...checkTrees(root, "widgets", byId, dumped.widgetDocs, registry, fixtures));
+  }
   if (dontPages.some((x) => x.d.rule)) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-donts-"));
     try {

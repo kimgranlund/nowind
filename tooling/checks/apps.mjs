@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+// The docs site's and the playground's checks: page CSS, controls, chrome, the examples and page lints, the playground projects. Usage:
+//   node tooling/checks/apps.mjs                     check this repository
+//   node tooling/checks/apps.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node tooling/checks/apps.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
+// tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { readFileSync, readdirSync, statSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { join, relative } from "node:path";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import { validate } from "../../packages/components/lib/schema.mjs";
+import { repo, CHECKERS, isMain, main } from "./breaks.mjs";
+
+export function check(root) {
+  const errors = [];
+  const rel = (p) => relative(root, p);
+
+  // 0. A page's own stylesheet (data-page-css) names no Nowind class: its rules are unlayered, so they would beat the
+  // utility of the same name wherever the site's chrome uses it (the site map's grid, for one).
+  {
+    const bundle = readFileSync(join(root, "packages/core/dist", "nowind.min.css"), "utf8");
+    const nowindClasses = new Set([...bundle.matchAll(/\.([a-zA-Z][\w-]*)(?![\w\\-])/g)].map((m) => m[1]));
+    for (const file of ["apps/docs/specimen.html", "apps/docs/utilities.html", "apps/docs/components.html", "apps/docs/index.html"].map((f) => join(root, f)).filter(existsSync)) {
+      const style = (readFileSync(file, "utf8").match(/<style data-page-css>([\s\S]*?)<\/style>/) || [, ""])[1];
+      const selectors = [...style.matchAll(/([^{}]+)\{[^}]*\}/g)].flatMap((m) => m[1].split(",").map((x) => x.trim()));
+      const clash = [...new Set(selectors.map((x) => (x.match(/^\.([a-zA-Z][\w-]*)$/) || [])[1]).filter((c) => c && nowindClasses.has(c)))];
+      if (clash.length) errors.push(`${rel(file)}: its page stylesheet redefines ${clash.map((c) => "." + c).join(", ")}, which Nowind also defines, so the page's rule beats the utility everywhere on the page. Fix: give the page's class its own name (spec-grid).`);
+    }
+  }
+
+  // 5. Controls share one recipe: every interactive element sized as a control has a border width (transparent on solid
+  // or ghost fills, never border-0), a radius class and control padding. Examples have no control classes, so this covers the site's own chrome.
+  const pages = [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)),
+    ...readdirSync(join(root, "apps", "docs", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", "docs", n))];
+  for (const file of pages) {
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/<(a|button|summary|input|select|textarea)\b[^>]*\sclass="([^"]*)"/g)) {
+      const t = m[2].split(/\s+/);
+      const H = t.includes("h-control") || t.includes("h-8"), SQ = t.includes("size-control") || t.includes("size-8");
+      if (!H && !SQ) continue;
+      const miss = [];
+      if (["px-0", "border-0", "bg-transparent"].every((x) => t.includes(x)) && (m[1] === "button" || m[1] === "summary")) {  // a text trigger: no box, so no border or padding
+        if (!H) miss.push("h-8");
+        if (!t.includes("rounded-xs")) miss.push("rounded-xs (the focus ring's corner)");
+      } else {
+      if (t.includes("border-0") || !t.some((x) => /^border(-[xytblr])?(-[24])?$/.test(x))) miss.push("a border width (border, with border-transparent on a fill)");
+      if (!t.some((x) => /^rounded(-|$)/.test(x))) miss.push("a radius (rounded-sm)");
+      if (H && !t.some((x) => /^p[xse]-/.test(x)) && !t.includes("w-full")) miss.push("inline padding (px-4, or ps-1 at an icon edge)");
+      }
+      if (miss.length) errors.push(`${rel(file)}: <${m[1]} class="${m[2].slice(0, 60)}…"> lacks ${miss.join(", ")}. Fix: follow the control recipe in apps/docs/INSTRUCTIONS.md.`);
+    }
+  }
+
+  // 5b. The site's own chrome uses raw utilities too: no role class outside the scopes (tier-*, material-*, relief-*,
+  // text-chrome, caret), except on the role class list, which shows each one.
+  {
+    const roleSet = new Set(JSON.parse(readFileSync(join(root, "packages/core/generated/classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
+    const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || c === "text-chrome" || c === "caret";
+    const chrome = [...pages, ...["agent-chat", "a2ui", "geometry", "studio", ""].map((d) => join(root, "apps", "playground", d, "index.html")),
+      ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
+      .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
+    for (const file of chrome) {
+      const text = readFileSync(file, "utf8");
+      const bad = new Set();
+      for (const m of text.matchAll(/class(?:Name)?\s*=\s*"([^"]*)"/g))
+        for (const t of m[1].split(/\s+/)) { const b = t.split(":").pop(); if (roleSet.has(b) && !scopeClass(b)) bad.add(b); }
+      if (bad.size) errors.push(`${rel(file)}: role class ${[...bad].slice(0, 5).join(", ")} in the site's chrome. Fix: use the raw utility it stands for (fg-neutral-11 for fg-weak, a text-* step with weight and family for a type role, a space step for a level).`);
+    }
+  }
+
+  // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
+  try {
+    execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8" });
+  } catch (e) {
+    const lines = String(e.stdout || "").split("\n").filter(Boolean);
+    if (lines.length) errors.push(...lines);
+    else errors.push(`apps/docs/build/templates.mjs --lint failed: ${String(e.stderr || e.message).trim().split("\n").pop()}`);
+  }
+
+  // 6b. The page lint (templates.mjs --lint-file) passes a page written with recipes, expanding them to
+  // their stacks, and still catches a real fault in one.
+  {
+    const dir = mkdtempSync(join(tmpdir(), "nowind-lintfile-"));
+    const page = (inner) => `<!doctype html><html><body><main class="flex flex-col gap-6 p-6">${inner}</main></body></html>`;
+    const good = page('<button class="btn btn-primary rounded-full"><span>Save</span></button><span class="badge badge-success"><span>Paid</span></span><div class="card"><p>Body</p></div>');
+    const bad = page('<button class="btn btn-primary h-nested"><span>Save</span></button>');
+    const gap = page('<div class="flex border-b border-neutral-6" role="tablist"><button role="tab" aria-selected="true" class="inline-flex items-center h-control px-control gap-gutter border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-12 text-base font-medium rounded-none"><span>Profile</span></button></div>');
+    writeFileSync(join(dir, "good.html"), good); writeFileSync(join(dir, "bad.html"), bad); writeFileSync(join(dir, "gap.html"), gap);
+    const lint = (f) => { try { execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint-file", join(dir, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }); return ""; } catch (e) { return (e.stdout || "") + (e.stderr || "") || "failed"; } };
+    const g = lint("good.html"), b = lint("bad.html");
+    if (g) errors.push(`templates.mjs --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expandRecipes in packages/tools/src/lint.mjs.`);
+    if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.mjs --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaultsGapAudit in packages/tools/src/lint.mjs must see the author's own classes.");
+    if (!b) errors.push("templates.mjs --lint-file: passes a page whose btn also carries h-nested. Fix: the page lint must expand recipes before the geometry rules run.");
+    const packBody = '<main class="p-surface"><div class="p-md rounded-md border"><button class="inline-flex items-center control-sm rounded-control-sm border"><span>Save</span></button></div></main>';
+    const links = (k) => k.map((x) => `<link rel="stylesheet" href="dist/nowind.${x}.min.css">`).join("");
+    writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles", "shorthands"])}</head><body>${packBody}</body></html>`);
+    writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head>${links(["shorthands"])}</head><body>${packBody}</body></html>`);
+    const pk = lint("packs.html");
+    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: _LINKED in apps/docs/build/templates.mjs and namedToNumeric in packages/tools/src/lint.mjs.`);
+    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in lint_examples in apps/docs/build/templates.mjs.");
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  // 8. Every playground project (apps/playground/{id}) has a session, gateway and context that pass their JSON Schemas
+  // (apps/playground/schemas) and agree with each other, and a replay that parses.
+  const pg = join(root, "apps", "playground");
+  if (existsSync(pg)) {
+    const schema = (n) => JSON.parse(readFileSync(join(pg, "schemas", `${n}.schema.json`), "utf8"));
+    for (const id of readdirSync(pg).filter((n) => n !== "schemas" && statSync(join(pg, n)).isDirectory())) {
+      const dir = join(pg, id), where = `apps/playground/${id}`;
+      if (!existsSync(join(dir, "session.json"))) continue;  // a demo without an agent has no agent files to check
+      const read = (f, label) => { try { return JSON.parse(readFileSync(join(dir, f), "utf8")); } catch (e) { errors.push(`${where}/${f}: ${label} doesn't parse (${e.message}). Fix: valid JSON.`); return null; } };
+      const session = read("session.json", "the session");
+      if (!session) continue;
+      validate(session, schema("session"), `${where}/session.json`, errors);
+      if (session.id !== id) errors.push(`${where}/session.json: id is ${session.id}, not the folder name ${id}. Fix: make them match.`);
+      const gateway = read(session.connection?.gateway ?? "gateway.json", "the gateway");
+      const context = read(session.connection?.context ?? "context.json", "the context");
+      if (gateway) validate(gateway, schema("gateway"), `${where}/${session.connection.gateway}`, errors);
+      if (context) validate(context, schema("context"), `${where}/${session.connection.context}`, errors);
+      if (gateway) {
+        const model = gateway.models?.find((m) => m.value === session.composer?.model);
+        if (!model) errors.push(`${where}/session.json: composer.model ${session.composer?.model} isn't a model in the gateway. Fix: use one of ${gateway.models?.map((m) => m.value).join(", ")}.`);
+        else if (!model.thinkingOptions.some((t) => t.value === session.composer.thinking)) errors.push(`${where}/session.json: composer.thinking ${session.composer.thinking} isn't offered by ${model.value}.`);
+        for (const m of gateway.models ?? []) if (!gateway.providers?.some((p) => p.id === m.provider)) errors.push(`${where}: model ${m.value} names provider ${m.provider}, which the gateway doesn't define.`);
+      }
+      if (context) {
+        for (const sid of session.context?.sources ?? []) if (!context.sources?.some((x) => x.id === sid)) errors.push(`${where}/session.json: context source ${sid} isn't in the context file. Fix: use one of ${context.sources?.map((x) => x.id).join(", ")}.`);
+        for (const src of context.sources ?? []) for (const f of src.files ?? []) if (!existsSync(join(root, f))) errors.push(`${where}: context source ${src.id} reads ${f}, which doesn't exist.`);
+        // Every attached source fits its maxChars: a cut source loses its end (the catalog's widgets come last).
+        const probe = `import { createPlaygroundGateway } from ${JSON.stringify(join(root, "apps", "playground", "playground-gateway.mjs"))};
+const h = createPlaygroundGateway(${JSON.stringify(root)}), cut = [];
+for (const s of ${JSON.stringify(session.context?.sources ?? [])}) await h({ method: "GET", url: "/api/playground/${id}/context?source=" + s, headers: { host: "x" } }, { writeHead() {}, setHeader() {}, end(b) { const j = JSON.parse(b); if (j.cut) cut.push(s); } });
+console.log(cut.join(" "));`;
+        try {
+          const cut = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+          for (const s of cut ? cut.split(" ") : []) errors.push(`${where}: context source ${s} is longer than its maxChars, so the agent never sees its end. Fix: raise maxChars in ${session.connection.context} or shorten its projection in apps/playground/playground-gateway.mjs.`);
+        } catch (e) { errors.push(`${where}: the gateway couldn't project the context (${e.message.split("\n")[0]}).`); }
+      }
+      const replay = join(dir, session.connection?.replay ?? "replay.jsonl");
+      if (!existsSync(replay)) errors.push(`${where}: no replay at ${session.connection?.replay}. Fix: record one, so the demo works where no gateway answers.`);
+      else readFileSync(replay, "utf8").split("\n").filter(Boolean).forEach((line, i) => {
+        try {
+          const t = JSON.parse(line);
+          if (typeof t.prompt !== "string" || !Array.isArray(t.events) || t.events.some((e) => !["step", "delta", "ui", "complete", "error"].includes(e.type))) throw new Error("each line is {prompt, events: [{type: step|delta|ui|complete|error}]}");
+          if (session.a2ui) for (const e of t.events.filter((x) => x.type === "ui")) {
+            const cat = JSON.parse(readFileSync(join(dir, session.a2ui.catalog), "utf8"));
+            const problems = [];
+            for (const msg of e.messages) {
+              validate(msg, cat.$defs.Message, `surface ${e.surfaceId}`, problems, "", cat);
+              for (const c of msg.updateComponents?.components || []) validate(c, cat.components[c.component] || { const: "a catalog component" }, `${e.surfaceId}/${c.id}`, problems, "", cat);
+            }
+            if (problems.length) throw new Error(`its surface doesn't pass the A2UI catalog: ${problems[0]}`);
+          }
+        } catch (e) { errors.push(`${where}/${session.connection.replay}: line ${i + 1}: ${e.message}.`); }
+      });
+    }
+  }
+  return errors;
+}
+
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+export const BREAKS = [
+  ["role class in an example", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
+  ["control without a border", "apps/docs/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
+  ["built-from slug that no entry has", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
+  ["entry without a release", "apps/docs/build/block_docs.mjs", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
+  ["playground session naming a missing context source", "apps/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
+  ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
+  ["full-size control inside a table's frame", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
+  ["card spacing its text and controls at one text step", "apps/docs/build/component_docs.mjs", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
+  ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
+  ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
+  ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
+  ["padding beside an icon cell", "apps/docs/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],
+  ["gap beside an icon cell", "apps/docs/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
+  ["shorthand in an example", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm is in the shorthands pack"],
+  ["ladder corner off its height", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state", "h-7 rounded-sm state"), "control sm: corner rounded-sm"],
+  ["control link with the browser's underline", "apps/docs/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
+  ["role class in the chrome", "apps/docs/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],
+  ["control with no border width", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state border border-transparent", "h-7 rounded-3.5 state"), "no border width"],
+  ["badge off the geometry contract", "apps/docs/components.html", (s) => s.replace(/(class="inline-flex items-center w-fit h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
+  ["card off the geometry contract", "apps/docs/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2', '<div class="p-6 rounded-sm bg-neutral-0 border border-neutral-2'), "card: corner rounded-sm"],
+  ["class that doesn't exist", "apps/docs/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
+  ["state variant without its attribute", "apps/docs/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-3.5', '<button class="inline-flex items-center h-full px-3.5'), "pressed: variants without aria-pressed"],
+  ["palette step off its job", "apps/docs/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>'), "fg-neutral-5"],
+  ["text on a solid off its contrast token", "apps/docs/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12"), "on-solid: fg-neutral-12"],
+  ["table header off the size contract", "apps/docs/components.html", (s) => s.replace('<th class="text-start py-2 px-4 text-sm font-medium', '<th class="text-start py-2 px-4 font-medium'), "header text is text-base"],
+  ["text off the size contract", "apps/docs/components.html", (s) => s.replace('<li class="flex items-center gap-3 text-base">', '<li class="flex items-center gap-3 text-sm">'), "body text is text-sm"],
+  ["field box sized by padding", "apps/docs/components.html", (s) => s.replace(/<div class="flex items-center gap-1 h-8 ps-0 pe-[14] rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-3 ps-3 pe-4 gap-1 rounded-sm border bg-neutral-1">$1'), "a field box is sized by padding"],
+  ["two classes set one property", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\brounded-sm\b/, "$1rounded-sm rounded-full"), "both set border-radius"],
+  ["oval round marker", "apps/docs/components.html", (s) => s.replace(/size-6 p-0 shrink-0 rounded-full border-2/, "p-1 shrink-0 rounded-full border-2"), "so it is an oval"],
+  ["control gap from the space scale", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-8 px-4 )/, "$1gap-xs "), "control: gap gap-xs"],
+  ["control sized by padding", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-4\b/, "$1py-3 px-4"), "<button> is sized by padding"],
+  ["text padding at an icon edge", "apps/docs/build/component_docs.mjs", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-accent-1-9", "py-3 px-4 rounded-md bg-accent-1-9"), "pads its icon edge like a text edge"],
+  ["page CSS reusing a Nowind class", "apps/docs/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
+  ["text trigger off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
+  ["site text trigger without its corner", "apps/docs/specimen.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
+  ["class that doesn't exist in a role demo", "apps/docs/components.html", (s) => s.replace('relief-ground bg-neutral-1 border border-neutral-2 space-y-4">', 'relief-ground bg-neutral-1 border border-neutral-2 space-y-nope">'), "class space-y-nope is not in the bundle"],
+  ["frame border step on a control", "apps/docs/components.html", (s) => s.replace("border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8", "border border-neutral-2 hover:border-accent-1-7 focus-within:border-accent-1-8"), "border border-neutral-2 (borders take"],
+  ["quiet text inside a chosen row", "apps/docs/components.html", (s) => s.replace('<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document', '<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
+  ["icon row with no alignment", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex gap-1'), "an icon leads a row of text with no alignment"],
+  ["scroll-state variant with no container", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],
+  ["first-line row at another size", "apps/docs/build/component_docs.mjs", (s) => s.replace("border-s-4 text-lg border-info-7", "border-s-4 text-base border-info-7"), "items-first-line row text is text-base"],
+  ["hover that keeps the text colour", "apps/docs/components.html", (s) => s.replace("fg-danger-11 hover:fg-danger-12", "fg-danger-11"), "keeps its text colour"],
+  ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
+];
+
+export { CHECKERS };
+export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS };
+
+if (isMain(import.meta.url)) await main(SUITE);

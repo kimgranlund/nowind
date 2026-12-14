@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+// The tools package's checks: the purge and build plugin self-tests and the JS lint's fixtures. Usage:
+//   node packages/tools/test/check.mjs                     check this repository
+//   node packages/tools/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node packages/tools/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
+// tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+
+export function check(root) {
+  const errors = [];
+  // The purge keeps every dist stylesheet whole when every class is used, and a page's purge keeps its rules.
+  try {
+    execFileSync("node", [join(root, "packages/tools/src/purge.mjs"), "--self-test"], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  } catch (e) {
+    const fails = String(e.stdout || "").split("\n").filter((l) => l.startsWith("FAIL"));
+    errors.push(`packages/tools/src/purge.mjs --self-test: ${fails.slice(0, 3).join("; ") || String(e.stderr || e.message).trim().split("\n").pop()}. Fix: packages/tools/src/purge.mjs, or the stylesheet syntax it no longer reads.`);
+  }
+
+  // The build plugins (packages/tools/src/plugins.mjs, shipped as dist/js/nowind.plugins.mjs): the Vite plugin's hooks and the
+  // PostCSS plugin's Once, called with stand-ins over packages/tools/fixtures/plugins, give what the purge command gives.
+  try {
+    execFileSync("node", [join(root, "packages/tools/src/plugins.mjs"), "--self-test"], { cwd: root, encoding: "utf8", stdio: "pipe" });
+  } catch (e) {
+    const fails = String(e.stdout || "").split("\n").filter((l) => l.startsWith("FAIL"));
+    errors.push(`packages/tools/src/plugins.mjs --self-test: ${fails.slice(0, 3).join("; ") || String(e.stderr || e.message).trim().split("\n").pop()}. Fix: packages/tools/src/plugins.mjs, so a build plugin's output is the purge command's.`);
+  }
+
+  // 6c. The JS lint (packages/tools/src/lint.mjs, shipped as dist/js/nowind.lint.mjs) passes the good fixtures, reports each
+  // finding its bad fixtures mark (an "expect: rule" comment on the line), and finds in the TSX what it finds in the HTML
+  // with the same markup. The docs lint (templates.mjs --lint-file) runs on the same rules, so the two can't drift.
+  {
+    const fx = join(root, "packages/tools/fixtures/lint");
+    const where = (f) => `packages/tools/fixtures/lint/${f}`;
+    const js = (f) => {
+      try { return JSON.parse(execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--json", join(fx, f)], { cwd: root, encoding: "utf8", stdio: "pipe" })).findings; }
+      catch (e) { try { return JSON.parse(e.stdout).findings; } catch { errors.push(`packages/tools/src/lint.mjs: fails on ${where(f)} (${String(e.stderr || e.message).trim().split("\n").pop()}). Fix: packages/tools/src/lint.mjs.`); return null; } }
+    };
+    const key = (x) => `${x.rule}@${x.line}`;
+    for (const f of ["good.html", "good.tsx"]) {
+      const got = js(f);
+      if (got && got.length) errors.push(`packages/tools/src/lint.mjs: flags the good fixture ${where(f)}: ${got[0].line}: [${got[0].rule}] ${got[0].message.slice(0, 160)}. Fix: packages/tools/src/lint.mjs, or the fixture.`);
+    }
+    const found = {};
+    for (const f of ["bad.html", "bad.tsx"]) {
+      const got = js(f);
+      if (!got) continue;
+      found[f] = got;
+      const want = readFileSync(join(fx, f), "utf8").split("\n").flatMap((l, i) => [...l.matchAll(/expect: ([\w-]+)/g)].map((m) => `${m[1]}@${i + 1}`)).sort();
+      const have = got.map(key).sort();
+      const missing = want.filter((w) => !have.includes(w)), extra = have.filter((h) => !want.includes(h));
+      if (missing.length || extra.length) errors.push(`packages/tools/src/lint.mjs: ${where(f)} differs from its expect markers: missing ${missing.join(", ") || "none"}; extra ${extra.join(", ") || "none"}. Fix: packages/tools/src/lint.mjs.`);
+      for (const r of ["undefined-class", "same-property", "variant-attribute", "step-by-job", "on-solid", "on-state", "defaults"]) if (!want.some((w) => w.startsWith(`${r}@`))) errors.push(`packages/tools/src/lint.mjs: ${where(f)} marks no ${r} finding, so nothing proves the rule. Fix: add a line that breaks it.`);
+    }
+    const full = (x) => `${x.rule}@${x.line} ${x.message}`;
+    if (found["bad.html"] && found["bad.tsx"]) {
+      const a = found["bad.html"].map(full).sort(), b = found["bad.tsx"].map(full).sort();
+      const diff = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
+      if (diff.length) errors.push(`packages/tools/src/lint.mjs: reads bad.tsx unlike bad.html, the same markup: ${diff[0].slice(0, 200)}. Fix: the JSX reader in packages/tools/src/lint.mjs.`);
+    }
+  }
+  return errors;
+}
+
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+export const BREAKS = [
+  ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
+  ["purge that keeps an unused class", "packages/tools/src/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],
+  ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
+  ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],
+  ["token purge that drops a token another reads", "packages/tools/src/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "packages/tools/src/purge.mjs --self-test"],
+];
+
+export { CHECKERS };
+export const SUITE = { name: "tools", file: join(repo, "packages/tools/test/check.mjs"), check, BREAKS, CHECKERS };
+
+if (isMain(import.meta.url)) await main(SUITE);

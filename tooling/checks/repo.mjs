@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+// The repository-wide checks, which span packages: the packs and layer order, the Tailwind omissions, the CDN links, the context contracts, every package's name, version and files, and the deterministic build. Usage:
+//   node tooling/checks/repo.mjs                     check this repository
+//   node tooling/checks/repo.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node tooling/checks/repo.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
+// tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { PACKAGES } from "../build/packages.mjs";
+import { OUTPUTS, isOutput, sourceFiles, allFiles, build } from "../build/build.mjs";
+import { repo, CHECKERS, isMain, main } from "./breaks.mjs";
+
+export function check(root, { twice = false } = {}) {
+  const errors = [];
+  // 0b. The packs: the core (reset, defaults, packages/core/generated/nowind.css) names no class the roles or shorthands pack ships, so a page
+  // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind.utilities,
+  // where it would beat every sublayer. Every height on the control ladder trims its label and counts as a control in
+  // the audits, so a size added to the ladder can't miss one of the lists (h-9 once did).
+  {
+    const unesc = (t) => t.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
+    const packs = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).packs;
+    const packed = new Map(["roles", "shorthands"].flatMap((p) => packs[p].map((c) => [c, p])));
+    for (const f of ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css"]) {
+      const css = readFileSync(join(root, f), "utf8");
+      const named = new Set([...css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)].map((m) => unesc(m[1]).split(":").pop()));
+      const hits = [...named].filter((c) => packed.has(c));
+      if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in tooling/build/utilities.mjs), or give the core list numeric classes only.`);
+    }
+    for (const f of ["packages/core/generated/nowind.css", "packages/core/generated/roles.css", "packages/core/generated/shorthands.css"]) {
+      if (/^@layer nowind(\.utilities)? \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind.utilities, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in tooling/build/utilities.mjs).`);
+    }
+    // A recipe whose stack sets a height is exempt from the defaults' minimum height (HAS_HEIGHT), as the h-* stack is,
+    // or the recipe renders taller than its stack.
+    const defaultsCss = readFileSync(join(root, "packages/core/generated/defaults.css"), "utf8");
+    const exempt = [...(defaultsCss.split("\n").find((l) => l.includes("min-block-size") && l.includes("[class*=\"min-h-\"]")) || "").matchAll(/\[class([~*^])="([^"]+)"\]/g)];
+    const isExempt = (cls) => exempt.some(([, op, v]) => op === "~" ? cls.split(/\s+/).includes(v) : op === "^" ? cls.startsWith(v) : cls.includes(v));
+    const partEl = new Map();
+    for (const f of readdirSync(join(root, "packages", "components", "components"))) {
+      const c = JSON.parse(readFileSync(join(root, "packages", "components", "components", f), "utf8"));
+      const walk = (p) => { for (const r of c.recipes || []) if (r.part === p.part) partEl.set(r.name, p.element); (p.children || []).forEach((k) => typeof k === "object" && walk(k)); };
+      walk(c.root);
+    }
+    for (const r of JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.recipes.manifest.json"), "utf8")).classes) {
+      if (/(^|\s)(h|size|min-h)-/.test(r.recipe) && ["button", "input"].includes(partEl.get(r.class)) && !isExempt(r.class))
+        errors.push(`packages/core/generated/defaults.css: the recipe ${r.class} sets a height but the defaults' minimum height still applies to it. Fix: add [class~="${r.class}"] to HAS_HEIGHT in tooling/build/utilities.mjs.`);
+    }
+    // Every role class and every relief is drawn on a docs page that links its stylesheet, so the review renders it.
+    const drawn = (f) => { const h = readFileSync(join(root, f), "utf8"); return { h, used: new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))) }; };
+    const roles = drawn("apps/docs/docs/roles.html"), mats = drawn("apps/docs/docs/materials.html");
+    if (!roles.h.includes('href="../../packages/core/generated/roles.css"')) errors.push(`apps/docs/docs/roles.html: doesn't link packages/core/generated/roles.css, so its previews draw nothing. Fix: classes_page in apps/docs/build/templates.mjs.`);
+    else if (roles.h.indexOf('href="../../packages/core/generated/roles.css"') < roles.h.indexOf('href="../../packages/core/generated/nowind.css"')) errors.push(`apps/docs/docs/roles.html: links packages/core/generated/roles.css before packages/core/generated/nowind.css, so a core utility beats a role class on the same element. Fix: doc_page's packs slot in apps/docs/build/templates.mjs.`);
+    const undrawn = packs.roles.filter((c) => !roles.used.has(c));
+    if (undrawn.length) errors.push(`apps/docs/docs/roles.html: draws no preview for ${undrawn.slice(0, 5).map((c) => "." + c).join(", ")}${undrawn.length > 5 ? ` and ${undrawn.length - 5} more` : ""}, so no review renders it. Fix: ROLE_PREVIEW in apps/docs/build/templates.mjs.`);
+    const reliefs = [...readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8").matchAll(/\.(relief-[\w-]+)/g)].map((m) => m[1]);
+    const unshown = [...new Set(reliefs)].filter((c) => !mats.used.has(c));
+    if (unshown.length) errors.push(`apps/docs/docs/materials.html: shows no part with ${unshown.map((c) => "." + c).join(", ")}. Fix: MATERIAL_DEMOS["reliefs"] in apps/docs/build/templates.mjs.`);
+    const reset = readFileSync(join(root, "packages/core/generated/reset.css"), "utf8").split("\n").find((l) => l.includes("text-box: trim-both cap")) || "";
+    const siteJs = readFileSync(join(root, "apps/docs/shared/site.js"), "utf8");
+    for (const n of ["6", "7", "8", "9", "10", "11"]) {
+      for (const c of [`h-${n}`, `size-${n}`]) if (!new RegExp(`\\.${c}[,)]`).test(reset)) errors.push(`packages/core/generated/reset.css: a control sized ${c} doesn't trim its label to its cap height, as every other size on the ladder does. Fix: LADDER_NUM in tooling/build/utilities.mjs.`);
+      if (!siteJs.includes(`.h-${n},`)) errors.push(`apps/docs/shared/site.js: the audits don't count h-${n} as a control height. Fix: add .h-${n} beside the other ladder heights in its control lists.`);
+    }
+  }
+
+  // Tailwind classes Nowind leaves out (nowind.manifest.json's tailwind.omitted) stay out of the bundle, what to write
+  // instead exists, and README.md's "What Nowind leaves out" names each.
+  {
+    const bundle = readFileSync(join(root, "packages/core/dist/nowind.all.min.css"), "utf8");
+    const classes = new Set([...bundle.matchAll(/\.((?:[\w-]|\\.)+)/g)].map((m) => m[1].replace(/\\(.)/g, "$1")));
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    const section = (readme.split("### What Nowind leaves out")[1] || "").split(/\n## /)[0];
+    for (const o of JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).tailwind?.omitted || []) {
+      const re = new RegExp(o.match);
+      const hit = [...classes].find((c) => re.test(c));
+      if (hit) errors.push(`packages/core/generated/nowind.manifest.json: tailwind.omitted says ${o.names[0]} is left out, but the bundle defines ${hit}. Fix: drop the omission (and its README line), or the class.`);
+      for (const u of o.use) if (!classes.has(u)) errors.push(`packages/core/generated/nowind.manifest.json: tailwind.omitted points ${o.names[0]} at ${u}, which the bundle doesn't define. Fix: name a class that exists.`);
+      if (!o.names.some((n) => section.includes("`" + n.replace(/\*$/, "")))) errors.push(`README.md: "What Nowind leaves out" doesn't name ${o.names[0]}. Fix: list it with what to write instead.`);
+    }
+  }
+
+  // CDN links point at the npm packages (cdn.jsdelivr.net/npm/nowind-ui@X/…, and @nowind-ui/<dir>@X/… for each package
+  // in tooling/build/packages.mjs) and at files the package they name ships.
+  {
+    const packages = [...PACKAGES.filter(({ dir }) => existsSync(join(root, "packages", dir, "package.json"))).map(({ dir, name }) => [name, `packages/${dir}/package.json`, `packages/${dir}/`])];
+    for (const page of ["README.md", ...PACKAGES.map(({ dir }) => `packages/${dir}/README.md`), "apps/docs/index.html", "apps/docs/build/templates.mjs"]) {
+      if (!existsSync(join(root, page))) continue;
+      const text = readFileSync(join(root, page), "utf8");
+      if (/cdn\.jsdelivr\.net\/gh\/kimgranlund\/nowind@/.test(text)) errors.push(`${page}: links the GitHub copy on jsDelivr. Fix: link the npm package, https://cdn.jsdelivr.net/npm/nowind-ui@<version>/….`);
+      for (const [name, file, dir] of packages) {
+        if (!existsSync(join(root, file))) continue;
+        const pkg = JSON.parse(readFileSync(join(root, file), "utf8"));
+        const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
+        for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name.replace(/[./]/g, "\\$&")}@[^/]+\\/([^"'\`)\\s<&]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
+      }
+    }
+  }
+
+  // 7. AGENTS.md and the folder contracts name every file in the repo (by path, glob or directory), and every path they
+  // name exists. A folder contract (CONTEXT.md, INSTRUCTIONS.md, CONTRIBUTING.md, or a package root's AGENTS.md) names
+  // files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
+  // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but the root has an
+  // AGENTS.md or CLAUDE.md (every package under packages/ has a CONTEXT.md).
+  {
+    const PACKAGE_ROOTS = [];
+    const mdFiles = (dir) => readdirSync(join(root, dir)).flatMap((n) => {
+      const p = dir ? `${dir}/${n}` : n;
+      if (statSync(join(root, p)).isDirectory()) return n.startsWith(".") || n === "node_modules" || n === "review" ? [] : mdFiles(p);
+      return n.endsWith(".md") ? [p] : [];
+    });
+    const nested = mdFiles("").filter((p) => p.includes("/"));
+    for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root has an AGENTS.md or CLAUDE.md; put the folder's routes and rows in its CONTEXT.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
+    const contracts = nested.filter((p) => /(^|\/)(CONTEXT|INSTRUCTIONS|CONTRIBUTING)\.md$/.test(p) || PACKAGE_ROOTS.some((d) => p === `${d}/AGENTS.md`));
+    const parse = (name) => {
+      const text = readFileSync(join(root, name), "utf8");
+      const fenced = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
+      const prose = text.replace(/```[\s\S]*?```/g, "");
+      const tokens = [...fenced, ...[...prose.matchAll(/`([^`\n]+)`/g)].map((m) => m[1])].flatMap((t) => t.split(/\s+/));
+      const rows = text.split("\n").filter((l) => l.startsWith("| "));
+      const handed = rows.filter((l) => /^\| (`[\w/-]+\/`(, )?)+ \|/.test(l) && /[\w/-]+\/CONTEXT\.md/.test(l));
+      return { name, rows, handed, refs: new Set(tokens.filter((t) => /^[\w.*/-]+$/.test(t) && /[./]/.test(t))), rowDirs: rows.filter((l) => !handed.includes(l)).map((l) => /^\| `([\w/-]+\/)`/.exec(l)?.[1]).filter(Boolean), scope: [""] };
+    };
+    const top = parse("AGENTS.md");
+    const docs = [top, ...contracts.map((c) => ({ ...parse(c), scope: [`${dirname(c)}/`] }))];
+    for (const row of top.handed) {
+      const folders = [...row.split(" | ")[0].matchAll(/`([\w/-]+\/)`/g)].map((m) => m[1]);
+      const to = new Set([...row.matchAll(/([\w/-]+)\/CONTEXT\.md/g)].map((m) => `${m[1]}/`));
+      for (const d of docs) if (to.has(d.scope[0])) d.scope.push(...folders);
+    }
+    const glob = (pat) => new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$");
+    const covers = (f) => docs.some((d) => d.scope.some((s) => f.startsWith(s)) && ([...d.refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || d.rowDirs.some((dir) => f.startsWith(dir))));
+    const home = (f) => docs.filter((d) => d.name.endsWith("CONTEXT.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
+    const listed = [
+      ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
+      ...["apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
+        ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+    ];
+    for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
+    for (const d of docs) for (const r of d.refs) {
+      if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py)|\/)$/.test(r.split(/[#:]/)[0])) continue;
+      const path = r.split(/[#:]/)[0];
+      const ok = path.includes("*") ? existsSync(join(root, dirname(path))) && readdirSync(join(root, dirname(path))).some((n) => glob(path).test(`${dirname(path)}/${n}`)) : existsSync(join(root, path));
+      if (!ok) errors.push(`${d.name}: names ${r}, which doesn't exist. Fix: update the path.`);
+    }
+    for (const c of contracts) if (!top.rows.some((l) => l.includes(c))) errors.push(`${c}: no route row in AGENTS.md reaches it, so no agent reads it. Fix: add a row to the route table in AGENTS.md that names it and says when to load it.`);
+  }
+
+  // Every package under packages/ (tooling/build/packages.mjs): its name, the version every package shares (the newest
+  // release in the changelog), the exact repository URL provenance needs with its own folder, every range on another
+  // of Nowind's packages at that version, every path it exports, ships or runs, and a copy of the root's LICENSE.
+  {
+    const released = /^## (\d+\.\d+\.\d+) \(/m.exec(readFileSync(join(root, "CHANGELOG.md"), "utf8"))?.[1];
+    const url = "git+https://github.com/kimgranlund/nowind.git";
+    const ours = new Set([...PACKAGES.map((p) => p.name), "nowind-ui"]);
+    const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
+    const license = readFileSync(join(root, "LICENSE"));
+    for (const { dir, name } of PACKAGES) {
+      const at = `packages/${dir}`, file = `${at}/package.json`;
+      if (!existsSync(join(root, at))) continue;
+      if (!existsSync(join(root, file))) { errors.push(`${file}: missing. Fix: every folder under packages/ is a package (tooling/build/packages.mjs names it ${name}).`); continue; }
+      const p = JSON.parse(readFileSync(join(root, file), "utf8"));
+      if (p.name !== name) errors.push(`${file}: name ${p.name}, but tooling/build/packages.mjs names it ${name}.`);
+      if (p.version !== released) errors.push(`${file}: version ${p.version}, but the newest release in CHANGELOG.md is ${released}. Fix: every package shares the version; tooling/release/release.mjs sets it.`);
+      if (p.repository?.url !== url || p.repository?.directory !== at) errors.push(`${file}: repository must be ${url} with directory ${at}, or npm's provenance check fails the publish.`);
+      for (const k of ["dependencies", "peerDependencies"]) for (const [dep, range] of Object.entries(p[k] || {})) if (ours.has(dep) && range !== released) errors.push(`${file}: depends on ${dep} ${range}, but every package is ${released}. Fix: set it to ${released}; tooling/release/release.mjs sets every range with the version.`);
+      const targets = [p.style, p.types, ...Object.values(p.bin || {}), ...leaves(p.exports), ...(p.files || [])].filter((t) => t && !t.includes("*"));
+      for (const t of targets) if (!existsSync(join(root, at, t))) errors.push(`${file}: names ${t}, which doesn't exist in ${at}/. Fix: the path, or the script that writes it (tooling/build/CONTEXT.md).`);
+      if (!existsSync(join(root, at, "LICENSE")) || !readFileSync(join(root, at, "LICENSE")).equals(license)) errors.push(`${at}/LICENSE: isn't a copy of LICENSE. Fix: copy it.`);
+      if (dir === "a2ui" && !p.peerDependenciesMeta?.["@nowind-ui/core"]?.optional) errors.push(`${file}: the @nowind-ui/core peer must be optional (peerDependenciesMeta), since the CSS may come from a link.`);
+    }
+  }
+
+  // 4. The build is deterministic and the tree is what it writes: the sources (sourceFiles) are copied into a fresh
+  // folder and built (with twice, into a second one too, and the two compared byte for byte); every built file in root
+  // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
+  // file the build writes matches an OUTPUTS pattern, and .gitignore lists every pattern.
+  {
+    const fresh = () => {
+      const dir = mkdtempSync(join(tmpdir(), "nowind-check-"));
+      for (const f of sourceFiles(root)) cpSync(join(root, f), join(dir, f));
+      return dir;
+    };
+    const dirs = [];
+    try {
+      const built = [];
+      for (let k = 0; k < (twice ? 2 : 1); k++) {
+        const dir = fresh();
+        dirs.push(dir);
+        try { build(dir); built.push(dir); } catch (e) { errors.push(`${e.message}. Fix: the script or the files it reads.`); break; }
+      }
+      if (built.length === dirs.length) {
+        const [a, b] = built;
+        const filesA = allFiles(a);
+        if (b) {
+          const filesB = new Set(allFiles(b));
+          for (const f of new Set([...filesA, ...filesB])) {
+            const same = filesA.includes(f) && filesB.has(f) && readFileSync(join(a, f)).equals(readFileSync(join(b, f)));
+            if (!same) errors.push(`${f}: is not deterministic: two fresh builds differ. Fix: make the script that writes it write the same bytes from the same sources (no time, randomness or file order).`);
+          }
+        }
+        const sources = new Set(sourceFiles(root));
+        for (const f of filesA) {
+          if (isOutput(f)) {
+            if (!existsSync(join(root, f))) errors.push(`${f}: missing. Fix: npm run build.`);
+            else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
+          } else if (!sources.has(f)) {
+            errors.push(`${f}: the build writes it, but no OUTPUTS pattern (tooling/build/build.mjs) covers it. Fix: add a pattern, and the line to .gitignore.`);
+          } else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) {
+            errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
+          }
+        }
+        const writes = new Set(filesA.filter(isOutput));
+        for (const f of allFiles(root).filter(isOutput)) if (!writes.has(f)) errors.push(`${f}: a built file the build no longer writes. Fix: delete it, then npm run build.`);
+      }
+    } finally {
+      for (const d of dirs) rmSync(d, { recursive: true, force: true });
+    }
+    const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
+    for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
+  }
+  return errors;
+}
+
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+export const BREAKS = [
+  ["hand-edited A2UI catalog", "packages/catalogs/dist/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "packages/catalogs/dist/a2ui.catalog.json: differs"],
+  ["runtime copy out of step", "packages/a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../components/lib/render.mjs"'), "packages/a2ui/dist/js/a2ui.js: differs from what the build writes"],
+  ["A2UI package version out of step with nowind-ui", "packages/a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/a2ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
+  ["an internal range off the shared version", "packages/a2ui/package.json", (s) => s.replace(/"@nowind-ui\/catalogs": "[^"]+"/, '"@nowind-ui/catalogs": "0.0.1"'), "packages/a2ui/package.json: depends on @nowind-ui/catalogs 0.0.1"],
+  ["an A2UI styles peer made required", "packages/a2ui/package.json", (s) => s.replace('"optional": true', '"optional": false'), "packages/a2ui/package.json: the @nowind-ui/core peer must be optional"],
+  ["package version out of step with the changelog", "packages/nowind-ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/nowind-ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
+  ["hand-edited generated file", "packages/core/generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "packages/core/generated/nowind.css: differs from what the build writes"],
+  ["a built file the build no longer writes", "packages/core/dist/stale.css", (s) => s + ".stale { color: red; }\n", "packages/core/dist/stale.css: a built file the build no longer writes"],
+  ["file no entry names", "apps/docs/unlisted.html", () => "<!doctype html>\n", "apps/docs/unlisted.html: neither AGENTS.md nor a contract of its folder names it"],
+  ["generated file no row names", "packages/core/generated/unlisted.css", () => "@layer nowind;\n", "packages/core/generated/unlisted.css: neither AGENTS.md nor a contract of its folder names it"],
+  ["a build script no contract names", "tooling/build/stray.mjs", () => "export {};\n", "tooling/build/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
+  ["a package file no entry names", "packages/tools/src/stray.mjs", () => "export {};\n", "packages/tools/src/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
+  ["file named only by another folder's contract", [["apps/docs/stray.html", () => "<!doctype html>\n"], ["apps/playground/CONTEXT.md", (s) => s + "\n`apps/docs/stray.html` is named here.\n"]], null, "apps/docs/stray.html: neither AGENTS.md nor a contract of its folder names it"],
+  ["folder contract naming a missing path", "apps/docs/CONTEXT.md", (s) => s + "\n`apps/docs/build/missing.mjs` is named here.\n", "apps/docs/CONTEXT.md: names apps/docs/build/missing.mjs, which doesn't exist"],
+  ["folder contract no route reaches", "packages/components/schema/CONTEXT.md", () => "# packages/components/schema\n", "packages/components/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
+  ["nested entry file", "apps/docs/AGENTS.md", () => "# site\n", "apps/docs/AGENTS.md: a nested entry file"],
+  ["core names a pack class", "packages/core/generated/nowind.css", (s) => s.replace("@layer nowind.utilities.base {", "@layer nowind.utilities.base {\n  .control-sm { padding: 0; }"), "packages/core/generated/nowind.css: names .control-sm"],
+  ["recipe the height defaults miss", "packages/core/generated/defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
+  ["role class with no preview", "apps/docs/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
+  ["pack linked before the core", "apps/docs/docs/roles.html", (s) => s.replace('<link rel="stylesheet" href="../../packages/core/generated/roles.css">\n', "").replace('<link rel="stylesheet" href="../../packages/core/src/fonts.css">', '<link rel="stylesheet" href="../../packages/core/generated/roles.css">\n<link rel="stylesheet" href="../../packages/core/src/fonts.css">'), "links packages/core/generated/roles.css before packages/core/generated/nowind.css"],
+  ["relief shown nowhere", "apps/docs/docs/materials.html", (s) => s.replaceAll("relief-etched ", ""), "shows no part with .relief-etched"],
+  ["rule outside a sublayer", "packages/core/generated/roles.css", (s) => s + "@layer nowind.utilities {\n  .x-test { color: red; }\n}\n", "packages/core/generated/roles.css: has rules directly in @layer nowind.utilities"],
+  ["ladder height the reset doesn't trim", "packages/core/generated/reset.css", (s) => s.replaceAll(".h-9, ", ""), "a control sized h-9 doesn't trim its label"],
+  ["Tailwind omission the bundle defines", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"match": "^size-full$"', '"match": "^size-8$"'), "but the bundle defines size-8"],
+  ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace(/(nowind-ui@[^/]+)\/dist\/nowind\.min\.css/, "$1/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
+  ["a build that is not deterministic", "tooling/build/bundle.mjs", (s) => s.replace('writeFileSync(join(dist, "nowind.classless.min.css"), classless);', 'writeFileSync(join(dist, "nowind.classless.min.css"), classless + ".t" + Date.now() + "{}");'), "is not deterministic", { twice: true }],
+  ["an output no OUTPUTS pattern covers", "tooling/build/runtime.mjs", (s) => s + '\nwriteFileSync(join(root, "packages/core/generated/stray.txt"), "stray\\n");\n', "no OUTPUTS pattern"],
+  ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
+  ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
+  ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
+];
+
+export { CHECKERS };
+export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS };
+
+if (isMain(import.meta.url)) await main(SUITE);

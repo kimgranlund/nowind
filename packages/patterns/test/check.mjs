@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+// The pattern, block and widget trees and their rendered fixtures (checkTrees in tooling/checks/contracts.mjs). Usage:
+//   node packages/patterns/test/check.mjs                     check this repository
+//   node packages/patterns/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node packages/patterns/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
+// tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { checkContracts } from "../../../tooling/checks/contracts.mjs";
+
+export function check(root) {
+  const errors = [];
+  // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
+  // combination, and match the docs examples (tooling/checks/contracts.mjs).
+  if (existsSync(join(root, "packages", "components", "components"))) { try { errors.push(...checkContracts(root, { parts: ["trees"] })); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  return errors;
+}
+
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+export const BREAKS = [
+  ["pattern tree naming a missing child", "packages/patterns/patterns/sign-in.json", (s) => s.replace('"google",\n        "apple",', '"google",\n        "apples",'), "child apples isn't a component"],
+  ["pattern tree using a component its docs entry doesn't name", "packages/patterns/patterns/details-panel.json", (s) => s.replace('"component": "badge"', '"component": "tag"').replace('"tone": "success"', '"face": "tinted"'), "which its docs entry doesn't name"],
+  ["widget tree whose root is the wrong size", "packages/patterns/widgets/weather.json", (s) => s.replace('"size": "large",', '"size": "medium",'), "make root a widget with size large"],
+  ["block tree embedding a pattern its docs entry doesn't name", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"pattern": "page-header"', '"pattern": "faq"'), "which its docs entry doesn't name"],
+  ["title spaced from its supporting line", "packages/patterns/patterns/settings-section.json", (s) => s.replace('"id": "head",\n      "component": "column",\n      "gap": "3xs",', '"id": "head",\n      "component": "column",\n      "gap": "md",'), "a title and its supporting line are one group"],
+  ["section holding content straight", "packages/patterns/blocks/stats-band.json", (s) => s.replace('"component": "container"', '"component": "column"'), "a Section is a band and holds Containers"],
+  ["gap between stacked sections", "packages/patterns/blocks/call-to-action.json", (s) => s.replace('"gap": "none"', '"gap": "md"'), "Sections stack with no gap"],
+  ["page title at a section title's size", "packages/patterns/patterns/page-header.json", (s) => s.replace('"variant": "page"', '"variant": "title"'), "names the page, over"],
+  ["stats one per row on a phone", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"phone": "2",', ''), "Stats one per row fill a phone"],
+  ["stat label too long for a phone's half row", "packages/patterns/blocks/dashboard.json", (s) => s.replace('"label": "Invoices"', '"label": "Invoices this quarter"'), "wraps on a phone, where two Stats share a row"],
+  ["headline stats two to a phone's row", "packages/patterns/blocks/stats-band.json", (s) => s.replace('"phone": "1",', '"phone": "2",'), "which a phone's half row can't hold"],
+  ["table primary column without stack", "packages/patterns/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
+  ["shell column region that always shows", "packages/patterns/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
+  ["block tree changing a node its pattern lacks", "packages/patterns/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
+];
+
+export { CHECKERS };
+export const SUITE = { name: "patterns", file: join(repo, "packages/patterns/test/check.mjs"), check, BREAKS, CHECKERS };
+
+if (isMain(import.meta.url)) await main(SUITE);

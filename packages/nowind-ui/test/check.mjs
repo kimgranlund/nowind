@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// The nowind-ui package's checks: its name, repository, every path it names, and none of the A2UI files. Usage:
+//   node packages/nowind-ui/test/check.mjs                     check this repository
+//   node packages/nowind-ui/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node packages/nowind-ui/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
+// tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+
+// What @nowind-ui/a2ui (packages/a2ui/) ships from packages/a2ui/dist, and nowind-ui no longer does.
+const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
+  "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
+
+export function check(root) {
+  const errors = [];
+  // nowind-ui (packages/nowind-ui), the easy install: its name, the exact repository URL provenance needs, every path it
+  // exports, ships or runs, and none of the A2UI files; its version, folder and ranges are held with every package below.
+  {
+    const file = "packages/nowind-ui/package.json";
+    const pkg = existsSync(join(root, file)) ? JSON.parse(readFileSync(join(root, file), "utf8")) : {};
+    if (pkg.name !== "nowind-ui") errors.push(`${file}: name ${pkg.name}, but the npm package is nowind-ui.`);
+    if (pkg.repository?.url !== "git+https://github.com/kimgranlund/nowind.git") errors.push(`${file}: repository.url must be git+https://github.com/kimgranlund/nowind.git, or npm's provenance check fails the publish.`);
+    const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
+    const targets = [pkg.style, ...Object.values(pkg.bin || {}), ...leaves(pkg.exports), ...(pkg.files || [])].filter((t) => !t.includes("*"));
+    for (const t of targets) if (!existsSync(join(root, "packages/nowind-ui", t))) errors.push(`${file}: names ${t}, which doesn't exist in packages/nowind-ui/. Fix: the path, or tooling/build/runtime.mjs, which assembles it.`);
+    // The A2UI runtime, catalogs and components manifest ship in @nowind-ui/a2ui, not here.
+    const moved = A2UI_FILES.map((n) => `dist/${n}`);
+    for (const t of [...leaves(pkg.exports), ...(pkg.files || [])]) if (moved.includes(t.replace(/^\.\//, ""))) errors.push(`${file}: ships ${t}, which moved to @nowind-ui/a2ui (packages/a2ui/). Fix: drop it from nowind-ui's files and exports.`);
+    for (const k of Object.keys(pkg.exports || {})) if (/^\.\/(a2ui|catalog)/.test(k)) errors.push(`${file}: exports ${k}, which moved to @nowind-ui/a2ui (packages/a2ui/). Fix: drop it; import from @nowind-ui/a2ui.`);
+    for (const m of moved.flatMap((x) => [`packages/nowind-ui/${x}`, `packages/core/${x}`])) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to @nowind-ui/a2ui (packages/a2ui/dist). Fix: delete it; node tooling/build/runtime.mjs writes packages/a2ui/dist.`);
+  }
+  return errors;
+}
+
+// Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
+export const BREAKS = [
+  ["A2UI runtime back in nowind-ui's files", "packages/nowind-ui/package.json", (s) => s.replace('"dist/js/",', '"dist/js/",\n    "dist/nowind.catalog.json",'), "packages/nowind-ui/package.json: ships dist/nowind.catalog.json, which moved to @nowind-ui/a2ui"],
+];
+
+export { CHECKERS };
+export const SUITE = { name: "nowind-ui", file: join(repo, "packages/nowind-ui/test/check.mjs"), check, BREAKS, CHECKERS };
+
+if (isMain(import.meta.url)) await main(SUITE);
