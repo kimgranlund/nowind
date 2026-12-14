@@ -1599,13 +1599,8 @@ let _RAW_SOURCES = null; // set by --lint-file: the pages before the defaults ar
 let _FILE_SOURCES = null; // set by --lint-file: (path, html) pairs checked in place of the examples
 let _LINKED = null; // set by --lint-file: {path: the opt-in packs (roles, shorthands, recipes) its <link>s load}
 
-// A string (or a missing value) quoted as the registry lines quote it: in single quotes unless it holds one, None when missing.
-const repr = (v) => {
-  if (v == null) return "None";
-  if (typeof v !== "string") return String(v);
-  const q = v.includes("'") && !v.includes('"') ? '"' : "'";
-  return q + v.replace(/[\\\n\r\t]/g, (c) => ({ "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t" })[c]).replaceAll(q, "\\" + q) + q;
-};
+// A value as a message quotes it: a string in JSON quotes, "missing" when absent.
+const repr = (v) => (v == null ? "missing" : typeof v === "string" ? JSON.stringify(v) : String(v));
 
 // The showcase's blocks in apps/docs/components.html that are not role demos: (where, the block's content).
 function showcase_sections() {
