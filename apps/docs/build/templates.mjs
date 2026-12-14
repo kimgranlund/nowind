@@ -10,6 +10,7 @@ import { COMPONENTS } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
+import { behaviourAudit, classData, classHome, defaultNotes, defaultsGapAudit, expandDefaults, expandRecipes, geometryAudit, linkedPacks, markupRules, namedToNumeric, paintAudit, typeAudit } from "../../../packages/tools/src/lint.mjs";
 
 // Python's semantics where the output depends on them: html.escape and html.unescape, str.split() and splitlines(),
 // sorted() in code-point order, json.dumps with its separators, str.format and the g and , format specs.
@@ -1589,4 +1590,172 @@ export function main() {
   console.log("wrote packages/catalogs/dist/components.manifest.json", comp["components"].length, "components");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// ---------------------------------------------------------------- the examples lint
+// The rules live once, in packages/tools/src/lint.mjs (the nowind-lint engine); here is what only the docs know: where
+// the examples are, the registry, the hand pages and the demos, and how the lines read.
+
+let _RAW_SOURCES = null; // set by --lint-file: the pages before the defaults are expanded, for defaults_gap_audit
+let _FILE_SOURCES = null; // set by --lint-file: (path, html) pairs checked in place of the examples
+let _LINKED = null; // set by --lint-file: {path: the opt-in packs (roles, shorthands, recipes) its <link>s load}
+
+// Python's repr() of a string (or None), as the registry lines quote a value.
+const repr = (v) => {
+  if (v == null) return "None";
+  if (typeof v !== "string") return String(v);
+  const q = v.includes("'") && !v.includes('"') ? '"' : "'";
+  return q + v.replace(/[\\\n\r\t]/g, (c) => ({ "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t" })[c]).replaceAll(q, "\\" + q) + q;
+};
+
+// The showcase's blocks in apps/docs/components.html that are not role demos: (where, the block's content).
+function showcase_sections() {
+  const page = readFileSync(site_file("components.html"), "utf8");
+  const body = 'md:col-span-9 min-w-0 flex flex-col gap-4">';
+  const out = [];
+  for (const m of page.matchAll(/<section id="([^"]+)"(.*?)\n  <\/section>/gs)) {
+    const sec = m[0];
+    if (!sec.slice(0, 80).includes("data-role-demo") && sec.includes(body)) out.push([`apps/docs/components.html #${m[1]}`, sec.slice(sec.indexOf(body) + body.length)]);
+  }
+  return out;
+}
+
+// (where, html) for every component snippet and every showcase block that is not a role demo.
+export function example_sources() {
+  if (_FILE_SOURCES !== null) return _FILE_SOURCES;
+  const out = ITEMS.flatMap(([c, _, src]) => [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])].map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
+  out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.py states ${k}`, STATE_DEMOS[k]]));
+  out.push(...showcase_sections());
+  return out;
+}
+
+// Examples use regular (primitive) classes only, and every rule of the one lint. Returns its lines, sorted: in the
+// examples, or with --lint-file in the pages it reads.
+export function lint_examples() {
+  const examples = _FILE_SOURCES === null;
+  const errors = [];
+  if (!examples) {
+    for (const [w, h] of _FILE_SOURCES) errors.push(...markupRules(h, w));
+  } else {
+    for (const [c, _, src] of ITEMS) {
+      for (const x of [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])]) errors.push(...markupRules(x["html"], `${src} ${c["slug"]} ${x["id"]}`, { examples: true }));
+    }
+    // The registry closes: every built-from reference names an entry, and every entry says which release it shipped in.
+    const slugs = { components: new Set(COMPONENTS.map((c) => c["slug"])), patterns: new Set(PATTERNS.map((x) => x["slug"])) };
+    for (const [c, _, src] of ITEMS) {
+      if (!/^(?:\d+\.\d+\.\d+|unreleased)$/.test(c["since"] === undefined ? "" : c["since"] === null ? "None" : String(c["since"])))
+        errors.push(`${src} ${c["slug"]}: since is ${repr(c["since"])}. Fix: "since": "unreleased" (release.mjs dates it).`);
+      for (const key of ["components", "patterns"]) {
+        for (const r of c[key] ?? []) {
+          if (!slugs[key].has(r)) errors.push(`${src} ${c["slug"]}: ${key} names ${repr(r)}, which no entry has. Fix: use a slug from ${key === "components" ? "COMPONENTS" : "PATTERNS"}.`);
+        }
+      }
+    }
+    for (const [w, h] of showcase_sections()) errors.push(...markupRules(h, w, { examples: true }));
+  }
+  const sources = example_sources();
+  errors.push(...geometryAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the contract's classes (geometryContract in packages/core/src/theme/theme.geometry.manifest.json). ${lab}`));
+  errors.push(...paintAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the paint contract (paintContract in packages/core/src/theme/theme.colors.manifest.json). ${lab}`));
+  errors.push(...behaviourAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the behaviour contract (packages/core/src/theme/theme.behaviour.manifest.json). ${lab}`));
+  // Every class an example, a hand page or a material demo names is in the bundle, or in a pack its page links.
+  const hand = ["components.html", "utilities.html"].map((n) => [`apps/docs/${n}`, readFileSync(site_file(n), "utf8")]);
+  hand.push(...Object.entries(MATERIAL_DEMOS).map(([k, v]) => [`apps/docs/docs/materials.html ${k}`, v])); // role demos: only the class names are checked here
+  for (const [w, h] of [...sources, ...hand]) {
+    for (const t of sorted(new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1]))))) {
+      const pk = classHome(t);
+      if (pk === null) continue;
+      if (pk && _LINKED !== null && (_LINKED[w.split(" ")[0]] ?? new Set()).has(pk)) continue; // an author page that links the pack may use it
+      if (pk && _LINKED !== null) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
+      else if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack (dist/nowind.${pk}.min.css), which the examples don't link. Fix: ${PACK_FIX[pk]}`);
+      else errors.push(`${w}: class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (packages/core/generated/classes.md lists them; variants cover the steps in packages/core/src/INSTRUCTIONS.md, Naming).`);
+    }
+  }
+  // An example's style holds only the data properties the utilities read (--w, --x, …).
+  const dataProps = new Set([...[...classData().defined].join(" ").matchAll(/\(--([\w-]+)\)/g)].map((m) => m[1]));
+  const allowed = sorted(dataProps).map((d) => "--" + d).join(", ");
+  for (const [w, h] of sources) {
+    for (const st of h.matchAll(/style="([^"]*)"/g)) {
+      for (const decl of st[1].split(";").map((d) => d.trim()).filter(Boolean)) {
+        const name = decl.split(":")[0].trim();
+        if (!name.startsWith("--") || !dataProps.has(name.slice(2)))
+          errors.push(`${w}: style sets ${name}, but an example's style may hold only the data properties the utilities read (${allowed}). Fix: a class for the look, a data property for where a mark sits.`);
+      }
+    }
+  }
+  errors.push(...defaultsGapAudit(_RAW_SOURCES ?? sources));
+  const [findings, unclassified] = typeAudit(sources);
+  errors.push(...findings.map(([w, k, eff, want, lab]) => `${w}: ${k} text is text-${eff}; the size contract wants text-${want}. Fix: the contract's size (sizeContract in packages/core/src/theme/theme.type-roles.manifest.json). ${lab}`));
+  errors.push(...unclassified.map(([w, own, lab]) => `${w}: ${lab} sets text-${own} but has no kind in the size contract. Fix: give it a kind's classes, or let it inherit.`));
+  return sorted(new Set(errors));
+}
+
+// Each distinct key with its count, the most common first and ties in the order first seen (Counter.most_common).
+const mostCommon = (keys) => {
+  const seen = new Map();
+  for (const k of keys) { const id = JSON.stringify(k); if (seen.has(id)) seen.get(id)[1]++; else seen.set(id, [k, 1]); }
+  return [...seen.values()].sort((a, b) => b[1] - a[1]);
+};
+
+// The command line: a report, the examples lint over pages (--lint-file) or over the examples (--lint), or else the build.
+// Returns the exit code.
+export function run(argv) {
+  const out = [];
+  const print = (line = "") => out.push(line);
+  const done = (code) => { if (out.length) process.stdout.write(out.join("\n") + "\n"); return code; };
+  if (argv.includes("--behaviour-report")) {
+    const g = behaviourAudit(example_sources());
+    print(`${g.length} behaviour findings\n`);
+    for (const f of g) print(`OFF  ${f[0]}: ${f[1]}: ${f[2]}  ${f[3]}`);
+    return done(0);
+  }
+  for (const [flag, audit, name, width] of [["--paint-report", paintAudit, "paint", 12], ["--geometry-report", geometryAudit, "geometry", 22]]) {
+    if (!argv.includes(flag)) continue;
+    const g = audit(example_sources());
+    print(`${g.length} ${name} findings\n`);
+    for (const [[k, prob], c] of mostCommon(g.map((f) => [f[1], f[2].split(" (")[0]]))) print(`  ${String(c).padStart(3)}  ${k.padEnd(width)} ${prob}`);
+    print();
+    for (const f of g) print(`OFF  ${f[0]}: ${f[1]}: ${f[2]}  ${f[3]}`);
+    return done(0);
+  }
+  if (argv.includes("--type-report")) {
+    const [findings, unclassified] = typeAudit(example_sources());
+    print(`${findings.length} elements off the size contract, ${unclassified.length} set a size but have no kind\n`);
+    for (const [k, n] of mostCommon(findings.map((f) => [f[1], f[2], f[3]]))) print(`  ${k[0].padEnd(13)} is text-${k[1].padEnd(5)} want text-${k[2].padEnd(6)} x${n}`);
+    print();
+    for (const f of findings) print(`OFF  ${f[0]}: ${f[1]} is text-${f[2]}, want text-${f[3]}  ${f[4]}`);
+    for (const u of unclassified) print(`KIND ${u[0]}: text-${u[1]}  ${u[2]}`);
+    return done(0);
+  }
+  if (argv.includes("--lint-file")) {
+    const paths = argv.slice(argv.indexOf("--lint-file") + 1).filter((a) => !a.startsWith("--"));
+    if (!paths.length) {
+      print("usage: python3 apps/docs/build/templates.py --lint-file page.html [more.html …]");
+      return done(2);
+    }
+    const srcs = [], raw = [];
+    _LINKED = {};
+    for (const path of paths) {
+      const text = readFileSync(path, "utf8");
+      _LINKED[path] = linkedPacks(text);
+      let body = text.includes("<body") ? text.slice(text.indexOf("<body")) : text;
+      body = body.replace(/class='([^']*)'/g, 'class="$1"'); // one quote style for the rules below
+      body = namedToNumeric(body);
+      srcs.push([path, expandDefaults(expandRecipes(body))]);
+      raw.push([path, expandRecipes(body)]);
+    }
+    [_FILE_SOURCES, _RAW_SOURCES] = [srcs, raw];
+    const problems = lint_examples();
+    const notes = defaultNotes(srcs);
+    if (problems.length) print(problems.join("\n"));
+    if (notes.length) print(notes.join("\n"));
+    if (!problems.length) print(`${paths.length} file(s): no findings` + (notes.length ? `, ${notes.length} note(s)` : ""));
+    return done(problems.length ? 1 : 0);
+  }
+  if (argv.includes("--lint")) {
+    const problems = lint_examples();
+    print(problems.join("\n"));
+    return done(problems.length ? 1 : 0);
+  }
+  main();
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = run(process.argv.slice(2));
