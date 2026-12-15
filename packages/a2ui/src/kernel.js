@@ -50,10 +50,22 @@ function tokens(line) {
   if (cur) out.push(cur);
   return out;
 }
+// Where the why starts: the first " -- " outside quotes and brackets, so a value may hold one ("a -- b").
+function whyAt(line) {
+  let depth = 0, quote = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) { if (ch === "\\") i++; else if (ch === '"') quote = false; continue; }
+    if (ch === '"') quote = true;
+    else if (ch === "{" || ch === "[") depth++;
+    else if (ch === "}" || ch === "]") depth--;
+    else if (depth === 0 && line.startsWith(" -- ", i)) return i;
+  }
+  return -1;
+}
 const splitWhy = (line) => {
-  const toks = tokens(line);
-  const at = toks.indexOf("--");
-  return at < 0 ? { toks, why: undefined } : { toks: toks.slice(0, at), why: line.slice(line.indexOf(" -- ") + 4).trim() || undefined };
+  const at = whyAt(line + " ");  // a line may end in " --", an empty why
+  return at < 0 ? { toks: tokens(line), why: undefined } : { toks: tokens(line.slice(0, at)), why: line.slice(at + 4).trim() || undefined };
 };
 const value = (text) => {
   if (text.startsWith("@/")) return { path: text.slice(1) };
@@ -127,7 +139,10 @@ export function print(step) {
 
 const index = (doc) => new Map(doc.components.map((c, i) => [c.id, i]));
 const parentsOf = (doc, cid) => doc.components.filter((c) => (c.children || []).includes(cid)).map((c) => ({ parent: c.id, at: c.children.indexOf(cid) }));
-const keysOf = (path) => path.split("/").filter(Boolean);
+// A data path's keys. None may name an object's prototype (__proto__, constructor, prototype): set through, one would
+// change every object in the process, not the surface's data.
+const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
+const keysOf = (path) => path.split("/").filter(Boolean).map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
 
 function detach(doc, cid) {
   for (const c of doc.components) if (c.children?.includes(cid)) c.children = c.children.filter((x) => x !== cid);
@@ -197,9 +212,9 @@ export function applyStep(input, step, catalog = null) {
     if (!ks.length) fail("data: name a path below the root, such as /contact/name");
     doc.data = clone(doc.data) || {};
     let o = doc.data;
-    for (const k of ks.slice(0, -1)) o = o[k] && typeof o[k] === "object" ? o[k] : (o[k] = {});
+    for (const k of ks.slice(0, -1)) o = Object.hasOwn(o, k) && o[k] && typeof o[k] === "object" ? o[k] : (o[k] = {});
     const last = ks.at(-1);
-    const had = last in o, old = clone(o[last]);
+    const had = Object.hasOwn(o, last), old = had ? clone(o[last]) : undefined;
     if ("value" in a) o[last] = clone(a.value); else delete o[last];
     return { doc, inverse: [had ? { op: "data", args: { path: a.path, value: old } } : { op: "data", args: { path: a.path } }], touched: [] };
   }

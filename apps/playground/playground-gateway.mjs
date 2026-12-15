@@ -102,8 +102,11 @@ export function updateShape(input) {
   if (input.components !== undefined && (!Array.isArray(input.components) || input.components.some((c) => !c || typeof c !== "object" || typeof c.id !== "string"))) problems.push("components must be an array of components, each with a string id");
   if (input.remove !== undefined && (!Array.isArray(input.remove) || input.remove.some((id) => typeof id !== "string"))) problems.push("remove must be an array of ids");
   if (input.data !== undefined && (!input.data || typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
+  else for (const k of Object.keys(input.data || {})) if (!DATA_KEY.test(k) || ["__proto__", "constructor", "prototype"].includes(k)) problems.push(`data key ${JSON.stringify(k)} isn't a top-level key; name one key of the data model (no /, not empty) and give its whole value`);
   return problems;
 }
+// A top-level data key update_ui may set: one path segment, so mergeSurface's "data /key=value" step sets that key.
+const DATA_KEY = /^[^/]+$/;
 // The surface an update_ui call makes: the base's components in their order, each replaced where the call gives it, the
 // removed ones left out, new ones after; the base's data with the call's keys set.
 export function mergeSurface(base, input) {
@@ -119,7 +122,10 @@ export function mergeSurface(base, input) {
   let doc = { surfaceId: input.surfaceId, components: base.components, data: { ...(base.data || {}) } };
   for (const step of steps) {
     try { doc = applyStep(doc, step).doc; }
-    catch { doc = { ...doc, components: [...doc.components, step.args.component] }; }  // a component with no id or type: kept, so checkSurface names it
+    catch (e) {
+      if (step.op !== "put") throw e;  // updateShape lets through only removes and data keys the kernel takes
+      doc = { ...doc, components: [...doc.components, step.args.component] };  // a component with no type: kept, so checkSurface names it
+    }
   }
   return doc;
 }

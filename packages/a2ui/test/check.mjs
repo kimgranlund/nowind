@@ -61,13 +61,13 @@ console.log(JSON.stringify(out));`;
   {
     // The surface kernel (packages/a2ui/src/kernel.js): every command prints back to itself, a transaction with a step
     // the catalog rejects changes nothing, a plan keeps nothing, an agent's change over the limit is a proposal, undo
-    // returns to the start, and the CLI (packages/a2ui/src/cli.mjs) exits by status and leaves a refused file alone.
+    // returns to the start, a data path can't reach an object's prototype, a quoted value may hold " -- ", and the CLI (packages/a2ui/src/cli.mjs) exits by status and leaves a refused file alone.
     const kernel = JSON.stringify(join(root, "packages", "a2ui", "src", "kernel.js"));
     const probe = `import * as K from ${kernel};
 import { readFileSync } from "node:fs";
 const catalog = JSON.parse(readFileSync(${JSON.stringify(join(root, "packages", "catalogs", "dist", "a2ui.catalog.json"))}, "utf8"));
 const start = { surfaceId: "s", components: [{ id: "root", component: "Column", children: [] }], data: {} };
-const lines = ['add Button #b in #root at 0 label="Send" -- a send button', 'set #b label=null', 'move #b out', 'move #b in #root at 0', 'remove #b', 'put {"id":"t","component":"Text","text":"a b"}', 'data /to="Ada"', 'data /to'];
+const lines = ['add Button #b in #root at 0 label="Send" -- a send button', 'set #b label=null', 'move #b out', 'move #b in #root at 0', 'remove #b', 'put {"id":"t","component":"Text","text":"a b"}', 'data /to="Ada"', 'data /to', 'set #b label="a -- b" -- a why after a value that holds one'];
 const out = [lines.every((l) => K.print(K.parse(l)) === l)];
 const s = new K.Session(start, { catalog, settings: { proposeAbove: 2 } });
 out.push(s.run(['add Text #t in #root text="Hi"', 'add Button #b in #root label="Send"', 'data /to="Ada"']).status, s.doc.components[0].children.join());
@@ -79,11 +79,13 @@ out.push(p.status, s.doc.components.length, p.proposal === undefined ? "none" : 
 while (s.undo());
 out.push(JSON.stringify(s.doc) === JSON.stringify(start));
 try { K.parse("set #b"); out.push("parsed"); } catch (e) { out.push(e instanceof K.KernelError); }
+try { K.applyStep(start, { op: "data", args: { path: "/__proto__/polluted", value: 1 } }); out.push("set"); } catch (e) { out.push(e instanceof K.KernelError); }
+out.push({}.polluted === undefined, K.parse('set #b label="a -- b" -- why').why);
 console.log(JSON.stringify(out));`;
-    const want = JSON.stringify([true, "applied", "t,b", "refused", "Hi", "planned", "t,b", "proposed", 3, "applied", 6, true, true]);
+    const want = JSON.stringify([true, "applied", "t,b", "refused", "Hi", "planned", "t,b", "proposed", 3, "applied", 6, true, true, true, true, "why"]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`packages/a2ui/src/kernel.js: the surface kernel doesn't do what its commands promise (${got}, not ${want}). Fix: kernel.js, so print(parse(line)) is the line, a transaction with a refused step changes nothing, a plan keeps nothing, an agent's change over proposeAbove is a proposal, and undo returns to the start.`);
+      if (got !== want) errors.push(`packages/a2ui/src/kernel.js: the surface kernel doesn't do what its commands promise (${got}, not ${want}). Fix: kernel.js, so print(parse(line)) is the line, a transaction with a refused step changes nothing, a plan keeps nothing, an agent's change over proposeAbove is a proposal, undo returns to the start, a data path through __proto__, constructor or prototype is refused, and the why starts at the first " -- " outside quotes.`);
     } catch (e) { errors.push(`packages/a2ui/src/kernel.js: the surface kernel couldn't run (${e.message.split("\n")[0]}).`); }
     const tmp = mkdtempSync(join(tmpdir(), "nowind-surface-"));
     try {
@@ -104,6 +106,8 @@ export const BREAKS = [
   ["WebMCP dryRun applies its messages", "packages/a2ui/src/bridge.js", (s) => s.replace("if (!dryRun && ok) for", "if (ok) for"), "the WebMCP bridge doesn't do what its tools promise"],
   ["kernel keeps a transaction's earlier steps when a later one is refused", "packages/a2ui/src/kernel.js", (s) => s.replace('if (errors.length) return { status: "refused", doc: start,', 'if (errors.length) return { status: "refused", doc: cur,'), "the surface kernel doesn't do what its commands promise"],
   ["kernel never proposes", "packages/a2ui/src/kernel.js", (s) => s.replace("return n > limit ?", "return false ?"), "the surface kernel doesn't do what its commands promise"],
+  ["kernel data path reaches Object.prototype", "packages/a2ui/src/kernel.js", (s) => s.replace("(UNSAFE.has(k) ?", "(false ?"), "the surface kernel doesn't do what its commands promise"],
+  ["kernel why cut inside a quoted value", "packages/a2ui/src/kernel.js", (s) => s.replace(`if (ch === '"') quote = true;\n    else if (ch === "{"`, `if (ch === "{"`), "the surface kernel couldn't run"],
   ["nowind-surface ignores --plan", "packages/a2ui/src/cli.mjs", (s) => s.replace("plan: opts.plan,", "plan: false,"), "nowind-surface's exit codes or writes are off"],
 ];
 
