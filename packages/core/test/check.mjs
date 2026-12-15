@@ -195,6 +195,31 @@ export function check(root) {
     if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
   }
 
+  // 2c. Every colour outside the theme reads a token: no hex, colour function or named colour in a declaration of the
+  // reset, the defaults, the utilities or the packs once its var() reads are set aside. Allowed: transparent,
+  // currentColor, Tailwind's empty shadow #0000, a mask (its colours are alpha, not paint) and the .debug class's red
+  // outline, a development aid.
+  {
+    const NAMED = "red|green|blue|black|white|gray|grey|silver|yellow|orange|purple|pink|magenta|cyan|aqua|lime|navy|teal|maroon|olive|fuchsia|brown|gold|violet|indigo";
+    const raw = new RegExp(`#[0-9a-f]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\\(|(?<![\\w-])(?:${NAMED})(?![\\w-])`, "i");
+    const strip = (v) => { let out = v, prev; do { prev = out; out = out.replace(/var\([^()]*\)/g, ""); } while (out !== prev); return out; };
+    for (const name of ["reset", "defaults", "nowind", "roles", "shorthands"]) {
+      const file = join(root, "packages/core/generated", `${name}.css`);
+      if (!existsSync(file)) continue;
+      for (const m of readFileSync(file, "utf8").matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+        const sel = m[1].trim();
+        if (sel === ".debug") continue;
+        for (const d of m[2].split(";")) {
+          const i = d.indexOf(":");
+          if (i < 0 || /^(-webkit-)?mask/.test(d.slice(0, i).trim())) continue;
+          const value = strip(d.slice(i + 1)).replace(/#0000\b/g, "");
+          const hit = raw.exec(value);
+          if (hit) errors.push(`packages/core/generated/${name}.css: ${sel} { ${d.trim()} } sets a colour, ${hit[0]}, that reads no token. Fix: read a palette step or role (var(--{palette}-{step})) in its script in tooling/build/.`);
+        }
+      }
+    }
+  }
+
   // 2b. Every Nowind layer sits under one nowind layer, so a page's own reset, defaults or styles layer (or Tailwind's)
   // never merges with one of Nowind's: each layer file opens with the full nested order, and no CSS of Nowind's
   // declares a bare reset, defaults, styles, recipes or utilities layer. The theme and the fonts are unlayered.
@@ -273,6 +298,7 @@ export function check(root) {
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
+  ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],

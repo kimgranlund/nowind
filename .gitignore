@@ -6,6 +6,7 @@ CLAUDE.local.md
 docs/loops/**/shots/
 .claude/settings.local.json
 review/
+.sdlc/
 __pycache__/
 # Built by npm run build (OUTPUTS in tooling/build/build.mjs), never committed.
 /packages/*/dist/

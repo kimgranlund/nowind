@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates motion tokens after massimo-v4 (packages/ui/src/motion.ts) into packages/core/generated/theme/theme.motion.css: Apple's spring
+// Generates motion tokens after massimo-v4 (massimo-v4:packages/ui/src/motion.ts) into packages/core/generated/theme/theme.motion.css: Apple's spring
 // presets sampled into CSS linear() easings, their durations, and the ease curves for color and opacity.
 // Usage: node tooling/build/motion.mjs
 import { writeFileSync } from "node:fs";
@@ -68,7 +68,7 @@ const manifest = {
   generated: "tooling/build/motion.mjs",
   description: "Motion after massimo-v4: Apple's spring presets sampled into CSS linear() easings over the time each takes to settle, so the curve is the spring itself, plus ease curves for color and opacity. --motion-duration and --motion-easing are Affine's single state-change pair, pointed at the fade.",
   interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in packages/core/src/theme/theme.colors.manifest.json.", inputs: ["--motion-duration", "--motion-easing"], public: ["--ease-{name}", "--duration-{name}"] },
-  source: "massimo-v4 packages/ui/src/motion.ts; affine-ui tokens/motion",
+  source: "massimo-v4:packages/ui/src/motion.ts; affine-ui:tokens/motion",
   method: {
     spring: "x(t) = 1 − e^(−ζωt)(cos ω_d t + (ζω/ω_d) sin ω_d t), ω = 2π / response, ζ = 1 − bounce (critically damped when bounce is 0). Sampled at 41 points from 0 to the settling time.",
     settle: "The time the spring stays within 0.1% of its target.",

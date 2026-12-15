@@ -5,6 +5,10 @@
 - **Cloud sessions.** `AGENTS.md` has a section for Claude Code cloud sessions: the start check, the push rule (a branch and a PR, never a tag or a publish) and what stays local. For maintainers only.
 - **The context check counts only files a clean checkout has.** A path that `AGENTS.md` or a folder contract names now counts as existing only when it is a source (tracked by git, or in `sourceFiles`) or a built file; a file on disk that git ignores, such as the review folder's output, is an error, so the check fails on the owner's machine as it would on CI's clean checkout. For maintainers only.
 - **A committed lockfile.** `package-lock.json` is in the repository, so `npm ci` installs on a fresh clone; a release sets its versions with every package's, and a check holds the two together. For maintainers only.
+- **Built files are blocked as well as detected.** `.claude/settings.json` denies Claude Code an edit of every built file, one rule per `OUTPUTS` pattern, and `tooling/checks/repo.mjs` fails when a pattern has no rule. For maintainers only.
+- **Sources are what `.gitignore` leaves.** `sourceFiles` in `tooling/build/build.mjs` reads `.gitignore` instead of its own list, so an ignored local file (`CLAUDE.local.md`, a loop's screenshots) never counts as a source, and `.sdlc` is ignored. For maintainers only.
+- **Colours outside the theme read a token.** `packages/core/test/check.mjs` fails a rule in the reset, the defaults, the utilities or the packs that sets a hex, colour function or named colour. Nothing shipped changes.
+- **Clearer routes for maintainers.** `AGENTS.md` names the three kinds of contract (folder, component, manifest), routes adding a component to one ordered list of the files it touches (`packages/components/CONTRIBUTING.md`, Adding a component), and moves the layer detail to `packages/core/CONTEXT.md`; the longest rules are one bullet each; the README has a contents line. For maintainers only.
 
 ## 0.48.0 (2026-12-14)
 

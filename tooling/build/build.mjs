@@ -5,7 +5,7 @@
 // builds two fresh copies of the sources and compares them, byte for byte, with each other and with the tree.
 // fonts.mjs (online) and copying the colour library in are not part of it: their outputs are committed sources.
 import { execFileSync } from "node:child_process";
-import { readdirSync, realpathSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -37,18 +37,39 @@ const patterns = OUTPUTS.map((p) => {
 // Whether a repository-relative path (with / separators) is a built file.
 export const isOutput = (relPath) => patterns.some((re) => re.test(relPath));
 
-// Never sources: git's folder, installs, records and local settings, caches.
-const EXCLUDED = new Set([".git", "node_modules", ".sdlc", "review", ".claude", ".env", ".DS_Store", "__pycache__"]);
+// Never sources: git's folder and what root's .gitignore ignores (installs, records, local settings, caches and the
+// built files), read from the file itself so the two never disagree. The subset of .gitignore it reads: comments,
+// blank lines, a leading / that anchors a pattern to the root (as does a / inside it), a trailing / for a folder, * within
+// one segment and **/ for any folders; a ! negation throws, since this reader can't honour it.
+export function ignoreRules(root) {
+  let text = "";
+  try { text = readFileSync(join(root, ".gitignore"), "utf8"); } catch {}
+  return text.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((line) => {
+    if (line.startsWith("!")) throw new Error(`.gitignore: ${line}: a negation, which sourceFiles in tooling/build/build.mjs can't read. Fix: list what to ignore without one.`);
+    const dir = line.endsWith("/");
+    const body = line.replace(/\/$/, "");
+    const anchored = body.includes("/");
+    const re = body.replace(/^\//, "").split("/").map((seg) => seg === "**" ? "\u0000" : seg.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")).join("/").replace(/\u0000\//g, "(?:[^/]+/)*").replace(/\/\u0000/g, "(?:/[^/]+)*");
+    return { dir, re: new RegExp((anchored ? "^" : "(?:^|/)") + re + "$") };
+  });
+}
 
-// Every source file under root, repository-relative with / separators: all but EXCLUDED and the built files. One rule
-// for a checkout and for a self-test copy, which has no .git.
+// Whether a repository-relative path (with / separators) is ignored by the rules ignoreRules read; isDir says whether it
+// is a folder, since a pattern with a trailing / matches only folders.
+export const isIgnored = (rules, relPath, isDir) => relPath === ".git" || rules.some((r) => (isDir || !r.dir) && r.re.test(relPath));
+
+// Every source file under root, repository-relative with / separators: all but what root's .gitignore ignores and the
+// built files, so a source is what a clean checkout has. One rule for a checkout and for a self-test copy, which has no
+// .git.
 export function sourceFiles(root) {
   const out = [];
+  const rules = ignoreRules(root);
   const walk = (dir) => {
     for (const n of readdirSync(join(root, dir))) {
-      if (EXCLUDED.has(n)) continue;
       const rel = dir ? `${dir}/${n}` : n;
-      if (statSync(join(root, rel)).isDirectory()) walk(rel);
+      const isDir = statSync(join(root, rel)).isDirectory();
+      if (isIgnored(rules, rel, isDir)) continue;
+      if (isDir) walk(rel);
       else if (!isOutput(rel)) out.push(rel);
     }
   };
@@ -81,14 +102,17 @@ export function build(at) {
   }
 }
 
-// Every file under root, relative, but EXCLUDED: what a build leaves, to compare two builds.
+// Every file under root, relative: the sources and the built files (what .gitignore ignores but OUTPUTS lists), what a
+// build leaves, to compare two builds.
 export function allFiles(root) {
   const out = [];
+  const rules = ignoreRules(root);
   const walk = (dir) => {
     for (const n of readdirSync(join(root, dir))) {
-      if (EXCLUDED.has(n)) continue;
       const rel = dir ? `${dir}/${n}` : n;
-      if (statSync(join(root, rel)).isDirectory()) walk(rel);
+      const isDir = statSync(join(root, rel)).isDirectory();
+      if (isIgnored(rules, rel, isDir) && !isOutput(isDir ? `${rel}/` : rel)) continue;
+      if (isDir) walk(rel);
       else out.push(rel);
     }
   };

@@ -9,7 +9,7 @@ import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { PACKAGES } from "../build/packages.mjs";
-import { OUTPUTS, isOutput, sourceFiles, allFiles, build } from "../build/build.mjs";
+import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { repo, CHECKERS, builtErrors, isMain, main } from "./breaks.mjs";
 
 export function check(root, { twice = false } = {}) {
@@ -134,11 +134,12 @@ export function check(root, { twice = false } = {}) {
     const glob = (pat) => new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$");
     const covers = (f) => docs.some((d) => d.scope.some((s) => f.startsWith(s)) && ([...d.refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || d.rowDirs.some((dir) => f.startsWith(dir))));
     const home = (f) => docs.filter((d) => d.name.endsWith("CONTEXT.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
+    const rules = ignoreRules(root);
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...["apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
+      ...[".claude", "apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
         ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
-    ];
+    ].filter((f) => isOutput(f) || !isIgnored(rules, f, false));
     for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
     // A named path counts only when a clean checkout has it: a source (tracked by git, or in sourceFiles, the one list
     // in a self-test copy, which has no .git) or a built file, which the build writes before the check runs. A file on
@@ -240,6 +241,17 @@ export function check(root, { twice = false } = {}) {
     for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
   }
 
+  // The built files are blocked as well as detected: .claude/settings.json denies Claude Code an Edit of each OUTPUTS
+  // pattern (a folder as its **), so an agent can't hand-edit one; a shell write is still caught by the build check (4).
+  {
+    const file = ".claude/settings.json";
+    const deny = new Set(existsSync(join(root, file)) ? JSON.parse(readFileSync(join(root, file), "utf8")).permissions?.deny || [] : []);
+    for (const p of OUTPUTS) {
+      const rule = `Edit(.${p}${p.endsWith("/") ? "**" : ""})`;
+      if (!deny.has(rule)) errors.push(`${file}: no ${rule} in permissions.deny, so an agent can hand-edit the built ${p}. Fix: add it (every OUTPUTS pattern in tooling/build/build.mjs has one).`);
+    }
+  }
+
   // README links. A relative link in the root README or a package's own README names a committed file: one the build
   // writes isn't on GitHub (link its jsDelivr copy instead). nowind-ui's README and CHANGELOG, copied in by
   // tooling/build/runtime.mjs, hold no relative link, since npmjs.com would resolve it against packages/nowind-ui/.
@@ -298,6 +310,8 @@ export const BREAKS = [
   ["CDN link to a file the package doesn't ship", "README.md", (s) => s.replace(/(nowind-ui@[^/]+)\/dist\/nowind\.min\.css/, "$1/dist/nowind.bundle.css"), "links dist/nowind.bundle.css on the CDN"],
   ["a build that is not deterministic", "tooling/build/bundle.mjs", (s) => s.replace('writeFileSync(join(dist, "nowind.classless.min.css"), classless);', 'writeFileSync(join(dist, "nowind.classless.min.css"), classless + ".t" + Date.now() + "{}");'), "is not deterministic", { twice: true }],
   ["an output no OUTPUTS pattern covers", "tooling/build/runtime.mjs", (s) => s + '\nwriteFileSync(join(root, "packages/core/generated/stray.txt"), "stray\\n");\n', "no OUTPUTS pattern"],
+  ["a built file no deny rule blocks", ".claude/settings.json", (s) => s.replace('      "Edit(./apps/docs/shared/search.json)",\n', ""), "no Edit(./apps/docs/shared/search.json) in permissions.deny"],
+  ["an ignored file a contract names", [["docs/loops/run/shots/one.json", () => "{}\n"], ["tooling/checks/CONTEXT.md", (s) => s + "\nThe last shot is `docs/loops/run/shots/one.json`.\n"]], null, "tooling/checks/CONTEXT.md: names docs/loops/run/shots/one.json, which a clean checkout doesn't have"],
   ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
   ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
