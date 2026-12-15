@@ -27,6 +27,7 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2
 |---|---|
 | `@nowind-ui/a2ui` | The runtime in one file with no imports (`dist/js/a2ui.bundle.js`), with its types |
 | `@nowind-ui/a2ui/modules` | The same runtime as separate modules (`dist/js/a2ui.js`), with its types |
+| `@nowind-ui/a2ui/kernel` | The surface kernel (`dist/js/kernel.js`): `parse`, `print`, `run`, `diff`, `Session`, with its types; the `nowind-surface` command runs it |
 | `@nowind-ui/a2ui/bridge` | The WebMCP bridge (`dist/js/bridge.js`), with its types |
 | `@nowind-ui/a2ui/components.index.json`, `/chooser.json` | The components index and the chooser, for an agent picking a part |
 | `@nowind-ui/a2ui/components.d.ts` | Each A2UI node and each contract's props, as TypeScript |
@@ -42,6 +43,24 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2
 import { bridge } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@0.48.0/dist/js/bridge.js";
 const tools = bridge(surface);  // or bridge(surface, { prefix: "orders_" })
 ```
+
+### Edit a surface with commands
+
+Every edit is one line: `add Button #send in #root at 0 label="Send"`, `set #send variant=primary`, `move #send in #footer`, `remove #send`, `data /contact/name="Ada"`, each with an optional `-- why`. The kernel applies a list of them as one transaction, checks every changed component against the catalog and the whole surface at the end, and changes nothing when any line fails. A plan shows the diff and keeps nothing; an agent's edit that touches more than 12 components becomes a proposal a person accepts; each applied transaction keeps its undo.
+
+```bash
+npx nowind-surface surface.json 'add Text #note in #root text="Saved"' 'set #save variant=primary' --plan
+npx nowind-surface surface.json -f edits.txt --as agent --write
+```
+
+```js
+import { Session } from "@nowind-ui/a2ui/kernel";
+const s = new Session(surface, { catalog: lib.catalog });
+s.run(['add Text #note in #root text="Saved" -- confirm the save']);
+s.undo();
+```
+
+`nowind-surface` exits 0 when it applied or planned, 1 when refused, 2 on bad usage and 3 when it made a proposal; `--json` prints the steps, their undo, the diff and the surface.
 
 `loadCatalog()` finds its catalog one folder up from the runtime, so keep `dist/` as it is. Pass the full catalog's URL to `loadCatalog` when a page needs the patterns, blocks and widgets.
 

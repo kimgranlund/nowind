@@ -20,6 +20,9 @@
   "license": "MIT",
   "author": "Kim Granlund",
   "type": "module",
+  "bin": {
+    "nowind-surface": "dist/js/nowind-surface.mjs"
+  },
   "types": "./dist/js/a2ui.bundle.d.ts",
   "exports": {
     ".": {
@@ -41,6 +44,10 @@
     "./bridge": {
       "types": "./dist/js/bridge.d.ts",
       "default": "./dist/js/bridge.js"
+    },
+    "./kernel": {
+      "types": "./dist/js/kernel.d.ts",
+      "default": "./dist/js/kernel.js"
     },
     "./package.json": "./package.json"
   },

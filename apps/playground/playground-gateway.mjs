@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { childIds } from "../../packages/components/lib/render.mjs";
+import { applyStep } from "../../packages/a2ui/src/kernel.js";
 
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 
@@ -106,11 +107,21 @@ export function updateShape(input) {
 // The surface an update_ui call makes: the base's components in their order, each replaced where the call gives it, the
 // removed ones left out, new ones after; the base's data with the call's keys set.
 export function mergeSurface(base, input) {
-  const changed = new Map((input.components || []).map((c) => [c.id, c]));
+  // update_ui as kernel steps (packages/a2ui/src/kernel.js), so the studio edits a surface the way the CLI does: each
+  // component given replaces its old self or is added, each id in remove leaves (and leaves its parents' children),
+  // each data key is set. The whole result is checked after, by checkSurface.
   const gone = new Set(input.remove || []);
-  const components = base.components.filter((c) => !gone.has(c.id)).map((c) => changed.get(c.id) || c);
-  for (const c of input.components || []) if (!base.components.some((b) => b.id === c.id) && !gone.has(c.id)) components.push(c);
-  return { surfaceId: input.surfaceId, components, data: { ...(base.data || {}), ...(input.data || {}) } };
+  const steps = [
+    ...[...gone].filter((id) => base.components.some((c) => c.id === id)).map((id) => ({ op: "remove", args: { id } })),
+    ...(input.components || []).filter((c) => !gone.has(c.id)).map((component) => ({ op: "put", args: { component } })),
+    ...Object.entries(input.data || {}).map(([k, value]) => ({ op: "data", args: { path: `/${k}`, value } })),
+  ];
+  let doc = { surfaceId: input.surfaceId, components: base.components, data: { ...(base.data || {}) } };
+  for (const step of steps) {
+    try { doc = applyStep(doc, step).doc; }
+    catch { doc = { ...doc, components: [...doc.components, step.args.component] }; }  // a component with no id or type: kept, so checkSurface names it
+  }
+  return doc;
 }
 
 // A surface passes when every component is in the catalog and matches its schema, ids are unique, root exists, and

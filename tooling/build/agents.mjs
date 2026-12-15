@@ -290,6 +290,7 @@ const agents = (dir) => ({
     lens: cdn("nowind-ui", "dist/js/nowind.lens.js"),
     a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js"),
     webmcp: cdn("a2ui", "dist/js/bridge.js"),
+    kernel: cdn("a2ui", "dist/js/kernel.js"),
     model: "One stylesheet holds every class, so there is no loader: link nowind.min.css; add a pack only when the lint names a class from it (undefined-class: \"is in the roles pack\"); add the lens script only for .lens; import the A2UI runtime only to draw A2UI surfaces or to wire scripted parts (controls).",
   },
   requires: [
@@ -321,6 +322,7 @@ You are reading ${NAMES[dir]}. The same file is at the root of every Nowind pack
 - Icons are \`<i class="icon ph ph-{name}"></i>\` (Phosphor). Where fonts or fetch are blocked, draw them as inline SVG: \`import { icons } from "${cdn("components", "dist/icons/index.js")}"\` and \`inlineIcons(html, icons)\` from the A2UI bundle.
 - Packs (roles, recipes, shorthands) only when the lint names a class from one. The lens script only for \`.lens\`.
 - A2UI surfaces: \`import { loadCatalog, Surface } from "${cdn("a2ui", "dist/js/a2ui.bundle.js")}"\`. To let a browser agent read and change a surface through WebMCP: \`import { bridge } from "${cdn("a2ui", "dist/js/bridge.js")}"\` and \`bridge(surface)\`.
+- Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
 - Hosts: cdn.jsdelivr.net; fonts.googleapis.com and fonts.gstatic.com for the fonts (link nowind.fonts.local.css to avoid them).
 
 ## Find a part
