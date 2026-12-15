@@ -85,7 +85,7 @@ putA2ui("manifests/components.manifest.json", read("packages/catalogs/dist/compo
 // The manifests, flat, with an index naming each and what it describes.
 const MANIFESTS = [
   "packages/core/generated/classes.manifest.json", "packages/core/generated/nowind.manifest.json",
-  "packages/core/generated/nowind.recipes.manifest.json", "packages/core/generated/nowind.defaults.manifest.json", "packages/core/src/theme/tokens.lock.json",
+  "packages/core/generated/nowind.recipes.manifest.json", "packages/core/generated/nowind.defaults.manifest.json", "packages/core/src/theme/tokens.lock.json", "packages/core/generated/tokens.registry.json",
   ...["packages/core/src/theme", "packages/core/generated/theme"].flatMap((d) => readdirSync(join(root, d)).filter((n) => n.endsWith(".manifest.json")).sort().map((n) => `${d}/${n}`)),
 ];
 rmSync(join(dist, "manifests"), { recursive: true, force: true });

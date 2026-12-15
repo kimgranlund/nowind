@@ -149,6 +149,26 @@ function dtcgErrors(root) {
   return errors;
 }
 
+// The token registry (packages/core/generated/tokens.registry.json, for agents): one record for every input and public
+// token in the lock that isn't deprecated, each with its kind, derivation, scaling, avoid and instead.
+const REGISTRY = "packages/core/generated/tokens.registry.json";
+function registryErrors(root) {
+  if (!existsSync(join(root, REGISTRY))) return [`${REGISTRY}: missing. Fix: node tooling/build/tokens.mjs.`];
+  const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
+  const gone = new Set((lock.deprecated || []).map((d) => d.token));
+  const want = [...lock.inputs, ...lock.public].filter((t) => !gone.has(t));
+  const { tokens = [] } = JSON.parse(readFileSync(join(root, REGISTRY), "utf8"));
+  const by = new Map(tokens.map((t) => [t.token, t]));
+  const errors = [];
+  for (const t of want) {
+    const r = by.get(t);
+    if (!r) { errors.push(`${REGISTRY}: lacks ${t}, which ${LOCK} has. Fix: buildRegistry in tooling/build/tokens.mjs.`); continue; }
+    for (const k of ["kind", "derivation", "avoid", "instead"]) if (typeof r[k] !== "string" || !r[k]) errors.push(`${REGISTRY}: ${t} has no ${k}. Fix: buildRegistry in tooling/build/tokens.mjs.`);
+    if (typeof r.scales?.base !== "boolean" || typeof r.scales?.viewport !== "boolean") errors.push(`${REGISTRY}: ${t} doesn't say whether it scales. Fix: buildRegistry in tooling/build/tokens.mjs.`);
+  }
+  return errors;
+}
+
 // Adds every input and public token the manifests mark to the lock; never removes or narrows one.
 export function lockTokens(root) {
   const { errors, inputs, public: pub } = tokenInterface(root);
@@ -282,6 +302,7 @@ export function check(root) {
   // 4b. The token interface holds: no released input or public token disappears without a deprecation entry.
   errors.push(...interfaceErrors(root));
   errors.push(...dtcgErrors(root));
+  errors.push(...registryErrors(root));
 
   // The colour roles are worked out on every scope the geometry is, so a palette set on a scoped region reaches them.
   {
@@ -317,6 +338,7 @@ export const BREAKS = [
     ...["packages/core/generated/nowind.tokens.json", "packages/core/dist/nowind.tokens.json"].map((f) => [f, (s) => { const j = JSON.parse(s); delete j["max-w"].form; return JSON.stringify(j, null, 2) + "\n"; }])], null, "!--max-w-form"],
   ["DTCG token left unresolved", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
   ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],
+  ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],
   ["brand example setting an internal token", "packages/core/examples/brand.css", (s) => s.replace("--radius-units: 3;", "--radius-units: 3;\n  --q-slope: 2;"), "sets --q-slope, which is not an input"],
 ];
 

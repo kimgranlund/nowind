@@ -10,6 +10,8 @@
 // A library colour (--colors-{family}-...) is the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
 // any other colour is converted to sRGB in the same shape. Every token resolves in light and dark; one whose value
 // differs carries its dark value in $extensions["dev.nowind"].modes.dark. Anything left unresolved stops the script.
+// It also writes packages/core/generated/tokens.registry.json (buildRegistry): one record per token for agents, with its
+// derivation, whether it scales, when not to use it and what instead, and the theme's switches.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -356,7 +358,7 @@ export function buildTokens() {
   const describe = describer();
   const errors = [];
   const tree = {
-    $description: "Nowind's token interface: every input (a token you may set) and public token (one you may read) in packages/core/src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property. Written by tooling/build/tokens.mjs; edit the theme, not this file.",
+    $description: "Nowind's token interface: every input (a token you may set) and public token (one you may read) in packages/core/src/theme/tokens.lock.json, as W3C Design Tokens (DTCG 2025.10). Values are resolved at the default base: a 16px root, --fluid 0 (no viewport scaling), the product tier, no scope, light mode; a colour or shadow that differs in dark mode carries its dark value in $extensions[\"dev.nowind\"].modes.dark. $extensions[\"dev.nowind\"].css names the CSS custom property and derivation the declaration the theme gives it. Written by tooling/build/tokens.mjs; edit the theme, not this file.",
     $extensions: { "dev.nowind": { base: { rootFontSize: { value: ROOT_PX, unit: "px" }, fluid: 0, tier: "product", scope: "none", mode: "light" } } },
   };
   let count = 0;
@@ -364,7 +366,7 @@ export function buildTokens() {
     if (!decls.has(name)) { errors.push(`${name}: declared on no :root and in no defaults entry`); continue; }
     let light, dark;
     try { light = typed(name, decls, "light"); dark = typed(name, decls, "dark"); } catch (e) { errors.push(e.message); continue; }
-    const ext = { css: name, interface: inputs.has(name) ? "input" : "public" };
+    const ext = { css: name, interface: inputs.has(name) ? "input" : "public", derivation: decls.get(name) };
     if (JSON.stringify(light.value) !== JSON.stringify(dark.value)) ext.modes = { dark: dark.value };
     const note = name === "--fluid" ? "Resolved at 0, the base this file is written at; the CSS default is 1, which scales the type and space with the viewport." : light.note;
     const description = [describe(name), note].filter(Boolean).join(" ");
@@ -393,8 +395,77 @@ export function tokensOf(tree, path = []) {
   return Object.entries(tree).flatMap(([k, v]) => (k.startsWith("$") && k !== "$root") || !v || typeof v !== "object" ? [] : "$value" in v ? [{ path: [...path, k], token: v }] : tokensOf(v, [...path, k]));
 }
 
+// When not to use a token, and what to use instead: one rule per family of names, first match wins. Every input or
+// public token gets the first that matches; the last matches all.
+const AVOID = [
+  [/^--(accent-\d|neutral|danger|warning|success|info)-a?\d+$/, "Text from a step under 11, a fill from 6 to 8 or a border off 5 to 8: each step has a job.", "Fills 1 to 5 (9 for a solid with its -contrast), borders 5 to 8, text 11 and 12; or a colour role (--fg-*, --bg-*, --border-*)."],
+  [/^--colors-/, "In page CSS: the library is the raw ramp, under the palettes, so a rebrand doesn't reach it.", "The palette step or colour role it feeds (--accent-1-9, --fg-accent-1)."],
+  [/^--(fg|bg|border|component|surface|on-solid)/, "As a raw value copied into CSS, or on a surface of another palette.", "Read it with var() in @layer nowind.styles; a utility class (fg-*, bg-*, border-*) in markup."],
+  [/^--(space|spacing)/, "For a control's height or a corner: space steps are gaps and insets.", "--h-control and the control ladder for heights; --radius-* for corners."],
+  [/^--radius/, "On a box nested in another without stepping in: corners nest concentrically.", "The step the radius scale gives the nested level (rounded-* classes)."],
+  [/^--(text|font|leading|tracking|heading|body|label|caption|display|kicker|mono)/, "A size with no role: pick the type role for the job.", "The type role (--heading-*, --body, --label…) or a text-* class."],
+  [/^--(shadow|inset-shadow)/, "For a focus ring or a border.", "--ring-* for focus; border classes for edges."],
+  [/^--(motion|ease|duration|spring)/, "Animating layout (width, height, top): motion here is for state changes.", "Transform and opacity with --motion-duration and --motion-easing."],
+  [/^--F$/, "Set in px on one component: everything derived from it changes too.", "A .scope with a font size, or a tier-* class, for a region."],
+  [/./, "As a literal copied into CSS: the value changes with the theme, the base size and the mode.", "var() in @layer nowind.styles, or the utility class that reads it."],
+];
+
+// The token registry: one record per input and public token, for agents: its kind, family, purpose, how it is
+// derived (the declaration the theme gives it, and the tokens it reads), whether it scales with the base size (--F)
+// or the viewport (--fluid), its value at the base in light and dark, when not to use it and what to use instead,
+// and the switches that change the theme around it.
+export function buildRegistry() {
+  const decls = declarations(load(join(root, "packages/core/src/theme.css")));
+  const defaults = json("packages/core/generated/nowind.defaults.manifest.json").tokens;
+  for (const t of defaults) if (!decls.has(t.token)) decls.set(t.token, t.fallback);
+  const lock = json("packages/core/src/theme/tokens.lock.json");
+  const gone = new Set((lock.deprecated || []).map((d) => d.token));
+  const inputs = new Set(lock.inputs);
+  const palettes = Object.keys(json("packages/core/src/theme/theme.colors.manifest.json").palettes);
+  const describe = describer();
+  const reads = (name) => [...new Set([...(decls.get(name) || "").matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]))];
+  const memo = new Map();
+  const deps = (name, trail = new Set()) => {
+    if (memo.has(name)) return memo.get(name);
+    if (trail.has(name)) return new Set();
+    trail.add(name);
+    const out = new Set();
+    for (const r of reads(name)) { out.add(r); for (const x of deps(r, trail)) out.add(x); }
+    memo.set(name, out);
+    return out;
+  };
+  const { tree } = buildTokens();
+  const values = new Map(tokensOf(tree).map(({ token }) => [token.$extensions["dev.nowind"].css, token]));
+  const flat = (x) => x && typeof x === "object" ? (x.hex ? (x.alpha !== undefined && x.alpha < 1 ? `${x.hex} / ${x.alpha}` : x.hex) : "value" in x && "unit" in x ? `${x.value}${x.unit}` : Array.isArray(x) ? x.map(flat) : JSON.stringify(x)) : x;
+  const tokens = [...lock.inputs, ...lock.public].filter((t) => !gone.has(t) && values.has(t)).sort().map((name) => {
+    const d = deps(name), v = values.get(name), [avoid, instead] = AVOID.find(([re]) => re.test(name)).slice(1);
+    return {
+      token: name, kind: inputs.has(name) ? "input" : "public", family: pathOf(name, palettes)[0], type: v.$type,
+      purpose: describe(name) || null,
+      derivation: decls.get(name), reads: reads(name),
+      scales: { base: name === "--F" || d.has("--F"), viewport: name === "--fluid" || d.has("--fluid") || d.has("--vw") },
+      value: flat(v.$value), ...(v.$extensions["dev.nowind"].modes ? { dark: flat(v.$extensions["dev.nowind"].modes.dark) } : {}),
+      avoid, instead,
+    };
+  });
+  return {
+    description: "Nowind's token registry: one record per input (a token you may set) and public token (one you may read), for agents writing page CSS. derivation is the declaration the theme gives it (a token in it is read with var()), reads the tokens it reads, scales.base whether it grows with the base size (--F, set by the root size, a .scope or a tier) and scales.viewport whether it grows with the viewport (--fluid); value is resolved at a 16px root, --fluid 0, light mode (a colour as hex, with its alpha after a slash), and dark is its dark value where that differs. Write page CSS in @layer nowind.styles with var() of a public token, never its value. Written by tooling/build/tokens.mjs from the theme and packages/core/src/theme/tokens.lock.json.",
+    themes: {
+      mode: { how: "color-scheme on the root or any element (light, dark, or light dark to follow the system); every colour is light-dark(), so there is no dark class", values: ["light", "dark", "light dark"] },
+      tier: { how: "a class on any region: every length inside recomputes", classes: ["tier-product", "tier-content", "tier-brand"] },
+      scope: { how: "the scope class with a font size: --F follows that size inside it", classes: ["scope"] },
+      material: { how: "a class on a region: the paint, never a length", classes: Object.keys(json("packages/core/generated/theme/theme.materials.manifest.json").materials).map((m) => `material-${m}`) },
+      brand: { how: "a stylesheet after Nowind's that sets inputs only", example: "nowind-ui/brand.example.css" },
+    },
+    tokens,
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { tree, count } = buildTokens();
   writeFileSync(join(root, "packages/core/generated/nowind.tokens.json"), JSON.stringify(tree, null, 2) + "\n");
-  console.log(`packages/core/generated/nowind.tokens.json: ${count} tokens`);
+  const registry = buildRegistry();
+  const { tokens, ...head } = registry;
+  writeFileSync(join(root, "packages/core/generated/tokens.registry.json"), JSON.stringify(head, null, 2).replace(/\n\}$/, `,\n  "tokens": [\n${tokens.map((t) => "    " + JSON.stringify(t)).join(",\n")}\n  ]\n}`) + "\n");
+  console.log(`packages/core/generated/nowind.tokens.json: ${count} tokens; packages/core/generated/tokens.registry.json: ${registry.tokens.length} records`);
 }

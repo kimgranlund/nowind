@@ -24,6 +24,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 - [`nowind.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.manifest.json): every class group, variant and count
 - [`components.manifest.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.48.0/dist/components.manifest.json): every documented component (button, dialog, table…) pattern (sign in, settings section, filter bar…) and block (hero, footer, app shell…): its purpose, use, avoid and the utility classes its example uses
 - [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.recipes.manifest.json): every recipe (`btn`, `field`, `badge`…) and the utility stack it stands for
+- [`tokens.registry.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/tokens.registry.json): every token you may set or read, one record each: what it is for, how it is derived, whether it scales with the base size and the viewport, its value in light and dark, when not to use it and what instead, and the switches (mode, tier, scope, material) that change the theme around it
 - `packages/core/src/theme/*.manifest.json` and `packages/core/generated/theme/*.manifest.json`: every token, what it is for and how it is derived
 
 **The defaults are the product.** Unstyled HTML already looks considered: the reset themes headings, links, fields, selects, checkboxes, radios, switches, sliders, file inputs, `progress`, `meter` and the dialog backdrop, with focus rings, transitions and reduced-motion handling built in. A button is one control tall and a card pads to nest its children's corners without anyone choosing a number. Smaller and larger sizes are there when a design asks for them (nested controls, tiers, icon cells at other steps), but the default is always the sensible one.
@@ -206,7 +207,7 @@ A page follows the OS setting; `data-color-mode="dark"` (or `light`) on any elem
 }
 ```
 
-The full list, with what each token is for, is in the manifests in `packages/core/src/theme/` and `packages/core/generated/theme/`.
+The full list, with what each token is for, how it is derived, whether it scales and when not to use it, is `nowind-ui/manifests/tokens.registry.json` ([on the CDN](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/tokens.registry.json)); the manifests in `packages/core/src/theme/` and `packages/core/generated/theme/` hold the reasons and formulas.
 
 ## Fluid sizing
 

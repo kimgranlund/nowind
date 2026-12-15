@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A token registry for agents.** `dist/manifests/tokens.registry.json` holds one record per token you may set or read: its purpose, its derivation and the tokens it reads, whether it scales with the base size and the viewport, its light and dark value, when not to use it and what instead, plus the theme's switches (mode, tier, scope, material, brand). The DTCG tokens carry each derivation too. (#14)
 - **The full page lint ships in `nowind-lint`.** `nowind-lint --page page.html` (and `import { pageLint } from "nowind-ui/lint"`) runs every rule the docs' examples pass (sizes, geometry, behaviour, defaults, packs and the class and paint rules) with no clone; `templates.mjs --lint-file` runs the same function. Every fix hint names a file npm ships (`nowind-ui/manifests/…`), and a path that doesn't exist exits 2 with one line instead of a stack trace. (#7)
 - **Cloud sessions.** `AGENTS.md` has a section for Claude Code cloud sessions: the start check, the push rule (a branch and a PR, never a tag or a publish) and what stays local. For maintainers only.
 - **The context check counts only files a clean checkout has.** A path that `AGENTS.md` or a folder contract names now counts as existing only when it is a source (tracked by git, or in `sourceFiles`) or a built file; a file on disk that git ignores, such as the review folder's output, is an error, so the check fails on the owner's machine as it would on CI's clean checkout. For maintainers only.
