@@ -82,11 +82,12 @@ export function check(root) {
       }
     }
   }
-  // The lint works from an npm install alone: every Fix: names a shipped file (nowind-ui/manifests/…) or a URL, never a
+  // The lint works from an npm install alone: every string it prints (its Fix: hints and their hint tables) names a shipped file (nowind-ui/manifests/…) or a URL, never a
   // path only the repository has, and a path that doesn't exist exits 2 with one line, not a stack trace.
   {
     const src = readFileSync(join(root, "packages/tools/src/lint.mjs"), "utf8");
-    for (const m of src.matchAll(/Fix:[^`"\n]*?\b((?:packages|apps|tooling)\/[\w./-]+)/g)) errors.push(`packages/tools/src/lint.mjs: a fix hint names ${m[1]}, which npm doesn't ship. Fix: name the shipped copy (nowind-ui/manifests/<file>) or a docs URL.`);
+    const printed = src.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");  // every string the lint can print, not its comments
+    for (const m of printed.matchAll(/["`][^"`\n]*?\b((?:packages|apps|tooling)\/[\w./-]+)/g)) errors.push(`packages/tools/src/lint.mjs: a fix hint names ${m[1]}, which npm doesn't ship. Fix: name the shipped copy (nowind-ui/manifests/<file>) or a docs URL.`);
     let out = "", code = 0;
     try { out = execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), join(root, "no-such-page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { code = e.status; out = String(e.stdout || "") + String(e.stderr || ""); }
