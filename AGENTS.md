@@ -68,7 +68,7 @@ Every change updates, in the same commit, what describes it:
 - **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and `CHANGELOG.md` under `## Unreleased`.
 - **Checks.** A new rule gets a check in the suite of the package whose files it reads (`packages/<dir>/test/check.mjs`), or in `tooling/checks/repo.mjs` when it spans packages, or in `tooling/checks/apps.mjs` for the docs and the playground, or in the examples lint, and a self-test break beside it, in that suite's `BREAKS`, that proves the check fires.
 
-`node tooling/checks/check.mjs` fails when neither this file nor a contract of the file's folder names a repo file, or names a path that doesn't exist.
+`node tooling/checks/check.mjs` fails when neither this file nor a contract of the file's folder names a repo file, or names a path that doesn't exist or that a clean checkout lacks (an ignored file).
 
 ## Git
 

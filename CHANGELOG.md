@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Cloud sessions.** `AGENTS.md` has a section for Claude Code cloud sessions: the start check, the push rule (a branch and a PR, never a tag or a publish) and what stays local. For maintainers only.
+- **The context check counts only files a clean checkout has.** A path that `AGENTS.md` or a folder contract names now counts as existing only when it is a source (tracked by git, or in `sourceFiles`) or a built file; a file on disk that git ignores, such as the review folder's output, is an error, so the check fails on the owner's machine as it would on CI's clean checkout. For maintainers only.
+
 ## 0.48.0 (2026-12-14)
 
 - **README links that work on npm and GitHub.** The README's links to the manifests and the catalog pointed at built files that are no longer committed; they now point at the published copies on jsDelivr. `nowind-ui`'s npm page gets the README with every relative link pointing at GitHub, so none resolves into the package folder. A check holds both.
