@@ -26,6 +26,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, realpathSync, mkdir
 import { join, extname, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const VERBATIM = new Set(["keyframes", "-webkit-keyframes", "property", "font-face", "counter-style", "font-feature-values", "page", "view-transition"]);
 
@@ -403,7 +404,16 @@ if (isMain) {
     const tokensAt = args.indexOf("--tokens"), tokens = tokensAt >= 0;
     if (tokensAt >= 0) args.splice(tokensAt, 1);
     const outFile = opt("--out"), keep = (opt("--keep") || "").split(",").map((s) => s.trim()).filter(Boolean);
-    const [cssFile, ...content] = args;
+    // A stylesheet or content folder may be named as a package path (nowind-ui/core.css, @nowind-ui/a2ui), resolved from
+    // the working folder as an import would be, so no command needs a node_modules/ path.
+    const resolve = (p) => {
+      if (existsSync(p)) return p;
+      const req = createRequire(join(process.cwd(), "noop.js"));
+      try { return req.resolve(p); } catch {}
+      try { return dirname(req.resolve(`${p}/package.json`)); } catch {}
+      return p;
+    };
+    const [cssFile, ...content] = args.map(resolve);
     if (!cssFile || !content.length) {
       console.error("usage: node nowind.purge.mjs <css> <content files or folders…> [--keep 'tier-*'] [--tokens] [--out file]");
       process.exit(2);

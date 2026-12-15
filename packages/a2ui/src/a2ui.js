@@ -12,8 +12,10 @@
 import { render, withChildren } from "../../components/lib/render.mjs";
 import { validate } from "../../components/lib/schema.mjs";
 import { compareCells } from "../../components/lib/chart-geometry.mjs";
+import { inlineIcons } from "../../components/lib/icons.mjs";
 
 export { cellValue, compareCells } from "../../components/lib/chart-geometry.mjs";
+export { inlineIcons } from "../../components/lib/icons.mjs";
 
 export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
@@ -100,8 +102,8 @@ function monthOf(ym) {
 const pad = (n) => String(n).padStart(2, "0");
 
 export class Surface {
-  constructor(el, { catalog, contracts }, { onAction = () => {}, onError = () => {}, onData = () => {} } = {}) {
-    Object.assign(this, { el, catalog, contracts, onAction, onError, onData });
+  constructor(el, { catalog, contracts }, { onAction = () => {}, onError = () => {}, onData = () => {}, icons = null } = {}) {
+    Object.assign(this, { el, catalog, contracts, onAction, onError, onData, icons });  // icons: inline SVG for the font icons (inlineIcons)
     this.id = null;
     this.nodes = new Map();
     this.data = {};
@@ -169,7 +171,8 @@ export class Surface {
 
   draw() {
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
-    this.el.innerHTML = this.#html("root");
+    const html = this.#html("root");
+    this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
     for (const [id, node] of this.nodes) {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       if (this.contracts[node.component]?.behaviour === "calendar") {

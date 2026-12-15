@@ -87,7 +87,9 @@ export function check(root, { twice = false } = {}) {
   // in tooling/build/packages.mjs) and at files the package they name ships.
   {
     const packages = [...PACKAGES.filter(({ dir }) => existsSync(join(root, "packages", dir, "package.json"))).map(({ dir, name }) => [name, `packages/${dir}/package.json`, `packages/${dir}/`])];
-    for (const page of ["README.md", ...PACKAGES.map(({ dir }) => `packages/${dir}/README.md`), "apps/docs/index.html", "apps/docs/build/templates.mjs"]) {
+    const examples = existsSync(join(root, "packages/nowind-ui/examples")) ? readdirSync(join(root, "packages/nowind-ui/examples")).filter((n) => n.endsWith(".html")).map((n) => `packages/nowind-ui/examples/${n}`) : [];
+    const entry = PACKAGES.flatMap(({ dir }) => [`packages/${dir}/llms.txt`, `packages/${dir}/agents.json`]);
+    for (const page of ["README.md", ...PACKAGES.map(({ dir }) => `packages/${dir}/README.md`), "apps/docs/index.html", "apps/docs/build/templates.mjs", ...entry, "packages/catalogs/dist/components.index.json", ...examples]) {
       if (!existsSync(join(root, page))) continue;
       const text = readFileSync(join(root, page), "utf8");
       if (/cdn\.jsdelivr\.net\/gh\/kimgranlund\/nowind@/.test(text)) errors.push(`${page}: links the GitHub copy on jsDelivr. Fix: link the npm package, https://cdn.jsdelivr.net/npm/nowind-ui@<version>/….`);
@@ -95,8 +97,40 @@ export function check(root, { twice = false } = {}) {
         if (!existsSync(join(root, file))) continue;
         const pkg = JSON.parse(readFileSync(join(root, file), "utf8"));
         const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
-        for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name.replace(/[./]/g, "\\$&")}@[^/]+\\/([^"'\`)\\s<&]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
+        for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name.replace(/[./]/g, "\\$&")}@[^/]+\\/([^"'\`)\\s<&\\\\]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
       }
+    }
+  }
+
+  // The agent entry files (tooling/build/agents.mjs): every package has llms.txt and agents.json at its root and ships
+  // both, agents.json names its own package, the components index stays under INDEX_BUDGET, and each of its records
+  // points at a contract the package ships (its CDN links are checked with the others above).
+  {
+    for (const { dir, name } of PACKAGES) {
+      const pkgFile = join(root, "packages", dir, "package.json");
+      if (!existsSync(pkgFile)) continue;
+      const files = JSON.parse(readFileSync(pkgFile, "utf8")).files || [];
+      for (const f of ["llms.txt", "agents.json"]) {
+        if (!existsSync(join(root, "packages", dir, f))) errors.push(`packages/${dir}/${f}: missing. Fix: node tooling/build/agents.mjs.`);
+        if (!files.includes(f)) errors.push(`packages/${dir}/package.json: doesn't ship ${f}, the agent entry file. Fix: add it to files and exports.`);
+      }
+      try { const a = JSON.parse(readFileSync(join(root, "packages", dir, "agents.json"), "utf8")); if (a.package !== name) errors.push(`packages/${dir}/agents.json: names ${a.package}, not ${name}. Fix: tooling/build/agents.mjs.`); } catch {}
+    }
+    const file = "packages/catalogs/dist/components.index.json";
+    if (existsSync(join(root, file))) {
+      const text = readFileSync(join(root, file), "utf8"), budget = 96 * 1024;  // about 24k tokens
+      if (text.length > budget) errors.push(`${file}: ${text.length} bytes, over its budget of ${budget}, so it no longer fits a prompt. Fix: shorten its records in tooling/build/agents.mjs.`);
+      const index = JSON.parse(text);
+      for (const x of index.items || []) {
+        const dir = x.kind === "component" ? "components" : "patterns";
+        if (!existsSync(join(root, "packages", dir, x.contract || ""))) errors.push(`${file}: ${x.kind} ${x.id} points at ${x.contract}, which @nowind-ui/${dir} doesn't ship. Fix: tooling/build/agents.mjs.`);
+        if (!x.purpose) errors.push(`${file}: ${x.kind} ${x.id} has no purpose. Fix: its summary in the docs entry, or its contract's description.`);
+      }
+    }
+    const chooser = "packages/catalogs/dist/chooser.json";
+    if (existsSync(join(root, chooser)) && existsSync(join(root, file))) {
+      const jobs = new Set(Object.values(JSON.parse(readFileSync(join(root, chooser), "utf8")).pages || {}).flatMap((p) => p.jobs.map((j) => `${j.kind}:${j.use}`)));
+      for (const x of JSON.parse(readFileSync(join(root, file), "utf8")).items || []) if (!jobs.has(`${x.kind}:${x.id}`)) errors.push(`${chooser}: no job picks the ${x.kind} ${x.id}. Fix: PAGE_KINDS in tooling/build/agents.mjs must cover its group.`);
     }
   }
 
@@ -277,6 +311,10 @@ export function check(root, { twice = false } = {}) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
+  ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
+  ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],
+  ["agent index over its budget", "packages/catalogs/dist/components.index.json", (s) => s.replace('"version":', `"pad": "${"x".repeat(100000)}",\n  "version":`), "over its budget"],
   ["a README link to a built file", "README.md", (s) => s.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/nowind-ui@[^/]+\/dist\/manifests\/nowind\.manifest\.json/, "packages/core/generated/nowind.manifest.json"), "a built file that isn't committed"],
   ["a README link to a missing file", "packages/core/README.md", (s) => s + "\nSee [the guide](docs/guide.md).\n", "links docs/guide.md, which doesn't exist"],
   ["a relative link in nowind-ui's README", "packages/nowind-ui/README.md", (s) => s + "\nSee [the agent guide](AGENTS.md).\n", "relative link(s) (first: AGENTS.md)"],

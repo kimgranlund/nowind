@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/components",
   "version": "0.48.0",
-  "description": "Nowind's component contracts as data, their schemas, and the modules that render them: render, chart geometry and the JSON Schema validator. No dependencies.",
+  "description": "Nowind's component contracts as data, their schemas, and the modules that render them: render, chart geometry and the JSON Schema validator. No dependencies. Agents: start at llms.txt in the package root.",
   "keywords": [
     "design-system",
     "components",
@@ -24,12 +24,20 @@
     "./lib/*": "./lib/*",
     "./components/*": "./components/*",
     "./schema/*": "./schema/*",
+    "./llms.txt": "./llms.txt",
+    "./agents.json": "./agents.json",
+    "./index.json": "./dist/index.json",
+    "./types.d.ts": "./dist/types.d.ts",
+    "./icons/*": "./dist/icons/*",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/",
     "components/",
-    "schema/"
+    "schema/",
+    "dist/",
+    "llms.txt",
+    "agents.json"
   ],
   "engines": {
     "node": ">=18"

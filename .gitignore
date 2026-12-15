@@ -21,5 +21,7 @@ __pycache__/
 /packages/nowind-ui/README.md
 /packages/nowind-ui/CHANGELOG.md
 /packages/nowind-ui/examples/
+/packages/*/llms.txt
+/packages/*/agents.json
 /apps/docs/docs/*.html
 /apps/docs/shared/search.json

@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/patterns",
   "version": "0.48.0",
-  "description": "Nowind's pattern, block and widget contracts: component trees built from @nowind-ui/components, with their schemas.",
+  "description": "Nowind's pattern, block and widget contracts: component trees built from @nowind-ui/components, with their schemas. Agents: start at llms.txt in the package root.",
   "keywords": [
     "design-system",
     "patterns",
@@ -25,13 +25,19 @@
     "./blocks/*": "./blocks/*",
     "./widgets/*": "./widgets/*",
     "./schema/*": "./schema/*",
+    "./llms.txt": "./llms.txt",
+    "./agents.json": "./agents.json",
+    "./index.json": "./dist/index.json",
     "./package.json": "./package.json"
   },
   "files": [
     "patterns/",
     "blocks/",
     "widgets/",
-    "schema/"
+    "schema/",
+    "dist/index.json",
+    "llms.txt",
+    "agents.json"
   ],
   "dependencies": {
     "@nowind-ui/components": "0.48.0"

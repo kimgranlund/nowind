@@ -2,18 +2,23 @@
 
 [Nowind](https://kimgranlund.github.io/nowind/)'s tools: the purge, which cuts Nowind's stylesheet to the classes a site uses, the lint for HTML, JSX and TSX, and the Vite and PostCSS plugins that purge the stylesheet in a build. They read `@nowind-ui/core`'s data, which installs with them.
 
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@0.48.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@0.48.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+
 ```bash
 npm install -D @nowind-ui/tools
-npx nowind-purge node_modules/@nowind-ui/core/dist/nowind.min.css src --out public/nowind.css
+npx nowind-purge @nowind-ui/core src --out public/nowind.css   # a stylesheet or folder may be a package path
 npx nowind-lint src
+npx nowind-lint --page page.html                              # the full page lint: sizes, geometry, behaviour, packs
 ```
 
 | Import | What it is |
 |---|---|
 | `@nowind-ui/tools/purge` | The purge as a module |
-| `@nowind-ui/tools/lint` | The lint as a module |
+| `@nowind-ui/tools/lint` | The lint as a module: `lint`, `lintFiles` and `pageLint` |
 | `@nowind-ui/tools/vite`, `@nowind-ui/tools/postcss` | The build plugins, with types |
 
 `nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint`, `nowind-ui/vite` and `nowind-ui/postcss`.
+
+`nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage or a missing path.
 
 Its source is in the [Nowind repository](https://github.com/kimgranlund/nowind) (`packages/tools/`); the [README](https://github.com/kimgranlund/nowind#readme) is the full guide and [CHANGELOG.md](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) lists what changed. MIT.

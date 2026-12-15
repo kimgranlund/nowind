@@ -1,7 +1,7 @@
 {
   "name": "nowind-ui",
   "version": "0.48.0",
-  "description": "A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. No build step.",
+  "description": "A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. No build step. Agents: start at llms.txt in the package root.",
   "keywords": [
     "css",
     "design-system",
@@ -52,6 +52,9 @@
     "./tokens.json": "./dist/nowind.tokens.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",
+    "./examples/*": "./examples/*",
+    "./llms.txt": "./llms.txt",
+    "./agents.json": "./agents.json",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -68,7 +71,9 @@
     "dist/manifests/",
     "dist/vscode/",
     "CHANGELOG.md",
-    "examples/brand.css"
+    "examples/",
+    "llms.txt",
+    "agents.json"
   ],
   "sideEffects": [
     "**/*.css"
