@@ -6,6 +6,7 @@
 |---|---|---|
 | Change a token, palette, font, type role or manifest | [`packages/core/src/CONTEXT.md`](src/CONTEXT.md), then [`packages/core/src/INSTRUCTIONS.md`](src/INSTRUCTIONS.md) | Before the first edit in `packages/core/src/` |
 | Find what writes a built file | [Built files](#built-files) | Before you'd edit a file in `packages/core/generated/` or `packages/core/dist/`: change its script instead |
+| Change the layer order, or which layer a rule goes in | [Layers](#layers) | Before an edit that adds a layer file or moves a rule between layers |
 | Change what the package ships | [Files](#files), then [`tooling/release/CONTEXT.md`, Packaging](../../tooling/release/CONTEXT.md#packaging) | Before editing `packages/core/package.json` |
 
 ## Files
@@ -41,3 +42,14 @@ Everything in `packages/core/generated/` and `packages/core/dist/` is written by
 | `packages/core/generated/nowind.manifest.json`, `packages/core/generated/theme/*.manifest.json` | The generated manifests: the classes (`tooling/build/utilities.mjs`), the type and space scales (`tooling/build/utopia.mjs`), the shadows, the motion and the materials (`tooling/build/shadows.mjs`, `motion.mjs`, `materials.mjs`); what each holds is in [`packages/core/src/CONTEXT.md`, Manifests](src/CONTEXT.md#manifests) | no, each one's script |
 | `packages/core/generated/nowind.tokens.json` | The token interface as DTCG tokens | no, `tooling/build/tokens.mjs` |
 | `packages/core/generated/theme/theme.typography.css`, `packages/core/generated/theme/theme.space.css` | Fluid Utopia scales, faces, weights, leading, tracking | no, `tooling/build/utopia.mjs` |
+
+## Layers
+
+The rule for every task in [`AGENTS.md`](../../AGENTS.md#rules-for-every-task) in full. Check: `tooling/checks/repo.mjs` 0b, `packages/core/test/check.mjs` 2b.
+
+- **The order.** Every layer sits under one `nowind` layer, so an app's own `reset` or `styles` layer (or Tailwind's) never merges with one of Nowind's: `nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities`, one source file each (`packages/core/generated/reset.css`, `packages/core/generated/defaults.css`, `packages/core/generated/nowind.css`; `nowind.recipes` ships in `packages/core/dist/`), every file opening with the full order so parts linked in any order cascade the same; `nowind.recipes` is empty unless `packages/core/dist/nowind.recipes.css` is linked, so any utility beats a recipe.
+- **Authors' CSS.** Authors' own CSS goes in `@layer nowind.styles` (beats the defaults, loses to the utilities) or stays unlayered (beats everything).
+- **The utilities' sublayers.** `nowind.utilities` has sublayers, declared in a second statement every file opens with: `nowind.utilities.base, .bp-sm … .bp-2xl, .cq-sm … .cq-2xl, .scroll, .state`. Every rule goes in the sublayer of its kind (a base class in `base`, a breakpoint variant in its `bp-*`, hover, focus, the aria states and group variants in `state`), so the core and the packs (`packages/core/generated/roles.css`, `packages/core/generated/shorthands.css`), linked after it, cascade as one file did (a pack's base rules came late in it); nothing sits in `nowind.utilities` outside a sublayer.
+- **Every file opens with it.** Every layer file and `packages/core/dist/*.css` but the theme and fonts opens with the nested order, and no Nowind CSS declares a bare `reset`, `defaults`, `styles`, `recipes` or `utilities` layer (checked).
+- **The packs.** The core names no pack class (checked).
+- **The reset.** The reset wraps every selector in `:where()`. Its heading roles apply only to headings without a `text-{size}` class; a sized heading reads as text at that size.

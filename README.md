@@ -2,6 +2,8 @@
 
 A runtime CSS foundation with no build step and no dependencies. Link one file and every class already exists: no purging, no compiler, no config. Nowind gives HTML a small, closed set of style tags over a token layer you can retune, so whoever writes the markup, a person, a CMS or an agent, never has to author a stylesheet or reach for inline styles.
 
+Contents: [Why Nowind](#why-nowind) · [Philosophy: classes first](#philosophy-classes-first) · [Getting started](#getting-started) · [For coding agents](#for-coding-agents) · [Theming](#theming) · [Fluid sizing](#fluid-sizing) · [Nowind, Prewind and Tailwind](#nowind-prewind-and-tailwind) · [Reference](#reference) · [Element defaults](#element-defaults) · [Recipes](#recipes) · [Check your page](#check-your-page) · [Purge](#purge) · [Variants](#variants) · [Customise](#customise) · [Changing the theme](#changing-the-theme) · [Browser support](#browser-support) · [Credits](#credits)
+
 If you know Tailwind, you know Nowind's layout, spacing and sizing: `flex`, `p-4`, `gap-2`, `rounded-md`, `shadow-sm`, `max-w-md`, `hover:`, `md:` have the same names. Colour does not: text is `fg-neutral-11`, not `text-gray-700` ([what Nowind leaves out](#what-nowind-leaves-out)). The differences: spacing is Tailwind's numeric scale (`p-4`, `h-9`, `gap-2.5`) and, beside it, t-shirt steps (`p-md`), both scaling fluidly with the base size, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
 
 Nowind is directly derived from four systems, and brings its own math to tie them together:
@@ -11,6 +13,7 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 - **[Radix Colors](https://www.radix-ui.com/colors)**: 12-step scales with alpha steps, regenerated in HCT, mapped to roles by contrast, light and dark through `light-dark()`.
 - **[Utopia](https://utopia.fyi)**: fluid type and space scales that grow with the viewport between two sizes, with no media queries.
 - **Nowind's own scaling**: one input, `--F` (the body size), drives every length after Affine UI's geometry: control heights (2n at base size n: 32px at 16), insets, gutters, icon boxes and a radius scale that nests concentrically. The fluid scale follows the root font size too, and three tiers (product, content, brand) re-run the whole system at a larger rhythm for a region.
+
 
 ## Why Nowind
 
@@ -647,7 +650,7 @@ node tooling/build/utilities.mjs
 node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and routes each folder to its contract (`tooling/build/CONTEXT.md`, which has the script order, `tooling/checks/CONTEXT.md`, `tooling/release/CONTEXT.md`, `packages/core/src/CONTEXT.md`, `packages/components/CONTEXT.md`, `apps/docs/CONTEXT.md`, `apps/playground/CONTEXT.md`), which lists its files and rules; `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md`) that lists its files and rules; `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
 
 ## Browser support
 

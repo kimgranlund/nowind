@@ -11,21 +11,21 @@
       "Bash(node apps/playground/serve.mjs:*)"
     ],
     "deny": [
-      "Edit(./packages/core/generated/nowind.css)",
-      "Edit(./packages/core/generated/nowind.manifest.json)",
       "Edit(./packages/*/dist/**)",
-      "Edit(./packages/core/generated/theme/theme.typography.css)",
-      "Edit(./packages/core/generated/theme/theme.typography.manifest.json)",
-      "Edit(./packages/core/generated/theme/theme.space.css)",
-      "Edit(./packages/core/generated/theme/theme.space.manifest.json)",
-      "Edit(./packages/core/generated/theme/colors-raw/**)",
-      "Edit(./packages/core/generated/theme/theme.shadows.css)",
-      "Edit(./packages/core/generated/theme/theme.shadows.manifest.json)",
+      "Edit(./packages/core/generated/nowind.css)",
+      "Edit(./packages/core/generated/reset.css)",
+      "Edit(./packages/core/generated/defaults.css)",
+      "Edit(./packages/core/generated/roles.css)",
+      "Edit(./packages/core/generated/shorthands.css)",
+      "Edit(./packages/core/generated/*.json)",
       "Edit(./packages/core/generated/classes.md)",
-      "Edit(./packages/core/generated/theme/theme.motion.css)",
-      "Edit(./packages/core/generated/theme/theme.motion.manifest.json)",
-      "Edit(./packages/core/generated/theme/theme.materials.css)",
-      "Edit(./packages/core/generated/theme/theme.materials.manifest.json)"
+      "Edit(./packages/core/generated/theme/theme.*)",
+      "Edit(./packages/nowind-ui/README.md)",
+      "Edit(./packages/nowind-ui/CHANGELOG.md)",
+      "Edit(./packages/nowind-ui/examples/**)",
+      "Edit(./apps/docs/docs/*.html)",
+      "Edit(./apps/docs/shared/search.json)",
+      "Edit(./packages/core/generated/theme/colors-raw/**)"
     ]
   }
 }
