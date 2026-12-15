@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
 // What @nowind-ui/a2ui (packages/a2ui/) ships from packages/a2ui/dist, and nowind-ui no longer does.
-const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "icons.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
+const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "icons.mjs", "bridge.js", "bridge.d.ts", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
   "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
 
 export function check(root) {

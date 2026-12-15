@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A WebMCP bridge for surfaces.** `import { bridge } from "@nowind-ui/a2ui/bridge"` and `bridge(surface)` register four tools with the page's model context (`navigator.modelContext`): `nowind_snapshot`, `nowind_query`, `nowind_act` (A2UI messages or an action press, checked against the catalog before they apply, with `dryRun`) and `nowind_subscribe` (data edits, actions and errors since a cursor). Opt-in, not in the bundle, and a no-op without a model context. (#15)
 - **Agents start at `llms.txt`.** Every package ships `llms.txt` and `agents.json` in its root: what the package is, the pinned CDN links, the rules that keep generated markup on the system, the load model and where to go next; the repository's root `llms.txt` points at the current release's. Each npm description ends with the pointer. (#5)
 - **A prompt-sized parts index.** `@nowind-ui/catalogs/components.index.json` (also in `@nowind-ui/a2ui`) lists every component, pattern, block and widget in under 96 KB: its purpose, its contract, schema and docs paths, and what it needs loaded (`load`, `requires`). `@nowind-ui/components/index.json` and `@nowind-ui/patterns/index.json` list each package's own. (#6, #9)
 - **A chooser from job to part.** `chooser.json` maps a page's job (a form, navigation, status, a report, a layout, an agent surface, a glance) to the parts that do it, and covers every part in the index. (#12)

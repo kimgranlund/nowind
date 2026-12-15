@@ -38,6 +38,10 @@
     "./components.index.json": "./dist/manifests/components.index.json",
     "./chooser.json": "./dist/manifests/chooser.json",
     "./components.d.ts": "./dist/js/components.d.ts",
+    "./bridge": {
+      "types": "./dist/js/bridge.d.ts",
+      "default": "./dist/js/bridge.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

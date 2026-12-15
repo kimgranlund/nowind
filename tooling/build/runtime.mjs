@@ -18,7 +18,7 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 const write = (at) => (p, s) => { mkdirSync(dirname(join(at, p)), { recursive: true }); writeFileSync(join(at, p), s); };
 const put = write(dist), putA2ui = write(a2uiDist), putUi = write(join(ui, "dist"));
 // The A2UI files ship in @nowind-ui/a2ui (packages/a2ui/dist), not in nowind-ui: an old copy left in dist would ship again.
-for (const f of ["js/a2ui.js", "js/a2ui.bundle.js", "js/a2ui.d.ts", "js/a2ui.bundle.d.ts", "js/render.mjs", "js/chart-geometry.mjs", "js/schema.mjs", "js/icons.mjs", "nowind.catalog.json", "nowind.catalog.runtime.json"]) rmSync(join(dist, f), { force: true });
+for (const f of ["js/a2ui.js", "js/a2ui.bundle.js", "js/a2ui.d.ts", "js/a2ui.bundle.d.ts", "js/render.mjs", "js/chart-geometry.mjs", "js/schema.mjs", "js/icons.mjs", "js/bridge.js", "js/bridge.d.ts", "nowind.catalog.json", "nowind.catalog.runtime.json"]) rmSync(join(dist, f), { force: true });
 
 // The runtime: a2ui.js imports its siblings by ./ in packages/a2ui/dist/js, and finds the catalog one folder up.
 const a2ui = read("packages/a2ui/src/a2ui.js")
@@ -26,6 +26,11 @@ const a2ui = read("packages/a2ui/src/a2ui.js")
   .replace('new URL("../../catalogs/dist/a2ui.catalog.json", import.meta.url)', 'new URL("../nowind.catalog.json", import.meta.url)');
 if (/\.\.\/\.\.\//.test(a2ui)) throw new Error("runtime: packages/a2ui/src/a2ui.js imports a path packages/a2ui/dist/js doesn't have");
 putA2ui("js/a2ui.js", a2ui);
+// The WebMCP bridge (opt-in, not in the bundle): its own module beside the runtime, importing schema.mjs by ./.
+const bridgeJs = read("packages/a2ui/src/bridge.js").replaceAll('"../../components/lib/', '"./');
+if (/\.\.\/\.\.\//.test(bridgeJs)) throw new Error("runtime: packages/a2ui/src/bridge.js imports a path packages/a2ui/dist/js doesn't have");
+putA2ui("js/bridge.js", bridgeJs);
+putA2ui("js/bridge.d.ts", read("packages/a2ui/src/bridge.d.ts"));
 for (const m of ["render.mjs", "chart-geometry.mjs", "schema.mjs", "icons.mjs"]) {
   const src = read(`packages/components/lib/${m}`);
   for (const [, dep] of src.matchAll(/from "(\.[^"]+)"/g)) if (!["render.mjs", "chart-geometry.mjs", "schema.mjs", "icons.mjs"].includes(dep.replace("./", ""))) throw new Error(`runtime: packages/components/lib/${m} imports ${dep}, which packages/a2ui/dist/js doesn't ship`);
@@ -120,4 +125,4 @@ const absoluteLinks = (text) => text.replace(/\]\((?![a-z][a-z0-9+.-]*:|#)([^)\s
 for (const n of ["README.md", "CHANGELOG.md"]) writeFileSync(join(ui, n), absoluteLinks(readFileSync(join(root, n), "utf8")));
 mkdirSync(join(ui, "examples"), { recursive: true });
 copyFileSync(join(root, "packages/core/examples/brand.css"), join(ui, "examples/brand.css"));
-console.log(`packages/core/dist/js/nowind.lens.js; packages/core/dist/manifests: ${index.length} + index.json; packages/core/dist/vscode/nowind.html-data.json; packages/core/dist/nowind.tokens.json; packages/a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, icons.mjs; packages/a2ui/dist: the catalogs (${Object.keys(catalog.contracts).length} contracts embedded) and manifests/components.manifest.json; packages/nowind-ui: dist/ (core's, with the tools in dist/js), README.md, CHANGELOG.md, examples/brand.css`);
+console.log(`packages/core/dist/js/nowind.lens.js; packages/core/dist/manifests: ${index.length} + index.json; packages/core/dist/vscode/nowind.html-data.json; packages/core/dist/nowind.tokens.json; packages/a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs, icons.mjs, bridge.js; packages/a2ui/dist: the catalogs (${Object.keys(catalog.contracts).length} contracts embedded) and manifests/components.manifest.json; packages/nowind-ui: dist/ (core's, with the tools in dist/js), README.md, CHANGELOG.md, examples/brand.css`);
