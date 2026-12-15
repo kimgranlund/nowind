@@ -96,8 +96,8 @@ export function check(root) {
     writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles", "shorthands"])}</head><body>${packBody}</body></html>`);
     writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head>${links(["shorthands"])}</head><body>${packBody}</body></html>`);
     const pk = lint("packs.html");
-    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: _LINKED in apps/docs/build/templates.mjs and namedToNumeric in packages/tools/src/lint.mjs.`);
-    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in lint_examples in apps/docs/build/templates.mjs.");
+    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: pageLint and namedToNumeric in packages/tools/src/lint.mjs.`);
+    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in pageLint in packages/tools/src/lint.mjs.");
     rmSync(dir, { recursive: true, force: true });
   }
 

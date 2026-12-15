@@ -10,7 +10,7 @@ import { COMPONENTS } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
-import { behaviourAudit, classData, classHome, defaultNotes, defaultsGapAudit, expandDefaults, expandRecipes, geometryAudit, linkedPacks, markupRules, namedToNumeric, paintAudit, typeAudit } from "../../../packages/tools/src/lint.mjs";
+import { behaviourAudit, classData, classHome, defaultNotes, defaultsGapAudit, expandDefaults, expandRecipes, geometryAudit, linkedPacks, markupRules, namedToNumeric, pageLint, paintAudit, typeAudit } from "../../../packages/tools/src/lint.mjs";
 
 // The builder's string semantics where the output depends on them (it began as a Python script, and its pages stayed
 // byte for byte the same): html.escape and html.unescape, str.split() and splitlines(),
@@ -865,7 +865,7 @@ export const CLASS_FILTER = `<script>
 export const PACK_FIX = {
     "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
     "shorthands": "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, h-control is h-8).",
-    "recipes": "write the utility stack the recipe stands for (packages/core/generated/nowind.recipes.manifest.json lists it).",
+    "recipes": "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 let _PACKS = null;
 
@@ -1595,9 +1595,6 @@ export function main() {
 // The rules live once, in packages/tools/src/lint.mjs (the nowind-lint engine); here is what only the docs know: where
 // the examples are, the registry, the hand pages and the demos, and how the lines read.
 
-let _RAW_SOURCES = null; // set by --lint-file: the pages before the defaults are expanded, for defaults_gap_audit
-let _FILE_SOURCES = null; // set by --lint-file: (path, html) pairs checked in place of the examples
-let _LINKED = null; // set by --lint-file: {path: the opt-in packs (roles, shorthands, recipes) its <link>s load}
 
 // A value as a message quotes it: a string in JSON quotes, "missing" when absent.
 const repr = (v) => (v == null ? "missing" : typeof v === "string" ? JSON.stringify(v) : String(v));
@@ -1616,21 +1613,17 @@ function showcase_sections() {
 
 // (where, html) for every component snippet and every showcase block that is not a role demo.
 export function example_sources() {
-  if (_FILE_SOURCES !== null) return _FILE_SOURCES;
   const out = ITEMS.flatMap(([c, _, src]) => [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])].map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
   out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.mjs states ${k}`, STATE_DEMOS[k]]));
   out.push(...showcase_sections());
   return out;
 }
 
-// Examples use regular (primitive) classes only, and every rule of the one lint. Returns its lines, sorted: in the
-// examples, or with --lint-file in the pages it reads.
+// Examples use regular (primitive) classes only, and every rule of the one lint. Returns its lines, sorted. Whole pages
+// (--lint-file) go through pageLint in packages/tools/src/lint.mjs, which runs the same rules.
 export function lint_examples() {
-  const examples = _FILE_SOURCES === null;
   const errors = [];
-  if (!examples) {
-    for (const [w, h] of _FILE_SOURCES) errors.push(...markupRules(h, w));
-  } else {
+  {
     for (const [c, _, src] of ITEMS) {
       for (const x of [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])]) errors.push(...markupRules(x["html"], `${src} ${c["slug"]} ${x["id"]}`, { examples: true }));
     }
@@ -1648,9 +1641,9 @@ export function lint_examples() {
     for (const [w, h] of showcase_sections()) errors.push(...markupRules(h, w, { examples: true }));
   }
   const sources = example_sources();
-  errors.push(...geometryAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the contract's classes (geometryContract in packages/core/src/theme/theme.geometry.manifest.json). ${lab}`));
-  errors.push(...paintAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the paint contract (paintContract in packages/core/src/theme/theme.colors.manifest.json). ${lab}`));
-  errors.push(...behaviourAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the behaviour contract (packages/core/src/theme/theme.behaviour.manifest.json). ${lab}`));
+  errors.push(...geometryAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the contract's classes (geometryContract in nowind-ui/manifests/theme.geometry.manifest.json). ${lab}`));
+  errors.push(...paintAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the paint contract (paintContract in nowind-ui/manifests/theme.colors.manifest.json). ${lab}`));
+  errors.push(...behaviourAudit(sources).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the behaviour contract (nowind-ui/manifests/theme.behaviour.manifest.json). ${lab}`));
   // Every class an example, a hand page or a material demo names is in the bundle, or in a pack its page links.
   const hand = ["components.html", "utilities.html"].map((n) => [`apps/docs/${n}`, readFileSync(site_file(n), "utf8")]);
   hand.push(...Object.entries(MATERIAL_DEMOS).map(([k, v]) => [`apps/docs/docs/materials.html ${k}`, v])); // role demos: only the class names are checked here
@@ -1658,10 +1651,8 @@ export function lint_examples() {
     for (const t of sorted(new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1]))))) {
       const pk = classHome(t);
       if (pk === null) continue;
-      if (pk && _LINKED !== null && (_LINKED[w.split(" ")[0]] ?? new Set()).has(pk)) continue; // an author page that links the pack may use it
-      if (pk && _LINKED !== null) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
-      else if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack (dist/nowind.${pk}.min.css), which the examples don't link. Fix: ${PACK_FIX[pk]}`);
-      else errors.push(`${w}: class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (packages/core/generated/classes.md lists them; variants cover the steps in packages/core/src/INSTRUCTIONS.md, Naming).`);
+      if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack (dist/nowind.${pk}.min.css), which the examples don't link. Fix: ${PACK_FIX[pk]}`);
+      else errors.push(`${w}: class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).`);
     }
   }
   // An example's style holds only the data properties the utilities read (--w, --x, …).
@@ -1676,9 +1667,9 @@ export function lint_examples() {
       }
     }
   }
-  errors.push(...defaultsGapAudit(_RAW_SOURCES ?? sources));
+  errors.push(...defaultsGapAudit(sources));
   const [findings, unclassified] = typeAudit(sources);
-  errors.push(...findings.map(([w, k, eff, want, lab]) => `${w}: ${k} text is text-${eff}; the size contract wants text-${want}. Fix: the contract's size (sizeContract in packages/core/src/theme/theme.type-roles.manifest.json). ${lab}`));
+  errors.push(...findings.map(([w, k, eff, want, lab]) => `${w}: ${k} text is text-${eff}; the size contract wants text-${want}. Fix: the contract's size (sizeContract in nowind-ui/manifests/theme.type-roles.manifest.json). ${lab}`));
   errors.push(...unclassified.map(([w, own, lab]) => `${w}: ${lab} sets text-${own} but has no kind in the size contract. Fix: give it a kind's classes, or let it inherit.`));
   return sorted(new Set(errors));
 }
@@ -1726,20 +1717,7 @@ export function run(argv) {
       print("usage: node apps/docs/build/templates.mjs --lint-file page.html [more.html …]");
       return done(2);
     }
-    const srcs = [], raw = [];
-    _LINKED = {};
-    for (const path of paths) {
-      const text = readFileSync(path, "utf8");
-      _LINKED[path] = linkedPacks(text);
-      let body = text.includes("<body") ? text.slice(text.indexOf("<body")) : text;
-      body = body.replace(/class='([^']*)'/g, 'class="$1"'); // one quote style for the rules below
-      body = namedToNumeric(body);
-      srcs.push([path, expandDefaults(expandRecipes(body))]);
-      raw.push([path, expandRecipes(body)]);
-    }
-    [_FILE_SOURCES, _RAW_SOURCES] = [srcs, raw];
-    const problems = lint_examples();
-    const notes = defaultNotes(srcs);
+    const { problems, notes } = pageLint(paths.map((file) => ({ file, text: readFileSync(file, "utf8") })));
     if (problems.length) print(problems.join("\n"));
     if (notes.length) print(notes.join("\n"));
     if (!problems.length) print(`${paths.length} file(s): no findings` + (notes.length ? `, ${notes.length} note(s)` : ""));
