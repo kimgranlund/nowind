@@ -4,6 +4,7 @@
 
 - **Cloud sessions.** `AGENTS.md` has a section for Claude Code cloud sessions: the start check, the push rule (a branch and a PR, never a tag or a publish) and what stays local. For maintainers only.
 - **The context check counts only files a clean checkout has.** A path that `AGENTS.md` or a folder contract names now counts as existing only when it is a source (tracked by git, or in `sourceFiles`) or a built file; a file on disk that git ignores, such as the review folder's output, is an error, so the check fails on the owner's machine as it would on CI's clean checkout. For maintainers only.
+- **A committed lockfile.** `package-lock.json` is in the repository, so `npm ci` installs on a fresh clone; a release sets its versions with every package's, and a check holds the two together. For maintainers only.
 
 ## 0.48.0 (2026-12-14)
 

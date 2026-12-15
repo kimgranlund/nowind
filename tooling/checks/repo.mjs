@@ -162,13 +162,16 @@ export function check(root, { twice = false } = {}) {
 
   // Every package under packages/ (tooling/build/packages.mjs): its name, the version every package shares (the newest
   // release in the changelog), the exact repository URL provenance needs with its own folder, every range on another
-  // of Nowind's packages at that version, every path it exports, ships or runs, and a copy of the root's LICENSE.
+  // of Nowind's packages at that version, every path it exports, ships or runs, and a copy of the root's LICENSE; and
+  // package-lock.json, which npm ci installs from, holds each package at that version with the same ranges.
   {
     const released = /^## (\d+\.\d+\.\d+) \(/m.exec(readFileSync(join(root, "CHANGELOG.md"), "utf8"))?.[1];
     const url = "git+https://github.com/kimgranlund/nowind.git";
     const ours = new Set([...PACKAGES.map((p) => p.name), "nowind-ui"]);
     const leaves = (v) => typeof v === "string" ? [v] : Object.values(v || {}).flatMap(leaves);
     const license = readFileSync(join(root, "LICENSE"));
+    const lock = existsSync(join(root, "package-lock.json")) ? JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) : null;
+    if (!lock) errors.push("package-lock.json: missing, so npm ci fails. Fix: npm install --package-lock-only, and commit it.");
     for (const { dir, name } of PACKAGES) {
       const at = `packages/${dir}`, file = `${at}/package.json`;
       if (!existsSync(join(root, at))) continue;
@@ -181,6 +184,9 @@ export function check(root, { twice = false } = {}) {
       const targets = [p.style, p.types, ...Object.values(p.bin || {}), ...leaves(p.exports), ...(p.files || [])].filter((t) => t && !t.includes("*"));
       for (const t of targets) if (!existsSync(join(root, at, t))) errors.push(`${file}: names ${t}, which doesn't exist in ${at}/. Fix: the path, or the script that writes it (tooling/build/CONTEXT.md).`);
       if (!existsSync(join(root, at, "LICENSE")) || !readFileSync(join(root, at, "LICENSE")).equals(license)) errors.push(`${at}/LICENSE: isn't a copy of LICENSE. Fix: copy it.`);
+      const locked = lock?.packages?.[at];
+      if (lock && !locked) errors.push(`package-lock.json: has no entry for ${at}. Fix: npm install --package-lock-only.`);
+      if (locked) for (const k of ["version", "dependencies", "peerDependencies"]) if (JSON.stringify(locked[k] ?? null) !== JSON.stringify(p[k] ?? null)) errors.push(`package-lock.json: ${at} ${k} differs from ${file}. Fix: npm install --package-lock-only; tooling/release/release.mjs sets both.`);
       if (dir === "a2ui" && !p.peerDependenciesMeta?.["@nowind-ui/core"]?.optional) errors.push(`${file}: the @nowind-ui/core peer must be optional (peerDependenciesMeta), since the CSS may come from a link.`);
     }
   }
@@ -266,6 +272,8 @@ export const BREAKS = [
   ["runtime copy out of step", "packages/a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../components/lib/render.mjs"'), "packages/a2ui/dist/js/a2ui.js: differs from what the build writes"],
   ["A2UI package version out of step with nowind-ui", "packages/a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/a2ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
   ["an internal range off the shared version", "packages/a2ui/package.json", (s) => s.replace(/"@nowind-ui\/catalogs": "[^"]+"/, '"@nowind-ui/catalogs": "0.0.1"'), "packages/a2ui/package.json: depends on @nowind-ui/catalogs 0.0.1"],
+  ["a lockfile off the shared version", "package-lock.json", (s) => s.replace(/("packages\/a2ui": \{\s*"name": "@nowind-ui\/a2ui",\s*"version": )"[^"]+"/, '$1"0.0.1"'), "package-lock.json: packages/a2ui version differs from packages/a2ui/package.json"],
+  ["a missing lockfile", "package-lock.json", () => null, "package-lock.json: missing, so npm ci fails"],
   ["an A2UI styles peer made required", "packages/a2ui/package.json", (s) => s.replace('"optional": true', '"optional": false'), "packages/a2ui/package.json: the @nowind-ui/core peer must be optional"],
   ["package version out of step with the changelog", "packages/nowind-ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/nowind-ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],
   ["hand-edited generated file", "packages/core/generated/nowind.css", (s) => s + "\n.hand-edit { color: red; }\n", "packages/core/generated/nowind.css: differs from what the build writes"],

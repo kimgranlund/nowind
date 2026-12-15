@@ -38,6 +38,7 @@ Files no folder contract holds, and folders with no contract.
 | `AGENTS.md`, `CLAUDE.md` | Entry files: how to change Nowind (`CLAUDE.md` imports this file) | yes, in the same change as what they describe |
 | `README.md` | How people use Nowind | yes, in the same change as what it describes |
 | `CHANGELOG.md` | Releases; `## Unreleased` collects changes until a release dates it | yes, with every change people would notice |
+| `package-lock.json` | The workspace's lockfile, so `npm ci` installs (the start check under [Cloud sessions](#cloud-sessions)). Nowind has no outside dependencies, so it holds the seven workspace links and each package's version and its ranges on the others, which match its `package.json` (checked: `tooling/checks/repo.mjs`). A release sets them with `setVersion` (`tooling/build/packages.mjs`) | only through `npm install --package-lock-only` |
 | `LICENSE` | MIT | yes |
 | `index.html`, `apps/docs/index.html` | The root redirects to site/, the URL `apps/docs/index.html` is served at (`apps/mounts.mjs`); it is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
 | `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
