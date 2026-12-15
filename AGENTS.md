@@ -4,7 +4,7 @@ Nowind is a plain-CSS design system: theme tokens plus Prewind-style utility cla
 
 Read `README.md` for what Nowind is and how people use it. This file says how to change it. Read the contract a route names before the first edit in its folder.
 
-Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules for every task](#rules-for-every-task) · [After a change](#after-a-change) · [Keep the context current](#keep-the-context-current) · [Git](#git)
+Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules for every task](#rules-for-every-task) · [After a change](#after-a-change) · [Keep the context current](#keep-the-context-current) · [Git](#git) · [Cloud sessions](#cloud-sessions)
 
 ## Routes
 
@@ -73,3 +73,12 @@ Every change updates, in the same commit, what describes it:
 ## Git
 
 The repository is `github.com/kimgranlund/nowind`, branch `main`. Built files (every package's dist folder, the generated CSS and manifests, the built docs pages and `search.json`: `OUTPUTS` in `tooling/build/build.mjs`) are ignored and never committed. Commit sources only, after `npm run build` and `node tooling/checks/check.mjs` pass.
+
+## Cloud sessions
+
+A Claude Code cloud session (`CLAUDE_CODE_REMOTE=true`) starts from a fresh clone, with nothing from `~/.claude` loaded.
+
+- **Start check:** `npm ci && npm run build && node tooling/checks/check.mjs`. Report the last line of each. If one fails, report it and stop before editing.
+- **Push rule:** work on a branch, commit and push as you go, and open a PR when the gates in [After a change](#after-a-change) pass. Never push `main`, never tag, never `npm publish`, never `--no-verify`. Releases and tags are cut locally by the owner ([`tooling/release/CONTEXT.md`](tooling/release/CONTEXT.md#releasing)).
+- **Local only:** the sdlc folder (tickets, notes, lanes) and the review folder (review output) are not committed and are absent here. Don't create them; ask the owner for anything they hold.
+- **Browser:** `tooling/checks/review.mjs` and `tooling/checks/stats.mjs` drive a browser. If one can't start a browser, report it as NOT RUN, never as a pass.
