@@ -4,7 +4,7 @@
 // [name, file | [[file, change], ...], change | null, expect, options?]: runBreak copies the repository, applies the
 // change, runs the suite's check on the copy, and passes when an error contains expect (a control, expect starting
 // with !, passes when none does).
-import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative, sep } from "node:path";
@@ -37,7 +37,7 @@ export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
   try {
     cpSync(repo, tmp, { recursive: true, filter: (p) => p !== join(repo, ".git") && !p.startsWith(join(repo, ".git") + sep) });
     // A break may change several files: file is then a list of [file, change] pairs. A change that returns null
-    // deletes the file, and applies only if the file was there.
+    // deletes the file, and applies only if the file was there; a new file's folder is made when the copy lacks it.
     for (const [f, change] of Array.isArray(file) ? file : [[file, mutate]]) {
       const target = join(tmp, f);
       const had = existsSync(target);
@@ -45,7 +45,10 @@ export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
       const after = change(before);
       if (after === null ? !had : after === before) return { ok: false, line: `FAIL  self-test "${name}": the mutation of ${f} did not apply` };
       if (after === null) rmSync(target);
-      else writeFileSync(target, after);
+      else {
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, after);
+      }
     }
     const errors = suite.check(tmp, options);
     if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };

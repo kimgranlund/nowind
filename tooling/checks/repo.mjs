@@ -5,8 +5,9 @@
 //   node tooling/checks/repo.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
 import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { repo, CHECKERS, builtErrors, isMain, main } from "./breaks.mjs";
@@ -100,8 +101,8 @@ export function check(root, { twice = false } = {}) {
   }
 
   // 7. AGENTS.md and the folder contracts name every file in the repo (by path, glob or directory), and every path they
-  // name exists. A folder contract (CONTEXT.md, INSTRUCTIONS.md, CONTRIBUTING.md, or a package root's AGENTS.md) names
-  // files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
+  // name is a source or built file a clean checkout has. A folder contract (CONTEXT.md, INSTRUCTIONS.md,
+  // CONTRIBUTING.md, or a package root's AGENTS.md) names files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
   // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but the root has an
   // AGENTS.md or CLAUDE.md (every package under packages/ has a CONTEXT.md).
   {
@@ -139,11 +140,22 @@ export function check(root, { twice = false } = {}) {
         ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ];
     for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
+    // A named path counts only when a clean checkout has it: a source (tracked by git, or in sourceFiles, the one list
+    // in a self-test copy, which has no .git) or a built file, which the build writes before the check runs. A file on
+    // disk that git ignores (the review folder's output, local settings) passes on the owner's machine and fails on CI.
+    let tracked = [];
+    if (existsSync(join(root, ".git"))) try { tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 }).split("\0").filter(Boolean); } catch {}
+    const sources = new Set([...sourceFiles(root), ...tracked]);
+    const real = (p) => sources.has(p) || (isOutput(p) && existsSync(join(root, p)));
+    const realDir = (p) => existsSync(join(root, p)) && (isOutput(p) || [...sources].some((f) => f.startsWith(p)) || readdirSync(join(root, p), { recursive: true }).some((n) => isOutput(`${p}${n}`.split(sep).join("/"))));
     for (const d of docs) for (const r of d.refs) {
       if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py)|\/)$/.test(r.split(/[#:]/)[0])) continue;
-      const path = r.split(/[#:]/)[0];
-      const ok = path.includes("*") ? existsSync(join(root, dirname(path))) && readdirSync(join(root, dirname(path))).some((n) => glob(path).test(`${dirname(path)}/${n}`)) : existsSync(join(root, path));
-      if (!ok) errors.push(`${d.name}: names ${r}, which doesn't exist. Fix: update the path.`);
+      const path = r.split(/[#:]/)[0].replace(/^\//, "");
+      const matches = path.includes("*") ? (existsSync(join(root, dirname(path))) ? readdirSync(join(root, dirname(path))).map((n) => `${dirname(path)}/${n}`).filter((f) => glob(path).test(f)) : []) : null;
+      const on = matches ? matches.length > 0 : existsSync(join(root, path));
+      const ok = matches ? matches.some(real) : path.endsWith("/") ? realDir(path) : real(path);
+      if (!on) errors.push(`${d.name}: names ${r}, which doesn't exist. Fix: update the path.`);
+      else if (!ok) errors.push(`${d.name}: names ${r}, which a clean checkout doesn't have: it is on disk but neither tracked by git, a source (sourceFiles in tooling/build/build.mjs) nor a built file. Fix: name a committed or built file; an ignored one (the review folder's output, local settings) is never named.`);
     }
     for (const c of contracts) if (!top.rows.some((l) => l.includes(c))) errors.push(`${c}: no route row in AGENTS.md reaches it, so no agent reads it. Fix: add a row to the route table in AGENTS.md that names it and says when to load it.`);
   }
@@ -272,6 +284,7 @@ export const BREAKS = [
   ["a package file no entry names", "packages/tools/src/stray.mjs", () => "export {};\n", "packages/tools/src/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["file named only by another folder's contract", [["apps/docs/stray.html", () => "<!doctype html>\n"], ["apps/playground/CONTEXT.md", (s) => s + "\n`apps/docs/stray.html` is named here.\n"]], null, "apps/docs/stray.html: neither AGENTS.md nor a contract of its folder names it"],
   ["folder contract naming a missing path", "apps/docs/CONTEXT.md", (s) => s + "\n`apps/docs/build/missing.mjs` is named here.\n", "apps/docs/CONTEXT.md: names apps/docs/build/missing.mjs, which doesn't exist"],
+  ["folder contract naming an ignored file", [["review/stats.md", () => "# stats\n"], ["tooling/checks/CONTEXT.md", (s) => s + "\nThe last run is in `review/stats.md`.\n"]], null, "tooling/checks/CONTEXT.md: names review/stats.md, which a clean checkout doesn't have"],
   ["folder contract no route reaches", "packages/components/schema/CONTEXT.md", () => "# packages/components/schema\n", "packages/components/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
   ["nested entry file", "apps/docs/AGENTS.md", () => "# site\n", "apps/docs/AGENTS.md: a nested entry file"],
   ["core names a pack class", "packages/core/generated/nowind.css", (s) => s.replace("@layer nowind.utilities.base {", "@layer nowind.utilities.base {\n  .control-sm { padding: 0; }"), "packages/core/generated/nowind.css: names .control-sm"],
