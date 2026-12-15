@@ -221,11 +221,35 @@ export function check(root, { twice = false } = {}) {
     const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
     for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
   }
+
+  // README links. A relative link in the root README or a package's own README names a committed file: one the build
+  // writes isn't on GitHub (link its jsDelivr copy instead). nowind-ui's README and CHANGELOG, copied in by
+  // tooling/build/runtime.mjs, hold no relative link, since npmjs.com would resolve it against packages/nowind-ui/.
+  {
+    const relative = (text) => [...text.matchAll(/\]\((?![a-z][a-z0-9+.-]*:|#)([^)\s]+)\)/gi)].map((m) => m[1].split("#")[0]);
+    const readmes = ["README.md", ...PACKAGES.map((p) => `packages/${p.dir}/README.md`)].filter((f) => !isOutput(f) && existsSync(join(root, f)));
+    for (const f of readmes) {
+      const base = dirname(f) === "." ? "" : dirname(f) + "/";
+      for (const to of new Set(relative(readFileSync(join(root, f), "utf8")))) {
+        const target = join(base, to).replace(/\/$/, "");
+        if (!existsSync(join(root, target))) errors.push(`${f}: links ${to}, which doesn't exist. Fix: correct the path.`);
+        else if (isOutput(target) || isOutput(target + "/")) errors.push(`${f}: links ${to}, a built file that isn't committed, so the link 404s on GitHub. Fix: link its jsDelivr copy (https://cdn.jsdelivr.net/npm/<package>@<version>/...).`);
+      }
+    }
+    for (const f of ["packages/nowind-ui/README.md", "packages/nowind-ui/CHANGELOG.md"]) {
+      if (!existsSync(join(root, f))) continue;
+      const rel = relative(readFileSync(join(root, f), "utf8"));
+      if (rel.length) errors.push(`${f}: ${rel.length} relative link(s) (first: ${rel[0]}), which npmjs.com resolves against packages/nowind-ui/. Fix: tooling/build/runtime.mjs rewrites them to GitHub URLs when it copies the file.`);
+    }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["a README link to a built file", "README.md", (s) => s.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/nowind-ui@[^/]+\/dist\/manifests\/nowind\.manifest\.json/, "packages/core/generated/nowind.manifest.json"), "a built file that isn't committed"],
+  ["a README link to a missing file", "packages/core/README.md", (s) => s + "\nSee [the guide](docs/guide.md).\n", "links docs/guide.md, which doesn't exist"],
+  ["a relative link in nowind-ui's README", "packages/nowind-ui/README.md", (s) => s + "\nSee [the agent guide](AGENTS.md).\n", "relative link(s) (first: AGENTS.md)"],
   ["hand-edited A2UI catalog", "packages/catalogs/dist/a2ui.catalog.json", (s) => s.replace('"catalogId": "nowind"', '"catalogId": "nowind-edited"'), "packages/catalogs/dist/a2ui.catalog.json: differs"],
   ["runtime copy out of step", "packages/a2ui/dist/js/a2ui.js", (s) => s.replace('"./render.mjs"', '"../../components/lib/render.mjs"'), "packages/a2ui/dist/js/a2ui.js: differs from what the build writes"],
   ["A2UI package version out of step with nowind-ui", "packages/a2ui/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "0.0.1"'), "packages/a2ui/package.json: version 0.0.1, but the newest release in CHANGELOG.md is"],

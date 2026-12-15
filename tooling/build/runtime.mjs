@@ -115,7 +115,9 @@ put("nowind.tokens.json", read("packages/core/generated/nowind.tokens.json"));
 rmSync(join(ui, "dist"), { recursive: true, force: true });
 cpSync(dist, join(ui, "dist"), { recursive: true });
 for (const [p, text] of Object.entries(tools)) putUi(p, text);
-for (const n of ["README.md", "CHANGELOG.md"]) copyFileSync(join(root, n), join(ui, n));
+// A relative link would resolve against packages/nowind-ui/ on npmjs.com, so each points at the file on GitHub.
+const absoluteLinks = (text) => text.replace(/\]\((?![a-z][a-z0-9+.-]*:|#)([^)\s]+)\)/gi, (_, to) => `](https://github.com/kimgranlund/nowind/blob/main/${to})`);
+for (const n of ["README.md", "CHANGELOG.md"]) writeFileSync(join(ui, n), absoluteLinks(readFileSync(join(root, n), "utf8")));
 mkdirSync(join(ui, "examples"), { recursive: true });
 copyFileSync(join(root, "packages/core/examples/brand.css"), join(ui, "examples/brand.css"));
 console.log(`packages/core/dist/js/nowind.lens.js; packages/core/dist/manifests: ${index.length} + index.json; packages/core/dist/vscode/nowind.html-data.json; packages/core/dist/nowind.tokens.json; packages/a2ui/dist/js: a2ui.js, a2ui.bundle.js, render.mjs, chart-geometry.mjs, schema.mjs; packages/a2ui/dist: the catalogs (${Object.keys(catalog.contracts).length} contracts embedded) and manifests/components.manifest.json; packages/nowind-ui: dist/ (core's, with the tools in dist/js), README.md, CHANGELOG.md, examples/brand.css`);
