@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Cloud sessions.** `AGENTS.md` has a section for Claude Code cloud sessions: the start check, the push rule (a branch and a PR, never a tag or a publish) and what stays local. For maintainers only.
+- **A committed lockfile.** `package-lock.json` is in the repository, so `npm ci` installs on a fresh clone; a release sets its versions with every package's, and a check holds the two together. For maintainers only.
+
 ## 0.48.0 (2026-12-14)
 
 - **README links that work on npm and GitHub.** The README's links to the manifests and the catalog pointed at built files that are no longer committed; they now point at the published copies on jsDelivr. `nowind-ui`'s npm page gets the README with every relative link pointing at GitHub, so none resolves into the package folder. A check holds both.
