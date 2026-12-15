@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.48.0 (2026-12-14)
+
 - **README links that work on npm and GitHub.** The README's links to the manifests and the catalog pointed at built files that are no longer committed; they now point at the published copies on jsDelivr. `nowind-ui`'s npm page gets the README with every relative link pointing at GitHub, so none resolves into the package folder. A check holds both.
 - **A tagged release checks, publishes and announces.** The publish workflow now runs every check suite before publishing anything, and once every package is on npm it creates the GitHub Release for the tag, its notes the version's section of this changelog. For maintainers only.
 - **The two lint readings are held together.** `packages/tools/src/lint.mjs` reads a page with two tokenizers, one for the docs lint and one for `nowind-lint`; the tools suite now requires them to see the same elements, nesting and classes on `packages/tools/fixtures/lint/agree.html` and the good and bad fixtures, with a self-test break that proves it. The docs lint's messages quote values as JavaScript does (`since is missing`, `"buton"`). For maintainers only.

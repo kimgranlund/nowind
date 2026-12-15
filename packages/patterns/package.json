@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/patterns",
-  "version": "0.47.0",
+  "version": "0.48.0",
   "description": "Nowind's pattern, block and widget contracts: component trees built from @nowind-ui/components, with their schemas.",
   "keywords": [
     "design-system",
@@ -34,7 +34,7 @@
     "schema/"
   ],
   "dependencies": {
-    "@nowind-ui/components": "0.47.0"
+    "@nowind-ui/components": "0.48.0"
   },
   "engines": {
     "node": ">=18"

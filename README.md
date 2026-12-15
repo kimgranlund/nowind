@@ -18,9 +18,9 @@ Nowind is directly derived from four systems, and brings its own math to tie the
 
 **It is built for agents and generative UI.** A model writing interface markup does best with a vocabulary it already knows, a small set of choices and defaults that look right without help. Nowind gives it exactly that: Tailwind names, a constrained scale, and no need to write CSS or `style=""`. Every class, token and component is also described as data, so an agent can look things up instead of guessing:
 
-- [`nowind.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/nowind.manifest.json): every class group, variant and count
-- [`components.manifest.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.47.0/dist/components.manifest.json): every documented component (button, dialog, table…) pattern (sign in, settings section, filter bar…) and block (hero, footer, app shell…): its purpose, use, avoid and the utility classes its example uses
-- [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/nowind.recipes.manifest.json): every recipe (`btn`, `field`, `badge`…) and the utility stack it stands for
+- [`nowind.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.manifest.json): every class group, variant and count
+- [`components.manifest.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.48.0/dist/components.manifest.json): every documented component (button, dialog, table…) pattern (sign in, settings section, filter bar…) and block (hero, footer, app shell…): its purpose, use, avoid and the utility classes its example uses
+- [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.recipes.manifest.json): every recipe (`btn`, `field`, `badge`…) and the utility stack it stands for
 - `packages/core/src/theme/*.manifest.json` and `packages/core/generated/theme/*.manifest.json`: every token, what it is for and how it is derived
 
 **The defaults are the product.** Unstyled HTML already looks considered: the reset themes headings, links, fields, selects, checkboxes, radios, switches, sliders, file inputs, `progress`, `meter` and the dialog backdrop, with focus rings, transitions and reduced-motion handling built in. A button is one control tall and a card pads to nest its children's corners without anyone choosing a number. Smaller and larger sizes are there when a design asks for them (nested controls, tiers, icon cells at other steps), but the default is always the sensible one.
@@ -42,8 +42,8 @@ Markup drives state, too: set `aria-pressed`, `aria-selected`, `aria-current`, `
 Link the fonts and the bundle:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.min.css">
 ```
 
 That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Three packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
@@ -59,20 +59,20 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
-The links pin release `v0.47.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
+The links pin release `v0.48.0`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
 
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
 <!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 22 KiB gzipped) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.classless.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.classless.min.css">
 
 <!-- With your own components: tokens and utilities, no element defaults to fight your buttons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.theme.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.reset.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.utilities.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.theme.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.reset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.utilities.min.css">
 ```
 
 Always include the theme, or your own replacement for it: every other part reads its tokens. Each layer file declares the same layer order, so the parts can come in any order after it.
@@ -80,7 +80,7 @@ Always include the theme, or your own replacement for it: every other part reads
 ```html
 <article class="max-w-form p-md rounded-md bg-neutral-1 border border-neutral-2 shadow-sm">
   <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Release</span>
-  <h3 class="text-base font-semibold">Nowind 0.47</h3>
+  <h3 class="text-base font-semibold">Nowind 0.48</h3>
   <p class="fg-neutral-11">Fluid type, Radix palettes and one geometric system.</p>
   <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast font-medium">
     <i class="icon ph ph-arrow-right size-8 p-1.5 -ms-px"></i><span>Read more</span>
@@ -152,12 +152,12 @@ The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every 
 If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, `CLAUDE.md` and the folder contracts `AGENTS.md` routes to (`CONTEXT.md`, `INSTRUCTIONS.md`, `CONTRIBUTING.md`) are for changing Nowind itself; you don't need them to use it.
 
 1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
-2. **Find the part you need** in [`components.manifest.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.47.0/dist/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
+2. **Find the part you need** in [`components.manifest.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.48.0/dist/components.manifest.json): every component, pattern and block, with its summary, when to use and avoid it, its docs page and the classes its example uses.
 3. **Read its contract** before you write it. [`packages/components/components/`](packages/components/components) holds one JSON file per component: its props, its parts with their base classes, a class set per variant (size, tone, state), its states and events, its accessibility, examples, the don'ts (each with why and what to use instead) and the alternatives. [`packages/patterns/patterns/`](packages/patterns/patterns), [`packages/patterns/blocks/`](packages/patterns/blocks) and [`packages/patterns/widgets/`](packages/patterns/widgets) hold whole tasks, page sections and glanceable cards as trees of those components. The schemas are in [`packages/components/schema/`](packages/components/schema) and [`packages/patterns/schema/`](packages/patterns/schema).
-4. **Generating UI as data?** [`nowind.catalog.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.47.0/dist/nowind.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it is its own npm package, `@nowind-ui/a2ui` (`npm install @nowind-ui/a2ui`, then `import { Surface } from "@nowind-ui/a2ui"`): one file with no imports (`dist/js/a2ui.bundle.js`, with its types). It draws Nowind's classes, so the page links or imports `nowind-ui` too. By default it loads the runtime catalog, `@nowind-ui/a2ui/catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `@nowind-ui/a2ui/catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `@nowind-ui/a2ui/modules` is the same runtime as separate modules, and `@nowind-ui/a2ui/components.manifest.json` the components manifest. From the CDN:
+4. **Generating UI as data?** [`nowind.catalog.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.48.0/dist/nowind.catalog.json) is an A2UI catalog of the same components, with worked pattern, block and widget surfaces to start from. The runtime that renders A2UI messages against it is its own npm package, `@nowind-ui/a2ui` (`npm install @nowind-ui/a2ui`, then `import { Surface } from "@nowind-ui/a2ui"`): one file with no imports (`dist/js/a2ui.bundle.js`, with its types). It draws Nowind's classes, so the page links or imports `nowind-ui` too. By default it loads the runtime catalog, `@nowind-ui/a2ui/catalog.runtime.json`: what drawing reads, about 29 KiB gzipped, so a page makes two requests. The full catalog, `@nowind-ui/a2ui/catalog.json` (about 109 KiB), adds the pattern, block and widget surfaces and each contract's docs, for an agent writing surfaces; pass its URL to `loadCatalog` when the page needs them. `@nowind-ui/a2ui/modules` is the same runtime as separate modules, and `@nowind-ui/a2ui/components.manifest.json` the components manifest. From the CDN:
 
    ```js
-   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@0.47.0/dist/js/a2ui.bundle.js";
+   import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@0.48.0/dist/js/a2ui.bundle.js";
    const lib = await loadCatalog();
    const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a) => console.log(a) });
    ```
@@ -172,9 +172,9 @@ Rules that keep generated markup on the system:
 - A card is `p-6 rounded-md border`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
 - Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge), text 11–12. There is no `dark:`; every colour already switches with the mode.
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
-- Recipes (`btn`, `field`, `card`…) are optional shorthands from [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
+- Recipes (`btn`, `field`, `card`…) are optional shorthands from [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
 
-Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/index.json`).
+Every file above is plain text on GitHub: read it from `https://raw.githubusercontent.com/kimgranlund/nowind/main/` followed by its path. Each release also ships the manifests in `dist/manifests/`, with `dist/manifests/index.json` naming each, so a tool reads a pinned version from the CDN (`https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/index.json`).
 
 ## Theming
 
@@ -408,15 +408,15 @@ Every value reads a token with a fallback, and the tokens aren't declared anywhe
 .toolbar  { --button-height: var(--nested-height); } /* one region */
 ```
 
-The `nowind.defaults` layer sits after `nowind.reset` and before `nowind.styles`, so your own CSS in `@layer nowind.styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the recipes, or `bg-danger-9 fg-danger-contrast`. [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
+The `nowind.defaults` layer sits after `nowind.reset` and before `nowind.styles`, so your own CSS in `@layer nowind.styles` beats it, and so does any utility class. The defaults fill only what an element's classes leave unset: a utility-built button that sets no padding gets the default padding, so set the properties a stack depends on. Only an explicit `type="submit"` makes a button primary; an untyped `<button>` in a form submits but stays neutral, and a submit button outside its form takes `form="id"`. Any other tone, such as a destructive button, takes `data-tone="danger"` (or accent, success, warning, info, neutral), or a class: `btn-danger` from the recipes, or `bg-danger-9 fg-danger-contrast`. [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.defaults.manifest.json) lists all the tokens and their fallbacks.
 
 ## Recipes
 
 The most repeated stacks in the examples also come as single classes, in an optional second file:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/nowind.recipes.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/nowind.recipes.min.css">
 
 <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>
 <span class="badge badge-success"><span>Paid</span></span>
@@ -440,7 +440,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
 
-Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/nowind.recipes.manifest.json) lists every recipe. They sit in the `nowind.recipes` layer, which comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
+Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.recipes.manifest.json) lists every recipe. They sit in the `nowind.recipes` layer, which comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
 
 ## Check your page
 
@@ -578,7 +578,7 @@ At the root:
 | Rounder or squarer corners | `--radius-units` |
 | Thicker or thinner lines | `--border-width` |
 | A fixed or different base size | `--fluid: 0` and the root font size (`html { font-size: 18px }`): every control, space and type step follows it |
-| Element defaults | any token in [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.47.0/dist/manifests/nowind.defaults.manifest.json) |
+| Element defaults | any token in [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.48.0/dist/manifests/nowind.defaults.manifest.json) |
 | Hover and press strength | `--state-hover`, `--state-active`, `--state-selected` |
 | Motion | `--motion-duration`, `--motion-easing` |
 | Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries blue, violet, plum, crimson, slate, red, amber, green and indigo |

@@ -14,8 +14,8 @@ npm install @nowind-ui/core
 Or link it from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.47.0/dist/nowind.fonts.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.47.0/dist/nowind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.48.0/dist/nowind.fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.48.0/dist/nowind.min.css">
 ```
 
 Its exports are `nowind-ui`'s but the tools: the purge, the lint and the build plugins are in `@nowind-ui/tools`. Most people install `nowind-ui`, which ships both.
