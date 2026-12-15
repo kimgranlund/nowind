@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates compound shadows after massimo-v4 (packages/ui/src/shadows.ts) into packages/core/generated/theme/theme.shadows.css.
+// Generates compound shadows after massimo-v4 (massimo-v4:packages/ui/src/shadows.ts) into packages/core/generated/theme/theme.shadows.css.
 // Every cast is a contact layer plus N key layers; every recess is N inset layers. No layer is written by hand.
 // Usage: node tooling/build/shadows.mjs
 import { writeFileSync } from "node:fs";
@@ -73,7 +73,7 @@ const manifest = {
   generated: "tooling/build/shadows.mjs",
   description: "Compound shadows after massimo-v4: every cast is a contact layer plus N key layers, every recess N inset layers, generated from a few constants. Lengths are multiples of --q, declared on :root and .scope, so a scope with a smaller font size casts a smaller shadow.",
   interface: { note: "The token interface: inputs you may set, public tokens you may read and rely on; every other token here is internal. Patterns and the deprecation rule are described under interface in packages/core/src/theme/theme.colors.manifest.json.", inputs: [], public: ["--shadow-{xs,sm,md,lg,xl}", "--inset-shadow-{xs,sm}"] },
-  source: "massimo-v4 packages/ui/src/shadows.ts",
+  source: "massimo-v4:packages/ui/src/shadows.ts",
   depends: ["theme.geometry.css (--q)"],
   method: {
     contact: "Where the part meets its ground: y = q/16, blur = q/8, no spread, alpha = C / (1 + s), so it fades as the part rises.",

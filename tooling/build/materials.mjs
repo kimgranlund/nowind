@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the material paint tokens after massimo-v4 (packages/ui/src/materials.ts) into packages/core/generated/theme/theme.materials.css:
+// Generates the material paint tokens after massimo-v4 (massimo-v4:packages/ui/src/materials.ts) into packages/core/generated/theme/theme.materials.css:
 // shade and lit at an alpha (the paint roles), and the glass faces. The relief classes that use them are written by
 // tooling/build/utilities.mjs.
 // Usage: node tooling/build/materials.mjs
@@ -69,7 +69,7 @@ const manifest = {
   file: "theme.materials.css",
   generated: "tooling/build/materials.mjs",
   description: "Material paint after massimo-v4: the paint roles (shade and lit at an alpha) and the glass faces that the relief classes in packages/core/generated/nowind.css read. A material never changes a length or a fill of the surface ladder: it adds light (face shading, bevel, cast, inner shadow), a 1px line in place of fills, or transmission on what floats.",
-  source: "massimo-v4 packages/ui/src/materials.ts",
+  source: "massimo-v4:packages/ui/src/materials.ts",
   paint: {
     rule: "Light scheme: shade is rgb(27 28 32), lit is white, each at the role's alpha. Dark scheme: black at 3× the shade alpha and white at ¼ the lit alpha, unless the role names its own dark alpha.",
     roles: Object.entries(ROLES).map(([n, role]) => ({ token: `--paint-${n}`, base: role.base, alpha: role.alpha, darkAlpha: role.dark ?? (role.base === "shade" ? r3(role.alpha * 3) : r3(role.alpha / 4)) })),
