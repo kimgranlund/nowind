@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/core",
   "version": "0.48.0",
-  "description": "Nowind's CSS: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step.",
+  "description": "Nowind's CSS: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step. Agents: start at llms.txt in the package root.",
   "keywords": [
     "css",
     "design-system",
@@ -42,6 +42,8 @@
     "./tokens.json": "./dist/nowind.tokens.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",
+    "./llms.txt": "./llms.txt",
+    "./agents.json": "./agents.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -53,7 +55,9 @@
     "dist/js/",
     "dist/manifests/",
     "dist/vscode/",
-    "examples/brand.css"
+    "examples/brand.css",
+    "llms.txt",
+    "agents.json"
   ],
   "sideEffects": [
     "**/*.css"

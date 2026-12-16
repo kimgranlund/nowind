@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The tools package's checks: the purge and build plugin self-tests and the JS lint's fixtures. Usage:
+// The tools package's checks: the purge and build plugin self-tests, the JS lint's fixtures, its fix hints, exit codes and page lint. Usage:
 //   node packages/tools/test/check.mjs                     check this repository
 //   node packages/tools/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node packages/tools/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
@@ -82,11 +82,28 @@ export function check(root) {
       }
     }
   }
+  // The lint works from an npm install alone: every string it prints (its Fix: hints and their hint tables) names a shipped file (nowind-ui/manifests/…) or a URL, never a
+  // path only the repository has, and a path that doesn't exist exits 2 with one line, not a stack trace.
+  {
+    const src = readFileSync(join(root, "packages/tools/src/lint.mjs"), "utf8");
+    const printed = src.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");  // every string the lint can print, not its comments
+    for (const m of printed.matchAll(/["`][^"`\n]*?\b((?:packages|apps|tooling)\/[\w./-]+)/g)) errors.push(`packages/tools/src/lint.mjs: a fix hint names ${m[1]}, which npm doesn't ship. Fix: name the shipped copy (nowind-ui/manifests/<file>) or a docs URL.`);
+    let out = "", code = 0;
+    try { out = execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), join(root, "no-such-page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
+    catch (e) { code = e.status; out = String(e.stdout || "") + String(e.stderr || ""); }
+    if (code !== 2 || /\n\s+at /.test(out)) errors.push(`packages/tools/src/lint.mjs: a path that doesn't exist exits ${code}${/\n\s+at /.test(out) ? " with a stack trace" : ""}, not 2 with one line. Fix: the missing-path check in main.`);
+    let page = "";
+    try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
+    catch (e) { page = String(e.stdout || ""); }
+    if (!/geometryContract/.test(page)) errors.push("packages/tools/src/lint.mjs --page: runs no geometry audit on packages/tools/fixtures/lint/page.html, whose button has no height. Fix: pageLint in packages/tools/src/lint.mjs.");
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
+  ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
   ["purge that keeps an unused class", "packages/tools/src/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],

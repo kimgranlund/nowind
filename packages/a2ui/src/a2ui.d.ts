@@ -37,7 +37,12 @@ export interface SurfaceOptions {
   onAction?: (action: Action) => void;
   onError?: (errors: string[]) => void;
   onData?: (data: Record<string, unknown>) => void;
+  /** Inline SVG for the font icons, for pages where the icon font can't load: the icons export of
+   * @nowind-ui/components/dist/icons/index.js, or (name, weight) => SVG markup. */
+  icons?: IconLookup | null;
 }
+
+export type IconLookup = Record<string, string> | ((name: string, weight: string) => string | undefined);
 
 export class Surface {
   constructor(el: HTMLElement, library: Library, options?: SurfaceOptions);
@@ -51,6 +56,7 @@ export class Surface {
 
 export function loadCatalog(url?: string | URL): Promise<Library>;
 export function controls(el: HTMLElement): void;
+export function inlineIcons(html: string, lookup: IconLookup): string;
 export function getAt(data: unknown, path: string): unknown;
 export function setAt(data: Record<string, unknown>, path: string, value: unknown): void;
 export function cellValue(text: string): number | string;

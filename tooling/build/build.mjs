@@ -25,6 +25,8 @@ export const OUTPUTS = [
   "/packages/nowind-ui/README.md",
   "/packages/nowind-ui/CHANGELOG.md",
   "/packages/nowind-ui/examples/",
+  "/packages/*/llms.txt",
+  "/packages/*/agents.json",
   "/apps/docs/docs/*.html",
   "/apps/docs/shared/search.json",
 ];
@@ -83,6 +85,7 @@ export const STEPS = [
   ...["alpha", "utopia", "shadows", "motion", "materials", "utilities", "bundle", "recipes", "a2ui", "tokens"].map((n) => [`tooling/build/${n}.mjs`, process.execPath]),
   ["apps/docs/build/templates.mjs", process.execPath],
   ["tooling/build/runtime.mjs", process.execPath],
+  ["tooling/build/agents.mjs", process.execPath],
 ];
 
 // Builds root, stopping at the first script that fails: the Error names the script and the first Error line it printed.

@@ -14,6 +14,7 @@ import { validate } from "../../packages/components/lib/schema.mjs";
 import { render, renderTree, parts, holds, childIds } from "../../packages/components/lib/render.mjs";
 import { checkSurface } from "../../apps/playground/playground-gateway.mjs";
 import { DERIVE } from "../../packages/components/lib/chart-geometry.mjs";
+import { names as iconNames } from "../../packages/components/lib/icons.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -120,6 +121,31 @@ export function expandBlock(block, patterns) {
   for (const x of nodes) counts.set(x.id, (counts.get(x.id) || 0) + 1);
   for (const [id, k] of counts) if (k > 1) problems.push(`${k} nodes have id ${id} once the patterns are embedded`);
   return { tree: nodes, data, problems };
+}
+
+// Every icon the contracts and trees can draw, as lookup keys of packages/components/lib/icons.mjs (name, -bold, -fill):
+// each glyph a contract's classes name outright, and each icon in a contract's examples and don'ts and in every pattern,
+// block and widget tree, drawn. tooling/build/icons.mjs fetches these; packages/components/test/check.mjs holds
+// packages/components/icons/phosphor.json to them.
+export function usedIcons(root = defaultRoot) {
+  const keys = new Set();
+  const contracts = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
+  for (const c of Object.values(contracts)) {
+    for (const m of JSON.stringify(c).matchAll(/\bph(?:-(bold|fill|light|thin|duotone))? ph-([a-z0-9]+(?:-[a-z0-9]+)*)\b(?![-{])/g)) keys.add(m[1] ? `${m[2]}-${m[1]}` : m[2]);
+    for (const x of [...(c.examples || []), ...(c.donts || [])]) { try { iconNames(render(c, x.props || {})).forEach((k) => keys.add(k)); } catch {} }
+  }
+  const patterns = loadPatterns(root);
+  const trees = [...Object.values(patterns).map((p) => [p.tree, p.data])];
+  for (const [dir, kind] of [["blocks", "block"], ["widgets", "widget"]]) {
+    const at = join(root, "packages", "patterns", dir);
+    for (const n of existsSync(at) ? readdirSync(at).filter((f) => f.endsWith(".json")) : []) {
+      const t = JSON.parse(readFileSync(join(at, n), "utf8"));
+      if (kind === "block") { const e = expandBlock(t, patterns); trees.push([e.tree, e.data]); }
+      else for (const size of Object.values(t.sizes || {})) trees.push([size.tree || size, t.data]);
+    }
+  }
+  for (const [tree, data] of trees) { try { iconNames(renderTree(tree, contracts, { data: data || {} })).forEach((k) => keys.add(k)); } catch {} }
+  return [...keys].sort();
 }
 
 export function loadPatterns(root = defaultRoot) {

@@ -23,6 +23,8 @@
       "Edit(./packages/nowind-ui/README.md)",
       "Edit(./packages/nowind-ui/CHANGELOG.md)",
       "Edit(./packages/nowind-ui/examples/**)",
+      "Edit(./packages/*/llms.txt)",
+      "Edit(./packages/*/agents.json)",
       "Edit(./apps/docs/docs/*.html)",
       "Edit(./apps/docs/shared/search.json)",
       "Edit(./packages/core/generated/theme/colors-raw/**)"

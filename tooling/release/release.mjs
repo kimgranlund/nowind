@@ -8,7 +8,7 @@
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
 //      changelog's Unreleased entries under the new version; moves the CDN links to the new tag (nowind-ui@, nowind-a2ui@
-//      and each @nowind-ui/<dir>@, in README.md, every packages/<dir>/README.md and the landing page); stamps "since";
+//      and each @nowind-ui/<dir>@, in README.md, every packages/<dir>/README.md, llms.txt and the landing page); stamps "since";
 //      sets every package's version and its ranges on the others (setVersion, tooling/build/packages.mjs);
 //      builds (tooling/build/build.mjs); runs check.mjs, its self-test, the link check, the pack smoke of every package
 //      in tooling/build/packages.mjs and review.mjs all. If any step fails it puts every file back and stops. Otherwise
@@ -48,8 +48,7 @@ function versionStep(at) {
   const links = (s) => [...new Set(["nowind-ui", "nowind-a2ui", ...PACKAGES.map((p) => p.name)])].reduce((t, n) => t.replaceAll(`${n}@${last}`, `${n}@${version}`), s);
   const readme = join(at, "README.md");
   writeFileSync(readme, links(readFileSync(readme, "utf8")).replaceAll(`v${last}`, `v${version}`).replaceAll(`Nowind ${lmaj}.${lmin}<`, `Nowind ${vmaj}.${vmin}<`));
-  for (const { dir } of PACKAGES) {
-    const file = join(at, "packages", dir, "README.md");
+  for (const file of [...PACKAGES.map(({ dir }) => join(at, "packages", dir, "README.md")), join(at, "llms.txt")]) {
     if (existsSync(file)) writeFileSync(file, links(readFileSync(file, "utf8")));
   }
   const contractFiles = ["components/components", "patterns/patterns", "patterns/blocks", "patterns/widgets"].flatMap((d) => readdirSync(join(at, "packages", d)).filter((n) => n.endsWith(".json")).map((n) => `packages/${d}/${n}`));

@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/catalogs",
   "version": "0.48.0",
-  "description": "Nowind's A2UI catalogs, written from its contracts (every contract embedded, and a lean runtime copy), and the components manifest. No dependencies.",
+  "description": "Nowind's A2UI catalogs, written from its contracts (every contract embedded, and a lean runtime copy), and the components manifest. No dependencies. Agents: start at llms.txt in the package root.",
   "keywords": [
     "a2ui",
     "generative-ui",
@@ -24,12 +24,20 @@
     "./catalog.json": "./dist/nowind.catalog.json",
     "./catalog.runtime.json": "./dist/nowind.catalog.runtime.json",
     "./components.manifest.json": "./dist/components.manifest.json",
+    "./llms.txt": "./llms.txt",
+    "./agents.json": "./agents.json",
+    "./components.index.json": "./dist/components.index.json",
+    "./chooser.json": "./dist/chooser.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist/nowind.catalog.json",
     "dist/nowind.catalog.runtime.json",
-    "dist/components.manifest.json"
+    "dist/components.manifest.json",
+    "dist/components.index.json",
+    "dist/chooser.json",
+    "llms.txt",
+    "agents.json"
   ],
   "engines": {
     "node": ">=18"

@@ -4,21 +4,50 @@
 //   node packages/components/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node packages/components/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
-import { checkContracts } from "../../../tooling/checks/contracts.mjs";
+import { checkContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
+import { inlineIcons } from "../lib/icons.mjs";
 
 export function check(root) {
   const errors = [];
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { errors.push(...checkContracts(root, { parts: ["contracts"] })); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  // The inline icons (packages/components/icons/phosphor.json, from tooling/build/icons.mjs): an SVG for every icon the
+  // contracts and trees can draw, and inlineIcons swapping a font icon for its SVG while keeping its size classes.
+  {
+    const file = "packages/components/icons/phosphor.json";
+    let icons = {};
+    try { icons = JSON.parse(readFileSync(join(root, file), "utf8")).icons || {}; } catch { errors.push(`${file}: missing or not JSON. Fix: node tooling/build/icons.mjs (online).`); }
+    for (const k of usedIcons(root)) if (!/^<svg\b[\s\S]*<\/svg>$/.test(icons[k] || "")) errors.push(`${file}: lacks ${k}, which a contract or tree draws. Fix: node tooling/build/icons.mjs (online).`);
+    const got = inlineIcons('<i class="icon ph-bold ph-check size-5" aria-hidden="true"></i>', { "check-bold": '<svg viewBox="0 0 256 256"><path d="M0"/></svg>' });
+    if (got !== '<i class="icon size-5" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false" viewBox="0 0 256 256"><path d="M0"/></svg></i>') errors.push(`packages/components/lib/icons.mjs: inlineIcons draws a bold check as ${got}. Fix: keep the <i> and its own classes, drop the font classes, put the SVG inside.`);
+  }
+  // The generated types (packages/components/dist/types.d.ts, tooling/build/agents.mjs): a props interface for every
+  // contract and a node type for every catalog component, joined in A2uiNode.
+  {
+    const file = "packages/components/dist/types.d.ts";
+    const text = existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : "";
+    if (!text) errors.push(`${file}: missing. Fix: node tooling/build/agents.mjs.`);
+    else {
+      const pascal = (id) => id.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
+      const dir = join(root, "packages/components/components");
+      for (const n of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")) : []) {
+        const id = n.slice(0, -5);
+        if (!text.includes(`export interface ${pascal(id)}Props {`)) errors.push(`${file}: has no ${pascal(id)}Props for the contract ${id}. Fix: node tooling/build/agents.mjs.`);
+      }
+      if (!/export type A2uiNode = \w+Node( \| \w+Node)+;/.test(text)) errors.push(`${file}: has no A2uiNode union of the catalog's node types. Fix: node tooling/build/agents.mjs.`);
+    }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["types missing a contract's props", "packages/components/dist/types.d.ts", (s) => s.replace("export interface ButtonProps {", "export interface ButtonProp {"), "has no ButtonProps"],
+  ["inline icon missing for a drawn glyph", "packages/components/icons/phosphor.json", (s) => s.replace(/\n    "check-bold": [^\n]*/, ""), "lacks check-bold"],
   ["variant on a derived value its function doesn't make", "packages/components/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],
   ["docs example the recipe can't make", "apps/docs/build/component_docs.mjs", (s) => s.replace('h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save changes', 'h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer underline"><span>Save changes'), "which the recipe doesn't make"],
   ["card stacking its parts with a gap", "packages/components/components/card.json", (s) => s.replace('"p-6 rounded-md border space-y-4"', '"flex flex-col gap-4 p-6 rounded-md border"'), "card: gap gap-4"],

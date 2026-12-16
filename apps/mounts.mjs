@@ -8,6 +8,7 @@ export const MOUNTS = [
   ["/site/", "apps/docs/"],
   ["/packages/", "packages/"],
   ["/index.html", "index.html"],
+  ["/llms.txt", "llms.txt"],
 ];
 
 // Server-side files under a mount, which no URL serves.

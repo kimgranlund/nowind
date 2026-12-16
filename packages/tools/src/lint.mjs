@@ -4,6 +4,10 @@
 // --lint-file) runs on the same rules: its exports are at "The docs lint's rules" below.
 //
 //   node nowind.lint.mjs <files or folders…> [--packs roles,shorthands,recipes] [--json]
+//   node nowind.lint.mjs --page <pages or folders…> [--json]    the page lint: every rule below plus the size, geometry,
+//                                                              behaviour and defaults audits the docs' examples pass
+//
+// Exit codes: 0 no findings, 1 findings, 2 bad usage or a path that doesn't exist.
 //
 // Files are .html, .htm, .jsx, .tsx, .js and .mjs (a folder is searched for them, skipping node_modules and dot
 // folders). It reports, as file:line: [rule] message, and exits 1 on any:
@@ -25,7 +29,7 @@
 //
 // The data comes from the files beside it: the core stylesheet (nowind.min.css) and the class, pack and recipe
 // manifests (dist/manifests in nowind-ui, packages/core/generated/ in the repository, or an installed @nowind-ui/core). As a module: lint(text, {file, packs}) and
-// lintFiles(paths, {packs}) return {findings, skipped}.
+// lintFiles(paths, {packs}) return {findings, skipped}; pageLint([{file, text}]) returns {problems, notes}.
 import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,7 +70,7 @@ const PACKS = ["roles", "shorthands", "recipes"];
 const PACK_FIX = {
   roles: "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
   shorthands: "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, h-control is h-8).",
-  recipes: "write the utility stack the recipe stands for (packages/core/generated/nowind.recipes.manifest.json lists it).",
+  recipes: "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 
 let DATA = null;
@@ -618,7 +622,7 @@ function sameProperty(html, out) {
 
 // An on-state variant without the attribute or element that fires it (variant-attribute in the behaviour contract):
 // {n, rule, problem} for each.
-const BEHAVIOUR_FIX = "Fix: the behaviour contract (packages/core/src/theme/theme.behaviour.manifest.json).";
+const BEHAVIOUR_FIX = "Fix: the behaviour contract (nowind-ui/manifests/theme.behaviour.manifest.json).";
 function behaviourRules(nodes, stats = { unseen: 0 }) {
   const out = [];
   const FIELDS = ["input", "select", "textarea"];
@@ -653,7 +657,7 @@ function behaviour(nodes, out, stats) {
 
 // Each palette class's step suits its job, and text on a solid takes its contrast token (the paint contract): {n, rule,
 // problem} for each.
-const PAINT_FIX = "Fix: the paint contract (paintContract in packages/core/src/theme/theme.colors.manifest.json).";
+const PAINT_FIX = "Fix: the paint contract (paintContract in nowind-ui/manifests/theme.colors.manifest.json).";
 function paintRules(nodes) {
   const out = [];
   const PAL = "(neutral|accent-\\d|danger|warning|success|info)";
@@ -728,7 +732,7 @@ function undefinedClasses(html, linked, out) {
     if (pk === null) continue;
     if (pk && linked.has(pk)) continue;
     if (pk) out.push({ line, rule: "undefined-class", message: `class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}` });
-    else out.push({ line, rule: "undefined-class", message: `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (packages/core/generated/classes.md lists them; variants cover the steps in packages/core/src/INSTRUCTIONS.md, Naming).` });
+    else out.push({ line, rule: "undefined-class", message: `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).` });
   }
 }
 
@@ -1111,6 +1115,51 @@ export function defaultNotes(sources) {
   return sources.flatMap(([where, html]) => notes(parseTree(html, { docs: true })).map((f) => `note: ${where}: ${f.message}`));
 }
 
+// The page lint: every rule the docs hold their examples to, on whole pages, for authors and agents. Each page is
+// {file, text}. On top of lint()'s class and paint rules it runs the size, geometry, behaviour and defaults audits, the
+// pack check against what the page links, and the data-property rule for style="". The examples-only rules (role
+// classes, physical sides) are skipped. Returns {problems, notes}: sorted lines, each naming the page, the rule and the
+// fix; notes never fail. apps/docs/build/templates.mjs --lint-file runs this function, so the two can't drift.
+export function pageLint(pages) {
+  const srcs = [], raw = [], linked = {};
+  for (const { file, text } of pages) {
+    linked[file] = linkedPacks(text);
+    let body = text.includes("<body") ? text.slice(text.indexOf("<body")) : text;
+    body = namedToNumeric(body.replace(/class='([^']*)'/g, 'class="$1"'));
+    srcs.push([file, expandDefaults(expandRecipes(body))]);
+    raw.push([file, expandRecipes(body)]);
+  }
+  const errors = [];
+  for (const [w, h] of srcs) errors.push(...markupRules(h, w));
+  errors.push(...geometryAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the contract's classes (geometryContract in nowind-ui/manifests/theme.geometry.manifest.json). ${lab}`));
+  errors.push(...paintAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${PAINT_FIX} ${lab}`));
+  errors.push(...behaviourAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${BEHAVIOUR_FIX} ${lab}`));
+  for (const [w, h] of srcs) {
+    for (const t of [...new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1])))].sort()) {
+      const pk = classHome(t);
+      if (pk === null || (pk && linked[w].has(pk))) continue;
+      if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
+      else errors.push(`${w}: class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).`);
+    }
+  }
+  const dataProps = new Set([...[...classData().defined].join(" ").matchAll(/\(--([\w-]+)\)/g)].map((m) => m[1]));
+  const allowed = [...dataProps].sort().map((d) => "--" + d).join(", ");
+  for (const [w, h] of srcs) {
+    for (const st of h.matchAll(/style="([^"]*)"/g)) {
+      for (const decl of st[1].split(";").map((d) => d.trim()).filter(Boolean)) {
+        const name = decl.split(":")[0].trim();
+        if (!name.startsWith("--") || !dataProps.has(name.slice(2)))
+          errors.push(`${w}: style sets ${name}, but an example's style may hold only the data properties the utilities read (${allowed}). Fix: a class for the look, a data property for where a mark sits.`);
+      }
+    }
+  }
+  errors.push(...defaultsGapAudit(raw));
+  const [findings, unclassified] = typeAudit(srcs);
+  errors.push(...findings.map(([w, k, eff, want, lab]) => `${w}: ${k} text is text-${eff}; the size contract wants text-${want}. Fix: the contract's size (sizeContract in nowind-ui/manifests/theme.type-roles.manifest.json). ${lab}`));
+  errors.push(...unclassified.map(([w, own, lab]) => `${w}: ${lab} sets text-${own} but has no kind in the size contract. Fix: give it a kind's classes, or let it inherit.`));
+  return { problems: [...new Set(errors)].sort(), notes: defaultNotes(srcs) };
+}
+
 // ---- Running it -------------------------------------------------------------------------------------------------
 
 const KINDS = { ".html": "html", ".htm": "html", ".jsx": "jsx", ".tsx": "jsx", ".js": "jsx", ".mjs": "jsx" };
@@ -1177,8 +1226,23 @@ function main(argv) {
   const bad = packs.filter((p) => !PACKS.includes(p));
   const paths = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--packs");
   if (!paths.length || bad.length) {
-    console.log(`usage: nowind-lint <files or folders…> [--packs ${PACKS.join(",")}] [--json]${bad.length ? `\nunknown pack: ${bad.join(", ")}` : ""}`);
+    console.log(`usage: nowind-lint <files or folders…> [--packs ${PACKS.join(",")}] [--json]\n       nowind-lint --page <page.html …>${bad.length ? `\nunknown pack: ${bad.join(", ")}` : ""}`);
     return 2;
+  }
+  const missing = paths.filter((p) => !existsSync(p));
+  if (missing.length) {
+    console.log(`nowind-lint: ${missing.join(", ")}: no such file or folder`);
+    return 2;
+  }
+  if (argv.includes("--page")) {
+    const pages = paths.flatMap((p) => collect(p, [])).filter((f) => KINDS[extname(f).toLowerCase()] === "html");
+    const { problems, notes } = pageLint(pages.map((file) => ({ file, text: readFileSync(file, "utf8") })));
+    if (argv.includes("--json")) console.log(JSON.stringify({ files: pages.length, problems, notes }, null, 2));
+    else {
+      for (const l of [...problems, ...notes]) console.log(l);
+      console.log(`${pages.length} page(s): ${problems.length ? `${problems.length} finding(s)` : "no findings"}${notes.length ? `, ${notes.length} note(s)` : ""}`);
+    }
+    return problems.length ? 1 : 0;
   }
   const { files, findings, skipped } = lintFiles(paths, { packs });
   const fails = findings.filter((f) => !f.note), notesFound = findings.filter((f) => f.note);

@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// The nowind-ui package's checks: its name, repository, every path it names, and none of the A2UI files. Usage:
+// The nowind-ui package's checks: its name, repository, every path it names, none of the A2UI files, and its example pages. Usage:
 //   node packages/nowind-ui/test/check.mjs                     check this repository
 //   node packages/nowind-ui/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node packages/nowind-ui/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { pageLint } from "../../tools/src/lint.mjs";
 import { join } from "node:path";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
 // What @nowind-ui/a2ui (packages/a2ui/) ships from packages/a2ui/dist, and nowind-ui no longer does.
-const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
+const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "icons.mjs", "bridge.js", "bridge.d.ts", "kernel.js", "kernel.d.ts", "nowind-surface.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
   "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
 
 export function check(root) {
@@ -30,11 +31,26 @@ export function check(root) {
     for (const k of Object.keys(pkg.exports || {})) if (/^\.\/(a2ui|catalog)/.test(k)) errors.push(`${file}: exports ${k}, which moved to @nowind-ui/a2ui (packages/a2ui/). Fix: drop it; import from @nowind-ui/a2ui.`);
     for (const m of moved.flatMap((x) => [`packages/nowind-ui/${x}`, `packages/core/${x}`])) if (existsSync(join(root, m))) errors.push(`${m}: still in nowind-ui's dist, which ships it, but it moved to @nowind-ui/a2ui (packages/a2ui/dist). Fix: delete it; node tooling/build/runtime.mjs writes packages/a2ui/dist.`);
   }
+  // The example pages (packages/nowind-ui/examples/*.html, tooling/build/agents.mjs): one per kind, each passing the
+  // page lint and linking only pinned https URLs, so a copy works anywhere with no install.
+  {
+    const dir = join(root, "packages/nowind-ui/examples");
+    const pages = existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".html")).sort() : [];
+    for (const k of ["form", "settings", "dashboard", "report", "app-frame"]) if (!pages.includes(`${k}.html`)) errors.push(`packages/nowind-ui/examples/${k}.html: missing. Fix: EXAMPLES in tooling/build/agents.mjs.`);
+    for (const n of pages) {
+      const file = `packages/nowind-ui/examples/${n}`, text = readFileSync(join(dir, n), "utf8");
+      for (const m of text.matchAll(/\s(?:href|src)="([^"]+)"|\sfrom\s+"([^"]+)"/g)) { const u = m[1] || m[2]; if (!/^https:\/\/cdn\.jsdelivr\.net\/npm\/[^/]+(?:\/[^/@]+)?@\d/.test(u) && !u.startsWith("#")) errors.push(`${file}: links ${u}, not a pinned CDN URL, so a copy of the page breaks. Fix: EXAMPLES in tooling/build/agents.mjs.`); }
+      const { problems } = pageLint([{ file, text }]);
+      for (const p of problems.slice(0, 3)) errors.push(`${p.slice(0, 300)} Fix: the tree it draws, or EXAMPLES in tooling/build/agents.mjs.`);
+    }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["example page linking a relative stylesheet", "packages/nowind-ui/examples/form.html", (s) => s.replace(/href="https:\/\/cdn\.jsdelivr\.net\/npm\/nowind-ui@[^"]*nowind\.min\.css"/, 'href="../dist/nowind.min.css"'), "links ../dist/nowind.min.css, not a pinned CDN URL"],
+  ["example page off the page lint", "packages/nowind-ui/examples/dashboard.html", (s) => s.replace('<main class="flex flex-col gap-6 p-6">', '<main class="flex flex-col gap-6 p-6 frobnicate">'), "class frobnicate is not in the bundle"],
   ["A2UI runtime back in nowind-ui's files", "packages/nowind-ui/package.json", (s) => s.replace('"dist/js/",', '"dist/js/",\n    "dist/nowind.catalog.json",'), "packages/nowind-ui/package.json: ships dist/nowind.catalog.json, which moved to @nowind-ui/a2ui"],
 ];
 

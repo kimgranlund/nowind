@@ -2,6 +2,8 @@
 
 [Nowind](https://kimgranlund.github.io/nowind/)'s CSS: theme tokens and utility classes with Tailwind v4 names where they overlap, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step, no dependencies.
 
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.48.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.48.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+
 ```bash
 npm install @nowind-ui/core
 ```
@@ -17,6 +19,15 @@ Or link it from a CDN:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.48.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nowind-ui/core@0.48.0/dist/nowind.min.css">
 ```
+
+| Import | File |
+|---|---|
+| `@nowind-ui/core` or `/core.css` | The core stylesheet (`dist/nowind.min.css`) |
+| `/fonts.css`, `/fonts.local.css` | The web fonts, from Google or from `dist/fonts/` |
+| `/roles.css`, `/recipes.css`, `/shorthands.css`, `/all.css`, `/classless.css` | The packs, all in one, or the classless preset |
+| `/manifests/*` | The manifests, with `index.json`; `tokens.registry.json` for agents |
+| `/tokens.json` | The tokens as W3C DTCG JSON |
+| `/llms.txt`, `/agents.json` | The agent entry files |
 
 Its exports are `nowind-ui`'s but the tools: the purge, the lint and the build plugins are in `@nowind-ui/tools`. Most people install `nowind-ui`, which ships both.
 

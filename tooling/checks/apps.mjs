@@ -96,8 +96,8 @@ export function check(root) {
     writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles", "shorthands"])}</head><body>${packBody}</body></html>`);
     writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head>${links(["shorthands"])}</head><body>${packBody}</body></html>`);
     const pk = lint("packs.html");
-    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: _LINKED in apps/docs/build/templates.mjs and namedToNumeric in packages/tools/src/lint.mjs.`);
-    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in lint_examples in apps/docs/build/templates.mjs.");
+    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: pageLint and namedToNumeric in packages/tools/src/lint.mjs.`);
+    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in pageLint in packages/tools/src/lint.mjs.");
     rmSync(dir, { recursive: true, force: true });
   }
 
@@ -156,6 +156,22 @@ console.log(cut.join(" "));`;
       });
     }
   }
+  // 9. The playground gateway's update_ui (apps/playground/playground-gateway.mjs): updateShape lets through only data
+  // keys that are one top-level key, so the merge's kernel steps can't walk a path into an object's prototype or fail
+  // on an empty one; mergeSurface takes a removed component out of its parent's children and sets each data key.
+  {
+    const probe = `import { updateShape, mergeSurface } from ${JSON.stringify(join(root, "apps", "playground", "playground-gateway.mjs"))};
+const base = { surfaceId: "s", components: [{ id: "root", component: "Column", children: ["a"] }, { id: "a", component: "Text", text: "A" }], data: { x: 1 } };
+const bad = ['{"__proto__/polluted":1}', '{"__proto__":{"polluted":1}}', '{"constructor":1}', '{"":1}', '{"a/b":1}'].map((d) => updateShape({ surfaceId: "s", data: JSON.parse(d) }).length);
+const good = { surfaceId: "s", remove: ["a"], data: { y: 2 } };
+const merged = updateShape(good).length ? null : mergeSurface(base, good);
+console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.children || []).join()), merged?.data, {}.polluted === undefined]));`;
+    const want = JSON.stringify([[1, 1, 1, 1, 1], ["root:"], { x: 1, y: 2 }, true]);
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== want) errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge is off (${got}, not ${want}). Fix: updateShape, so a data key that is empty, holds a / or names a prototype (__proto__, constructor, prototype) goes back to the model as a problem, and mergeSurface, so a removed component leaves its parent's children and each data key is set.`);
+    } catch (e) { errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge couldn't run (${e.message.split("\n")[0]}).`); }
+  }
   return errors;
 }
 
@@ -169,6 +185,8 @@ export const BREAKS = [
   ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
   ["full-size control inside a table's frame", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
   ["card spacing its text and controls at one text step", "apps/docs/build/component_docs.mjs", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
+  ["update_ui data key that is a path", "apps/playground/playground-gateway.mjs", (s) => s.replace("if (!DATA_KEY.test(k) || ", "if ("), "update_ui's shape check or merge is off"],
+  ["update_ui remove that leaves the id in its parent", "apps/playground/playground-gateway.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
