@@ -4,11 +4,12 @@
 //   {prefix}snapshot   the surface's id, its components and its data model
 //   {prefix}query      components by id or by component type, or the data at a path
 //   {prefix}act        A2UI messages (updateComponents, updateDataModel), or a press of a component's action; checked
-//                      against the catalog first, and with dryRun only checked
+//                      against the catalog and the surface's data path rules first, and with dryRun only checked
 //   {prefix}subscribe  what changed since a cursor: data edits, actions and errors, in order
 // The model context is navigator.modelContext or document.modelContext (drafts differ), or one passed as context, so a
 // test can stand in for it. Every tool returns {content: [{type: "text", text}], structuredContent}, the MCP shape.
 import { validate } from "../../components/lib/schema.mjs";
+import { dataUpdateErrors } from "../../components/lib/render.mjs";
 
 const LOG = 200;  // the events subscribe keeps
 
@@ -29,6 +30,9 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
       if (!schema) errors.push(`component ${node.id}: ${node.component} isn't in the catalog`);
       else validate(node, schema, `component ${node.id}`, errors, "", surface.catalog);
     }
+    // The tests Surface.apply runs on a data update (a prototype's key, a root value that isn't an object of safe keys),
+    // so act never reports applied what the surface refuses.
+    if (message.updateDataModel) errors.push(...dataUpdateErrors(message.updateDataModel));
     return errors;
   };
   const pressable = (id) => {
@@ -64,7 +68,7 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
     },
     {
       name: `${prefix}act`,
-      description: "Change the surface with A2UI messages ({updateComponents: {surfaceId, components}} or {updateDataModel: {surfaceId, path, value}}), or press a component's action by its id. Every message is checked against the catalog first: a message with errors is not applied. With dryRun, only check.",
+      description: "Change the surface with A2UI messages ({updateComponents: {surfaceId, components}} or {updateDataModel: {surfaceId, path, value}}), or press a component's action by its id. Every message is checked against the catalog first, and a data update against the surface's path rules (no __proto__, constructor or prototype key; a value at / must be an object, not a list, with no empty or prototype-named key): a message with errors is not applied. With dryRun, only check.",
       inputSchema: {
         type: "object",
         properties: { messages: { type: "array", items: { type: "object" } }, press: { type: "string" }, dryRun: { type: "boolean" } },

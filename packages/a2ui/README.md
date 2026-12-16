@@ -37,7 +37,7 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2
 
 ### Let a browser agent use the surface (WebMCP)
 
-`bridge(surface)` registers the surface with the page's model context ([WebMCP](https://webmachinelearning.github.io/webmcp/), `navigator.modelContext`) as four tools: `nowind_snapshot` (the components and the data model), `nowind_query` (components by id or type, or the data at a path), `nowind_act` (A2UI messages, or a press of a component's action, each checked against the catalog before it applies; `dryRun` only checks) and `nowind_subscribe` (data edits, actions and errors since a cursor). It is opt-in, and does nothing in a browser without a model context. `dispose()` unregisters the tools.
+`bridge(surface)` registers the surface with the page's model context ([WebMCP](https://webmachinelearning.github.io/webmcp/), `navigator.modelContext`) as four tools: `nowind_snapshot` (the components and the data model), `nowind_query` (components by id or type, or the data at a path), `nowind_act` (A2UI messages, or a press of a component's action, each checked against the catalog, and a data update against the surface's own path and root rules, before it applies, so a refused one reports `applied: false`; `dryRun` only checks) and `nowind_subscribe` (data edits, actions and errors since a cursor). It is opt-in, and does nothing in a browser without a model context. `dispose()` unregisters the tools.
 
 ```js
 import { bridge } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@0.49.0/dist/js/bridge.js";
