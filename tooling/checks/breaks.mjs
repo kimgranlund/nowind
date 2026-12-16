@@ -7,10 +7,10 @@
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { tmpdir, availableParallelism } from "node:os";
 import { execFileSync, execFile } from "node:child_process";
-import { isOutput } from "../build/build.mjs";
+import { isOutput, allFiles } from "../build/build.mjs";
 
 export const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -28,6 +28,11 @@ export const builtErrors = (root) => existsSync(join(root, "packages/core/dist/n
 
 // Run as a script: compared by real path, since a temporary copy may sit behind a symlink (/var is /private/var on macOS).
 export const isMain = (url) => Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(url));
+
+// The files the self-test's pass is keyed on, repository-relative: the sources and the built files (allFiles in
+// tooling/build/build.mjs), so what else .gitignore ignores (git's folder, installs, the review's output, local
+// settings) is skipped by the one list, and a stale build changes the key. tooling/checks/repo.mjs holds the two equal.
+export const keyedFiles = (root) => allFiles(root);
 
 const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
 
@@ -71,12 +76,11 @@ export function listBreaks(suites) {
 
 // The self-test over a list of suites, every break in its own process, several at once, pooled across the suites.
 export async function selfTest(suites, argv = process.argv) {
-  // The pass is keyed on every file the checks can read (all but git's, the review's output and local settings),
-  // every file a break changes and the suites run. A key that passed before on this machine is skipped, unless --force.
-  const skip = new Set([".git", "node_modules", "review", ".claude", ".env", ".DS_Store"]);
-  const keyed = [...readdirSync(repo).filter((n) => !skip.has(n)).flatMap((n) => (statSync(join(repo, n)).isDirectory() ? walk(join(repo, n)) : [join(repo, n)])).filter((p) => !p.endsWith(".DS_Store")), ...suites.flatMap((s) => s.BREAKS.flatMap((b) => targets(b).map((f) => join(repo, f))))];
+  // The pass is keyed on every source and built file (keyedFiles: all but what else .gitignore ignores), every file a
+  // break changes and the suites run. A key that passed before on this machine is skipped, unless --force.
+  const keyed = [...keyedFiles(repo), ...suites.flatMap((s) => s.BREAKS.flatMap(targets))];
   const hash = createHash("sha256");
-  for (const f of [...new Set(keyed)].sort()) hash.update(`${relative(repo, f)}\0`).update(existsSync(f) ? readFileSync(f) : "").update("\0");
+  for (const f of [...new Set(keyed)].sort()) hash.update(`${f}\0`).update(existsSync(join(repo, f)) ? readFileSync(join(repo, f)) : "").update("\0");
   hash.update(suites.map((s) => s.name).sort().join(","));
   const stamp = join(tmpdir(), `nowind-selftest-${hash.digest("hex").slice(0, 20)}.ok`);
   if (!argv.includes("--force") && existsSync(stamp)) {
