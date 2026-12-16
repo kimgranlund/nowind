@@ -34,7 +34,7 @@ console.log(JSON.stringify([{}.polluted === undefined, JSON.stringify(data), get
     const want = JSON.stringify([true, '{"contact":{"name":"Ada"}}', "Ada", true, true, false]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`packages/a2ui/src/a2ui.js: a data path reaches an object's prototype (${got}, not ${want}). Fix: safePath, so setAt writes nothing and getAt reads nothing at a path with the key __proto__, constructor or prototype.`);
+      if (got !== want) errors.push(`packages/a2ui/src/a2ui.js (with packages/components/lib/render.mjs): a data path reaches an object's prototype (${got}, not ${want}). Fix: safePath in render.mjs, so setAt writes nothing and getAt reads nothing at a path with the key __proto__, constructor or prototype.`);
     } catch (e) { errors.push(`packages/a2ui/src/a2ui.js: setAt couldn't run (${e.message.split("\n")[0]}).`); }
   }
   {
@@ -139,7 +139,7 @@ console.log(JSON.stringify(out));`;
     const want = JSON.stringify([true, true, true, true, "a/b", true, 1, "{}", "proposed", "refused", true, "applied", null]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`packages/a2ui/src/kernel.js: a data step's undo, a path's keys or a refused proposal is off (${got}, not ${want}). Fix: the data step's inverse restores the first key it made or replaced, keysOf reads ~1, ~0 and an empty segment as a2ui.js does (escapeKey the inverse), and accept clears a proposal only once it applied.`);
+      if (got !== want) errors.push(`packages/a2ui/src/kernel.js: a data step's undo, a path's keys or a refused proposal is off (${got}, not ${want}). Fix: the data step's inverse restores the first key it made or replaced, keysOf reads ~1, ~0 and an empty segment as pathKeys in render.mjs does (escapeKey the inverse), and accept clears a proposal only once it applied.`);
     } catch (e) { errors.push(`packages/a2ui/src/kernel.js: the data and proposal probe couldn't run (${e.message.split("\n")[0]}).`); }
     // nowind-surface --write keeps a surface file's other keys, and refuses a messages file that holds two surfaces or a
     // bad path with exit 2, the file untouched.

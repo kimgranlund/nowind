@@ -26,7 +26,7 @@ const a2ui = read("packages/a2ui/src/a2ui.js")
   .replace('new URL("../../catalogs/dist/a2ui.catalog.json", import.meta.url)', 'new URL("../nowind.catalog.json", import.meta.url)');
 if (/\.\.\/\.\.\//.test(a2ui)) throw new Error("runtime: packages/a2ui/src/a2ui.js imports a path packages/a2ui/dist/js doesn't have");
 putA2ui("js/a2ui.js", a2ui);
-// The WebMCP bridge (opt-in, not in the bundle): its own module beside the runtime, importing schema.mjs by ./.
+// The WebMCP bridge (opt-in, not in the bundle): its own module beside the runtime, importing schema.mjs and render.mjs (the data path readers, which import chart-geometry.mjs) by ./.
 const bridgeJs = read("packages/a2ui/src/bridge.js").replaceAll('"../../components/lib/', '"./');
 if (/\.\.\/\.\.\//.test(bridgeJs)) throw new Error("runtime: packages/a2ui/src/bridge.js imports a path packages/a2ui/dist/js doesn't have");
 putA2ui("js/bridge.js", bridgeJs);

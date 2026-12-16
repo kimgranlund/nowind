@@ -82,7 +82,7 @@ const MARKS = { pressed: "aria-pressed", selected: "aria-selected", current: "ar
 const MARKS_ON = { pressed: "true", selected: "true", current: "page" };
 const mark = (el, dom, on) => el.setAttribute(MARKS[dom], on ? MARKS_ON[dom] : "false");
 const isPath = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string";
-// The data path's readers (pathKeys, safePath, getAt, rootValue) live in render.mjs, so renderTree and the WebMCP bridge
+// The data path's readers (pathKeys, safePath, getAt, rootValue, dataUpdateErrors) live in render.mjs, so renderTree and the WebMCP bridge
 // read and refuse a path as the Surface does.
 export function setAt(data, path, value) {
   if (!safePath(path)) return data;

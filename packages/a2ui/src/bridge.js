@@ -68,7 +68,7 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
     },
     {
       name: `${prefix}act`,
-      description: "Change the surface with A2UI messages ({updateComponents: {surfaceId, components}} or {updateDataModel: {surfaceId, path, value}}), or press a component's action by its id. Every message is checked against the catalog first: a message with errors is not applied. With dryRun, only check.",
+      description: "Change the surface with A2UI messages ({updateComponents: {surfaceId, components}} or {updateDataModel: {surfaceId, path, value}}), or press a component's action by its id. Every message is checked against the catalog first, and a data update against the surface's path rules (no __proto__, constructor or prototype key; a value at / must be an object, not a list, with no empty or prototype-named key): a message with errors is not applied. With dryRun, only check.",
       inputSchema: {
         type: "object",
         properties: { messages: { type: "array", items: { type: "object" } }, press: { type: "string" }, dryRun: { type: "boolean" } },

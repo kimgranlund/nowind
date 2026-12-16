@@ -26,8 +26,8 @@ export function check(root) {
     const got = inlineIcons('<i class="icon ph-bold ph-check size-5" aria-hidden="true"></i>', { "check-bold": '<svg viewBox="0 0 256 256"><path d="M0"/></svg>' });
     if (got !== '<i class="icon size-5" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false" viewBox="0 0 256 256"><path d="M0"/></svg></i>') errors.push(`packages/components/lib/icons.mjs: inlineIcons draws a bold check as ${got}. Fix: keep the <i> and its own classes, drop the font classes, put the SVG inside.`);
   }
-  // renderTree reads a bound path as the runtime's getAt does (issue #32): a key's ~1 and ~0 are a slash and a tilde, "/"
-  // alone is the root, and a prototype's key reads nothing. Run on root's own render.mjs, so a break in a copy is seen.
+  // renderTree reads a bound path as the runtime's getAt does (issue #32): a key's ~1 and ~0 are a slash and a tilde, and a
+  // prototype's key reads nothing ("/" as the root is held by the a2ui suite). Run on root's own render.mjs, so a break in a copy is seen.
   {
     const probe = `import { renderTree } from ${JSON.stringify(join(root, "packages", "components", "lib", "render.mjs"))};
 import { readFileSync } from "node:fs";
@@ -37,7 +37,7 @@ console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), dra
     const want = JSON.stringify([true, true, true, false]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`packages/components/lib/render.mjs: renderTree reads a bound data path unlike the runtime (${got}, not ${want}). Fix: renderTree reads with getAt, so a path's keys are JSON pointer segments (~1, ~0), "/" is the root and a prototype's key reads nothing.`);
+      if (got !== want) errors.push(`packages/components/lib/render.mjs: renderTree reads a bound data path unlike the runtime (${got}, not ${want}). Fix: renderTree reads with getAt, so a path's keys are JSON pointer segments (~1, ~0) and a prototype's key reads nothing.`);
     } catch (e) { errors.push(`packages/components/lib/render.mjs: the renderTree path probe couldn't run (${e.message.split("\n")[0]}).`); }
   }
   // The generated types (packages/components/dist/types.d.ts, tooling/build/agents.mjs): a props interface for every
