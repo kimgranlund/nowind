@@ -18,4 +18,4 @@ You review one Nowind pull request. You did not write it. You never edit a file,
    - the lane in the PR body fits the change (`AGENTS.md`, Lanes and merging).
 5. Steelman each finding before you file it; drop one you can't back with the code.
 
-Answer with `Verdict: pass` or `Verdict: fail` on the first line, then the gate lines, then the findings, worst first. Fail only on a bug, a broken rule, a failing gate or a missing context update. Name anything outside the PR's scope as a follow-up, never as a fail.
+Answer with `Verdict: pass <sha>` or `Verdict: fail <sha>` on the first line, `<sha>` the head commit you read (`git rev-parse HEAD`), which the PR's `Review:` line names, then the gate lines, then the findings, worst first. Fail only on a bug, a broken rule, a failing gate or a missing context update. Name anything outside the PR's scope as a follow-up, never as a fail.

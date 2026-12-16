@@ -341,9 +341,10 @@ export function check(root, { twice = false } = {}) {
     {
       const r = spawnSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" });
       const out = r.stdout || "";
+      const before = errors.length;
       for (const l of out.split("\n").filter((l) => l.startsWith("tooling/checks/lane.mjs:"))) errors.push(`${l}. Fix: decide or HUMAN_PATHS in tooling/checks/lane.mjs, or the case, with AGENTS.md, Lanes and merging.`);
       const done = /^lane: (\d+) cases, 0 error\(s\)$/m.exec(out);
-      if (r.status !== 0 && !out.includes("tooling/checks/lane.mjs:")) errors.push(`tooling/checks/lane.mjs: --self-test failed (exit ${r.status}): ${((r.stderr || "") + out).trim().split("\n").slice(-3).join(" / ")}. Fix: the script, so it runs on node: modules alone.`);
+      if (r.status !== 0 && errors.length === before) errors.push(`tooling/checks/lane.mjs: --self-test failed (exit ${r.status}): ${((r.stderr || "") + out).trim().split("\n").slice(-3).join(" / ")}. Fix: the script, so it runs on node: modules alone.`);
       else if (r.status === 0 && !(done && Number(done[1]) > 0)) errors.push(`tooling/checks/lane.mjs: --self-test ran no cases (no "lane: N cases, 0 error(s)" line), so it proves nothing. Fix: run CASES when called as a script.`);
     }
     const laneSrc = readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8");

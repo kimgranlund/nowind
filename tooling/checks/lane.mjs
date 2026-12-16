@@ -43,7 +43,7 @@ export function decide({ body = "", labels = [], files = [], draft = false, head
   const reviewed = reviewedAt(text, head);
   if (!LANES.includes(lane)) errors.push(`no lane: the body needs a line "Lane: ${LANES.join(" | ")}" (.github/pull_request_template.md)`);
   if (lane === "quick" && files.length > QUICK_FILES) errors.push(`${files.length} files is more than a quick PR (${QUICK_FILES}); make it standard`);
-  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(/^Review:\s*`?pass\b/mi.test(text) ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${head.slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs "Review: pass (<model>) <head sha>" (AGENTS.md, Lanes and merging)`);
+  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(/^Review:\s*`?pass\b.*?\b[0-9a-f]{7,40}\b/mi.test(text) ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs "Review: pass (<model>) <head sha>" (AGENTS.md, Lanes and merging)`);
   if (lane === "deep") human.push("the deep lane");
   for (const f of files) for (const [re, why] of HUMAN_PATHS) if (re.test(f) && !human.includes(`${why} (${f})`)) human.push(`${why} (${f})`);
   if (human.length && !labels.includes(LABELS.ok)) errors.push(`needs the owner: ${human.join("; ")}; the ${LABELS.ok} label approves it`);
@@ -63,7 +63,7 @@ export const CASES = [
   ["quick too big", PR("quick", "none", ["a.mjs", "b.mjs", "c.mjs", "d.mjs", "CHANGELOG.md"]), ["more than a quick PR"]],
   ["standard without review", PR("standard", "pending", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["standard reviewed merges", PR("standard", "pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), []],
-  ["standard reviewed with no sha", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
+  ["standard reviewed with no sha", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["a push after the review", PR("standard", "pass (fable) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
   ["deep reviewed waits for the owner", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.mjs"]), ["needs the owner: the deep lane"]],
   ["deep reviewed and approved merges", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.mjs"], ["human-ok"]), []],
@@ -99,7 +99,7 @@ if (main) {
   if (!prFile || !filesFile) { console.log("usage: node tooling/checks/lane.mjs <pr.json> <files.txt> | --self-test"); process.exit(2); }
   const pr = JSON.parse(readFileSync(prFile, "utf8"));
   const files = readFileSync(filesFile, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
-  const d = decide({ body: pr.body, labels: (pr.labels || []).map((l) => l.name), files, draft: pr.draft, head: pr.head?.sha });
+  const d = decide({ body: pr.body, labels: (pr.labels || []).map((l) => l.name), files, draft: pr.draft, head: pr.head?.sha || "" });
   console.log(`lane: ${d.lane || "none"}; review: ${d.reviewed ? "pass" : "not yet"}; needs the owner: ${d.human.length ? d.human.join("; ") : "no"}`);
   for (const e of d.errors) console.log(`lane: ${e}`);
   if (process.env.GITHUB_OUTPUT) {
