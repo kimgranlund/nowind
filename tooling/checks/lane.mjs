@@ -4,7 +4,8 @@
 //                                                        changed path per line; prints the decision, exits 1 when the PR
 //                                                        may not merge yet
 //   node tooling/checks/lane.mjs --self-test             run CASES and confirm each decision
-// .github/workflows/lane.yml runs it on every PR event as the required check lane (.github/rulesets/main.json), and
+// .github/workflows/lane.yml runs it (from main, pull_request_target) on every PR event, with a renamed file's old path in
+// files.txt too, as the required check lane (.github/rulesets/main.json), and
 // tooling/checks/repo.mjs runs CASES. The lanes and the merge rules are in AGENTS.md, Lanes and merging.
 import { readFileSync } from "node:fs";
 import { isMain } from "./breaks.mjs";
@@ -60,6 +61,7 @@ export const CASES = [
   ["a package manifest", PR("standard", "pass", ["packages/tools/package.json"]), ["what a package ships"]],
   ["the token lock", PR("standard", "pass", ["packages/core/src/theme/tokens.lock.json"]), ["the public token interface"]],
   ["the lane gate itself", PR("standard", "pass", ["tooling/checks/lane.mjs"]), ["the lane gate"]],
+  ["a file moved out of an owner's path", PR("quick", "none", ["tooling/scripts/release.mjs", "tooling/release/release.mjs"]), ["the release"]],
   ["held", PR("quick", "none", ["README.md"], ["hold"]), ["held"]],
   ["draft", { ...PR("quick", "none", ["README.md"]), draft: true }, ["a draft PR"]],
 ];

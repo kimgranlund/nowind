@@ -1,7 +1,9 @@
 name: Lane
 
+# pull_request_target: the workflow and tooling/checks/lane.mjs come from main, never from the PR, so a PR can't loosen
+# the gate that judges it. The job never checks out the PR's head; it reads the PR through the API only.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
 
 permissions:
@@ -25,13 +27,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # A push after the owner's approval takes it back: the new commits weren't approved.
+      - name: Take back human-ok on a push
+        if: github.event.action == 'synchronize'
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/human-ok" > /dev/null 2>&1 || true
+
       - name: Read the PR as it is now
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
           page=1
           : > "$RUNNER_TEMP/files.txt"
           while :; do
-            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename' > "$RUNNER_TEMP/page.txt"
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$page" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/page.txt"
             test -s "$RUNNER_TEMP/page.txt" || break
             cat "$RUNNER_TEMP/page.txt" >> "$RUNNER_TEMP/files.txt"
             page=$((page + 1))

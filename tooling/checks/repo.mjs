@@ -345,8 +345,9 @@ export function check(root, { twice = false } = {}) {
     for (const line of ["Lane", "Review"]) if (!new RegExp(`^${line}: `, "m").test(tpl)) errors.push(`.github/pull_request_template.md: no ${line}: line, so a PR from the template has no ${line.toLowerCase()} for tooling/checks/lane.mjs to read. Fix: a line "${line}: ..." outside any comment.`);
     for (const l of lanes) if (!tpl.includes(l)) errors.push(`.github/pull_request_template.md: doesn't name the lane ${l}. Fix: list every LANES value of tooling/checks/lane.mjs in its first comment.`);
     const wf = join(root, ".github/workflows");
-    const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
+    const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
+    if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
   }
   return errors;
@@ -402,6 +403,7 @@ export const BREAKS = [
   ["a workflow no entry names", ".github/workflows/stray.yml", () => "name: stray\n", ".github/workflows/stray.yml: neither AGENTS.md nor a contract of its folder names it"],
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
+  ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
