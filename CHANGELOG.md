@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Routes for agents, from fresh-agent trials.** AGENTS.md says how to find a folder's rules when no route names it: read the nearest `CONTEXT.md` above the file. `packages/components/CONTEXT.md` no longer keeps a hand list of the component contracts, which had fallen 24 behind (Rating among them): it points to the folder and to `packages/components/dist/index.json`, and says to look there before adding one. `packages/core/src/CONTEXT.md` routes a new token's utility classes to `tooling/build/utilities.mjs`.
+
 ## 0.49.0 (2026-12-16)
 
 - **A root data update replaces the data model.** An `updateDataModel` at `/` (A2UI's whole data model) now replaces the model in the runtime, where it wrote a key named `""`, and `getAt(data, "/")` reads it whole; a root value that isn't an object of the data's own keys is reported and sets nothing. The kernel's `fromMessages`, and so `nowind-surface`, read a root update, or one with no path, the same way, and refuse a bad one (exit 2) instead of throwing. (#29)

@@ -10,6 +10,8 @@ Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules
 
 ## Routes
 
+Every folder with its own routes, files and rules has a `CONTEXT.md`, its folder contract, and no folder but the root has an `AGENTS.md` or `CLAUDE.md` (checked: `tooling/checks/repo.mjs` 7). Each row below names the folder contract to read first. When no row names the folder you are about to edit, read the `CONTEXT.md` nearest above the file; a file at the root is in [Files at the root](#files-at-the-root).
+
 | Task | Read next | Load when |
 |---|---|---|
 | Use Nowind in a page or an app | [`README.md`](README.md) | You aren't changing Nowind: stop there |

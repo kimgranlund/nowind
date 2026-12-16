@@ -7,6 +7,7 @@
 | Change a token, a palette, a font or a manifest | Its row below, then [`packages/core/src/INSTRUCTIONS.md`](INSTRUCTIONS.md) | Before any edit here |
 | Name a token, class or variant | [`packages/core/src/INSTRUCTIONS.md`, Naming](INSTRUCTIONS.md#naming) | Adding or renaming one |
 | Add a palette or a type role, or change faces, weights, tracking or leading | [`packages/core/src/CONTRIBUTING.md`](CONTRIBUTING.md) | Doing one of those |
+| Give a new token its utility classes (`rounded-*`, `shadow-*`) | `tooling/build/utilities.mjs`, which writes every utility class from the tokens (run as [After a change](../../../tooling/build/CONTEXT.md#after-a-change) says), then [Naming](INSTRUCTIONS.md#naming) for the class name | Adding a token people use from a class |
 | Regenerate what follows the theme | [After a change](../../../tooling/build/CONTEXT.md#after-a-change) | After any token change |
 
 Then check the result in `apps/docs/specimen.html` through the dev server (`node apps/playground/serve.mjs`, port 8765); browsers block reading stylesheets from `file://`, and the server turns caching off so an edited stylesheet and its imports reload fresh. The `specimen` entry in `.claude/launch.json` starts it.
