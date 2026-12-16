@@ -298,15 +298,15 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
         "summary": "A titled group of settings, one per row: what it does on the left, its control on the right, a rule between rows. On a phone each row stacks.",
         "html": `<section class="flex flex-col max-w-form" aria-labelledby="pat-notify">
   <div class="flex flex-col gap-1 pb-6"><h3 id="pat-notify" class="text-lg font-semibold">Notifications</h3><span class="text-sm fg-neutral-11">Choose what reaches your inbox.</span></div>
-${setting("Mentions", "When someone mentions you in a comment.", `<input type="checkbox" role="switch" checked aria-label="Mentions">`)}
-${setting("Weekly summary", "A digest of the week's changes, on Monday mornings.", `<input type="checkbox" role="switch" aria-label="Weekly summary">`)}
+${setting("Mentions", "When someone mentions you in a comment.", `<input type="checkbox" checked aria-label="Mentions">`)}
+${setting("Weekly summary", "A digest of the week's changes, on Monday mornings.", `<input type="checkbox" aria-label="Weekly summary">`)}
 ${setting("Language", "Used for emails and dates.", `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>`)}
   <div class="flex justify-end gap-3 pt-6 border-t border-neutral-2">
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Cancel</span></button>
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Save</span></button>
   </div>
 </section>`,
-        "use": ["Name each control after its row (<code>aria-label</code>), since the row's text is not its label.", "Switches take effect at once; keep Save for settings that wait for it."],
+        "use": ["Name each control after its row (<code>aria-label</code>), since the row's text is not its label.", "These settings wait for Save, so they use checkboxes: a switch says it applies at once. A section whose switches apply at once has no Save."],
         "avoid": ["A switch and a Save button for the same setting."],
     },
     {
