@@ -281,8 +281,8 @@ console.log(JSON.stringify(out));`;
   }
   {
     // A root data update (path /, A2UI's whole data model): the runtime's setAt replaces the model and getAt reads it
-    // whole; the kernel's fromMessages does the same, and refuses a path that is missing or a root value that isn't an
-    // object, so nowind-surface exits 2 on such a file instead of throwing.
+    // whole; the kernel's fromMessages reads a lone slash or no path as the root, and refuses a path that isn't a string
+    // or a root value that isn't an object of safe keys, so nowind-surface exits 2 on such a file instead of throwing.
     const probe = `import * as R from ${JSON.stringify(join(root, "packages", "a2ui", "src", "a2ui.js"))};
 import * as K from ${JSON.stringify(join(root, "packages", "a2ui", "src", "kernel.js"))};
 const d = { a: 1 }; R.setAt(d, "/", { x: 1 });
