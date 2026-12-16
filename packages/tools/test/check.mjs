@@ -4,8 +4,9 @@
 //   node packages/tools/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node packages/tools/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
@@ -97,11 +98,28 @@ export function check(root) {
     catch (e) { page = String(e.stdout || ""); }
     if (!/geometryContract/.test(page)) errors.push("packages/tools/src/lint.mjs --page: runs no geometry audit on packages/tools/fixtures/lint/page.html, whose button has no height. Fix: pageLint in packages/tools/src/lint.mjs.");
   }
+  // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
+  // package's files uses is kept.
+  {
+    const tmp = mkdtempSync(join(tmpdir(), "nowind-purge-"));
+    try {
+      const pkg = join(tmp, "node_modules", "pkg");
+      mkdirSync(pkg, { recursive: true });
+      writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "pkg", version: "1.0.0", main: "index.js" }));
+      writeFileSync(join(pkg, "index.js"), 'export const a = "block";\n');
+      writeFileSync(join(pkg, "page.html"), '<p class="truncate"></p>\n');
+      const out = join(tmp, "out.css");
+      execFileSync("node", [join(root, "packages", "tools", "src", "purge.mjs"), join(root, "packages", "core", "dist", "nowind.min.css"), "pkg", "--out", out], { cwd: tmp, encoding: "utf8", stdio: "pipe" });
+      if (!/\.truncate\b/.test(readFileSync(out, "utf8"))) errors.push("packages/tools/src/purge.mjs: a package named as content is read as its entry file alone, so a class its other files use is purged. Fix: resolve in purge.mjs, so a bare package name among the content is the package's folder.");
+    } catch (e) { errors.push(`packages/tools/src/purge.mjs: the purge couldn't read a package named as content (${e.message.split("\n")[0]}).`); }
+    finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["purge reads a content package as its entry file", "packages/tools/src/purge.mjs", (s) => s.replace("content && bare ? folder() || file()", "content && bare ? file() || folder()"), "a package named as content is read as its entry file alone"],
   ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],

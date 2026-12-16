@@ -306,11 +306,32 @@ export function check(root, { twice = false } = {}) {
       if (rel.length) errors.push(`${f}: ${rel.length} relative link(s) (first: ${rel[0]}), which npmjs.com resolves against packages/nowind-ui/. Fix: tooling/build/runtime.mjs rewrites them to GitHub URLs when it copies the file.`);
     }
   }
+  // allFiles (tooling/build/build.mjs) lists the built files but not what another ignore rule covers inside a built
+  // folder (.DS_Store), and the agent entry files name the package in every npx command (npx -p <package> <command>),
+  // since a bare npx nowind-lint in an empty folder asks the registry for a package of that name.
+  {
+    const tmp = mkdtempSync(join(tmpdir(), "nowind-allfiles-"));
+    try {
+      cpSync(join(root, ".gitignore"), join(tmp, ".gitignore"));
+      cpSync(join(root, ".gitignore"), join(tmp, "packages", "core", "dist", "a.css"));
+      cpSync(join(root, ".gitignore"), join(tmp, "packages", "core", "dist", ".DS_Store"));
+      const probe = `import { allFiles } from ${JSON.stringify(join(root, "tooling", "build", "build.mjs"))}; console.log(allFiles(${JSON.stringify(tmp)}).join(" "));`;
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== ".gitignore packages/core/dist/a.css") errors.push(`tooling/build/build.mjs: allFiles lists ${got}, not .gitignore packages/core/dist/a.css. Fix: allFiles, so a file another ignore rule covers (.DS_Store) is skipped inside a built folder too.`);
+    } catch (e) { errors.push(`tooling/build/build.mjs: allFiles couldn't run (${e.message.split("\n")[0]}).`); }
+    finally { rmSync(tmp, { recursive: true, force: true }); }
+    for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
+      const file = join(root, "packages", dir, f);
+      if (existsSync(file) && /npx nowind-/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
+    }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["allFiles counting junk in a built folder", "tooling/build/build.mjs", (s) => s.replace("if (isIgnored(junk, rel, isDir)) continue;", ""), "allFiles lists"],
+  ["agent entry file with a bare npx", "packages/nowind-ui/llms.txt", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind-lint/, "npx nowind-lint"), "runs a command with a bare npx"],
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
   ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
   ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],

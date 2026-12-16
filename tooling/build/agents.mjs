@@ -302,7 +302,7 @@ const agents = (dir) => ({
   registries: registries.map(([name, url, what]) => ({ name, url, what })),
   examples: Object.fromEntries(examples),
   rules,
-  check: { command: "npx nowind-lint --page page.html", module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage or a missing path" } },
+  check: { command: `npx -p nowind-ui@${VERSION} nowind-lint --page page.html`, module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage or a missing path" } },
   docs: SITE + "site/",
 });
 const llms = (dir) => `# Nowind ${VERSION}
@@ -322,7 +322,7 @@ You are reading ${NAMES[dir]}. The same file is at the root of every Nowind pack
 - Icons are \`<i class="icon ph ph-{name}"></i>\` (Phosphor). Where fonts or fetch are blocked, draw them as inline SVG: \`import { icons } from "${cdn("components", "dist/icons/index.js")}"\` and \`inlineIcons(html, icons)\` from the A2UI bundle.
 - Packs (roles, recipes, shorthands) only when the lint names a class from one. The lens script only for \`.lens\`.
 - A2UI surfaces: \`import { loadCatalog, Surface } from "${cdn("a2ui", "dist/js/a2ui.bundle.js")}"\`. To let a browser agent read and change a surface through WebMCP: \`import { bridge } from "${cdn("a2ui", "dist/js/bridge.js")}"\` and \`bridge(surface)\`.
-- Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
+- Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx -p @nowind-ui/a2ui@${VERSION} nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
 - Hosts: cdn.jsdelivr.net; fonts.googleapis.com and fonts.gstatic.com for the fonts (link nowind.fonts.local.css to avoid them).
 
 ## Find a part
@@ -339,7 +339,7 @@ ${rules.map((r) => `- ${r}`).join("\n")}
 
 ## Check
 
-\`npx nowind-lint --page page.html\` runs every rule Nowind's own examples pass. Exit 0: no findings; 1: findings, each with its fix; 2: bad usage or a missing path.
+\`npx -p nowind-ui@${VERSION} nowind-lint --page page.html\` runs every rule Nowind's own examples pass. Exit 0: no findings; 1: findings, each with its fix; 2: bad usage or a missing path.
 
 Docs: ${SITE}site/
 `;

@@ -52,7 +52,7 @@ export function ignoreRules(root) {
     const body = line.replace(/\/$/, "");
     const anchored = body.includes("/");
     const re = body.replace(/^\//, "").split("/").map((seg) => seg === "**" ? "\u0000" : seg.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")).join("/").replace(/\u0000\//g, "(?:[^/]+/)*").replace(/\/\u0000/g, "(?:/[^/]+)*");
-    return { dir, re: new RegExp((anchored ? "^" : "(?:^|/)") + re + "$") };
+    return { line, dir, re: new RegExp((anchored ? "^" : "(?:^|/)") + re + "$") };
   });
 }
 
@@ -110,10 +110,12 @@ export function build(at) {
 export function allFiles(root) {
   const out = [];
   const rules = ignoreRules(root);
+  const junk = rules.filter((r) => !OUTPUTS.includes(r.line));  // .DS_Store, node_modules: never a built file, even inside a built folder
   const walk = (dir) => {
     for (const n of readdirSync(join(root, dir))) {
       const rel = dir ? `${dir}/${n}` : n;
       const isDir = statSync(join(root, rel)).isDirectory();
+      if (isIgnored(junk, rel, isDir)) continue;
       if (isIgnored(rules, rel, isDir) && !isOutput(isDir ? `${rel}/` : rel)) continue;
       if (isDir) walk(rel);
       else out.push(rel);

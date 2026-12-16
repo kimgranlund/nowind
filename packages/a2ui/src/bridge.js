@@ -17,11 +17,6 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
   const log = [];
   let cursor = 0;
   const note = (kind, detail) => { log.push({ at: ++cursor, kind, ...detail }); if (log.length > LOG) log.shift(); };
-  // Wrap the surface's callbacks so every data edit, action and error is logged, and the page's own still run.
-  const own = { onData: surface.onData, onAction: surface.onAction, onError: surface.onError };
-  surface.onData = (data) => { note("data", { data: structuredClone(data) }); own.onData.call(surface, data); };
-  surface.onAction = (action) => { note("action", { action }); own.onAction.call(surface, action); };
-  surface.onError = (errors) => { note("error", { errors }); own.onError.call(surface, errors); };
 
   const reply = (value) => ({ content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value });
   const components = () => [...surface.nodes.values()];
@@ -91,13 +86,22 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
   ];
 
   const abort = new AbortController();
-  const handles = tools.map((tool) => context.registerTool(tool, { signal: abort.signal }));
+  const handles = [];
+  const unregister = () => { abort.abort(); handles.forEach((h, i) => { if (h?.unregister) h.unregister(); else context.unregisterTool?.(tools[i].name); }); };
+  // If a tool can't register (a second bridge under the same prefix, say), the ones before it leave and the surface is
+  // left as it was: the error goes to the caller, who has no handle to dispose.
+  try { for (const tool of tools) handles.push(context.registerTool(tool, { signal: abort.signal })); }
+  catch (e) { unregister(); throw e; }
+  // Wrap the surface's callbacks so every data edit, action and error is logged, and the page's own still run.
+  const own = { onData: surface.onData, onAction: surface.onAction, onError: surface.onError };
+  surface.onData = (data) => { note("data", { data: structuredClone(data) }); own.onData.call(surface, data); };
+  surface.onAction = (action) => { note("action", { action }); own.onAction.call(surface, action); };
+  surface.onError = (errors) => { note("error", { errors }); own.onError.call(surface, errors); };
   return {
     tools,
     events: (since = 0) => log.filter((e) => e.at > since),
     dispose() {
-      abort.abort();
-      handles.forEach((h, i) => { if (h?.unregister) h.unregister(); else context.unregisterTool?.(tools[i].name); });
+      unregister();
       Object.assign(surface, own);
     },
   };

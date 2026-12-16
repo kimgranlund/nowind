@@ -49,8 +49,8 @@ const tools = bridge(surface);  // or bridge(surface, { prefix: "orders_" })
 Every edit is one line: `add Button #send in #root at 0 label="Send"`, `set #send variant=primary`, `move #send in #footer`, `remove #send`, `data /contact/name="Ada"`, each with an optional `-- why`. The kernel applies a list of them as one transaction, checks every changed component against the catalog and the whole surface at the end, and changes nothing when any line fails. A plan shows the diff and keeps nothing; an agent's edit that touches more than 12 components becomes a proposal a person accepts; each applied transaction keeps its undo.
 
 ```bash
-npx nowind-surface surface.json 'add Text #note in #root text="Saved"' 'set #save variant=primary' --plan
-npx nowind-surface surface.json -f edits.txt --as agent --write
+npx -p @nowind-ui/a2ui nowind-surface surface.json 'add Text #note in #root text="Saved"' 'set #save variant=primary' --plan
+npx -p @nowind-ui/a2ui nowind-surface surface.json -f edits.txt --as agent --write
 ```
 
 ```js
