@@ -6,7 +6,7 @@ Read `README.md` for what Nowind is and how people use it. This file says how to
 
 Three things here are called contracts, and each is written with its qualifier: a **folder contract** is a folder's `CONTEXT.md` (with the `INDEX.md` beside it and the `INSTRUCTIONS.md` and `CONTRIBUTING.md` it routes to), the routes, files and rules for working there; a **component contract** is a JSON file in `packages/components/components/` (a pattern, block or widget tree in `packages/patterns/` is built from them), what a part accepts and renders; a **manifest contract** (the geometry, size, layout, alignment, paint and behaviour contracts) is a rule set in a theme manifest (`geometryContract`, `sizeContract`, `layoutContract`, `alignmentContract`, `paintContract`, and the behaviour manifest) that the examples lint and the audits measure against. A bare "contract" means a component contract.
 
-Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules for every task](#rules-for-every-task) · [After a change](#after-a-change) · [Keep the context current](#keep-the-context-current) · [Git](#git) · [Cloud sessions](#cloud-sessions)
+Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules for every task](#rules-for-every-task) · [After a change](#after-a-change) · [Lanes and merging](#lanes-and-merging) · [Keep the context current](#keep-the-context-current) · [Git](#git) · [Cloud sessions](#cloud-sessions)
 
 ## Routes
 
@@ -31,6 +31,7 @@ Every folder with its own routes, files and rules has a `CONTEXT.md`, its routes
 | Write an example, a page or the site's chrome | [`apps/docs/CONTEXT.md`](apps/docs/CONTEXT.md), then [`apps/docs/INSTRUCTIONS.md`](apps/docs/INSTRUCTIONS.md) | Before the first edit in `apps/docs/`, a component contract's classes or an `apps/docs/build/*_docs.mjs` snippet |
 | Add a docs page or a playground project | [`apps/docs/CONTRIBUTING.md`](apps/docs/CONTRIBUTING.md) | Doing one |
 | Change the A2UI runtime | [`packages/a2ui/CONTEXT.md`](packages/a2ui/CONTEXT.md) | Before the first edit in `packages/a2ui/` |
+| Change the lanes, the CI or the merge rules | [Lanes and merging](#lanes-and-merging), then [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md) for `tooling/checks/lane.mjs` | Before editing `.github/workflows/ci.yml`, `.github/workflows/lane.yml`, `.github/rulesets/main.json`, `.github/pull_request_template.md` or `.claude/agents/reviewer.md` |
 | Cut a release | [`tooling/release/CONTEXT.md`, Releasing](tooling/release/CONTEXT.md#releasing) | The owner asks for one |
 
 ## Files at the root
@@ -47,6 +48,11 @@ Files no folder contract holds, and folders with no contract.
 | `llms.txt` | The repository's pointer for agents using Nowind: the pinned CDN `llms.txt` and `agents.json` of the current release, which `tooling/build/agents.mjs` writes into every package; served at the site's root (`apps/mounts.mjs`), and `tooling/release/release.mjs` moves its links with each release | yes |
 | `.claude/settings.json` | Claude Code's shared permissions: the build and check commands it may run, and a deny of `Edit` on every built file, one `Edit(./{pattern})` per `OUTPUTS` pattern (a folder as `**`), plus the colour library (checked: `tooling/checks/repo.mjs`) | yes, with `OUTPUTS` |
 | `.claude/launch.json` | Claude Code's launch configuration for the dev server | yes |
+| `.claude/agents/reviewer.md` | The reviewer agent: the one independent review of a standard or deep PR, on Fable at high effort, read-only, answering `Verdict: pass` or `Verdict: fail` ([Lanes and merging](#lanes-and-merging)) | yes, with the owner's `human-ok` |
+| `.github/workflows/ci.yml` | The required check `gates`: on every PR, `npm ci` and the three gates of [After a change](#after-a-change), the self-test `--since origin/main` | yes, with the owner's `human-ok` |
+| `.github/workflows/lane.yml` | The required check `lane`: on every PR event (an edit, a label, a push), from `main`'s copy (`pull_request_target`, so a PR can't loosen its own gate; checked), reads the PR's live body, labels and files (a renamed file's old path too) and runs `tooling/checks/lane.mjs` on them; sets or clears the `needs-human` label, and a push takes back `human-ok` | yes, with the owner's `human-ok` |
+| `.github/rulesets/main.json` | The ruleset for `main`: a PR to change it, squash merges, `gates` and `lane` required, no force push or deletion, the repository's admins bypass it (the owner's release push). GitHub applies it only once the owner imports it (Settings, Rules, Rulesets, New ruleset, Import; Enforcement status Active; Create); `tooling/checks/repo.mjs` holds every check it requires to a workflow job | yes, then the owner imports it again |
+| `.github/pull_request_template.md` | Every PR's body: the `Lane:` and `Review:` lines `tooling/checks/lane.mjs` reads, the gate results (GitHub's own `gates` check is not a substitute for running them before the PR) and follow-ups (checked: `tooling/checks/repo.mjs`) | yes |
 | `.gitignore` | What git ignores: installs, local settings, the `.sdlc` and `review` folders, and every `OUTPUTS` pattern (checked). `sourceFiles` in `tooling/build/build.mjs` reads it, so a source is what a clean checkout has | yes |
 | `index.html`, `apps/docs/index.html` | The root redirects to site/, the URL `apps/docs/index.html` is served at (`apps/mounts.mjs`); it is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
 | `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/INDEX.md`, Evals](tooling/checks/INDEX.md#evals), reached from [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
@@ -68,6 +74,21 @@ Each names its check, or says it is judgement. A folder's own rules are in its `
 
 `npm run build` is the one build: it runs every generator in order and assembles each package's dist and the docs site. No built file is committed, so a fresh checkout has none until it runs. For a partial run, run the scripts in the order [`tooling/build/CONTEXT.md`, After a change](tooling/build/CONTEXT.md#after-a-change) gives, as far down as the change reaches; what each check covers is in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#checks-and-audits). `npm test` runs `node tooling/checks/check.mjs` and its self-test, every check suite; `npm test -w <package>` runs one package's own suite and its breaks (`packages/<dir>/test/check.mjs`). Land a lane after `npm run build`, `node tooling/checks/check.mjs` and `node tooling/checks/check.mjs --self-test --force --since main`.
 
+## Lanes and merging
+
+Every PR names its lane in its body, a line `Lane: quick`, `Lane: standard` or `Lane: deep`, and its review in a line `Review: ...` (`.github/pull_request_template.md`). Take the smallest lane that fits.
+
+| Lane | What | Plan and review | Merges |
+|---|---|---|---|
+| quick | A doc line, a copy fix, one test, a one-file fix: at most 4 files with `CHANGELOG.md` and the contracts | None; `Review: none` | On green |
+| standard | One component, pattern, script or check, behind contracts that stay as they are | A three-line plan in the thread; one review by the `reviewer` agent | On green, once `Review: pass` |
+| deep | A token, a manifest contract, the layers, the build's order, the A2UI runtime's kernel or format, a public name, a breaking change, an open decision | A written plan; one review by the `reviewer` agent | Once `Review: pass` and the owner adds `human-ok` |
+
+- **The review.** For a standard or deep PR, once its gates pass, run the `reviewer` agent (`.claude/agents/reviewer.md`, Fable) on the branch. On `Verdict: pass`, set the body's line to `Review: pass (fable)`. On a fail, fix what it found and run it once more; a second fail stops the PR, and the thread asks the owner.
+- **The owner's paths.** A change to `.github/`, `.claude/`, any `package.json`, `package-lock.json`, `tooling/release/`, `tooling/checks/lane.mjs` or `packages/core/src/theme/tokens.lock.json` waits for the owner's `human-ok` label in any lane (`HUMAN_PATHS` in `tooling/checks/lane.mjs`); `lane.yml` marks it `needs-human`.
+- **Merging.** Once the PR is open, the thread turns on GitHub's auto-merge (squash). GitHub merges when the required checks `gates` (`.github/workflows/ci.yml`) and `lane` (`.github/workflows/lane.yml`, which runs `tooling/checks/lane.mjs` on the PR as it is now) pass. The `hold` label stops a merge, and a draft never merges. A thread merges only through auto-merge, never directly: the ruleset lets admins bypass it, and a thread acts with the owner's account. A push after `human-ok` takes the label back, so the owner approves the commits that merge; a push after `Review: pass` needs the review again. Until the owner has imported `.github/rulesets/main.json` and allowed auto-merge in Settings, nothing requires those checks, so a thread doesn't turn auto-merge on and leaves the merge to the owner.
+- **One at a time.** Two PRs never change the same files. A PR that conflicts with `main` (`CHANGELOG.md` most often) merges `main` in, runs the gates again and pushes.
+
 ## Keep the context current
 
 Every change updates, in the same commit, what describes it:
@@ -88,6 +109,7 @@ The repository is `github.com/kimgranlund/nowind`, branch `main`. Built files (e
 A Claude Code cloud session (`CLAUDE_CODE_REMOTE=true`) starts from a fresh clone, with nothing from `~/.claude` loaded.
 
 - **Start check:** `npm ci && npm run build && node tooling/checks/check.mjs`. Report the last line of each. If one fails, report it and stop before editing.
-- **Push rule:** work on a branch, commit and push as you go, and open a PR when the gates in [After a change](#after-a-change) pass. Never push `main`, never tag, never `npm publish`, never `--no-verify`. Releases and tags are cut locally by the owner ([`tooling/release/CONTEXT.md`](tooling/release/CONTEXT.md#releasing)).
+- **Push rule:** work on a branch, commit and push as you go, and open a PR when the gates in [After a change](#after-a-change) pass, then follow [Lanes and merging](#lanes-and-merging). Never push `main`, never tag, never `npm publish`, never `--no-verify`. Releases and tags are cut locally by the owner ([`tooling/release/CONTEXT.md`](tooling/release/CONTEXT.md#releasing)).
+- **Proxy limits:** a cloud session's GitHub proxy refuses tag pushes and the repository's settings (auto-merge, rulesets, Pages). Say which step needs the owner instead of working around it.
 - **Local only:** the `.sdlc` folder (tickets, notes, lanes) and the `review` folder (review output) are ignored, never committed, and are absent here. Don't create them; ask the owner for anything they hold.
 - **Browser:** `tooling/checks/review.mjs` and `tooling/checks/stats.mjs` drive a browser. If one can't start a browser, report it as NOT RUN, never as a pass.

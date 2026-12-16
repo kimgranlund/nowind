@@ -173,8 +173,8 @@ export function check(root, { twice = false } = {}) {
     const rules = ignoreRules(root);
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...[".claude", "apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
-        ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...[".claude", ".claude/agents", ".github", ".github/workflows", ".github/rulesets", "apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
+        ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py|yml)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ].filter((f) => isOutput(f) || !isIgnored(rules, f, false));
     for (const f of listed) if (!covers(f) && !f.endsWith("/INDEX.md")) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
     // A named path counts only when a clean checkout has it: a source (tracked by git, or in sourceFiles, the one list
@@ -186,7 +186,7 @@ export function check(root, { twice = false } = {}) {
     const real = (p) => sources.has(p) || (isOutput(p) && existsSync(join(root, p)));
     const realDir = (p) => existsSync(join(root, p)) && (isOutput(p) || [...sources].some((f) => f.startsWith(p)) || readdirSync(join(root, p), { recursive: true }).some((n) => isOutput(`${p}${n}`.split(sep).join("/"))));
     for (const d of docs) for (const r of d.refs) {
-      if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py)|\/)$/.test(r.split(/[#:]/)[0])) continue;
+      if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py|yml)|\/)$/.test(r.split(/[#:]/)[0])) continue;
       const path = r.split(/[#:]/)[0].replace(/^\//, "");
       const matches = path.includes("*") ? (existsSync(join(root, dirname(path))) ? readdirSync(join(root, dirname(path))).map((n) => `${dirname(path)}/${n}`).filter((f) => glob(path).test(f)) : []) : null;
       const on = matches ? matches.length > 0 : existsSync(join(root, path));
@@ -342,6 +342,22 @@ export function check(root, { twice = false } = {}) {
       if (existsSync(file) && /npx nowind-/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
     }
   }
+  // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, the PR
+  // template carries the Lane and Review lines it reads and names every lane, and every check the ruleset requires is a
+  // job a workflow runs on pull_request, so the ruleset never waits on a check that never reports.
+  {
+    try { execFileSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" }); }
+    catch (e) { for (const l of String(e.stdout || e.message).split("\n").filter((l) => l.startsWith("tooling/checks/lane.mjs:"))) errors.push(`${l}. Fix: decide or HUMAN_PATHS in tooling/checks/lane.mjs, or the case, with AGENTS.md, Lanes and merging.`); }
+    const lanes = JSON.parse(/export const LANES = (\[[^\]]*\])/.exec(readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8"))?.[1] || "[]");
+    const tpl = readFileSync(join(root, ".github/pull_request_template.md"), "utf8");
+    for (const line of ["Lane", "Review"]) if (!new RegExp(`^${line}: `, "m").test(tpl)) errors.push(`.github/pull_request_template.md: no ${line}: line, so a PR from the template has no ${line.toLowerCase()} for tooling/checks/lane.mjs to read. Fix: a line "${line}: ..." outside any comment.`);
+    for (const l of lanes) if (!tpl.includes(l)) errors.push(`.github/pull_request_template.md: doesn't name the lane ${l}. Fix: list every LANES value of tooling/checks/lane.mjs in its first comment.`);
+    const wf = join(root, ".github/workflows");
+    const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
+    const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
+    if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
+    for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
+  }
   return errors;
 }
 
@@ -395,7 +411,12 @@ export const BREAKS = [
   ["an ignored file a contract names", [["docs/loops/run/shots/one.json", () => "{}\n"], ["tooling/checks/CONTEXT.md", (s) => s + "\nThe last shot is `docs/loops/run/shots/one.json`.\n"]], null, "tooling/checks/CONTEXT.md: names docs/loops/run/shots/one.json, which a clean checkout doesn't have"],
   ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
   ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
+  ["a workflow no entry names", ".github/workflows/stray.yml", () => "name: stray\n", ".github/workflows/stray.yml: neither AGENTS.md nor a contract of its folder names it"],
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
+  ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
+  ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
+  ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
+  ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 

@@ -21,7 +21,7 @@ export const walk = (dir) => readdirSync(dir).flatMap((n) => {
 
 // The files the checks are made of: a change to any runs every break under --since.
 export const CHECKERS = ["tooling/checks/check.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.mjs", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/components/lib/icons.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs",
-  "tooling/checks/breaks.mjs", "tooling/build/packages.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
+  "tooling/checks/breaks.mjs", "tooling/build/packages.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", "tooling/checks/lane.mjs", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
 
 // The built files are ignored, so a fresh checkout has none until it builds.
 export const builtErrors = (root) => existsSync(join(root, "packages/core/dist/nowind.min.css")) ? [] : ["packages/core/dist/nowind.min.css: missing, so the tree isn't built. Fix: npm run build."];
