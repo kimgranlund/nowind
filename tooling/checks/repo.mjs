@@ -320,6 +320,14 @@ export function check(root, { twice = false } = {}) {
       if (got !== ".gitignore packages/core/dist/a.css") errors.push(`tooling/build/build.mjs: allFiles lists ${got}, not .gitignore packages/core/dist/a.css. Fix: allFiles, so a file another ignore rule covers (.DS_Store) is skipped inside a built folder too.`);
     } catch (e) { errors.push(`tooling/build/build.mjs: allFiles couldn't run (${e.message.split("\n")[0]}).`); }
     finally { rmSync(tmp, { recursive: true, force: true }); }
+    // The self-test's key (keyedFiles in tooling/checks/breaks.mjs) is the sources, so .gitignore is its one skip list.
+    try {
+      const at = (f) => JSON.stringify(join(root, f));
+      const probe = `import { keyedFiles } from ${at("tooling/checks/breaks.mjs")}; import { sourceFiles } from ${at("tooling/build/build.mjs")}; const k = new Set(keyedFiles(${JSON.stringify(root)})), s = new Set(sourceFiles(${JSON.stringify(root)})); console.log(JSON.stringify([[...s].filter((f) => !k.has(f)), [...k].filter((f) => !s.has(f))]));`;
+      const [missed, extra] = JSON.parse(execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }));
+      if (missed.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key misses ${missed.length} source(s) (first: ${missed[0]}), so a change there can leave a stale pass. Fix: keyedFiles reads sourceFiles (tooling/build/build.mjs); what it skips goes in .gitignore, not a list of its own.`);
+      if (extra.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key holds ${extra.length} file(s) that aren't sources (first: ${extra[0]}). Fix: keyedFiles reads sourceFiles (tooling/build/build.mjs); what it skips goes in .gitignore.`);
+    } catch (e) { errors.push(`tooling/checks/breaks.mjs: keyedFiles couldn't run (${e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
       if (existsSync(file) && /npx nowind-/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
@@ -330,6 +338,7 @@ export function check(root, { twice = false } = {}) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["a self-test key with a skip list of its own", "tooling/checks/breaks.mjs", (s) => s.replace("export const keyedFiles = (root) => sourceFiles(root);", 'export const keyedFiles = (root) => sourceFiles(root).filter((f) => !f.startsWith("evals/"));'), "the self-test's key misses"],
   ["allFiles counting junk in a built folder", "tooling/build/build.mjs", (s) => s.replace("if (isIgnored(junk, rel, isDir)) continue;", ""), "allFiles lists"],
   ["agent entry file with a bare npx", "packages/nowind-ui/llms.txt", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind-lint/, "npx nowind-lint"), "runs a command with a bare npx"],
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
