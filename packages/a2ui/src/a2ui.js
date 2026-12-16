@@ -88,15 +88,18 @@ const keys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map((k) =>
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
 export const safePath = (path) => typeof path === "string" && !keys(path).some((k) => UNSAFE.has(k));
 export const getAt = (data, path) => (safePath(path) ? keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data) : undefined);
+// A value the root can take: an object whose keys are the data's own (none empty, none a prototype's name).
+export const rootValue = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value) && !Object.keys(value).some((k) => k === "" || UNSAFE.has(k));
 export function setAt(data, path, value) {
   if (!safePath(path)) return data;
   const ks = keys(path);
   let o = data;
   ks.slice(0, -1).forEach((k) => { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
   if (ks.length) o[ks.at(-1)] = value;
-  else if (value && typeof value === "object" && !Array.isArray(value)) {  // the root: the data model becomes value
+  else if (path === "/" && rootValue(value)) {  // the root: the data model becomes value (read first, value may be data)
+    const next = Object.entries(value);
     for (const k of Object.keys(data)) delete data[k];
-    for (const [k, v] of Object.entries(value)) if (!UNSAFE.has(k)) data[k] = v;
+    for (const [k, v] of next) data[k] = v;
   }
   return data;
 }
@@ -145,8 +148,9 @@ export class Surface {
         else this.nodes.set(node.id, node);
       }
     } else if (message.updateDataModel) {
-      if (typeof message.updateDataModel.path !== "string") errors.push("updateDataModel: give a path (a JSON pointer, / for the whole data model), so nothing is set");
-      else if (!safePath(message.updateDataModel.path)) errors.push(`updateDataModel: the path ${message.updateDataModel.path} names a prototype (__proto__, constructor or prototype), so nothing is set`);
+      // The catalog's Message schema, checked above, already requires a path that starts with /.
+      if (!safePath(message.updateDataModel.path)) errors.push(`updateDataModel: the path ${message.updateDataModel.path} names a prototype (__proto__, constructor or prototype), so nothing is set`);
+      else if (message.updateDataModel.path === "/" && !rootValue(message.updateDataModel.value)) errors.push("updateDataModel: the value at / is the whole data model, so it must be an object whose keys are neither empty nor __proto__, constructor or prototype; nothing is set");
       else { setAt(this.data, message.updateDataModel.path, message.updateDataModel.value); this.onData(this.data); }
     }
     if (errors.length) this.onError(errors);

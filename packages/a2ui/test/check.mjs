@@ -286,19 +286,28 @@ console.log(JSON.stringify(out));`;
     const probe = `import * as R from ${JSON.stringify(join(root, "packages", "a2ui", "src", "a2ui.js"))};
 import * as K from ${JSON.stringify(join(root, "packages", "a2ui", "src", "kernel.js"))};
 const d = { a: 1 }; R.setAt(d, "/", { x: 1 });
+const self = { a: 1 }; R.setAt(self, "/", self);
+const keep = { a: 1 }; R.setAt(keep, "/", JSON.parse('{"__proto__":{"p":1},"ok":2}')); R.setAt(keep, "/", { "": 1 }); R.setAt(keep, "/", 3); R.setAt(keep, "a", { z: 1 });
+const out = [JSON.stringify(self), JSON.stringify(keep), Object.getPrototypeOf(keep) === Object.prototype];
+// A Surface (its apply on a stand-in, no DOM) reports a root value that isn't an object and keeps its data.
+const { readFileSync } = await import("node:fs");
+const errs = [], stand = { catalog: JSON.parse(readFileSync(${JSON.stringify(join(root, "packages", "catalogs", "dist", "a2ui.catalog.json"))}, "utf8")), data: { a: 1 }, nodes: new Map(), id: "s", onData() {}, onError(e) { errs.push(...e); }, draw() {} };
+R.Surface.prototype.apply.call(stand, { updateDataModel: { surfaceId: "s", path: "/", value: 3 } });
+out.push(JSON.stringify(stand.data), errs.length);
 const m = [{ createSurface: { surfaceId: "s", catalogId: "nowind" } }, { updateDataModel: { surfaceId: "s", path: "/b", value: 2 } }, { updateDataModel: { surfaceId: "s", path: "/", value: { a: 1 } } }];
 const bad = (u) => { try { K.fromMessages([{ updateDataModel: { surfaceId: "s", ...u } }]); return "ok"; } catch (e) { return e instanceof K.KernelError ? "refused" : "threw"; } };
-console.log(JSON.stringify([JSON.stringify(d), JSON.stringify(R.getAt(d, "/")), JSON.stringify(K.fromMessages(m).data), bad({}), bad({ path: "/", value: 3 })]));`;
-    const want = JSON.stringify(['{"x":1}', '{"x":1}', '{"a":1}', "refused", "refused"]);
+const none = K.fromMessages([{ updateDataModel: { surfaceId: "s", value: { n: 1 } } }]).data;
+console.log(JSON.stringify([JSON.stringify(d), JSON.stringify(R.getAt(d, "/")), JSON.stringify(K.fromMessages(m).data), JSON.stringify(none), bad({ path: 7 }), bad({ path: "/", value: 3 }), bad({ path: "/", value: { "": 1 } }), ...out]));`;
+    const want = JSON.stringify(['{"x":1}', '{"x":1}', '{"a":1}', '{"n":1}', "refused", "refused", "refused", '{"a":1}', '{"a":1}', true, '{"a":1}', 1]);
     let got;
     try { got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim(); } catch (e) { got = `couldn't run (${e.message.split("\n")[0]})`; }
     const tmp = mkdtempSync(join(tmpdir(), "nowind-root-"));
     try {
       const file = join(tmp, "messages.json");
-      writeFileSync(file, JSON.stringify([{ createSurface: { surfaceId: "s", catalogId: "nowind" } }, { updateDataModel: { surfaceId: "s", value: 1 } }, { updateComponents: { surfaceId: "s", components: [{ id: "root", component: "Column", children: [] }] } }]));
+      writeFileSync(file, JSON.stringify([{ createSurface: { surfaceId: "s", catalogId: "nowind" } }, { updateDataModel: { surfaceId: "s", path: 1, value: 1 } }, { updateComponents: { surfaceId: "s", components: [{ id: "root", component: "Column", children: [] }] } }]));
       got += " " + spawnSync("node", [join(root, "packages", "a2ui", "src", "cli.mjs"), file, 'add Text #t in #root text="x"'], { encoding: "utf8" }).status;
     } finally { rmSync(tmp, { recursive: true, force: true }); }
-    if (got !== want + " 2") errors.push(`packages/a2ui/src/a2ui.js: a root data update is off (${got}, not ${want} 2). Fix: keys in a2ui.js reads "/" as the root (no keys) and setAt replaces the model there; fromMessages in kernel.js replaces the data at "/" with an object and refuses a missing path or a root value that isn't an object, with a KernelError.`);
+    if (got !== want + " 2") errors.push(`packages/a2ui/src/a2ui.js: a root data update is off (${got}, not ${want} 2). Fix: keys in a2ui.js reads "/" as the root (no keys) and setAt replaces the model there only with a value rootValue accepts, reading it before it clears the model; fromMessages in kernel.js reads "/" or no path as the root, replaces the data with an object, and refuses a path that isn't a string or a root value that isn't an object of safe keys, with a KernelError.`);
   }
   return errors;
 }
@@ -306,8 +315,12 @@ console.log(JSON.stringify([JSON.stringify(d), JSON.stringify(R.getAt(d, "/")), 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["runtime reading / as the key \"\"", "packages/a2ui/src/a2ui.js", (s) => s.replace('const keys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map(', 'const keys = (path) => path.split("/").slice(1).map('), "a root data update is off"],
-  ["kernel refusing a root data update", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === "/") doc.data =', 'if (false) doc.data ='), "a root data update is off"],
-  ["kernel throwing on a missing path", "packages/a2ui/src/kernel.js", (s) => s.replace('if (typeof path !== "string") fail(`updateDataModel: give a path', 'if (false) fail(`updateDataModel: give a path'), "a root data update is off"],
+  ["kernel refusing a root data update", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === undefined || path === "/") doc.data =', 'if (false) doc.data ='), "a root data update is off"],
+  ["kernel refusing a missing path", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === undefined || path === "/")', 'if (path === "/")'), "a root data update is off"],
+  ["runtime root replace that clears before it reads", "packages/a2ui/src/a2ui.js", (s) => s.replace("const next = Object.entries(value);\n    for (const k of Object.keys(data)) delete data[k];", "for (const k of Object.keys(data)) delete data[k];\n    const next = Object.entries(value);"), "a root data update is off"],
+  ["runtime root taking a prototype's key", "packages/a2ui/src/a2ui.js", (s) => s.replace('!Object.keys(value).some((k) => k === "" || UNSAFE.has(k))', "true"), "a root data update is off"],
+  ["runtime root taken by a path with no slash", "packages/a2ui/src/a2ui.js", (s) => s.replace('else if (path === "/" && rootValue(value))', "else if (rootValue(value))"), "a root data update is off"],
+  ["Surface taking a root value that isn't an object", "packages/a2ui/src/a2ui.js", (s) => s.replace('else if (message.updateDataModel.path === "/" && !rootValue(message.updateDataModel.value)) errors.push(', "else if (false) errors.push("), "a root data update is off"],
   ["table cells sorted as plain text", "packages/components/lib/chart-geometry.mjs", (s) => s.replace("if (x !== null && y !== null) return x - y;", ""), "sorts its cells out of order"],
   ["runtime data path that reaches Object.prototype", "packages/a2ui/src/a2ui.js", (s) => s.replace("!keys(path).some((k) => UNSAFE.has(k))", "true"), "a data path reaches an object's prototype"],
   ["WebMCP act applies a message the catalog rejects", "packages/a2ui/src/bridge.js", (s) => s.replace("if (!dryRun && ok) for", "if (!dryRun) for"), "the WebMCP bridge doesn't do what its tools promise"],
