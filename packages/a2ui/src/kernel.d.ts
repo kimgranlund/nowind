@@ -18,6 +18,8 @@ export interface Diff {
   data: { path: string; before: unknown; after: unknown }[];
 }
 export interface Settings { proposeAbove?: number }
+/** A lint step: true for the studio's composition rules, or a function from a surface to its problems. */
+export type Lint = boolean | ((doc: SurfaceDoc) => string[]) | null;
 export type Caller = "person" | "agent";
 export interface Result {
   status: "applied" | "planned" | "proposed" | "refused";
@@ -38,15 +40,19 @@ export const DEFAULTS: Required<Settings>;
 export class KernelError extends Error {}
 export function parse(line: string): Step;
 export function print(step: Step): string;
+/** The JSON pointer segment of one data key: ~ as ~0, / as ~1, so a path names it as one key. */
+export function escapeKey(key: string): string;
 export function applyStep(doc: SurfaceDoc, step: Step, catalog?: Catalog | null): { doc: SurfaceDoc; inverse: Step[]; touched: string[] };
 export function checkDoc(doc: SurfaceDoc, catalog?: Catalog | null): string[];
 export function schemaErrors(doc: SurfaceDoc, catalog: Catalog, ids?: string[]): string[];
 export function diff(before: SurfaceDoc, after: SurfaceDoc): Diff;
 export function size(diff: Diff): number;
 export function decide(caller: Caller, diff: Diff, settings?: Settings): { verdict: "direct" | "propose"; reason: string };
-export function run(doc: SurfaceDoc, input: string | Step | (string | Step)[], options?: { catalog?: Catalog | null; caller?: Caller; plan?: boolean; settings?: Settings; why?: string }): Result;
+export function run(doc: SurfaceDoc, input: string | Step | (string | Step)[], options?: { catalog?: Catalog | null; caller?: Caller; plan?: boolean; settings?: Settings; why?: string; lint?: Lint }): Result;
+/** The studio's composition rules past the catalog (the shell, the page model, tables, the navbar, Stats, charts, titles, bound data): one sentence per problem. */
+export function composition(doc: SurfaceDoc): string[];
 export class Session {
-  constructor(doc: SurfaceDoc, options?: { catalog?: Catalog | null; settings?: Settings });
+  constructor(doc: SurfaceDoc, options?: { catalog?: Catalog | null; settings?: Settings; lint?: Lint });
   doc: SurfaceDoc;
   history: { why?: string; steps: Step[]; inverse: Step[] }[];
   proposals: ({ steps: Step[]; diff: Diff; reason: string } | null)[];
@@ -56,5 +62,7 @@ export class Session {
   redo(): { why?: string; steps: Step[] } | null;
   script(): string;
 }
+/** The steps (remove, put, data) that take one surface to another; each carries why when one is given. */
+export function transition(before: SurfaceDoc, after: SurfaceDoc, why?: string): Step[];
 export function fromMessages(messages: object[]): SurfaceDoc;
 export function toMessages(doc: SurfaceDoc): object[];

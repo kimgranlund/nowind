@@ -13,9 +13,12 @@
 // surface is checked at the end (ids, root, every child id a component), and any error leaves the surface as it was.
 // plan runs it and keeps nothing; a caller "agent" whose change touches more than proposeAbove components gets a
 // proposal, the surface unchanged, which a person accepts by running its steps. Every applied transaction keeps its
-// inverse, so a Session undoes and redoes whole transactions, labelled with their why.
+// inverse, so a Session undoes and redoes whole transactions, labelled with their why. lint adds the studio's
+// composition rules (composition): a transaction that adds a problem is refused.
 import { validate } from "../../components/lib/schema.mjs";
 import { childIds } from "../../components/lib/render.mjs";
+// A component's child ids, read as the runtime does, with a children that isn't a list read as none (checkDoc names it).
+const childrenOf = (c) => childIds(c.children === undefined || Array.isArray(c.children) ? c : { ...c, children: undefined });
 
 export const OPS = {
   add: { effect: "edit", inverse: "remove", spelling: "add <Component> #<id> [in #<parent> [at <n>]] [key=value …]" },
@@ -23,13 +26,16 @@ export const OPS = {
   move: { effect: "edit", inverse: "move", spelling: "move #<id> in #<parent> [at <n>]  |  move #<id> out" },
   remove: { effect: "destructive", inverse: "put", spelling: "remove #<id>" },
   put: { effect: "edit", inverse: "put", spelling: "put <component JSON>" },
-  data: { effect: "edit", inverse: "data", spelling: "data /<path>=value  |  data /<path>" },
+  data: { effect: "edit", inverse: "data", spelling: "data /<path>=value  |  data /<path>  (quote a path with anything but ASCII letters, digits and _~.-/:@$ in it: data \"/a b\"=1)" },
 };
 export const DEFAULTS = { proposeAbove: 12 };
 
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const fail = (msg) => { throw new KernelError(msg); };
 export class KernelError extends Error {}
+
+// A why on one line: a script holds a step a line, so a newline in a why would end it.
+const oneLine = (why) => (why == null ? why : String(why).replace(/\s+/g, " ").trim() || undefined);
 
 // ---- Text: one line per step ----------------------------------------------------------------------------------------
 
@@ -42,7 +48,7 @@ function tokens(line) {
     if (quote) { cur += ch; if (ch === "\\") cur += line[++i] ?? ""; else if (ch === '"') quote = false; continue; }
     if (ch === '"') { quote = true; cur += ch; continue; }
     if (ch === "{" || ch === "[") depth++;
-    if (ch === "}" || ch === "]") depth--;
+    if ((ch === "}" || ch === "]") && --depth < 0) fail(`a ${ch} closes nothing in: ${line}`);
     if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; continue; }
     cur += ch;
   }
@@ -71,7 +77,8 @@ const value = (text) => {
   if (text.startsWith("@/")) return { path: text.slice(1) };
   try { return JSON.parse(text); } catch { return text; }  // a bare word is a string: variant=primary
 };
-const show = (v) => (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v.path === "string" ? `@${v.path}` : JSON.stringify(v));
+// A value as text: a binding to a plain path as @/path, any other (a path with a space, say) as its JSON object.
+const show = (v) => (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 1 && typeof v.path === "string" && PLAIN_PATH.test(v.path) ? `@${v.path}` : JSON.stringify(v));
 const id = (t, what) => (/^#[A-Za-z0-9_-]+$/.test(t || "") ? t.slice(1) : fail(`${what} must be #id (letters, digits, _ and -), not ${t ?? "nothing"}`));
 const pairs = (toks, op) => Object.fromEntries(toks.map((t) => {
   const eq = t.indexOf("=");
@@ -84,7 +91,34 @@ const place = (toks, op) => {
   return out;
 };
 
+// A data step's path as text: bare when it holds only plain characters, else a JSON string, so a key with a space, an
+// =, a quote, a bracket or " -- " in it reads back as itself.
+const PLAIN_PATH = /^\/[A-Za-z0-9_~.\-/:@$]*$/;
+const showPath = (path) => (PLAIN_PATH.test(path) ? path : JSON.stringify(path));
+// A data line, read from its text rather than its tokens, so the path keeps every character it holds.
+function parseData(line) {
+  const at = whyAt(line + " ");
+  const body = (at < 0 ? line : line.slice(0, at)).slice(4).trim(), why = at < 0 ? undefined : line.slice(at + 4).trim() || undefined;
+  let path, rest;
+  if (body.startsWith('"')) {
+    const m = body.match(/^"(?:[^"\\]|\\.)*"/) || fail(`data: the quoted path is never closed in: ${line}`);
+    try { path = JSON.parse(m[0]); } catch { fail(`data: the quoted path isn't a JSON string in: ${line}`); }
+    rest = body.slice(m[0].length).trim();
+  } else {
+    const eq = body.indexOf("=");
+    [path, rest] = eq < 0 ? [body, ""] : [body.slice(0, eq).trim(), body.slice(eq)];
+    if (path.startsWith("/") && !PLAIN_PATH.test(path)) fail(`data: quote a path that holds anything but ASCII letters, digits and _~.-/:@$, as in data "/a b"=1, not ${path}`);
+  }
+  if (!path.startsWith("/")) fail(`data: the path starts with /, as in data /contact/name="Ada", not ${path || "nothing"}`);
+  if (rest && !rest.startsWith("=")) fail(`data: write data /path=value or data /path, not ${line}`);
+  if (rest) tokens(rest.slice(1));  // a value's quotes and brackets close, as in every other command, so the why isn't swallowed
+  const step = { op: "data", args: rest ? { path, value: value(rest.slice(1).trim()) } : { path } };
+  if (why) step.why = why;
+  return step;
+}
+
 export function parse(line) {
+  if (/^data(\s|$)/.test(line.trim())) return parseData(line.trim());
   const { toks, why } = splitWhy(line.trim());
   const [op, ...rest] = toks;
   if (!OPS[op]) fail(`unknown command ${op ?? "(empty)"}: use one of ${Object.keys(OPS).join(", ")}. For example: add Button #send in #root label="Send"`);
@@ -109,12 +143,6 @@ export function parse(line) {
     let c;
     try { c = JSON.parse(rest.join(" ")); } catch { fail('put: give the whole component as JSON: put {"id":"send","component":"Button","label":"Send"}'); }
     step.args = { component: c };
-  } else if (op === "data") {
-    const t = rest.join(" ");
-    const eq = t.indexOf("=");
-    const path = eq < 0 ? t : t.slice(0, eq);
-    if (!path.startsWith("/")) fail(`data: the path starts with /, as in data /contact/name="Ada", not ${path || "nothing"}`);
-    step.args = eq < 0 ? { path } : { path, value: value(t.slice(eq + 1)) };
   }
   if (why) step.why = why;
   return step;
@@ -130,36 +158,168 @@ export function print(step) {
   else if (step.op === "move") line = a.parent ? `move #${a.id}${pos(a)}` : `move #${a.id} out`;
   else if (step.op === "remove") line = `remove #${a.id}`;
   else if (step.op === "put") line = `put ${JSON.stringify(a.component)}`;
-  else if (step.op === "data") line = "value" in a ? `data ${a.path}=${show(a.value)}` : `data ${a.path}`;
+  else if (step.op === "data") line = "value" in a ? `data ${showPath(a.path)}=${show(a.value)}` : `data ${showPath(a.path)}`;
   else fail(`unknown op ${step.op}`);
-  return step.why ? `${line} -- ${step.why}` : line;
+  const why = oneLine(step.why);
+  return why ? `${line} -- ${why}` : line;
+}
+
+// ---- Composition --------------------------------------------------------------------------------------------------
+
+// The composition rules the studio holds a surface to, past the catalog's schemas: what reads well on a phone and keeps
+// the page model. Each problem is a sentence saying what to change. run() applies them with lint: true, refusing a
+// transaction that adds one; the playground gateway's checkSurface applies them to every surface the studio draws.
+export function composition(input) {
+  return findings(input).map((f) => f.text);
+}
+// Each problem with its key, the rule and the subject (an id, ids or a path) it is about, so lint knows a problem
+// that was there before by its key, whatever values its sentence quotes.
+function findings(input) {
+  // parts, where a rule counts them (a navbar's labelled buttons, a grid's headline Stats): the problem is new when
+  // they aren't among the ones it had, so a worse version is refused and a lesser or reordered one isn't.
+  const problems = [], add = (rule, subject, ...rest) => { const text = rest.pop(), parts = rest[0] || []; problems.push({ key: `${rule} ${subject}`, parts, text }); };
+  if (!input || !Array.isArray(input.components)) return problems;
+  // A shell is read on a phone too: beside the region that grows, a column region that always shows squeezes it, so
+  // each says when it shows (wide: a sidebar, wider: a side panel) and below @lg one column fills the screen.
+  for (const c of input.components) {
+    const cols = childrenOf(c).map((id) => input.components.find((x) => x.id === id)).filter((x) => x && /^region$/i.test(x.component) && x.direction === "column");
+    if (cols.length < 2) continue;
+    for (const r of cols) if (r.width !== "grow" && (r.show ?? "always") === "always") add("shell-column", r.id, `${r.id}: a column region beside another always shows and squeezes the shell on a phone; give it show: "wide" (a sidebar) or "wider" (a side panel), or make it the one with width: "grow"`);
+  }
+  const byId = new Map(input.components.map((c) => [c.id, c]));
+  // The page model: a page is Sections (bands) stacked with no gap, each holding Containers (width, gutter and the space
+  // above and below), which hold the content. A gap between bands, or content straight in a band, loses the gutter.
+  for (const c of input.components) {
+    const kids = childrenOf(c).map((id) => byId.get(id)).filter(Boolean);
+    if (/^section$/i.test(c.component)) { for (const k of kids) if (!/^container$/i.test(k.component)) add("section-holds", `${c.id} ${k.id}`, `${c.id}: a Section is a band and holds Containers, but ${k.id} is a ${k.component}; put it in a Container (width default, or text for a heading or an article)`); }
+    else if (kids.length > 1 && kids.every((k) => /^section$/i.test(k.component)) && (c.gap ?? "sm") !== "none") add("sections-gap", c.id, `${c.id}: Sections stack with no gap (their Containers' padding is the rhythm), but ${c.id} has gap ${c.gap ?? "sm"}; give it gap none`);
+    else if (/^container$/i.test(c.component)) { for (const k of kids) if (/^(section|container)$/i.test(k.component)) add("container-holds", `${c.id} ${k.id}`, `${c.id}: a Container holds content, but ${k.id} is a ${k.component}; put Sections side by side under the page's root and Containers side by side in their Section`); }
+  }
+  // A table read on a phone: a primary column only means something with stack. Without stack, more than three text
+  // columns squeeze a phone (a checkbox column and end-aligned figures are narrow), so does a column of long text (a
+  // subject) beside two others, and two or more wide columns hide
+  // that much of each row there: stack the rows instead, so every column shows.
+  const longText = (t) => { const i = t.columns.findIndex((k) => k && !k.wide && !k.child && k.align !== "end" && (t.rows || []).some((row) => Array.isArray(row) && typeof row[t.columns.indexOf(k)] === "string" && row[t.columns.indexOf(k)].length > 24)); return i >= 0 ? t.columns[i].label || `column ${i + 1}` : ""; };
+  for (const c of input.components.filter((x) => /^table$/i.test(x.component) && Array.isArray(x.columns))) {
+    if (c.stack) continue;
+    const cols = c.columns.filter(Boolean), text = cols.filter((k) => !k.wide && !k.child && k.align !== "end"), hidden = cols.filter((k) => k.wide);
+    if (cols.some((k) => k.primary)) add("table-primary", c.id, `${c.id}: a primary column only takes effect with stack: true; give the table stack: true, so a phone shows that cell first and the others as a line under it`);
+    else if (text.length > 3) add("table-columns", c.id, `${c.id}: ${text.length} text columns squeeze a phone; give the table stack: true and mark the column a phone shows first primary (a subject, a name), or mark the ones a phone can do without wide`);
+    else if (cols.filter((k) => !k.wide).length > 2 && longText(c)) add("table-long-text", c.id, `${c.id}: ${longText(c)} holds text that wraps to several lines in a phone's column beside ${cols.filter((k) => !k.wide).length - 1} others; give the table stack: true and mark that column primary, so it gets a line of its own there`);
+    else if (hidden.length > 1) add("table-wide", c.id, `${c.id}: ${hidden.map((k) => k.label).join(" and ")} are wide, so a phone loses them; give the table stack: true and mark the column a phone shows first primary, so every column shows there, or keep one wide`);
+  }
+  // A navbar on a phone holds its menu, its wordmark and one labelled button; a second labelled action overflows it.
+  for (const c of input.components.filter((x) => /^navbar$/i.test(x.component))) {
+    const labelled = childrenOf(c).map((id) => byId.get(id)).filter((k) => k && /^button$/i.test(k.component) && k.label);
+    if (labelled.length > 1) add("navbar-buttons", c.id, labelled.map((x) => x.id), `${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
+  }
+  // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
+  for (const c of input.components) {
+    if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;
+    const kids = childrenOf(c).map((id) => byId.get(id));
+    for (let i = 0; i + 1 < kids.length; i++) if (/^text$/i.test(kids[i]?.component) && kids[i].variant === "title" && /^text$/i.test(kids[i + 1]?.component) && kids[i + 1].variant === "supporting")
+      add("title-group", `${kids[i].id} ${kids[i + 1].id}`, [], `${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
+  }
+  // A chart that is a widget's body runs to the widget's edges under the widget's own header: it takes no caption of
+  // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
+  // large widget the full size, so its axis labels show. A range chart is rows, and sits in the inset like a list.
+  // The chart may sit anywhere under the widget (in a Column with its figure): walk the widget's whole subtree.
+  const under = (w) => { const out = [], seen = new Set(); const go = (id) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); out.push(c); childrenOf(c).forEach(go); }; childrenOf(w).forEach(go); return out; };
+  for (const w of input.components.filter((c) => /^widget$/i.test(c.component))) {
+    for (const c of under(w)) {
+      if (!c || !/^chart$/i.test(c.component)) continue;
+      if (c.caption !== false) add("widget-chart-caption", c.id, `${c.id}: a chart in a widget takes caption: false; the widget's title names it`);
+      if (c.kind === "range") continue;  // a range chart is rows of text, laid in the widget's inset like any list
+      if (c.frame !== "flush") add("widget-chart-frame", c.id, `${c.id}: a chart in a widget takes frame: "flush", so its labels step in to the widget's padding`);
+      if (w.body !== "bleed") add("widget-body", w.id, `${w.id}: a widget whose body is a chart takes body: "bleed", so the chart runs to its edges`);
+      if (w.size === "large" && (c.size ?? "full") !== "full") add("widget-chart-size", c.id, `${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
+    }
+  }
+  // Stats are compact: three or more in a responsive Grid stacked one per row leave a phone a column of mostly empty
+  // cards before the content, so they sit two to a row there.
+  for (const g of input.components.filter((c) => /^grid$/i.test(c.component) && c.responsive !== false && (c.phone ?? "1") === "1")) {
+    const kids = childrenOf(g).map((id) => byId.get(id)).filter(Boolean);
+    if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component) && k.size !== "headline")) add("stats-per-row", g.id, `${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
+  }
+  // A headline Stat is large with no card: a phone gives it a full row, and its value stays short.
+  // Stats two to a row on a phone have about 15 characters of line: a longer label or note wraps, leaving a word alone
+  // and the cards in a row uneven. A note most Stats in the Grid repeat says nothing a heading can't say once.
+  for (const g of input.components.filter((c) => /^grid$/i.test(c.component))) {
+    const stats = childrenOf(g).map((id) => byId.get(id)).filter((k) => k && /^stat$/i.test(k.component));
+    if (stats.length < 2) continue;
+    const notes = stats.map((k) => k.note).filter((n) => typeof n === "string");
+    const counts = new Map(); for (const n of notes) counts.set(n, (counts.get(n) ?? 0) + 1);
+    const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0] ?? [];
+    if (times >= 3 && times * 2 > stats.length) add("stats-note", g.id, `${g.id}: ${times} of its ${stats.length} Stats repeat the note "${common}"; drop it from the Stats and say it once, in the supporting line under the heading, or give each Stat its own comparison (vs. 2.03M)`);
+    const loud = stats.filter((k) => k.size === "headline");
+    if (loud.length && g.phone && g.phone !== "1") add("headline-phone", g.id, loud.map((k) => k.id), `${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
+    for (const k of loud) if (typeof k.value === "string" && k.value.length > 7) add("headline-value", k.id, `${k.id}: a headline value "${k.value}" is ${k.value.length} characters, wider than a row of four holds at its size; round it to about 7 (2.4M, $1.3M)`);
+    if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) add("stat-length", `${k.id} ${f}`, `${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
+  }
+  // A page's own title outranks its sections: when the first title on the surface (in reading order, outside a Card or
+  // Widget) is followed by other titles, it is the page's, and takes variant page (text-2xl, a level 1 heading).
+  {
+    const order = [], seen = new Set(), boxed = new Set();
+    const go = (id, inBox) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); order.push(c); if (inBox) boxed.add(id); childrenOf(c).forEach((k) => go(k, inBox || /^(card|widget|stat|modal|popover|drawer)$/i.test(c.component))); };
+    go("root", false);
+    const titles = order.filter((c) => /^text$/i.test(c.component) && (c.variant === "title" || c.variant === "page"));
+    const pageVariant = titles.some((c) => c.variant === "page") || order.some((c) => /^heading$/i.test(c.component));
+    // Titles side by side in one Row or Grid (a board's columns) are peers, not a page over its sections.
+    const parent = new Map(); for (const c of order) for (const k of childrenOf(c)) if (!parent.has(k)) parent.set(k, c.id);
+    const lanes = (id) => { const out = []; for (let p = parent.get(id); p; p = parent.get(p)) if (/^(row|grid)$/i.test(byId.get(p)?.component)) out.push(p); return out; };
+    const peers = titles.length > 1 && lanes(titles[0].id).some((g) => titles.slice(1).some((t) => lanes(t.id).includes(g)));
+    if (!pageVariant && titles.length > 1 && !boxed.has(titles[0].id) && !peers) add("page-title", titles[0].id, `${titles[0].id}: "${String(titles[0].text).slice(0, 40)}" names the page, over ${titles.length - 1} section title(s) at the same size; give it variant: "page", so the page's title outranks its sections`);
+  }
+  // A chart inside a Card sits in the card's padding already: a card frame would draw a card in a card, and flush
+  // (the insets of a widget whose body bleeds) would pad it twice. It takes frame none.
+  for (const card of input.components.filter((c) => /^card$/i.test(c.component))) for (const c of under(card)) if (c && /^chart$/i.test(c.component) && (c.frame ?? "none") !== "none") add("card-chart", c.id, `${c.id}: a chart inside a Card takes frame: "none"; the card's padding is its inset (frame ${c.frame} pads it again)`);
+  // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.
+  const paths = [];
+  const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) paths.push(v.path); else Object.values(v).forEach(walk); } };
+  input.components.forEach(walk);
+  const at = (path) => pathKeys(path).reduce((o, k) => (o == null || !Object.hasOwn(o, k) ? undefined : o[k]), input.data || {});
+  for (const path of new Set(paths)) if (at(path) === undefined) add("bound-data", path, `${path} is bound but data has no starting value for it (use "" or false for an empty field)`);
+  return problems;
 }
 
 // ---- Applying ------------------------------------------------------------------------------------------------------
 
 const index = (doc) => new Map(doc.components.map((c, i) => [c.id, i]));
-const parentsOf = (doc, cid) => doc.components.filter((c) => (c.children || []).includes(cid)).map((c) => ({ parent: c.id, at: c.children.indexOf(cid) }));
+// A component's children, or none when it holds something else there (the catalog check names that).
+const kidsOf = (c) => (Array.isArray(c.children) ? c.children : []);
+const parentsOf = (doc, cid) => doc.components.filter((c) => kidsOf(c).includes(cid)).map((c) => ({ parent: c.id, at: c.children.indexOf(cid) }));
 // A data path's keys. None may name an object's prototype (__proto__, constructor, prototype): set through, one would
 // change every object in the process, not the surface's data.
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
-// Each key is a JSON pointer segment, read as the runtime reads it (keys in a2ui.js): ~1 is a slash, ~0 a tilde.
-const segments = (path) => path.split("/").filter(Boolean);
-const keysOf = (path) => segments(path).map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~")).map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
+// Each key is a JSON pointer segment, read as the runtime reads it (keys in a2ui.js): ~1 is a slash, ~0 a tilde, and
+// an empty segment an empty key, so /a//b and /a/ name the keys the runtime's getAt and setAt do. "/" alone is the
+// root, which a data step can't set or unset.
+const segments = (path) => (path === "/" ? [] : path.split("/").slice(1));
+// The path segment of one key, the inverse of keysOf's reading: ~ as ~0, then / as ~1.
+export const escapeKey = (key) => String(key).replace(/~/g, "~0").replace(/\//g, "~1");
+// A path's keys, unescaped: the one reader for data steps and composition's bound paths.
+const pathKeys = (path) => segments(path).map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"));
+const keysOf = (path) => {
+  const ks = pathKeys(path);
+  // An empty top-level key has no path of its own (/ is the root), so no step could undo it or a message carry it.
+  if (ks.length && ks[0] === "") fail(`data: an empty top-level key has no path (${path}); name the key`);
+  return ks.map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
+};
 
 function detach(doc, cid) {
-  for (const c of doc.components) if (c.children?.includes(cid)) c.children = c.children.filter((x) => x !== cid);
+  for (const c of doc.components) if (kidsOf(c).includes(cid)) c.children = c.children.filter((x) => x !== cid);
 }
 function attach(doc, cid, parent, at, catalog) {
   const p = doc.components.find((c) => c.id === parent) || fail(`no component #${parent} to put #${cid} in`);
   if (p.children === undefined && catalog && !catalog.components[p.component]?.properties?.children) fail(`#${parent} (${p.component}) holds no children; give it a slot with set or put`);
-  p.children = [...(p.children || [])];
+  p.children = [...kidsOf(p)];
   const n = at === undefined ? p.children.length : Math.min(at, p.children.length);
   p.children.splice(n, 0, cid);
 }
 function descends(doc, from, target) {
   const byId = new Map(doc.components.map((c) => [c.id, c]));
   const seen = new Set();
-  const walk = (x) => { if (x === target) return true; if (seen.has(x)) return false; seen.add(x); return childIds(byId.get(x) || {}).some(walk); };
+  const walk = (x) => { if (x === target) return true; if (seen.has(x)) return false; seen.add(x); return childrenOf(byId.get(x) || {}).some(walk); };
   return walk(from);
 }
 
@@ -233,7 +393,8 @@ export function checkDoc(doc, catalog = null) {
   const ids = new Set();
   for (const c of doc.components) { if (ids.has(c.id)) errors.push(`#${c.id} is on the surface twice`); ids.add(c.id); }
   if (doc.components.length && !ids.has("root")) errors.push("no component has id root");
-  for (const c of doc.components) for (const child of childIds(c)) if (!ids.has(child)) errors.push(`#${c.id}: child #${child} isn't a component`);
+  for (const c of doc.components) if (c.children !== undefined && !Array.isArray(c.children)) errors.push(`#${c.id}: children must be a list of ids`);
+  for (const c of doc.components) for (const child of childrenOf(c)) if (!ids.has(child)) errors.push(`#${c.id}: child #${child} isn't a component`);
   if (catalog) errors.push(...schemaErrors(doc, catalog));
   return errors;
 }
@@ -280,12 +441,15 @@ export function decide(caller, d, settings = DEFAULTS) {
 
 // A transaction: lines or steps, all or nothing. Returns {status: applied | planned | proposed | refused, doc, steps,
 // inverse, diff, errors, reason}. doc is the surface after (unchanged unless applied).
-export function run(doc, input, { catalog = null, caller = "person", plan = false, settings = DEFAULTS, why } = {}) {
+// lint (true for composition, or a function from a surface to problems) refuses a transaction whose result has a
+// problem the surface before it didn't, so a surface that already breaks a rule still takes edits that don't add one.
+export function run(doc, input, { catalog = null, caller = "person", plan = false, settings = DEFAULTS, why, lint = null } = {}) {
   const errors = [];
   let steps = [];
   for (const [n, item] of (Array.isArray(input) ? input : [input]).entries()) {
     try { steps.push(typeof item === "string" ? parse(item) : item); } catch (e) { if (!(e instanceof KernelError)) throw e; errors.push(`line ${n + 1}: ${e.message}`); }
   }
+  why = oneLine(why);
   if (why) steps = steps.map((s) => ({ ...s, why: s.why ?? why }));
   const start = { surfaceId: doc.surfaceId, components: doc.components || [], data: doc.data || {} };
   let cur = start, inverse = [];
@@ -299,6 +463,13 @@ export function run(doc, input, { catalog = null, caller = "person", plan = fals
     if (errors.length) break;
   }
   if (!errors.length) errors.push(...checkDoc(cur));
+  if (!errors.length && lint) {
+    // lint: true knows a problem by its rule and subject (findings), so an edit to a component that already has one
+    // isn't refused for it; a function's problems are compared as whole sentences.
+    const found = lint === true ? findings : (d) => lint(d).map((text) => ({ key: text, parts: [], text }));
+    const had = new Map(found(start).map((f) => [f.key, new Set(f.parts)]));
+    for (const f of found(cur)) if (!had.has(f.key) || f.parts.some((p) => !had.get(f.key).has(p))) errors.push(`lint: ${f.text}`);
+  }
   const d = diff(start, cur);
   if (errors.length) return { status: "refused", doc: start, steps, inverse: [], diff: d, errors };
   const gate = decide(caller, d, settings);
@@ -310,12 +481,12 @@ export function run(doc, input, { catalog = null, caller = "person", plan = fals
 // A session: one surface, its history of applied transactions (each with its why and inverse), undo and redo, and the
 // proposals agents left. script() is every applied step as text, which replays on a fresh session to the same surface.
 export class Session {
-  constructor(doc, { catalog = null, settings = DEFAULTS } = {}) {
-    Object.assign(this, { doc: clone(doc), catalog, settings, history: [], undone: [], proposals: [] });
+  constructor(doc, { catalog = null, settings = DEFAULTS, lint = null } = {}) {
+    Object.assign(this, { doc: clone(doc), catalog, settings, lint, history: [], undone: [], proposals: [] });
   }
   run(input, { caller = "person", plan = false, why } = {}) {
-    const r = run(this.doc, input, { catalog: this.catalog, caller, plan, settings: this.settings, why });
-    if (r.status === "applied") { this.doc = r.doc; this.history.push({ why: r.steps[0]?.why ?? why, steps: r.steps, inverse: r.inverse }); this.undone = []; }
+    const r = run(this.doc, input, { catalog: this.catalog, caller, plan, settings: this.settings, why, lint: this.lint });
+    if (r.status === "applied") { this.doc = r.doc; this.history.push({ why: oneLine(r.steps[0]?.why ?? why), steps: r.steps, inverse: r.inverse }); this.undone = []; }
     if (r.status === "proposed") r.proposal = this.proposals.push({ steps: r.steps, diff: r.diff, reason: r.reason }) - 1;
     return r;
   }
@@ -326,10 +497,11 @@ export class Session {
     return r;
   }
   undo() {
-    const t = this.history.pop();
+    const t = this.history.at(-1);
     if (!t) return null;
     const r = run(this.doc, t.inverse, { catalog: null, caller: "person" });
-    if (r.status !== "applied") fail(`undo couldn't apply: ${r.errors.join("; ")}`);
+    if (r.status !== "applied") fail(`undo couldn't apply: ${r.errors.join("; ")}`);  // the transaction stays in history
+    this.history.pop();
     this.doc = r.doc;
     this.undone.push(t);
     return t;
@@ -346,6 +518,20 @@ export class Session {
   script() { return this.history.flatMap((t) => t.steps.map(print)).join("\n"); }
 }
 
+// The steps that take one surface to another, for a door that holds whole surfaces (the studio's versions): each
+// component gone is removed, each new or changed one put whole, each top-level data key that differs set or unset.
+// Run on before, they make after (its components' order aside, which A2UI doesn't read: children do).
+export function transition(before, after, why) {
+  const was = new Map((before.components || []).map((c) => [c.id, JSON.stringify(c)])), now = new Set((after.components || []).map((c) => c.id));
+  const b = before.data || {}, a = after.data || {};
+  const steps = [
+    ...[...was.keys()].filter((id) => !now.has(id)).map((id) => ({ op: "remove", args: { id } })),
+    ...(after.components || []).filter((c) => was.get(c.id) !== JSON.stringify(c)).map((c) => ({ op: "put", args: { component: clone(c) } })),
+    ...[...new Set([...Object.keys(b), ...Object.keys(a)])].filter((k) => JSON.stringify(b[k]) !== JSON.stringify(a[k])).map((k) => (k === "" ? fail("transition: an empty top-level data key has no path (/ is the root); name the key") : k)).map((k) => ({ op: "data", args: Object.hasOwn(a, k) ? { path: `/${escapeKey(k)}`, value: clone(a[k]) } : { path: `/${escapeKey(k)}` } })),
+  ];
+  return why ? steps.map((s) => ({ ...s, why })) : steps;
+}
+
 // A2UI messages to a surface and back.
 export function fromMessages(messages) {
   const doc = { surfaceId: null, components: [], data: {} };
@@ -358,5 +544,6 @@ export function fromMessages(messages) {
 }
 export function toMessages(doc) {
   const surfaceId = doc.surfaceId;
-  return [{ createSurface: { surfaceId, catalogId: "nowind" } }, ...Object.entries(doc.data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${k}`, value } })), { updateComponents: { surfaceId, components: doc.components } }];
+  if (Object.hasOwn(doc.data || {}, "")) fail("toMessages: an empty top-level data key has no path (/ is the root); name the key");
+  return [{ createSurface: { surfaceId, catalogId: "nowind" } }, ...Object.entries(doc.data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${escapeKey(k)}`, value } })), { updateComponents: { surfaceId, components: doc.components } }];
 }

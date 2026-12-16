@@ -70,9 +70,9 @@ export const SECTIONS = [
     ["Blocks", [...[...[...[["docs/blocks-index.html", "All blocks"]], ...BLOCKS.map((x) => [`docs/b-${x["slug"]}.html`, x["name"]])], ...[["docs/widgets-index.html", "All widgets"]]], ...WIDGETS.map((x) => [`docs/w-${x["slug"]}.html`, x["name"]])]],
     ["Specimen", [["specimen.html", "Tokens"], ["utilities.html", "Utilities demo"]]],
     ["Classes", [["docs/classes.html", "Regular"], ["docs/roles.html", "Roles"]]],
-    ["Playground", [["playground/index.html", "All demos"], ["playground/agent-chat/index.html", "Agent chat"], ["playground/a2ui/index.html", "A2UI surface"], ["playground/geometry/index.html", "Geometry jig"], ["playground/studio/index.html", "Design studio"]]],
+    ["Playground", [["playground/index.html", "All demos"], ["playground/agent-chat/index.html", "Agent chat"], ["playground/a2ui/index.html", "A2UI surface"], ["playground/bridge/index.html", "WebMCP bridge"], ["playground/geometry/index.html", "Geometry jig"], ["playground/studio/index.html", "Design studio"]]],
 ];
-export const HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html", "playground/index.html", "playground/agent-chat/index.html", "playground/a2ui/index.html", "playground/geometry/index.html", "playground/studio/index.html"];
+export const HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html", "playground/index.html", "playground/agent-chat/index.html", "playground/a2ui/index.html", "playground/bridge/index.html", "playground/geometry/index.html", "playground/studio/index.html"];
 // A site path (as the URLs under /site/ name it) to its file on disk: the two /site/ mounts of apps/mounts.mjs.
 export function site_file(path) {
   if (path.startsWith("playground/")) {
