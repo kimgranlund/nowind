@@ -1,0 +1,51 @@
+name: Lane
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: lane-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # The required check lane (.github/rulesets/main.json): reads the PR's live state, not the event's copy, so an edit or
+  # a label after the event still counts, and decides with tooling/checks/lane.mjs (AGENTS.md, Lanes and merging).
+  lane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the PR as it is now
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          page=1
+          : > "$RUNNER_TEMP/files.txt"
+          while :; do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename' > "$RUNNER_TEMP/page.txt"
+            test -s "$RUNNER_TEMP/page.txt" || break
+            cat "$RUNNER_TEMP/page.txt" >> "$RUNNER_TEMP/files.txt"
+            page=$((page + 1))
+          done
+
+      - name: Decide
+        id: decide
+        run: node tooling/checks/lane.mjs "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/files.txt"
+
+      - name: Mark what needs the owner
+        if: always() && steps.decide.outputs.human != ''
+        run: |
+          if [ "${{ steps.decide.outputs.human }}" = "true" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=needs-human" > /dev/null
+          else
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/needs-human" > /dev/null 2>&1 || true
+          fi
