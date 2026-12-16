@@ -3,11 +3,14 @@
 // answer to it. Every frame has its own chat thread (chat.js's root.chat), and threads run in parallel: selecting a
 // frame shows its thread, and with nothing selected the chat is the board's, whose drawings each become a new frame.
 // A frame's name shows its thread's state (working, an error, or what its checks found). Inside a frame, Inspect picks
-// components, and the next message changes only those. Each frame keeps its last versions (undo) and can be duplicated.
+// components, and the next message changes only those. Each frame keeps its last versions and can be duplicated: its
+// history is a surface kernel Session (packages/a2ui/src/kernel.js), each version a transaction with its why (what was
+// asked), so undo, redo and the kept history are the kernel's, in the form nowind-surface prints.
 // The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the toolbar), and it
 // is kept in localStorage, threads included, so a reload keeps your frames and their conversations.
 import { loadCatalog } from "../../../packages/a2ui/src/a2ui.js";
 import { render } from "../../../packages/components/lib/render.mjs";
+import { Session, run, transition, fromMessages, toMessages, print, parse, escapeKey } from "../../../packages/a2ui/src/kernel.js";
 
 const board = document.querySelector("[data-board]");
 const world = board.querySelector("[data-world]");
@@ -29,7 +32,7 @@ const chat = chatEl.chat;
 const view = { x: 120, y: 120, z: 0.5 };
 let frames = [], selected = null, tool = "move", seq = 0, space = false;
 const uid = () => Math.random().toString(36).slice(2, 10);
-const current = (f) => f.versions[f.v] || null;
+const current = (f) => f.messages || null;
 
 // The view: the world moves and scales under the board; the dot grid follows it.
 function paintView() {
@@ -74,7 +77,7 @@ function reveal(f) {
 
 // A frame: its name and state above it, a box that shows selection, the canvas page inside, and a shield over an
 // unselected frame so a click selects it rather than pressing what it shows.
-function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, versions = [], v = -1, origin = "empty", from = "frame", surfaceId = null, key = uid() }) {
+function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, kept = null, origin = "empty", from = "frame", surfaceId = null, key = uid() }) {
   const id = ++seq;
   const el = document.createElement("article");
   el.className = "absolute flex flex-col";
@@ -90,9 +93,9 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ve
       <div data-shield class="absolute inset-0"></div>
     </div>`;
   world.append(el);
-  if (v < 0) v = versions.length - 1;
-  const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, versions, v, origin, from, surfaceId,
+  const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, start: null, session: null, messages: null, origin, from, surfaceId,
     errors: [], found: [], fresh: false, rounds: 0, awaiting: false, picked: [], inspecting: false };
+  if (kept) restoreVersions(frame, kept);
   const iframe = el.querySelector("iframe");
   frame.ready = new Promise((resolve) => {
     const done = () => iframe.contentWindow?.canvasReady && resolve(iframe.contentWindow);
@@ -230,15 +233,17 @@ function paintProps() {
   const f = selected;
   for (const c of document.querySelectorAll("[data-frame-props] select, [data-frame-props] button")) c.disabled = !f || (c.matches("[data-export], [data-inspect]") && !current(f));
   const label = $("[data-version-label]");
-  label.hidden = !f || f.versions.length < 2;
+  const [n, of] = f ? position(f) : [0, 0];
+  label.hidden = !f || of < 2;
   if (f) {
     $("[data-frame-width]").value = String(f.width);
     $("[data-frame-scheme]").value = f.scheme;
     $("[data-frame-tier]").value = f.tier;
     $("[data-inspect]").setAttribute("aria-pressed", String(f.inspecting));
-    $('[data-version="prev"]').disabled = f.v <= 0;
-    $('[data-version="next"]').disabled = f.v >= f.versions.length - 1;
-    label.textContent = `v${f.v + 1} of ${f.versions.length}`;
+    $('[data-version="prev"]').disabled = n <= 1;
+    $('[data-version="next"]').disabled = n >= of;
+    label.textContent = `v${n} of ${of}`;
+    label.title = f.session?.history.at(-1)?.why || "";
   }
 }
 
@@ -283,14 +288,46 @@ function addFrame(opts, { focus = true } = {}) {
   save();
   return f;
 }
-function pushVersion(f, messages) {
-  f.versions = [...f.versions.slice(0, f.v + 1), messages].slice(-VERSIONS);
-  f.v = f.versions.length - 1;
+// A frame's versions are its kernel Session: the first drawing is the start, each later one a transaction from the
+// version before (transition: the components removed and put, the data keys set) whose why is what was asked. Past
+// VERSIONS, the oldest transaction folds into the start. A surface the kernel can't read starts the history over.
+const sync = (f) => { f.messages = f.session ? toMessages({ ...f.session.doc, surfaceId: f.surfaceId }) : null; };
+const position = (f) => (f.session ? [f.session.history.length + 1, f.session.history.length + f.session.undone.length + 1] : [0, 0]);
+function pushVersion(f, messages, why = "") {
+  let doc = null;
+  try { doc = fromMessages(messages); } catch (e) { console.warn("studio: the kernel can't read this surface, so its history starts over", e); }
+  if (doc && f.session) {
+    let r;
+    try { r = f.session.run(transition(f.session.doc, { ...doc, surfaceId: f.session.doc.surfaceId }), { why: why || "a new drawing" }); } catch (e) { r = { status: "refused", errors: [e.message] }; }
+    if (r.status !== "applied") doc = null, console.warn("studio: the kernel refused the new version, so its history starts over", r.errors);
+    while (doc && f.session.history.length >= VERSIONS) f.start = run(f.start, f.session.history.shift().steps).doc;
+  }
+  if (doc && !f.session) { f.start = doc; f.session = new Session(doc); }
+  if (doc) try { sync(f); return; } catch {}  // a surface the kernel can't spell back (an empty data key) is kept as it came
+  f.start = null; f.session = null; f.messages = messages;
+}
+// The kept form of a frame's versions, as the kernel spells them: the start surface, then each transaction applied
+// (history) and each undone one (undone, the next redo last) as {why, steps}, every step a nowind-surface command line.
+const keepVersions = (f, all) => (!f.session ? (f.messages ? { messages: f.messages } : null)
+  : all ? { start: f.start, history: f.session.history.map(({ why, steps }) => ({ why, steps: steps.map(print) })), undone: f.session.undone.map(({ why, steps }) => ({ why, steps: steps.map(print) })) }
+    : { start: f.session.doc, history: [], undone: [] });
+function restoreVersions(f, kept) {
+  try {
+    if (kept.start) {
+      f.start = kept.start;
+      f.session = new Session(kept.start);
+      for (const t of [...kept.history, ...[...kept.undone].reverse()]) { const r = f.session.run(t.steps.map(parse), { why: t.why }); if (r.status !== "applied") throw new Error(r.errors.join("; ")); }
+      for (let i = 0; i < kept.undone.length; i++) f.session.undo();
+      sync(f);
+    } else if (kept.messages) pushVersion(f, kept.messages);
+  } catch (e) {  // the start survives a history that doesn't replay, so the frame isn't left empty
+    console.warn("studio: a frame's kept history didn't replay, so it opens at its first version", e);
+    try { f.start = kept.start; f.session = new Session(kept.start); sync(f); } catch { f.session = null; f.messages = null; }
+  }
 }
 function stepVersion(f, d) {
-  const v = Math.max(0, Math.min(f.versions.length - 1, f.v + d));
-  if (v === f.v) return;
-  f.v = v;
+  if (!f.session || !(d < 0 ? f.session.undo() : f.session.redo())) return;
+  sync(f);
   f.picked = [];
   f.scopeFound = [];
   paintProps();
@@ -301,7 +338,7 @@ function duplicate(f) {
   const messages = current(f);
   const surfaceId = messages ? `${f.surfaceId}-copy-${uid().slice(0, 4)}` : null;
   const copy = messages && JSON.parse(JSON.stringify(messages).replaceAll(`"surfaceId":${JSON.stringify(f.surfaceId)}`, `"surfaceId":${JSON.stringify(surfaceId)}`));
-  addFrame({ x: f.x + f.width + GAP, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: `${f.name} copy`, versions: copy ? [copy] : [], origin: "copy", surfaceId });
+  addFrame({ x: f.x + f.width + GAP, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: `${f.name} copy`, kept: copy ? { messages: copy } : null, origin: "copy", surfaceId });
 }
 
 // The agent's surfaces: a frame's thread draws into its frame; the board's thread draws a new frame for each surface,
@@ -316,8 +353,8 @@ board.addEventListener("nowind:surface", (e) => {  // chat.js sends it to the pa
   f.scopeFound = f.scope ? scopeFindings(f.scope, d.messages) : [];
   f.scope = null;
   if (!f.scopeFound.length) f.scopeBase = null;
-  pushVersion(f, d.messages);
   Object.assign(f, { surfaceId: d.surfaceId, fresh: true });
+  pushVersion(f, d.messages, chat.asked(d.thread).replace(/\s+/g, " ").slice(0, 160));  // the thread that drew it: the frame's, or the board's
   // A pick stays while its components are still there, so a follow-up message changes the same part.
   const left = new Set(partsOf(d.messages).components.map((c) => c.id));
   f.picked = f.picked.filter((id) => left.has(id));
@@ -346,7 +383,8 @@ chatEl.addEventListener("nowind:reveal", (e) => {
 // names other components, children or a named slot).
 const partsOf = (messages) => {
   const components = messages?.find((m) => m.updateComponents)?.updateComponents.components || [];
-  const data = Object.fromEntries((messages || []).filter((m) => m.updateDataModel && /^\/[^/]+$/.test(m.updateDataModel.path)).map((m) => [m.updateDataModel.path.slice(1), m.updateDataModel.value]));
+  // A top-level key's path is one JSON pointer segment: ~1 a slash, ~0 a tilde, as the kernel writes them.
+  const data = Object.fromEntries((messages || []).filter((m) => m.updateDataModel && /^\/[^/]+$/.test(m.updateDataModel.path)).map((m) => [m.updateDataModel.path.slice(1).replace(/~1/g, "/").replace(/~0/g, "~"), m.updateDataModel.value]));
   return { components, data };
 };
 const kidsOf = (components) => {
@@ -403,7 +441,7 @@ insert.insertAdjacentHTML("beforeend", group("Blocks", Object.entries(lib.catalo
   + group("Components", Object.keys(lib.catalog.components).filter((n) => lib.contracts[n]?.examples?.length).sort().map((n) => [`component:${n}`, n])));
 function treeSurface(kind, id, surfaceId) {
   const p = lib.catalog[kind][id];
-  return [{ createSurface: { surfaceId, catalogId: "nowind" } }, ...Object.entries(p.data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${k}`, value } })), { updateComponents: { surfaceId, components: p.components } }];
+  return [{ createSurface: { surfaceId, catalogId: "nowind" } }, ...Object.entries(p.data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${escapeKey(k)}`, value } })), { updateComponents: { surfaceId, components: p.components } }];
 }
 function componentSurface(name, surfaceId) {
   const contract = lib.contracts[name], schema = lib.catalog.components[name], ex = contract.examples[0].props || {};
@@ -427,13 +465,13 @@ insert.addEventListener("change", () => {
   const target = selected && !current(selected) ? selected : null;
   if (target) {  // an empty frame takes the insert, and keeps its thread
     Object.assign(target, { name, surfaceId, origin: "insert" });
-    pushVersion(target, messages);
+    pushVersion(target, messages, `insert ${kind} ${id}`);
     place(target);
     select(target);
     draw(target);
     return;
   }
-  addFrame({ ...nextSpot(), width: kind === "component" ? 768 : 1280, name, versions: [messages], origin: "insert", surfaceId });
+  addFrame({ ...nextSpot(), width: kind === "component" ? 768 : 1280, name, kept: { messages }, origin: "insert", surfaceId });
 });
 
 // The selected frame's look, versions, copy and export.
@@ -610,7 +648,7 @@ function save() {
   // A thread is kept without the context the page added to each message (the frame's components, sent fresh each time).
   const lean = (id) => chat.history(id).map((m) => (m.role === "user" ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m));
   const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId,
-    versions: versions ? f.versions : f.versions.slice(f.v, f.v + 1), v: versions ? f.v : 0, history: lean(f.thread) }));
+    kept: keepVersions(f, versions), history: lean(f.thread) }));
   const state = (versions) => JSON.stringify({ view, board: lean(BOARD), frames: keep(versions) });
   try { localStorage.setItem(KEY, state(true)); saveFailed = false; return; } catch {}
   try { localStorage.setItem(KEY, state(false)); saveFailed = false; return; } catch {}
@@ -622,7 +660,8 @@ try {
     Object.assign(view, kept.view);
     if (kept.board?.length) chat.restore(BOARD, kept.board);
     for (const f of kept.frames || []) {
-      const frame = makeFrame({ ...f, versions: f.versions || (f.messages ? [f.messages] : []) });
+      // A board kept before the kernel held the versions (versions and v, or messages) comes back as its current one.
+      const frame = makeFrame({ ...f, kept: f.kept || (f.versions?.length ? { messages: f.versions[f.v ?? f.versions.length - 1] } : f.messages ? { messages: f.messages } : null) });
       if (f.history?.length) chat.restore(frame.thread, f.history);
     }
   }

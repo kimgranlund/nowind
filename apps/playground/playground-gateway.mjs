@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { childIds } from "../../packages/components/lib/render.mjs";
-import { applyStep } from "../../packages/a2ui/src/kernel.js";
+import { applyStep, escapeKey, composition } from "../../packages/a2ui/src/kernel.js";
 
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 
@@ -102,11 +102,9 @@ export function updateShape(input) {
   if (input.components !== undefined && (!Array.isArray(input.components) || input.components.some((c) => !c || typeof c !== "object" || typeof c.id !== "string"))) problems.push("components must be an array of components, each with a string id");
   if (input.remove !== undefined && (!Array.isArray(input.remove) || input.remove.some((id) => typeof id !== "string"))) problems.push("remove must be an array of ids");
   if (input.data !== undefined && (!input.data || typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
-  else for (const k of Object.keys(input.data || {})) if (!DATA_KEY.test(k) || ["__proto__", "constructor", "prototype"].includes(k)) problems.push(`data key ${JSON.stringify(k)} isn't a top-level key; name one key of the data model (no /, not empty) and give its whole value`);
+  else for (const k of Object.keys(input.data || {})) if (!k || ["__proto__", "constructor", "prototype"].includes(k)) problems.push(`data key ${JSON.stringify(k)} isn't a key the data model can hold; name one top-level key (not empty, not __proto__, constructor or prototype) and give its whole value`);
   return problems;
 }
-// A top-level data key update_ui may set: one path segment, so mergeSurface's "data /key=value" step sets that key.
-const DATA_KEY = /^[^/]+$/;
 // The surface an update_ui call makes: the base's components in their order, each replaced where the call gives it, the
 // removed ones left out, new ones after; the base's data with the call's keys set.
 export function mergeSurface(base, input) {
@@ -117,7 +115,7 @@ export function mergeSurface(base, input) {
   const steps = [
     ...[...gone].filter((id) => base.components.some((c) => c.id === id)).map((id) => ({ op: "remove", args: { id } })),
     ...(input.components || []).filter((c) => !gone.has(c.id)).map((component) => ({ op: "put", args: { component } })),
-    ...Object.entries(input.data || {}).map(([k, value]) => ({ op: "data", args: { path: `/${k}`, value } })),
+    ...Object.entries(input.data || {}).map(([k, value]) => ({ op: "data", args: { path: `/${escapeKey(k)}`, value } })),  // a key with / or ~ is one segment, escaped
   ];
   let doc = { surfaceId: input.surfaceId, components: base.components, data: { ...(base.data || {}) } };
   for (const step of steps) {
@@ -130,8 +128,8 @@ export function mergeSurface(base, input) {
   return doc;
 }
 
-// A surface passes when every component is in the catalog and matches its schema, ids are unique, root exists, and
-// every child id names a component.
+// A surface passes when every component is in the catalog and matches its schema, ids are unique, root exists, every
+// child id names a component, and it keeps the kernel's composition rules (composition in packages/a2ui/src/kernel.js).
 export function checkSurface(input, catalog) {
   const problems = [];
   if (!input || !Array.isArray(input.components)) return ["components must be an array"];
@@ -147,112 +145,15 @@ export function checkSurface(input, catalog) {
   if (!ids.has("root")) problems.push("no component has id root");
   for (const c of input.components) for (const child of childIds(c)) if (!ids.has(child)) problems.push(`${c.id}: child ${child} isn't a component`);
   if (input.data !== undefined && (typeof input.data !== "object" || Array.isArray(input.data))) problems.push("data must be an object");
-  // A shell is read on a phone too: beside the region that grows, a column region that always shows squeezes it, so
-  // each says when it shows (wide: a sidebar, wider: a side panel) and below @lg one column fills the screen.
-  for (const c of input.components) {
-    const cols = childIds(c).map((id) => input.components.find((x) => x.id === id)).filter((x) => x && /^region$/i.test(x.component) && x.direction === "column");
-    if (cols.length < 2) continue;
-    for (const r of cols) if (r.width !== "grow" && (r.show ?? "always") === "always") problems.push(`${r.id}: a column region beside another always shows and squeezes the shell on a phone; give it show: "wide" (a sidebar) or "wider" (a side panel), or make it the one with width: "grow"`);
-  }
-  const byId = new Map(input.components.map((c) => [c.id, c]));
-  // The page model: a page is Sections (bands) stacked with no gap, each holding Containers (width, gutter and the space
-  // above and below), which hold the content. A gap between bands, or content straight in a band, loses the gutter.
-  for (const c of input.components) {
-    const kids = childIds(c).map((id) => byId.get(id)).filter(Boolean);
-    if (/^section$/i.test(c.component)) { for (const k of kids) if (!/^container$/i.test(k.component)) problems.push(`${c.id}: a Section is a band and holds Containers, but ${k.id} is a ${k.component}; put it in a Container (width default, or text for a heading or an article)`); }
-    else if (kids.length > 1 && kids.every((k) => /^section$/i.test(k.component)) && (c.gap ?? "sm") !== "none") problems.push(`${c.id}: Sections stack with no gap (their Containers' padding is the rhythm), but ${c.id} has gap ${c.gap ?? "sm"}; give it gap none`);
-    else if (/^container$/i.test(c.component)) { for (const k of kids) if (/^(section|container)$/i.test(k.component)) problems.push(`${c.id}: a Container holds content, but ${k.id} is a ${k.component}; put Sections side by side under the page's root and Containers side by side in their Section`); }
-  }
-  // A table read on a phone: a primary column only means something with stack. Without stack, more than three text
-  // columns squeeze a phone (a checkbox column and end-aligned figures are narrow), so does a column of long text (a
-  // subject) beside two others, and two or more wide columns hide
-  // that much of each row there: stack the rows instead, so every column shows.
-  const longText = (t) => { const i = t.columns.findIndex((k) => k && !k.wide && !k.child && k.align !== "end" && (t.rows || []).some((row) => Array.isArray(row) && typeof row[t.columns.indexOf(k)] === "string" && row[t.columns.indexOf(k)].length > 24)); return i >= 0 ? t.columns[i].label || `column ${i + 1}` : ""; };
-  for (const c of input.components.filter((x) => /^table$/i.test(x.component) && Array.isArray(x.columns))) {
-    if (c.stack) continue;
-    const cols = c.columns.filter(Boolean), text = cols.filter((k) => !k.wide && !k.child && k.align !== "end"), hidden = cols.filter((k) => k.wide);
-    if (cols.some((k) => k.primary)) problems.push(`${c.id}: a primary column only takes effect with stack: true; give the table stack: true, so a phone shows that cell first and the others as a line under it`);
-    else if (text.length > 3) problems.push(`${c.id}: ${text.length} text columns squeeze a phone; give the table stack: true and mark the column a phone shows first primary (a subject, a name), or mark the ones a phone can do without wide`);
-    else if (cols.filter((k) => !k.wide).length > 2 && longText(c)) problems.push(`${c.id}: ${longText(c)} holds text that wraps to several lines in a phone's column beside ${cols.filter((k) => !k.wide).length - 1} others; give the table stack: true and mark that column primary, so it gets a line of its own there`);
-    else if (hidden.length > 1) problems.push(`${c.id}: ${hidden.map((k) => k.label).join(" and ")} are wide, so a phone loses them; give the table stack: true and mark the column a phone shows first primary, so every column shows there, or keep one wide`);
-  }
-  // A navbar on a phone holds its menu, its wordmark and one labelled button; a second labelled action overflows it.
-  for (const c of input.components.filter((x) => /^navbar$/i.test(x.component))) {
-    const labelled = childIds(c).map((id) => byId.get(id)).filter((k) => k && /^button$/i.test(k.component) && k.label);
-    if (labelled.length > 1) problems.push(`${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
-  }
-  // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
-  for (const c of input.components) {
-    if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;
-    const kids = childIds(c).map((id) => byId.get(id));
-    for (let i = 0; i + 1 < kids.length; i++) if (/^text$/i.test(kids[i]?.component) && kids[i].variant === "title" && /^text$/i.test(kids[i + 1]?.component) && kids[i + 1].variant === "supporting")
-      problems.push(`${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
-  }
-  // A chart that is a widget's body runs to the widget's edges under the widget's own header: it takes no caption of
-  // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
-  // large widget the full size, so its axis labels show. A range chart is rows, and sits in the inset like a list.
-  // The chart may sit anywhere under the widget (in a Column with its figure): walk the widget's whole subtree.
-  const under = (w) => { const out = [], seen = new Set(); const go = (id) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); out.push(c); childIds(c).forEach(go); }; childIds(w).forEach(go); return out; };
-  for (const w of input.components.filter((c) => /^widget$/i.test(c.component))) {
-    for (const c of under(w)) {
-      if (!c || !/^chart$/i.test(c.component)) continue;
-      if (c.caption !== false) problems.push(`${c.id}: a chart in a widget takes caption: false; the widget's title names it`);
-      if (c.kind === "range") continue;  // a range chart is rows of text, laid in the widget's inset like any list
-      if (c.frame !== "flush") problems.push(`${c.id}: a chart in a widget takes frame: "flush", so its labels step in to the widget's padding`);
-      if (w.body !== "bleed") problems.push(`${w.id}: a widget whose body is a chart takes body: "bleed", so the chart runs to its edges`);
-      if (w.size === "large" && (c.size ?? "full") !== "full") problems.push(`${c.id}: a chart in a large widget takes size: "full", so its axis labels show`);
-    }
-  }
-  // Stats are compact: three or more in a responsive Grid stacked one per row leave a phone a column of mostly empty
-  // cards before the content, so they sit two to a row there.
-  for (const g of input.components.filter((c) => /^grid$/i.test(c.component) && c.responsive !== false && (c.phone ?? "1") === "1")) {
-    const kids = childIds(g).map((id) => byId.get(id)).filter(Boolean);
-    if (kids.length > 2 && kids.every((k) => /^stat$/i.test(k.component) && k.size !== "headline")) problems.push(`${g.id}: ${kids.length} Stats one per row fill a phone with mostly empty cards; give the Grid phone: "2", so they sit two to a row there`);
-  }
-  // A headline Stat is large with no card: a phone gives it a full row, and its value stays short.
-  // Stats two to a row on a phone have about 15 characters of line: a longer label or note wraps, leaving a word alone
-  // and the cards in a row uneven. A note most Stats in the Grid repeat says nothing a heading can't say once.
-  for (const g of input.components.filter((c) => /^grid$/i.test(c.component))) {
-    const stats = childIds(g).map((id) => byId.get(id)).filter((k) => k && /^stat$/i.test(k.component));
-    if (stats.length < 2) continue;
-    const notes = stats.map((k) => k.note).filter((n) => typeof n === "string");
-    const counts = new Map(); for (const n of notes) counts.set(n, (counts.get(n) ?? 0) + 1);
-    const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0] ?? [];
-    if (times >= 3 && times * 2 > stats.length) problems.push(`${g.id}: ${times} of its ${stats.length} Stats repeat the note "${common}"; drop it from the Stats and say it once, in the supporting line under the heading, or give each Stat its own comparison (vs. 2.03M)`);
-    const loud = stats.filter((k) => k.size === "headline");
-    if (loud.length && g.phone && g.phone !== "1") problems.push(`${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
-    for (const k of loud) if (typeof k.value === "string" && k.value.length > 7) problems.push(`${k.id}: a headline value "${k.value}" is ${k.value.length} characters, wider than a row of four holds at its size; round it to about 7 (2.4M, $1.3M)`);
-    if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) problems.push(`${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
-  }
-  // A page's own title outranks its sections: when the first title on the surface (in reading order, outside a Card or
-  // Widget) is followed by other titles, it is the page's, and takes variant page (text-2xl, a level 1 heading).
-  {
-    const order = [], seen = new Set(), boxed = new Set();
-    const go = (id, inBox) => { const c = byId.get(id); if (!c || seen.has(id)) return; seen.add(id); order.push(c); if (inBox) boxed.add(id); childIds(c).forEach((k) => go(k, inBox || /^(card|widget|stat|modal|popover|drawer)$/i.test(c.component))); };
-    go("root", false);
-    const titles = order.filter((c) => /^text$/i.test(c.component) && (c.variant === "title" || c.variant === "page"));
-    const pageVariant = titles.some((c) => c.variant === "page") || order.some((c) => /^heading$/i.test(c.component));
-    // Titles side by side in one Row or Grid (a board's columns) are peers, not a page over its sections.
-    const parent = new Map(); for (const c of order) for (const k of childIds(c)) if (!parent.has(k)) parent.set(k, c.id);
-    const lanes = (id) => { const out = []; for (let p = parent.get(id); p; p = parent.get(p)) if (/^(row|grid)$/i.test(byId.get(p)?.component)) out.push(p); return out; };
-    const peers = titles.length > 1 && lanes(titles[0].id).some((g) => titles.slice(1).some((t) => lanes(t.id).includes(g)));
-    if (!pageVariant && titles.length > 1 && !boxed.has(titles[0].id) && !peers) problems.push(`${titles[0].id}: "${String(titles[0].text).slice(0, 40)}" names the page, over ${titles.length - 1} section title(s) at the same size; give it variant: "page", so the page's title outranks its sections`);
-  }
-  // A chart inside a Card sits in the card's padding already: a card frame would draw a card in a card, and flush
-  // (the insets of a widget whose body bleeds) would pad it twice. It takes frame none.
-  for (const card of input.components.filter((c) => /^card$/i.test(c.component))) for (const c of under(card)) if (c && /^chart$/i.test(c.component) && (c.frame ?? "none") !== "none") problems.push(`${c.id}: a chart inside a Card takes frame: "none"; the card's padding is its inset (frame ${c.frame} pads it again)`);
-  // Every {path} a prop binds needs a starting value in data, so the surface opens with what the agent says it holds.
-  const paths = [];
-  const walk = (v) => { if (v && typeof v === "object") { if (typeof v.path === "string" && Object.keys(v).length === 1) paths.push(v.path); else Object.values(v).forEach(walk); } };
-  input.components.forEach(walk);
-  const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), input.data || {});
-  for (const path of new Set(paths)) if (at(path) === undefined) problems.push(`${path} is bound but data has no starting value for it (use "" or false for an empty field)`);
+  // The composition rules (the shell, the page model, tables, the navbar, Stats, charts, titles, bound data): the
+  // kernel's lint step, so nowind-surface --lint and run(…, {lint: true}) apply the ones the studio does.
+  problems.push(...composition(input));
   return problems;
 }
 
 const toMessages = ({ surfaceId, components, data }) => [
   { createSurface: { surfaceId, catalogId: "nowind" } },
-  ...Object.entries(data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${k}`, value } })),
+  ...Object.entries(data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${escapeKey(k)}`, value } })),
   { updateComponents: { surfaceId, components } },
 ];
 

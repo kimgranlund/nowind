@@ -27,7 +27,7 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2
 |---|---|
 | `@nowind-ui/a2ui` | The runtime in one file with no imports (`dist/js/a2ui.bundle.js`), with its types |
 | `@nowind-ui/a2ui/modules` | The same runtime as separate modules (`dist/js/a2ui.js`), with its types |
-| `@nowind-ui/a2ui/kernel` | The surface kernel (`dist/js/kernel.js`): `parse`, `print`, `run`, `diff`, `Session`, with its types; the `nowind-surface` command runs it |
+| `@nowind-ui/a2ui/kernel` | The surface kernel (`dist/js/kernel.js`): `parse`, `print`, `run`, `diff`, `Session`, `transition`, `composition`, `escapeKey`, with its types; the `nowind-surface` command runs it |
 | `@nowind-ui/a2ui/bridge` | The WebMCP bridge (`dist/js/bridge.js`), with its types |
 | `@nowind-ui/a2ui/components.index.json`, `/chooser.json` | The components index and the chooser, for an agent picking a part |
 | `@nowind-ui/a2ui/components.d.ts` | Each A2UI node and each contract's props, as TypeScript |
@@ -46,7 +46,7 @@ const tools = bridge(surface);  // or bridge(surface, { prefix: "orders_" })
 
 ### Edit a surface with commands
 
-Every edit is one line: `add Button #send in #root at 0 label="Send"`, `set #send variant=primary`, `move #send in #footer`, `remove #send`, `data /contact/name="Ada"`, each with an optional `-- why`. The kernel applies a list of them as one transaction, checks every changed component against the catalog and the whole surface at the end, and changes nothing when any line fails. A plan shows the diff and keeps nothing; an agent's edit that touches more than 12 components becomes a proposal a person accepts; each applied transaction keeps its undo.
+Every edit is one line: `add Button #send in #root at 0 label="Send"`, `set #send variant=primary`, `move #send in #footer`, `remove #send`, `data /contact/name="Ada"`, each with an optional `-- why` (one line). A data path's keys are JSON pointer segments (`~1` a slash, `~0` a tilde); quote a path that holds a space, an `=`, a quote or a bracket: `data "/a b"=1`. The kernel applies a list of them as one transaction, checks every changed component against the catalog and the whole surface at the end, and changes nothing when any line fails. A plan shows the diff and keeps nothing; an agent's edit that touches more than 12 components becomes a proposal a person accepts; each applied transaction keeps its undo. `--lint` (or `lint: true`) adds the studio's composition rules, such as a navbar with one labelled button and Sections that hold Containers, and refuses a change that adds a problem; `composition(surface)` lists them.
 
 ```bash
 npx -p @nowind-ui/a2ui nowind-surface surface.json 'add Text #note in #root text="Saved"' 'set #save variant=primary' --plan
@@ -59,6 +59,8 @@ const s = new Session(surface, { catalog: lib.catalog });
 s.run(['add Text #note in #root text="Saved" -- confirm the save']);
 s.undo();
 ```
+
+`nowind-surface surface.json --mcp --write` serves the surface to an MCP client over stdio instead: `surface_run`, `surface_plan`, `surface_undo`, `surface_redo`, `surface_script` and `surface_snapshot`, all through one session, with the statuses above. Add it to a client as the command `npx -p @nowind-ui/a2ui nowind-surface surface.json --mcp --write`.
 
 `nowind-surface` exits 0 when it applied or planned, 1 when refused, 2 on bad usage and 3 when it made a proposal; `--json` prints the steps, their undo, the diff and the surface.
 
