@@ -9,13 +9,14 @@
 // component with an action calls onAction({surfaceId, componentId, name, context}) when pressed, with the context's
 // values resolved from the data model. Every message and component is checked against the catalog first; problems go
 // to onError and the rest still draws.
-import { render, withChildren } from "../../components/lib/render.mjs";
+import { render, withChildren, pathKeys, safePath, getAt, rootValue, dataUpdateErrors } from "../../components/lib/render.mjs";
 import { validate } from "../../components/lib/schema.mjs";
 import { compareCells } from "../../components/lib/chart-geometry.mjs";
 import { inlineIcons } from "../../components/lib/icons.mjs";
 
 export { cellValue, compareCells } from "../../components/lib/chart-geometry.mjs";
 export { inlineIcons } from "../../components/lib/icons.mjs";
+export { safePath, getAt, rootValue } from "../../components/lib/render.mjs";
 
 export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalog.json", import.meta.url)) {
   const catalog = await (await fetch(url)).json();
@@ -81,18 +82,11 @@ const MARKS = { pressed: "aria-pressed", selected: "aria-selected", current: "ar
 const MARKS_ON = { pressed: "true", selected: "true", current: "page" };
 const mark = (el, dom, on) => el.setAttribute(MARKS[dom], on ? MARKS_ON[dom] : "false");
 const isPath = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string";
-// "/" alone is the root (A2UI's whole-model update), so it has no keys; an empty segment elsewhere is an empty key.
-const keys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
-// A path whose keys are the data's own: none names an object's prototype (__proto__, constructor, prototype), which set
-// through would change every object on the page, not the surface's data. getAt reads nothing at one and setAt writes nothing.
-const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
-export const safePath = (path) => typeof path === "string" && !keys(path).some((k) => UNSAFE.has(k));
-export const getAt = (data, path) => (safePath(path) ? keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data) : undefined);
-// A value the root can take: an object whose keys are the data's own (none empty, none a prototype's name).
-export const rootValue = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value) && !Object.keys(value).some((k) => k === "" || UNSAFE.has(k));
+// The data path's readers (pathKeys, safePath, getAt, rootValue) live in render.mjs, so renderTree and the WebMCP bridge
+// read and refuse a path as the Surface does.
 export function setAt(data, path, value) {
   if (!safePath(path)) return data;
-  const ks = keys(path);
+  const ks = pathKeys(path);
   let o = data;
   ks.slice(0, -1).forEach((k) => { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
   if (ks.length) o[ks.at(-1)] = value;
@@ -148,9 +142,8 @@ export class Surface {
         else this.nodes.set(node.id, node);
       }
     } else if (message.updateDataModel) {
-      // The catalog's Message schema, checked above, already requires a path that starts with /.
-      if (!safePath(message.updateDataModel.path)) errors.push(`updateDataModel: the path ${message.updateDataModel.path} names a prototype (__proto__, constructor or prototype), so nothing is set`);
-      else if (message.updateDataModel.path === "/" && !rootValue(message.updateDataModel.value)) errors.push("updateDataModel: the value at / is the whole data model, so it must be an object whose keys are neither empty nor __proto__, constructor or prototype; nothing is set");
+      const refused = dataUpdateErrors(message.updateDataModel);
+      if (refused.length) errors.push(...refused);
       else { setAt(this.data, message.updateDataModel.path, message.updateDataModel.value); this.onData(this.data); }
     }
     if (errors.length) this.onError(errors);

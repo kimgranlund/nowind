@@ -4,6 +4,7 @@
 //   node packages/components/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node packages/components/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
@@ -24,6 +25,20 @@ export function check(root) {
     for (const k of usedIcons(root)) if (!/^<svg\b[\s\S]*<\/svg>$/.test(icons[k] || "")) errors.push(`${file}: lacks ${k}, which a contract or tree draws. Fix: node tooling/build/icons.mjs (online).`);
     const got = inlineIcons('<i class="icon ph-bold ph-check size-5" aria-hidden="true"></i>', { "check-bold": '<svg viewBox="0 0 256 256"><path d="M0"/></svg>' });
     if (got !== '<i class="icon size-5" aria-hidden="true"><svg width="1em" height="1em" aria-hidden="true" focusable="false" viewBox="0 0 256 256"><path d="M0"/></svg></i>') errors.push(`packages/components/lib/icons.mjs: inlineIcons draws a bold check as ${got}. Fix: keep the <i> and its own classes, drop the font classes, put the SVG inside.`);
+  }
+  // renderTree reads a bound path as the runtime's getAt does (issue #32): a key's ~1 and ~0 are a slash and a tilde, "/"
+  // alone is the root, and a prototype's key reads nothing. Run on root's own render.mjs, so a break in a copy is seen.
+  {
+    const probe = `import { renderTree } from ${JSON.stringify(join(root, "packages", "components", "lib", "render.mjs"))};
+import { readFileSync } from "node:fs";
+const text = JSON.parse(readFileSync(${JSON.stringify(join(root, "packages", "components", "components", "text.json"))}, "utf8"));
+const draw = (path, data) => renderTree([{ id: "root", component: "text", text: { path } }], { text }, { data });
+console.log(JSON.stringify([draw("/a~1b", { "a/b": "Hi" }).includes(">Hi<"), draw("/a~0b", { "a~b": "Yo" }).includes(">Yo<"), draw("/a/b", { a: { b: "Ok" } }).includes(">Ok<"), draw("/constructor/name", {}).includes("Object")]));`;
+    const want = JSON.stringify([true, true, true, false]);
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== want) errors.push(`packages/components/lib/render.mjs: renderTree reads a bound data path unlike the runtime (${got}, not ${want}). Fix: renderTree reads with getAt, so a path's keys are JSON pointer segments (~1, ~0), "/" is the root and a prototype's key reads nothing.`);
+    } catch (e) { errors.push(`packages/components/lib/render.mjs: the renderTree path probe couldn't run (${e.message.split("\n")[0]}).`); }
   }
   // The generated types (packages/components/dist/types.d.ts, tooling/build/agents.mjs): a props interface for every
   // contract and a node type for every catalog component, joined in A2uiNode.
@@ -46,6 +61,7 @@ export function check(root) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["renderTree reading a bound path without JSON pointer escapes", "packages/components/lib/render.mjs", (s) => s.replace("const at = (path) => getAt(data, path);", 'const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);'), "renderTree reads a bound data path unlike the runtime"],
   ["types missing a contract's props", "packages/components/dist/types.d.ts", (s) => s.replace("export interface ButtonProps {", "export interface ButtonProp {"), "has no ButtonProps"],
   ["inline icon missing for a drawn glyph", "packages/components/icons/phosphor.json", (s) => s.replace(/\n    "check-bold": [^\n]*/, ""), "lacks check-bold"],
   ["variant on a derived value its function doesn't make", "packages/components/components/trace.json", (s) => s.replace(/("roll\.state": \{[^}]*?)"failed"/, '$1"faild"'), "which roll.state can't be"],

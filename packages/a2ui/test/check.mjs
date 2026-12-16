@@ -63,13 +63,18 @@ await act({ messages: [{ updateDataModel: { surfaceId: "s", path: "/to", value: 
 const ev = (await registered.get("nowind_subscribe").execute({ since: 0 })).structuredContent.events;
 out.push(ev.map((e) => e.kind).join(","), ev.find((e) => e.kind === "action")?.action.context.to);
 out.push((await registered.get("nowind_query").execute({ component: "Button" })).structuredContent.components.length);
+// A data update the Surface refuses (a root value that isn't an object, a prototype's key) is refused by act too, dryRun or not.
+for (const m of [{ updateDataModel: { surfaceId: "s", path: "/", value: "x" } }, { updateDataModel: { surfaceId: "s", path: "/__proto__/x", value: 1 } }]) {
+  const before = JSON.stringify(surface.data), plan = await act({ messages: [m], dryRun: true }), real = await act({ messages: [m] });
+  out.push([plan.results[0].errors.length > 0, real.applied, real.results[0].errors.length > 0, JSON.stringify(surface.data) === before].join(""));
+}
 b.dispose();
 out.push(registered.size, bridge(surface, { context: null }).tools.length);
 console.log(JSON.stringify(out));`;
-    const want = JSON.stringify(["nowind_snapshot,nowind_query,nowind_act,nowind_subscribe", false, 0, true, 1, false, true, false, "data,action", "Ada", 1, 0, 0]);
+    const want = JSON.stringify(["nowind_snapshot,nowind_query,nowind_act,nowind_subscribe", false, 0, true, 1, false, true, false, "data,action", "Ada", 1, "truefalsetruetrue", "truefalsetruetrue", 0, 0]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`packages/a2ui/src/bridge.js: the WebMCP bridge doesn't do what its tools promise (${got}, not ${want}). Fix: bridge(), so act checks each message against the catalog before applying it, dryRun applies nothing, a press and a data edit are logged for subscribe, and dispose unregisters every tool.`);
+      if (got !== want) errors.push(`packages/a2ui/src/bridge.js: the WebMCP bridge doesn't do what its tools promise (${got}, not ${want}). Fix: bridge(), so act checks each message against the catalog and a data update against the Surface's path and root tests (dataUpdateErrors) before applying it, dryRun applies nothing, a press and a data edit are logged for subscribe, and dispose unregisters every tool.`);
     } catch (e) { errors.push(`packages/a2ui/src/bridge.js: the WebMCP bridge couldn't run (${e.message.split("\n")[0]}).`); }
   }
   {
@@ -314,16 +319,17 @@ console.log(JSON.stringify([JSON.stringify(d), JSON.stringify(R.getAt(d, "/")), 
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["runtime reading / as the key \"\"", "packages/a2ui/src/a2ui.js", (s) => s.replace('const keys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map(', 'const keys = (path) => path.split("/").slice(1).map('), "a root data update is off"],
+  ["runtime reading / as the key \"\"", "packages/components/lib/render.mjs", (s) => s.replace('const pathKeys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map(', 'const pathKeys = (path) => path.split("/").slice(1).map('), "a root data update is off"],
   ["kernel refusing a root data update", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === undefined || path === "/") doc.data =', 'if (false) doc.data ='), "a root data update is off"],
   ["kernel refusing a missing path", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === undefined || path === "/")', 'if (path === "/")'), "a root data update is off"],
   ["runtime root replace that clears before it reads", "packages/a2ui/src/a2ui.js", (s) => s.replace("const next = Object.entries(value);\n    for (const k of Object.keys(data)) delete data[k];", "for (const k of Object.keys(data)) delete data[k];\n    const next = Object.entries(value);"), "a root data update is off"],
-  ["runtime root taking a prototype's key", "packages/a2ui/src/a2ui.js", (s) => s.replace('!Object.keys(value).some((k) => k === "" || UNSAFE.has(k))', "true"), "a root data update is off"],
+  ["runtime root taking a prototype's key", "packages/components/lib/render.mjs", (s) => s.replace('!Object.keys(value).some((k) => k === "" || UNSAFE.has(k))', "true"), "a root data update is off"],
   ["runtime root taken by a path with no slash", "packages/a2ui/src/a2ui.js", (s) => s.replace('else if (path === "/" && rootValue(value))', "else if (rootValue(value))"), "a root data update is off"],
-  ["Surface taking a root value that isn't an object", "packages/a2ui/src/a2ui.js", (s) => s.replace('else if (message.updateDataModel.path === "/" && !rootValue(message.updateDataModel.value)) errors.push(', "else if (false) errors.push("), "a root data update is off"],
+  ["Surface taking a root value that isn't an object", "packages/components/lib/render.mjs", (s) => s.replace('if (path === "/" && !rootValue(value)) return [', "if (false) return ["), "a root data update is off"],
   ["table cells sorted as plain text", "packages/components/lib/chart-geometry.mjs", (s) => s.replace("if (x !== null && y !== null) return x - y;", ""), "sorts its cells out of order"],
-  ["runtime data path that reaches Object.prototype", "packages/a2ui/src/a2ui.js", (s) => s.replace("!keys(path).some((k) => UNSAFE.has(k))", "true"), "a data path reaches an object's prototype"],
+  ["runtime data path that reaches Object.prototype", "packages/components/lib/render.mjs", (s) => s.replace("!pathKeys(path).some((k) => UNSAFE.has(k))", "true"), "a data path reaches an object's prototype"],
   ["WebMCP act applies a message the catalog rejects", "packages/a2ui/src/bridge.js", (s) => s.replace("if (!dryRun && ok) for", "if (!dryRun) for"), "the WebMCP bridge doesn't do what its tools promise"],
+  ["WebMCP act reports applied a data update the surface refuses", "packages/a2ui/src/bridge.js", (s) => s.replace("if (message.updateDataModel) errors.push(...dataUpdateErrors(message.updateDataModel));", ""), "the WebMCP bridge doesn't do what its tools promise"],
   ["WebMCP dryRun applies its messages", "packages/a2ui/src/bridge.js", (s) => s.replace("if (!dryRun && ok) for", "if (ok) for"), "the WebMCP bridge doesn't do what its tools promise"],
   ["kernel keeps a transaction's earlier steps when a later one is refused", "packages/a2ui/src/kernel.js", (s) => s.replace('if (errors.length) return { status: "refused", doc: start,', 'if (errors.length) return { status: "refused", doc: cur,'), "the surface kernel doesn't do what its commands promise"],
   ["kernel never proposes", "packages/a2ui/src/kernel.js", (s) => s.replace("return n > limit ?", "return false ?"), "the surface kernel doesn't do what its commands promise"],

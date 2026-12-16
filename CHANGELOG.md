@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The WebMCP bridge no longer reports a refused data update as applied.** `nowind_act` (and its `dryRun`) now runs the same tests `Surface.apply` does on an `updateDataModel`: a root value that isn't an object of the data's own keys, or a path through `__proto__`, `constructor` or `prototype`, comes back as an error with `applied: false`, where it reported `applied: true` and the surface set nothing. (#31)
+- **A static render reads a data key with a slash.** `renderTree` reads a bound path as the runtime does: `~1` and `~0` are a slash and a tilde, `/` alone is the whole data model, and a prototype's key reads nothing. A Text bound to `/a~1b` now shows `data["a/b"]` where it rendered empty. The path readers (`safePath`, `getAt`, `rootValue`) move to `packages/components/lib/render.mjs`; `@nowind-ui/a2ui` exports them as before. (#32)
+
 ## 0.49.0 (2026-12-16)
 
 - **A root data update replaces the data model.** An `updateDataModel` at `/` (A2UI's whole data model) now replaces the model in the runtime, where it wrote a key named `""`, and `getAt(data, "/")` reads it whole; a root value that isn't an object of the data's own keys is reported and sets nothing. The kernel's `fromMessages`, and so `nowind-surface`, read a root update, or one with no path, the same way, and refuse a bad one (exit 2) instead of throwing. (#29)
