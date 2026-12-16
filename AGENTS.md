@@ -49,7 +49,7 @@ Files no folder contract holds, and folders with no contract.
 | `.claude/launch.json` | Claude Code's launch configuration for the dev server | yes |
 | `.gitignore` | What git ignores: installs, local settings, the `.sdlc` and `review` folders, and every `OUTPUTS` pattern (checked). `sourceFiles` in `tooling/build/build.mjs` reads it, so a source is what a clean checkout has | yes |
 | `index.html`, `apps/docs/index.html` | The root redirects to site/, the URL `apps/docs/index.html` is served at (`apps/mounts.mjs`); it is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
-| `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
+| `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/INDEX.md`, Evals](tooling/checks/INDEX.md#evals), reached from [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
 
 ## Rules for every task
 

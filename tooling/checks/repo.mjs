@@ -135,7 +135,7 @@ export function check(root, { twice = false } = {}) {
   }
 
   // 7. AGENTS.md and the folder contracts name every file in the repo (by path, glob or directory), and every path they
-  // name is a source or built file a clean checkout has. A folder contract (CONTEXT.md, INSTRUCTIONS.md,
+  // name is a source or built file a clean checkout has. A folder contract (CONTEXT.md, INDEX.md, INSTRUCTIONS.md,
   // CONTRIBUTING.md, or a package root's AGENTS.md) names files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
   // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but the root has an
   // AGENTS.md or CLAUDE.md (every package under packages/ has a CONTEXT.md). A folder's file tables live in its
@@ -149,7 +149,7 @@ export function check(root, { twice = false } = {}) {
       return n.endsWith(".md") ? [p] : [];
     });
     const nested = mdFiles("").filter((p) => p.includes("/"));
-    for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root has an AGENTS.md or CLAUDE.md; put the folder's routes and rows in its CONTEXT.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
+    for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root has an AGENTS.md or CLAUDE.md; put the folder's routes in its CONTEXT.md, its file rows in its INDEX.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
     const contracts = nested.filter((p) => /(^|\/)(CONTEXT|INDEX|INSTRUCTIONS|CONTRIBUTING)\.md$/.test(p) || PACKAGE_ROOTS.some((d) => p === `${d}/AGENTS.md`));
     const parse = (name) => {
       const text = readFileSync(join(root, name), "utf8");
@@ -197,8 +197,8 @@ export function check(root, { twice = false } = {}) {
     for (const c of contracts.filter((c) => /(^|\/)(CONTEXT|INDEX)\.md$/.test(c))) {
       const dir = dirname(c), index = c.endsWith("INDEX.md"), other = `${dir}/${index ? "CONTEXT" : "INDEX"}.md`;
       if (!existsSync(join(root, other))) errors.push(`${c}: has no ${other} beside it. Fix: every folder contract has both: CONTEXT.md for its routes and rules, INDEX.md for its file tables.`);
-      else if (index && !/\]\(INDEX\.md[#)]/.test(readFileSync(join(root, other), "utf8"))) errors.push(`${c}: ${other} doesn't link it, so no agent finds the files. Fix: a route row in ${other} such as "Find what a file here is | [INDEX.md](INDEX.md#files)".`);
-      if (!index && /^\| Path \|/m.test(readFileSync(join(root, c), "utf8"))) errors.push(`${c}: holds a file table (| Path |). Fix: move it to ${other}; CONTEXT.md keeps the routes and rules.`);
+      else if (index && !/\]\((\.\/)?INDEX\.md[#)]/.test(readFileSync(join(root, other), "utf8"))) errors.push(`${c}: ${other} doesn't link it, so no agent finds the files. Fix: a route row in ${other} such as "Find what a file here is | [INDEX.md](INDEX.md#files)".`);
+      if (!index && /^\|\s*Path\s*\||^## (Files|Built files|Scripts)\s*$/m.test(readFileSync(join(root, c), "utf8"))) errors.push(`${c}: holds a file table (| Path | or a Files, Built files or Scripts section). Fix: move it to ${other}; CONTEXT.md keeps the routes and rules.`);
     }
     for (const c of contracts.filter((c) => !c.endsWith("INDEX.md"))) if (!top.rows.some((l) => l.includes(c))) errors.push(`${c}: no route row in AGENTS.md reaches it, so no agent reads it. Fix: add a row to the route table in AGENTS.md that names it and says when to load it.`);
   }

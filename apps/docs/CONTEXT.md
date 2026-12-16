@@ -6,7 +6,7 @@
 |---|---|---|
 | Write or change an example, a hand page or the chrome | [`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md) | Before any edit here |
 | Add a component, pattern, block or widget page, or a playground project | [`apps/docs/CONTRIBUTING.md`](CONTRIBUTING.md) | Doing one of those |
-| Change the docs builder or a docs snippet | Its row in [Builder](#builder) | Before any edit in `apps/docs/build/` |
+| Change the docs builder or a docs snippet | Its row in [`INDEX.md`, Builder](INDEX.md#builder), then [Builder](#builder) | Before any edit in `apps/docs/build/` |
 | Find what a file here is | [Files](INDEX.md#files) | Before editing it; a generated page changes through `apps/docs/build/templates.mjs` |
 | Check a page in the browser | [Checks and audits](../../tooling/checks/CONTEXT.md#checks-and-audits) | After a change a page shows |
 

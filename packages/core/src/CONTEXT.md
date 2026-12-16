@@ -1,6 +1,6 @@
 # packages/core/src: the theme
 
-`packages/core/src/` holds what is written by hand: the theme entry, the fonts, the glass lens and `packages/core/src/theme/` (colours, geometry, type roles, their manifests and the token lock). The rows of `packages/core/generated/theme/`, which the theme scripts write from it, are in [`packages/core/CONTEXT.md`](../INDEX.md#built-files). Rules for every task are in the root [`AGENTS.md`](../../../AGENTS.md#rules-for-every-task).
+`packages/core/src/` holds what is written by hand: the theme entry, the fonts, the glass lens and `packages/core/src/theme/` (colours, geometry, type roles, their manifests and the token lock). The rows of `packages/core/generated/theme/`, which the theme scripts write from it, are in [`packages/core/INDEX.md`](../INDEX.md#built-files). Rules for every task are in the root [`AGENTS.md`](../../../AGENTS.md#rules-for-every-task).
 
 | Task | Read next | Load when |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Routes for agents, from fresh-agent trials.** AGENTS.md says how to find a folder's rules when no route names it: read the nearest `CONTEXT.md` above the file. `packages/components/CONTEXT.md` no longer keeps a hand list of the component contracts, which had fallen 24 behind (Rating among them): it points to the folder and to `packages/components/dist/index.json`, and says to look there before adding one. `packages/core/src/CONTEXT.md` routes a new token's utility classes to `tooling/build/utilities.mjs`.
+- **Routes for agents, from fresh-agent trials.** AGENTS.md says how to find a folder's rules when no route names it: read the nearest `CONTEXT.md` above the file. `packages/components/INDEX.md` (formerly in its `CONTEXT.md`) no longer keeps a hand list of the component contracts, which had fallen 24 behind (Rating among them): it points to the folder and to `packages/components/dist/index.json`, and says to look there before adding one. `packages/core/src/CONTEXT.md` routes a new token's utility classes to `tooling/build/utilities.mjs`.
 - **Each folder contract has an `INDEX.md`.** A folder's file tables (Files, Built files, Scripts, and the rows of the builder, the evals and the packaging files) moved from its `CONTEXT.md` into an `INDEX.md` beside it, so `CONTEXT.md` holds routes and rules and `INDEX.md` says what each file is. `tooling/checks/repo.mjs` 7 checks that every `CONTEXT.md` has an `INDEX.md` that it links, and that no `CONTEXT.md` holds a file table.
 
 ## 0.49.0 (2026-12-16)
