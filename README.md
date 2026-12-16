@@ -157,7 +157,7 @@ The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every 
 
 ## For coding agents
 
-If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, `CLAUDE.md` and the folder contracts `AGENTS.md` routes to (`CONTEXT.md`, `INSTRUCTIONS.md`, `CONTRIBUTING.md`) are for changing Nowind itself; you don't need them to use it.
+If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, `CLAUDE.md` and the folder contracts `AGENTS.md` routes to (`CONTEXT.md`, `INDEX.md`, `INSTRUCTIONS.md`, `CONTRIBUTING.md`) are for changing Nowind itself; you don't need them to use it.
 
 **Start at `llms.txt`.** Every package carries the same entry file at its root, on the CDN with no install: [`llms.txt`](https://cdn.jsdelivr.net/npm/nowind-ui@0.49.0/llms.txt), and the same as data in [`agents.json`](https://cdn.jsdelivr.net/npm/nowind-ui@0.49.0/agents.json): the load lines, the hosts a page reaches, a whole-page recipe, every registry below, the example pages, the rules and the lint.
 

@@ -7,33 +7,15 @@
 | Write or change an example, a hand page or the chrome | [`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md) | Before any edit here |
 | Add a component, pattern, block or widget page, or a playground project | [`apps/docs/CONTRIBUTING.md`](CONTRIBUTING.md) | Doing one of those |
 | Change the docs builder or a docs snippet | Its row in [Builder](#builder) | Before any edit in `apps/docs/build/` |
-| Find what a file here is | [Files](#files) | Before editing it; a generated page changes through `apps/docs/build/templates.mjs` |
+| Find what a file here is | [Files](INDEX.md#files) | Before editing it; a generated page changes through `apps/docs/build/templates.mjs` |
 | Check a page in the browser | [Checks and audits](../../tooling/checks/CONTEXT.md#checks-and-audits) | After a change a page shows |
 
-Contents: [Files](#files) · [Builder](#builder)
+Contents: [Builder](#builder)
 
 Human check: the page on the dev server (`node apps/playground/serve.mjs`, port 8765), with `?audit=form` and `?audit=paint`.
-
-## Files
-
-| Path | What it is | Edit by hand? |
-|---|---|---|
-| `apps/docs/shared/` | Files every page or demo shares, and nothing else: `site.js` and `search.json` below (the A2UI runtime the demos import is in [`packages/a2ui/CONTEXT.md`](../../packages/a2ui/CONTEXT.md)). Put any new shared file here | yes |
-| `apps/docs/shared/site.js` | The one script every page loads: the ⌘K command palette over `apps/docs/shared/search.json` (filter chips, grouped one-line results), the site map dialog (one section's pages at a time, chosen by its tabs), the display settings panel (theme light, dark or system; base size 12 to 18px on the root; fluid scale on or off (`--fluid` on the root, copied into example frames); tier product, content or brand on the main region and example frames, each region keeping its own until one is chosen; a fixed 14px `scope text-chrome` panel; all three saved in `localStorage` and applied before paint by a head script) and loads the glass lens (`packages/core/src/lens.js`) | yes |
-| `apps/docs/shared/search.json` | Search index: every page, block heading, component and class | no, `node apps/docs/build/templates.mjs` |
-| `apps/docs/specimen.html` | Every token, the reset and every class, read live from the stylesheets | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
-| `apps/docs/utilities.html` | Demo page built only from classes | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
-| `apps/docs/docs/*.html` | Docs site, in the one page template every page shares (band, section row, label-column blocks; section map in `SECTIONS` in `apps/docs/build/templates.mjs`): home, guide, reference, regular and role class lists (`classes.html`, `roles.html`, read from `packages/core/generated/classes.md` and sorted by `is_role` in `apps/docs/build/templates.mjs`), changelog, a `c-*.html` page per component and a `p-*.html` page per pattern and a `b-*.html` page per block, and a `w-*.html` page per widget (listed under Blocks in the site map), with their indexes (`components-index.html`, `patterns-index.html`, `blocks-index.html`, `widgets-index.html`) | no, `node apps/docs/build/templates.mjs` |
-| `apps/docs/components.html` | Component showcase built only from classes: no `<style>`, and `style=` only for data properties ([`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md#rules)) | yes, except between the `<!--nowind:` markers, which `apps/docs/build/templates.mjs` stamps |
 
 ## Builder
 
 `apps/docs/build/` holds the docs builder and its data, which no URL serves (`UNSERVED` in `apps/mounts.mjs`). Each builder reads the repository root three folders up; `site_file` in `templates.mjs` maps a site path to its file the way the two /site/ mounts do. The examples rules in [`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md) hold for every snippet here.
 
-| Path | What it is | Edit by hand? |
-|---|---|---|
-| `apps/docs/build/templates.mjs` | The docs builder (`node apps/docs/build/templates.mjs [output folder]`): writes the docs pages in `apps/docs/docs/` from the manifests, `packages/core/generated/classes.md`, `CHANGELOG.md` and the `*_docs.mjs` data, the marked parts of the hand pages, `apps/docs/shared/search.json`, `packages/catalogs/dist/components.manifest.json` and `packages/core/generated/classes.manifest.json`. `--lint` and `--lint-file` are the examples lint; `--geometry-report`, `--type-report` and `--paint-report` are the reports in [Checks and audits](../../tooling/checks/CONTEXT.md#checks-and-audits) | yes |
-| `apps/docs/build/component_docs.mjs` | Each component's snippet (rendered live and shown as code), summary, use and avoid; `drawn(id, example)` draws a contract's example with `packages/components/lib/render.mjs`, so a snippet can be written once, in the contract | yes |
-| `apps/docs/build/widget_docs.mjs` | Each widget (a glanceable card at three sizes: small, medium, large): slug, `since`, name, icon, group, summary, `components`, use and avoid. Its examples are its trees in `packages/patterns/widgets/{slug}.json`, which `tooling/checks/contracts.mjs --docs-extras` draws at each size for `apps/docs/build/templates.mjs`, so the markup is never written twice | yes |
-| `apps/docs/build/block_docs.mjs` | Each block (a whole section of a page: hero, footer, app shell, dashboard): the same shape as a pattern, plus `patterns`, the pattern slugs it is built from | yes |
-| `apps/docs/build/pattern_docs.mjs` | Each pattern (a task put together from components: sign in, settings, filtering, confirming): the same shape as a component, plus `components`, the slugs it is built from | yes |
+Each file's row is in [`INDEX.md`, Builder](INDEX.md#builder).

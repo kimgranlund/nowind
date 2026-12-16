@@ -138,7 +138,9 @@ export function check(root, { twice = false } = {}) {
   // name is a source or built file a clean checkout has. A folder contract (CONTEXT.md, INSTRUCTIONS.md,
   // CONTRIBUTING.md, or a package root's AGENTS.md) names files in its own folder and in the folders a root row hands it (a row whose first cell is only folders and that
   // links the folder's CONTEXT.md). A root route row reaches every contract, and no folder but the root has an
-  // AGENTS.md or CLAUDE.md (every package under packages/ has a CONTEXT.md).
+  // AGENTS.md or CLAUDE.md (every package under packages/ has a CONTEXT.md). A folder's file tables live in its
+  // INDEX.md, beside its CONTEXT.md: each has the other, the CONTEXT.md links it, and no CONTEXT.md holds a
+  // `| Path |` table.
   {
     const PACKAGE_ROOTS = [];
     const mdFiles = (dir) => readdirSync(join(root, dir)).flatMap((n) => {
@@ -148,7 +150,7 @@ export function check(root, { twice = false } = {}) {
     });
     const nested = mdFiles("").filter((p) => p.includes("/"));
     for (const p of nested.filter((p) => /(^|\/)(AGENTS|CLAUDE)\.md$/.test(p) && !PACKAGE_ROOTS.includes(dirname(p)))) errors.push(`${p}: a nested entry file, which Codex and Claude Code don't reach before the first edit. Fix: only the root has an AGENTS.md or CLAUDE.md; put the folder's routes and rows in its CONTEXT.md and its rules in its INSTRUCTIONS.md, reached by a route row in AGENTS.md.`);
-    const contracts = nested.filter((p) => /(^|\/)(CONTEXT|INSTRUCTIONS|CONTRIBUTING)\.md$/.test(p) || PACKAGE_ROOTS.some((d) => p === `${d}/AGENTS.md`));
+    const contracts = nested.filter((p) => /(^|\/)(CONTEXT|INDEX|INSTRUCTIONS|CONTRIBUTING)\.md$/.test(p) || PACKAGE_ROOTS.some((d) => p === `${d}/AGENTS.md`));
     const parse = (name) => {
       const text = readFileSync(join(root, name), "utf8");
       const fenced = [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
@@ -167,14 +169,14 @@ export function check(root, { twice = false } = {}) {
     }
     const glob = (pat) => new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$");
     const covers = (f) => docs.some((d) => d.scope.some((s) => f.startsWith(s)) && ([...d.refs].some((r) => r === f || (r.includes("*") && glob(r).test(f))) || d.rowDirs.some((dir) => f.startsWith(dir))));
-    const home = (f) => docs.filter((d) => d.name.endsWith("CONTEXT.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
+    const home = (f) => docs.filter((d) => d.name.endsWith("INDEX.md") && d.scope.some((s) => f.startsWith(s))).sort((a, b) => b.scope[0].length - a.scope[0].length)[0]?.name || "the table in AGENTS.md, Files at the root";
     const rules = ignoreRules(root);
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
       ...[".claude", "apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
         ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ].filter((f) => isOutput(f) || !isIgnored(rules, f, false));
-    for (const f of listed) if (!covers(f)) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
+    for (const f of listed) if (!covers(f) && !f.endsWith("/INDEX.md")) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
     // A named path counts only when a clean checkout has it: a source (tracked by git, or in sourceFiles, the one list
     // in a self-test copy, which has no .git) or a built file, which the build writes before the check runs. A file on
     // disk that git ignores (the review folder's output, local settings) passes on the owner's machine and fails on CI.
@@ -192,7 +194,13 @@ export function check(root, { twice = false } = {}) {
       if (!on) errors.push(`${d.name}: names ${r}, which doesn't exist. Fix: update the path.`);
       else if (!ok) errors.push(`${d.name}: names ${r}, which a clean checkout doesn't have: it is on disk but neither tracked by git, a source (sourceFiles in tooling/build/build.mjs) nor a built file. Fix: name a committed or built file; an ignored one (the review folder's output, local settings) is never named.`);
     }
-    for (const c of contracts) if (!top.rows.some((l) => l.includes(c))) errors.push(`${c}: no route row in AGENTS.md reaches it, so no agent reads it. Fix: add a row to the route table in AGENTS.md that names it and says when to load it.`);
+    for (const c of contracts.filter((c) => /(^|\/)(CONTEXT|INDEX)\.md$/.test(c))) {
+      const dir = dirname(c), index = c.endsWith("INDEX.md"), other = `${dir}/${index ? "CONTEXT" : "INDEX"}.md`;
+      if (!existsSync(join(root, other))) errors.push(`${c}: has no ${other} beside it. Fix: every folder contract has both: CONTEXT.md for its routes and rules, INDEX.md for its file tables.`);
+      else if (index && !/\]\(INDEX\.md[#)]/.test(readFileSync(join(root, other), "utf8"))) errors.push(`${c}: ${other} doesn't link it, so no agent finds the files. Fix: a route row in ${other} such as "Find what a file here is | [INDEX.md](INDEX.md#files)".`);
+      if (!index && /^\| Path \|/m.test(readFileSync(join(root, c), "utf8"))) errors.push(`${c}: holds a file table (| Path |). Fix: move it to ${other}; CONTEXT.md keeps the routes and rules.`);
+    }
+    for (const c of contracts.filter((c) => !c.endsWith("INDEX.md"))) if (!top.rows.some((l) => l.includes(c))) errors.push(`${c}: no route row in AGENTS.md reaches it, so no agent reads it. Fix: add a row to the route table in AGENTS.md that names it and says when to load it.`);
   }
 
   // Every package under packages/ (tooling/build/packages.mjs): its name, the version every package shares (the newest
@@ -367,6 +375,9 @@ export const BREAKS = [
   ["file named only by another folder's contract", [["apps/docs/stray.html", () => "<!doctype html>\n"], ["apps/playground/CONTEXT.md", (s) => s + "\n`apps/docs/stray.html` is named here.\n"]], null, "apps/docs/stray.html: neither AGENTS.md nor a contract of its folder names it"],
   ["folder contract naming a missing path", "apps/docs/CONTEXT.md", (s) => s + "\n`apps/docs/build/missing.mjs` is named here.\n", "apps/docs/CONTEXT.md: names apps/docs/build/missing.mjs, which doesn't exist"],
   ["folder contract naming an ignored file", [["review/stats.md", () => "# stats\n"], ["tooling/checks/CONTEXT.md", (s) => s + "\nThe last run is in `review/stats.md`.\n"]], null, "tooling/checks/CONTEXT.md: names review/stats.md, which a clean checkout doesn't have"],
+  ["a file table left in a folder contract", "apps/playground/CONTEXT.md", (s) => s + "\n| Path | What it is | Edit by hand? |\n|---|---|---|\n", "apps/playground/CONTEXT.md: holds a file table"],
+  ["a folder contract with no index", "packages/tools/INDEX.md", () => null, "packages/tools/CONTEXT.md: has no packages/tools/INDEX.md beside it"],
+  ["an index its folder contract doesn't link", "packages/catalogs/CONTEXT.md", (s) => s.replaceAll("](INDEX.md", "](FILES.md"), "packages/catalogs/INDEX.md: packages/catalogs/CONTEXT.md doesn't link it"],
   ["folder contract no route reaches", "packages/components/schema/CONTEXT.md", () => "# packages/components/schema\n", "packages/components/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
   ["nested entry file", "apps/docs/AGENTS.md", () => "# site\n", "apps/docs/AGENTS.md: a nested entry file"],
   ["core names a pack class", "packages/core/generated/nowind.css", (s) => s.replace("@layer nowind.utilities.base {", "@layer nowind.utilities.base {\n  .control-sm { padding: 0; }"), "packages/core/generated/nowind.css: names .control-sm"],
