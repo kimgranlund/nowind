@@ -110,6 +110,58 @@ console.log(JSON.stringify(out));`;
       if (JSON.stringify(codes) !== JSON.stringify([1, false, 0, false, 3, 0, true, 2])) errors.push(`packages/a2ui/src/cli.mjs: nowind-surface's exit codes or writes are off (${JSON.stringify(codes)}, not [1,false,0,false,3,0,true,2]). Fix: exit 1 refused, 0 applied or planned, 3 proposed, 2 a missing file, and write only what applied, never a plan.`);
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }
+  {
+    // The kernel's data steps and proposals: undo of a data step returns the data to what it was, parents it made or
+    // replaced included; a path's keys are JSON pointer segments, as the runtime reads them; a proposal that is refused
+    // on accept stays, to accept again.
+    const probe = `import * as K from ${JSON.stringify(join(root, "packages", "a2ui", "src", "kernel.js"))};
+const mk = (data) => new K.Session({ surfaceId: "s", components: [{ id: "root", component: "Column", children: [] }], data }, { settings: { proposeAbove: 0 } });
+const out = [];
+for (const [d, line] of [[{}, 'data /contact/name="Ada"'], [{ contact: "none" }, 'data /contact/name="Ada"'], [{ a: { b: 1 } }, "data /a/b"], [{}, "data /x/y"]]) { const s = mk(d); s.run(line); s.undo(); out.push(JSON.stringify(s.doc.data) === JSON.stringify(d)); }
+const e = mk({}); e.run("data /a~1b=1"); out.push(Object.keys(e.doc.data).join());
+const s = mk({}); s.run('add Column #list in #root');
+const p = s.run('add Text #t in #list text="x"', { caller: "agent" });
+s.run("remove #list");
+out.push(p.status, s.accept(p.proposal).status, s.proposals[p.proposal] !== null);
+s.undo();
+out.push(s.accept(p.proposal).status, s.proposals[p.proposal]);
+console.log(JSON.stringify(out));`;
+    const want = JSON.stringify([true, true, true, true, "a/b", "proposed", "refused", true, "applied", null]);
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== want) errors.push(`packages/a2ui/src/kernel.js: a data step's undo, a path's keys or a refused proposal is off (${got}, not ${want}). Fix: the data step's inverse restores the first key it made or replaced, keysOf reads ~1 and ~0 as a2ui.js does, and accept clears a proposal only once it applied.`);
+    } catch (e) { errors.push(`packages/a2ui/src/kernel.js: the data and proposal probe couldn't run (${e.message.split("\n")[0]}).`); }
+    // nowind-surface --write keeps a surface file's other keys, and refuses a messages file that holds two surfaces or a
+    // bad path with exit 2, the file untouched.
+    const tmp = mkdtempSync(join(tmpdir(), "nowind-surface-"));
+    try {
+      const cli = (args) => spawnSync("node", [join(root, "packages", "a2ui", "src", "cli.mjs"), ...args], { encoding: "utf8" }).status;
+      const one = join(tmp, "one.json"), two = join(tmp, "two.json"), bad = join(tmp, "bad.json");
+      const root0 = { id: "root", component: "Column", children: [] };
+      writeFileSync(one, JSON.stringify({ title: "Mine", surfaceId: "s", components: [root0], data: {} }));
+      const twoText = JSON.stringify([{ updateComponents: { surfaceId: "a", components: [root0] } }, { updateComponents: { surfaceId: "b", components: [root0] } }]);
+      writeFileSync(two, twoText);
+      writeFileSync(bad, JSON.stringify([{ updateComponents: { surfaceId: "a", components: [root0] } }, { updateDataModel: { surfaceId: "a", path: "/", value: 1 } }]));
+      const got = [cli([one, 'add Text #t in #root text="Hi"', "--write"]), JSON.parse(readFileSync(one, "utf8")).title, cli([two, 'add Text #t in #root text="Hi"', "--write"]), readFileSync(two, "utf8") === twoText, cli([bad, 'add Text #t in #root text="Hi"'])];
+      if (JSON.stringify(got) !== JSON.stringify([0, "Mine", 2, true, 2])) errors.push(`packages/a2ui/src/cli.mjs: nowind-surface loses what a file holds (${JSON.stringify(got)}, not [0,"Mine",2,true,2]). Fix: --write keeps a surface file's other keys, and a messages file with two surfaces, a deleteSurface or a path the kernel refuses exits 2 unchanged.`);
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
+  {
+    // A bridge whose tools can't all register leaves nothing behind: the tools before the failing one unregister and the
+    // surface keeps its own callbacks.
+    const probe = `import { bridge } from ${JSON.stringify(join(root, "packages", "a2ui", "src", "bridge.js"))};
+const onData = () => {};
+const surface = { id: "s", catalog: {}, nodes: new Map(), data: {}, onData, onAction() {}, onError() {}, resolve() {}, apply() {} };
+const registered = new Set();
+const context = { registerTool(t) { if (registered.size === 2) throw new Error("taken"); registered.add(t.name); }, unregisterTool(n) { registered.delete(n); } };
+let threw = false;
+try { bridge(surface, { context }); } catch { threw = true; }
+console.log(JSON.stringify([threw, registered.size, surface.onData === onData]));`;
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== "[true,0,true]") errors.push(`packages/a2ui/src/bridge.js: a bridge that fails to register leaves the surface half-bridged (${got}, not [true,0,true]). Fix: bridge(), so a throw from registerTool unregisters the tools before it and the surface's callbacks are wrapped only after every tool registered.`);
+    } catch (e) { errors.push(`packages/a2ui/src/bridge.js: the failed-registration probe couldn't run (${e.message.split("\n")[0]}).`); }
+  }
   return errors;
 }
 
@@ -123,6 +175,12 @@ export const BREAKS = [
   ["kernel never proposes", "packages/a2ui/src/kernel.js", (s) => s.replace("return n > limit ?", "return false ?"), "the surface kernel doesn't do what its commands promise"],
   ["kernel data path reaches Object.prototype", "packages/a2ui/src/kernel.js", (s) => s.replace("(UNSAFE.has(k) ?", "(false ?"), "the surface kernel doesn't do what its commands promise"],
   ["kernel why cut inside a quoted value", "packages/a2ui/src/kernel.js", (s) => s.replace(`if (ch === '"') quote = true;\n    else if (ch === "{"`, `if (ch === "{"`), "the surface kernel couldn't run"],
+  ["kernel data undo that leaves the parent it made", "packages/a2ui/src/kernel.js", (s) => s.replace('const at = "/" + segments(a.path).slice(0, n + 1).join("/");', "const at = a.path;"), "a data step's undo, a path's keys or a refused proposal is off"],
+  ["kernel path keys read without JSON pointer escapes", "packages/a2ui/src/kernel.js", (s) => s.replace('.map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"))', ""), "a data step's undo, a path's keys or a refused proposal is off"],
+  ["kernel drops a proposal it refused", "packages/a2ui/src/kernel.js", (s) => s.replace('if (r.status === "applied") this.proposals[n] = null;', "this.proposals[n] = null;"), "the data and proposal probe couldn't run"],
+  ["nowind-surface --write drops a file's other keys", "packages/a2ui/src/cli.mjs", (s) => s.replace("{ ...source, ...r.doc }", "r.doc"), "nowind-surface loses what a file holds"],
+  ["nowind-surface folds two surfaces into one", "packages/a2ui/src/cli.mjs", (s) => s.replace("if (ids.size > 1) usage", "if (false) usage"), "nowind-surface loses what a file holds"],
+  ["bridge wraps the surface before its tools register", "packages/a2ui/src/bridge.js", (s) => s.replace("catch (e) { unregister(); throw e; }", "catch (e) { throw e; }"), "leaves the surface half-bridged"],
   ["nowind-surface ignores --plan", "packages/a2ui/src/cli.mjs", (s) => s.replace("plan: opts.plan,", "plan: false,"), "nowind-surface's exit codes or writes are off"],
 ];
 

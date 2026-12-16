@@ -188,7 +188,7 @@ If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, 
      import { icons } from "@nowind-ui/components/dist/icons/index.js";
    </script>
    ```
-5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `npx nowind-lint --page page.html`, no clone needed. Each finding names the element, the rule and the fix.
+5. **Check what you wrote** with the linter ([Check your page](#check-your-page)): `npx -p nowind-ui nowind-lint --page page.html`, no clone needed (`-p` names the package, so npx never fetches another by the command's name). Each finding names the element, the rule and the fix.
 
 Rules that keep generated markup on the system:
 
@@ -482,7 +482,7 @@ Each is generated from its utility stack and checked to render the same in every
 Nowind's own examples are held to a set of contracts: one size for each kind of text, one geometry for each kind of part, a palette step for each job, and state variants that can fire. Run the same checks on your markup, by hand or as the last step of generating it:
 
 ```bash
-npx nowind-lint --page page.html          # from nowind-ui or @nowind-ui/tools; no clone needed
+npx -p nowind-ui nowind-lint --page page.html   # or -p @nowind-ui/tools; no clone needed
 ```
 
 It needs Node 18 or later and nothing else; inside a clone, `node apps/docs/build/templates.mjs --lint-file page.html` runs the same function (`pageLint`). It exits 0 with no findings, 1 on a finding and 2 on bad usage or a path that doesn't exist, and every fix names a file the package ships (`nowind-ui/manifests/…`).

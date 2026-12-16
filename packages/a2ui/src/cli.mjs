@@ -9,7 +9,7 @@
 //   --json             print the result as JSON: status, reason, errors, steps, the undo steps, the diff and the surface
 // Exit codes: 0 applied or planned, 1 refused, 2 bad usage or a missing file, 3 proposed.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { run, print, fromMessages, toMessages, DEFAULTS } from "./kernel.js";
+import { run, print, fromMessages, toMessages, DEFAULTS, KernelError } from "./kernel.js";
 
 const usage = (msg) => { if (msg) console.error(`nowind-surface: ${msg}`); console.error("usage: nowind-surface <surface.json> [command …] [-f script.txt | -f -] [--plan] [--as person|agent] [--propose-above <n>] [--write] [--json]"); process.exit(2); };
 const argv = process.argv.slice(2);
@@ -35,7 +35,14 @@ if (!lines.length) usage("give at least one command, or -f a script");
 let source;
 try { source = JSON.parse(readFileSync(file, "utf8")); } catch (e) { usage(`${file}: not JSON (${e.message})`); }
 const messages = Array.isArray(source);
-const doc = messages ? fromMessages(source) : source;
+// A messages file holds one surface: the kernel edits one, and writing back would fold a second into it.
+if (messages) {
+  const ids = new Set(source.flatMap((m) => Object.values(m || {}).map((v) => v?.surfaceId)).filter((id) => id !== undefined));
+  if (ids.size > 1) usage(`${file}: holds ${ids.size} surfaces (${[...ids].join(", ")}); give a file with one`);
+  if (source.some((m) => m?.deleteSurface)) usage(`${file}: holds a deleteSurface message, which a surface file can't keep; take it out`);
+}
+let doc;
+try { doc = messages ? fromMessages(source) : source; } catch (e) { if (!(e instanceof KernelError)) throw e; usage(`${file}: ${e.message}`); }
 const catalog = JSON.parse(readFileSync(new URL("../../catalogs/dist/a2ui.catalog.json", import.meta.url), "utf8"));
 const r = run(doc, lines, { catalog, caller: opts.caller, plan: opts.plan, settings: opts.settings });
 
@@ -51,5 +58,5 @@ else {
   for (const x of d.data) console.log(`  = ${x.path}: ${JSON.stringify(x.before)} → ${JSON.stringify(x.after)}`);
   if (r.status === "applied") for (const u of r.inverse.map(print)) console.log(`  undo: ${u}`);
 }
-if (opts.write && r.status === "applied") writeFileSync(file, JSON.stringify(messages ? toMessages(r.doc) : r.doc, null, 2) + "\n");
+if (opts.write && r.status === "applied") writeFileSync(file, JSON.stringify(messages ? toMessages(r.doc) : { ...source, ...r.doc }, null, 2) + "\n");  // a surface file keeps its other keys
 process.exit({ applied: 0, planned: 0, refused: 1, proposed: 3 }[r.status]);

@@ -142,7 +142,9 @@ const parentsOf = (doc, cid) => doc.components.filter((c) => (c.children || []).
 // A data path's keys. None may name an object's prototype (__proto__, constructor, prototype): set through, one would
 // change every object in the process, not the surface's data.
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
-const keysOf = (path) => path.split("/").filter(Boolean).map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
+// Each key is a JSON pointer segment, read as the runtime reads it (keys in a2ui.js): ~1 is a slash, ~0 a tilde.
+const segments = (path) => path.split("/").filter(Boolean);
+const keysOf = (path) => segments(path).map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~")).map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
 
 function detach(doc, cid) {
   for (const c of doc.components) if (c.children?.includes(cid)) c.children = c.children.filter((x) => x !== cid);
@@ -211,12 +213,16 @@ export function applyStep(input, step, catalog = null) {
     const ks = keysOf(a.path);
     if (!ks.length) fail("data: name a path below the root, such as /contact/name");
     doc.data = clone(doc.data) || {};
-    let o = doc.data;
-    for (const k of ks.slice(0, -1)) o = Object.hasOwn(o, k) && o[k] && typeof o[k] === "object" ? o[k] : (o[k] = {});
-    const last = ks.at(-1);
-    const had = Object.hasOwn(o, last), old = had ? clone(o[last]) : undefined;
-    if ("value" in a) o[last] = clone(a.value); else delete o[last];
-    return { doc, inverse: [had ? { op: "data", args: { path: a.path, value: old } } : { op: "data", args: { path: a.path } }], touched: [] };
+    // The first key the step makes or replaces: the last one, or a parent that is missing or holds no object. The
+    // inverse puts back what was there, or unsets it, so undo returns the data to what it was, parents included.
+    let o = doc.data, n = 0;
+    while (n < ks.length - 1 && Object.hasOwn(o, ks[n]) && o[ks[n]] && typeof o[ks[n]] === "object") o = o[ks[n++]];
+    const at = "/" + segments(a.path).slice(0, n + 1).join("/");
+    const had = Object.hasOwn(o, ks[n]), old = had ? clone(o[ks[n]]) : undefined;
+    if (!("value" in a) && n < ks.length - 1) return { doc, inverse: [], touched: [] };  // nothing at the path to unset
+    for (; n < ks.length - 1; n++) o = o[ks[n]] = {};
+    if ("value" in a) o[ks[n]] = clone(a.value); else delete o[ks[n]];
+    return { doc, inverse: [had ? { op: "data", args: { path: at, value: old } } : { op: "data", args: { path: at } }], touched: [] };
   }
   fail(`unknown op ${step.op}: use one of ${Object.keys(OPS).join(", ")}`);
 }
@@ -315,8 +321,9 @@ export class Session {
   }
   accept(n) {
     const p = this.proposals[n] || fail(`no proposal ${n}`);
-    this.proposals[n] = null;
-    return this.run(p.steps, { caller: "person" });
+    const r = this.run(p.steps, { caller: "person" });
+    if (r.status === "applied") this.proposals[n] = null;  // a refused one stays, to accept again once the surface takes it
+    return r;
   }
   undo() {
     const t = this.history.pop();

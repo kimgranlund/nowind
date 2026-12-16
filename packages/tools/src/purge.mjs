@@ -406,14 +406,17 @@ if (isMain) {
     const outFile = opt("--out"), keep = (opt("--keep") || "").split(",").map((s) => s.trim()).filter(Boolean);
     // A stylesheet or content folder may be named as a package path (nowind-ui/core.css, @nowind-ui/a2ui), resolved from
     // the working folder as an import would be, so no command needs a node_modules/ path.
-    const resolve = (p) => {
+    // The stylesheet is the file the path imports; content named as a whole package (nowind-ui, @nowind-ui/a2ui) is its
+    // folder, since its entry file alone holds few of the classes its files use.
+    const resolve = (p, content) => {
       if (existsSync(p)) return p;
       const req = createRequire(join(process.cwd(), "noop.js"));
-      try { return req.resolve(p); } catch {}
-      try { return dirname(req.resolve(`${p}/package.json`)); } catch {}
-      return p;
+      const folder = () => { try { return dirname(req.resolve(`${p}/package.json`)); } catch { return null; } };
+      const file = () => { try { return req.resolve(p); } catch { return null; } };
+      const bare = /^(@[^/]+\/)?[^/@.][^/]*$/.test(p);
+      return (content && bare ? folder() || file() : file() || folder()) || p;
     };
-    const [cssFile, ...content] = args.map(resolve);
+    const [cssFile, ...content] = args.map((p, i) => resolve(p, i > 0));
     if (!cssFile || !content.length) {
       console.error("usage: node nowind.purge.mjs <css> <content files or folders…> [--keep 'tier-*'] [--tokens] [--out file]");
       process.exit(2);
