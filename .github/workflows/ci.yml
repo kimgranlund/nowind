@@ -1,0 +1,39 @@
+name: Gates
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gates-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The required check gates (.github/rulesets/main.json): the three gates of AGENTS.md, After a change, on the PR merged
+  # into main. The rendered review (tooling/checks/review.mjs) is not a gate here.
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Check
+        run: node tooling/checks/check.mjs
+
+      - name: Self-test against main
+        run: node tooling/checks/check.mjs --self-test --force --since origin/main

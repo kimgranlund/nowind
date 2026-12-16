@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Lanes, a lane gate and auto-merge for PRs.** Every PR names a lane (quick, standard or deep) and its review in its body (`.github/pull_request_template.md`). Two required checks decide when GitHub may merge it: `gates` (`.github/workflows/ci.yml`, the three local gates on every PR) and `lane` (`.github/workflows/lane.yml`, which runs the new `tooling/checks/lane.mjs` on the PR's live state: a standard or deep PR waits for `Review: pass` from the Fable `reviewer` agent, `.claude/agents/reviewer.md`, and a deep PR or one that touches CI, Claude Code's settings, a package manifest, the release or the token lock waits for the owner's `human-ok` label). `.github/rulesets/main.json` is the ruleset for the owner to import. `tooling/checks/repo.mjs` names `.github/` and `.claude/agents/` files in section 7 and holds the template and the ruleset to the lane gate. The rules are in `AGENTS.md`, Lanes and merging
+
 ## 0.49.0 (2026-12-16)
 
 - **A root data update replaces the data model.** An `updateDataModel` at `/` (A2UI's whole data model) now replaces the model in the runtime, where it wrote a key named `""`, and `getAt(data, "/")` reads it whole; a root value that isn't an object of the data's own keys is reported and sets nothing. The kernel's `fromMessages`, and so `nowind-surface`, read a root update, or one with no path, the same way, and refuse a bad one (exit 2) instead of throwing. (#29)
