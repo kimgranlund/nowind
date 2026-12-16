@@ -82,8 +82,13 @@ const MARKS_ON = { pressed: "true", selected: "true", current: "page" };
 const mark = (el, dom, on) => el.setAttribute(MARKS[dom], on ? MARKS_ON[dom] : "false");
 const isPath = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.path === "string";
 const keys = (path) => path.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
-export const getAt = (data, path) => keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data);
+// A path whose keys are the data's own: none names an object's prototype (__proto__, constructor, prototype), which set
+// through would change every object on the page, not the surface's data. getAt reads nothing at one and setAt writes nothing.
+const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
+export const safePath = (path) => typeof path === "string" && !keys(path).some((k) => UNSAFE.has(k));
+export const getAt = (data, path) => (safePath(path) ? keys(path).reduce((o, k) => (o == null ? undefined : o[k]), data) : undefined);
 export function setAt(data, path, value) {
+  if (!safePath(path)) return data;
   const ks = keys(path);
   let o = data;
   ks.slice(0, -1).forEach((k) => { if (o[k] == null || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
@@ -135,8 +140,8 @@ export class Surface {
         else this.nodes.set(node.id, node);
       }
     } else if (message.updateDataModel) {
-      setAt(this.data, message.updateDataModel.path, message.updateDataModel.value);
-      this.onData(this.data);
+      if (!safePath(message.updateDataModel.path)) errors.push(`updateDataModel: the path ${message.updateDataModel.path} names a prototype (__proto__, constructor or prototype), so nothing is set`);
+      else { setAt(this.data, message.updateDataModel.path, message.updateDataModel.value); this.onData(this.data); }
     }
     if (errors.length) this.onError(errors);
     this.draw();

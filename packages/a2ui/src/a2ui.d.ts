@@ -57,6 +57,8 @@ export class Surface {
 export function loadCatalog(url?: string | URL): Promise<Library>;
 export function controls(el: HTMLElement): void;
 export function inlineIcons(html: string, lookup: IconLookup): string;
+/** False when a key of the path names an object's prototype (__proto__, constructor, prototype): getAt reads nothing there and setAt writes nothing. */
+export function safePath(path: string): boolean;
 export function getAt(data: unknown, path: string): unknown;
 export function setAt(data: Record<string, unknown>, path: string, value: unknown): void;
 export function cellValue(text: string): number | string;

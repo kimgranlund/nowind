@@ -24,6 +24,20 @@ console.log(JSON.stringify([["48 min", "2 h 40 min", "31 min", "1 h 05 min"], ["
     } catch (e) { errors.push(`packages/a2ui/src/a2ui.js: compareCells couldn't run (${e.message.split("\n")[0]}).`); }
   }
   {
+    // A data path never reaches an object's prototype: setAt writes nothing at /__proto__/x (or constructor, prototype),
+    // getAt reads nothing there, and both still work on the data's own keys.
+    const probe = `import { setAt, getAt, safePath } from ${JSON.stringify(join(root, "packages", "a2ui", "src", "a2ui.js"))};
+const data = {};
+for (const p of ["/__proto__/polluted", "/a/__proto__/polluted", "/constructor/prototype/polluted"]) setAt(data, p, 1);
+setAt(data, "/contact/name", "Ada");
+console.log(JSON.stringify([{}.polluted === undefined, JSON.stringify(data), getAt(data, "/contact/name"), getAt(data, "/__proto__") === undefined, safePath("/a/b"), safePath("/a/prototype")]));`;
+    const want = JSON.stringify([true, '{"contact":{"name":"Ada"}}', "Ada", true, true, false]);
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      if (got !== want) errors.push(`packages/a2ui/src/a2ui.js: a data path reaches an object's prototype (${got}, not ${want}). Fix: safePath, so setAt writes nothing and getAt reads nothing at a path with the key __proto__, constructor or prototype.`);
+    } catch (e) { errors.push(`packages/a2ui/src/a2ui.js: setAt couldn't run (${e.message.split("\n")[0]}).`); }
+  }
+  {
     // The WebMCP bridge (packages/a2ui/src/bridge.js): with a stand-in model context and a stand-in surface on the real
     // catalog, it registers four tools, applies a message the catalog accepts, refuses one it rejects, checks without
     // applying on dryRun, presses an action, logs it for subscribe, unregisters on dispose and does nothing with no context.
@@ -102,6 +116,7 @@ console.log(JSON.stringify(out));`;
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["table cells sorted as plain text", "packages/components/lib/chart-geometry.mjs", (s) => s.replace("if (x !== null && y !== null) return x - y;", ""), "sorts its cells out of order"],
+  ["runtime data path that reaches Object.prototype", "packages/a2ui/src/a2ui.js", (s) => s.replace("!keys(path).some((k) => UNSAFE.has(k))", "true"), "a data path reaches an object's prototype"],
   ["WebMCP act applies a message the catalog rejects", "packages/a2ui/src/bridge.js", (s) => s.replace("if (!dryRun && ok) for", "if (!dryRun) for"), "the WebMCP bridge doesn't do what its tools promise"],
   ["WebMCP dryRun applies its messages", "packages/a2ui/src/bridge.js", (s) => s.replace("if (!dryRun && ok) for", "if (ok) for"), "the WebMCP bridge doesn't do what its tools promise"],
   ["kernel keeps a transaction's earlier steps when a later one is refused", "packages/a2ui/src/kernel.js", (s) => s.replace('if (errors.length) return { status: "refused", doc: start,', 'if (errors.length) return { status: "refused", doc: cur,'), "the surface kernel doesn't do what its commands promise"],
