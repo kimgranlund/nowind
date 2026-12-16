@@ -244,6 +244,11 @@ out.push(K.composition(titled).length, K.run(titled, 'set #t1 text="New name"', 
 const bound = { surfaceId: "s", components: [{ id: "root", component: "Column", children: ["f1"] }, { id: "f1", component: "Text", text: { path: "/form/field1" } }], data: {} };
 out.push(K.run(bound, 'add Text #f2 in #root text=@/form/field2', { lint: true }).status);
 let quoted; try { quoted = K.run(base(), 'data "/a\\\\x"=1').status; } catch (e) { quoted = "threw"; } out.push(quoted, K.run(base(), "data /a[=1 -- w").status);
+// An empty top-level key has no path: a data step refuses to make one, and transition and toMessages refuse to carry
+// one; an undo that can't apply leaves its transaction in the history. A value's open bracket doesn't swallow the why.
+const tryK = (f) => { try { f(); return "ok"; } catch (e) { return e instanceof K.KernelError ? "refused" : "threw"; } };
+out.push(K.run(base(), "data //=1").status, tryK(() => K.transition(base(), { ...base(), data: { "": 1 } })), tryK(() => K.toMessages({ ...base(), data: { "": 1 } })), K.run(base(), "data /a=x] -- why").status);
+const u = new K.Session(base()); u.run("data /a=1"); u.history[0].inverse = [{ op: "data", args: { path: "/" } }]; out.push(tryK(() => u.undo()), u.history.length);
 const bp = new K.Session(base()); bp.run('add Text #t in #root text={"path":"/a b"}'); out.push(new K.Session(base()).run(bp.script()).status);
 let bad; try { bad = K.run(base(), 'put {"id":"root","component":"Column","children":5}').status; } catch (e) { bad = "threw"; } out.push(bad);
 const { serve } = await import(${JSON.stringify(join(root, "packages", "a2ui", "src", "mcp.mjs"))});
@@ -252,7 +257,7 @@ const said = [];
 await serve({ doc: { surfaceId: "s" }, run() { throw new TypeError("boom"); } }, {}, Readable.from(['{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"surface_run","arguments":{"commands":["x"]}}}\\n', '{"jsonrpc":"2.0","id":2,"method":"ping"}\\n']), new Writable({ write(c, e, done) { said.push(JSON.parse(String(c))); done(); } }));
 out.push(said.map((m) => m.error?.code ?? "ok").join());
 console.log(JSON.stringify(out));`;
-    const want = JSON.stringify([true, true, true, true, true, true, true, 1, "one two", 0, 1, "applied", "applied", "refused", "refused", "refused", "applied", "refused", "-32603,ok"]);
+    const want = JSON.stringify([true, true, true, true, true, true, true, 1, "one two", 0, 1, "applied", "applied", "refused", "refused", "refused", "refused", "refused", "refused", "refused", "refused", 1, "applied", "refused", "-32603,ok"]);
     let got;
     try { got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim(); } catch (e) { got = `couldn't run (${e.message.split("\n")[0]})`; }
     const tmp = mkdtempSync(join(tmpdir(), "nowind-mcp-"));
@@ -310,6 +315,11 @@ export const BREAKS = [
   ["a quoted path that throws", "packages/a2ui/src/kernel.js", (s) => s.replace("try { path = JSON.parse(m[0]); } catch { fail(`data: the quoted path isn't a JSON string in: ${line}`); }", "path = JSON.parse(m[0]);"), "the kernel mishandles a hard input"],
   ["a bare path with a bracket taken", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path.startsWith("/") && !PLAIN_PATH.test(path)) fail(', "if (false) fail("), "the kernel mishandles a hard input"],
   ["a binding printed bare whatever its path", "packages/a2ui/src/kernel.js", (s) => s.replace('typeof v.path === "string" && PLAIN_PATH.test(v.path) ?', 'typeof v.path === "string" ?'), "the kernel mishandles a hard input"],
+  ["a data step that makes an empty top-level key", "packages/a2ui/src/kernel.js", (s) => s.replace('if (ks.length && ks[0] === "") fail(', "if (false) fail("), "the kernel mishandles a hard input"],
+  ["transition that carries an empty key", "packages/a2ui/src/kernel.js", (s) => s.replace('.map((k) => (k === "" ? fail("transition: an empty top-level data key has no path (/ is the root); name the key") : k))', ""), "the kernel mishandles a hard input"],
+  ["toMessages that carries an empty key", "packages/a2ui/src/kernel.js", (s) => s.replace('if (Object.hasOwn(doc.data || {}, "")) fail(', "if (false) fail("), "the kernel mishandles a hard input"],
+  ["undo that drops a transaction it couldn't apply", "packages/a2ui/src/kernel.js", (s) => s.replace("const t = this.history.at(-1);", "const t = this.history.pop();"), "the kernel mishandles a hard input"],
+  ["a data value whose bracket swallows the why", "packages/a2ui/src/kernel.js", (s) => s.replace("  if (rest) tokens(rest.slice(1));", ""), "the kernel mishandles a hard input"],
   ["nowind-surface ignores --plan", "packages/a2ui/src/cli.mjs", (s) => s.replace("plan: opts.plan,", "plan: false,"), "nowind-surface's exit codes or writes are off"],
 ];
 

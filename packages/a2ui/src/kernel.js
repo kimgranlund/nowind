@@ -26,7 +26,7 @@ export const OPS = {
   move: { effect: "edit", inverse: "move", spelling: "move #<id> in #<parent> [at <n>]  |  move #<id> out" },
   remove: { effect: "destructive", inverse: "put", spelling: "remove #<id>" },
   put: { effect: "edit", inverse: "put", spelling: "put <component JSON>" },
-  data: { effect: "edit", inverse: "data", spelling: "data /<path>=value  |  data /<path>  (quote a path with a space, = or quote in it: data \"/a b\"=1)" },
+  data: { effect: "edit", inverse: "data", spelling: "data /<path>=value  |  data /<path>  (quote a path with anything but ASCII letters, digits and _~.-/:@$ in it: data \"/a b\"=1)" },
 };
 export const DEFAULTS = { proposeAbove: 12 };
 
@@ -107,10 +107,11 @@ function parseData(line) {
   } else {
     const eq = body.indexOf("=");
     [path, rest] = eq < 0 ? [body, ""] : [body.slice(0, eq).trim(), body.slice(eq)];
-    if (path.startsWith("/") && !PLAIN_PATH.test(path)) fail(`data: quote a path that holds anything but letters, digits and _~.-/:@$, as in data "/a b"=1, not ${path}`);
+    if (path.startsWith("/") && !PLAIN_PATH.test(path)) fail(`data: quote a path that holds anything but ASCII letters, digits and _~.-/:@$, as in data "/a b"=1, not ${path}`);
   }
   if (!path.startsWith("/")) fail(`data: the path starts with /, as in data /contact/name="Ada", not ${path || "nothing"}`);
   if (rest && !rest.startsWith("=")) fail(`data: write data /path=value or data /path, not ${line}`);
+  if (rest) tokens(rest.slice(1));  // a value's quotes and brackets close, as in every other command, so the why isn't swallowed
   const step = { op: "data", args: rest ? { path, value: value(rest.slice(1).trim()) } : { path } };
   if (why) step.why = why;
   return step;
@@ -208,14 +209,14 @@ function findings(input) {
   // A navbar on a phone holds its menu, its wordmark and one labelled button; a second labelled action overflows it.
   for (const c of input.components.filter((x) => /^navbar$/i.test(x.component))) {
     const labelled = childrenOf(c).map((id) => byId.get(id)).filter((k) => k && /^button$/i.test(k.component) && k.label);
-    if (labelled.length > 1) add("navbar-buttons", c.id, `${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
+    if (labelled.length > 1) add("navbar-buttons", `${c.id} ${labelled.map((x) => x.id).join(",")}`, `${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
   }
   // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
   for (const c of input.components) {
     if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;
     const kids = childrenOf(c).map((id) => byId.get(id));
     for (let i = 0; i + 1 < kids.length; i++) if (/^text$/i.test(kids[i]?.component) && kids[i].variant === "title" && /^text$/i.test(kids[i + 1]?.component) && kids[i + 1].variant === "supporting")
-      add("title-group", kids[i].id, `${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
+      add("title-group", `${c.id} ${kids[i].id} ${kids[i + 1].id}`, `${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
   }
   // A chart that is a widget's body runs to the widget's edges under the widget's own header: it takes no caption of
   // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
@@ -249,7 +250,7 @@ function findings(input) {
     const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0] ?? [];
     if (times >= 3 && times * 2 > stats.length) add("stats-note", g.id, `${g.id}: ${times} of its ${stats.length} Stats repeat the note "${common}"; drop it from the Stats and say it once, in the supporting line under the heading, or give each Stat its own comparison (vs. 2.03M)`);
     const loud = stats.filter((k) => k.size === "headline");
-    if (loud.length && g.phone && g.phone !== "1") add("headline-phone", g.id, `${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
+    if (loud.length && g.phone && g.phone !== "1") add("headline-phone", `${g.id} ${loud.map((k) => k.id).join(",")}`, `${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
     for (const k of loud) if (typeof k.value === "string" && k.value.length > 7) add("headline-value", k.id, `${k.id}: a headline value "${k.value}" is ${k.value.length} characters, wider than a row of four holds at its size; round it to about 7 (2.4M, $1.3M)`);
     if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) add("stat-length", `${k.id} ${f}`, `${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
   }
@@ -296,7 +297,12 @@ const segments = (path) => (path === "/" ? [] : path.split("/").slice(1));
 export const escapeKey = (key) => String(key).replace(/~/g, "~0").replace(/\//g, "~1");
 // A path's keys, unescaped: the one reader for data steps and composition's bound paths.
 const pathKeys = (path) => segments(path).map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"));
-const keysOf = (path) => pathKeys(path).map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
+const keysOf = (path) => {
+  const ks = pathKeys(path);
+  // An empty top-level key has no path of its own (/ is the root), so no step could undo it or a message carry it.
+  if (ks.length && ks[0] === "") fail(`data: an empty top-level key has no path (${path}); name the key`);
+  return ks.map((k) => (UNSAFE.has(k) ? fail(`data: ${k} can't be a key in a path (${path}); name the data's own keys`) : k));
+};
 
 function detach(doc, cid) {
   for (const c of doc.components) if (kidsOf(c).includes(cid)) c.children = c.children.filter((x) => x !== cid);
@@ -489,10 +495,11 @@ export class Session {
     return r;
   }
   undo() {
-    const t = this.history.pop();
+    const t = this.history.at(-1);
     if (!t) return null;
     const r = run(this.doc, t.inverse, { catalog: null, caller: "person" });
-    if (r.status !== "applied") fail(`undo couldn't apply: ${r.errors.join("; ")}`);
+    if (r.status !== "applied") fail(`undo couldn't apply: ${r.errors.join("; ")}`);  // the transaction stays in history
+    this.history.pop();
     this.doc = r.doc;
     this.undone.push(t);
     return t;
