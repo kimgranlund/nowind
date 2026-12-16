@@ -249,6 +249,10 @@ let quoted; try { quoted = K.run(base(), 'data "/a\\\\x"=1').status; } catch (e)
 const tryK = (f) => { try { f(); return "ok"; } catch (e) { return e instanceof K.KernelError ? "refused" : "threw"; } };
 out.push(K.run(base(), "data //=1").status, tryK(() => K.transition(base(), { ...base(), data: { "": 1 } })), tryK(() => K.toMessages({ ...base(), data: { "": 1 } })), K.run(base(), "data /a=x] -- why").status);
 const u = new K.Session(base()); u.run("data /a=1"); u.history[0].inverse = [{ op: "data", args: { path: "/" } }]; out.push(tryK(() => u.undo()), u.history.length);
+// A navbar that already holds two labelled buttons: a third is a worse problem, refused; taking one away or reordering
+// them is not. A value whose bracket closes before it opens doesn't swallow the why either.
+const nav = { surfaceId: "s", components: [{ id: "root", component: "Column", children: ["nav"] }, { id: "nav", component: "Navbar", brand: "Acme", children: ["b0", "b1", "b2"] }, ...["b0", "b1", "b2"].map((id) => ({ id, component: "Button", label: id }))], data: {} };
+out.push(K.run(nav, 'add Button #b3 in #nav label="More"', { lint: true }).status, K.run(nav, "remove #b2", { lint: true }).status, K.run(nav, "move #b2 in #nav at 0", { lint: true }).status, K.run(base(), "data /a=] -- why [").status);
 const bp = new K.Session(base()); bp.run('add Text #t in #root text={"path":"/a b"}'); out.push(new K.Session(base()).run(bp.script()).status);
 let bad; try { bad = K.run(base(), 'put {"id":"root","component":"Column","children":5}').status; } catch (e) { bad = "threw"; } out.push(bad);
 const { serve } = await import(${JSON.stringify(join(root, "packages", "a2ui", "src", "mcp.mjs"))});
@@ -257,7 +261,7 @@ const said = [];
 await serve({ doc: { surfaceId: "s" }, run() { throw new TypeError("boom"); } }, {}, Readable.from(['{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"surface_run","arguments":{"commands":["x"]}}}\\n', '{"jsonrpc":"2.0","id":2,"method":"ping"}\\n']), new Writable({ write(c, e, done) { said.push(JSON.parse(String(c))); done(); } }));
 out.push(said.map((m) => m.error?.code ?? "ok").join());
 console.log(JSON.stringify(out));`;
-    const want = JSON.stringify([true, true, true, true, true, true, true, 1, "one two", 0, 1, "applied", "applied", "refused", "refused", "refused", "refused", "refused", "refused", "refused", "refused", 1, "applied", "refused", "-32603,ok"]);
+    const want = JSON.stringify([true, true, true, true, true, true, true, 1, "one two", 0, 1, "applied", "applied", "refused", "refused", "refused", "refused", "refused", "refused", "refused", "refused", 1, "refused", "applied", "applied", "refused", "applied", "refused", "-32603,ok"]);
     let got;
     try { got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim(); } catch (e) { got = `couldn't run (${e.message.split("\n")[0]})`; }
     const tmp = mkdtempSync(join(tmpdir(), "nowind-mcp-"));
@@ -273,7 +277,7 @@ console.log(JSON.stringify(out));`;
       got += " " + JSON.stringify([res.length, by(1)?.result?.isError, by(2)?.error?.code, by(3)?.result?.isError, res.filter((x) => x?.id === null && x.error?.code === -32600).length, by(5)?.error?.code, by(6)?.result?.isError && text(6).includes("lint: nav:"), JSON.parse(text(7) || "{}").components?.length]);
     } finally { rmSync(tmp, { recursive: true, force: true }); }
     const wantAll = want + " " + JSON.stringify([8, true, -32602, true, 2, -32601, true, 3]);
-    if (got !== wantAll) errors.push(`packages/a2ui/src/kernel.js: the kernel mishandles a hard input (${got}, not ${wantAll}). Fix: print quotes a data path with any character but letters, digits and _~.-/:@$ and parse reads it back; a why is one line; composition reads a bound path with pathKeys; lint compares a problem by its rule and subject; a non-list children is refused, not thrown (kidsOf); and mcp.mjs answers bad arguments, unknown tools, batches and a notification method with an id with errors, catches a fault per request, and --mcp passes --lint.`);
+    if (got !== wantAll) errors.push(`packages/a2ui/src/kernel.js: the kernel mishandles a hard input (${got}, not ${wantAll}). Fix: print quotes a data path with any character but ASCII letters, digits and _~.-/:@$ and parse reads it back, a value's quotes and brackets close, an empty top-level key is refused and an undo that can't apply stays in the history; a why is one line; composition reads a bound path with pathKeys; lint compares a problem by its rule and subject, and the parts it counts (a worse one is new, a lesser one isn't); a non-list children is refused, not thrown (kidsOf); and mcp.mjs answers bad arguments, unknown tools, batches and a notification method with an id with errors, catches a fault per request, and --mcp passes --lint.`);
   }
   return errors;
 }
@@ -296,7 +300,7 @@ export const BREAKS = [
   ["nowind-surface folds two surfaces into one", "packages/a2ui/src/cli.mjs", (s) => s.replace("if (ids.size > 1) usage", "if (false) usage"), "nowind-surface loses what a file holds"],
   ["bridge wraps the surface before its tools register", "packages/a2ui/src/bridge.js", (s) => s.replace("catch (e) { unregister(); throw e; }", "catch (e) { throw e; }"), "leaves the surface half-bridged"],
   ["kernel lint step that never runs", "packages/a2ui/src/kernel.js", (s) => s.replace("if (!errors.length && lint) {", "if (false) {"), "the lint step is off"],
-  ["kernel lint that refuses a problem the surface had", "packages/a2ui/src/kernel.js", (s) => s.replace("const had = new Set(found(start).map((f) => f.key));", "const had = new Set();"), "the lint step is off"],
+  ["kernel lint that refuses a problem the surface had", "packages/a2ui/src/kernel.js", (s) => s.replace("const had = new Map(found(start).map((f) => [f.key, new Set(f.parts)]));", "const had = new Map();"), "the lint step is off"],
   ["nowind-surface ignores --lint", "packages/a2ui/src/cli.mjs", (s) => s.replace("lint: opts.lint });", "lint: false });"), "the lint step is off"],
   ["nowind-surface --mcp ignores --lint", "packages/a2ui/src/cli.mjs", (s) => s.replace("settings: opts.settings, lint: opts.lint }), {", "settings: opts.settings }), {"), "the kernel mishandles a hard input"],
   ["navbar rule gone from composition", "packages/a2ui/src/kernel.js", (s) => s.replace("if (labelled.length > 1) add(", "if (false) add("), "the lint step is off"],
@@ -308,7 +312,7 @@ export const BREAKS = [
   ["data path printed bare", "packages/a2ui/src/kernel.js", (s) => s.replace("const showPath = (path) => (PLAIN_PATH.test(path) ? path : JSON.stringify(path));", "const showPath = (path) => path;"), "the kernel mishandles a hard input"],
   ["a why that keeps its newline", "packages/a2ui/src/kernel.js", (s) => s.replace('String(why).replace(/\\s+/g, " ").trim()', "String(why)"), "the kernel mishandles a hard input"],
   ["composition reading a bound path raw", "packages/a2ui/src/kernel.js", (s) => s.replace("const at = (path) => pathKeys(path).reduce(", 'const at = (path) => path.split("/").slice(1).reduce('), "the kernel mishandles a hard input"],
-  ["lint that compares a problem's quoted values", "packages/a2ui/src/kernel.js", (s) => s.replace("if (!had.has(f.key))", "if (!had.has(f.text))"), "the kernel mishandles a hard input"],
+  ["lint that compares a problem's quoted values", "packages/a2ui/src/kernel.js", (s) => s.replace("const had = new Map(found(start).map((f) => [f.key, new Set(f.parts)]));", "const had = new Map(found(start).map((f) => [f.text, new Set(f.parts)]));"), "the kernel mishandles a hard input"],
   ["kernel that throws on a children that isn't a list", "packages/a2ui/src/kernel.js", (s) => s.replace("const kidsOf = (c) => (Array.isArray(c.children) ? c.children : []);", "const kidsOf = (c) => c.children || [];"), "the kernel mishandles a hard input"],
   ["MCP that dies on a fault", "packages/a2ui/src/mcp.mjs", (s) => s.replace("if (msg !== undefined) try { out = handle(msg); } catch (e) {", "if (msg !== undefined) try { out = handle(msg); } finally {} if (false) {"), "the kernel mishandles a hard input"],
   ["MCP tool looked up through the prototype", "packages/a2ui/src/mcp.mjs", (s) => s.replace('typeof name !== "string" || !Object.hasOwn(tools, name)', "!tools[name]"), "the kernel mishandles a hard input"],
@@ -320,6 +324,9 @@ export const BREAKS = [
   ["toMessages that carries an empty key", "packages/a2ui/src/kernel.js", (s) => s.replace('if (Object.hasOwn(doc.data || {}, "")) fail(', "if (false) fail("), "the kernel mishandles a hard input"],
   ["undo that drops a transaction it couldn't apply", "packages/a2ui/src/kernel.js", (s) => s.replace("const t = this.history.at(-1);", "const t = this.history.pop();"), "the kernel mishandles a hard input"],
   ["a data value whose bracket swallows the why", "packages/a2ui/src/kernel.js", (s) => s.replace("  if (rest) tokens(rest.slice(1));", ""), "the kernel mishandles a hard input"],
+  ["lint that ignores the parts a problem counts", "packages/a2ui/src/kernel.js", (s) => s.replace(" || f.parts.some((p) => !had.get(f.key).has(p))", ""), "the kernel mishandles a hard input"],
+  ["lint that keys a problem by its parts' order", "packages/a2ui/src/kernel.js", (s) => s.replace('add("navbar-buttons", c.id, labelled.map((x) => x.id),', 'add("navbar-buttons", `${c.id} ${labelled.map((x) => x.id).join()}`, labelled.map((x) => x.id),'), "the kernel mishandles a hard input"],
+  ["a bracket that closes nothing", "packages/a2ui/src/kernel.js", (s) => s.replace('if ((ch === "}" || ch === "]") && --depth < 0) fail(`a ${ch} closes nothing in: ${line}`);', 'if (ch === "}" || ch === "]") depth--;'), "the kernel mishandles a hard input"],
   ["nowind-surface ignores --plan", "packages/a2ui/src/cli.mjs", (s) => s.replace("plan: opts.plan,", "plan: false,"), "nowind-surface's exit codes or writes are off"],
 ];
 

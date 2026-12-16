@@ -48,7 +48,7 @@ function tokens(line) {
     if (quote) { cur += ch; if (ch === "\\") cur += line[++i] ?? ""; else if (ch === '"') quote = false; continue; }
     if (ch === '"') { quote = true; cur += ch; continue; }
     if (ch === "{" || ch === "[") depth++;
-    if (ch === "}" || ch === "]") depth--;
+    if ((ch === "}" || ch === "]") && --depth < 0) fail(`a ${ch} closes nothing in: ${line}`);
     if (/\s/.test(ch) && depth === 0) { if (cur) out.push(cur); cur = ""; continue; }
     cur += ch;
   }
@@ -175,7 +175,9 @@ export function composition(input) {
 // Each problem with its key, the rule and the subject (an id, ids or a path) it is about, so lint knows a problem
 // that was there before by its key, whatever values its sentence quotes.
 function findings(input) {
-  const problems = [], add = (rule, subject, text) => problems.push({ key: `${rule} ${subject}`, text });
+  // parts, where a rule counts them (a navbar's labelled buttons, a grid's headline Stats): the problem is new when
+  // they aren't among the ones it had, so a worse version is refused and a lesser or reordered one isn't.
+  const problems = [], add = (rule, subject, ...rest) => { const text = rest.pop(), parts = rest[0] || []; problems.push({ key: `${rule} ${subject}`, parts, text }); };
   if (!input || !Array.isArray(input.components)) return problems;
   // A shell is read on a phone too: beside the region that grows, a column region that always shows squeezes it, so
   // each says when it shows (wide: a sidebar, wider: a side panel) and below @lg one column fills the screen.
@@ -209,14 +211,14 @@ function findings(input) {
   // A navbar on a phone holds its menu, its wordmark and one labelled button; a second labelled action overflows it.
   for (const c of input.components.filter((x) => /^navbar$/i.test(x.component))) {
     const labelled = childrenOf(c).map((id) => byId.get(id)).filter((k) => k && /^button$/i.test(k.component) && k.label);
-    if (labelled.length > 1) add("navbar-buttons", `${c.id} ${labelled.map((x) => x.id).join(",")}`, `${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
+    if (labelled.length > 1) add("navbar-buttons", c.id, labelled.map((x) => x.id), `${c.id}: a navbar has room on a phone for one labelled button, but holds ${labelled.map((k) => k.id).join(", ")}; keep the primary and move the others (Sign in) into its items`);
   }
   // A title and the supporting line under it read as one group, so they sit at the line gap, not the parent's group gap.
   for (const c of input.components) {
     if (!/^(column|section|card)$/i.test(c.component) || ["none", "3xs", "2xs"].includes(c.gap)) continue;
     const kids = childrenOf(c).map((id) => byId.get(id));
     for (let i = 0; i + 1 < kids.length; i++) if (/^text$/i.test(kids[i]?.component) && kids[i].variant === "title" && /^text$/i.test(kids[i + 1]?.component) && kids[i + 1].variant === "supporting")
-      add("title-group", `${c.id} ${kids[i].id} ${kids[i + 1].id}`, `${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
+      add("title-group", `${kids[i].id} ${kids[i + 1].id}`, [], `${kids[i].id}, ${kids[i + 1].id}: a title and its supporting line are one group, but ${c.id} spaces them at its gap ${c.gap ?? "sm"}; put the two in their own Column with gap 3xs`);
   }
   // A chart that is a widget's body runs to the widget's edges under the widget's own header: it takes no caption of
   // its own (the widget's title names it), the flush frame (its ticks and labels step in to the card's padding), and in a
@@ -250,7 +252,7 @@ function findings(input) {
     const [common, times] = [...counts].sort((x, y) => y[1] - x[1])[0] ?? [];
     if (times >= 3 && times * 2 > stats.length) add("stats-note", g.id, `${g.id}: ${times} of its ${stats.length} Stats repeat the note "${common}"; drop it from the Stats and say it once, in the supporting line under the heading, or give each Stat its own comparison (vs. 2.03M)`);
     const loud = stats.filter((k) => k.size === "headline");
-    if (loud.length && g.phone && g.phone !== "1") add("headline-phone", `${g.id} ${loud.map((k) => k.id).join(",")}`, `${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
+    if (loud.length && g.phone && g.phone !== "1") add("headline-phone", g.id, loud.map((k) => k.id), `${g.id}: headline Stats (${loud.map((k) => k.id).join(", ")}) are set large, which a phone's half row can't hold; give the Grid phone: "1"`);
     for (const k of loud) if (typeof k.value === "string" && k.value.length > 7) add("headline-value", k.id, `${k.id}: a headline value "${k.value}" is ${k.value.length} characters, wider than a row of four holds at its size; round it to about 7 (2.4M, $1.3M)`);
     if (g.phone === "2") for (const k of stats) for (const f of ["label", "note"]) if (typeof k[f] === "string" && k[f].length > 15) add("stat-length", `${k.id} ${f}`, `${k.id}: its ${f} "${k[f]}" is ${k[f].length} characters, and wraps on a phone, where two Stats share a row; keep it to 15 (${f === "note" ? "vs. 2.03M, not vs. 2.03M in 2025" : "First response, not Median first response"})`);
   }
@@ -464,9 +466,9 @@ export function run(doc, input, { catalog = null, caller = "person", plan = fals
   if (!errors.length && lint) {
     // lint: true knows a problem by its rule and subject (findings), so an edit to a component that already has one
     // isn't refused for it; a function's problems are compared as whole sentences.
-    const found = lint === true ? findings : (d) => lint(d).map((text) => ({ key: text, text }));
-    const had = new Set(found(start).map((f) => f.key));
-    for (const f of found(cur)) if (!had.has(f.key)) errors.push(`lint: ${f.text}`);
+    const found = lint === true ? findings : (d) => lint(d).map((text) => ({ key: text, parts: [], text }));
+    const had = new Map(found(start).map((f) => [f.key, new Set(f.parts)]));
+    for (const f of found(cur)) if (!had.has(f.key) || f.parts.some((p) => !had.get(f.key).has(p))) errors.push(`lint: ${f.text}`);
   }
   const d = diff(start, cur);
   if (errors.length) return { status: "refused", doc: start, steps, inverse: [], diff: d, errors };
