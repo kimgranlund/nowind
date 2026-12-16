@@ -312,7 +312,7 @@ console.log(JSON.stringify([JSON.stringify(d), JSON.stringify(R.getAt(d, "/")), 
       writeFileSync(file, JSON.stringify([{ createSurface: { surfaceId: "s", catalogId: "nowind" } }, { updateDataModel: { surfaceId: "s", path: 1, value: 1 } }, { updateComponents: { surfaceId: "s", components: [{ id: "root", component: "Column", children: [] }] } }]));
       got += " " + spawnSync("node", [join(root, "packages", "a2ui", "src", "cli.mjs"), file, 'add Text #t in #root text="x"'], { encoding: "utf8" }).status;
     } finally { rmSync(tmp, { recursive: true, force: true }); }
-    if (got !== want + " 2") errors.push(`packages/a2ui/src/a2ui.js: a root data update is off (${got}, not ${want} 2). Fix: keys in a2ui.js reads "/" as the root (no keys) and setAt replaces the model there only with a value rootValue accepts, reading it before it clears the model; fromMessages in kernel.js reads "/" or no path as the root, replaces the data with an object, and refuses a path that isn't a string or a root value that isn't an object of safe keys, with a KernelError.`);
+    if (got !== want + " 2") errors.push(`packages/a2ui/src/a2ui.js: a root data update is off (${got}, not ${want} 2). Fix: pathKeys in packages/components/lib/render.mjs reads "/" as the root (no keys) and setAt replaces the model there only with a value rootValue accepts, reading it before it clears the model; fromMessages in kernel.js reads "/" or no path as the root, replaces the data with an object, and refuses a path that isn't a string or a root value that isn't an object of safe keys, with a KernelError.`);
   }
   return errors;
 }
