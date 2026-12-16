@@ -538,7 +538,13 @@ export function fromMessages(messages) {
   for (const m of messages) {
     if (m.createSurface) doc.surfaceId = m.createSurface.surfaceId;
     if (m.updateComponents) { doc.surfaceId ??= m.updateComponents.surfaceId; for (const c of m.updateComponents.components) doc.components = applyStep(doc, { op: "put", args: { component: c } }).doc.components; }
-    if (m.updateDataModel) doc.data = applyStep(doc, { op: "data", args: { path: m.updateDataModel.path, value: m.updateDataModel.value } }).doc.data;
+    if (m.updateDataModel) {
+      const { path, value: v } = m.updateDataModel;
+      if (typeof path !== "string") fail(`updateDataModel: give a path (a JSON pointer, / for the whole data model), not ${JSON.stringify(path)}`);
+      // The root, as A2UI and the runtime read it: the whole data model becomes the value, an object.
+      if (path === "/") doc.data = v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(clone(v)).map(([key, x]) => [key === "" || UNSAFE.has(key) ? fail(`updateDataModel: the whole data model can't hold the key ${JSON.stringify(key)}`) : key, x])) : fail("updateDataModel: the value at / is the whole data model, so it must be an object");
+      else doc.data = applyStep(doc, { op: "data", args: { path, value: v } }).doc.data;
+    }
   }
   return doc;
 }
