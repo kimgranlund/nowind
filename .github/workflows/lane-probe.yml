@@ -1,0 +1,75 @@
+name: Lane probe
+
+# pull_request_target: the workflow and tooling/checks/lane.mjs come from main, never from the PR, so a PR can't loosen
+# the gate that judges it. The job never checks out the PR's head; it reads the PR through the API only.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  # A push after the owner's approval takes it back: the new commits weren't approved. Its own job with no concurrency
+  # group, so a later event that cancels a lane run can't skip it.
+  take-back:
+    if: github.event.action == 'synchronize'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Take back human-ok
+        run: |
+          if gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/human-ok" > /dev/null 2> "$RUNNER_TEMP/err"; then exit 0; fi
+          grep -q "HTTP 404" "$RUNNER_TEMP/err" && exit 0
+          cat "$RUNNER_TEMP/err"; echo "::error::couldn't take back human-ok"; exit 1
+
+  # The required check lane (.github/rulesets/main.json): reads the PR's live state, not the event's copy, so an edit or
+  # a label after the event still counts, and decides with tooling/checks/lane.mjs (AGENTS.md, Lanes and merging).
+  lane:
+    needs: take-back
+    if: ${{ !cancelled() }}
+    concurrency:
+      group: lane-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      # A skipped job counts as passed for a required check, so lane runs and fails here instead.
+      - name: Stop when human-ok couldn't be taken back
+        if: needs.take-back.result == 'failure'
+        run: exit 1
+
+      - uses: actions/checkout@v5
+
+      - name: Read the PR as it is now
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          page=1
+          : > "$RUNNER_TEMP/files.txt"
+          while :; do
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$page" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/page.txt"
+            test -s "$RUNNER_TEMP/page.txt" || break
+            cat "$RUNNER_TEMP/page.txt" >> "$RUNNER_TEMP/files.txt"
+            page=$((page + 1))
+          done
+
+      - name: Decide
+        id: decide
+        run: node tooling/checks/lane.mjs "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/files.txt"
+
+      - name: Mark what needs the owner
+        if: always() && steps.decide.outputs.human != ''
+        run: |
+          if [ "${{ steps.decide.outputs.human }}" = "true" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=needs-human" > /dev/null
+          else
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/needs-human" > /dev/null 2>&1 || true
+          fi
