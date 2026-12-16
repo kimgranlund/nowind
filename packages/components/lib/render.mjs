@@ -141,13 +141,32 @@ export function withChildren(value, draw) {
   return value;
 }
 
+// A data path's keys, read as the A2UI runtime and the kernel read them: each segment a JSON pointer key (~1 a slash, ~0 a
+// tilde, an empty segment an empty key), and "/" alone the root (A2UI's whole-model update), which has none.
+export const pathKeys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
+// A path whose keys are the data's own: none names an object's prototype (__proto__, constructor, prototype), which set
+// through would change every object on the page, not the surface's data. getAt reads nothing at one.
+const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
+export const safePath = (path) => typeof path === "string" && !pathKeys(path).some((k) => UNSAFE.has(k));
+export const getAt = (data, path) => (safePath(path) ? pathKeys(path).reduce((o, k) => (o == null ? undefined : o[k]), data) : undefined);
+// A value the root can take: an object whose keys are the data's own (none empty, none a prototype's name).
+export const rootValue = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value) && !Object.keys(value).some((k) => k === "" || UNSAFE.has(k));
+// Why an updateDataModel ({path, value}) can't apply, or nothing: the runtime's Surface and the WebMCP bridge both ask,
+// so the bridge never reports applied what the surface refuses. The catalog's Message schema already requires a path
+// that starts with /.
+export function dataUpdateErrors({ path, value } = {}) {
+  if (!safePath(path)) return [`updateDataModel: the path ${path} names a prototype (__proto__, constructor or prototype), so nothing is set`];
+  if (path === "/" && !rootValue(value)) return ["updateDataModel: the value at / is the whole data model, so it must be an object whose keys are neither empty nor __proto__, constructor or prototype; nothing is set"];
+  return [];
+}
+
 // Renders a component tree: nodes in the flat form A2UI uses ({id, component, …props, children: [ids]}), where component
 // is a contract id. The node with id root is drawn (else the first); children are rendered first and handed to the slot
 // that takes them. As the A2UI runtime does, an id prop the node leaves out is derived (prefix + the node's id), and a
-// prop bound to the data model ({path: "/a/b"}) reads its value from data.
+// prop bound to the data model ({path: "/a/b"}) reads its value from data at that path, as the runtime's getAt does.
 export function renderTree(nodes, contracts, { prefix = "", data = {} } = {}) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const at = (path) => path.split("/").slice(1).reduce((o, k) => (o == null ? undefined : o[k]), data);
+  const at = (path) => getAt(data, path);
   const draw = (id, trail = new Set()) => {
     const node = byId.get(id);
     if (!node || trail.has(id)) return "";

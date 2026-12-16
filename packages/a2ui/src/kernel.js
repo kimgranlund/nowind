@@ -291,7 +291,7 @@ const parentsOf = (doc, cid) => doc.components.filter((c) => kidsOf(c).includes(
 // A data path's keys. None may name an object's prototype (__proto__, constructor, prototype): set through, one would
 // change every object in the process, not the surface's data.
 const UNSAFE = new Set(["__proto__", "constructor", "prototype"]);
-// Each key is a JSON pointer segment, read as the runtime reads it (keys in a2ui.js): ~1 is a slash, ~0 a tilde, and
+// Each key is a JSON pointer segment, read as the runtime reads it (pathKeys in packages/components/lib/render.mjs): ~1 is a slash, ~0 a tilde, and
 // an empty segment an empty key, so /a//b and /a/ name the keys the runtime's getAt and setAt do. "/" alone is the
 // root, which a data step can't set or unset.
 const segments = (path) => (path === "/" ? [] : path.split("/").slice(1));
