@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.49.0 (2026-12-16)
+
 - **A root data update replaces the data model.** An `updateDataModel` at `/` (A2UI's whole data model) now replaces the model in the runtime, where it wrote a key named `""`, and `getAt(data, "/")` reads it whole; a root value that isn't an object of the data's own keys is reported and sets nothing. The kernel's `fromMessages`, and so `nowind-surface`, read a root update, or one with no path, the same way, and refuse a bad one (exit 2) instead of throwing. (#29)
 - **A playground page for the WebMCP bridge.** `site/playground/bridge/` registers a contact form with the page's model context through `bridge(surface)` and lets you call `nowind_snapshot`, `nowind_query`, `nowind_act` and `nowind_subscribe` by hand, with example arguments; where the browser has no model context, a stand-in on the page holds the tools. (#19)
 - **The studio's versions are the kernel's.** Each frame's history in the design studio is a surface kernel `Session`: every new drawing is a transaction from the one before (`transition` in `@nowind-ui/a2ui/kernel`, new) labelled with what was asked, undo and redo are the kernel's, and the board keeps each version as the command lines `nowind-surface` prints. A board kept before comes back at its current version. (#21)
