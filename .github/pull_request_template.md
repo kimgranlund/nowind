@@ -1,6 +1,6 @@
 <!-- Lane: quick | standard | deep (AGENTS.md, Lanes and merging). tooling/checks/lane.mjs reads the two lines below. -->
 Lane: standard
-<!-- Review: pending, then "pass (<model>)" once the reviewer agent passes it; a quick PR says none. -->
+<!-- Review: pending, then "pass (<model>) <head sha>" once the reviewer agent passes that commit; a quick PR says none. -->
 Review: pending
 
 ## What changed
