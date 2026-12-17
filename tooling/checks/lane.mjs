@@ -7,8 +7,9 @@
 // .github/workflows/lane.yml runs it (from main, pull_request_target) on every PR event, with a renamed file's old path in
 // files.txt too, as the required check lane (.github/rulesets/main.json), and
 // tooling/checks/repo.mjs runs CASES. The lanes and the merge rules are in AGENTS.md, Lanes and merging.
-import { readFileSync } from "node:fs";
-import { isMain } from "./breaks.mjs";
+// It imports only node: modules, so no change elsewhere in the repository can stop it from deciding.
+import { appendFileSync, readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 export const LANES = ["quick", "standard", "deep"];
 
@@ -28,15 +29,21 @@ export const HUMAN_PATHS = [
 
 export const LABELS = { human: "needs-human", ok: "human-ok", hold: "hold" };
 
-// { body, labels, files, draft } -> { lane, reviewed, human: [reasons], errors: [why it may not merge yet] }
-export function decide({ body = "", labels = [], files = [], draft = false }) {
+// A review counts for the commit it read: "Review: pass (<model>) <sha>", the sha at least 7 hex digits of the PR's head.
+const reviewedAt = (text, head) => {
+  const m = /^Review:\s*`?pass\b.*?\b([0-9a-f]{7,40})\b/mi.exec(text);
+  return Boolean(m && head && head.toLowerCase().startsWith(m[1].toLowerCase()));
+};
+
+// { body, labels, files, draft, head } -> { lane, reviewed, human: [reasons], errors: [why it may not merge yet] }
+export function decide({ body = "", labels = [], files = [], draft = false, head = "" }) {
   const errors = [], human = [];
   const text = (body || "").replace(/<!--[\s\S]*?-->/g, "");
   const lane = (/^Lane:\s*`?(\w+)/mi.exec(text)?.[1] || "").toLowerCase();
-  const reviewed = /^Review:\s*`?pass\b/mi.test(text);
+  const reviewed = reviewedAt(text, head);
   if (!LANES.includes(lane)) errors.push(`no lane: the body needs a line "Lane: ${LANES.join(" | ")}" (.github/pull_request_template.md)`);
   if (lane === "quick" && files.length > QUICK_FILES) errors.push(`${files.length} files is more than a quick PR (${QUICK_FILES}); make it standard`);
-  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(`a ${lane} PR waits for its review: the body needs "Review: pass" (AGENTS.md, Lanes and merging)`);
+  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(/^Review:\s*`?pass\b.*?\b[0-9a-f]{7,40}\b/mi.test(text) ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs "Review: pass (<model>) <head sha>" (AGENTS.md, Lanes and merging)`);
   if (lane === "deep") human.push("the deep lane");
   for (const f of files) for (const [re, why] of HUMAN_PATHS) if (re.test(f) && !human.includes(`${why} (${f})`)) human.push(`${why} (${f})`);
   if (human.length && !labels.includes(LABELS.ok)) errors.push(`needs the owner: ${human.join("; ")}; the ${LABELS.ok} label approves it`);
@@ -46,7 +53,8 @@ export function decide({ body = "", labels = [], files = [], draft = false }) {
 }
 
 // Each case: a name, the PR, and the error phrases it must give (none: it may merge). Negative controls included.
-const PR = (lane, review, files, labels = [], extra = "") => ({ body: `${extra}Lane: ${lane}\nReview: ${review}\n`, labels, files });
+const HEAD = "4f2e08ccd786a4237c816117d2ff6d47fa6e90c4";
+const PR = (lane, review, files, labels = [], extra = "") => ({ body: `${extra}Lane: ${lane}\nReview: ${review}\n`, labels, files, head: HEAD });
 export const CASES = [
   ["quick one-file fix merges", PR("quick", "none", ["apps/docs/docs/colors.html", "CHANGELOG.md"]), []],
   ["no lane line", { body: "A fix.", labels: [], files: ["README.md"] }, ["no lane"]],
@@ -54,9 +62,11 @@ export const CASES = [
   ["an unknown lane", PR("fast", "none", ["README.md"]), ["no lane"]],
   ["quick too big", PR("quick", "none", ["a.mjs", "b.mjs", "c.mjs", "d.mjs", "CHANGELOG.md"]), ["more than a quick PR"]],
   ["standard without review", PR("standard", "pending", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
-  ["standard reviewed merges", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), []],
-  ["deep reviewed waits for the owner", PR("deep", "pass", ["packages/a2ui/src/kernel.mjs"]), ["needs the owner: the deep lane"]],
-  ["deep reviewed and approved merges", PR("deep", "pass", ["packages/a2ui/src/kernel.mjs"], ["human-ok"]), []],
+  ["standard reviewed merges", PR("standard", "pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), []],
+  ["standard reviewed with no sha", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a push after the review", PR("standard", "pass (fable) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
+  ["deep reviewed waits for the owner", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.mjs"]), ["needs the owner: the deep lane"]],
+  ["deep reviewed and approved merges", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.mjs"], ["human-ok"]), []],
   ["a workflow change in a quick PR", PR("quick", "none", [".github/workflows/ci.yml"]), ["CI, merge rules and workflows"]],
   ["a package manifest", PR("standard", "pass", ["packages/tools/package.json"]), ["what a package ships"]],
   ["the token lock", PR("standard", "pass", ["packages/core/src/theme/tokens.lock.json"]), ["the public token interface"]],
@@ -76,7 +86,9 @@ export function selfTest() {
   return errors;
 }
 
-if (isMain(import.meta.url)) {
+// Run as a script, compared by real path (a temporary copy may sit behind a symlink).
+const main = Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+if (main) {
   if (process.argv[2] === "--self-test") {
     const errors = selfTest();
     for (const e of errors) console.log(e);
@@ -87,11 +99,10 @@ if (isMain(import.meta.url)) {
   if (!prFile || !filesFile) { console.log("usage: node tooling/checks/lane.mjs <pr.json> <files.txt> | --self-test"); process.exit(2); }
   const pr = JSON.parse(readFileSync(prFile, "utf8"));
   const files = readFileSync(filesFile, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
-  const d = decide({ body: pr.body, labels: (pr.labels || []).map((l) => l.name), files, draft: pr.draft });
+  const d = decide({ body: pr.body, labels: (pr.labels || []).map((l) => l.name), files, draft: pr.draft, head: pr.head?.sha || "" });
   console.log(`lane: ${d.lane || "none"}; review: ${d.reviewed ? "pass" : "not yet"}; needs the owner: ${d.human.length ? d.human.join("; ") : "no"}`);
   for (const e of d.errors) console.log(`lane: ${e}`);
   if (process.env.GITHUB_OUTPUT) {
-    const { appendFileSync } = await import("node:fs");
     appendFileSync(process.env.GITHUB_OUTPUT, `human=${d.human.length ? "true" : "false"}\n`);
   }
   process.exit(d.errors.length ? 1 : 0);

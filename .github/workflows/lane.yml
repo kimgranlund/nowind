@@ -63,7 +63,12 @@ jobs:
 
       - name: Decide
         id: decide
-        run: node tooling/checks/lane.mjs "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/files.txt"
+        # lane.mjs writes human= whatever it decides; no line means it decided nothing, which is a failure, not a pass.
+        run: |
+          status=0
+          node tooling/checks/lane.mjs "$RUNNER_TEMP/pr.json" "$RUNNER_TEMP/files.txt" || status=$?
+          grep -q '^human=' "$GITHUB_OUTPUT" || { echo "::error::tooling/checks/lane.mjs decided nothing"; exit 1; }
+          exit $status
 
       - name: Mark what needs the owner
         if: always() && steps.decide.outputs.human != ''

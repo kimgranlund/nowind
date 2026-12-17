@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { repo, CHECKERS, builtErrors, isMain, main } from "./breaks.mjs";
@@ -346,8 +346,17 @@ export function check(root, { twice = false } = {}) {
   // template carries the Lane and Review lines it reads and names every lane, and every check the ruleset requires is a
   // job a workflow runs on pull_request, so the ruleset never waits on a check that never reports.
   {
-    try { execFileSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" }); }
-    catch (e) { for (const l of String(e.stdout || e.message).split("\n").filter((l) => l.startsWith("tooling/checks/lane.mjs:"))) errors.push(`${l}. Fix: decide or HUMAN_PATHS in tooling/checks/lane.mjs, or the case, with AGENTS.md, Lanes and merging.`); }
+    {
+      const r = spawnSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" });
+      const out = r.stdout || "";
+      const before = errors.length;
+      for (const l of out.split("\n").filter((l) => l.startsWith("tooling/checks/lane.mjs:"))) errors.push(`${l}. Fix: decide or HUMAN_PATHS in tooling/checks/lane.mjs, or the case, with AGENTS.md, Lanes and merging.`);
+      const done = /^lane: (\d+) cases, 0 error\(s\)$/m.exec(out);
+      if (r.status !== 0 && errors.length === before) errors.push(`tooling/checks/lane.mjs: --self-test failed (exit ${r.status}): ${((r.stderr || "") + out).trim().split("\n").slice(-3).join(" / ")}. Fix: the script, so it runs on node: modules alone.`);
+      else if (r.status === 0 && !(done && Number(done[1]) > 0)) errors.push(`tooling/checks/lane.mjs: --self-test ran no cases (no "lane: N cases, 0 error(s)" line), so it proves nothing. Fix: run CASES when called as a script.`);
+    }
+    const laneSrc = readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8");
+    for (const m of laneSrc.matchAll(/^import .* from "([^"]+)";$/gm)) if (!m[1].startsWith("node:")) errors.push(`tooling/checks/lane.mjs: imports ${m[1]}, so a change there, outside HUMAN_PATHS, can stop the lane gate from deciding. Fix: node: modules only.`);
     const lanes = JSON.parse(/export const LANES = (\[[^\]]*\])/.exec(readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8"))?.[1] || "[]");
     const tpl = readFileSync(join(root, ".github/pull_request_template.md"), "utf8");
     for (const line of ["Lane", "Review"]) if (!new RegExp(`^${line}: `, "m").test(tpl)) errors.push(`.github/pull_request_template.md: no ${line}: line, so a PR from the template has no ${line.toLowerCase()} for tooling/checks/lane.mjs to read. Fix: a line "${line}: ..." outside any comment.`);
@@ -415,6 +424,9 @@ export const BREAKS = [
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
+  ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
+  ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
+  ["a lane self-test that crashes", "tooling/checks/lane.mjs", (s) => s.replace("const errors = selfTest();", "const errors = selfTest(); null.x;"), "--self-test failed"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
