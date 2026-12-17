@@ -4,11 +4,13 @@ Nowind is a plain-CSS design system: theme tokens plus Prewind-style utility cla
 
 Read `README.md` for what Nowind is and how people use it. This file says how to change it. Read the folder contract a route names before the first edit in its folder.
 
-Three things here are called contracts, and each is written with its qualifier: a **folder contract** is a folder's `CONTEXT.md` (with the `INSTRUCTIONS.md` and `CONTRIBUTING.md` it routes to), the routes, files and rules for working there; a **component contract** is a JSON file in `packages/components/components/` (a pattern, block or widget tree in `packages/patterns/` is built from them), what a part accepts and renders; a **manifest contract** (the geometry, size, layout, alignment, paint and behaviour contracts) is a rule set in a theme manifest (`geometryContract`, `sizeContract`, `layoutContract`, `alignmentContract`, `paintContract`, and the behaviour manifest) that the examples lint and the audits measure against. A bare "contract" means a component contract.
+Three things here are called contracts, and each is written with its qualifier: a **folder contract** is a folder's `CONTEXT.md` (with the `INDEX.md` beside it and the `INSTRUCTIONS.md` and `CONTRIBUTING.md` it routes to), the routes, files and rules for working there; a **component contract** is a JSON file in `packages/components/components/` (a pattern, block or widget tree in `packages/patterns/` is built from them), what a part accepts and renders; a **manifest contract** (the geometry, size, layout, alignment, paint and behaviour contracts) is a rule set in a theme manifest (`geometryContract`, `sizeContract`, `layoutContract`, `alignmentContract`, `paintContract`, and the behaviour manifest) that the examples lint and the audits measure against. A bare "contract" means a component contract.
 
 Contents: [Routes](#routes) · [Files at the root](#files-at-the-root) · [Rules for every task](#rules-for-every-task) · [After a change](#after-a-change) · [Lanes and merging](#lanes-and-merging) · [Keep the context current](#keep-the-context-current) · [Git](#git) · [Cloud sessions](#cloud-sessions)
 
 ## Routes
+
+Every folder with its own routes, files and rules has a `CONTEXT.md`, its routes and rules, and an `INDEX.md` beside it, the table of what each file there is; no folder but the root has an `AGENTS.md` or `CLAUDE.md` (checked: `tooling/checks/repo.mjs` 7). Each row below names the `CONTEXT.md` to read first. When no row names the folder you are about to edit, read the `CONTEXT.md` nearest above the file, and its `INDEX.md` before you edit or add a file there; a file at the root is in [Files at the root](#files-at-the-root).
 
 | Task | Read next | Load when |
 |---|---|---|
@@ -53,7 +55,7 @@ Files no folder contract holds, and folders with no contract.
 | `.github/pull_request_template.md` | Every PR's body: the `Lane:` and `Review:` lines `tooling/checks/lane.mjs` reads, the gate results (GitHub's own `gates` check is not a substitute for running them before the PR) and follow-ups (checked: `tooling/checks/repo.mjs`) | yes |
 | `.gitignore` | What git ignores: installs, local settings, the `.sdlc` and `review` folders, and every `OUTPUTS` pattern (checked). `sourceFiles` in `tooling/build/build.mjs` reads it, so a source is what a clean checkout has | yes |
 | `index.html`, `apps/docs/index.html` | The root redirects to site/, the URL `apps/docs/index.html` is served at (`apps/mounts.mjs`); it is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
-| `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
+| `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/INDEX.md`, Evals](tooling/checks/INDEX.md#evals), reached from [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
 
 ## Rules for every task
 
@@ -92,7 +94,7 @@ Every PR names its lane in its body, a line `Lane: quick`, `Lane: standard` or `
 Every change updates, in the same commit, what describes it:
 
 - **Manifests.** A hand-written manifest changes with its CSS. A generated one (`packages/core/generated/nowind.manifest.json`, `packages/catalogs/dist/components.manifest.json`, the typography, space, shadow, motion and materials manifests) changes through its script's text, never by hand.
-- **Entry files.** `AGENTS.md`, or the folder contract that holds the row or rule, when a file, script, rule or naming pattern changes; `README.md` when how people use Nowind changes.
+- **Entry files.** `AGENTS.md`, or the folder's `INDEX.md` (a file's row) or `CONTEXT.md` (a route or rule), when a file, script, rule or naming pattern changes; `README.md` when how people use Nowind changes.
 - **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and `CHANGELOG.md` under `## Unreleased`.
 - **Checks.** A new rule gets a check in the suite of the package whose files it reads (`packages/<dir>/test/check.mjs`), or in `tooling/checks/repo.mjs` when it spans packages, or in `tooling/checks/apps.mjs` for the docs and the playground, or in the examples lint, and a self-test break beside it, in that suite's `BREAKS`, that proves the check fires.
 

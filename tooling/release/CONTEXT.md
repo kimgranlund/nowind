@@ -2,28 +2,19 @@
 
 `tooling/release/` holds `release.mjs`, which cuts a release locally. This folder contract also holds the root files that say what the npm packages ship and how they publish, under [Packaging](#packaging), and the steps of a release, under [Releasing](#releasing).
 
-Contents: [Scripts](#scripts) · [Packaging](#packaging) · [Releasing](#releasing)
+Contents: [Packaging](#packaging) · [Releasing](#releasing)
 
 | Task | Read next | Load when |
 |---|---|---|
 | Cut a release | [Releasing](#releasing) | The owner asks for one |
 | Change what the packages ship or how they publish | [Packaging](#packaging) | Before editing `package.json` or `.github/workflows/publish.yml` |
-
-## Scripts
-
-| Path | What it is | Edit by hand? |
-|---|---|---|
-| `tooling/release/release.mjs` | Cuts a release locally: with `--reviewed`, applies the version step (dates the changelog, moves the CDN links to the new tag (`nowind-ui@`, `nowind-a2ui@` and each `@nowind-ui/<dir>@`, in `README.md`, every `packages/<dir>/README.md`, `llms.txt` and the landing page), stamps `since` in the docs scripts and the contracts (`packages/components/components/`, `packages/patterns/{patterns,blocks,widgets}/`), sets every package's version and its ranges on the others, exactly, in each `package.json` and in `package-lock.json`, with `setVersion` in `tooling/build/packages.mjs`), builds (`tooling/build/build.mjs`), runs `check.mjs --font-link` (online: Inter Field pins the Inter file Google serves), `check.mjs`, its self-test, `tooling/checks/links.mjs`, the pack smoke of each package in `tooling/build/packages.mjs` and `review.mjs all`, and only then commits sources only (it unstages, puts every file back and stops when a staged path is a built file, `isOutput`) and tags; on any failure it puts every file back (`git clean` without `-x` leaves the ignored built files alone). `--dry-run` checks only the version (its form, newer than the last tag, its tag absent), applies the version step and the build to a copy of the sources and prints `copy: <dir>` and a `would commit: <path>` line per source it changes, with no gate and nothing written into the repository. Never pushes | yes |
+| Find what a script here is | [`INDEX.md`](INDEX.md#scripts) | Before editing it |
 
 ## Packaging
 
 The root files that say what the npm packages ship and how they publish; `tooling/build/runtime.mjs`, `tooling/checks/pack-smoke.mjs` and `tooling/release/release.mjs` build, test and release them.
 
-| Path | What it is | Edit by hand? |
-|---|---|---|
-| `package.json` | The workspace root, `nowind-workspace`: private, `type: module`, `workspaces` `packages/*`, Node 18 or later, and one script, `build` (`npm run build`, `tooling/build/build.mjs`); no version, exports, bin or files. Each package's `package.json` is in its folder and its folder contract: [`packages/core/CONTEXT.md`](../../packages/core/CONTEXT.md), [`packages/components/CONTEXT.md`](../../packages/components/CONTEXT.md), [`packages/patterns/CONTEXT.md`](../../packages/patterns/CONTEXT.md), [`packages/catalogs/CONTEXT.md`](../../packages/catalogs/CONTEXT.md), [`packages/tools/CONTEXT.md`](../../packages/tools/CONTEXT.md), [`packages/a2ui/CONTEXT.md`](../../packages/a2ui/CONTEXT.md) and [`packages/nowind-ui/CONTEXT.md`](../../packages/nowind-ui/CONTEXT.md); `tooling/build/packages.mjs` names them in publish order. Every package's version is the newest release in `CHANGELOG.md`, its `repository.directory` its folder and every range on another package that version (checked); `nowind-ui`'s `repository.url` must stay `git+https://github.com/kimgranlund/nowind.git` for npm's provenance (checked), and `tooling/checks/pack-smoke.mjs` installs each packed tarball with the packages it depends on and resolves every export | yes |
-| `.github/workflows/publish.yml` | Publishes every package to npm when a `v*` tag is pushed, by npm's trusted publishing (GitHub's OIDC token, set on npmjs.com for `kimgranlund/nowind` and `publish.yml`, for each package; no `NPM_TOKEN`, npm 11.5.1 or later): reads `node tooling/build/packages.mjs` and fails unless the tag equals every `packages/<dir>/package.json` version (step `build-tag`), builds every package's dist from the tagged sources (`npm run build`, step `build`, since built files are never committed), runs every check suite on the built tree (`node tooling/checks/check.mjs`, so a tag that fails a check publishes nothing), then smokes every package in that order before any is published (step `build-smoke`: its tarball listed with `npm pack --dry-run` in its folder, installed with the packages it depends on and every export resolved, `node tooling/checks/pack-smoke.mjs packages/<dir>`), and only then, for each package in that order, skips it when its version is already on npm and runs `npm publish --provenance --access public` there. Its `build*` steps run locally with `node tooling/checks/workflows.mjs`. A second job, `release`, runs once every package is on npm: it takes the version's `## X.Y.Z` section of `CHANGELOG.md` (failing when there is none) and creates the GitHub Release for the tag with it, skipping a tag that already has one | yes |
-| `.github/workflows/pages.yml` | Deploys the site to GitHub Pages on a push to `main` (and by hand, `workflow_dispatch`): builds (`npm run build`, step `build`), stages what Pages serves through the mount table (`node tooling/build/pages.mjs _site`) and checks its links (`node tooling/checks/links.mjs --staged _site`, step `build-stage`), uploads `_site` and deploys it. Its `build*` steps run locally with `node tooling/checks/workflows.mjs`. It serves only once the owner sets the Pages source to GitHub Actions ([Releasing](#releasing), step 5) | yes |
+Each file's row is in [`INDEX.md`, Packaging](INDEX.md#packaging).
 
 ## Releasing
 
