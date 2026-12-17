@@ -59,7 +59,6 @@
       "id": "mentions-switch",
       "component": "checkbox",
       "label": "Mentions",
-      "kind": "switch",
       "checked": {
         "path": "/mentions"
       }
@@ -87,7 +86,6 @@
       "id": "summary-switch",
       "component": "checkbox",
       "label": "Weekly summary",
-      "kind": "switch",
       "checked": {
         "path": "/summary"
       }
