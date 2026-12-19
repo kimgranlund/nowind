@@ -27,23 +27,36 @@ export const HUMAN_PATHS = [
   [/^packages\/core\/src\/theme\/tokens\.lock\.json$/, "the public token interface"],
 ];
 
+// The smallest lane a path may take (AGENTS.md, Lanes and merging): deep where the path settles it, standard where it
+// depends on the change, so the review judges it. A folder's .md files have no floor.
+export const LANE_FLOORS = [
+  [/^packages\/core\/src\/theme(\.css$|\/.*\.(css|json)$)/, "deep", "a token or a manifest contract"],
+  [/^packages\/core\/generated\/theme\/.*\.(css|json)$/, "deep", "a palette's tokens"],
+  [/^packages\/a2ui\/src\/kernel\./, "deep", "the A2UI runtime's kernel"],
+  [/^packages\/a2ui\/src\//, "standard", "the A2UI runtime"],
+  [/^tooling\/build\/.*\.mjs$/, "standard", "a generator, which may write tokens, layers or the build's order"],
+];
+
 export const LABELS = { human: "needs-human", ok: "human-ok", hold: "hold" };
 
-// A review counts for the commit it read: "Review: pass (<model>) <sha>", the sha at least 7 hex digits of the PR's head.
-const reviewedAt = (text, head) => {
-  const m = /^Review:\s*`?pass\b.*?\b([0-9a-f]{7,40})\b/mi.exec(text);
-  return Boolean(m && head && head.toLowerCase().startsWith(m[1].toLowerCase()));
-};
+// The commit a review read: "Review: pass (<model>) <sha>", 7 or more hex digits as the line's last word, so a date in
+// the model's name is never taken for it. "" when the line names none.
+const reviewSha = (text) => (/^Review:[ \t]*`?pass\b.*[ \t]`?([0-9a-f]{7,40})`?[ \t]*$/mi.exec(text)?.[1] || "").toLowerCase();
 
 // { body, labels, files, draft, head } -> { lane, reviewed, human: [reasons], errors: [why it may not merge yet] }
 export function decide({ body = "", labels = [], files = [], draft = false, head = "" }) {
   const errors = [], human = [];
   const text = (body || "").replace(/<!--[\s\S]*?-->/g, "");
   const lane = (/^Lane:\s*`?(\w+)/mi.exec(text)?.[1] || "").toLowerCase();
-  const reviewed = reviewedAt(text, head);
+  const sha = reviewSha(text);
+  const reviewed = Boolean(sha && head && head.toLowerCase().startsWith(sha));
   if (!LANES.includes(lane)) errors.push(`no lane: the body needs a line "Lane: ${LANES.join(" | ")}" (.github/pull_request_template.md)`);
   if (lane === "quick" && files.length > QUICK_FILES) errors.push(`${files.length} files is more than a quick PR (${QUICK_FILES}); make it standard`);
-  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(/^Review:\s*`?pass\b.*?\b[0-9a-f]{7,40}\b/mi.test(text) ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs "Review: pass (<model>) <head sha>" (AGENTS.md, Lanes and merging)`);
+  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(sha ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs "Review: pass (<model>) <head sha>", the sha last on the line (AGENTS.md, Lanes and merging)`);
+  if (LANES.includes(lane)) for (const f of files) {
+    const floor = LANE_FLOORS.find(([re]) => re.test(f));
+    if (floor && LANES.indexOf(lane) < LANES.indexOf(floor[1])) errors.push(`${lane} is too small a lane for ${floor[2]} (${f}); make it ${floor[1]}`);
+  }
   if (lane === "deep") human.push("the deep lane");
   for (const f of files) for (const [re, why] of HUMAN_PATHS) if (re.test(f) && !human.includes(`${why} (${f})`)) human.push(`${why} (${f})`);
   if (human.length && !labels.includes(LABELS.ok)) errors.push(`needs the owner: ${human.join("; ")}; the ${LABELS.ok} label approves it`);
@@ -65,8 +78,20 @@ export const CASES = [
   ["standard reviewed merges", PR("standard", "pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), []],
   ["standard reviewed with no sha", PR("standard", "pass (fable)", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["a push after the review", PR("standard", "pass (fable) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
-  ["deep reviewed waits for the owner", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.mjs"]), ["needs the owner: the deep lane"]],
-  ["deep reviewed and approved merges", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.mjs"], ["human-ok"]), []],
+  ["a dated model, then the head's sha", PR("standard", "pass (claude-opus-4-20250514) 4f2e08c", ["packages/tools/src/lint.mjs"]), []],
+  ["a dated model and no sha", PR("standard", "pass (claude-opus-4-20250514)", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a dated model, then another commit", PR("standard", "pass (claude-opus-4-20250514) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
+  ["a body with CRLF line ends", { body: "Lane: standard\r\nReview: pass (fable) 4f2e08c\r\n", files: ["packages/tools/src/lint.mjs"], head: HEAD }, []],
+  ["a token in a quick PR", PR("quick", "none", ["packages/core/src/theme/theme.colors.css", "CHANGELOG.md"]), ["quick is too small a lane for a token"]],
+  ["a manifest contract in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["packages/core/src/theme/theme.geometry.manifest.json"]), ["make it deep"]],
+  ["a raw palette in a quick PR", PR("quick", "none", ["packages/core/generated/theme/colors-raw/blue.css"]), ["a palette's tokens"]],
+  ["the kernel in a reviewed standard PR", PR("standard", "pass (fable) 4f2e08c", ["packages/a2ui/src/kernel.js"]), ["the A2UI runtime's kernel"]],
+  ["a generator in a quick PR", PR("quick", "none", ["tooling/build/utilities.mjs"]), ["make it standard"]],
+  ["a generator in a reviewed standard PR merges", PR("standard", "pass (fable) 4f2e08c", ["tooling/build/utilities.mjs"]), []],
+  ["the runtime outside its kernel in a quick PR", PR("quick", "none", ["packages/a2ui/src/bridge.js"]), ["make it standard"]],
+  ["the docs beside the tokens and the generators merge quick", PR("quick", "none", ["packages/core/src/CONTEXT.md", "packages/core/src/INSTRUCTIONS.md", "tooling/build/INDEX.md"]), []],
+  ["deep reviewed waits for the owner", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.js"]), ["needs the owner: the deep lane"]],
+  ["deep reviewed and approved merges", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.js"], ["human-ok"]), []],
   ["a workflow change in a quick PR", PR("quick", "none", [".github/workflows/ci.yml"]), ["CI, merge rules and workflows"]],
   ["a package manifest", PR("standard", "pass", ["packages/tools/package.json"]), ["what a package ships"]],
   ["the token lock", PR("standard", "pass", ["packages/core/src/theme/tokens.lock.json"]), ["the public token interface"]],

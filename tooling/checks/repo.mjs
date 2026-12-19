@@ -350,7 +350,7 @@ export function check(root, { twice = false } = {}) {
       const r = spawnSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" });
       const out = r.stdout || "";
       const before = errors.length;
-      for (const l of out.split("\n").filter((l) => l.startsWith("tooling/checks/lane.mjs:"))) errors.push(`${l}. Fix: decide or HUMAN_PATHS in tooling/checks/lane.mjs, or the case, with AGENTS.md, Lanes and merging.`);
+      for (const l of out.split("\n").filter((l) => l.startsWith("tooling/checks/lane.mjs:"))) errors.push(`${l}. Fix: decide, HUMAN_PATHS or LANE_FLOORS in tooling/checks/lane.mjs, or the case, with AGENTS.md, Lanes and merging.`);
       const done = /^lane: (\d+) cases, 0 error\(s\)$/m.exec(out);
       if (r.status !== 0 && errors.length === before) errors.push(`tooling/checks/lane.mjs: --self-test failed (exit ${r.status}): ${((r.stderr || "") + out).trim().split("\n").slice(-3).join(" / ")}. Fix: the script, so it runs on node: modules alone.`);
       else if (r.status === 0 && !(done && Number(done[1]) > 0)) errors.push(`tooling/checks/lane.mjs: --self-test ran no cases (no "lane: N cases, 0 error(s)" line), so it proves nothing. Fix: run CASES when called as a script.`);
@@ -423,6 +423,8 @@ export const BREAKS = [
   ["a workflow no entry names", ".github/workflows/stray.yml", () => "name: stray\n", ".github/workflows/stray.yml: neither AGENTS.md nor a contract of its folder names it"],
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
+  ["a lane gate that lets a token through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"deep", "a token or a manifest contract"', '"quick", "a token or a manifest contract"'), 'case "a token in a quick PR"'],
+  ["a lane gate that reads a model's date as the sha", "tooling/checks/lane.mjs", (s) => s.replace("pass\\b.*[ \\t]`?([0-9a-f]{7,40})`?[ \\t]*$/mi", "pass\\b.*?\\b([0-9a-f]{7,40})\\b/mi"), 'case "a dated model, then the head\'s sha"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
   ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
   ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
