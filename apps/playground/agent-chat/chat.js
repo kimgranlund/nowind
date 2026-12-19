@@ -288,6 +288,12 @@
     syncComposer = sync;
     input.addEventListener("input", sync);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
+    // Enter in one of the form's own menus would send the draft: there it turns a switch, and does nothing on the slider.
+    form.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !e.target.matches("input")) return;
+      e.preventDefault();
+      if (e.target.type === "checkbox" && !e.repeat) e.target.click();
+    });
     form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
       if (running() >= MAX_BUSY) { capped(); return; }
       input.value = ""; toEnd(); ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
@@ -300,22 +306,22 @@
 
   // What the agent reads with every message: a standing setting, so one button with a count stands for it, and its
   // popover lists every source with a switch, what it holds and how long it is.
-  const thousands = (n) => `${Math.round(n / 1000)}k`;
+  const thousands = (n) => (n < 1000 ? String(n) : `${Math.round(n / 1000)}k`);
   const contextPicker = () => `<button type="button" data-context popovertarget="pg-context" aria-haspopup="dialog" class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-full state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer"><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count></span></button>
         <div id="pg-context" popover role="dialog" aria-labelledby="pg-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
-          <div class="flex items-baseline justify-between gap-4 px-4 pt-3 pb-1"><span id="pg-context-title" class="text-base font-semibold">Context</span><span data-context-total class="text-sm fg-neutral-11 tabular-nums"></span></div>
-          ${contextFile.sources.map((s) => `<label class="flex flex-col gap-0.5 px-4 py-2 rounded-sm hover:bg-neutral-3 fg-neutral-12 cursor-pointer">
-            <span class="flex items-center gap-3"><i class="icon ph ${ICON[s.type] || "ph-file"} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow flex items-baseline justify-between gap-3"><span class="text-base font-medium">${esc(s.label)}</span><span data-context-size="${esc(s.id)}" class="text-sm fg-neutral-11 tabular-nums"></span></span><input type="checkbox" role="switch" data-source="${esc(s.id)}" aria-label="${esc(s.label)}"${attached.includes(s.id) ? " checked" : ""}></span>
-            ${s.description ? `<span class="ps-9 text-sm fg-neutral-11">${esc(s.description)}</span>` : ""}
+          <div class="flex items-baseline justify-between gap-4 px-4 pt-3 pb-1"><span id="pg-context-title" class="text-lg font-semibold">Context</span><span data-context-total class="text-sm fg-neutral-11 tabular-nums"></span></div>
+          ${contextFile.sources.map((s) => `<label class="flex flex-col gap-0.5 px-4 py-2 rounded-sm fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors">
+            <span class="flex items-center gap-3"><i class="icon ph ${ICON[s.type] || "ph-file"} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow flex items-baseline justify-between gap-3"><span class="text-base font-medium">${esc(s.label)}</span><span data-context-size="${esc(s.id)}" class="text-sm fg-neutral-11 tabular-nums"></span></span><input type="checkbox" role="switch" data-source="${esc(s.id)}" aria-label="${esc(s.label)}"${s.description ? ` aria-describedby="pg-context-${esc(s.id)}"` : ""}${attached.includes(s.id) ? " checked" : ""}></span>
+            ${s.description ? `<span id="pg-context-${esc(s.id)}" class="ps-9 text-sm fg-neutral-11">${esc(s.description)}</span>` : ""}
           </label>`).join("")}
         </div>`;
   const wireContext = (form) => {
-    const panel = form.querySelector("#pg-context"), sizes = {};
+    const panel = form.querySelector("#pg-context"), sizes = {}, cut = {};
     const paint = () => {
       const of = contextFile.sources.length, on = attached.length;
       form.querySelector("[data-context-count]").textContent = on;
       form.querySelector("[data-context]").setAttribute("aria-label", `Context: ${on} of ${of} sources on`);
-      for (const s of contextFile.sources) if (sizes[s.id]) panel.querySelector(`[data-context-size="${CSS.escape(s.id)}"]`).textContent = thousands(sizes[s.id]);
+      for (const s of contextFile.sources) if (sizes[s.id]) panel.querySelector(`[data-context-size="${CSS.escape(s.id)}"]`).textContent = `${cut[s.id] ? "cut to " : ""}${thousands(sizes[s.id])}`;
       const total = attached.reduce((n, id) => n + (sizes[id] || 0), 0);
       panel.querySelector("[data-context-total]").textContent = !on ? "Nothing sent" : attached.every((id) => sizes[id]) ? `${thousands(total)} characters a message` : "";
     };
@@ -328,7 +334,7 @@
     panel.addEventListener("toggle", async (e) => {
       if (e.newState !== "open" || !config) return;
       await Promise.all(contextFile.sources.filter((s) => !sizes[s.id]).map(async (s) => {
-        try { const r = await fetch(`/api/playground/${session.id}/context?source=${encodeURIComponent(s.id)}`); if (r.ok) sizes[s.id] = (await r.json()).characters; } catch {}
+        try { const r = await fetch(`/api/playground/${session.id}/context?source=${encodeURIComponent(s.id)}`); if (r.ok) ({ characters: sizes[s.id], cut: cut[s.id] } = await r.json()); } catch {}
       }));
       paint();
     });
