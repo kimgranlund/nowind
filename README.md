@@ -52,7 +52,7 @@ Link the fonts and the bundle:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.50.0/dist/nowind.min.css">
 ```
 
-That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Three packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
+That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Two packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
 
 | File | Link it for | Size (gzip) |
 |---|---|---|
@@ -351,7 +351,18 @@ Margins and colours have no breakpoint variants either: breakpoint and container
 | `gap-gutter` | `gap-1` |
 | `gap-gutter-half` | `gap-0.5` |
 
-Two things the old classes did that these don't: `px-control` and `px-nested` dropped the padding on a side that ended in an icon or a nested control, so write `ps-0` or `pe-0` (an icon) or `ps-1` or `pe-1` (a nested control) there; and `size-control` and `size-nested` were minimums, where `size-8` and `size-6` are fixed.
+The replacement sets what the old class set. The pack also adjusted some boxes by what they held; where your markup has one of these, add the class:
+
+| The box | Add |
+|---|---|
+| `px-control` starting or ending in a nested control (`h-nested`, `size-nested`), or ending in a bare `select-base p-0` or a date or time input | `ps-1` or `pe-1` on that side |
+| `px-nested` starting or ending in one of those | `ps-0` or `pe-0` on that side |
+| `px-control` or `px-nested` ending in an `h-full` child | `pe-0`; and where the box was `h-control` or `h-nested`, `self-stretch min-h-0` on the child in place of `h-full` |
+| `select-base` with `px-control` or `px-nested` | `pe-1` or `pe-0` |
+| A date or time input that is itself the control (`h-control px-control`, `h-nested px-nested`) | `pe-1`: its picker key is an icon box, no longer a square as tall as the input |
+| A table cell with `h-control` or `h-nested` | `h-8` or `h-6` in place of `min-h-8` or `min-h-6`, which a cell ignores |
+| `size-control`, `size-nested` or `control-square-*` in a stretching row | `self-center`, and `leading-none` where it holds bare text |
+| `size-control`, `size-nested` or `size-feature` that grew with its content | `min-h-8 min-w-8`, `min-h-6 min-w-6` or `min-h-24 min-w-24` in place of the fixed size |
 
 ## Reference
 

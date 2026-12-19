@@ -5,6 +5,7 @@ export default function Bad(): JSX.Element { return (
 <main className="flex flex-col gap-6 p-6">
   <p className={"text-base fg-neutral-12 txt-lg"}>Undefined class</p> {/* expect: undefined-class */}
   <div className={clsx("p-surface")}>Roles pack not linked</div> {/* expect: undefined-class */}
+  <div className="gap-gutter md:px-control hover:h-control">Removed classes</div> {/* expect: undefined-class */} {/* expect: undefined-class */} {/* expect: undefined-class */}
   <div className={`flex grid`}>Same property</div> {/* expect: same-property */}
   <div className={cn("p-4", 'px-2')}>Padding on one side twice</div> {/* expect: same-property */}
   <span className="transition pressed:fg-accent-1-12">Pressed with no aria-pressed</span> {/* expect: variant-attribute */}

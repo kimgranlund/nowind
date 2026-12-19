@@ -56,6 +56,9 @@ export function check(root) {
       if (missing.length || extra.length) errors.push(`packages/tools/src/lint.mjs: ${where(f)} differs from its expect markers: missing ${missing.join(", ") || "none"}; extra ${extra.join(", ") || "none"}. Fix: packages/tools/src/lint.mjs.`);
       for (const r of ["undefined-class", "same-property", "variant-attribute", "step-by-job", "on-solid", "on-state", "defaults"]) if (!want.some((w) => w.startsWith(`${r}@`))) errors.push(`packages/tools/src/lint.mjs: ${where(f)} marks no ${r} finding, so nothing proves the rule. Fix: add a line that breaks it.`);
     }
+    // A class a release removed is named with what to write instead, a variant's form too.
+    for (const want of ["class gap-gutter was removed in 1.0.0, so it does nothing. Fix: write gap-1.", "class md:px-control was removed in 1.0.0, so it does nothing. Fix: write md:px-4.", "class hover:h-control was removed in 1.0.0, so it does nothing. Fix: write min-h-8, which takes no hover: here."])
+      if (found["bad.html"] && !found["bad.html"].some((x) => x.message === want)) errors.push(`packages/tools/src/lint.mjs: doesn't say "${want}" on ${where("bad.html")}. Fix: undefinedClass in packages/tools/src/lint.mjs.`);
     const full = (x) => `${x.rule}@${x.line} ${x.message}`;
     if (found["bad.html"] && found["bad.tsx"]) {
       const a = found["bad.html"].map(full).sort(), b = found["bad.tsx"].map(full).sort();
@@ -124,6 +127,8 @@ export const BREAKS = [
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
+  ["lint that doesn't name a removed class's replacement", "packages/tools/src/lint.mjs", (s) => s.replace("const was = Object.hasOwn(retired, name) ? retired[name] : null;", "const was = null;"), "doesn't say \"class gap-gutter was removed"],
+  ["lint that misses a removed class under a variant", "packages/tools/src/lint.mjs", (s) => s.replace("name = t.slice(variant.length);", "name = t;"), "doesn't say \"class md:px-control was removed"],
   ["purge that keeps an unused class", "packages/tools/src/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
   ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],

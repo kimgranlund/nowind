@@ -106,11 +106,15 @@ export function classHome(t) {
   return PACKS.find((k) => packs[k].has(t)) ?? "";
 }
 
-// Why a class nothing ships does nothing, and the fix: for one a release removed, what to write instead.
+// Why a class nothing ships does nothing, and the fix: for one a release removed, what to write instead, under the
+// class's own variant (md:px-control) where the replacement takes it.
 export function undefinedClass(t) {
-  const { retired } = data();
-  const was = Object.hasOwn(retired, t) ? retired[t] : null;
-  return was ? `class ${t} was removed in ${was.removedIn}, so it does nothing. Fix: write ${was.use}.`
+  const { retired, defined } = data();
+  const variant = t.slice(0, t.lastIndexOf(":") + 1), name = t.slice(variant.length);
+  const was = Object.hasOwn(retired, name) ? retired[name] : null;
+  const use = was && split(was.use).map((c) => variant + c);
+  const fix = use && (use.every((c) => defined.has(c)) ? use.join(" ") : `${was.use}, which takes no ${variant} here`);
+  return was ? `class ${t} was removed in ${was.removedIn}, so it does nothing. Fix: write ${fix}.`
     : `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).`;
 }
 
