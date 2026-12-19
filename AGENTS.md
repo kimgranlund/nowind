@@ -42,6 +42,7 @@ Files no folder contract holds, and folders with no contract.
 |---|---|---|
 | `AGENTS.md`, `CLAUDE.md` | Entry files: how to change Nowind (`CLAUDE.md` imports this file) | yes, in the same change as what they describe |
 | `README.md` | How people use Nowind | yes, in the same change as what it describes |
+| `INSTRUCTIONS.md` | The owner's standing rules for Claude Code sessions (threads, lanes, merging, models, what needs the owner), copied verbatim from the Claude project's instructions; read it after this file | yes, when the owner changes the project's instructions |
 | `CHANGELOG.md` | Releases; `## Unreleased` collects changes until a release dates it | yes, with every change people would notice |
 | `package-lock.json` | The workspace's lockfile, so `npm ci` installs (the start check under [Cloud sessions](#cloud-sessions)). Nowind has no outside dependencies, so it holds the workspace links and each package's version and its ranges on the others, which match its `package.json` (checked: `tooling/checks/repo.mjs`). A release sets them with `setVersion` (`tooling/build/packages.mjs`) | only through `npm install --package-lock-only` |
 | `LICENSE` | MIT | yes |
