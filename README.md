@@ -130,7 +130,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 | `@nowind-ui/catalogs` | The A2UI catalogs and the components manifest |
 | `@nowind-ui/a2ui` | The A2UI runtime, with its catalogs ([Generating UI as data](#for-coding-agents)) |
 
-The A2UI runtime, its catalogs and the components manifest are packages of their own, so a site that wants only the CSS doesn't install them. `nowind-a2ui` is now `@nowind-ui/a2ui`.
+The A2UI runtime, its catalogs, the component contracts and the patterns are experimental ([Stability](#stability)), and packages of their own, so a site that wants only the CSS doesn't install them. `nowind-a2ui` is now `@nowind-ui/a2ui`.
 
 1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
@@ -654,7 +654,7 @@ Every token is one of three kinds, marked under `interface` in each manifest (`d
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
 - **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 
-An input or public token, once released, stays: it is deprecated first, and still declared until the release its deprecation entry names, in [`packages/core/src/theme/tokens.lock.json`](packages/core/src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
+An input or public token, once released, stays: it is deprecated first, and still declared until the major release its deprecation entry names, in [`packages/core/src/theme/tokens.lock.json`](packages/core/src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
 
 A brand is a short file that sets inputs only, linked after the stylesheet ([`packages/core/examples/brand.css`](packages/core/examples/brand.css), `nowind-ui/brand.example.css`):
 
@@ -711,6 +711,20 @@ node tooling/build/bundle.mjs
 ```
 
 The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+
+## Stability
+
+From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
+
+| | Packages | What a minor release may change |
+|---|---|---|
+| **Stable** | `nowind-ui`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
+| **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
+
+- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; every input and public [token](#the-token-interface); every package export and command, and every file in `dist` (the font files aside), so a CDN link keeps working.
+- **Looks may change.** A length, a colour or a shadow behind a name may move in a minor release, with a line in the [changelog](CHANGELOG.md). Pin a version, or keep a screenshot test, where a pixel matters.
+- **Not promised:** internal tokens, the markup and layers inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
+- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold every name, and the checks fail a change that drops one early.
 
 ## Browser support
 

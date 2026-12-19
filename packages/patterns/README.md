@@ -1,5 +1,7 @@
 # @nowind-ui/patterns
 
+> **Experimental.** This package may break in a minor release; the [changelog](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) says what changed. Pin an exact version. The CSS it draws with, `nowind-ui`, is stable ([Stability](https://github.com/kimgranlund/nowind#stability)).
+
 [Nowind](https://kimgranlund.github.io/nowind/)'s pattern, block and widget contracts: worked surfaces (sign in, a pricing section, an app shell, a weather card) as trees of the component contracts in `@nowind-ui/components`, with their schemas.
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@0.50.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@0.50.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.

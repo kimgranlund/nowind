@@ -105,6 +105,7 @@ function interfaceErrors(root) {
   const gone = new Map((lock.deprecated || []).map((d) => [d.token, d]));
   for (const d of lock.deprecated || []) {
     if (!d.since || !d.use || !d.removeIn) errors.push(`${LOCK}: the deprecation of ${d.token} lacks since, use or removeIn. Fix: give all three.`);
+    else if (!/^[1-9]\d*\.0\.0$/.test(d.removeIn)) errors.push(`${LOCK}: ${d.token} is to be removed in ${d.removeIn}, which is not a major release. Fix: a stable name stays until the next major (README.md, Stability).`);
     if (!lock.inputs.includes(d.token) && !lock.public.includes(d.token)) errors.push(`${LOCK}: deprecates ${d.token}, which the interface never held. Fix: drop the entry.`);
     if (d.removeIn && semver(version) < semver(d.removeIn) && !known.has(d.token)) errors.push(`${LOCK}: ${d.token} is deprecated until ${d.removeIn}, but the theme no longer declares it (packages/core/package.json is ${version}). Fix: keep it, as an alias of ${d.use || "its replacement"}, until ${d.removeIn}.`);
   }
@@ -332,6 +333,7 @@ export function check(root) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["a token to be removed in a minor", "packages/core/src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--F", "since": "1.1.0", "use": "--G", "removeIn": "1.2.0" }]'), "which is not a major release"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],

@@ -1,5 +1,7 @@
 # @nowind-ui/catalogs
 
+> **Experimental.** This package may break in a minor release; the [changelog](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) says what changed. Pin an exact version. The CSS it draws with, `nowind-ui`, is stable ([Stability](https://github.com/kimgranlund/nowind#stability)).
+
 [Nowind](https://kimgranlund.github.io/nowind/)'s A2UI catalogs, written from its contracts, and the components manifest an agent reads to pick a component. No dependencies.
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.50.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.50.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.

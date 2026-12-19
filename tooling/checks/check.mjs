@@ -11,11 +11,13 @@
 //                                               changed since main, else only the breaks whose target file changed
 //   node tooling/checks/check.mjs --list-breaks  one line per break: suite, index, name, expected error, targets
 //   node tooling/checks/check.mjs --lock-tokens  add every input and public token the manifests mark to packages/core/src/theme/tokens.lock.json (never removes one)
+//   node tooling/checks/check.mjs --lock-names   add every new class, export, shipped file and command to packages/core/src/names.lock.json (never removes one)
 //   node tooling/checks/check.mjs --font-link  online: Inter Field pins the Inter file Google's stylesheet serves (release.mjs runs it)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { repo, builtErrors, selfTest, listBreaks } from "./breaks.mjs";
 import { SUITE as repoSuite } from "./repo.mjs";
+import { lockNames } from "./names.mjs";
 import { SUITE as apps } from "./apps.mjs";
 import { SUITE as core, LOCK, lockTokens, fieldFaceLinkErrors } from "../../packages/core/test/check.mjs";
 import { SUITE as components } from "../../packages/components/test/check.mjs";
@@ -32,6 +34,11 @@ if (argv.includes("--lock-tokens")) {
   for (const e of errors) console.log(e);
   if (!errors.length) { const l = JSON.parse(readFileSync(join(repo, LOCK), "utf8")); console.log(`${LOCK}: ${l.inputs.length} inputs, ${l.public.length} public, ${l.deprecated.length} deprecated`); }
   process.exitCode = errors.length ? 1 : 0;
+} else if (argv.includes("--lock-names")) {
+  const built = builtErrors(repo);
+  for (const e of built) console.log(e);
+  if (!built.length) console.log(lockNames(repo));
+  process.exitCode = built.length ? 1 : 0;
 } else if (argv.includes("--font-link")) {
   // Online: compare Inter Field's pinned file with the one Google's stylesheet serves today.
   const themeCss = readFileSync(join(repo, "packages/core/src/fonts.css"), "utf8");
