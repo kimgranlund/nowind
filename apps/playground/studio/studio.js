@@ -2,6 +2,7 @@
 // iframe), so its surface meets a real viewport at the frame's width, colour mode and tier, and its md: and lg: classes
 // answer to it. Every frame has its own chat thread (chat.js's root.chat), and threads run in parallel: selecting a
 // frame shows its thread, and with nothing selected the chat is the board's, whose drawings each become a new frame.
+// Shift-click selects several frames: they move, copy, delete and take a look together, and the board's chat can change them.
 // A frame's name shows its thread's state (working, an error, or what its checks found). Inside a frame, Inspect picks
 // components, and the next message changes only those. Each frame keeps its last versions and can be duplicated: its
 // history is a surface kernel Session (packages/a2ui/src/kernel.js), each version a transaction with its why (what was
@@ -32,9 +33,12 @@ await chatEl.chatReady;
 const chat = chatEl.chat;
 
 const view = { x: 120, y: 120, z: 0.5 };
-let frames = [], selected = null, tool = "move", seq = 0, space = false;
+// selected is the one selected frame; with several, it is null and group holds them. sent holds the drawn frames
+// the board's last message was sent with, by the surfaceId it gave the agent: its answer may redraw those.
+let frames = [], selected = null, group = [], sent = new Map(), tool = "move", seq = 0, space = false;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const current = (f) => f.messages || null;
+const selection = () => (selected ? [selected] : group);
 
 // The view: the world moves and scales under the board; the dot grid follows it.
 function paintView() {
@@ -182,6 +186,10 @@ function showChecks() {
 function paintTarget() {
   const f = selected, box = $("[data-target]");
   const chip = (icon, text, tone = "bg-neutral-3 fg-neutral-12") => `<span class="inline-flex items-center h-6 ps-0 pe-2.5 max-w-full rounded-full ${tone} text-sm font-medium"><i class="icon size-6 p-1.5 ph ph-${icon}" aria-hidden="true"></i><span class="truncate">${esc(text)}</span></span>`;
+  if (group.length) {
+    box.innerHTML = chip("frame-corners", `${group.length} frames selected`, "bg-accent-1-3 fg-accent-1-11") + `<span class="text-sm fg-neutral-11">Your message can change any of them.</span>`;
+    return;
+  }
   if (!f) { box.innerHTML = chip("squares-four", "Board: each drawing becomes a new frame"); return; }
   const kinds = f.pickedKinds || [];
   box.innerHTML = chip("frame-corners", `${f.name} · ${f.width}${current(f) ? "" : " · empty"}`, "bg-accent-1-3 fg-accent-1-11")
@@ -233,7 +241,7 @@ chatsBox.addEventListener("click", (e) => {
 
 function paintProps() {
   const f = selected;
-  for (const c of document.querySelectorAll("[data-frame-props] select, [data-frame-props] button")) c.disabled = !f || (c.matches("[data-export], [data-inspect]") && !current(f));
+  for (const c of document.querySelectorAll("[data-frame-props] select, [data-frame-props] button")) c.disabled = f ? c.matches("[data-export], [data-inspect]") && !current(f) : !group.length || c.matches("[data-export], [data-inspect], [data-version]");
   const label = $("[data-version-label]");
   const [n, of] = f ? position(f) : [0, 0];
   label.hidden = !f || of < 2;
@@ -246,14 +254,23 @@ function paintProps() {
     $('[data-version="next"]').disabled = n >= of;
     label.textContent = `v${n} of ${of}`;
     label.title = f.session?.history.at(-1)?.why || "";
+  } else if (group.length) {  // a value they share, or none
+    $("[data-inspect]").setAttribute("aria-pressed", "false");
+    for (const key of ["width", "scheme", "tier"]) {
+      const c = $(`[data-frame-${key}]`);
+      if (group.every((x) => x[key] === group[0][key])) c.value = String(group[0][key]); else c.selectedIndex = -1;
+    }
   }
 }
 
-function select(f) {
+const select = (f) => selectAll(f ? [f] : []);
+function selectAll(fs) {
+  const f = fs.length === 1 ? fs[0] : null;
   if (selected && selected !== f) setInspect(selected, false);
   selected = f;
+  group = f ? [] : fs;
   for (const x of frames) {
-    x.el.querySelector("[data-frame-box]").setAttribute("aria-current", String(x === f));
+    x.el.querySelector("[data-frame-box]").setAttribute("aria-current", String(fs.includes(x)));
     x.el.querySelector("[data-shield]").hidden = x === f;
   }
   chat.use(f ? f.thread : BOARD);
@@ -269,11 +286,10 @@ async function setInspect(f, on, ids = f.picked) {
   (await f.ready).inspect(f.inspecting, f.picked);
   if (f === selected) { paintProps(); paintTarget(); }
 }
-function remove(f) {
-  f.el.remove();
-  frames = frames.filter((x) => x !== f);
-  chat.drop(f.thread);
-  if (selected === f) select(null);
+function remove(fs) {
+  for (const f of fs) { f.el.remove(); chat.drop(f.thread); }
+  frames = frames.filter((x) => !fs.includes(x));
+  select(null);
   empty.hidden = frames.length > 0;
   save();
 }
@@ -336,20 +352,25 @@ function stepVersion(f, d) {
   paintTarget();
   draw(f);
 }
-function duplicate(f) {
+// Copies go right of what is copied, in the same arrangement, and take the selection.
+function duplicate(fs) {
+  const dx = Math.max(...fs.map((f) => f.x + f.width)) - Math.min(...fs.map((f) => f.x)) + GAP;
+  selectAll(fs.map((f) => copyOf(f, f.x + dx)));
+}
+function copyOf(f, x) {
   const messages = current(f);
   const surfaceId = messages ? `${f.surfaceId}-copy-${uid().slice(0, 4)}` : null;
   const copy = messages && JSON.parse(JSON.stringify(messages).replaceAll(`"surfaceId":${JSON.stringify(f.surfaceId)}`, `"surfaceId":${JSON.stringify(surfaceId)}`));
-  addFrame({ x: f.x + f.width + GAP, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: `${f.name} copy`, kept: copy ? { messages: copy } : null, origin: "copy", surfaceId });
+  return addFrame({ x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: `${f.name} copy`, kept: copy ? { messages: copy } : null, origin: "copy", surfaceId }, { focus: false });
 }
 
 // The agent's surfaces: a frame's thread draws into its frame; the board's thread draws a new frame for each surface,
-// or redraws the frame it made for that surface before. A new frame doesn't take the selection, so the board's chat
+// or redraws the frame it made for that surface before, or one of those selected when it was asked. A new frame doesn't take the selection, so the board's chat
 // stays in view while it works.
 board.addEventListener("nowind:surface", (e) => {  // chat.js sends it to the page's [data-canvas], the board
   const d = e.detail;
   let f = d.thread === BOARD
-    ? frames.find((x) => x.from === BOARD && x.surfaceId === d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent" }, { focus: false })
+    ? [sent.get(d.surfaceId)].find((x) => frames.includes(x)) || frames.find((x) => x.from === BOARD && x.surfaceId === d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent" }, { focus: false })
     : frames.find((x) => x.thread === d.thread);
   if (!f) return;
   f.scopeFound = f.scope ? scopeFindings(f.scope, d.messages) : [];
@@ -365,7 +386,7 @@ board.addEventListener("nowind:surface", (e) => {  // chat.js sends it to the pa
   if (/^Frame \d+$/.test(f.name)) f.name = d.surfaceId;
   if (f.awaiting) f.awaiting = false; else f.rounds = 0;
   place(f);
-  if (f === selected) { paintProps(); paintTarget(); paintChatHead(); }
+  if (selection().includes(f)) { paintProps(); paintTarget(); paintChatHead(); }
   draw(f);
 });
 chatEl.addEventListener("nowind:thread", (e) => {
@@ -411,8 +432,10 @@ function scopeFindings(scope, messages) {
   return out;
 }
 
-// What the page sends with a frame's message, so update_ui can change the surface as it stands: the frame's surface.
+// What the page sends with a message, so update_ui can change a surface as it stands: the frame's, or for the board's
+// chat those of the selected frames.
 board.canvasSurfaces = (threadId) => {
+  if (threadId === BOARD) return sent.size ? Object.fromEntries([...sent].map(([id, f]) => [id, partsOf(current(f))])) : undefined;
   const f = frames.find((x) => x.thread === threadId);
   if (!f || !current(f)) return undefined;
   return { [f.surfaceId]: partsOf(current(f)) };
@@ -420,7 +443,12 @@ board.canvasSurfaces = (threadId) => {
 
 // What the agent is told with each message of a thread: the board's rules, or the frame it belongs to and what is picked.
 board.canvasContext = (threadId) => {
-  if (threadId === BOARD) return "[Canvas: this is the board's chat. Each surface you draw with render_ui becomes a new frame on the board; give each its own surfaceId. Drawing an earlier surfaceId again redraws that frame.]";
+  if (threadId === BOARD) {
+    sent = new Map();  // two frames may show the same surfaceId: the second goes out under one of its own
+    for (const f of group) if (current(f)) sent.set(sent.has(f.surfaceId) ? `${f.surfaceId}-${uid().slice(0, 4)}` : f.surfaceId, f);
+    const picked = sent.size ? ` The user selected these frames, and "these" means them: ${[...sent].map(([id, f]) => `surface ${id} ("${f.name}", ${f.width}px wide, tier ${f.tier}${f.scheme ? `, ${f.scheme} mode` : ""}), its components now: ${JSON.stringify(partsOf(current(f)).components)}`).join("; ")}. To change one, use update_ui with its surfaceId, or render_ui with that surfaceId for a new design; change only those the message asks for.` : "";
+    return `[Canvas: this is the board's chat. Each surface you draw with render_ui becomes a new frame on the board; give each its own surfaceId. Drawing an earlier surfaceId again redraws that frame.${picked}]`;
+  }
   const f = frames.find((x) => x.thread === threadId);
   if (!f) return "";
   const look = `${f.width}px wide, tier ${f.tier}${f.scheme ? `, ${f.scheme} mode` : ""}`;
@@ -437,10 +465,10 @@ board.canvasContext = (threadId) => {
 
 // Insert: the catalog's blocks and patterns as the trees it holds, and each component from its contract's first example.
 const insert = $("[data-insert]");
-const group = (label, items) => items.length ? `<optgroup label="${label}">${items.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</optgroup>` : "";
-insert.insertAdjacentHTML("beforeend", group("Blocks", Object.entries(lib.catalog.blocks || {}).map(([id, b]) => [`blocks:${id}`, b.name]))
-  + group("Patterns", Object.entries(lib.catalog.patterns || {}).map(([id, p]) => [`patterns:${id}`, p.name]))
-  + group("Components", Object.keys(lib.catalog.components).filter((n) => lib.contracts[n]?.examples?.length).sort().map((n) => [`component:${n}`, n])));
+const options = (label, items) => items.length ? `<optgroup label="${label}">${items.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</optgroup>` : "";
+insert.insertAdjacentHTML("beforeend", options("Blocks", Object.entries(lib.catalog.blocks || {}).map(([id, b]) => [`blocks:${id}`, b.name]))
+  + options("Patterns", Object.entries(lib.catalog.patterns || {}).map(([id, p]) => [`patterns:${id}`, p.name]))
+  + options("Components", Object.keys(lib.catalog.components).filter((n) => lib.contracts[n]?.examples?.length).sort().map((n) => [`component:${n}`, n])));
 function treeSurface(kind, id, surfaceId) {
   const p = lib.catalog[kind][id];
   return [{ createSurface: { surfaceId, catalogId: "nowind" } }, ...Object.entries(p.data || {}).map(([k, value]) => ({ updateDataModel: { surfaceId, path: `/${escapeKey(k)}`, value } })), { updateComponents: { surfaceId, components: p.components } }];
@@ -476,8 +504,8 @@ insert.addEventListener("change", () => {
   addFrame({ ...nextSpot(), width: kind === "component" ? 768 : 1280, name, kept: { messages }, origin: "insert", surfaceId });
 });
 
-// The selected frame's look, versions, copy and export.
-const look = (key, value) => { if (!selected) return; selected[key] = key === "width" ? Number(value) : value; place(selected); paintTarget(); draw(selected); };
+// The selected frames' look, and one frame's versions, copy and export.
+const look = (key, value) => { for (const f of selection()) { f[key] = key === "width" ? Number(value) : value; place(f); draw(f); } paintTarget(); };
 $("[data-frame-width]").addEventListener("change", (e) => look("width", e.target.value));
 $("[data-frame-scheme]").addEventListener("change", (e) => look("scheme", e.target.value));
 $("[data-frame-tier]").addEventListener("change", (e) => look("tier", e.target.value));
@@ -502,19 +530,19 @@ document.addEventListener("click", (e) => {
   if (t) setTool(t.dataset.tool);
   if (z) ({ in: () => zoomAt(view.z * 1.25), out: () => zoomAt(view.z / 1.25), reset: () => zoomAt(1), fit: fitAll })[z.dataset.zoom]();
   if (x) exportFrame(x.dataset.export);
-  if (!selected) { if (e.target.closest("[data-chat-board]")) select(null); return; }
+  if (e.target.closest("[data-duplicate]") && selection().length) return duplicate(selection());
+  if (e.target.closest("[data-delete]") && selection().length) return remove(selection());
+  if (!selected) return;
   if (v) stepVersion(selected, v.dataset.version === "prev" ? -1 : 1);
   if (e.target.closest("[data-inspect]")) setInspect(selected, !selected.inspecting);
-  if (e.target.closest("[data-duplicate]")) duplicate(selected);
-  if (e.target.closest("[data-delete]")) remove(selected);
   if (e.target.closest("[data-chat-board]")) select(null);
   if (pick) setInspect(selected, true, [pick.dataset.finding]).then(() => { selected.pickedKinds = [kindOf(selected, pick.dataset.finding)]; paintTarget(); });
   if (unpick) { const f = selected, i = f.picked.indexOf(unpick.dataset.unpick); f.picked = f.picked.filter((_, j) => j !== i); f.pickedKinds = (f.pickedKinds || []).filter((_, j) => j !== i); setInspect(f, f.inspecting, f.picked); }
 });
 const kindOf = (f, id) => current(f)?.find((m) => m.updateComponents)?.updateComponents.components.find((c) => c.id === id)?.component || "";
 
-// Pointer: pan with the Hand tool, Space or the middle button; drag a frame by its name or (with Move) its body; click
-// empty canvas to deselect, or with the Frame tool to place an empty frame there.
+// Pointer: pan with the Hand tool, Space or the middle button; drag a frame by its name or (with Move) its body, and
+// the others selected with it; Shift-click adds a frame to the selection or takes it out; click empty canvas to deselect, or with the Frame tool to place an empty frame there.
 let drag = null;
 const shields = (on) => { for (const f of frames) f.el.querySelector("iframe").style.pointerEvents = on ? "none" : ""; };
 board.addEventListener("pointerdown", (e) => {
@@ -524,14 +552,17 @@ board.addEventListener("pointerdown", (e) => {
   if (pan) drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
   else if (f && tool !== "frame") {
     const onHead = e.target.closest("[data-frame-head]"), onShield = e.target.closest("[data-shield]");
-    if (selected !== f) select(f);
-    if (onHead || onShield) drag = { kind: "frame", f, sx: e.clientX, sy: e.clientY, fx: f.x, fy: f.y, moved: false };
+    const among = group.includes(f);
+    if (e.shiftKey) selectAll(selection().includes(f) ? selection().filter((x) => x !== f) : [...selection(), f]);
+    else if (!among && selected !== f) select(f);
+    // A press on one of several may start a drag of them all, so it selects that one only when let go without moving.
+    if ((onHead || onShield) && selection().includes(f)) drag = { kind: "frame", only: among && !e.shiftKey ? f : null, sx: e.clientX, sy: e.clientY, from: selection().map((x) => ({ f: x, x: x.x, y: x.y })), moved: false };
   } else if (!f && tool === "frame") {
     const w = toWorld(e.clientX, e.clientY);
     addFrame({ x: Math.round(w.x), y: Math.round(w.y), width: 1280 });
     setTool("move");
     return;
-  } else if (!f) { select(null); drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y }; }
+  } else if (!f) { if (!e.shiftKey) select(null); drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y }; }
   if (!drag) return;
   e.preventDefault();
   board.setPointerCapture(e.pointerId);
@@ -542,9 +573,9 @@ board.addEventListener("pointermove", (e) => {
   if (!drag) return;
   const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
   if (drag.kind === "pan") { view.x = drag.vx + dx; view.y = drag.vy + dy; paintView(); }
-  if (drag.kind === "frame") { drag.f.x = Math.round(drag.fx + dx / view.z); drag.f.y = Math.round(drag.fy + dy / view.z); drag.moved = true; place(drag.f); }
+  if (drag.kind === "frame" && (drag.moved ||= Math.hypot(dx, dy) > 3)) for (const s of drag.from) { s.f.x = Math.round(s.x + dx / view.z); s.f.y = Math.round(s.y + dy / view.z); place(s.f); }
 });
-const end = () => { if (!drag) return; drag = null; shields(false); setTool(tool); save(); };
+const end = () => { if (!drag) return; if (drag.only && !drag.moved) select(drag.only); drag = null; shields(false); setTool(tool); save(); };
 board.addEventListener("pointerup", end);
 board.addEventListener("pointercancel", end);
 // A double-click on a frame (its shield, or the selected frame's page) picks inside it.
@@ -572,16 +603,15 @@ async function escape() {
   if (f?.inspecting) {
     if (f.picked.length) { f.picked = (await f.ready).pickParent(); f.pickedKinds = f.picked.map((id) => kindOf(f, id)); paintTarget(); }
     else setInspect(f, false);
-  } else if (f) select(null);
+  } else if (selection().length) select(null);
   setTool("move");
 }
 function key(e, prevent = () => {}) {
   const k = e.key.toLowerCase(), mod = e.meta || e.ctrl;
   if (e.up) { if (e.key === " ") { space = false; setTool(tool); } return; }
   if (mod) {
-    if (!selected) return;
-    if (k === "d") { prevent(); duplicate(selected); }
-    else if (k === "z") { prevent(); stepVersion(selected, e.shift ? 1 : -1); }
+    if (k === "d" && selection().length) { prevent(); duplicate(selection()); }
+    else if (k === "z" && selected) { prevent(); stepVersion(selected, e.shift ? 1 : -1); }
     return;
   }
   if (e.alt) return;
@@ -592,7 +622,7 @@ function key(e, prevent = () => {}) {
   else if (k === "h") setTool("hand");
   else if (k === "f") setTool("frame");
   else if ((k === "i" || k === "enter") && selected && current(selected)) setInspect(selected, !selected.inspecting || k === "enter");
-  else if ((k === "delete" || k === "backspace") && selected) remove(selected);
+  else if ((k === "delete" || k === "backspace") && selection().length) remove(selection());
   else if (k === "escape") escape();
   else if (k === "=" || k === "+") zoomAt(view.z * 1.25);
   else if (k === "-") zoomAt(view.z / 1.25);
