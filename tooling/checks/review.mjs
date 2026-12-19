@@ -371,7 +371,7 @@ async function vocabularyPage(send, sessionId) {
     const inner = (p) => p.n.startsWith("icon-btn") ? '<i class="icon ph ph-gear"></i>' : p.tag === "div" ? '<span>Body</span>' : '<i class="icon p-0.5 ph ph-check"></i><span>Label</span>';
     pairs.forEach((p, i) => {
       for (const [side, cls] of [["a", p.a], ["c", p.c]]) {
-        const wrap = document.createElement("div"); wrap.className = p.n.startsWith("segment") ? "inline-flex items-center h-control rounded-sm border-2 border-transparent bg-neutral-a2" : "";
+        const wrap = document.createElement("div"); wrap.className = p.n.startsWith("segment") ? "inline-flex items-center h-8 rounded-sm border-2 border-transparent bg-neutral-a2" : "";
         const e = document.createElement(p.tag); e.className = cls; e.innerHTML = inner(p); e.setAttribute("data-nwv", i + side);
         if (p.n.startsWith("segment")) e.setAttribute("aria-pressed", p.pressed ? "true" : "false");
         wrap.append(e); box.append(wrap);
@@ -479,15 +479,15 @@ async function main() {
     const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId)).result.value;
     const host = `document.querySelector("#data .p-6.rounded-md")`;
     const BREAKS = {
-      hover: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>No hover</span></button>')`,
-      "hover-strength": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3 hover:bg-neutral-4"><span>Weak</span></button>')`,
-      press: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3 state"><span>Press</span></button><style id="nwt2">#nwt:active::after{opacity:var(--state-hover)!important}</style>')`,
-      focus: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border state bg-neutral-3 outline-none"><span>No ring</span></button><style id="nwt2">#nwt:focus-visible{outline:none!important}</style>')`,
-      disabled: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" disabled class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>Disabled</span></button><style id="nwt2">#nwt:hover{background-color:var(--neutral-5)!important}</style>')`,
-      "on-vs-hover": `${host}.insertAdjacentHTML("beforeend", '<div id="nwt"><button aria-pressed="true" class="inline-flex items-center h-control px-control border-0 bg-transparent hover:bg-neutral-4 pressed:bg-neutral-4"><span>A</span></button><button aria-pressed="false" class="inline-flex items-center h-control px-control border-0 bg-transparent hover:bg-neutral-4 pressed:bg-neutral-4"><span>B</span></button></div>')`,
+      hover: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border border-transparent bg-neutral-3"><span>No hover</span></button>')`,
+      "hover-strength": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border border-transparent bg-neutral-3 hover:bg-neutral-4"><span>Weak</span></button>')`,
+      press: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border border-transparent bg-neutral-3 state"><span>Press</span></button><style id="nwt2">#nwt:active::after{opacity:var(--state-hover)!important}</style>')`,
+      focus: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border state bg-neutral-3 outline-none"><span>No ring</span></button><style id="nwt2">#nwt:focus-visible{outline:none!important}</style>')`,
+      disabled: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" disabled class="inline-flex items-center h-8 px-4 border border-transparent bg-neutral-3"><span>Disabled</span></button><style id="nwt2">#nwt:hover{background-color:var(--neutral-5)!important}</style>')`,
+      "on-vs-hover": `${host}.insertAdjacentHTML("beforeend", '<div id="nwt"><button aria-pressed="true" class="inline-flex items-center h-8 px-4 border-0 bg-transparent hover:bg-neutral-4 pressed:bg-neutral-4"><span>A</span></button><button aria-pressed="false" class="inline-flex items-center h-8 px-4 border-0 bg-transparent hover:bg-neutral-4 pressed:bg-neutral-4"><span>B</span></button></div>')`,
       target: `${host}.insertAdjacentHTML("beforeend", '<div id="nwt" class="flex"><button class="state bg-neutral-3" style="width:12px;height:12px;padding:0" aria-label="a"></button><button class="state bg-neutral-3" style="width:12px;height:12px;padding:0" aria-label="b"></button></div>')`,
-      "motion-tokens": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border state bg-neutral-3"><span>Slow</span></button><style id="nwt2">#nwt{transition-duration:333ms!important}</style>')`,
-      reduced: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border state bg-neutral-3" style="transition-duration:160ms !important"><span>Moves</span></button>')`,
+      "motion-tokens": `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border state bg-neutral-3"><span>Slow</span></button><style id="nwt2">#nwt{transition-duration:333ms!important}</style>')`,
+      reduced: `${host}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border state bg-neutral-3" style="transition-duration:160ms !important"><span>Moves</span></button>')`,
     };
     {
       // Vocabulary: a recipe that drifts from its stack is caught.
@@ -527,7 +527,7 @@ async function main() {
         "overlay-text-overflow": [layout, "text-overflow", `${dlg}.insertAdjacentHTML("beforeend", '<p id="nwt" style="width:60px;white-space:nowrap">This text will not wrap here</p>')`],
         "overlay-overflow": [layout, "overlay-overflow", `${dlg}.style.cssText = "width:3000px;max-width:none"`],
         "overlay-opens": [layout, "overlay-opens", `${dlg}.showModal = () => {}`],
-        "overlay-hover": [press, "hover", `${dlg}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-control px-control border border-transparent bg-neutral-3"><span>No hover</span></button>')`],
+        "overlay-hover": [press, "hover", `${dlg}.insertAdjacentHTML("beforeend", '<button id="nwt" class="inline-flex items-center h-8 px-4 border border-transparent bg-neutral-3"><span>No hover</span></button>')`],
       };
       for (const [name, [run, rule, js]] of Object.entries(OVER_BREAKS)) {
         const seen = async () => (await run()).filter((f) => f.rule === rule && f.where.startsWith("open confirm-dialog")).length;
