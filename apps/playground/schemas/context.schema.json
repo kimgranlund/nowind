@@ -44,6 +44,10 @@
           "label": {
             "type": "string"
           },
+          "description": {
+            "type": "string",
+            "description": "What the source holds, in a line a person reads in the Context menu; instructions is the agent's."
+          },
           "type": {
             "enum": [
               "database",
@@ -52,7 +56,7 @@
               "folder",
               "code"
             ],
-            "description": "The chip's icon."
+            "description": "The source's icon in the Context menu."
           },
           "files": {
             "type": "array",

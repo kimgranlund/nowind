@@ -215,9 +215,9 @@
     const models = config?.models || [];
     const model = models.find((m) => m.value === session.composer.model) || models[0];
     slot.innerHTML = `<form data-form class="flex flex-col rounded-lg border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-a2 transition" aria-label="Message">
-      <div data-chips class="flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none" role="toolbar" aria-label="Context"></div>
       <textarea data-input rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="${esc(session.composer.placeholder)}"></textarea>
       <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
+        ${contextPicker()}
         <span class="grow"></span>
         <span data-mode role="status"></span>
         ${models.length ? `<button type="button" data-pick class="${TRIGGER}" popovertarget="pg-pick" aria-haspopup="listbox"></button>
@@ -288,42 +288,57 @@
     syncComposer = sync;
     input.addEventListener("input", sync);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.value.trim() && !cur.busy) form.requestSubmit(); } });
+    // Enter in one of the form's own menus would send the draft: there it turns a switch, and does nothing on the slider.
+    form.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !e.target.matches("input")) return;
+      e.preventDefault();
+      if (e.target.type === "checkbox" && !e.repeat) e.target.click();
+    });
     form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
       if (running() >= MAX_BUSY) { capped(); return; }
       input.value = ""; toEnd(); ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
     form.querySelector("[data-stop]").addEventListener("click", () => cur.busy?.abort());
-    chips();
+    wireContext(form);
     if (mode === "replay") prefill();
     sync();
     return { sync };
   };
 
-  const chips = () => {
-    const box = slot.querySelector("[data-chips]");
-    box.innerHTML = attached.map((id) => {
-      const s = contextFile.sources.find((x) => x.id === id);
-      return `<span class="inline-flex items-center h-6 ps-0 pe-0 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium gap-0.5">
-        <button type="button" data-chip="${esc(id)}" popovertarget="ctx-${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="About ${esc(s.label)}"><i class="icon ph ${ICON[s.type] || "ph-file"} p-0.5"></i></button>
-        <div id="ctx-${esc(id)}" popover class="m-auto w-full max-w-form p-6 select-text rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
-          <div class="flex flex-col gap-3"><span class="text-lg font-semibold">${esc(s.label)}</span><p class="text-sm fg-neutral-11">${esc(s.instructions)}</p><p class="text-sm fg-neutral-11">From ${s.files.map((f) => `<code class="text-sm font-mono tabular-nums break-all whitespace-normal">${esc(f)}</code>`).join(", ")}, at most ${s.maxChars.toLocaleString("en")} characters.</p><p data-size class="text-sm fg-neutral-11 tabular-nums"></p></div>
-        </div>
-        <span>${esc(s.label)}</span>
-        <button type="button" data-remove="${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-accent-1-11" aria-label="Remove ${esc(s.label)}"><i class="icon ph-bold ph-x p-0.5"></i></button>
-      </span>`;
-    }).join("");
-    const avail = contextFile.sources.filter((s) => !attached.includes(s.id));
-    if (avail.length) box.insertAdjacentHTML("beforeend", `<button type="button" data-add popovertarget="pg-add" aria-haspopup="menu" class="inline-flex items-center h-6 ps-0 pe-2.5 rounded-full state border border-transparent bg-transparent fg-neutral-11 text-sm font-medium cursor-pointer hover:fg-accent-1-11 gap-0"><i class="icon ph ph-plus size-6 p-1.5 -ms-px" aria-hidden="true"></i><span>Add context</span></button>
-      <div id="pg-add" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
-        <div class="flex flex-col gap-inset" role="menu" aria-label="Add context">${avail.map((s) => `<button type="button" role="menuitem" data-source="${esc(s.id)}" class="${OPTION.replace("justify-between ", "")}"><i class="icon ph ${ICON[s.type] || "ph-file"}" aria-hidden="true"></i><span>${esc(s.label)}</span></button>`).join("")}</div>
-      </div>`);
-    box.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => { attached = attached.filter((x) => x !== b.dataset.remove); chips(); }));
-    box.querySelector("#pg-add")?.addEventListener("click", (e) => { const b = e.target.closest("[data-source]"); if (b) { attached.push(b.dataset.source); chips(); } });
-    box.querySelectorAll('[popover][id^="ctx-"]').forEach((p) => p.addEventListener("toggle", async (e) => {
-      if (e.newState !== "open" || mode !== "live") return;
-      const out = p.querySelector("[data-size]");
-      if (out.textContent) return;
-      try { const r = await (await fetch(`/api/playground/${session.id}/context?source=${encodeURIComponent(p.id.slice(4))}`)).json(); out.textContent = `${r.characters.toLocaleString("en")} characters sent with each message${r.cut ? ", cut to fit" : ""}.`; } catch {}
-    }));
+  // What the agent reads with every message: a standing setting, so one button with a count stands for it, and its
+  // popover lists every source with a switch, what it holds and how long it is.
+  const thousands = (n) => (n < 1000 ? String(n) : `${Math.round(n / 1000)}k`);
+  const contextPicker = () => `<button type="button" data-context popovertarget="pg-context" aria-haspopup="dialog" class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-full state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer"><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count></span></button>
+        <div id="pg-context" popover role="dialog" aria-labelledby="pg-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+          <div class="flex items-baseline justify-between gap-4 px-4 pt-3 pb-1"><span id="pg-context-title" class="text-lg font-semibold">Context</span><span data-context-total class="text-sm fg-neutral-11 tabular-nums"></span></div>
+          ${contextFile.sources.map((s) => `<label class="flex flex-col gap-0.5 px-4 py-2 rounded-sm fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors">
+            <span class="flex items-center gap-3"><i class="icon ph ${ICON[s.type] || "ph-file"} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow flex items-baseline justify-between gap-3"><span class="text-base font-medium">${esc(s.label)}</span><span data-context-size="${esc(s.id)}" class="text-sm fg-neutral-11 tabular-nums"></span></span><input type="checkbox" role="switch" data-source="${esc(s.id)}" aria-label="${esc(s.label)}"${s.description ? ` aria-describedby="pg-context-${esc(s.id)}"` : ""}${attached.includes(s.id) ? " checked" : ""}></span>
+            ${s.description ? `<span id="pg-context-${esc(s.id)}" class="ps-9 text-sm fg-neutral-11">${esc(s.description)}</span>` : ""}
+          </label>`).join("")}
+        </div>`;
+  const wireContext = (form) => {
+    const panel = form.querySelector("#pg-context"), sizes = {}, cut = {};
+    const paint = () => {
+      const of = contextFile.sources.length, on = attached.length;
+      form.querySelector("[data-context-count]").textContent = on;
+      form.querySelector("[data-context]").setAttribute("aria-label", `Context: ${on} of ${of} sources on`);
+      for (const s of contextFile.sources) if (sizes[s.id]) panel.querySelector(`[data-context-size="${CSS.escape(s.id)}"]`).textContent = `${cut[s.id] ? "cut to " : ""}${thousands(sizes[s.id])}`;
+      const total = attached.reduce((n, id) => n + (sizes[id] || 0), 0);
+      panel.querySelector("[data-context-total]").textContent = !on ? "Nothing sent" : attached.every((id) => sizes[id]) ? `${thousands(total)} characters a message` : "";
+    };
+    panel.addEventListener("change", () => {
+      const on = new Set([...panel.querySelectorAll("[data-source]:checked")].map((i) => i.dataset.source));
+      attached = contextFile.sources.map((s) => s.id).filter((id) => on.has(id));
+      paint();
+    });
+    // The gateway measures each source; a static host has none, so the sizes stay blank there.
+    panel.addEventListener("toggle", async (e) => {
+      if (e.newState !== "open" || !config) return;
+      await Promise.all(contextFile.sources.filter((s) => !sizes[s.id]).map(async (s) => {
+        try { const r = await fetch(`/api/playground/${session.id}/context?source=${encodeURIComponent(s.id)}`); if (r.ok) ({ characters: sizes[s.id], cut: cut[s.id] } = await r.json()); } catch {}
+      }));
+      paint();
+    });
+    paint();
   };
 
   const prefill = () => {
