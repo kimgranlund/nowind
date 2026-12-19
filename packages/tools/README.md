@@ -21,4 +21,6 @@ npx nowind-lint --page page.html                              # the full page li
 
 `nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage or a missing path.
 
+**Stable** from 1.0.0: its names leave only in a major release, deprecated first ([Stability](https://github.com/kimgranlund/nowind#stability)).
+
 Its source is in the [Nowind repository](https://github.com/kimgranlund/nowind) (`packages/tools/`); the [README](https://github.com/kimgranlund/nowind#readme) is the full guide and [CHANGELOG.md](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) lists what changed. MIT.

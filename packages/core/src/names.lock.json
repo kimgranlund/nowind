@@ -1,5 +1,6 @@
 {
-  "description": "The released names of the stable packages, append-only. classes: by the file that ships them (core is nowind.min.css), each class with the variants it takes; packages: each package's exports, the files it ships in dist (the fonts aside) and its commands. node tooling/checks/check.mjs --lock-names adds what the build ships and never removes a name. A name here leaves only with an entry in deprecated: {kind, name, since, use, removeIn}, where kind is class (name may carry a variant, hover:bg-x), export, file or command (name starts with its package: nowind-ui ./all.css) and removeIn is a major release, and it ships until then. tooling/checks/repo.mjs fails a name that disappears without one.",
+  "description": "The released names of the stable packages, append-only. classes: by the file that ships them (core is nowind.min.css), each class with the variants it takes; attributes: those markup writes; packages: each package's exports, the files it ships in dist (the fonts aside) and its commands. node tooling/checks/check.mjs --lock-names adds what the build ships and never removes a name. A name here leaves only with an entry in deprecated: {kind, name, since, use, removeIn}, where kind is class (name may carry a variant, hover:bg-x), attribute, export, file or command (name starts with its package: nowind-ui ./all.css) and removeIn is a major release, and it ships until then. next is the major release being prepared, or null: set it to land the removals that release makes, and tooling/release/release.mjs clears it when it cuts that release. tooling/checks/repo.mjs fails a name that disappears without one.",
+  "next": null,
   "classes": {
     "core": {
       "-m-0.5": "",
@@ -2343,6 +2344,7 @@
       "pr-xl": "",
       "pr-xs": "",
       "proportional-nums": "",
+      "prose": "",
       "ps-0": "",
       "ps-0.5": "",
       "ps-1": "",
@@ -3215,6 +3217,11 @@
       "textarea": ""
     }
   },
+  "attributes": [
+    "data-color-mode",
+    "data-prose",
+    "data-tone"
+  ],
   "packages": {
     "nowind-ui": {
       "exports": [
