@@ -466,7 +466,7 @@
 
   const empty = (t = cur) => {
     t.el.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-4 text-center w-full max-w-text">
-      <span class="inline-flex items-center justify-center size-feature shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
+      <span class="inline-flex items-center justify-center size-24 shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
       <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
       ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2 w-full">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-6 px-2.5 max-w-full rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer hover:fg-accent-1-11"><span class="truncate">${esc(s)}</span></button>`).join("")}</div>` : ""}
     </div>`;

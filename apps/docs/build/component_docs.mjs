@@ -1716,8 +1716,7 @@ function _scaled(html) {
 }
 
 const _LADDER = [["sm", "Small"], ["md", "Default"], ["lg", "Large"]];
-// sm and lg are md scaled by their height: one class carries height, padding and gap (control-sm, or control-square-sm
-// for a square) and the corner is its own (rounded-control-sm); md is written in the numeric classes.
+// sm and lg are md scaled by their height: the height, then the text cap and corner, each half of it.
 const _NUMS = {"sm": ["7", "3.5"], "lg": ["9", "4.5"]};
 const _GLYPH_STEPS = ["p-0.5", "p-1", "p-1.5", "p-2", "p-2.5"];
 const _SHIFT = {"sm": -1, "lg": 1}; // the cell follows the control, so its padding moves a step to keep the glyph one size
