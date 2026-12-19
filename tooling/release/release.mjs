@@ -8,7 +8,7 @@
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
 //      changelog's Unreleased entries under the new version; moves the CDN links to the new tag (nowind-ui@, nowind-a2ui@
-//      and each @nowind-ui/<dir>@, in README.md, every packages/<dir>/README.md, llms.txt and the landing page); stamps "since"; clears the names lock's next;
+//      and each @nowind-ui/<dir>@, in README.md, every packages/<dir>/README.md, llms.txt and the landing page); stamps "since";
 //      sets every package's version and its ranges on the others (setVersion, tooling/build/packages.mjs);
 //      builds (tooling/build/build.mjs); runs check.mjs, its self-test, the link check, the pack smoke of every package
 //      in tooling/build/packages.mjs and review.mjs all. If any step fails it puts every file back and stops. Otherwise
@@ -35,14 +35,9 @@ const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split(".").map(Numb
 if (!newer(version, last)) fail(`${version} is not newer than the last release, ${last}`);
 if (git("tag", "-l", `v${version}`)) fail(`the tag v${version} already exists`);
 
-// A major being prepared (next in the names lock) holds its removals already, so no other release may ship them.
-const NAMES = "packages/core/src/names.lock.json";
-const { next } = JSON.parse(readFileSync(join(root, NAMES), "utf8"));
-if (next && next !== version) fail(`main prepares ${next}: ${NAMES} says so, and its removals may have landed, so ${version} can't be cut from it. Fix: release ${next}, or put the names back and set next to null.`);
-
 // The version step, applied to the tree at: dates the changelog's Unreleased entries under the version, moves the CDN
 // links (README.md, every package README and the landing page), stamps "since" in the docs data and the contracts,
-// clears the names lock's next, and sets every package's version and its ranges on the others.
+// and sets every package's version and its ranges on the others.
 function versionStep(at) {
   const changelog = join(at, "CHANGELOG.md");
   const today = new Date();
@@ -61,7 +56,6 @@ function versionStep(at) {
     const file = join(at, f);
     writeFileSync(file, readFileSync(file, "utf8").replaceAll('"since": "unreleased"', `"since": "${version}"`));
   }
-  writeFileSync(join(at, NAMES), readFileSync(join(at, NAMES), "utf8").replace(`"next": "${version}"`, '"next": null'));
   setVersion(at, version);
   const landing = join(at, "apps/docs/index.html");
   writeFileSync(landing, links(readFileSync(landing, "utf8")).replaceAll(`v${last}`, `v${version}`).replaceAll(`>${last}<`, `>${version}<`).replaceAll(`Nowind ${last}`, `Nowind ${version}`));

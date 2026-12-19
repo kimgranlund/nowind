@@ -154,3 +154,6 @@ export async function main(suite, argv = process.argv) {
     process.exitCode = errors.length ? 1 : 0;
   }
 }
+
+// A break's mutation that adds a deprecation entry to a lock, whatever the lock already deprecates.
+export const deprecating = (entry) => (s) => { const lock = JSON.parse(s); lock.deprecated.push(entry); return JSON.stringify(lock, null, 2) + "\n"; };

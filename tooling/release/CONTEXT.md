@@ -26,8 +26,4 @@ Each file's row is in [`INDEX.md`, Packaging](INDEX.md#packaging).
 
 ## Removing names
 
-A stable name or token (README.md, Stability) is deprecated in a minor and leaves in the major its entry's `removeIn` names. The removals land on `main` by PR before that major is cut:
-
-1. Set `next` in `packages/core/src/names.lock.json` to the major, such as `2.0.0`, in the first PR that removes something. From then `release.mjs` refuses every other version, so cut any last minor first.
-2. Remove what is deprecated for it, each class in `manifest.retired` (`packages/core/src/INSTRUCTIONS.md`, Naming). The entries and the lock's names stay: the locks are append-only.
-3. `release.mjs` cuts the major and sets `next` back to null. What is deprecated for it and still ships fails the checks, so a name that missed its major waits for the next one (`removeIn`).
+A stable name or token (README.md, Stability) is deprecated in a minor and leaves in the major its entry's `removeIn` names. Until `package.json` holds that version the checks fail a removal, and from then on they fail a deprecated name that still ships, so 2.0.0 can't be cut with anything deprecated for it. How its removals land is an open decision for the owner, to settle before 2.0.0; until then names can be deprecated, not removed.
