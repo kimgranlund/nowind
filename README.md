@@ -60,7 +60,7 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 22 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
 | `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
-| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 78 KiB |
+| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 77 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
