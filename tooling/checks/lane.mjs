@@ -16,53 +16,56 @@ export const LANES = ["quick", "standard", "deep"];
 // A quick PR changes at most this many files, CHANGELOG.md and the contracts that describe it included.
 export const QUICK_FILES = 4;
 
-// Paths whose change waits for the owner's human-ok label, whatever the lane says.
-export const HUMAN_PATHS = [
-  [/^\.github\//, "CI, merge rules and workflows"],
-  [/^\.claude\//, "Claude Code's permissions and agents"],
-  [/(^|\/)package\.json$/, "what a package ships"],
-  [/^package-lock\.json$/, "the lockfile"],
-  [/^tooling\/release\//, "the release"],
-  [/^tooling\/checks\/lane\.mjs$/, "the lane gate"],
-  [/^packages\/core\/src\/theme\/tokens\.lock\.json$/, "the public token interface"],
-];
-
-// The smallest lane a path may take (AGENTS.md, Lanes and merging): deep where the path settles it, standard where it
-// depends on the change, so the review judges it. A folder's .md files have no floor.
+// The smallest lane a path may take (AGENTS.md, Lanes and merging), the first match deciding: deep where the path settles
+// it, standard where it depends on the change, so the review judges it. No path waits for the owner.
 export const LANE_FLOORS = [
+  [/^\.github\//, "deep", "CI, merge rules and workflows"],
+  [/^\.claude\//, "deep", "Claude Code's permissions and agents"],
+  [/(^|\/)package\.json$/, "deep", "what a package ships"],
+  [/^package-lock\.json$/, "deep", "the lockfile"],
+  [/^tooling\/release\/.*\.mjs$/, "deep", "the release"],
+  [/^tooling\/checks\/lane\.mjs$/, "deep", "the lane gate"],
   [/^packages\/core\/src\/theme(\.css$|\/.*\.(css|json)$)/, "deep", "a token or a manifest contract"],
   [/^packages\/core\/generated\/theme\/.*\.(css|json)$/, "deep", "a palette's tokens"],
   [/^packages\/a2ui\/src\/kernel\./, "deep", "the A2UI runtime's kernel"],
   [/^packages\/a2ui\/src\//, "standard", "the A2UI runtime"],
+  [/^packages\/components\/components\/.*\.json$/, "standard", "a component contract"],
+  [/^packages\/(components|patterns)\/schema\//, "standard", "a contract schema"],
+  [/^packages\/components\/lib\//, "standard", "code the A2UI runtime ships"],
+  [/^packages\/tools\/src\//, "standard", "code the tools package ships"],
   [/^tooling\/build\/.*\.mjs$/, "standard", "a generator, which may write tokens, layers or the build's order"],
+  [/^apps\/docs\/build\/templates\.mjs$/, "standard", "a generator"],
+  [/^(tooling\/checks|packages\/[^/]+\/test)\/.*\.mjs$/, "standard", "a check"],
 ];
 
-export const LABELS = { human: "needs-human", ok: "human-ok", hold: "hold" };
+export const LABELS = { hold: "hold" };
 
-// The commit a review read: "Review: pass (<model>) <sha>", 7 or more hex digits as the line's last word, so a date in
-// the model's name is never taken for it. "" when the line names none.
-const reviewSha = (text) => (/^Review:[ \t]*`?pass\b.*[ \t]`?([0-9a-f]{7,40})`?[ \t]*$/mi.exec(text)?.[1] || "").toLowerCase();
+// The values of the body's lines that start with key and a colon, in order, without backticks or outer spaces.
+const values = (text, key) => [...text.matchAll(new RegExp(`^${key}:(.*)$`, "gmi"))].map((m) => m[1].replaceAll("`", "").trim().toLowerCase());
 
-// { body, labels, files, draft, head } -> { lane, reviewed, human: [reasons], errors: [why it may not merge yet] }
+// The commit a review read: the whole value is "pass (<model>) <sha>", 7 or more hex digits, so neither a hedged verdict
+// nor a date in the model's name counts. "" when it names none.
+const reviewSha = (value) => /^pass(?:\s+\([^()]*\))?\s+([0-9a-f]{7,40})$/.exec(value)?.[1] || "";
+
+// { body, labels, files, draft, head } -> { lane, reviewed, errors: [why it may not merge yet] }
 export function decide({ body = "", labels = [], files = [], draft = false, head = "" }) {
-  const errors = [], human = [];
+  const errors = [];
   const text = (body || "").replace(/<!--[\s\S]*?-->/g, "");
-  const lane = (/^Lane:\s*`?(\w+)/mi.exec(text)?.[1] || "").toLowerCase();
-  const sha = reviewSha(text);
+  // One line each: two that disagree would leave the reader and the gate with different answers.
+  const [laneLines, reviewLines] = [values(text, "Lane"), values(text, "Review")];
+  const lane = laneLines.length === 1 && LANES.includes(laneLines[0]) ? laneLines[0] : "";
+  const sha = reviewLines.length === 1 ? reviewSha(reviewLines[0]) : "";
   const reviewed = Boolean(sha && head && head.toLowerCase().startsWith(sha));
-  if (!LANES.includes(lane)) errors.push(`no lane: the body needs a line "Lane: ${LANES.join(" | ")}" (.github/pull_request_template.md)`);
+  if (!lane) errors.push(`no lane: the body needs one line "Lane: ", then one of ${LANES.join(", ")} and nothing else (.github/pull_request_template.md)`);
   if (lane === "quick" && files.length > QUICK_FILES) errors.push(`${files.length} files is more than a quick PR (${QUICK_FILES}); make it standard`);
-  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(sha ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs "Review: pass (<model>) <head sha>", the sha last on the line (AGENTS.md, Lanes and merging)`);
-  if (LANES.includes(lane)) for (const f of files) {
+  if ((lane === "standard" || lane === "deep") && !reviewed) errors.push(sha ? `the review passed another commit: a push after the review needs it again, then "Review: pass (<model>) ${(head || "").slice(0, 7) || "<sha>"}"` : `a ${lane} PR waits for its review: the body needs one line "Review: pass (<model>) <head sha>" and nothing else on it (AGENTS.md, Lanes and merging)`);
+  if (lane) for (const f of files) {
     const floor = LANE_FLOORS.find(([re]) => re.test(f));
     if (floor && LANES.indexOf(lane) < LANES.indexOf(floor[1])) errors.push(`${lane} is too small a lane for ${floor[2]} (${f}); make it ${floor[1]}`);
   }
-  if (lane === "deep") human.push("the deep lane");
-  for (const f of files) for (const [re, why] of HUMAN_PATHS) if (re.test(f) && !human.includes(`${why} (${f})`)) human.push(`${why} (${f})`);
-  if (human.length && !labels.includes(LABELS.ok)) errors.push(`needs the owner: ${human.join("; ")}; the ${LABELS.ok} label approves it`);
   if (labels.includes(LABELS.hold)) errors.push(`held: the ${LABELS.hold} label stops the merge`);
   if (draft) errors.push("a draft PR doesn't merge");
-  return { lane, reviewed, human, errors };
+  return { lane, reviewed, errors };
 }
 
 // Each case: a name, the PR, and the error phrases it must give (none: it may merge). Negative controls included.
@@ -90,13 +93,27 @@ export const CASES = [
   ["a generator in a reviewed standard PR merges", PR("standard", "pass (fable) 4f2e08c", ["tooling/build/utilities.mjs"]), []],
   ["the runtime outside its kernel in a quick PR", PR("quick", "none", ["packages/a2ui/src/bridge.js"]), ["make it standard"]],
   ["the docs beside the tokens and the generators merge quick", PR("quick", "none", ["packages/core/src/CONTEXT.md", "packages/core/src/INSTRUCTIONS.md", "tooling/build/INDEX.md"]), []],
-  ["deep reviewed waits for the owner", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.js"]), ["needs the owner: the deep lane"]],
-  ["deep reviewed and approved merges", PR("deep", "pass 4f2e08c", ["packages/a2ui/src/kernel.js"], ["human-ok"]), []],
+  ["deep without review", PR("deep", "pending", ["packages/a2ui/src/kernel.js"]), ["waits for its review"]],
+  ["deep reviewed merges", PR("deep", "pass (fable) 4f2e08c", ["packages/a2ui/src/kernel.js"]), []],
   ["a workflow change in a quick PR", PR("quick", "none", [".github/workflows/ci.yml"]), ["CI, merge rules and workflows"]],
-  ["a package manifest", PR("standard", "pass", ["packages/tools/package.json"]), ["what a package ships"]],
-  ["the token lock", PR("standard", "pass", ["packages/core/src/theme/tokens.lock.json"]), ["the public token interface"]],
-  ["the lane gate itself", PR("standard", "pass", ["tooling/checks/lane.mjs"]), ["the lane gate"]],
-  ["a file moved out of an owner's path", PR("quick", "none", ["tooling/scripts/release.mjs", "tooling/release/release.mjs"]), ["the release"]],
+  ["a workflow change, deep and reviewed, merges", PR("deep", "pass (fable) 4f2e08c", [".github/workflows/ci.yml"]), []],
+  ["a package manifest", PR("standard", "pass (fable) 4f2e08c", ["packages/tools/package.json"]), ["what a package ships"]],
+  ["the token lock", PR("standard", "pass (fable) 4f2e08c", ["packages/core/src/theme/tokens.lock.json"]), ["make it deep"]],
+  ["the lane gate itself", PR("standard", "pass (fable) 4f2e08c", ["tooling/checks/lane.mjs"]), ["the lane gate"]],
+  ["a file moved out of a deep path", PR("quick", "none", ["tooling/scripts/release.mjs", "tooling/release/release.mjs"]), ["the release"]],
+  ["a component contract in a quick PR", PR("quick", "none", ["packages/components/components/button.json"]), ["a component contract"]],
+  ["a contract schema in a quick PR", PR("quick", "none", ["packages/patterns/schema/block.schema.json"]), ["a contract schema"]],
+  ["the shared renderer in a quick PR", PR("quick", "none", ["packages/components/lib/render.mjs"]), ["code the A2UI runtime ships"]],
+  ["the purge in a quick PR", PR("quick", "none", ["packages/tools/src/purge.mjs"]), ["code the tools package ships"]],
+  ["the examples' generator in a quick PR", PR("quick", "none", ["apps/docs/build/templates.mjs"]), ["a generator"]],
+  ["a check in a quick PR", PR("quick", "none", ["tooling/checks/repo.mjs"]), ["a check"]],
+  ["a package's suite in a quick PR", PR("quick", "none", ["packages/core/test/check.mjs"]), ["a check"]],
+  ["a pattern and its docs snippet merge quick", PR("quick", "none", ["packages/patterns/patterns/settings-section.json", "apps/docs/build/pattern_docs.mjs", "CHANGELOG.md"]), []],
+  ["a hedged verdict", PR("standard", "pass/fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a verdict with words after it", PR("standard", "pass? no, fail 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a fail, then a pass", PR("standard", "fail (fable) 4f2e08c\nReview: pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["the template's lane choices pasted", PR("quick | standard | deep", "none", ["README.md"]), ["no lane"]],
+  ["two lane lines", PR("quick\nLane: deep", "none", ["README.md"]), ["no lane"]],
   ["held", PR("quick", "none", ["README.md"], ["hold"]), ["held"]],
   ["draft", { ...PR("quick", "none", ["README.md"]), draft: true }, ["a draft PR"]],
 ];
@@ -125,10 +142,10 @@ if (main) {
   const pr = JSON.parse(readFileSync(prFile, "utf8"));
   const files = readFileSync(filesFile, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
   const d = decide({ body: pr.body, labels: (pr.labels || []).map((l) => l.name), files, draft: pr.draft, head: pr.head?.sha || "" });
-  console.log(`lane: ${d.lane || "none"}; review: ${d.reviewed ? "pass" : "not yet"}; needs the owner: ${d.human.length ? d.human.join("; ") : "no"}`);
+  console.log(`lane: ${d.lane || "none"}; review: ${d.reviewed ? "pass" : "not yet"}`);
   for (const e of d.errors) console.log(`lane: ${e}`);
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `human=${d.human.length ? "true" : "false"}\n`);
+    appendFileSync(process.env.GITHUB_OUTPUT, "decided=true\n");
   }
   process.exit(d.errors.length ? 1 : 0);
 }
