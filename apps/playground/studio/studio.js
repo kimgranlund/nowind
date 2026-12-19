@@ -610,14 +610,17 @@ addEventListener("message", (e) => {
   else if (d?.type === "nowind:canvas-pick" && f === selected) { f.picked = d.ids; f.pickedKinds = d.kinds; paintTarget(); }
 });
 
-// The chat panel floats: drag it by its title bar; collapse it to the bar.
+// The chat panel floats: drag it by its title bar; collapse it to the bar. It is as tall as what it holds, up to the
+// board's foot (its place from the top, then four units), where the feed scrolls; never under 240px.
+const capChat = () => { chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "20 * var(--spacing)"} - 4 * var(--spacing))`; };
+capChat();
 const handle = $("[data-chat-handle]"), collapse = $("[data-chat-collapse]");
 let chatDrag = null;
 handle.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button")) return;
   const r = chatEl.getBoundingClientRect(), b = board.getBoundingClientRect();
-  Object.assign(chatEl.style, { insetInlineStart: `${r.left - b.left}px`, insetInlineEnd: "auto", insetBlockStart: `${r.top - b.top}px`, insetBlockEnd: "auto", inlineSize: `${r.width}px`, blockSize: chatEl.dataset.collapsed ? "auto" : `${r.height}px` });
-  chatDrag = { sx: e.clientX, sy: e.clientY, x: r.left - b.left, y: r.top - b.top, h: r.height };
+  Object.assign(chatEl.style, { insetInlineStart: `${r.left - b.left}px`, insetInlineEnd: "auto", insetBlockStart: `${r.top - b.top}px`, inlineSize: `${r.width}px` });
+  chatDrag = { sx: e.clientX, sy: e.clientY, x: r.left - b.left, y: r.top - b.top };
   handle.setPointerCapture(e.pointerId);
   shields(true);
 });
@@ -627,9 +630,9 @@ handle.addEventListener("pointermove", (e) => {
   const x = Math.min(Math.max(0, chatDrag.x + e.clientX - chatDrag.sx), b.width - 120), y = Math.min(Math.max(0, chatDrag.y + e.clientY - chatDrag.sy), b.height - 48);
   chatEl.style.insetInlineStart = `${x}px`;
   chatEl.style.insetBlockStart = `${y}px`;
-  if (!chatEl.dataset.collapsed) chatEl.style.blockSize = `${Math.max(240, Math.min(chatDrag.h, b.height - y - 16))}px`;
+  capChat();
 });
-const chatEnd = () => { if (!chatDrag) return; chatDrag = null; shields(false); localStorage.setItem(`${KEY}-chat`, JSON.stringify({ x: chatEl.style.insetInlineStart, y: chatEl.style.insetBlockStart, h: chatEl.style.blockSize, w: chatEl.style.inlineSize })); };
+const chatEnd = () => { if (!chatDrag) return; chatDrag = null; shields(false); localStorage.setItem(`${KEY}-chat`, JSON.stringify({ x: chatEl.style.insetInlineStart, y: chatEl.style.insetBlockStart, w: chatEl.style.inlineSize })); };
 handle.addEventListener("pointerup", chatEnd);
 handle.addEventListener("pointercancel", chatEnd);
 collapse.addEventListener("click", () => {
@@ -639,8 +642,6 @@ collapse.addEventListener("click", () => {
   collapse.title = open ? "Expand chat" : "Collapse chat";
   collapse.querySelector("i").classList.replace(open ? "ph-caret-down" : "ph-caret-up", open ? "ph-caret-up" : "ph-caret-down");
   $("[data-chat-body]").hidden = open;
-  if (open) { chatEl.dataset.collapsed = "1"; chatEl.dataset.height = chatEl.style.blockSize; chatEl.style.blockSize = "auto"; chatEl.style.insetBlockEnd = "auto"; }
-  else { delete chatEl.dataset.collapsed; chatEl.style.blockSize = chatEl.dataset.height || ""; if (!chatEl.style.blockSize) chatEl.style.insetBlockEnd = ""; }
 });
 
 let saveFailed = false;
@@ -668,7 +669,7 @@ try {
     }
   }
   const c = JSON.parse(localStorage.getItem(`${KEY}-chat`) || "null");
-  if (c?.x) Object.assign(chatEl.style, { insetInlineStart: c.x, insetInlineEnd: "auto", insetBlockStart: c.y, insetBlockEnd: "auto", blockSize: c.h, inlineSize: c.w || "" });
+  if (c?.x) { Object.assign(chatEl.style, { insetInlineStart: c.x, insetInlineEnd: "auto", insetBlockStart: c.y, inlineSize: c.w || "" }); capChat(); }
 } catch (e) { console.warn("studio: the kept board didn't load", e); }
 empty.hidden = frames.length > 0;
 select(null);

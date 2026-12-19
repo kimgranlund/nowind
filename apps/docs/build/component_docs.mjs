@@ -170,6 +170,15 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
   text.addEventListener("input", sync);
   form.addEventListener("submit", (e) => { e.preventDefault(); text.value = ""; sync(); text.focus(); });
   text.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && text.value.trim()) { e.preventDefault(); form.requestSubmit(send); } });
+  const sources = [...form.querySelectorAll('[role="switch"]')], trigger = form.querySelector("[data-context]");
+  for (const s of sources) {
+    s.addEventListener("change", () => {
+      const on = sources.filter((x) => x.checked).length;
+      trigger.querySelector("[data-context-count]").textContent = on;
+      trigger.setAttribute("aria-label", "Context: " + on + " of " + sources.length + " sources on");
+    });
+    s.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!e.repeat) s.click(); } });
+  }
   form.addEventListener("click", (e) => {
     const opt = e.target.closest('[role="option"]');
     if (!opt) return;
@@ -181,10 +190,24 @@ document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach(
 });
 </script>`;
 
-export function composer({ running = false, chips = true, ident = "doc-composer", value = "", script = true, flush = false } = {}) {
+const CONTEXT = [
+  ["ph-file-text", "Release notes", "What shipped in each version.", true],
+  ["ph-database", "Component registry", "What each component is for.", true],
+  ["ph-chats", "Past threads", "Answers from this project.", false],
+];
+
+export function composer({ running = false, context = true, ident = "doc-composer", value = "", script = true, flush = false } = {}) {
   let end;
-  const chip = (chips ? `
-  <div class="flex flex-wrap items-center gap-1 ps-4 pe-4 pt-6 select-none" role="toolbar" aria-label="Message context"><span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium shrink-0 whitespace-nowrap"><i class="icon ph ph-file-text p-0.5"></i><span>Release notes</span></span></div>` : "");
+  // Standing context, sent with every message: one button with a count opens a switch for each source.
+  const picker = (context ? `
+    <button class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-full state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer" type="button" popovertarget="${ident}-context" aria-haspopup="dialog" aria-label="Context: ${CONTEXT.filter((c) => c[3]).length} of ${CONTEXT.length} sources on" data-context><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count>${CONTEXT.filter((c) => c[3]).length}</span></button>
+    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+      <div class="px-4 pt-3 pb-1"><span class="text-lg font-semibold" id="${ident}-context-title">Context</span></div>${CONTEXT.map(([icon, label, what, on], k) => `
+      <label class="flex flex-col gap-0.5 px-4 py-2 fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors">
+        <span class="flex items-center gap-3"><i class="icon ph ${icon} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow text-sm font-medium">${label}</span><input type="checkbox" role="switch" aria-label="${label}" aria-describedby="${ident}-context-${k}"${on ? " checked" : ""}></span>
+        <span class="ps-9 text-sm fg-neutral-11" id="${ident}-context-${k}">${what}</span>
+      </label>`).join("")}
+    </div>` : "");
   const round_ = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer";
   const empty = !value;
   if (running) {
@@ -195,10 +218,10 @@ export function composer({ running = false, chips = true, ident = "doc-composer"
   }
   const off = (running ? " disabled" : "");
   const tail = ((script && !running) ? "\n" + COMPOSER_SCRIPT : "");
-  return `<form class="flex flex-col ${(flush ? "border-t" : "border rounded-lg")} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>${chip}
+  return `<form class="flex flex-col ${(flush ? "border-t" : "border rounded-lg")} border-neutral-6 hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-1 transition" role="group" aria-label="Message" data-composer>
   <textarea id="${ident}" rows="2" class="px-4 py-4 border-0 bg-transparent resize-none field-sizing-content outline-0 text-base w-full" aria-label="Message" placeholder="How can I help you today?"${off}>${value}</textarea>
   <div class="flex flex-wrap items-center gap-3 px-2 pb-2 select-none" role="toolbar" aria-label="Message actions">
-    <button class="${round_} bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Attach"><i class="icon ph ph-plus size-6"></i></button>
+    <button class="${round_} bg-transparent fg-neutral-11 hover:fg-accent-1-11" type="button" aria-label="Attach"><i class="icon ph ph-plus size-6"></i></button>${picker}
     <span class="grow"></span>
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="${ident}-models" aria-haspopup="listbox"${off}><span class="font-medium" data-chosen>Balanced model</span></button>
     <div id="${ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
@@ -1682,15 +1705,15 @@ ${CALENDAR_DAYS}
     },
     {
         "slug": "composer", "since": "0.20.0", "name": "Composer", "icon": "ph-chat-text", "group": "Agent",
-        "summary": "A message box: context chips, a text area that grows with what is typed (<code>field-sizing-content</code>), then one row with Attach at the start and, at the end, the model as a quiet text trigger and one round key at the full control size: Dictate while the box is empty, Send once something is typed (a few lines of script swap their <code>hidden</code>).",
+        "summary": "A message box: a text area that grows with what is typed (<code>field-sizing-content</code>), then one row with Attach and the context button at the start and, at the end, the model as a quiet text trigger and one round key at the full control size: Dictate while the box is empty, Send once something is typed (a few lines of script swap their <code>hidden</code>).",
         "html": composer(),
         "examples": [
             {"id": "running", "label": "While answering",
              "summary": "The end key turns into Stop, and the text area and the model are disabled until the answer is done.",
-             "html": composer({ running: true, chips: false, ident: "doc-composer-running", value: "Summarize the changes in this release." })},
+             "html": composer({ running: true, context: false, ident: "doc-composer-running", value: "Summarize the changes in this release." })},
         ],
-        "use": ["A <code>&lt;form&gt;</code>, so Send submits it; the script adds Enter to send and keeps Shift+Enter for a new line.", "Name Send and Stop in <code>aria-label</code>; they are icons."],
-        "avoid": ["A placeholder as the only label."],
+        "use": ["A <code>&lt;form&gt;</code>, so Send submits it; the script adds Enter to send and keeps Shift+Enter for a new line.", "Name Send and Stop in <code>aria-label</code>; they are icons.", "Put standing context (the sources sent with every message) behind one button with a count: its list has a switch and a line for each source. Name the count in the button's <code>aria-label</code>.", "Keep chips for what is attached to this one message. The component contract, and so A2UI, draws those (<code>chips</code>); the context button is markup on this page.", "Stop Enter on a switch, as the script does: inside a form it would send the draft."],
+        "avoid": ["A placeholder as the only label.", "A chip for every standing source: the row wraps in a narrow panel and pushes the message down."],
     },
     {
         "slug": "otp", "since": "0.20.0", "name": "One-time code", "icon": "ph-password", "group": "Forms",

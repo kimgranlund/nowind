@@ -13,7 +13,7 @@
     }
   },
   "behaviour": "composer",
-  "description": "A message box: context chips, a text area that grows with what is typed, then Attach at the start and, at the end, the model and one round key: Dictate while the box is empty, Send once something is typed.",
+  "description": "A message box: chips for what is attached to this message, a text area that grows with what is typed, then Attach at the start and, at the end, the model and one round key: Dictate while the box is empty, Send once something is typed.",
   "props": {
     "id": {
       "type": "id",
@@ -32,7 +32,7 @@
     },
     "chips": {
       "type": "options",
-      "description": "Context attached to the message (a file's name)."
+      "description": "What is attached to this one message (a file's name). Standing context, sent with every message, is better behind one button than as a chip each."
     },
     "models": {
       "type": "options",

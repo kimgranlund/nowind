@@ -190,7 +190,8 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
 
 // Display settings: the band's panel sets the theme (light, dark or the system's), the root font size (12 to 18px), whether the type scale
 // follows the viewport (--fluid; off pins it to the root size) and the tier (until one is chosen each region keeps its own and the panel shows the main region's; product, content or
-// brand applies one to the main region and every example frame, the tiers demo excepted). Each is remembered; the head script applies the theme, size and fluid switch before paint.
+// brand applies one to the main region and every example frame, the tiers demo excepted). A page may start from its own size
+// (style on the root, as the design studio does: a fixed 14px). Each is remembered; the head script applies the theme, size and fluid switch before paint.
 (() => {
   const root = document.documentElement, media = matchMedia("(prefers-color-scheme: dark)");
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
@@ -200,7 +201,7 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   const state = {
     theme: read("nowind-color-mode") || "system",
     size: String(Math.round(parseFloat(getComputedStyle(root).fontSize))),
-    fluid: read("nowind-fluid") || "on",
+    fluid: getComputedStyle(root).getPropertyValue("--fluid").trim() === "0" ? "off" : "on",
     tier: read("nowind-tier") || (document.getElementById("content")?.dataset.tierDefault) || "product",
   };
   const apply = {

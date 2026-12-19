@@ -464,16 +464,20 @@
   }
 
   // Live or Replay, as a small badge just before the model button (drawn again whenever the composer is).
+  let modeHint = "";
   const paintMode = () => {
     const modeBadge = slot.querySelector("[data-mode]");
     if (!modeBadge) return;
     if (!mode) { modeBadge.className = "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
     const live = mode === "live";
+    modeBadge.title = modeHint;
     modeBadge.className = `inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
     modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
   };
-  const setMode = (m, message) => {
+  // message goes under the composer; hint is only the badge's tooltip.
+  const setMode = (m, message, hint = "") => {
     mode = m;
+    modeHint = hint;
     paintMode();
     note.hidden = !message;
     note.textContent = message || "";
@@ -545,7 +549,7 @@
       if (!r.ok) throw new Error();
       config = await r.json();
       if (config.hasKey) setMode("live");
-      else setMode("replay", session.labels.noKey);
+      else setMode("replay", "", session.labels.noKey);
     } catch { setMode("replay", session.labels.replayNote); }
     if (mode === "replay") {
       const text = await (await fetch(new URL(session.connection.replay, new URL(root.dataset.session, here)))).text();

@@ -654,7 +654,7 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
       ${response_actions({ versions: false })}
     </div>
   </div>
-  ${composer({ chips: false, ident: "pat-agent-composer" })}
+  ${composer({ context: false, ident: "pat-agent-composer" })}
 </section>`,
         "use": [`The messages in a <code>role="log"</code>, so new ones are announced.`, "Actions only on the latest finished answer."],
         "avoid": ["Bubbles for the agent's long answers; they read better as plain text the width of the column."],
@@ -678,7 +678,7 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
         <div class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
         <p class="text-base" role="article" aria-label="Agent">The component index, the site map and nine new pattern pages.</p>
       </div>
-      ${composer({ chips: false, ident: "pat-float-composer", flush: true })}
+      ${composer({ context: false, ident: "pat-float-composer", flush: true })}
     </div>
   </div>
 </div>
