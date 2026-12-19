@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The lane gate checks that the lane fits the files.** `tooling/checks/lane.mjs` refuses a lane smaller than a changed path takes (`LANE_FLOORS`): deep for the theme's tokens and manifests, the raw palettes and the A2UI kernel, standard for the rest of the A2UI runtime and the generators. It reads a review's commit only as the last word of the `Review:` line, so a date in a model's name is no longer taken for it.
 - **Reviews are back on Fable.** `INSTRUCTIONS.md` drops its temporary paragraph that put reviews on Sonnet 5.5; Fable is available again.
 
 ## 0.50.0 (2026-12-18)
