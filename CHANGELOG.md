@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.50.0 (2026-12-18)
+
 - **The bridge demo's status line keeps to the measure.** On the WebMCP bridge page, the line that says whether the browser has a model context carries `max-w-text`, so it no longer runs to 78 characters.
 - **The project's instructions are in the repo.** `INSTRUCTIONS.md` at the root holds the owner's standing rules for Claude Code sessions, verbatim from the Claude project, so a session outside the project follows them too; `AGENTS.md` lists it in Files at the root.
 - **The settings section uses checkboxes.** Its Mentions and Weekly summary settings wait for Save, so they are checkboxes, not switches, as Checkbox's own don't (`switch-with-save`) says; the pattern's tree, its docs example and the `settings` example page follow.
