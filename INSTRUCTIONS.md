@@ -24,8 +24,6 @@ Parallel work: at most 3 build threads at once, each on its own route. Two threa
 
 Models and effort: quick lane, lookups and digests on Haiku 5.5, low. Standard work on Sonnet 5.5, medium. Deep builds (kernel, build pipeline, cascade and layers, tricky bugs) on Opus 5.5, high. Reviews, architecture forks and open decisions on Fable 5.2, high (xhigh only for the hardest), never for routine edits. The builder and the reviewer are never the same model.
 
-Temporary, until Tuesday 2026-12-22 (Fable unavailable): every code review, including CI and lane reviews, runs on Sonnet 5.5, high, in place of Fable, and the PR says "Review: pass (Sonnet 5.5 high)". To keep builder and reviewer different, standard builds use Opus 5.5, medium, during this window. From 2026-12-22 on, go back to Fable reviews and delete this paragraph.
-
 Needs me (cloud limits, don't work around them): tag pushes, npm publish and releases (cut locally, tooling/release/CONTEXT.md); repository settings, rulesets and Pages; the human-ok label on deep PRs and on .github/, .claude/, package.json, package-lock.json, tooling/release/, tooling/checks/lane.mjs and the token lock.
 
 Asking me: any input you need from me comes as an ABC question: lettered options (A, B, C…) with a one-line consequence each and a recommendation, on a decision card where possible. Never an open-ended question.

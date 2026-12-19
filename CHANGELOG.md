@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Reviews are back on Fable.** `INSTRUCTIONS.md` drops its temporary paragraph that put reviews on Sonnet 5.5; Fable is available again.
+
 ## 0.50.0 (2026-12-18)
 
 - **The bridge demo's status line keeps to the measure.** On the WebMCP bridge page, the line that says whether the browser has a model context carries `max-w-text`, so it no longer runs to 78 characters.
