@@ -223,7 +223,7 @@ export function check(root) {
     const NAMED = "red|green|blue|black|white|gray|grey|silver|yellow|orange|purple|pink|magenta|cyan|aqua|lime|navy|teal|maroon|olive|fuchsia|brown|gold|violet|indigo";
     const raw = new RegExp(`#[0-9a-f]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\\(|(?<![\\w-])(?:${NAMED})(?![\\w-])`, "i");
     const strip = (v) => { let out = v, prev; do { prev = out; out = out.replace(/var\([^()]*\)/g, ""); } while (out !== prev); return out; };
-    for (const name of ["reset", "defaults", "nowind", "roles", "shorthands"]) {
+    for (const name of ["reset", "defaults", "nowind", "roles"]) {
       const file = join(root, "packages/core/generated", `${name}.css`);
       if (!existsSync(file)) continue;
       for (const m of readFileSync(file, "utf8").matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
@@ -248,12 +248,12 @@ export function check(root) {
     const order = "@layer nowind.reset,nowind.defaults,nowind.styles,nowind.recipes,nowind.utilities;"
       + `@layer ${["base", ...steps.map((b) => `bp-${b}`), ...steps.map((c) => `cq-${c}`), "scroll", "state"].map((x) => `nowind.utilities.${x}`).join(",")};`;
     const flat = (css) => css.replace(/\s+/g, " ").replace(/\s*([,;])\s*/g, "$1").trimStart();
-    const layerFiles = ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css", "packages/core/generated/roles.css", "packages/core/generated/shorthands.css",
+    const layerFiles = ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css", "packages/core/generated/roles.css",
       ...walk(join(root, "packages/core/dist")).filter((p) => p.endsWith(".css")).map(rel).filter((f) => !["packages/core/dist/nowind.theme.min.css", "packages/core/dist/nowind.fonts.css", "packages/core/dist/nowind.fonts.local.css"].includes(f))];
     for (const f of layerFiles) {
       if (!flat(readFileSync(join(root, f), "utf8")).startsWith(order)) errors.push(`${f}: doesn't open with Nowind's nested layer order (@layer nowind.reset, nowind.defaults, nowind.styles, nowind.recipes, nowind.utilities; then the nowind.utilities sublayers), so linked beside another part it can cascade differently. Fix: regenerate it (node tooling/build/utilities.mjs, bundle.mjs, recipes.mjs).`);
     }
-    const css = [...new Set([...ownCss(root), ...["packages/core/generated/roles.css", "packages/core/generated/shorthands.css", "packages/core/examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
+    const css = [...new Set([...ownCss(root), ...["packages/core/generated/roles.css", "packages/core/examples/brand.css"].map((f) => join(root, f))])].filter(existsSync);
     for (const file of css) {
       const bare = readFileSync(file, "utf8").match(/@layer\s+(?:[\w.-]+\s*,\s*)*(reset|defaults|styles|recipes|utilities)\b(?![\w.-])/);
       if (bare) errors.push(`${rel(file)}: declares a bare @layer ${bare[1]}, outside the nowind layer, so it merges with any page's own ${bare[1]} layer. Fix: name it nowind.${bare[1]}.`);
@@ -304,6 +304,20 @@ export function check(root) {
   errors.push(...dtcgErrors(root));
   errors.push(...registryErrors(root));
 
+  // 4c. A retired class stays gone, and an author who wrote it finds what to write instead: the CSS and the manifests ship
+  // none, each replacement is made of classes the core ships, and the README's table lists every one with it.
+  {
+    const manifest = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8"));
+    const shipped = new Set(JSON.parse(readFileSync(join(root, "packages/core/generated/classes.manifest.json"), "utf8")).classes.map((c) => c.class));
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    for (const [c, { use }] of Object.entries(manifest.retired.classes)) {
+      if (shipped.has(c)) errors.push(`packages/core/generated/nowind.manifest.json: retired names ${c}, which still ships. Fix: drop the class, or its entry (manifest.retired in tooling/build/utilities.mjs).`);
+      const lost = use.split(" ").filter((u) => !shipped.has(u) || manifest.packs.roles.includes(u));
+      if (lost.length) errors.push(`packages/core/generated/nowind.manifest.json: retired says to write ${use} for ${c}, but the core ships no ${lost.join(", ")}. Fix: name classes the core ships (manifest.retired in tooling/build/utilities.mjs).`);
+      if (!readme.includes(`| \`${c}\` | \`${use}\` |`)) errors.push(`README.md: From the shorthands doesn't list ${c} with ${use}. Fix: add the row | \`${c}\` | \`${use}\` |.`);
+    }
+  }
+
   // The colour roles are worked out on every scope the geometry is, so a palette set on a scoped region reaches them.
   {
     const scopesOf = (file) => {
@@ -329,7 +343,10 @@ export const BREAKS = [
   ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&family=IBM+Plex+Mono:wght@400;500", "&family=IBM+Plex+Mono:wght@400;500&family=Roboto"), "but packages/core/src/fonts.css imports"],
   ["local Inter Field off src/fonts.css", "packages/core/generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
   ["Inter Field off Inter's baseline", "packages/core/src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
-  ["bare layer outside nowind", "packages/core/generated/shorthands.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "packages/core/generated/shorthands.css: declares a bare @layer styles"],
+  ["retired class missing from the README", "README.md", (s) => s.replace("| `control-sm` | `h-7 px-3.5` |\n", ""), "From the shorthands doesn't list control-sm"],
+  ["retired class whose replacement doesn't ship", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"h-7 px-3.5"', '"h-7 px-33"'), "the core ships no px-33"],
+  ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
+  ["bare layer outside nowind", "packages/core/generated/roles.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "packages/core/generated/roles.css: declares a bare @layer styles"],
   ["layer order not nested", "packages/core/dist/nowind.roles.min.css", (s) => s.replace("nowind.utilities.base,", "nowind.base,"), "packages/core/dist/nowind.roles.min.css: doesn't open with Nowind's nested layer order"],
   ["public token removed without a deprecation", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
   ["input dropped from its manifest's marks", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],

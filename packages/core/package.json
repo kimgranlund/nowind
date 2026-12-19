@@ -33,7 +33,6 @@
     "./utilities.css": "./dist/nowind.utilities.min.css",
     "./roles.css": "./dist/nowind.roles.min.css",
     "./recipes.css": "./dist/nowind.recipes.min.css",
-    "./shorthands.css": "./dist/nowind.shorthands.min.css",
     "./fonts.css": "./dist/nowind.fonts.css",
     "./fonts.local.css": "./dist/nowind.fonts.local.css",
     "./vscode/html-data.json": "./dist/vscode/nowind.html-data.json",

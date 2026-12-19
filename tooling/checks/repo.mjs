@@ -17,21 +17,21 @@ export function check(root, { twice = false } = {}) {
   const built = builtErrors(root);
   if (built.length) return built;
   const errors = [];
-  // 0b. The packs: the core (reset, defaults, packages/core/generated/nowind.css) names no class the roles or shorthands pack ships, so a page
+  // 0b. The packs: the core (reset, defaults, packages/core/generated/nowind.css) names no class the roles pack ships, so a page
   // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind.utilities,
   // where it would beat every sublayer. Every height on the control ladder trims its label and counts as a control in
   // the audits, so a size added to the ladder can't miss one of the lists (h-9 once did).
   {
     const unesc = (t) => t.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
     const packs = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).packs;
-    const packed = new Map(["roles", "shorthands"].flatMap((p) => packs[p].map((c) => [c, p])));
+    const packed = new Map(["roles"].flatMap((p) => packs[p].map((c) => [c, p])));
     for (const f of ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css"]) {
       const css = readFileSync(join(root, f), "utf8");
       const named = new Set([...css.matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)].map((m) => unesc(m[1]).split(":").pop()));
       const hits = [...named].filter((c) => packed.has(c));
       if (hits.length) errors.push(`${f}: names ${hits.slice(0, 5).map((c) => "." + c).join(", ")}, which the ${packed.get(hits[0])} pack ships, so the core carries a rule for a class it doesn't define. Fix: let the rule go with its pack (packOfRule in tooling/build/utilities.mjs), or give the core list numeric classes only.`);
     }
-    for (const f of ["packages/core/generated/nowind.css", "packages/core/generated/roles.css", "packages/core/generated/shorthands.css"]) {
+    for (const f of ["packages/core/generated/nowind.css", "packages/core/generated/roles.css"]) {
       if (/^@layer nowind(\.utilities)? \{/m.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: has rules directly in @layer nowind.utilities, outside a sublayer, so they beat every utility in any sublayer. Fix: put each rule in its sublayer (subOf in tooling/build/utilities.mjs).`);
     }
     // A recipe whose stack sets a height is exempt from the defaults' minimum height (HAS_HEIGHT), as the h-* stack is,
@@ -405,7 +405,7 @@ export const BREAKS = [
   ["an index its folder contract doesn't link", "packages/catalogs/CONTEXT.md", (s) => s.replaceAll("](INDEX.md", "](FILES.md"), "packages/catalogs/INDEX.md: packages/catalogs/CONTEXT.md doesn't link it"],
   ["folder contract no route reaches", "packages/components/schema/CONTEXT.md", () => "# packages/components/schema\n", "packages/components/schema/CONTEXT.md: no route row in AGENTS.md reaches it"],
   ["nested entry file", "apps/docs/AGENTS.md", () => "# site\n", "apps/docs/AGENTS.md: a nested entry file"],
-  ["core names a pack class", "packages/core/generated/nowind.css", (s) => s.replace("@layer nowind.utilities.base {", "@layer nowind.utilities.base {\n  .control-sm { padding: 0; }"), "packages/core/generated/nowind.css: names .control-sm"],
+  ["core names a pack class", "packages/core/generated/nowind.css", (s) => s.replace("@layer nowind.utilities.base {", "@layer nowind.utilities.base {\n  .p-surface { padding: 0; }"), "packages/core/generated/nowind.css: names .p-surface"],
   ["recipe the height defaults miss", "packages/core/generated/defaults.css", (s) => s.replaceAll(', [class~="tab"]', ""), "the recipe tab sets a height"],
   ["role class with no preview", "apps/docs/docs/roles.html", (s) => s.replaceAll(`class="text-display-sm truncate"`, `class="truncate"`), "draws no preview for .text-display-sm"],
   ["pack linked before the core", "apps/docs/docs/roles.html", (s) => s.replace('<link rel="stylesheet" href="../../packages/core/generated/roles.css">\n', "").replace('<link rel="stylesheet" href="../../packages/core/src/fonts.css">', '<link rel="stylesheet" href="../../packages/core/generated/roles.css">\n<link rel="stylesheet" href="../../packages/core/src/fonts.css">'), "links packages/core/generated/roles.css before packages/core/generated/nowind.css"],

@@ -89,8 +89,8 @@ writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(ro
 writeFileSync(join(dist, "nowind.fonts.local.css"), readFileSync(join(root, "packages/core/generated/fonts.local.css"), "utf8"));
 rmSync(join(dist, "fonts"), { recursive: true, force: true });
 cpSync(join(root, "packages/core/generated/fonts"), join(dist, "fonts"), { recursive: true });
-// The packs: role classes and shorthands, each its own file, so a page that writes only utilities links neither.
-const packs = { roles: layerFile("packages/core/generated/roles.css"), shorthands: layerFile("packages/core/generated/shorthands.css") };
+// The roles pack, its own file, so a page that writes only utilities doesn't link it.
+const packs = { roles: layerFile("packages/core/generated/roles.css") };
 for (const [name, x] of Object.entries(packs)) {
   if (x.order !== order[0]) throw new Error(`${name}.css declares a different layer order`);
   const css = `${x.order}\n\n${tidy(x.body)}\n`;

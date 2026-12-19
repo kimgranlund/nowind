@@ -15,7 +15,6 @@
 <link rel="stylesheet" href="../packages/core/generated/defaults.css">
 <link rel="stylesheet" href="../packages/core/generated/nowind.css">
 <link rel="stylesheet" href="../packages/core/generated/roles.css">
-<link rel="stylesheet" href="../packages/core/generated/shorthands.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -496,7 +495,7 @@ function buildUtilities() {
   const walk = (rules, inMedia) => {
     for (const r of rules) {
       if (r.cssRules && !r.selectorText) { walk(r.cssRules, inMedia || r.constructor.name === "CSSMediaRule"); continue; }
-      if (!r.selectorText || !/(nowind|roles|shorthands)\.css$/.test(r.parentStyleSheet?.href || "")) continue;
+      if (!r.selectorText || !/(nowind|roles)\.css$/.test(r.parentStyleSheet?.href || "")) continue;
       if (inMedia) { responsive++; continue; }
       if (r.selectorText.includes(":hover")) { hover++; continue; }
       if (!r.selectorText.startsWith(".") || /[\s>]|:where|:has/.test(r.selectorText)) continue;
@@ -506,7 +505,7 @@ function buildUtilities() {
   for (const sh of document.styleSheets) { try { if (/nowind\.css$/.test(sh.href || "")) walk(sh.cssRules, false); } catch {} }
 
   const GROUPS = [
-    ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|gap-gutter)/.test(c), "misc"],
+    ["Controls and icons", (c) => /^(icon|mark-)/.test(c), "misc"],
     ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c), "misc"],
     ["Materials", (c) => /^(material|relief)-/.test(c), "misc"],
     ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base)/.test(c), "misc"],
@@ -521,7 +520,7 @@ function buildUtilities() {
     ["Layout and misc", () => true, "misc"],
   ];
   const s = section("utilities", "packages/core/generated/nowind.css", "Utilities",
-    "Every base class in packages/core/generated/nowind.css and the two opt-in packs (packages/core/generated/roles.css, packages/core/generated/shorthands.css), read from the stylesheets, with its declarations. Type, colour and border classes show a live preview.");
+    "Every base class in packages/core/generated/nowind.css and the opt-in roles pack (packages/core/generated/roles.css), read from the stylesheets, with its declarations. Type, colour and border classes show a live preview.");
   s.append(el("p", { class: "u-variants" },
     `Variants: ${hover} hover:* classes (role-token text and background colours, opacity, cursor; only on devices that can hover) and ${responsive} responsive classes at sm: 640px, md: 768px, lg: 1024px, xl: 1280px and 2xl: 1536px (display, flex, alignment, text alignment).`));
   const input = el("input", { type: "search", placeholder: "Filter classes, e.g. p-6, accent-1, rounded-sm", "aria-label": "Filter utility classes" });

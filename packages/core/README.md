@@ -24,7 +24,7 @@ Or link it from a CDN:
 |---|---|
 | `@nowind-ui/core` or `/core.css` | The core stylesheet (`dist/nowind.min.css`) |
 | `/fonts.css`, `/fonts.local.css` | The web fonts, from Google or from `dist/fonts/` |
-| `/roles.css`, `/recipes.css`, `/shorthands.css`, `/all.css`, `/classless.css` | The packs, all in one, or the classless preset |
+| `/roles.css`, `/recipes.css`, `/all.css`, `/classless.css` | The packs, all in one, or the classless preset |
 | `/manifests/*` | The manifests, with `index.json`; `tokens.registry.json` for agents |
 | `/tokens.json` | The tokens as W3C DTCG JSON |
 | `/llms.txt`, `/agents.json` | The agent entry files |

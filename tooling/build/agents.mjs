@@ -97,7 +97,7 @@ const index = {
     contract: { component: cdn("components"), pattern: cdn("patterns"), block: cdn("patterns"), widget: cdn("patterns") },
     schema: cdn("catalogs", "dist/nowind.catalog.json"), surface: cdn("catalogs", "dist/nowind.catalog.json"), docs: SITE,
   },
-  load: { css: cdn("nowind-ui", "dist/nowind.min.css"), "packs.roles": cdn("nowind-ui", "dist/nowind.roles.min.css"), "packs.recipes": cdn("nowind-ui", "dist/nowind.recipes.min.css"), "packs.shorthands": cdn("nowind-ui", "dist/nowind.shorthands.min.css"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
+  load: { css: cdn("nowind-ui", "dist/nowind.min.css"), "packs.roles": cdn("nowind-ui", "dist/nowind.roles.min.css"), "packs.recipes": cdn("nowind-ui", "dist/nowind.recipes.min.css"), lens: cdn("nowind-ui", "dist/js/nowind.lens.js"), a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js") },
   requires: { all: ["cdn.jsdelivr.net"], icons: "Phosphor's web font from cdn.jsdelivr.net, or inline SVG: @nowind-ui/components/dist/icons/index.js with inlineIcons" },
   counts: Object.fromEntries(["component", "pattern", "block", "widget"].map((k) => [k, items.filter((x) => x.kind === k).length])),
   items,
@@ -285,7 +285,7 @@ const agents = (dir) => ({
     fonts: cdn("nowind-ui", "dist/nowind.fonts.css"),
     fontsLocal: cdn("nowind-ui", "dist/nowind.fonts.local.css"),
     css: cdn("nowind-ui", "dist/nowind.min.css"),
-    packs: Object.fromEntries(["roles", "recipes", "shorthands"].map((p) => [p, cdn("nowind-ui", `dist/nowind.${p}.min.css`)])),
+    packs: Object.fromEntries(["roles", "recipes"].map((p) => [p, cdn("nowind-ui", `dist/nowind.${p}.min.css`)])),
     icons: { font: `${PHOSPHOR}/regular/style.css`, bold: `${PHOSPHOR}/bold/style.css`, fill: `${PHOSPHOR}/fill/style.css`, svg: cdn("components", "dist/icons/index.js"), inline: cdn("a2ui", "dist/js/a2ui.bundle.js") + " (inlineIcons)" },
     lens: cdn("nowind-ui", "dist/js/nowind.lens.js"),
     a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js"),
@@ -320,7 +320,7 @@ You are reading ${NAMES[dir]}. The same file is at the root of every Nowind pack
 \`\`\`
 
 - Icons are \`<i class="icon ph ph-{name}"></i>\` (Phosphor). Where fonts or fetch are blocked, draw them as inline SVG: \`import { icons } from "${cdn("components", "dist/icons/index.js")}"\` and \`inlineIcons(html, icons)\` from the A2UI bundle.
-- Packs (roles, recipes, shorthands) only when the lint names a class from one. The lens script only for \`.lens\`.
+- Packs (roles, recipes) only when the lint names a class from one. The lens script only for \`.lens\`.
 - A2UI surfaces: \`import { loadCatalog, Surface } from "${cdn("a2ui", "dist/js/a2ui.bundle.js")}"\`. To let a browser agent read and change a surface through WebMCP: \`import { bridge } from "${cdn("a2ui", "dist/js/bridge.js")}"\` and \`bridge(surface)\`.
 - Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx -p @nowind-ui/a2ui@${VERSION} nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
 - Hosts: cdn.jsdelivr.net; fonts.googleapis.com and fonts.gstatic.com for the fonts (link nowind.fonts.local.css to avoid them).

@@ -36,7 +36,7 @@ export function check(root) {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(/<(a|button|summary|input|select|textarea)\b[^>]*\sclass="([^"]*)"/g)) {
       const t = m[2].split(/\s+/);
-      const H = t.includes("h-control") || t.includes("h-8"), SQ = t.includes("size-control") || t.includes("size-8");
+      const H = t.includes("h-8"), SQ = t.includes("size-8");
       if (!H && !SQ) continue;
       const miss = [];
       if (["px-0", "border-0", "bg-transparent"].every((x) => t.includes(x)) && (m[1] === "button" || m[1] === "summary")) {  // a text trigger: no box, so no border or padding
@@ -52,18 +52,20 @@ export function check(root) {
   }
 
   // 5b. The site's own chrome uses raw utilities too: no role class outside the scopes (tier-*, material-*, relief-*,
-  // text-chrome, caret), except on the role class list, which shows each one.
+  // text-chrome, caret), except on the role class list, which shows each one; and no class a release removed, which would do nothing.
   {
     const roleSet = new Set(JSON.parse(readFileSync(join(root, "packages/core/generated/classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
+    const retired = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).retired.classes;
     const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || c === "text-chrome" || c === "caret";
     const chrome = [...pages, ...["agent-chat", "a2ui", "bridge", "geometry", "studio", ""].map((d) => join(root, "apps", "playground", d, "index.html")),
       ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
     for (const file of chrome) {
       const text = readFileSync(file, "utf8");
-      const bad = new Set();
+      const bad = new Set(), was = new Set();
       for (const m of text.matchAll(/class(?:Name)?\s*=\s*"([^"]*)"/g))
-        for (const t of m[1].split(/\s+/)) { const b = t.split(":").pop(); if (roleSet.has(b) && !scopeClass(b)) bad.add(b); }
+        for (const t of m[1].split(/\s+/)) { const b = t.split(":").pop(); if (roleSet.has(b) && !scopeClass(b)) bad.add(b); if (Object.hasOwn(retired, b)) was.add(b); }
+      for (const c of was) errors.push(`${rel(file)}: class ${c} was removed in ${retired[c].removedIn}, so it does nothing. Fix: write ${retired[c].use}.`);
       if (bad.size) errors.push(`${rel(file)}: role class ${[...bad].slice(0, 5).join(", ")} in the site's chrome. Fix: use the raw utility it stands for (fg-neutral-11 for fg-weak, a text-* step with weight and family for a type role, a space step for a level).`);
     }
   }
@@ -83,20 +85,20 @@ export function check(root) {
     const dir = mkdtempSync(join(tmpdir(), "nowind-lintfile-"));
     const page = (inner) => `<!doctype html><html><body><main class="flex flex-col gap-6 p-6">${inner}</main></body></html>`;
     const good = page('<button class="btn btn-primary rounded-full"><span>Save</span></button><span class="badge badge-success"><span>Paid</span></span><div class="card"><p>Body</p></div>');
-    const bad = page('<button class="btn btn-primary h-nested"><span>Save</span></button>');
-    const gap = page('<div class="flex border-b border-neutral-6" role="tablist"><button role="tab" aria-selected="true" class="inline-flex items-center h-control px-control gap-gutter border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-12 text-base font-medium rounded-none"><span>Profile</span></button></div>');
+    const bad = page('<button class="btn btn-primary h-6"><span>Save</span></button>');
+    const gap = page('<div class="flex border-b border-neutral-6" role="tablist"><button role="tab" aria-selected="true" class="inline-flex items-center h-8 px-4 gap-1 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-12 text-base font-medium rounded-none"><span>Profile</span></button></div>');
     writeFileSync(join(dir, "good.html"), good); writeFileSync(join(dir, "bad.html"), bad); writeFileSync(join(dir, "gap.html"), gap);
     const lint = (f) => { try { execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint-file", join(dir, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }); return ""; } catch (e) { return (e.stdout || "") + (e.stderr || "") || "failed"; } };
     const g = lint("good.html"), b = lint("bad.html");
     if (g) errors.push(`templates.mjs --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expandRecipes in packages/tools/src/lint.mjs.`);
     if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.mjs --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaultsGapAudit in packages/tools/src/lint.mjs must see the author's own classes.");
-    if (!b) errors.push("templates.mjs --lint-file: passes a page whose btn also carries h-nested. Fix: the page lint must expand recipes before the geometry rules run.");
-    const packBody = '<main class="p-surface"><div class="p-md rounded-md border"><button class="inline-flex items-center control-sm rounded-control-sm border"><span>Save</span></button></div></main>';
+    if (!b) errors.push("templates.mjs --lint-file: passes a page whose btn also carries h-6. Fix: the page lint must expand recipes before the geometry rules run.");
+    const packBody = '<main class="p-surface"><div class="p-md rounded-md border"><button class="inline-flex items-center h-7 px-3.5 rounded-3.5 border"><span>Save</span></button></div></main>';
     const links = (k) => k.map((x) => `<link rel="stylesheet" href="dist/nowind.${x}.min.css">`).join("");
-    writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles", "shorthands"])}</head><body>${packBody}</body></html>`);
-    writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head>${links(["shorthands"])}</head><body>${packBody}</body></html>`);
+    writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles"])}</head><body>${packBody}</body></html>`);
+    writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head></head><body>${packBody}</body></html>`);
     const pk = lint("packs.html");
-    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles and shorthands packs and uses their classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: pageLint and namedToNumeric in packages/tools/src/lint.mjs.`);
+    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles pack and uses its classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: pageLint and namedToNumeric in packages/tools/src/lint.mjs.`);
     if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in pageLint in packages/tools/src/lint.mjs.");
     rmSync(dir, { recursive: true, force: true });
   }
@@ -190,10 +192,11 @@ export const BREAKS = [
   ["update_ui remove that leaves the id in its parent", "apps/playground/playground-gateway.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
-  ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-nested" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
+  ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
   ["padding beside an icon cell", "apps/docs/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-1 pe-4 rounded-sm state border border-transparent bg-danger-9'), "pads the side its icon cell already fills"],
   ["gap beside an icon cell", "apps/docs/components.html", (s) => s.replace('h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9', 'h-8 ps-0 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "puts a gap beside its icon cell"],
-  ["shorthand in an example", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm is in the shorthands pack"],
+  ["a retired class in a playground script", "apps/playground/agent-chat/chat.js", (s) => s.replace("size-24", "size-feature"), "apps/playground/agent-chat/chat.js: class size-feature was removed in 1.0.0"],
+  ["a retired class on a docs page", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state", "control-sm rounded-3.5 state"), "class control-sm was removed in 1.0.0, so it does nothing. Fix: write h-7 px-3.5"],
   ["ladder corner off its height", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state", "h-7 rounded-sm state"), "control sm: corner rounded-sm"],
   ["control link with the browser's underline", "apps/docs/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
   ["role class in the chrome", "apps/docs/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],

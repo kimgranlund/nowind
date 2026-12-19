@@ -248,7 +248,7 @@ function contractFor(all, feat) {
   const has = new Set(all), setters = all.filter((c) => SETS[feat]?.test(c) || (feat !== "radius" && feat !== "font" && SIZE.test(c)));
   // No class sets it: the value is the defaults layer's (a bare table cell, a plain button), the system's own default.
   if (!setters.length) { const r = all.find((c) => RECIPES.has(c)); return r ? `recipe ${r}` : feat === "font" || feat === "radius" || feat === "gap" ? null : "defaults"; }
-  // The size ladder beside md (control-sm, control-lg) is the contracts' own scale.
+  // The size ladder beside md (h-7, h-9) is the contracts' own scale.
   if (setters.every((c) => SIZE.test(c))) return `size ${setters[0]}`;
   const part = PARTS.find((p) => p.base.every((c) => has.has(c)) && setters.every((c) => p.all.has(c)));
   return part ? part.id : null;

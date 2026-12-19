@@ -16,7 +16,6 @@
       "Edit(./packages/core/generated/reset.css)",
       "Edit(./packages/core/generated/defaults.css)",
       "Edit(./packages/core/generated/roles.css)",
-      "Edit(./packages/core/generated/shorthands.css)",
       "Edit(./packages/core/generated/*.json)",
       "Edit(./packages/core/generated/classes.md)",
       "Edit(./packages/core/generated/theme/theme.*)",
