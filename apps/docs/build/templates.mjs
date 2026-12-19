@@ -10,7 +10,7 @@ import { COMPONENTS } from "./component_docs.mjs";
 import { PATTERNS } from "./pattern_docs.mjs";
 import { BLOCKS } from "./block_docs.mjs";
 import { WIDGETS } from "./widget_docs.mjs";
-import { behaviourAudit, classData, classHome, defaultNotes, defaultsGapAudit, expandDefaults, expandRecipes, geometryAudit, linkedPacks, markupRules, namedToNumeric, pageLint, paintAudit, typeAudit } from "../../../packages/tools/src/lint.mjs";
+import { behaviourAudit, classData, classHome, undefinedClass, defaultNotes, defaultsGapAudit, expandDefaults, expandRecipes, geometryAudit, linkedPacks, markupRules, namedToNumeric, pageLint, paintAudit, typeAudit } from "../../../packages/tools/src/lint.mjs";
 
 // The builder's string semantics where the output depends on them (it began as a Python script, and its pages stayed
 // byte for byte the same): html.escape and html.unescape, str.split() and splitlines(),
@@ -864,7 +864,6 @@ export const CLASS_FILTER = `<script>
 
 export const PACK_FIX = {
     "roles": "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
-    "shorthands": "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, h-control is h-8).",
     "recipes": "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 let _PACKS = null;
@@ -877,15 +876,14 @@ export function pack_classes() {
   if (_PACKS == null) {
     m = JSON.parse(readFileSync(join(ROOT, "packages/core/generated/nowind.manifest.json"), "utf8"))["packs"];
     rec = JSON.parse(readFileSync(join(ROOT, "packages/core/generated/nowind.recipes.manifest.json"), "utf8"));
-    _PACKS = {"roles": new Set(m["roles"]), "shorthands": new Set(m["shorthands"]),
-                  "recipes": new Set(rec["classes"].map((r) => r["class"]))};
+    _PACKS = {"roles": new Set(m["roles"]), "recipes": new Set(rec["classes"].map((r) => r["class"]))};
   }
   return _PACKS;
 }
 
-// Which file ships class k: core (dist/nowind.min.css) or an opt-in pack (roles, shorthands).
+// Which file ships class k: core (dist/nowind.min.css) or the opt-in roles pack.
 export function pack_of(k) {
-  return (["roles", "shorthands"].filter((p) => pack_classes()[p].has(k))[0] ?? "core");
+  return pack_classes()["roles"].has(k) ? "roles" : "core";
 }
 
 export const SCOPES = /(tier-|material-|relief-).+|text-chrome|caret|scope/;
@@ -949,7 +947,7 @@ export function classes_page(role = false) {
 ${rows_html.join("\n")}
           </ul>`, { attrs: " data-classes" }));
   }
-  const head = page_head("Reference", title_, `${kicker_name} ${what} ${total} of them, with what each declares, read from <code>packages/core/generated/classes.md</code>. The rest are in <a href="${other}">${other_title}</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. ` + (role ? "Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." : "A class marked <em>shorthands pack</em> ships in <code>dist/nowind.shorthands.min.css</code>, for markup written with the older one-class lengths; link it beside <code>nowind.min.css</code> to keep that markup working, and any utility still wins over it."), "Nowind __VERSION__ · generated from packages/core/generated/classes.md");
+  const head = page_head("Reference", title_, `${kicker_name} ${what} ${total} of them, with what each declares, read from <code>packages/core/generated/classes.md</code>. The rest are in <a href="${other}">${other_title}</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. ` + (role ? "Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." : ""), "Nowind __VERSION__ · generated from packages/core/generated/classes.md");
   const search = `<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
@@ -962,8 +960,7 @@ ${cards}
           </nav>`);
   const art = [...[head, groups, search], ...sections].join("\n        ");
   const packs = (role ? `<link rel="stylesheet" href="../../packages/core/generated/roles.css">
-` : `<link rel="stylesheet" href="../../packages/core/generated/shorthands.css">
-`);
+` : "");
   return doc_page(fname, title_, art, { toc_items: toc_items, wide: true, packs: packs }).replace("</body>", () => CLASS_FILTER + "</body>");
 }
 
@@ -1583,7 +1580,7 @@ export function main() {
                          "avoid": x["avoid"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
                          "classes": classes_of(x["html"]), ...entry_extras(x)}))};
   const classes = {"file": "packages/core/generated/nowind.css", "generated": "apps/docs/build/templates.mjs from packages/core/generated/classes.md",
-               "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles and shorthands are the opt-in dist/nowind.roles.min.css and dist/nowind.shorthands.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
+               "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles is the opt-in dist/nowind.roles.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
                "classes": read_classes().flatMap(([cat, crows]) => crows.map(([k, decl]) => ({"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl,
                             "page": `site/docs/${CLASS_PAGES[is_role(cat, k)][0]}#${class_id(k)}`})))};
   writeFileSync(join(ROOT, "packages/core/generated/classes.manifest.json"), pyjson(classes, 2) + "\n");
@@ -1652,7 +1649,7 @@ export function lint_examples() {
       const pk = classHome(t);
       if (pk === null) continue;
       if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack (dist/nowind.${pk}.min.css), which the examples don't link. Fix: ${PACK_FIX[pk]}`);
-      else errors.push(`${w}: class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).`);
+      else errors.push(`${w}: ${undefinedClass(t)}`);
     }
   }
   // An example's style holds only the data properties the utilities read (--w, --x, …).

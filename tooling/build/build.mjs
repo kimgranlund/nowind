@@ -18,7 +18,6 @@ export const OUTPUTS = [
   "/packages/core/generated/reset.css",
   "/packages/core/generated/defaults.css",
   "/packages/core/generated/roles.css",
-  "/packages/core/generated/shorthands.css",
   "/packages/core/generated/*.json",
   "/packages/core/generated/classes.md",
   "/packages/core/generated/theme/theme.*",

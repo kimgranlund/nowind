@@ -262,8 +262,6 @@ nest("rounded-md", "var(--radius-md)");
 nest("rounded-lg", "var(--radius-lg)");
 nest("rounded-xl", "var(--radius-xl)");
 nest("rounded-full", "9999px");
-nest("rounded-control-sm", "var(--radius-control-sm)");
-nest("rounded-control-lg", "var(--radius-control-lg)");
 // Numeric corners: rounded-4 is the control corner (rounded-sm), and each step a quarter of it, so rounded-3.5 and rounded-4.5 are the sm and lg controls' corners and follow --radius-units.
 for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
@@ -408,41 +406,14 @@ add("max-w-prose", "max-width: var(--max-w-text)");
 add("max-w-form", "max-width: var(--max-w-form)");
 add("max-w-container", "max-width: var(--container-max)");
 for (const w of ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"]) add(`max-w-${w}`, `max-width: var(--container-${w})`);
-// The scaled control sizes: sm and lg are md (h-8 px-4) scaled by their height, one class each for a labelled control
-// and a square, so padding, icon padding, icon box and corner all follow the height (see theme.geometry.css).
-const SCALED = ["sm", "lg"];
-const H_ALL = ["h-control", "h-nested", ...SCALED.map((z) => `control-${z}`)];
-const SIZE_ALL = ["size-control", "size-nested", ...SCALED.map((z) => `control-square-${z}`)];
-// The control ladder in plain numeric classes (xs to xl): a control set with them trims its label like one set with the control classes.
+// The control ladder in plain numeric classes (xs to xl): a control set with one trims its label.
 const LADDER_NUM = ["6", "7", "8", "9", "10", "11"];
 const TRIM_H = LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`]), TRIM_ALL = [...TRIM_H, ...LADDER_NUM.map((n) => `size-${n}`)];
-// The shorthands pack trims its controls' labels the same way (packages/core/generated/shorthands.css carries these rules, not the reset).
-const TRIM_RULES = (h, all) => [
-  `  :where(:not(select):is(${all.map((c) => "." + c).join(", ")})) > :where(:not(.icon, input, select, textarea)), :where(td, th):where(${h.map((c) => "." + c).join(", ")}):not(:has(> *)) { text-box: trim-both cap alphabetic; }`,
-  `  :where(:not(select):is(${all.map((c) => "." + c).join(", ")})) > :where(.truncate) { padding-block: var(--truncate-bleed); margin-block: calc(-1 * var(--truncate-bleed)); }`,
-];
-add("h-control", "min-height: var(--control-height)");
 
 // Controls and icons (after Affine UI's button and icon): heights, square sizes, a half-height cap of padding on a text
 // side that steps in to a square icon cell on a side that holds an icon (the :has() rules below), the gutter gap, and
 // an S-square icon box with its glyph size.
-add("h-nested", "min-height: var(--nested-height)");
-add("size-control", "min-width: var(--control-height); min-height: var(--control-height); aspect-ratio: 1; padding: 0");
-add("size-nested", "min-width: var(--nested-height); min-height: var(--nested-height); aspect-ratio: 1; padding: 0");
-add("size-feature", "min-width: calc(3 * var(--control-height)); min-height: calc(3 * var(--control-height)); aspect-ratio: 1; padding: 0");
-add("min-w-control", "min-width: var(--control-height)");
-add("min-w-nested", "min-width: var(--nested-height)");
-add("px-control", "padding-inline: var(--control-padding)");
-add("ps-control", "padding-inline-start: var(--control-padding)");
-add("ps-glyph", "padding-inline-start: calc(1.5 * var(--spacing))");  // where an edge icon's glyph starts in its cell: a heading over icon items lines up with them
-add("pe-control", "padding-inline-end: var(--control-padding)");
-add("px-nested", "padding-inline: var(--nested-padding)");
-for (const z of SCALED) {
-  add(`control-${z}`, `height: var(--control-height-${z}); padding-inline: var(--control-padding-${z})`);
-  add(`control-square-${z}`, `width: var(--control-height-${z}); height: var(--control-height-${z}); padding: 0`);
-}
-for (const k of ["ps-0", "pe-0"]) { const v = D.get(k); D.delete(k); D.set(k, v); }  // after the size classes, so an icon side at control-sm or -lg pads nothing
-add("gap-gutter", "gap: var(--gutter)");
+for (const k of ["ps-0", "pe-0"]) { const v = D.get(k); D.delete(k); D.set(k, v); }  // late, so an icon side pads nothing beside any px-*
 
 // Container levels (after Affine UI): padding and gaps by what a box is, not by a size. A bordered level pads by its
 // level minus the border, as Affine does, so content lands on the same line with or without a border.
@@ -460,7 +431,7 @@ for (const [lv, v] of Object.entries(LEVEL_PAD)) {
   add(`pt-${lv}`, `padding-top: ${v}`);
   add(`pb-${lv}`, `padding-bottom: ${v}`);
 }
-// The inset also pads one inline side: a row whose start is text (padded ps-control) and whose end is a round key held at the inset.
+// The inset also pads one inline side: a row whose start is text (padded ps-4) and whose end is a round key held at the inset.
 add("gap-inset", "gap: var(--inset)");
 add("ps-inset", "padding-inline-start: var(--inset)");
 add("pe-inset", "padding-inline-end: var(--inset)");
@@ -496,7 +467,6 @@ add("text-chrome", "font-size: var(--text-chrome); line-height: var(--leading-sn
 add("tier-product", "--tier: 1; --tier-text: 0px; font-size: var(--text-base)");
 add("tier-content", "--tier: var(--tier-content); --tier-text: var(--tier-content-text); font-size: var(--text-base)");
 add("tier-brand", "--tier: var(--tier-brand); --tier-text: var(--tier-brand-text); font-size: var(--text-base)");
-add("gap-gutter-half", "gap: calc(var(--gutter) / 2)");
 add("gap-px", "gap: var(--border-width)");
 add("icon", "display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; container-type: size; line-height: 1");
 add("caret", "font-size: var(--icon-sm)");
@@ -645,7 +615,7 @@ const TEXT_INPUT = 'input:not([type="checkbox"], [type="radio"], [type="range"],
 const BUTTONS = 'button:not(select > button), input[type="button"], input[type="submit"], input[type="reset"]';  // a select's own button belongs to the select
 // A control whose classes size it (h-8, min-h-6, size-8, h-full, a recipe) takes no default height, so a default never
 // outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
-const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class~="control-sm"]', '[class~="control-lg"]', '[class*="control-square-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
+const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 const DEFAULTS_CSS = [
   `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
@@ -1007,8 +977,6 @@ out.push("  .select-base.h-7 { --_option-h: calc(var(--spacing) * 7); --_option-
 out.push("  .select-base.h-9 { --_option-h: calc(var(--spacing) * 9); --_option-r: calc(var(--radius-control) * 4.5 / 4); }");
 out.push("  .select-base:open::picker(select) { display: flex; flex-direction: column; gap: var(--inset); }");  // only while open: a display on the closed picker would show it
 out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); }");
-out.push("  .control-sm.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-sm) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-sm); }");
-out.push("  .control-lg.cursor-text > .select-base option { padding-inline-start: max(0px, calc(var(--control-icon-padding-lg) - var(--inset) - var(--border-width))); gap: var(--control-icon-padding-lg); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
@@ -1019,8 +987,6 @@ out.push("  :where(.select-base) { min-block-size: 0; padding-block: 0; }");
 // The browser sets 0.5em between a base select's value and its picker icon; the icon box already holds the glyph off the text, so the gap is half the gutter.
 out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
 out.push("  .select-base::picker-icon { color: var(--fg-weak); align-self: stretch; inline-size: auto; block-size: auto; aspect-ratio: 1; mask-size: calc(var(--spacing) * 4); margin-inline: auto 0; }");  // an icon cell as tall as the select inside its border, so the caret centres where a button's trailing cell does; the glyph is the small step, the text's size, at every control size
-out.push("  .select-base.px-control { padding-inline-end: var(--control-icon-padding); }");
-out.push("  .select-base.px-nested { padding-inline-end: var(--nested-icon-padding); }");
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");
 out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }");
 out.push("  .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }");
@@ -1037,8 +1003,6 @@ out.push("  .select-base option:checked { background: var(--component-accent-1-w
   out.push("    .table-stack > tbody > tr > td:empty { display: none; }");
   out.push("  }");
 }
-// A square sits centred on the cross axis rather than stretching, at zero specificity so any self-* on it wins (a square in a column takes self-start).
-out.push(`  :where(${SIZE_ALL.map((c) => "." + c).join(", ")}) { align-self: center; }`);
 // A spinning icon turns its glyph, not its box: the glyph sits on the font's metrics a hair off the box's centre, so
 // turning the box makes it wobble. The glyph's own em square turns about its centre.
 out.push("  .icon.animate-spin { animation: none; }");
@@ -1084,35 +1048,12 @@ out.push("  .icon.animate-spin::before { display: block; animation: nw-spin 1s l
 for (const [s, v] of STEPS) { const c = `.space-y-${s.replace(".", "\\.")}`; out.push(`  :where(${c} > :not(:last-child), ${c} > .contents:not(:last-child) > *) { margin-block-end: ${v}; }`); }
 for (const [lv, v] of Object.entries(LEVEL_STACK)) out.push(`  :where(.space-y-${lv} > :not(:last-child), .space-y-${lv} > .contents:not(:last-child) > *) { margin-block-end: ${v}; }`);
 out.push("  :where(.push-last > :last-child, .push-last > .contents:last-child > :last-child) { margin-block-start: auto; }");
-for (const c of [...H_ALL, "h-header", ...SIZE_ALL]) out.push(`  .${c} > .h-full { height: auto; align-self: stretch; }`, `  .${c} > .h-full:not(.aspect-square) { min-height: 0; }`);
+out.push("  .h-header > .h-full { height: auto; align-self: stretch; }", "  .h-header > .h-full:not(.aspect-square) { min-height: 0; }");
 // anchor-below: under its invoker, the full width and down to the bottom; without anchor positioning it sits under the
 // header instead (its base rule), never the browser's centred box over the bar.
 out.push(`  @supports (position-area: block-end) { .anchor-below { position-area: block-end span-all; inset: auto; } }`);
-// A table cell ignores min-height, and its height is already a minimum (a cell grows to fit), so a cell takes height.
-for (const [c, v] of [["h-control", "--control-height"], ["h-nested", "--nested-height"]]) out.push(`  :where(td, th).${c} { height: var(${v}); }`);
-for (const c of SIZE_ALL) out.push(`  .${c}:not(:has(> *)) { line-height: 1; }`);
 out.push("  input.appearance-none::-webkit-inner-spin-button, input.appearance-none::-webkit-outer-spin-button { appearance: none; margin: 0; }");
 out.push("  input.appearance-none[type=\"number\"] { -moz-appearance: textfield; }");
-// The cell model: a control's ends are cells. A side with text ends in a cap of padding half as wide as the control is
-// tall (--control-padding); an icon at either end is itself the cell, a square as tall as the inside of the control
-// with its glyph centred, so that side has no padding and the icon meets the label with no gap. A control holding
-// more than an icon and one label (a field's input, a chip's remove key) keeps its gap between those inner items. The cells
-// belong to controls (an element of a control's height); any other element padded px-control steps an icon edge in.
-for (const [cls, pad, height, gap, box] of [["px-control", "--control-icon-padding", "--control-height", "var(--gutter)", ".h-control"], ["px-nested", "--nested-icon-padding", "--nested-height", "calc(var(--gutter) / 2)", ":is(.h-nested, .h-full)"]]) {
-  // Letter-spacing adds space after the last letter too, so a tracked label would sit off-centre between its cells:
-  // the label takes that space back at its end (0 where the text isn't tracked).
-  out.push(`  :where(.${cls}:not(td, th) > span) { margin-inline-end: calc(-1 * var(--_tracking, 0em)); }`);  // no specificity: a margin class on the label wins
-  out.push(`  .${cls}:where(:not(td, th):has(> :is(.h-nested, .size-nested):first-child)) { padding-inline-start: var(${pad}); }`);
-  out.push(`  .${cls}:where(:not(td, th):has(> :is(.h-nested, .size-nested, .select-base.p-0):last-child)) { padding-inline-end: var(${pad}); }`);
-  // An item that fills the box's height at its end (h-full, in a border-2 control box) meets the edge; the 2px border is its inset.
-  out.push(`  .${cls}:where(:not(td, th):has(> .h-full:not(input, textarea, select):last-child)) { padding-inline-end: 0; }`);
-  // A date or time input ends in the browser's picker key, an icon-sized box: the edge takes the icon padding, as at a trailing icon.
-  out.push(`  .${cls}:where(:not(td, th):has(> input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week]):last-child)) { padding-inline-end: var(${pad}); }`);
-  // A date or time input that is itself a control ends in its picker key as a cell: a square as tall as its inside, the
-  // glyph centred, no padding beside it. Only where the engine draws the key as a pseudo-element; elsewhere the padding stays.
-  const picker = `${box}:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])`;
-  out.push(`  @supports selector(::-webkit-calendar-picker-indicator) { input.${cls}:where(${picker}) { padding-inline-end: 0; } input.${cls}:where(${picker})::-webkit-calendar-picker-indicator { inline-size: calc(var(${height}) - 2 * var(--border-width)); block-size: calc(var(${height}) - 2 * var(--border-width)); padding: calc((var(${height}) - 2 * var(--border-width) - var(--icon-md)) / 2); } }`);
-}
 // ---- Materials (after massimo-v4): a region's material paints the reliefs inside it. The nearest material wins:
 // each block is an @scope that stops at a nested material region. Flat is the default and paints nothing but casts.
 const MATERIALS = ["flat", "physical", "frosted", "glass", "outline"];
@@ -1259,7 +1200,7 @@ const css = out.join("\n") + "\n";
 const iDefaults = css.indexOf("\n@layer nowind.defaults {"), iNowind = css.indexOf("@layer nowind.utilities {");
 if (!css.startsWith(ORDER) || iDefaults < 0 || iNowind < 0) throw new Error("utilities: expected the layer order, then nowind.reset, nowind.defaults and nowind.utilities blocks");
 const GROUPS = [
-  ["Controls and icons", (c) => /^(icon|mark-|h-control|h-nested|size-control|size-nested|min-w-control|min-w-nested|px-control|px-nested|ps-control|pe-control|gap-gutter|gap-px)/.test(c)],
+  ["Controls and icons", (c) => /^(icon|mark-|gap-px)/.test(c)],
   ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
   ["Materials", (c) => /^(material|relief)-/.test(c)],
   ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$|table-stack$)/.test(c)],
@@ -1273,20 +1214,17 @@ const GROUPS = [
   ["Typography", (c, d) => /font-|line-height|letter-spacing|text-|white-space|word-break|overflow-wrap|list-style|vertical-align/.test(d)],
   ["Layout and misc", () => true],
 ];
-// ---- Packs: the core (packages/core/generated/nowind.css) holds the utilities and the scopes; two opt-in files hold the rest, so a page that
-// writes only utilities carries none of them. packages/core/generated/roles.css: the role classes (a colour role, a type role, a container
-// level, the shell, motion and marks), in the nowind.utilities layer beside the utilities. packages/core/generated/shorthands.css: one class for what
-// numeric utilities write out (control-sm, h-control, gap-gutter, the named space steps p-md, gap-sm), in the recipes
-// layer, so any utility beats a shorthand whatever order the files are linked in. Every rule that names a pack class
+// ---- Packs: the core (packages/core/generated/nowind.css) holds the utilities and the scopes; an opt-in file holds the rest, so a page that
+// writes only utilities carries none of it. packages/core/generated/roles.css: the role classes (a colour role, a type role, a container
+// level, the shell, motion and marks), in the nowind.utilities layer beside the utilities. Every rule that names a pack class
 // goes with it, variants included, so the core names none.
 const SCOPE_CLASS = /^(tier-|material-|relief-)|^(text-chrome|caret|scope)$/;
 const ROLE_GROUPS = new Set(["Controls and icons", "Levels and tiers", "Materials", "Page grid and shell"]);
 const ROLE_WORDS = /-(surface|dialog|region|page|field|row|group|section|control|nested|gutter|grid|sidebar|rail|header|measure)(-|$)/;
-const SHORTHAND = new RegExp(`^((h|size|min-w|px|ps|pe)-(control|nested)|control-(square-)?(sm|lg)|rounded-control-(sm|lg)|gap-gutter(-half)?|size-feature|ps-glyph)$`);
 const NAMED_SPACE = new RegExp(`^(-?(p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)-(${SPACE.join("|")})$`);
 const groupOf = (c) => GROUPS.find(([, f]) => f(c, D.get(c) || ""))[0];
 function isRoleClass(c) {
-  if (/^icon(-|$)/.test(c) || SHORTHAND.test(c) || NAMED_SPACE.test(c) || c === "gap-px") return false;
+  if (/^icon(-|$)/.test(c) || NAMED_SPACE.test(c) || c === "gap-px") return false;
   const g = groupOf(c);
   if (ROLE_GROUPS.has(g) || (g !== "Layout and misc" && ROLE_WORDS.test(c))) return true;
   if (["Text color", "Background color", "Border color"].includes(g)) return !/(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$/.test(c);
@@ -1297,8 +1235,7 @@ function isRoleClass(c) {
 }
 const PACK = new Map();
 for (const c of D.keys()) {
-  if (SHORTHAND.test(c)) PACK.set(c, "shorthands");
-  else if (isRoleClass(c) && !SCOPE_CLASS.test(c)) PACK.set(c, "roles");
+  if (isRoleClass(c) && !SCOPE_CLASS.test(c)) PACK.set(c, "roles");
 }
 const unesc = (t) => t.replace(/\\([0-9a-f]{1,6}) ?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
 const packOfRule = (line) => {
@@ -1309,7 +1246,7 @@ const packOfRule = (line) => {
 };
 // Sublayers of nowind.utilities, so the core and the packs cascade as one file did: each kind of rule has its own sublayer, in
 // the order one file gave it. A pack's base classes sit in base after the core's (a page links packs after the core),
-// as they sat late in the one file, so a compound rule (.control-sm > .icon) still wins by specificity; a breakpoint
+// as they sat late in the one file, so a compound rule (.items-first-line > .icon) still wins by specificity; a breakpoint
 // variant beats every base class and the smaller breakpoints, from any file; interaction states (hover, focus, aria
 // states, group) come last, as their higher specificity made them win before.
 const SUB = ["base", ...BREAKPOINTS.map(([b]) => `bp-${b}`), ...CONTAINERS.map(([c]) => `cq-${c}`), "scroll", "state"];
@@ -1332,7 +1269,7 @@ const subOf = (chain, line) => {
   return "base";
 };
 function splitPacks(block) {
-  const files = { core: [], roles: [], shorthands: [] }, stack = [];
+  const files = { core: [], roles: [] }, stack = [];
   for (const line of block.split("\n")) {
     const t = line.trim();
     if (!t || t === "@layer nowind.utilities {") continue;
@@ -1366,8 +1303,6 @@ writeFileSync(join(root, "packages/core/generated/reset.css"), ORDER + SUB_ORDER
 writeFileSync(join(root, "packages/core/generated/defaults.css"), ORDER + SUB_ORDER + "\n" + css.slice(iDefaults, iNowind).trim() + "\n");
 writeFileSync(join(root, "packages/core/generated/nowind.css"), pack(parts.core));
 writeFileSync(join(root, "packages/core/generated/roles.css"), pack(parts.roles));
-const shorthandExtra = [...TRIM_RULES(H_ALL, [...H_ALL, ...SIZE_ALL]), `  :where(input[type="color"]:is(.size-nested, .size-control)) { inline-size: auto; block-size: auto; }`];
-writeFileSync(join(root, "packages/core/generated/shorthands.css"), pack(parts.shorthands, ["@layer nowind.reset {", ...shorthandExtra, "}"]));
 
 const manifest = {
   file: "packages/core/generated/nowind.css",
@@ -1403,7 +1338,7 @@ const manifest = {
     smoothing: "antialiased (the body default), subpixel-antialiased",
     leading: "leading-none, tight, snug, normal, relaxed. Beside a text-{size} class on the same element a leading-* class wins whatever the order, as in Tailwind v4: it sets --_leading (registered not to inherit), which the size reads before its own line height.",
     tracking: "tracking-tight, normal, wide, widest",
-    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full; rounded-control-sm and -lg, the corners of the sm and lg controls (the control corner scaled by their height). One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
+    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full; rounded-1 to rounded-6 in quarters of the control corner (rounded-3.5 and rounded-4.5 are the h-7 and h-9 controls' corners). One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container (and container-text, -form, -wide, -full: the page model's containers, centred at a width with the page gutter), display, grid-cols-1…12, col-span-1…12 and -full, col-start-1…13 and col-end-1…13 (and -auto), flex, basis-0, basis fractions, position, inset, z-; reading-flow-normal, -flex-visual, -flex-flow, -grid-rows, -grid-columns, -grid-order and -source-order (with the breakpoint variants), so Tab and a screen reader follow a grid or flex container in the order it is drawn, not its source order, once col-start-* or order moves its items. The breakpoint variants (sm: to 2xl:) also cover w-12 to w-96 and max-w-12 to max-w-96, the named max-w-* (none, full, screen, text, prose, form, container, measure) and start-, end- and inset-0 and -auto (start-auto and end-auto release a side): a panel that spans a phone (fixed start-4 end-4) and is a fixed width from md up (md:end-auto md:w-96)",
@@ -1411,7 +1346,7 @@ const manifest = {
     stagger: "stagger: each sibling waits its sibling-index() less one times --duration-stagger (40ms) before its transition or animation starts, so a list fades in one after another. Put it on each item. A browser without sibling-index() starts them together; prefers-reduced-motion cuts the delay.",
     scrollState: "scroll-state on a sticky bar or a snap target makes it a scroll-state container (container-type: scroll-state); stuck: and snapped: on a child apply shadow-xs, -sm, -md and -none, opacity-*, bg-neutral-1 to -3, bg-accent-1-9, border-neutral-2 to -8, border-transparent and fg-neutral-11, -12, fg-accent-1-11 and -contrast when the container is stuck to the start of its scroller (stuck: block-start) or is the snapped item (snapped: inline). A container can't query itself, so the class goes on a child: a sticky header's inner bar takes stuck:shadow-sm. scroll-state can't share an element with @container (one container-type); the examples lint fails a stuck: or snapped: class with no scroll-state ancestor.",
     data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 2xs space; w-mark the width of an upright one (an agenda entry's bar), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
-    controls: "control-sm and control-lg (a labelled control on the scaled ladder: md's h-8 px-4 scaled by its height, 28 and 36px at a 16px base, setting height, text padding and gap, with an edge icon's side at its icon padding and its icons in its icon box), control-square-sm and -lg (the square, for an icon button), rounded-control-sm and -lg (their corners); h-control, h-nested (an .icon inside it shrinks by the two borders so it fits), size-control, size-nested, size-feature (three control heights square: the round mark that leads an empty state), ps-glyph (start padding to where an edge icon's glyph sits in its cell, for a section heading over icon items), min-w-control, min-w-nested, px-control and px-nested (a cap half the control's height on a side with text; on a side whose first or last child is .icon the padding steps in so the icon sits in a square cell as tall as the control, one margin from the edge and from the label; wrap the label in a <span>), gap-gutter, gap-gutter-half, gap-px (one border width: the hairline between the buttons of a group or a split button)",
+    controls: "the control ladder in numeric classes: h-8 px-4 rounded-sm (a square is size-8 p-0), small h-7 px-3.5 rounded-3.5 and large h-9 px-4.5 rounded-4.5 (28, 32 and 36px at a 16px base), and h-6 px-2.5 for a control nested in an inset; min-h-* where the box may grow; gap-px (one border width: the hairline between the buttons of a group or a split button)",
     levels: "p-surface, p-dialog (each minus the border), p-region, p-page, with px- and py- versions; gap-field, gap-row, gap-group, gap-section, gap-page; space-y-field, space-y-row, space-y-group, space-y-section (the same levels as a card's stack); mt-section, mb-section. After Affine's container levels.",
     materials: "material-flat, -physical, -frosted, -glass, -outline set a region's material (nearest wins, by @scope); relief-raised, -raised-solid, -recessed, -field, -etched, -ground, -overlay say what a part is. After Massimo.",
     grid: "gap-grid, gap-x-grid (2M), p-grid-inset (M), px-grid (slot), px-grid-compact; shell: w-sidebar (16F + 16), w-rail, h-header (a minimum height: keep its content on one line, since top-header and h-below-header, h-command (a command palette: 600px, at most the viewport below the header) assume that height), top-header (a sticky offset under the header), scroll-pt-header (on <html>, so in-page links land below a sticky header), h-below-header, max-h-below-header, max-w-measure (44F). After Affine.",
@@ -1419,12 +1354,12 @@ const manifest = {
     tiers: "tier-product (1×), tier-content (font +2px, spacing 1.5×), tier-brand (font +4px, spacing 2×). Each is a scope: it sets its font size to the base plus its own step (var(--text-base)), never to what it inherits, so a tier inside another tier replaces it rather than adding to it; --F and everything derived recompute inside it.",
     animation: "animate-spin, animate-pulse, animate-none (cut by the reset under reduced motion).",
     anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away; anchor-top-center centres a popover above its anchor (a point, not a box) an xs gap away, as a chart's tooltip. They place a popover against its invoker (or the anchor position-anchor-(--anchor) names) with CSS anchor positioning, flipping at the screen edge.",
-    select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's (control-sm and control-lg field boxes use their own), so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
+    select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's, so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in. transition-all; duration-75 to duration-1000 (Tailwind's fixed lengths in ms), ease-linear, ease-in-out (the standard curve).",
     marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
     state: "state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette's step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
-    icons: "items-first-line: a row whose icons sit on its text's first line, like bullets. It aligns to the start and makes each .icon child as tall as the row's own line (1lh, carried as a registered length so the icon's own font size doesn't change it), so the glyph centres on the first line's capitals however the text wraps. Give the row the text size of that first line (text-base on the row, not only on its span). icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, icon-xl (the box and glyph at three times, for a feature mark in size-feature), and icon-line (in an items-first-line row, a square box and glyph as tall as the row's line, so a status icon matches its heading's line height; outside one, icon-lg): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
-    sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, max-w-xs to max-w-7xl (Tailwind's widths, from --container-*), h-control",
+    icons: "items-first-line: a row whose icons sit on its text's first line, like bullets. It aligns to the start and makes each .icon child as tall as the row's own line (1lh, carried as a registered length so the icon's own font size doesn't change it), so the glyph centres on the first line's capitals however the text wraps. Give the row the text size of that first line (text-base on the row, not only on its span). icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, icon-xl (the box and glyph at three times, for a feature mark in size-24), and icon-line (in an items-first-line row, a square box and glyph as tall as the row's line, so a status icon matches its heading's line height; outside one, icon-lg): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
+    sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, max-w-xs to max-w-7xl (Tailwind's widths, from --container-*)",
   },
   changesFromPrewind: [
     "container: width min(100%, --container-max), so it never overflows a narrow screen (Prewind's 360px minimum did).",
@@ -1432,10 +1367,10 @@ const manifest = {
     "No m-full / p-full: margin and padding percentages are of the width, not a full size.",
     "Margins and padding x/y use logical properties (margin-inline, padding-block).",
     "text-{size} also sets the matching line height, as Tailwind v4.",
-    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (size-control and size-nested zero it again, so an icon-only button is as square as its size class says), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible; text fields (text-like inputs, textarea, select) get no ring and turn their border accent instead, with a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an accent bar on a component track, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-control (or size-control), px-control, a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
+    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible; text fields (text-like inputs, textarea, select) get no ring and turn their border accent instead, with a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an accent bar on a component track, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
-    "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, h-control, kicker and type-role classes.",
+    "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, kicker and type-role classes.",
   ],
 };
 manifest.tailwind = {
@@ -1455,9 +1390,20 @@ manifest.tailwind = {
   ],
 };
 manifest.packs = {
-  description: "The opt-in packs and the base classes each ships (PACK in tooling/build/utilities.mjs, decided by name, not read back from the output): roles in packages/core/generated/roles.css and dist/nowind.roles.min.css, shorthands in packages/core/generated/shorthands.css and dist/nowind.shorthands.min.css. Every other class is core (packages/core/generated/nowind.css), and the core names none of these.",
+  description: "The opt-in packs and the base classes each ships (PACK in tooling/build/utilities.mjs, decided by name, not read back from the output): roles in packages/core/generated/roles.css and dist/nowind.roles.min.css. Every other class is core (packages/core/generated/nowind.css), and the core names none of these.",
   roles: [...PACK].filter(([, p]) => p === "roles").map(([c]) => c),
-  shorthands: [...PACK].filter(([, p]) => p === "shorthands").map(([c]) => c),
+};
+// Classes a release removed, each with what to write instead: the lints name it, README.md's "From the shorthands" lists
+// it, and packages/core/test/check.mjs holds both to this map.
+manifest.retired = {
+  description: "Classes Nowind no longer ships, each with the release that removed it and the classes to write instead.",
+  classes: Object.fromEntries(Object.entries({
+    "control-sm": "h-7 px-3.5", "control-lg": "h-9 px-4.5", "control-square-sm": "size-7 p-0", "control-square-lg": "size-9 p-0",
+    "rounded-control-sm": "rounded-3.5", "rounded-control-lg": "rounded-4.5",
+    "h-control": "min-h-8", "size-control": "size-8 p-0", "min-w-control": "min-w-8", "px-control": "px-4", "ps-control": "ps-4", "pe-control": "pe-4",
+    "h-nested": "min-h-6", "size-nested": "size-6 p-0", "min-w-nested": "min-w-6", "px-nested": "px-2.5",
+    "size-feature": "size-24 p-0", "ps-glyph": "ps-1.5", "gap-gutter": "gap-1", "gap-gutter-half": "gap-0.5",
+  }).map(([c, use]) => [c, { removedIn: "1.0.0", use }])),
 };
 writeFileSync(join(root, "packages/core/generated/nowind.manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 writeFileSync(join(root, "packages/core/generated/nowind.defaults.manifest.json"), JSON.stringify({

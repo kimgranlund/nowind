@@ -3,7 +3,7 @@
 // (dist/js/nowind.lint.mjs) with nothing installed. The docs lint (node apps/docs/build/templates.mjs --lint and
 // --lint-file) runs on the same rules: its exports are at "The docs lint's rules" below.
 //
-//   node nowind.lint.mjs <files or folders…> [--packs roles,shorthands,recipes] [--json]
+//   node nowind.lint.mjs <files or folders…> [--packs roles,recipes] [--json]
 //   node nowind.lint.mjs --page <pages or folders…> [--json]    the page lint: every rule below plus the size, geometry,
 //                                                              behaviour and defaults audits the docs' examples pass
 //
@@ -46,30 +46,27 @@ const find = (beside, repo, pkg) => {
 const split = (s) => (s || "").split(/\s+/).filter(Boolean);
 const meets = (a, b) => { for (const x of a) if (b.has(x)) return true; return false; };
 
-// The control ladder, one margin a step: each size's height, square, padding, gap and corner classes. xs (nested) and md
-// (the control) keep the old control classes beside the numeric ones; sm and lg are md scaled by their height, one class
-// (control-sm, control-square-sm) or the numeric ones (h-7 px-3.5 rounded-3.5, h-9 px-4.5 rounded-4.5).
+// The control ladder, one margin a step: each size's height, square, padding, gap and corner classes. xs is the nested
+// control and md the control; sm and lg are md scaled by their height (h-7 px-3.5 rounded-3.5, h-9 px-4.5 rounded-4.5).
 const S = (...a) => new Set(a);
 const union = (...sets) => new Set(sets.flatMap((x) => [...x]));
 const minus = (a, b) => new Set([...a].filter((x) => !b.has(x)));
 const LADDER = {
-  xs: { h: S("h-nested", "h-6", "min-h-6"), sq: S("size-nested", "size-6"), pad: S("px-nested", "px-2.5", "ps-2.5", "pe-2.5", "ps-0", "pe-0", "p-0"), gap: S("gap-0"), r: S("rounded-inner", "rounded-xs") },
-  md: { h: S("h-control", "h-8", "min-h-8"), sq: S("size-control", "size-8"), pad: S("px-control", "px-4", "ps-4", "pe-4", "ps-1", "pe-1", "ps-0", "pe-0", "p-0"), gap: S("gap-1"), r: S("rounded-sm") },
-  sm: { h: S("control-sm", "h-7", "min-h-7"), sq: S("control-square-sm", "size-7"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-3.5", "ps-3.5", "pe-3.5"), gap: S("gap-1"), r: S("rounded-control-sm", "rounded-3.5") },
-  lg: { h: S("control-lg", "h-9", "min-h-9"), sq: S("control-square-lg", "size-9"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-4.5", "ps-4.5", "pe-4.5"), gap: S("gap-1"), r: S("rounded-control-lg", "rounded-4.5") },
+  xs: { h: S("h-6", "min-h-6"), sq: S("size-6"), pad: S("px-2.5", "ps-2.5", "pe-2.5", "ps-0", "pe-0", "p-0"), gap: S("gap-0"), r: S("rounded-inner", "rounded-xs") },
+  md: { h: S("h-8", "min-h-8"), sq: S("size-8"), pad: S("px-4", "ps-4", "pe-4", "ps-1", "pe-1", "ps-0", "pe-0", "p-0"), gap: S("gap-1"), r: S("rounded-sm") },
+  sm: { h: S("h-7", "min-h-7"), sq: S("size-7"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-3.5", "ps-3.5", "pe-3.5"), gap: S("gap-1"), r: S("rounded-3.5") },
+  lg: { h: S("h-9", "min-h-9"), sq: S("size-9"), pad: S("ps-0", "pe-0", "p-0", "ps-1", "pe-1", "px-4.5", "ps-4.5", "pe-4.5"), gap: S("gap-1"), r: S("rounded-4.5") },
 };
 const SMALL = union(LADDER.xs.h, LADDER.xs.sq);
 const SIZED = new Set(Object.values(LADDER).flatMap((v) => [...v.h, ...v.sq]));
 const SQUARE = new Set(Object.values(LADDER).flatMap((v) => [...v.sq]));
-const OLD_SIZED = S("h-nested", "size-nested", "h-control", "size-control");
 const BOX = new Set(["h-header", ...SIZED]);
 const VOID = new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"]);
 const PARSE_VOID = new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"]);
 const MODIFIERS = new Set(["icon", "icon-xl", "icon-line"]);
-const PACKS = ["roles", "shorthands", "recipes"];
+const PACKS = ["roles", "recipes"];
 const PACK_FIX = {
   roles: "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
-  shorthands: "write the numeric classes it stands for (control-sm is h-7 px-3.5, rounded-control-sm is rounded-3.5, h-control is h-8).",
   recipes: "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 
@@ -78,7 +75,7 @@ function data() {
   if (DATA) return DATA;
   const json = (p) => JSON.parse(readFileSync(p, "utf8"));
   const classes = json(find("../manifests/classes.manifest.json", "../../core/generated/classes.manifest.json", "dist/manifests/classes.manifest.json")).classes;
-  const packs = json(find("../manifests/nowind.manifest.json", "../../core/generated/nowind.manifest.json", "dist/manifests/nowind.manifest.json")).packs;
+  const { packs, retired } = json(find("../manifests/nowind.manifest.json", "../../core/generated/nowind.manifest.json", "dist/manifests/nowind.manifest.json"));
   const recipes = json(find("../manifests/nowind.recipes.manifest.json", "../../core/generated/nowind.recipes.manifest.json", "dist/manifests/nowind.recipes.manifest.json")).classes;
   const css = readFileSync(find("../nowind.min.css", "../../core/dist/nowind.min.css", "dist/nowind.min.css"), "utf8");
   const decl = (v) => v.split(";").filter((d) => d.includes(":") && !d.trim().startsWith("--")).map((d) => d.split(":")[0].trim());
@@ -88,9 +85,9 @@ function data() {
   const defined = new Set([...css.matchAll(/\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)].map((m) => unesc(m[1])));
   const steps = new Map([...css.matchAll(/--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)/g)].map((m) => [m[1], m[2]]));
   DATA = {
-    props, box, defined, steps,
+    props, box, defined, steps, retired: retired?.classes || {},
     recipes: new Map(recipes.map((r) => [r.class, split(r.recipe)])),
-    packs: { roles: new Set(packs.roles), shorthands: new Set(packs.shorthands), recipes: new Set(recipes.map((r) => r.class)) },
+    packs: { roles: new Set(packs.roles), recipes: new Set(recipes.map((r) => r.class)) },
   };
   return DATA;
 }
@@ -107,6 +104,14 @@ export function classHome(t) {
   const { defined, packs } = data();
   if (defined.has(t) || /^ph(-|$)/.test(t)) return null;
   return PACKS.find((k) => packs[k].has(t)) ?? "";
+}
+
+// Why a class nothing ships does nothing, and the fix: for one a release removed, what to write instead.
+export function undefinedClass(t) {
+  const { retired } = data();
+  const was = Object.hasOwn(retired, t) ? retired[t] : null;
+  return was ? `class ${t} was removed in ${was.removedIn}, so it does nothing. Fix: write ${was.use}.`
+    : `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).`;
 }
 
 // A box's parts its properties set, so a shorthand covers its sides.
@@ -732,7 +737,7 @@ function undefinedClasses(html, linked, out) {
     if (pk === null) continue;
     if (pk && linked.has(pk)) continue;
     if (pk) out.push({ line, rule: "undefined-class", message: `class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}` });
-    else out.push({ line, rule: "undefined-class", message: `class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).` });
+    else out.push({ line, rule: "undefined-class", message: undefinedClass(t) });
   }
 }
 
@@ -762,7 +767,7 @@ function notes(nodes, out = []) {
 const has = (set, toks) => toks.some((t) => set.has(t));
 const sortCp = (xs) => [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
-// The packs a page's <link>s load (roles, shorthands, recipes).
+// The packs a page's <link>s load (roles, recipes).
 export function linkedPacks(text) {
   return new Set(PACKS.filter((k) => linkRe(k).test(text)));
 }
@@ -815,12 +820,10 @@ export function markupRules(html, where, { examples = false } = {}) {
     if (t0 === "a" && (has(SIZED, toks) || toks.includes("h-full")) && !toks.includes("no-underline") && !toks.includes("underline"))
       out.push(`${where}: a link drawn as a control keeps the browser's underline (under its icon or label). Fix: add no-underline.`);
     if (["button", "a"].includes(t0) && new RegExp(`^\\s*<i\\b[^>]*></i>\\s*</${t0}>`).test(rest)
-      && (toks.some((t) => ["px-", "py-", "h-"].some((p) => t.startsWith(p)) && !(t === "h-full" && toks.includes("aspect-square"))) || !any(/^(?:p-[a-z0-9]+|size-[a-z0-9-]+|control-square-(sm|lg)|aspect-square)$/)))
+      && (toks.some((t) => ["px-", "py-", "h-"].some((p) => t.startsWith(p)) && !(t === "h-full" && toks.includes("aspect-square"))) || !any(/^(?:p-[a-z0-9]+|size-[a-z0-9-]+|aspect-square)$/)))
       out.push(`${where}: an icon-only <${t0}> isn't square. Fix: size-8 p-0 or size-6 p-0 (or one padding on all sides), no px-/py-.`);
     if ((["button", "select"].includes(t0) || toks.includes("cursor-text") || (role && ["tab", "option", "menuitem"].includes(role[1]))) && toks.some((t) => t === "py-3" || t === "py-1") && any(/^p[xse]-.+$/))
       out.push(`${where}: <${t0}> is sized by padding. Fix: a control takes the control geometry (h-8 px-4, h-6 px-2.5; size-8 p-0 or size-6 p-0 when it holds only an icon).`);
-    if (toks.some((t) => OLD_SIZED.has(t)) && any(new RegExp(`^gap-${STEP}$`)))
-      out.push(`${where}: <${t0}> spaces its parts with a space step. Fix: a control spaces an edge icon and its label with its icon padding (gap-1 at h-8, gap-0.5 at h-6; control-sm and control-lg set their own), and its inner parts (a field's input, a shortcut) the same way.`);
     if (toks.includes("border") && any(new RegExp(`^py-${STEP}$`)) && /^\s*(?:<[^>]+>[^<]*<\/[^>]+>\s*|<[^/>][^>]*>\s*)?<(?:input|select|textarea)\b/.test(rest))
       out.push(`${where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border … cursor-text) with a bare input inside.`);
     const lead = /^\s*<i\b[^>]*class="([^"]*)"[^>]*><\/i>/.exec(rest);
@@ -866,7 +869,7 @@ export function markupRules(html, where, { examples = false } = {}) {
       }
     },
   });
-  if (rows) out.push(`${where}: a small control (h-6, size-6) sits beside larger controls. Fix: put it in an inset container (p-inset rounded-sm), such as a toolbar, or use a larger size (control-sm and up sit anywhere).`);
+  if (rows) out.push(`${where}: a small control (h-6, size-6) sits beside larger controls. Fix: put it in an inset container (p-inset rounded-sm), such as a toolbar, or use a larger size (h-7 and up sit anywhere).`);
   if (examples) {
     for (const c of html.matchAll(/class="([^"]+)"/g)) {
       for (const t of split(c[1])) {
@@ -935,7 +938,7 @@ export function typeAudit(sources) {
     if (n.tag === "label" && hasDesc(n, (k) => k.tag === "input" && ["checkbox", "radio"].includes(k.attrs.type))) return "option label";
     if (["label", "legend", "dt"].includes(n.tag) && !strip(n)) return null;
     if (["label", "legend", "dt"].includes(n.tag) || (n.tag === "dl" && own(n))) return "label";
-    if (t.includes("rounded-full") && (t.includes("size-nested") || t.includes("size-6")) && alltext(n).trim()) return "count";
+    if (t.includes("rounded-full") && t.includes("size-6") && alltext(n).trim()) return "count";
     if (t.includes("rounded-full") && alltext(n).trim()) return "badge";
     if (n.tag === "h1") return t.includes("text-2xl") ? "page title" : null;
     if (n.attrs.role === "heading" && n.attrs["aria-level"] === "1") return "page title";
@@ -988,10 +991,10 @@ export function typeAudit(sources) {
 // part gets a kind, and its height, padding, gap and corner classes must be the kind's. Returns [where, kind, problem,
 // element] for each finding.
 export function geometryAudit(sources) {
-  const H = (t) => /^(?:h-(control|nested|full|header|[0-9.]+)|size-(control|nested|[0-9.]+)|min-h-.+|control-(square-)?(sm|lg))$/.test(t);
+  const H = (t) => /^(?:h-(full|header|[0-9.]+)|size-[0-9.]+|min-h-.+)$/.test(t);
   const PAD = (t) => /^p[xytbse]?-[a-z0-9]+$/.test(t);
   const GAP = (t) => /^gap-[a-z0-9-]+$/.test(t) && !t.startsWith("gap-x-") && !t.startsWith("gap-y-");
-  const RAD = (t) => /^(?:rounded(-[a-z]+)?|rounded-control-(sm|lg)|rounded-\d+(\.5)?)$/.test(t) && !/^(?:rounded-[se]-.+|rounded-[tblr]+-.+)$/.test(t);
+  const RAD = (t) => /^(?:rounded(-[a-z]+)?|rounded-\d+(\.5)?)$/.test(t) && !/^(?:rounded-[se]-.+|rounded-[tblr]+-.+)$/.test(t);
   const anc = (n) => [...ancestors(n)];
   const isCtrl = (n) => ["button", "select", "summary"].includes(n.tag) || ["tab", "option", "menuitem"].includes(n.attrs.role) || (n.tag === "a" && (has(SIZED, n.toks) || n.toks.includes("h-full")));
   const subset = (xs, toks) => xs.every((x) => toks.has(x));
@@ -1029,19 +1032,19 @@ export function geometryAudit(sources) {
   // kind: [allowed height, allowed padding, allowed gap, allowed corner]; null means any, an empty set none.
   const L = LADDER, U = (a, ...b) => union(a, b);
   const RULES = {
-    control: [union(L.md.h, L.md.sq), L.md.pad, U(L.md.gap, "gap-gutter"), S("rounded-sm", "rounded-full", "rounded-none")],
-    "text trigger": [S("h-control", "h-8"), S("px-0"), S("gap-gutter-half", "gap-0.5"), S("rounded-xs")],
-    tab: [S("h-control", "h-8"), U(L.md.pad, "px-control"), S("gap-gutter", "gap-1"), S("rounded-none", "rounded-t-sm")],
-    "control in a cell": [null, S(), S("gap-gutter-half", "gap-0.5"), S()],
-    "field box": [L.md.h, U(L.md.pad, "pe-0"), U(L.md.gap, "gap-gutter"), S("rounded-sm")],
-    "small control": [SMALL, L.xs.pad, U(L.xs.gap, "gap-gutter-half"), S("rounded-inner", "rounded-xs", "rounded-full")],
-    "control sm": [union(L.sm.h, L.sm.sq), L.sm.pad, U(L.sm.gap, "gap-gutter"), U(L.sm.r, "rounded-full")],
-    "control lg": [union(L.lg.h, L.lg.sq), L.lg.pad, U(L.lg.gap, "gap-gutter"), U(L.lg.r, "rounded-full")],
-    "item in a control box": [S("h-full"), U(L.xs.pad, "ps-0", "pe-0", "ps-1", "pe-1", "pe-3.5", "px-3.5"), S("gap-gutter-half", "gap-0", "gap-0.5"), S("rounded-inner")],
+    control: [union(L.md.h, L.md.sq), L.md.pad, L.md.gap, S("rounded-sm", "rounded-full", "rounded-none")],
+    "text trigger": [S("h-8"), S("px-0"), S("gap-0.5"), S("rounded-xs")],
+    tab: [S("h-8"), L.md.pad, S("gap-1"), S("rounded-none", "rounded-t-sm")],
+    "control in a cell": [null, S(), S("gap-0.5"), S()],
+    "field box": [L.md.h, U(L.md.pad, "pe-0"), L.md.gap, S("rounded-sm")],
+    "small control": [SMALL, L.xs.pad, L.xs.gap, S("rounded-inner", "rounded-xs", "rounded-full")],
+    "control sm": [union(L.sm.h, L.sm.sq), L.sm.pad, L.sm.gap, U(L.sm.r, "rounded-full")],
+    "control lg": [union(L.lg.h, L.lg.sq), L.lg.pad, L.lg.gap, U(L.lg.r, "rounded-full")],
+    "item in a control box": [S("h-full"), U(L.xs.pad, "ps-0", "pe-0", "ps-1", "pe-1", "pe-3.5", "px-3.5"), S("gap-0", "gap-0.5"), S("rounded-inner")],
     "control box": [L.md.h, S(), S(), S("rounded-sm")],
-    badge: [minus(SMALL, S("size-6", "size-nested")), S("px-nested", "px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"), S(), S("rounded-full")],
+    badge: [minus(SMALL, S("size-6")), S("px-2.5", "ps-0", "pe-0", "pe-2.5", "ps-2.5", "px-2"), S(), S("rounded-full")],
     "round marker": [SQUARE, S("p-0"), null, S("rounded-full")],
-    keycap: [S("h-nested", "h-6"), S("px-1"), S(), S("rounded-2xs", "rounded-3")],
+    keycap: [S("h-6"), S("px-1"), S(), S("rounded-2xs", "rounded-3")],
     card: [null, S("p-6", "p-0"), S(), S("rounded-md")],
     "option card": [null, S("p-4"), S("gap-4"), S("rounded-sm")],
     popover: [null, S("p-inset"), null, S("rounded-md")],
@@ -1060,7 +1063,7 @@ export function geometryAudit(sources) {
       if (!k) continue;
       let [hs, ps, gs, rs] = RULES[k];
       const lab = label(n, 400);
-      if (k === "field box") for (const z of ["sm", "lg"]) if (has(L[z].h, n.toks)) [hs, ps, gs, rs] = [L[z].h, L[z].pad, U(L[z].gap, "gap-gutter"), L[z].r];
+      if (k === "field box") for (const z of ["sm", "lg"]) if (has(L[z].h, n.toks)) [hs, ps, gs, rs] = [L[z].h, L[z].pad, L[z].gap, L[z].r];
       if (k === "control" && anc(n).some((a) => a.toks.includes("border-2") && a.toks.length)) rs = U(rs, "rounded-inner");
       if (["control", "field box"].includes(k) && inTable(n))
         out.push([where, k, "a full-size control inside a table (a cell, or the toolbar or footer of a table's frame) (contract: the small ladder, h-7 px-3.5 or size-7 p-0 with rounded-3.5, so it sits in a py-2 row) [rule: table-control]", lab]);
@@ -1139,7 +1142,7 @@ export function pageLint(pages) {
       const pk = classHome(t);
       if (pk === null || (pk && linked[w].has(pk))) continue;
       if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
-      else errors.push(`${w}: class ${t} is not in the bundle, so it does nothing. Fix: use a class Nowind defines (nowind-ui/manifests/classes.manifest.json lists them; nowind-ui/manifests/nowind.manifest.json names the variants each takes).`);
+      else errors.push(`${w}: ${undefinedClass(t)}`);
     }
   }
   const dataProps = new Set([...[...classData().defined].join(" ").matchAll(/\(--([\w-]+)\)/g)].map((m) => m[1]));

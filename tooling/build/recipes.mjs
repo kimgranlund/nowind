@@ -82,7 +82,7 @@ function rename(selector, token, name) {
   }
   return out;
 }
-// A rule's :where(…) condition may name another class of the same stack (.px-control:where(.h-control …): a cell rule
+// A rule's :where(…) condition may name another class of the same stack (.select:where(.h-8 …): a cell rule
 // for controls only); the recipe carries the whole stack, so those names become it too.
 function inWhere(sel, tokens, name) {
   let out = "", i = 0;
@@ -113,7 +113,7 @@ const walk = (nodes, fn) => nodes.forEach((n) => n.type === "at" ? walk(n.kids, 
 const unesc = (c) => c.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
 walk(utilities.kids, (r) => { for (const m of r.head.matchAll(/\.((?:[\w-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)) defined.add(unesc(m[1])); });
 
-// A rule that styles a child of the class (.h-nested > .icon) must stay in the nowind.utilities layer, where it outranks the
+// A rule that styles a child of the class (.h-6 > .icon) must stay in the nowind.utilities layer, where it outranks the
 // child's own utilities (icon-sm) as it does for the stack; rules on the element itself go in recipes.
 const flat = (sel) => { let o = "", d = 0; for (const ch of sel) { if (ch === "(") d++; if (!d) o += ch; if (ch === ")") d--; } return o; };
 const targetsChild = (sel, name) => new RegExp(`\\.${name}(?![\\w-])[^\\s>+~]*\\s*[>+~\\s]\\s*[^\\s]`).test(flat(sel));
@@ -165,7 +165,7 @@ for (const { name, use, recipe, of, replaces } of RECIPES) {
   manifest.push({ class: name, recipe, use, ...(of ? { of, replaces } : {}) });
 }
 
-// A rule between two classes of one stack (.h-control > .h-full: a segment fills its group) holds between the two
+// A rule between two classes of one stack (.h-8 > .h-full: a segment fills its group) holds between the two
 // recipes of one contract too (.segmented > .segment), so the pair renders as its two stacks do.
 for (const parent of RECIPES) for (const child of RECIPES) {
   if (parent === child || !parent.contract || parent.contract !== child.contract) continue;
@@ -194,7 +194,7 @@ writeFileSync(join(root, "packages/core/dist/nowind.recipes.min.css"), min);
 {
   const read = (f) => readFileSync(join(root, "packages/core/dist", f), "utf8");
   const head = (css) => css.match(/^@layer[^;]+;@layer[^;]+;/)?.[0] ?? "";
-  const files = ["nowind.min.css", "nowind.roles.min.css", "nowind.recipes.min.css", "nowind.shorthands.min.css"].map(read);
+  const files = ["nowind.min.css", "nowind.roles.min.css", "nowind.recipes.min.css"].map(read);
   const all = files.map((css, i) => (i ? css.slice(head(css).length) : css).trim()).join("\n") + "\n";
   writeFileSync(join(root, "packages/core/dist/nowind.all.min.css"), all);
 }

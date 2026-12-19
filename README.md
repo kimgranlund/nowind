@@ -60,8 +60,7 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 22 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
 | `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
-| `dist/nowind.shorthands.min.css` | Deprecated, and removed in 1.0.0: the older one-class lengths (`control-sm`, `h-control`, `px-control`, `rounded-control-lg`, `gap-gutter`), for markup written with them; write the numeric classes instead (`h-8 px-4`) | 1.4 KiB |
-| `dist/nowind.all.min.css` | The core and all three packs in one file, for a demo or a CodePen | 78 KiB |
+| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 78 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
@@ -113,7 +112,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui` or `nowind-ui/core.css` | The core (`nowind.min.css`) |
 | `nowind-ui/classless.css`, `nowind-ui/all.css` | The classless preset; the core with every pack |
 | `nowind-ui/theme.css`, `/reset.css`, `/defaults.css`, `/utilities.css` | One layer each |
-| `nowind-ui/roles.css`, `/recipes.css`, `/shorthands.css` | The packs |
+| `nowind-ui/roles.css`, `/recipes.css` | The packs |
 | `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
 | `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`) |
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
@@ -137,7 +136,7 @@ The A2UI runtime, its catalogs and the components manifest are packages of their
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
 3. **Add the icons if you use them.** Link Phosphor's web font ([Buttons, fields and icons](#buttons-fields-and-icons)).
 4. **Write classes in your markup.** Frameworks need nothing special: `className` in React, `class` in Vue, Svelte and templates. State variants read ARIA attributes (`aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open`), so set the attribute and the class follows.
-5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), `dist/nowind.roles.min.css` for the role classes, and `dist/nowind.shorthands.min.css` for markup written with the older one-class lengths (`control-sm`, `h-control`).
+5. **Optional packs.** Link `dist/nowind.recipes.min.css` after the bundle to write `btn btn-primary` instead of the utility stack ([Recipes](#recipes)), and `dist/nowind.roles.min.css` for the role classes.
 6. **Check a page or a component** with the linter ([Check your page](#check-your-page)); `npx nowind-lint src/` reads JSX and TSX too.
 7. **Cut it to what you use** (optional). `dist/js/nowind.purge.mjs` keeps only the rules whose classes appear in your files; it needs Node and nothing else ([Purge](#purge)). With Vite or PostCSS, a plugin does it when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)).
 
@@ -234,7 +233,7 @@ The full list, with what each token is for, how it is derived, whether it scales
 
 Nowind starts from Tailwind's scales and then runs them through its own systems.
 
-**Tailwind's steps.** Type is Tailwind v4's scale as fractions of the base, with Tailwind's line heights: `text-xs` 0.75, `sm` 0.875, `base` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.5, `3xl` 1.875, `4xl` 2.25, `5xl` 3, `6xl` 3.75. Space is Tailwind's spacing unit, `--spacing`, a quarter of the base: the numeric classes take Tailwind v3's steps (`p-0.5` to `p-96`, `h-9`, `size-10`, `w-64`, `inset-4`, `-mt-px`), each N × `--spacing`, and the t-shirt names are the same values: `3xs` 1, `2xs` 2, `xs` 3, `sm` 4, `md` 6, `lg` 8, `xl` 12, `2xl` 16, `3xl` 24, `4xl` 32. `h-N` and `w-N` set height and width, as in Tailwind; the control classes (`h-control`) keep a minimum height. Breakpoints and the `@container` query widths are Tailwind's; page widths are `max-w-text`, `max-w-form` and `container`. A page's bands follow one model: a `<section>` is the band (the full width and its background, no padding); a container inside it gives the content the page gutter, a width and the space above and below (`container`, `container-text` for a reading measure, `container-form`, `container-wide`, `container-full`, with `py-*`); the content stacks inside on `space-y-*`, and `push-last` on a column sends its last part to the bottom (a card's actions in a row of cards). Sections stack with no gap. At a 16px base every step is Tailwind's exactly.
+**Tailwind's steps.** Type is Tailwind v4's scale as fractions of the base, with Tailwind's line heights: `text-xs` 0.75, `sm` 0.875, `base` 1, `lg` 1.125, `xl` 1.25, `2xl` 1.5, `3xl` 1.875, `4xl` 2.25, `5xl` 3, `6xl` 3.75. Space is Tailwind's spacing unit, `--spacing`, a quarter of the base: the numeric classes take Tailwind v3's steps (`p-0.5` to `p-96`, `h-9`, `size-10`, `w-64`, `inset-4`, `-mt-px`), each N × `--spacing`, and the t-shirt names are the same values: `3xs` 1, `2xs` 2, `xs` 3, `sm` 4, `md` 6, `lg` 8, `xl` 12, `2xl` 16, `3xl` 24, `4xl` 32. `h-N` and `w-N` set height and width, as in Tailwind; `min-h-8` keeps a control's as a minimum. Breakpoints and the `@container` query widths are Tailwind's; page widths are `max-w-text`, `max-w-form` and `container`. A page's bands follow one model: a `<section>` is the band (the full width and its background, no padding); a container inside it gives the content the page gutter, a width and the space above and below (`container`, `container-text` for a reading measure, `container-form`, `container-wide`, `container-full`, with `py-*`); the content stacks inside on `space-y-*`, and `push-last` on a column sends its last part to the bottom (a card's actions in a row of cards). Sections stack with no gap. At a 16px base every step is Tailwind's exactly.
 
 **Utopia's base.** The base itself is fluid, as in Prewind: a CSS `clamp()` from 14px on a phone to 18px on a wide screen, so every step grows with the viewport and keeps its ratio to the base. Both ends follow the root font size (a 14px root runs from 12.25px to 15.75px). Set `--fluid: 0` on `:root` and the scale stops following the viewport: the base is the root size at every width (a 14px root gives 14px text in a 28px control), and every step, space and length follows. Set it on a `.scope` or a tier region (`tier-product`, `-content`, `-brand`) to pin only that region; the sizes are worked out on those elements, so on any other element it does nothing.
 
@@ -325,6 +324,35 @@ Layout, spacing, sizing, type sizes, borders, radius, shadows and motion keep Ta
 
 Margins and colours have no breakpoint variants either: breakpoint and container variants cover layout only. The linter below names any class the bundle doesn't define.
 
+### From the shorthands
+
+1.0.0 removed the shorthands pack: `dist/nowind.shorthands.min.css`, its `shorthands.css` export and the 20 classes in it, each one class for what numeric utilities write out. The lint (`nowind.lint.mjs`) finds each in your markup and names its replacement.
+
+| Was | Write |
+|---|---|
+| `control-sm` | `h-7 px-3.5` |
+| `control-lg` | `h-9 px-4.5` |
+| `control-square-sm` | `size-7 p-0` |
+| `control-square-lg` | `size-9 p-0` |
+| `rounded-control-sm` | `rounded-3.5` |
+| `rounded-control-lg` | `rounded-4.5` |
+| `h-control` | `min-h-8` |
+| `size-control` | `size-8 p-0` |
+| `min-w-control` | `min-w-8` |
+| `px-control` | `px-4` |
+| `ps-control` | `ps-4` |
+| `pe-control` | `pe-4` |
+| `h-nested` | `min-h-6` |
+| `size-nested` | `size-6 p-0` |
+| `min-w-nested` | `min-w-6` |
+| `px-nested` | `px-2.5` |
+| `size-feature` | `size-24 p-0` |
+| `ps-glyph` | `ps-1.5` |
+| `gap-gutter` | `gap-1` |
+| `gap-gutter-half` | `gap-0.5` |
+
+Two things the old classes did that these don't: `px-control` and `px-nested` dropped the padding on a side that ended in an icon or a nested control, so write `ps-0` or `pe-0` (an icon) or `ps-1` or `pe-1` (a nested control) there; and `size-control` and `size-nested` were minimums, where `size-8` and `size-6` are fixed.
+
 ## Reference
 
 Every class and its declarations: [the class list](https://kimgranlund.github.io/nowind/site/docs/classes.html), or browse them as [regular](https://kimgranlund.github.io/nowind/site/docs/classes.html) and [role](https://kimgranlund.github.io/nowind/site/docs/roles.html) classes. Regular classes name a step or a value (`p-md`, `text-lg`, `bg-neutral-3`); role classes name a role (`p-surface`, `fg-weak`, `text-heading-md`). Your markup may use either. The examples here and in the docs use regular classes, so every step they choose is visible.
@@ -336,7 +364,7 @@ Every class and its declarations: [the class list](https://kimgranlund.github.io
 | Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-2xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
-| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; small and large `h-7 px-3.5 rounded-3.5` and `h-9 px-4.5 rounded-4.5` (28 and 36px at a 16px base; squares `size-7 p-0`, `size-9 p-0`; icon cells `size-7` and `size-9`, their padding a step less or more so a glyph keeps its size), with `control-sm`, `control-lg`, `control-square-*` and `rounded-control-*` as shorthands for authors; `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). The older `h-control`, `px-control`, `size-control`, `-nested` and `gap-gutter` classes still ship |
+| Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; small and large `h-7 px-3.5 rounded-3.5` and `h-9 px-4.5 rounded-4.5` (28 and 36px at a 16px base; squares `size-7 p-0`, `size-9 p-0`; icon cells `size-7` and `size-9`, their padding a step less or more so a glyph keeps its size); `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). |
 | Layout | `flex`, `grid`, `grid-cols-3`, `col-span-2`, `basis-1/3`, `items-center`, `justify-between`, `container`, `@container` |
 | Sizing | `w-full`, `w-fit`, `w-1/3`, `max-w-text`, `max-w-form`, `max-w-md` … `max-w-7xl`, `min-h-dvh`, `aspect-video`, `aspect-square` |
 
