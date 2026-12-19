@@ -57,9 +57,9 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | File | Link it for | Size (gzip) |
 |---|---|---|
 | `dist/nowind.min.css` | The core, always | 68 KiB |
-| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 22 KiB |
+| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 21 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
-| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
+| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.1 KiB |
 | `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 77 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
@@ -71,7 +71,7 @@ The links pin release `v0.50.0`. Or copy `dist/nowind.min.css` (and `dist/nowind
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
-<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 22 KiB gzipped) -->
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 21 KiB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.50.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.50.0/dist/nowind.classless.min.css">
 
@@ -351,18 +351,23 @@ Margins and colours have no breakpoint variants either: breakpoint and container
 | `gap-gutter` | `gap-1` |
 | `gap-gutter-half` | `gap-0.5` |
 
-The replacement sets what the old class set. The pack also adjusted some boxes by what they held; where your markup has one of these, add the class:
+The replacement gives a box the old class's size, padding, radius or gap. The pack also adjusted some boxes by what they held; where your markup has one of these, write this instead:
 
-| The box | Add |
+| The box | Write |
 |---|---|
-| `px-control` starting or ending in a nested control (`h-nested`, `size-nested`), or ending in a bare `select-base p-0` or a date or time input | `ps-1` or `pe-1` on that side |
-| `px-nested` starting or ending in one of those | `ps-0` or `pe-0` on that side |
-| `px-control` or `px-nested` ending in an `h-full` child | `pe-0`; and where the box was `h-control` or `h-nested`, `self-stretch min-h-0` on the child in place of `h-full` |
-| `select-base` with `px-control` or `px-nested` | `pe-1` or `pe-0` |
-| A date or time input that is itself the control (`h-control px-control`, `h-nested px-nested`) | `pe-1`: its picker key is an icon box, no longer a square as tall as the input |
+| `px-control` starting or ending in a nested control (`h-nested`, `size-nested`), or ending in a bare `select-base p-0` or a date or time input | `ps-1 pe-4`, `ps-4 pe-1`, or `px-1` for both sides, in place of `px-4` |
+| `px-nested` starting or ending in one of those | `ps-0 pe-2.5`, `ps-2.5 pe-0`, or `px-0` for both sides, in place of `px-2.5` |
+| `px-control` or `px-nested` ending in an `h-full` child | `ps-4 pe-0` or `ps-2.5 pe-0`; and where the box was `h-control` or `h-nested`, `self-stretch min-h-0` on the child in place of `h-full` |
+| `select-base` with `px-control` or `px-nested` | `ps-4 pe-1` or `ps-2.5 pe-0` |
+| A date or time input that is itself the control (`h-control px-control`, `h-nested px-nested`) | `ps-4 pe-1` or `ps-2.5 pe-0`: its picker key is an icon box, no longer a square as tall as the input |
 | A table cell with `h-control` or `h-nested` | `h-8` or `h-6` in place of `min-h-8` or `min-h-6`, which a cell ignores |
 | `size-control`, `size-nested` or `control-square-*` in a stretching row | `self-center`, and `leading-none` where it holds bare text |
-| `size-control`, `size-nested` or `size-feature` that grew with its content | `min-h-8 min-w-8`, `min-h-6 min-w-6` or `min-h-24 min-w-24` in place of the fixed size |
+| `size-control`, `size-nested` or `size-feature` that grew with its content | `min-h-8 min-w-8`, `min-h-6 min-w-6` or `min-h-24 min-w-24` in place of the fixed size, with `aspect-square` to stay square as it grows |
+
+Two adjustments have no replacement:
+
+- **A letter-spaced label.** In a `px-control` or `px-nested` box, a `<span>` directly inside, letter-spaced by `tracking-*` or a text class on it or on the box, was pulled in at its end by one letter-space, so it sat centred. Now it sits half a letter-space towards the start (about a pixel at `tracking-widest`). To centre it, give the span an end margin in your own CSS, such as `margin-inline-end: calc(-1 * var(--tracking-widest))`.
+- **A picker's options in a `control-sm` or `control-lg` text field box.** In a `select-base` there, the gap between an option's check and its label was 3.5px or 4.5px; it is now the 4px every other picker has.
 
 ## Reference
 
