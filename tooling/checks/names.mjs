@@ -19,7 +19,7 @@ const DESCRIPTION = "The released names of the stable packages, append-only. cla
 const json = (root, p) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const unesc = (t) => t.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
 const semver = (v) => String(v).split(".").map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
-export const isMajor = (v) => /^[1-9]\d*\.0\.0$/.test(String(v));
+const isMajor = (v) => /^[1-9]\d*\.0\.0$/.test(String(v));
 
 // Every name the build ships now, in the lock's shape. A class comes from its manifest, since a selector may name one no
 // rule sets (a list of heights); its variants come from the stylesheet.
@@ -87,6 +87,7 @@ export function nameErrors(root) {
     const k = id(d.kind, d.name);
     if (!d.since || !d.use || !d.removeIn) errors.push(`${NAMES}: the deprecation of ${k} lacks since, use or removeIn. Fix: give all three.`);
     else if (!isMajor(d.removeIn)) errors.push(`${NAMES}: ${k} is to be removed in ${d.removeIn}, which is not a major release. Fix: a stable name stays until the next major (2.0.0).`);
+    else if (semver(d.removeIn) <= semver(d.since)) errors.push(`${NAMES}: ${k} is deprecated in ${d.since} and removed in ${d.removeIn}, so no release warns of it. Fix: remove it in a later major.`);
     if (!held.has(k)) errors.push(`${NAMES}: deprecates ${k}, which the lock never held. Fix: drop the entry.`);
     else if (d.removeIn && semver(version) < semver(d.removeIn) && !ships.has(k)) errors.push(`${NAMES}: ${k} is deprecated until ${d.removeIn}, but ${version} no longer ships it. Fix: keep it until ${d.removeIn}.`);
   }
