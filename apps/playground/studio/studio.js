@@ -15,6 +15,8 @@ import { Session, run, transition, fromMessages, toMessages, print, parse, escap
 const board = document.querySelector("[data-board]");
 const world = board.querySelector("[data-world]");
 const grid = board.querySelector("[data-grid]");
+// One-pixel dots, finer than bg-dots-xs: centred on a pixel, so they stay sharp at any pixel ratio.
+grid.style.backgroundImage = "radial-gradient(circle at 0.5px 0.5px, currentColor 0.5px, transparent 0.5px)";
 const empty = board.querySelector("[data-board-empty]");
 const panel = board.querySelector("[data-checks-panel]");
 const list = panel.querySelector("[data-checks]");
