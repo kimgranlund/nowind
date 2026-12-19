@@ -305,7 +305,7 @@
         <div id="pg-context" popover role="dialog" aria-labelledby="pg-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
           <div class="flex items-baseline justify-between gap-4 px-4 pt-3 pb-1"><span id="pg-context-title" class="text-base font-semibold">Context</span><span data-context-total class="text-sm fg-neutral-11 tabular-nums"></span></div>
           ${contextFile.sources.map((s) => `<label class="flex flex-col gap-0.5 px-4 py-2 rounded-sm hover:bg-neutral-3 fg-neutral-12 cursor-pointer">
-            <span class="flex items-center gap-3"><i class="icon ph ${ICON[s.type] || "ph-file"} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow text-base font-medium">${esc(s.label)}</span><span data-context-size="${esc(s.id)}" class="text-sm fg-neutral-11 tabular-nums"></span><input type="checkbox" role="switch" data-source="${esc(s.id)}" aria-label="${esc(s.label)}"${attached.includes(s.id) ? " checked" : ""}></span>
+            <span class="flex items-center gap-3"><i class="icon ph ${ICON[s.type] || "ph-file"} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow flex items-baseline justify-between gap-3"><span class="text-base font-medium">${esc(s.label)}</span><span data-context-size="${esc(s.id)}" class="text-sm fg-neutral-11 tabular-nums"></span></span><input type="checkbox" role="switch" data-source="${esc(s.id)}" aria-label="${esc(s.label)}"${attached.includes(s.id) ? " checked" : ""}></span>
             ${s.description ? `<span class="ps-9 text-sm fg-neutral-11">${esc(s.description)}</span>` : ""}
           </label>`).join("")}
         </div>`;
