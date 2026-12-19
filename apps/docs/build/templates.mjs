@@ -156,7 +156,7 @@ export const HEAD = `<!doctype html>
 
 // The head script applies a saved light or dark choice before the page paints, and opts the site into cross-document
 // view transitions (a cross-fade between pages, none under reduced motion); the site's own, not the library's.
-export const HEAD_EXTRA = `<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0")}catch(e){}var v=document.createElement("style");v.textContent="@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";document.head.append(v);</script>
+export const HEAD_EXTRA = `<script>try{var d=document.documentElement,m=localStorage.getItem("nowind-color-mode"),z=localStorage.getItem("nowind-root-size"),f=localStorage.getItem("nowind-fluid");if(m)d.dataset.colorMode=m;if(z)d.style.fontSize=z+"px";if(f==="off")d.style.setProperty("--fluid","0");if(f==="on")d.style.removeProperty("--fluid")}catch(e){}var v=document.createElement("style");v.textContent="@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}";document.head.append(v);</script>
 `;
 
 // The lens: a displacement map that bends a band along the rim (red = x, green = y, 50% = none; the centre is neutral),

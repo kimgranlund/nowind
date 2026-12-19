@@ -83,7 +83,7 @@ function reveal(f) {
 
 // A frame: its name and state above it, a box that shows selection, the canvas page inside, and a shield over an
 // unselected frame so a click selects it rather than pressing what it shows.
-function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, kept = null, origin = "empty", from = "frame", surfaceId = null, key = uid() }) {
+function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, kept = null, origin = "empty", from = "frame", surfaceId = null, boardId = null, key = uid() }) {
   const id = ++seq;
   const el = document.createElement("article");
   el.className = "absolute flex flex-col";
@@ -99,7 +99,7 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ke
       <div data-shield class="absolute inset-0"></div>
     </div>`;
   world.append(el);
-  const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, start: null, session: null, messages: null, origin, from, surfaceId,
+  const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, start: null, session: null, messages: null, origin, from, surfaceId, boardId,
     errors: [], found: [], fresh: false, rounds: 0, awaiting: false, picked: [], inspecting: false };
   if (kept) restoreVersions(frame, kept);
   const iframe = el.querySelector("iframe");
@@ -187,7 +187,7 @@ function paintTarget() {
   const f = selected, box = $("[data-target]");
   const chip = (icon, text, tone = "bg-neutral-3 fg-neutral-12") => `<span class="inline-flex items-center h-6 ps-0 pe-2.5 max-w-full rounded-full ${tone} text-sm font-medium"><i class="icon size-6 p-1.5 ph ph-${icon}" aria-hidden="true"></i><span class="truncate">${esc(text)}</span></span>`;
   if (group.length) {
-    box.innerHTML = chip("frame-corners", `${group.length} frames selected`, "bg-accent-1-3 fg-accent-1-11") + `<span class="text-sm fg-neutral-11">Your message can change any of them.</span>`;
+    box.innerHTML = chip("frame-corners", `${group.length} frames selected`, "bg-accent-1-3 fg-accent-1-11") + `<span class="text-sm fg-neutral-11">Your message can change ${group.every(current) ? "any of them" : "those that aren't empty"}.</span>`;
     return;
   }
   if (!f) { box.innerHTML = chip("squares-four", "Board: each drawing becomes a new frame"); return; }
@@ -367,13 +367,17 @@ function copyOf(f, x) {
 // The agent's surfaces: a frame's thread draws into its frame; the board's thread draws a new frame for each surface,
 // or redraws the frame it made for that surface before, or one of those selected when it was asked. A new frame doesn't take the selection, so the board's chat
 // stays in view while it works.
+// The frame the board drew a surface in: the last one it did, whoever made the frame (boardId, kept with it).
+const boardFrame = (surfaceId) => frames.find((x) => x.boardId === surfaceId) || frames.find((x) => x.from === BOARD && x.surfaceId === surfaceId);
 board.addEventListener("nowind:surface", (e) => {  // chat.js sends it to the page's [data-canvas], the board
   const d = e.detail;
   let f = d.thread === BOARD
-    ? [sent.get(d.surfaceId)].find((x) => frames.includes(x)) || frames.find((x) => x.from === BOARD && x.surfaceId === d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent" }, { focus: false })
+    ? [sent.get(d.surfaceId)].find((x) => frames.includes(x)) || boardFrame(d.surfaceId) || addFrame({ ...nextSpot(), name: d.surfaceId, from: BOARD, origin: "agent" }, { focus: false })
     : frames.find((x) => x.thread === d.thread);
   if (!f) return;
-  f.scopeFound = f.scope ? scopeFindings(f.scope, d.messages) : [];
+  if (d.thread === BOARD) for (const x of frames) x.boardId = x === f ? d.surfaceId : x.boardId === d.surfaceId ? null : x.boardId;
+  // A pick limits the frame's own chat, so what the board draws isn't held to one left from an earlier message.
+  f.scopeFound = f.scope && d.thread !== BOARD ? scopeFindings(f.scope, d.messages) : [];
   f.scope = null;
   if (!f.scopeFound.length) f.scopeBase = null;
   Object.assign(f, { surfaceId: d.surfaceId, fresh: true });
@@ -398,7 +402,7 @@ chatEl.addEventListener("nowind:thread", (e) => {
 });
 chatEl.addEventListener("nowind:reveal", (e) => {
   const { thread, surfaceId } = e.detail;
-  const f = thread === BOARD ? frames.find((x) => x.from === BOARD && x.surfaceId === surfaceId) : frames.find((x) => x.thread === thread);
+  const f = thread === BOARD ? boardFrame(surfaceId) : frames.find((x) => x.thread === thread);
   if (f) reveal(f);
 });
 
@@ -680,7 +684,7 @@ let saveFailed = false;
 function save() {
   // A thread is kept without the context the page added to each message (the frame's components, sent fresh each time).
   const lean = (id) => chat.history(id).map((m) => (m.role === "user" ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m));
-  const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId,
+  const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId, boardId: f.boardId,
     kept: keepVersions(f, versions), history: lean(f.thread) }));
   const state = (versions) => JSON.stringify({ view, board: lean(BOARD), frames: keep(versions) });
   try { localStorage.setItem(KEY, state(true)); saveFailed = false; return; } catch {}

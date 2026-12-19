@@ -207,7 +207,7 @@ document.querySelectorAll("[data-glass-slider]").forEach((box) => {
   const apply = {
     theme(v) { if (v === "system") delete root.dataset.colorMode; else root.dataset.colorMode = v; store("nowind-color-mode", v === "system" ? null : v); },
     size(v) { root.style.fontSize = `${v}px`; store("nowind-root-size", v); },
-    fluid(v) { if (v === "off") root.style.setProperty("--fluid", "0"); else root.style.removeProperty("--fluid"); store("nowind-fluid", v === "off" ? v : null); },
+    fluid(v) { if (v === "off") root.style.setProperty("--fluid", "0"); else root.style.removeProperty("--fluid"); store("nowind-fluid", v); },
     tier(v) {
       targets.forEach((e) => {
         e.classList.remove("tier-product", "tier-content", "tier-brand");
