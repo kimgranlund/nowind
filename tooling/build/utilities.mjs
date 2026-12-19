@@ -154,12 +154,11 @@ add("mask-fade", "mask-image: linear-gradient(to bottom, black, transparent 96%)
 // Typography
 // A size sets its own line height unless a leading-* class on the same element names one (as Tailwind v4 does): --_leading does not inherit.
 for (const t of SIZES) add(`text-${t}`, `font-size: var(--text-${t}); line-height: var(--_leading, var(--text-${t}--line-height))`);
-for (const k of KICKERS) add(`text-${k}`, `font-size: var(--${k}); line-height: calc(var(--${k}) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); --_tracking: var(--kicker-tracking); text-transform: var(--kicker-transform)`);
+for (const k of KICKERS) add(`text-${k}`, `font-size: var(--${k}); line-height: calc(var(--${k}) * 1.5 - 3px); font-family: var(--kicker-font); font-weight: var(--kicker-weight); letter-spacing: var(--kicker-tracking); text-transform: var(--kicker-transform)`);
 for (const r of ROLES) {
   if (KICKERS.includes(r)) continue;
   const decl = [`font-size: var(--${r})`, `line-height: var(--${r}--line-height)`, `font-weight: var(--${r}--font-weight)`, `font-family: var(--${r}--font-family)`];
   for (const p of ["letter-spacing", "text-transform", "font-style", "font-variant-ligatures"]) if (roleHas(r, p)) decl.push(`${p}: var(--${r}--${p})`);
-  if (roleHas(r, "letter-spacing")) decl.push(`--_tracking: var(--${r}--letter-spacing)`);  // a control's label trims its trailing letter-space
   // A role's figures fill the spacing slot, so a numeral class beside it (text-data slashed-zero) adds to them rather than replacing them.
   // A role's figures fill their own slots (tabular-nums the spacing slot, lining-nums the figure slot), read from its
   // token, so a numeral class beside the role (text-data oldstyle-nums) replaces one slot instead of clashing.
@@ -182,7 +181,7 @@ add("font-control", "font-family: var(--font-control)");
 add("font-sans", "font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings)");
 for (const l of ["none", "tight", "snug", "normal", "relaxed"]) add(`leading-${l}`, `--_leading: var(--leading-${l}); line-height: var(--leading-${l})`);
 // Each tracking also records its value, so a control's label can take back the letter-space after its last letter.
-for (const t of ["tight", "normal", "wide", "widest"]) add(`tracking-${t}`, `letter-spacing: var(--tracking-${t}); --_tracking: var(--tracking-${t})`);
+for (const t of ["tight", "normal", "wide", "widest"]) add(`tracking-${t}`, `letter-spacing: var(--tracking-${t})`);
 add("uppercase", "text-transform: uppercase");
 add("lowercase", "text-transform: lowercase");
 add("capitalize", "text-transform: capitalize");
@@ -410,9 +409,6 @@ for (const w of ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl"
 const LADDER_NUM = ["6", "7", "8", "9", "10", "11"];
 const TRIM_H = LADDER_NUM.flatMap((n) => [`h-${n}`, `min-h-${n}`]), TRIM_ALL = [...TRIM_H, ...LADDER_NUM.map((n) => `size-${n}`)];
 
-// Controls and icons (after Affine UI's button and icon): heights, square sizes, a half-height cap of padding on a text
-// side that steps in to a square icon cell on a side that holds an icon (the :has() rules below), the gutter gap, and
-// an S-square icon box with its glyph size.
 for (const k of ["ps-0", "pe-0"]) { const v = D.get(k); D.delete(k); D.set(k, v); }  // late, so an icon side pads nothing beside any px-*
 
 // Container levels (after Affine UI): padding and gaps by what a box is, not by a size. A bordered level pads by its
