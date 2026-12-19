@@ -82,21 +82,6 @@ function rename(selector, token, name) {
   }
   return out;
 }
-// A rule's :where(…) condition may name another class of the same stack (.select:where(.h-8 …): a cell rule
-// for controls only); the recipe carries the whole stack, so those names become it too.
-function inWhere(sel, tokens, name) {
-  let out = "", i = 0;
-  while (i < sel.length) {
-    const at = sel.indexOf(":where(", i);
-    if (at < 0) { out += sel.slice(i); break; }
-    let d = 0, j = at + 6;
-    for (; j < sel.length; j++) { if (sel[j] === "(") d++; else if (sel[j] === ")" && --d === 0) break; }
-    const body = tokens.reduce((acc, t) => rename(acc, t, name), sel.slice(at + 7, j));
-    out += sel.slice(i, at) + ":where(" + body + ")";
-    i = j + 1;
-  }
-  return out;
-}
 const splitList = (sel) => { const parts = []; let d = 0, s = 0; for (let i = 0; i < sel.length; i++) { if (sel[i] === "(") d++; else if (sel[i] === ")") d--; else if (sel[i] === "," && !d) { parts.push(sel.slice(s, i).trim()); s = i + 1; } } parts.push(sel.slice(s).trim()); return parts; };
 
 const tree = ["packages/core/generated/reset.css", "packages/core/generated/defaults.css", "packages/core/generated/nowind.css"].flatMap((f) => parse(readFileSync(join(root, f), "utf8")));
@@ -113,7 +98,7 @@ const walk = (nodes, fn) => nodes.forEach((n) => n.type === "at" ? walk(n.kids, 
 const unesc = (c) => c.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
 walk(utilities.kids, (r) => { for (const m of r.head.matchAll(/\.((?:[\w-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)) defined.add(unesc(m[1])); });
 
-// A rule that styles a child of the class (.h-6 > .icon) must stay in the nowind.utilities layer, where it outranks the
+// A rule that styles a child of the class (.select-base option) must stay in the nowind.utilities layer, where it outranks the
 // child's own utilities (icon-sm) as it does for the stack; rules on the element itself go in recipes.
 const flat = (sel) => { let o = "", d = 0; for (const ch of sel) { if (ch === "(") d++; if (!d) o += ch; if (ch === ")") d--; } return o; };
 const targetsChild = (sel, name) => new RegExp(`\\.${name}(?![\\w-])[^\\s>+~]*\\s*[>+~\\s]\\s*[^\\s]`).test(flat(sel));
@@ -131,7 +116,7 @@ function emit(nodes, tokens, name, keep = () => true, base = null) {
     };
     const one = (q, n) => q.replace(new RegExp(`(\\.${n}(?![\\w-]))+`, "g"), "." + n);
     const whole = (p, [hit, from]) => one(one(from.reduce((q, t) => rename(q, t, base.name), hit.reduce((q, t) => rename(q, t, name), p)), name), base?.name ?? name);
-    const parts = splitList(n.head).flatMap((p) => { const hit = compound(p); return hit ? [inWhere(whole(p, hit), tokens, name)] : tokens.filter((t) => p !== rename(p, t, "\u0000")).map((t) => inWhere(rename(p, t, name), tokens, name)); }).filter((p) => keep(p));
+    const parts = splitList(n.head).flatMap((p) => { const hit = compound(p); return hit ? [whole(p, hit)] : tokens.filter((t) => p !== rename(p, t, "\u0000")).map((t) => rename(p, t, name)); }).filter((p) => keep(p));
     if (parts.length) out.push(`${[...new Set(parts)].join(", ")} { ${n.body} }`);
   }
   // Merge neighbouring rules with the same selector, so .btn reads as one block.
@@ -163,20 +148,6 @@ for (const { name, use, recipe, of, replaces } of RECIPES) {
   resetRules.push(...emit(reset.kids, tokens, name));
   defaultRules.push(...emit(defaults.kids, tokens, name));
   manifest.push({ class: name, recipe, use, ...(of ? { of, replaces } : {}) });
-}
-
-// A rule between two classes of one stack (.h-8 > .h-full: a segment fills its group) holds between the two
-// recipes of one contract too (.segmented > .segment), so the pair renders as its two stacks do.
-for (const parent of RECIPES) for (const child of RECIPES) {
-  if (parent === child || !parent.contract || parent.contract !== child.contract) continue;
-  const pt = parent.recipe.split(/\s+/), ct = child.recipe.split(/\s+/);
-  for (const r of utilities.kids.filter((n) => n.type === "rule")) {  // top-level rules only: one inside @media would lose its query
-    for (const sel of splitList(r.head)) for (const a of pt) for (const b of ct) {
-      const one = rename(sel, a, "\u0000"), both = rename(one, b, "\u0001");
-      if (one === sel || both === one || !targetsChild(both.replace("\u0000", "p").replace("\u0001", "c"), "p")) continue;
-      childRules.push(`${rename(rename(sel, a, parent.name), b, child.name)} { ${r.body} }`);
-    }
-  }
 }
 
 const block = (layer, rules) => rules.length ? `\n@layer ${layer} {\n${rules.map((s) => "  " + s.replace(/\n/g, "\n  ")).join("\n")}\n}\n` : "";
