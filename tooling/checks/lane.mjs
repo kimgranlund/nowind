@@ -23,13 +23,15 @@ export const LANE_FLOORS = [
   [/^\.claude\//, "deep", "Claude Code's permissions and agents"],
   [/(^|\/)package\.json$/, "deep", "what a package ships"],
   [/^package-lock\.json$/, "deep", "the lockfile"],
-  [/^tooling\/release\/.*\.mjs$/, "deep", "the release"],
+  [/^tooling\/release\//, "deep", "the release"],
   [/^tooling\/checks\/lane\.mjs$/, "deep", "the lane gate"],
   [/^packages\/core\/src\/theme(\.css$|\/.*\.(css|json)$)/, "deep", "a token or a manifest contract"],
   [/^packages\/core\/generated\/theme\/.*\.(css|json)$/, "deep", "a palette's tokens"],
   [/^packages\/a2ui\/src\/kernel\./, "deep", "the A2UI runtime's kernel"],
   [/^packages\/a2ui\/src\//, "standard", "the A2UI runtime"],
   [/^packages\/components\/components\/.*\.json$/, "standard", "a component contract"],
+  [/^packages\/patterns\/(patterns|blocks|widgets)\/.*\.json$/, "standard", "a pattern, block or widget tree"],
+  [/^packages\/core\/(src\/[^/]+\.(css|js)|examples\/.*)$/, "standard", "code the core package ships"],
   [/^packages\/(components|patterns)\/schema\//, "standard", "a contract schema"],
   [/^packages\/components\/lib\//, "standard", "code the A2UI runtime ships"],
   [/^packages\/tools\/src\//, "standard", "code the tools package ships"],
@@ -44,8 +46,8 @@ export const LABELS = { hold: "hold" };
 const values = (text, key) => [...text.matchAll(new RegExp(`^${key}:(.*)$`, "gmi"))].map((m) => m[1].replaceAll("`", "").trim().toLowerCase());
 
 // The commit a review read: the whole value is "pass (<model>) <sha>", 7 or more hex digits, so neither a hedged verdict
-// nor a date in the model's name counts. "" when it names none.
-const reviewSha = (value) => /^pass(?:\s+\([^()]*\))?\s+([0-9a-f]{7,40})$/.exec(value)?.[1] || "";
+// nor a date in the model's name counts. The model is one word that starts with a Claude family's name. "" when it names none.
+const reviewSha = (value) => /^pass\s+\((?:claude-)?(?:fable|opus|sonnet|haiku)[\w.-]*\)\s+([0-9a-f]{7,40})$/.exec(value)?.[1] || "";
 
 // { body, labels, files, draft, head } -> { lane, reviewed, errors: [why it may not merge yet] }
 export function decide({ body = "", labels = [], files = [], draft = false, head = "" }) {
@@ -86,6 +88,8 @@ export const CASES = [
   ["a dated model, then another commit", PR("standard", "pass (claude-opus-4-20250514) 2fb5fc2", ["packages/tools/src/lint.mjs"]), ["the review passed another commit"]],
   ["a body with CRLF line ends", { body: "Lane: standard\r\nReview: pass (fable) 4f2e08c\r\n", files: ["packages/tools/src/lint.mjs"], head: HEAD }, []],
   ["a token in a quick PR", PR("quick", "none", ["packages/core/src/theme/theme.colors.css", "CHANGELOG.md"]), ["quick is too small a lane for a token"]],
+  ["the theme's entry in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["packages/core/src/theme.css"]), ["make it deep"]],
+  ["the kernel's types in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["packages/a2ui/src/kernel.d.ts"]), ["make it deep"]],
   ["a manifest contract in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["packages/core/src/theme/theme.geometry.manifest.json"]), ["make it deep"]],
   ["a raw palette in a quick PR", PR("quick", "none", ["packages/core/generated/theme/colors-raw/blue.css"]), ["a palette's tokens"]],
   ["the kernel in a reviewed standard PR", PR("standard", "pass (fable) 4f2e08c", ["packages/a2ui/src/kernel.js"]), ["the A2UI runtime's kernel"]],
@@ -97,21 +101,35 @@ export const CASES = [
   ["deep reviewed merges", PR("deep", "pass (fable) 4f2e08c", ["packages/a2ui/src/kernel.js"]), []],
   ["a workflow change in a quick PR", PR("quick", "none", [".github/workflows/ci.yml"]), ["CI, merge rules and workflows"]],
   ["a workflow change, deep and reviewed, merges", PR("deep", "pass (fable) 4f2e08c", [".github/workflows/ci.yml"]), []],
+  ["the reviewer agent in a standard PR", PR("standard", "pass (fable) 4f2e08c", [".claude/agents/reviewer.md"]), ["Claude Code's permissions and agents"]],
+  ["the ruleset in a standard PR", PR("standard", "pass (fable) 4f2e08c", [".github/rulesets/main.json"]), ["CI, merge rules and workflows"]],
+  ["the lockfile in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["package-lock.json"]), ["the lockfile"]],
+  ["the root's package.json in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["package.json"]), ["what a package ships"]],
+  ["the release's steps in a quick PR", PR("quick", "none", ["tooling/release/CONTEXT.md"]), ["the release"]],
   ["a package manifest", PR("standard", "pass (fable) 4f2e08c", ["packages/tools/package.json"]), ["what a package ships"]],
   ["the token lock", PR("standard", "pass (fable) 4f2e08c", ["packages/core/src/theme/tokens.lock.json"]), ["make it deep"]],
   ["the lane gate itself", PR("standard", "pass (fable) 4f2e08c", ["tooling/checks/lane.mjs"]), ["the lane gate"]],
   ["a file moved out of a deep path", PR("quick", "none", ["tooling/scripts/release.mjs", "tooling/release/release.mjs"]), ["the release"]],
   ["a component contract in a quick PR", PR("quick", "none", ["packages/components/components/button.json"]), ["a component contract"]],
   ["a contract schema in a quick PR", PR("quick", "none", ["packages/patterns/schema/block.schema.json"]), ["a contract schema"]],
+  ["a component schema in a quick PR", PR("quick", "none", ["packages/components/schema/component.schema.json"]), ["a contract schema"]],
+  ["a pattern in a quick PR", PR("quick", "none", ["packages/patterns/patterns/settings-section.json"]), ["a pattern, block or widget tree"]],
+  ["the fonts in a quick PR", PR("quick", "none", ["packages/core/src/fonts.css"]), ["code the core package ships"]],
+  ["the lens in a quick PR", PR("quick", "none", ["packages/core/src/lens.js"]), ["code the core package ships"]],
+  ["the brand example in a quick PR", PR("quick", "none", ["packages/core/examples/brand.css"]), ["code the core package ships"]],
   ["the shared renderer in a quick PR", PR("quick", "none", ["packages/components/lib/render.mjs"]), ["code the A2UI runtime ships"]],
   ["the purge in a quick PR", PR("quick", "none", ["packages/tools/src/purge.mjs"]), ["code the tools package ships"]],
   ["the examples' generator in a quick PR", PR("quick", "none", ["apps/docs/build/templates.mjs"]), ["a generator"]],
   ["a check in a quick PR", PR("quick", "none", ["tooling/checks/repo.mjs"]), ["a check"]],
   ["a package's suite in a quick PR", PR("quick", "none", ["packages/core/test/check.mjs"]), ["a check"]],
-  ["a pattern and its docs snippet merge quick", PR("quick", "none", ["packages/patterns/patterns/settings-section.json", "apps/docs/build/pattern_docs.mjs", "CHANGELOG.md"]), []],
+  ["a docs snippet merges quick", PR("quick", "none", ["apps/docs/build/pattern_docs.mjs", "CHANGELOG.md"]), []],
   ["a hedged verdict", PR("standard", "pass/fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["a verdict with words after it", PR("standard", "pass? no, fail 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["a fail, then a pass", PR("standard", "fail (fable) 4f2e08c\nReview: pass (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a pass, then a fail", PR("standard", "pass (fable) 4f2e08c\nReview: fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a fail where the model goes", PR("standard", "pass (fail) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a hedge beside the model", PR("standard", "pass (fable, but see the fail below) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
+  ["a review with no model", PR("standard", "pass 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],
   ["the template's lane choices pasted", PR("quick | standard | deep", "none", ["README.md"]), ["no lane"]],
   ["two lane lines", PR("quick\nLane: deep", "none", ["README.md"]), ["no lane"]],
   ["held", PR("quick", "none", ["README.md"], ["hold"]), ["held"]],
