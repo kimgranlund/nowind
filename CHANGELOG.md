@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The studio's outlines keep their size at any zoom.** The line around a frame, and the boxes and names of picked components, are drawn at the size they have at 100%, so they read when the board is zoomed out. A name with no room above its box moves inside it.
+- **A studio frame is as wide as it says.** Its outline took 4px from the page inside, so a 768 frame drew at 764px, below the `md:` breakpoint.
+- **Your messages sit closer in their bubble.** The Message component, the agent chat and the studio use `px-3 py-2` instead of `px-4 py-3`.
 - **Escape closes the studio's popups first.** With one open, it also deselected the frame.
 - **The design studio's toolbar is split in three.** The tools sit at the canvas's foot; zoom, checks and keys at its bottom left, where the checks button shows a tick or the number of findings and opens them; and a panel on the right holds the selected frame's width, colour mode, tier, versions and copies, with labels. With several frames selected it holds what they share; with none it goes away. Its bar collapses it; on a phone it starts collapsed, and opening it collapses the chat.
 - **The studio's dots keep their distance.** The grid's dots stay 24 to 48px apart on screen at every zoom, instead of closing up as you zoom out.

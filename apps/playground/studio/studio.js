@@ -47,6 +47,8 @@ const selection = () => (selected ? [selected] : group);
 // The view: the world moves and scales under the board; the dot grid follows it.
 function paintView() {
   world.style.transformOrigin = "0 0";
+  world.style.setProperty("--zoom", view.z);
+  for (const f of frames) f.el.querySelector("iframe").contentWindow?.setZoom?.(view.z);
   world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
   // The dots keep the zoom's multiples of 24 and stay 24 to 48px apart on screen.
   const step = 24 * 2 ** (((Math.log2(view.z) % 1) + 1) % 1);
@@ -85,6 +87,14 @@ function reveal(f) {
   save();
 }
 
+// What marks a frame keeps its size on screen: it is laid out at the board's zoom and scaled back by it, so a 2px line is 2px.
+const UNZOOMED = "top: 0; left: 0; width: calc(100% * var(--zoom)); height: calc(100% * var(--zoom)); transform: scale(calc(1 / var(--zoom))); transform-origin: 0 0";
+// The line around a frame: working, selected, under the pointer, or none.
+function edge(f) {
+  const line = f.el.querySelector("[data-frame-edge] > div"), busy = chat.status(f.thread) === "busy";
+  const on = f.el.querySelector("[data-frame-box]").getAttribute("aria-current") === "true";
+  line.className = `absolute border-2 ${busy ? "border-dashed border-accent-1-9" : on ? "border-accent-1-8" : f.over ? "border-accent-1-7" : "border-transparent"}`;
+}
 // A frame: its name and state above it, a box that shows selection, the canvas page inside, and a shield over an
 // unselected frame so a click selects it rather than pressing what it shows.
 function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, kept = null, origin = "empty", from = "frame", surfaceId = null, boardId = null, key = uid() }) {
@@ -97,10 +107,11 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ke
       <span data-frame-name class="truncate text-sm font-medium fg-neutral-11"></span>
       <span data-frame-badge class="inline-flex items-center gap-1 ms-auto shrink-0 text-sm fg-neutral-11 tabular-nums"></span>
     </div>
-    <div data-frame-box aria-current="false" class="relative border-2 border-transparent hover:border-accent-1-7 current:border-accent-1-8 bg-neutral-1 overflow-hidden">
+    <div data-frame-box aria-current="false" class="relative bg-neutral-1">
       <iframe src="canvas.html" title="Frame" class="block w-full border-0"></iframe>
       <div data-frame-empty class="absolute inset-0 flex items-center justify-center p-6 text-center text-base fg-neutral-11 pointer-events-none">Empty frame. Select it and say in the chat what goes here.</div>
       <div data-shield class="absolute inset-0"></div>
+      <div data-frame-edge aria-hidden="true" class="absolute pointer-events-none" style="${UNZOOMED}"><div class="absolute border-2" style="inset: -2px"></div></div>
     </div>`;
   world.append(el);
   const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, start: null, session: null, messages: null, origin, from, surfaceId, boardId,
@@ -112,6 +123,8 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ke
     addEventListener("message", (e) => { if (e.source === iframe.contentWindow && e.data?.type === "nowind:canvas-ready") done(); });
     iframe.addEventListener("load", () => setTimeout(done, 0));
   });
+  const box = el.querySelector("[data-frame-box]");
+  for (const [type, over] of [["pointerenter", true], ["pointerleave", false]]) box.addEventListener(type, () => { frame.over = over; edge(frame); });
   frames.push(frame);
   place(frame);
   badge(frame);
@@ -131,11 +144,9 @@ const frameOf = (win) => frames.find((x) => x.el.querySelector("iframe").content
 // The thread's state on the frame: working (and a dashed accent edge), an error, or what the checks found.
 function badge(f) {
   paintChats();
-  const status = chat.status(f.thread), b = f.el.querySelector("[data-frame-badge]"), box = f.el.querySelector("[data-frame-box]");
+  const status = chat.status(f.thread), b = f.el.querySelector("[data-frame-badge]");
   const busy = status === "busy";
-  box.classList.toggle("border-transparent", !busy);
-  box.classList.toggle("border-accent-1-9", busy);
-  box.classList.toggle("border-dashed", busy);
+  edge(f);
   b.innerHTML = busy ? '<i class="icon ph ph-circle-notch animate-spin p-0.5 fg-accent-1-11" aria-hidden="true"></i><span class="fg-accent-1-11">Working</span>'
     : status === "error" ? '<i class="icon ph ph-warning-circle p-0.5 fg-danger-11" aria-hidden="true"></i><span class="fg-danger-11">Error, see its chat</span>'
     : !current(f) ? "" : f.found.length ? `<i class="icon ph ph-warning p-0.5 fg-warning-11" aria-hidden="true"></i><span>${f.found.length} finding${f.found.length === 1 ? "" : "s"}</span>`
@@ -146,6 +157,7 @@ async function draw(f) {
   const win = await f.ready;
   const iframe = f.el.querySelector("iframe"), messages = current(f);
   f.el.querySelector("[data-frame-empty]").hidden = !!messages;
+  win.setZoom(view.z);
   win.setLook({ scheme: f.scheme, tier: f.tier });
   f.errors = [];
   win.draw(messages || [], { onAction: (a) => chat.act(f.thread, a, f.surfaceId), onError: (errs) => f.errors.push(...errs) });
@@ -288,6 +300,7 @@ function selectAll(fs) {
   group = f ? [] : fs;
   for (const x of frames) {
     x.el.querySelector("[data-frame-box]").setAttribute("aria-current", String(fs.includes(x)));
+    edge(x);
     x.el.querySelector("[data-shield]").hidden = x === f;
   }
   chat.use(f ? f.thread : BOARD);

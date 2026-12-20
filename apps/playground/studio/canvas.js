@@ -1,6 +1,6 @@
 // The design studio's canvas: a page of its own inside an iframe, so a surface meets a real viewport (its md: and lg:
-// classes answer to the canvas width) and its own colour scheme. The studio calls draw(), audit(), setLook() and
-// inspect() on this window, and hears what happens in it as messages (a wheel, a key, a pick, a double-click).
+// classes answer to the canvas width) and its own colour scheme. The studio calls draw(), audit(), setLook(),
+// setZoom() and inspect() on this window, and hears what happens in it as messages (a wheel, a key, a pick, a double-click).
 import { loadCatalog, Surface } from "../../../packages/a2ui/src/a2ui.js";
 
 const root = document.querySelector("[data-root]");
@@ -44,21 +44,31 @@ window.setLook = ({ scheme, tier }) => {
 
 // Inspect: the pointer picks components instead of pressing them. A first click picks a top-level component, a click
 // inside the pick goes one level deeper, Shift adds to the pick. Boxes are drawn in a layer beside the surface, outside
-// [data-root], so the audits and the copied HTML never see them.
+// [data-root], so the audits and the copied HTML never see them. The board scales this page by its zoom, so each box is
+// laid out at that zoom and scaled back by it: its line and its label keep their size on screen.
 const layer = document.createElement("div");
-layer.className = "absolute top-0 start-0 pointer-events-none z-50";
+layer.className = "absolute inset-0 overflow-clip pointer-events-none z-50";
 layer.setAttribute("aria-hidden", "true");
 document.body.append(layer);
-let inspecting = false, picked = [];
+let inspecting = false, picked = [], zoom = 1;
+window.setZoom = (z) => { if (z === zoom) return; zoom = z; if (layer.firstChild) paintPicked(); };
 const node = (id) => root.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`);
 const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
 const label = (id) => `${kinds.get(id) || "Component"} · ${id}`;
 const frame = (el, id, kind) => {
   const r = box(el), d = document.createElement("div");
   d.className = `absolute border-2 ${kind === "hover" ? "border-accent-1-7" : "border-accent-1-9"}`;
-  Object.assign(d.style, { left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width}px`, height: `${r.height}px` });
+  Object.assign(d.style, { left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width * zoom}px`, height: `${r.height * zoom}px`, transform: `scale(${1 / zoom})`, transformOrigin: "0 0" });
   if (kind === "pick") d.innerHTML = `<span class="absolute bottom-full start-0 px-1 bg-accent-1-9 fg-accent-1-contrast text-xs font-medium whitespace-nowrap">${label(id).replace(/[&<>]/g, "")}</span>`;
   layer.append(d);
+  // The label sits above the box from its left edge; inside it with no room there, and slid back where it would
+  // pass the page's edge. One wider than the page at this zoom is left out.
+  const name = d.firstElementChild;
+  if (!name) return;
+  if ((r.top + scrollY) * zoom < name.offsetHeight) name.classList.replace("bottom-full", "top-0");
+  const past = name.getBoundingClientRect().right - innerWidth;
+  if (past > 0) name.style.left = `${-past * zoom}px`;
+  if (name.getBoundingClientRect().left < 0) name.remove();
 };
 let hover = null;
 function paintPicked() {
