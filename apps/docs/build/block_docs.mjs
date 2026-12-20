@@ -402,7 +402,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 <div class="flex flex-col gap-4 grow basis-0 min-w-0 min-h-0 p-6">
 <div class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You">
-<p class="text-base fg-accent-1-contrast">What changed since 0.24?</p>
+<p class="text-base wrap-anywhere fg-accent-1-contrast">What changed since 0.24?</p>
 </div>
 <div role="article" aria-label="Agent">
 <p class="text-base">Six widgets, option cards, and date fields that end in a picker cell.</p>

@@ -45,7 +45,7 @@
         "class": "text-base",
         "variants": {
           "from": {
-            "user": "fg-accent-1-contrast",
+            "user": "wrap-anywhere fg-accent-1-contrast",
             "agent": ""
           }
         },

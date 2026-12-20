@@ -118,7 +118,7 @@
 
   const userBubble = (text, t = cur) => {
     t.el.querySelector("[data-empty]")?.remove();
-    t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
+    t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base wrap-anywhere fg-accent-1-contrast">${esc(text)}</p></div>`);
   };
 
   // The feed's link to a surface the page's canvas shows.
