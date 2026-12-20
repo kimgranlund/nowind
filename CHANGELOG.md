@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **The page lint checks a field's two ends.** `nowind-lint --page` reports a field whose text has no padding at an edge, and one whose icon there isn't a cell as tall as the field. A page that passed before may now get these findings. The Newsletter pattern and the Call to action block had such an icon, and are fixed.
+- **The page lint checks a field's two ends.** `nowind-lint --page` reports a field whose text has no padding at an edge, and one whose icon there isn't a cell as tall as the field. A page that passed before may now get these findings.
 - **The README's Card and Select patterns match the recipes.** They gave an older background, border and padding. A check now holds every stack the README writes out for a recipe to the recipe.
 
 ## 1.1.0 (2026-12-20)

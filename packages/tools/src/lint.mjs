@@ -833,7 +833,7 @@ export function markupRules(html, where, { examples = false } = {}) {
     if ((["button", "select"].includes(t0) || toks.includes("cursor-text") || (role && ["tab", "option", "menuitem"].includes(role[1]))) && toks.some((t) => t === "py-3" || t === "py-1") && any(/^p[xse]-.+$/))
       out.push(`${where}: <${t0}> is sized by padding. Fix: a control takes the control geometry (h-8 px-4, h-6 px-2.5; size-8 p-0 or size-6 p-0 when it holds only an icon).`);
     if (toks.includes("border") && any(new RegExp(`^py-${STEP}$`)) && /^\s*(?:<[^>]+>[^<]*<\/[^>]+>\s*|<[^/>][^>]*>\s*)?<(?:input|select|textarea)\b/.test(rest))
-      out.push(`${where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border … cursor-text) with a bare input inside.`);
+      out.push(`${where}: a field box is sized by padding. Fix: the field box geometry (flex items-center gap-1 h-8 px-4 rounded-sm border … cursor-text) with a bare input inside, ps-0 before an icon cell.`);
     const lead = /^\s*<i\b[^>]*class="([^"]*)"[^>]*><\/i>/.exec(rest);
     const cell = lead && split(lead[1]).includes("icon") && ["size-6", "size-7", "size-8", "size-9"].some((c) => split(lead[1]).includes(c));
     if (cell && any(/^p[sx]-(?!0$).+$/))
@@ -841,7 +841,7 @@ export function markupRules(html, where, { examples = false } = {}) {
     if (cell && any(/^gap-(0\.5|1|1\.5|2)$/) && !keepsGap(rest.split(`</${t0}>`)[0]) && !split(lead[1]).includes("-me-1"))
       out.push(`${where}: <${t0}> puts a gap beside its icon cell, which is its own space. Fix: drop the gap (or give it back with -me-1 on the cell where the control keeps one for its inner parts).`);
     if (toks.some((t) => t === "px-4" || t === "px-2") && /^\s*<(?:i|span)\b[^>]*class="[^"]*\bicon\b/.test(rest))
-      out.push(`${where}: <${t0}> pads its icon edge like a text edge. Fix: at an icon edge use the block padding (ps-3 pe-4 for px-4, ps-1 pe-2 for px-2).`);
+      out.push(`${where}: <${t0}> pads its icon edge like a text edge. Fix: at an icon edge pad nothing and make the icon a cell as tall as the control (ps-0 and icon size-8 p-1.5 -ms-px in an h-8 control).`);
     if (t0 !== "select" && any(/^(hover|active):bg-.+$/) && !any(/^(pressed|selected|current|open|expanded|has-checked):bg-.+$/))
       out.push(`${where}: <${t0}> tints its fill with hover:/active: bg variants. Fix: use state (keep bg variants only where a state changes the surface, such as current:bg-accent-1-9).`);
     if (["button", "a", "summary"].includes(t0) && toks.includes("state") && !toks.some((t) => t.startsWith("hover:fg-") || t.startsWith("group-hover:fg-")) && !any(/^fg-(?:[a-z0-9-]+-contrast|black|white|neutral-1)$/))
@@ -1065,20 +1065,21 @@ export function geometryAudit(sources) {
   const holdsTable = (a) => a.kids.some((k) => k.tag === "table" || holdsTable(k));
   const inTable = (n) => anc(n).some((a) => ["td", "th"].includes(a.tag) || (a.toks.some(RAD) && a.toks.includes("border") && holdsTable(a)));
   // A field box's two ends: the problem where bare text meets the box's edge, or where the icon there isn't a cell as
-  // tall as the box (a step less inside border-2, which takes 2px from each side). An input with its own padding, and any
-  // other part (a button, a badge), is left to its own rules.
-  const bare = (k) => (k.tag === "textarea" || (k.tag === "input" && !["checkbox", "radio", "range", "color", "file", "hidden"].includes(k.attrs.type))) && k.toks.includes("border-0");
-  const padOf = (toks, side) => ["p", "px", side].map((p) => toks.filter((t) => new RegExp(`^${p}-[a-z0-9.]+$`).test(t)).at(-1)).filter(Boolean).at(-1);
+  // tall as the box. A border-2 box, whose cell the contract doesn't size, has only its text ends checked. An input with
+  // its own padding (logical or physical), and any other part (a button, a badge, a submit input), is left to its own rules.
+  const NOT_FIELD = ["checkbox", "radio", "range", "color", "file", "hidden", "button", "submit", "reset", "image"];
+  const bare = (k) => (k.tag === "textarea" || (k.tag === "input" && !NOT_FIELD.includes(k.attrs.type))) && k.toks.includes("border-0");
+  const padOf = (toks, side) => ["p", "px", side, { ps: "pl", pe: "pr" }[side]].map((p) => toks.filter((t) => new RegExp(`^${p}-[a-z0-9.]+$`).test(t)).at(-1)).filter(Boolean).at(-1);
   const none = (t) => !t || t.endsWith("-0");
   function fieldEnds(n) {
     const z = ["sm", "md", "lg"].find((x) => has(L[x].h, n.toks));
     const kids = n.kids.filter((k) => !k.toks.includes("sr-only") && !k.toks.includes("absolute") && k.attrs.type !== "hidden");
     if (!z || !kids.some(bare)) return [];
     const found = [], text = [...L[z].pad].filter((t) => /^p[se]-/.test(t) && !/-[01]$/.test(t));
-    const cell = `size-${{ sm: 7, md: 8, lg: 9 }[z] - (n.toks.includes("border-2") ? 1 : 0)}`;
+    const [cell] = L[z].sq;
     for (const [side, at, k] of [["ps", "start", kids[0]], ["pe", "end", kids.at(-1)]]) {
       if (bare(k) && none(padOf(n.toks, side)) && none(padOf(k.toks, side))) found.push(`no padding at its ${at}, so its text touches the edge (contract: ${text.find((t) => t.startsWith(side))} on a side with text)`);
-      if (["i", "span"].includes(k.tag) && k.toks.includes("icon") && !k.toks.includes(cell)) found.push(`the icon at its ${at} isn't a cell as tall as the field (contract: ${side}-0 on the field and ${cell} with a padding step on the icon)`);
+      if (["i", "span"].includes(k.tag) && k.toks.includes("icon") && !n.toks.includes("border-2") && !k.toks.includes(cell)) found.push(`the icon at its ${at} isn't a cell as tall as the field (contract: ${side}-0 on the field and ${cell} with a padding step on the icon)`);
     }
     return found;
   }
