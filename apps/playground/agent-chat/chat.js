@@ -285,8 +285,11 @@
     });
     paintPick();
     form.chosen = chosen;
+    // Focus goes back to the box when its button goes away (a send, a stop, an answer that ends with Stop focused), never
+    // just because an answer ended: by then the reader may be elsewhere, in the studio's canvas for one.
     const sync = () => {
       const empty = !input.value.trim();
+      if (!cur.busy && document.activeElement === form.querySelector("[data-stop]")) input.focus();
       form.querySelector("[data-when=empty]").hidden = !empty || !!cur.busy;
       form.querySelector("[data-when=text]").hidden = empty || !!cur.busy;
       form.querySelector("[data-stop]").hidden = !cur.busy;
@@ -302,8 +305,10 @@
     });
     form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
       if (running() >= MAX_BUSY) { capped(); return; }
-      input.value = ""; toEnd(); ask(text, text, cur).finally(() => { sync(); input.focus(); }); sync(); });
-    form.querySelector("[data-stop]").addEventListener("click", () => cur.busy?.abort());
+      input.value = ""; toEnd(); ask(text, text, cur).finally(sync); sync(); input.focus(); });
+    // A press on Stop leaves the focus where it was until the click: the answer may end in between, and take Stop away.
+    form.querySelector("[data-stop]").addEventListener("mousedown", (e) => e.preventDefault());
+    form.querySelector("[data-stop]").addEventListener("click", () => { cur.busy?.abort(); input.focus(); });
     wireContext(form);
     if (mode === "replay") prefill();
     sync();
