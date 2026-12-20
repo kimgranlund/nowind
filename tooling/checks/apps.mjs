@@ -84,7 +84,7 @@ export function check(root) {
   {
     const dir = mkdtempSync(join(tmpdir(), "nowind-lintfile-"));
     const page = (inner) => `<!doctype html><html><body><main class="flex flex-col gap-6 p-6">${inner}</main></body></html>`;
-    const good = page('<button class="btn btn-primary rounded-full"><span>Save</span></button><span class="badge badge-success"><span>Paid</span></span><div class="card"><p>Body</p></div>');
+    const good = page('<button class="btn btn-primary rounded-full"><span>Save</span></button><span class="badge badge-success"><span>Paid</span></span><button class="btn btn-sm btn-secondary"><span>Small</span></button><button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button><div class="field field-lg px-4.5"><input aria-label="Name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12"></div><div class="card"><p>Body</p></div>');
     const bad = page('<button class="btn btn-primary h-6"><span>Save</span></button>');
     const gap = page('<div class="flex border-b border-neutral-6" role="tablist"><button role="tab" aria-selected="true" class="inline-flex items-center h-8 px-4 gap-1 border-b-2 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-12 text-base font-medium rounded-none"><span>Profile</span></button></div>');
     writeFileSync(join(dir, "good.html"), good); writeFileSync(join(dir, "bad.html"), bad); writeFileSync(join(dir, "gap.html"), gap);
@@ -182,6 +182,10 @@ export const BREAKS = [
   ["role class in an example", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
   ["control without a border", "apps/docs/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
   ["built-from slug that no entry has", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
+  ["recipe demo naming a size that doesn't exist", "apps/docs/build/templates.mjs", (s) => s.replace('class="btn btn-lg btn-secondary"', 'class="btn btn-xl btn-secondary"'), "btn-xl"],
+  ["recipe demo whose field has no side padding", "apps/docs/build/templates.mjs", (s) => s.replace('<div class="field ps-0 pe-4">', '<div class="field px-1">'), "recipes fields"],
+  ["control layout off the geometry contract", "apps/docs/build/templates.mjs", (s) => s.replace('const _FIELD = "flex items-center h-8', 'const _FIELD = "flex items-center h-10'), "layouts stacked"],
+  ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "rejects a correct page with recipes"],
   ["entry without a release", "apps/docs/build/block_docs.mjs", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
   ["playground session naming a missing context source", "apps/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
   ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
