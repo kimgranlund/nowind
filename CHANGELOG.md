@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 (2026-12-20)
+
 - **The lint accepts a sized recipe.** `nowind-lint` read `btn btn-sm`, `icon-btn icon-btn-lg` or `field field-lg` as two sizes at once and reported both; the size now replaces the base's, as it does on the page.
 - **The recipes' examples draw their icons and padding right.** On the Recipes page the email field's icon sat against the edge, text-only fields had no side padding, and two sizes shown (`xs`, `xl`) no longer exist. The README's button example has the icon cell too, and its `card` row names the right background (`bg-neutral-0`). The examples lint now reads the page's demos.
 - **The site map's close button has no border.**
