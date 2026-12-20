@@ -646,27 +646,44 @@ addEventListener("message", (e) => {
 
 // The chat panel floats: drag it by its title bar; collapse it to the bar. It is as tall as what it holds, up to the
 // board's foot (its place from the top, then four units), where the feed scrolls; never under 240px.
-const capChat = () => { chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "20 * var(--spacing)"} - 4 * var(--spacing))`; };
-capChat();
+// chatPlace is where it was last dropped, in px. The panel stays inside the board whatever its size now: the whole width
+// and, unless it is collapsed, at least that 240px, so a place from a larger window opens in view and comes back with it.
+let chatPlace = null;
+const capChat = () => {
+  if (chatPlace) {
+    const { x, y, w } = chatPlace, open = collapse.getAttribute("aria-expanded") === "true";
+    Object.assign(chatEl.style, { insetInlineStart: `clamp(0px, ${x}px, max(0px, 100% - ${w}px))`, insetInlineEnd: "auto", insetBlockStart: `clamp(0px, ${y}px, max(0px, 100% - ${open ? "240px - 4 * var(--spacing)" : "48px"}))`, inlineSize: `${w}px`, maxInlineSize: "100%" });
+  }
+  chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "20 * var(--spacing)"} - 4 * var(--spacing))`;
+};
 const handle = $("[data-chat-handle]"), collapse = $("[data-chat-collapse]");
+capChat();
 let chatDrag = null;
 handle.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button")) return;
   const r = chatEl.getBoundingClientRect(), b = board.getBoundingClientRect();
-  Object.assign(chatEl.style, { insetInlineStart: `${r.left - b.left}px`, insetInlineEnd: "auto", insetBlockStart: `${r.top - b.top}px`, inlineSize: `${r.width}px` });
-  chatDrag = { sx: e.clientX, sy: e.clientY, x: r.left - b.left, y: r.top - b.top };
+  chatDrag = { w: r.width, moved: false, sx: e.clientX, sy: e.clientY, x: r.left - b.left, y: r.top - b.top };
   handle.setPointerCapture(e.pointerId);
   shields(true);
 });
 handle.addEventListener("pointermove", (e) => {
   if (!chatDrag) return;
-  const b = board.getBoundingClientRect();
-  const x = Math.min(Math.max(0, chatDrag.x + e.clientX - chatDrag.sx), b.width - 120), y = Math.min(Math.max(0, chatDrag.y + e.clientY - chatDrag.sy), b.height - 48);
-  chatEl.style.insetInlineStart = `${x}px`;
-  chatEl.style.insetBlockStart = `${y}px`;
+  chatDrag.moved = true;
+  chatPlace = { x: chatDrag.x + e.clientX - chatDrag.sx, y: chatDrag.y + e.clientY - chatDrag.sy, w: chatDrag.w };
   capChat();
 });
-const chatEnd = () => { if (!chatDrag) return; chatDrag = null; shields(false); localStorage.setItem(`${KEY}-chat`, JSON.stringify({ x: chatEl.style.insetInlineStart, y: chatEl.style.insetBlockStart, w: chatEl.style.inlineSize })); };
+const chatEnd = () => {
+  if (!chatDrag) return;
+  const { moved, w } = chatDrag;
+  chatDrag = null;
+  shields(false);
+  if (!moved) return;
+  // Kept where it shows, not where the pointer went past the edge.
+  const r = chatEl.getBoundingClientRect(), b = board.getBoundingClientRect();
+  chatPlace = { x: r.left - b.left, y: r.top - b.top, w };
+  capChat();
+  localStorage.setItem(`${KEY}-chat`, JSON.stringify({ x: `${chatPlace.x}px`, y: `${chatPlace.y}px`, w: `${w}px` }));
+};
 handle.addEventListener("pointerup", chatEnd);
 handle.addEventListener("pointercancel", chatEnd);
 collapse.addEventListener("click", () => {
@@ -676,6 +693,7 @@ collapse.addEventListener("click", () => {
   collapse.title = open ? "Expand chat" : "Collapse chat";
   collapse.querySelector("i").classList.replace(open ? "ph-caret-down" : "ph-caret-up", open ? "ph-caret-up" : "ph-caret-down");
   $("[data-chat-body]").hidden = open;
+  capChat();
 });
 
 let saveFailed = false;
@@ -703,7 +721,7 @@ try {
     }
   }
   const c = JSON.parse(localStorage.getItem(`${KEY}-chat`) || "null");
-  if (c?.x) { Object.assign(chatEl.style, { insetInlineStart: c.x, insetInlineEnd: "auto", insetBlockStart: c.y, inlineSize: c.w || "" }); capChat(); }
+  if (c?.x) { chatPlace = { x: parseFloat(c.x) || 0, y: parseFloat(c.y) || 0, w: parseFloat(c.w) || chatEl.offsetWidth }; capChat(); }
 } catch (e) { console.warn("studio: the kept board didn't load", e); }
 empty.hidden = frames.length > 0;
 select(null);
