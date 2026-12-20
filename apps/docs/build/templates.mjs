@@ -225,7 +225,7 @@ export function site_map(path) {
 <div class="flex flex-col h-full">
   <div class="flex items-center justify-between gap-4 px-6 py-2 border-b-2 border-neutral-8">
     <div class="tier-content"><h2 id="site-map-title" class="text-base font-semibold">Site map</h2></div>
-    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-neutral-7 state bg-transparent fg-neutral-12 hover:fg-accent-1-11 hover:border-accent-1-7 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
   <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-3 grow min-h-0 px-6">
     <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-6"><div class="tier-content flex sm:flex-col items-start gap-6 sm:gap-0" role="tablist" aria-label="Sections">${tabs}</div></div>

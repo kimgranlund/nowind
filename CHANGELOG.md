@@ -4,6 +4,7 @@
 
 - **The lint accepts a sized recipe.** `nowind-lint --page` read `btn btn-sm`, `icon-btn icon-btn-lg` or `field field-lg` as two sizes at once and reported both; the size now replaces the base's, as it does on the page.
 - **The recipes' examples draw their icons and padding right.** On the Recipes page the email field's icon sat against the edge, text-only fields had no side padding, and two sizes shown (`xs`, `xl`) no longer exist. The README's button example has the icon cell too, and the examples lint now reads the page's demos.
+- **The site map's close button has no border.** It matches the other icon buttons in the docs' bar.
 - **The docs have a page on control layouts.** Control layouts, under Docs, shows a label above, beside or inline with its control, a settings row, controls in a row and fields in columns, with when to use each.
 - **A finished answer no longer moves the keyboard.** In the studio and the agent chat, the message box took the focus back when an answer ended, even if you had clicked the canvas since. It now takes it when you send or stop.
 - **The studio's canvas takes the keys when you click it.** After typing in the chat or using a list such as Insert, a click on a frame's name or the empty canvas left the keyboard there, so H, Space and Delete went to the field.
