@@ -1064,6 +1064,24 @@ export function geometryAudit(sources) {
   const REQUIRED = { control: "h", "control sm": "h", "control lg": "h", "text trigger": "h", tab: "h", "field box": "h", "small control": "h", "item in a control box": "h", "control box": "h", keycap: "h", "round marker": "h", card: "r", popover: "r", tooltip: "r", alert: "r", toast: "r", dialog: "r", badge: "r", "option card": "r" };
   const holdsTable = (a) => a.kids.some((k) => k.tag === "table" || holdsTable(k));
   const inTable = (n) => anc(n).some((a) => ["td", "th"].includes(a.tag) || (a.toks.some(RAD) && a.toks.includes("border") && holdsTable(a)));
+  // A field box's two ends: the problem where bare text meets the box's edge, or where the icon there isn't a cell as
+  // tall as the box (a step less inside border-2, which takes 2px from each side). An input with its own padding, and any
+  // other part (a button, a badge), is left to its own rules.
+  const bare = (k) => (k.tag === "textarea" || (k.tag === "input" && !["checkbox", "radio", "range", "color", "file", "hidden"].includes(k.attrs.type))) && k.toks.includes("border-0");
+  const padOf = (toks, side) => ["p", "px", side].map((p) => toks.filter((t) => new RegExp(`^${p}-[a-z0-9.]+$`).test(t)).at(-1)).filter(Boolean).at(-1);
+  const none = (t) => !t || t.endsWith("-0");
+  function fieldEnds(n) {
+    const z = ["sm", "md", "lg"].find((x) => has(L[x].h, n.toks));
+    const kids = n.kids.filter((k) => !k.toks.includes("sr-only") && !k.toks.includes("absolute") && k.attrs.type !== "hidden");
+    if (!z || !kids.some(bare)) return [];
+    const found = [], text = [...L[z].pad].filter((t) => /^p[se]-/.test(t) && !/-[01]$/.test(t));
+    const cell = `size-${{ sm: 7, md: 8, lg: 9 }[z] - (n.toks.includes("border-2") ? 1 : 0)}`;
+    for (const [side, at, k] of [["ps", "start", kids[0]], ["pe", "end", kids.at(-1)]]) {
+      if (bare(k) && none(padOf(n.toks, side)) && none(padOf(k.toks, side))) found.push(`no padding at its ${at}, so its text touches the edge (contract: ${text.find((t) => t.startsWith(side))} on a side with text)`);
+      if (["i", "span"].includes(k.tag) && k.toks.includes("icon") && !k.toks.includes(cell)) found.push(`the icon at its ${at} isn't a cell as tall as the field (contract: ${side}-0 on the field and ${cell} with a padding step on the icon)`);
+    }
+    return found;
+  }
   const out = [];
   for (const [where, html] of sources) {
     for (const n of parseTree(html, { docs: true })) {
@@ -1081,6 +1099,7 @@ export function geometryAudit(sources) {
         const bad = n.toks.filter((t) => test(t) && !ok.has(t));
         if (bad.length) out.push([where, k, `${name} ${bad.join(" ")} (contract: ${sortCp(ok).join(" or ") || "none"})`, lab]);
       }
+      if (k === "field box") for (const p of fieldEnds(n)) out.push([where, k, p, lab]);
       const req = REQUIRED[k] ?? "";
       if (req.includes("h") && !n.toks.some(H) && k !== "badge") out.push([where, k, `no height class (contract: ${sortCp(hs).join(" or ")})`, lab]);
       if (["control", "control sm", "control lg", "small control", "field box"].includes(k) && !n.toks.some((t) => /^border(-[0-9])?$/.test(t)))
