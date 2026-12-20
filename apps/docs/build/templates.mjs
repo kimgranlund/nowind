@@ -1415,7 +1415,7 @@ export const LAYOUT_DEMOS = {
 };
 
 export function control_layouts_page() {
-  const link = (href, name) => `<a href="${href}" class="fg-accent-1-11 hover:underline">${name}</a>`;
+  const link = (href, name) => `<a href="${href}" class="fg-accent-1-11 hover:fg-accent-1-12">${name}</a>`;
   const rows = [
     [link("#stacked", "Label above"), "Most forms, and every phone", "<code>flex-col</code>"],
     [link("#beside", "Label beside"), "A wide page of short fields people scan and edit", "<code>sm:grid-cols-3</code>"],
