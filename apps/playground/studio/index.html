@@ -113,14 +113,6 @@
         </div>
         <button type="button" data-one-frame data-inspect disabled aria-pressed="false" title="Pick components (I, or double-click the frame)" class="flex items-center justify-center w-full h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 pressed:bg-accent-1-9 fg-neutral-12 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-cursor-click size-8 p-1.5 -ms-px shrink-0" aria-hidden="true"></i><span class="truncate">Pick components</span></button>
       </div>
-      <section data-checks-panel aria-labelledby="studio-checks-title" hidden class="border-t border-neutral-4">
-        <div class="flex items-baseline gap-3 px-4 py-3 border-b border-neutral-4">
-          <h3 id="studio-checks-title" class="grow text-base font-semibold">Checks</h3>
-          <span data-check-summary class="text-sm fg-neutral-11 tabular-nums"></span>
-        </div>
-        <p data-check-hint class="px-4 pt-3 text-sm fg-neutral-11">Pick a finding to select its component; the chat then fixes only that.</p>
-        <ul data-checks role="list" class="flex flex-col list-none p-0"></ul>
-      </section>
     </div>
   </section>
   <div data-export-note role="status" class="absolute start-4 end-4 z-20 flex justify-center pointer-events-none"></div>
@@ -132,6 +124,15 @@
       <button type="button" data-zoom="in" aria-label="Zoom in (+)" title="Zoom in (+)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-plus size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
       <button type="button" data-zoom="fit" aria-label="Zoom to fit (Shift+1)" title="Zoom to fit (Shift+1)" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-arrows-out size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
       <button type="button" popovertarget="studio-keys" aria-label="Keys" title="Keys" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"><i class="icon ph ph-question size-8 p-1.5 -m-px" aria-hidden="true"></i></button>
+      <button type="button" popovertarget="studio-checks" data-checks-button aria-label="Checks" title="Checks"></button>
+      <div id="studio-checks" data-checks-panel popover aria-labelledby="studio-checks-title" class="anchor-top-center w-72 sm:w-96 max-w-screen max-h-96 overflow-y-auto overscroll-contain p-0 rounded-md border border-neutral-4 bg-neutral-1 shadow-lg select-text">
+        <div class="flex items-baseline gap-3 px-4 py-3 border-b border-neutral-4">
+          <h2 id="studio-checks-title" class="grow text-base font-semibold">Checks</h2>
+          <span data-check-summary class="text-sm fg-neutral-11 tabular-nums"></span>
+        </div>
+        <p data-check-hint class="px-4 pt-3 text-sm fg-neutral-11">Pick a finding to select its component; the chat then fixes only that.</p>
+        <ul data-checks role="list" class="flex flex-col list-none p-0"></ul>
+      </div>
       <div id="studio-keys" popover class="anchor-top-center w-72 sm:w-96 max-w-screen max-h-screen overflow-y-auto overscroll-contain p-4 rounded-md border border-neutral-4 bg-neutral-1 shadow-lg">
         <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm"><dt><kbd class="font-mono">V</kbd></dt><dd class="fg-neutral-11">Move</dd><dt><kbd class="font-mono">H, or hold Space</kbd></dt><dd class="fg-neutral-11">Pan</dd><dt><kbd class="font-mono">F, then click</kbd></dt><dd class="fg-neutral-11">New frame</dd><dt><kbd class="font-mono">Click a frame</kbd></dt><dd class="fg-neutral-11">Select it and its chat</dd><dt><kbd class="font-mono">Double-click, or I</kbd></dt><dd class="fg-neutral-11">Pick components in it</dd><dt><kbd class="font-mono">Shift-click</kbd></dt><dd class="fg-neutral-11">Select several frames, or pick several components</dd><dt><kbd class="font-mono">Escape</kbd></dt><dd class="fg-neutral-11">Up a level, then deselect</dd><dt><kbd class="font-mono">⌘D</kbd></dt><dd class="fg-neutral-11">Duplicate frame</dd><dt><kbd class="font-mono">⌘Z, ⇧⌘Z</kbd></dt><dd class="fg-neutral-11">Previous, next version</dd><dt><kbd class="font-mono">Delete</kbd></dt><dd class="fg-neutral-11">Delete frame</dd><dt><kbd class="font-mono">⌘ or Ctrl + wheel</kbd></dt><dd class="fg-neutral-11">Zoom</dd><dt><kbd class="font-mono">Shift+1, Shift+0</kbd></dt><dd class="fg-neutral-11">Fit all, 100%</dd></dl>
       </div>

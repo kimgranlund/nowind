@@ -22,7 +22,8 @@ const empty = board.querySelector("[data-board-empty]");
 const panel = board.querySelector("[data-checks-panel]");
 const list = panel.querySelector("[data-checks]");
 const summary = panel.querySelector("[data-check-summary]");
-const side = board.querySelector("[data-side]");  // the selection's settings, and one frame's checks under them
+const checksButton = board.querySelector("[data-checks-button]");  // opens the panel; says what the selected frame's checks found
+const side = board.querySelector("[data-side]");  // the selection's settings
 const bars = board.querySelector("[data-bars]");  // the view and the tools, along the board's foot
 const chatEl = board.querySelector("[data-agent-chat]");
 const $ = (s) => document.querySelector(s);
@@ -174,14 +175,24 @@ function check(f, win) {
 
 function showChecks() {
   const f = selected;
-  panel.hidden = !f || !current(f);
-  if (panel.hidden) return;
+  const n = f && current(f) ? f.found?.length || 0 : 0, none = !f || !current(f);
+  const label = none ? "Checks: select a drawn frame" : n ? `Checks: ${n} finding${n === 1 ? "" : "s"}` : "Checks: no findings";
+  checksButton.setAttribute("aria-label", label);
+  checksButton.title = label;
+  checksButton.className = `inline-flex items-center justify-center shrink-0 ${n ? "h-8 ps-0 pe-4" : "size-8 p-0"} rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 fg-neutral-11 hover:fg-accent-1-11 text-base font-medium tabular-nums cursor-pointer`;
+  checksButton.innerHTML = n ? `<i class="icon ph ph-warning fg-warning-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>${n}</span>` : `<i class="icon ph ph-check-circle ${none ? "" : "fg-success-11 "}size-8 p-1.5 -m-px" aria-hidden="true"></i>`;
+  if (none) {
+    summary.textContent = "";
+    panel.querySelector("[data-check-hint]").hidden = true;
+    list.innerHTML = '<li class="px-4 py-3 text-base fg-neutral-11">Select a frame with a drawing in it to see what the checks found.</li>';
+    return;
+  }
   summary.textContent = f.found.length ? `${f.found.length} finding${f.found.length === 1 ? "" : "s"}` : "No findings";
   panel.querySelector("[data-check-hint]").hidden = !f.found.some((x) => x.node);
   const rows = f.found.length ? f.found : [{ kind: "All clear", rule: "", detail: `${f.name} passes the catalog check and the type, geometry and layout audits at ${f.width}px.` }];
   const body = (x) => `<i class="icon ph ${f.found.length ? "ph-warning fg-warning-11" : "ph-check-circle fg-success-11"} shrink-0" aria-hidden="true"></i><span class="min-w-0 break-words"><span class="font-medium">${esc(x.kind)}${x.rule ? ` · ${esc(x.rule)}` : ""}</span> <span class="fg-neutral-11">${esc(x.detail)}</span></span>`;
   list.innerHTML = rows.map((x, i) => `<li class="${i ? "border-t border-neutral-4" : ""}">${x.node
-    ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-accent-1-11 cursor-pointer">${body(x)}</button>`
+    ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line justify-start gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-accent-1-11 cursor-pointer">${body(x)}</button>`
     : `<div class="flex items-first-line gap-2 px-4 py-3 text-base">${body(x)}</div>`}</li>`).join("");
 }
 
@@ -599,7 +610,7 @@ function wheel(dx, dy, ctrl, cx, cy) {
   clearTimeout(saveSoon); saveSoon = setTimeout(save, 300);
 }
 board.addEventListener("wheel", (e) => {
-  if (e.target.closest("[data-agent-chat], [data-side]")) return;
+  if (e.target.closest("[data-agent-chat], [data-side], [popover]")) return;
   e.preventDefault();
   wheel(e.deltaX, e.deltaY, e.ctrlKey || e.metaKey, e.clientX, e.clientY);
 }, { passive: false });
@@ -643,7 +654,9 @@ let tabbed = false;  // whether focus last moved by Tab, not by the pointer: the
 addEventListener("pointerdown", () => { tabbed = false; }, true);
 addEventListener("keydown", (e) => { if (e.key === "Tab") tabbed = true; }, true);
 const pressing = (e) => tabbed && (e.key === "Enter" || e.key === " ") && e.target.closest?.("button, a[href]");
-addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
+// Escape closes an open popup first.
+const closing = (e) => e.key === "Escape" && document.querySelector("[popover]:popover-open");
+addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
 addEventListener("keyup", (e) => { if (e.key === " ") key({ ...fromEvent(e), up: true }); });
 addEventListener("message", (e) => {
   const f = frameOf(e.source);

@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Enter and Space press the studio's buttons.** With a button focused from the keyboard, Enter also turned on picking and Space panned instead.
-- **The design studio's toolbar is split in three.** The tools sit at the canvas's foot, zoom and keys at its bottom left, and a panel on the right holds the selected frame's width, colour mode, tier, versions, copies and checks, with labels. With several frames selected it holds what they share; with none it goes away. Its bar collapses it; on a phone it starts collapsed, and opening it collapses the chat.
+- **The design studio's toolbar is split in three.** The tools sit at the canvas's foot; zoom, checks and keys at its bottom left, where the checks button shows a tick or the number of findings and opens them; and a panel on the right holds the selected frame's width, colour mode, tier, versions and copies, with labels. With several frames selected it holds what they share; with none it goes away. Its bar collapses it; on a phone it starts collapsed, and opening it collapses the chat.
 - **The studio's dots keep their distance.** The grid's dots stay 24 to 48px apart on screen at every zoom, instead of closing up as you zoom out.
 - **The studio's chat panel opens inside the canvas.** A place kept from a larger window could put it below the canvas or off its side. It now stays in view at any size, and goes back to its place when the window grows.
 
