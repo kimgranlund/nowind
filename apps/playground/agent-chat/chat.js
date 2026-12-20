@@ -121,10 +121,14 @@
     t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.user)}" class="self-end max-w-text px-4 py-3 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast"><p class="text-base fg-accent-1-contrast">${esc(text)}</p></div>`);
   };
 
+  // The feed's link to a surface the page's canvas shows.
+  const drewLink = (id) => `<p><button type="button" data-reveal="${esc(id)}" class="${TRIGGER}"><i class="icon ph ph-frame-corners"></i><span>Drew ${esc(id)}: show it</span></button></p>`;
+
   const agentTurn = (t = cur) => {
     t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-4">
       ${session.presentation === "agent" ? '<div data-trace hidden></div>' : ""}
       <div data-text class="flex flex-col gap-3 max-w-text"></div>
+      <div data-notes class="flex flex-col gap-3 max-w-text" hidden></div>
       <div data-surfaces class="grid grid-cols-2 gap-4 w-full max-w-form" hidden></div>
       <div data-actions class="flex flex-wrap items-center gap-1" hidden>
         <button type="button" data-copy-answer class="${GHOST}" aria-label="Copy answer"><i class="icon ph ph-copy"></i></button>
@@ -134,6 +138,8 @@
     const el = t.el.lastElementChild;
     let text = "";
     const notes = [];
+    // Links and errors sit below the prose in their own box, since each piece of the answer draws the prose again.
+    const addNote = (html) => { const box = el.querySelector("[data-notes]"); box.hidden = false; box.insertAdjacentHTML("beforeend", html); };
     // The trace, drawn by the Trace contract: one line that rolls the steps up (the running step's name while it runs,
     // then what the turn did and its time), the steps behind it, each with its facts. A disclosure the reader opened or
     // closed stays that way as the trace redraws.
@@ -181,14 +187,14 @@
         t.failed = true;
         for (const s of steps.values()) if (s.status === "running") steps.set(s.id, { ...s, status: "failed", label: `${s.label} stopped`, brief: "stopped" });
         paint();
-        el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<div role="alert" class="flex items-start gap-3 p-3 rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
+        addNote(`<div role="alert" class="flex items-start gap-3 p-3 rounded-md border border-danger-6 bg-danger-3"><i class="icon ph ph-warning-circle fg-danger-11"></i><p class="text-base fg-danger-11">${esc(message)}</p></div>`); },
       async ui(e) {
         // A page with a canvas (the design studio) draws each surface there, larger, and keeps a link to it in the feed.
         const canvas = document.querySelector("[data-canvas]");
         if (canvas) {
           // The canvas sends the surface as it now stands with each message, so the history keeps only that it was drawn.
           notes.push(`[Drew surface ${e.surfaceId}]`);
-          el.querySelector("[data-text]").insertAdjacentHTML("beforeend", `<p><button type="button" data-reveal="${esc(e.surfaceId)}" class="${TRIGGER}"><i class="icon ph ph-frame-corners"></i><span>Drew ${esc(e.surfaceId)}: show it</span></button></p>`);
+          if (!el.querySelector(`[data-reveal="${CSS.escape(e.surfaceId)}"]`)) addNote(drewLink(e.surfaceId));
           canvas.dispatchEvent(new CustomEvent("nowind:surface", { detail: { thread: t.id, surfaceId: e.surfaceId, messages: e.messages } }));
           return;
         }
@@ -498,14 +504,15 @@
   });
 
   // A thread drawn again from its history (a page that keeps its threads between visits): the user's words without the
-  // context the page added, and the agent's prose without the notes the feed kept for it.
+  // context the page added, and the agent's prose, with the notes the feed kept for it drawn as links again where the page has a canvas.
   const restore = (t, history) => {
     t.history = history.map((m) => ({ ...m }));
     t.el.innerHTML = "";
     for (const m of t.history) {
       if (m.role === "user") { userBubble(m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
-      const prose = m.content.split(/\n\n/).filter((b) => !b.startsWith("[Drew surface")).join("\n\n");
-      t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-3 max-w-text">${md(prose)}</div>`);
+      const blocks = m.content.split(/\n\n/), prose = blocks.filter((b) => !b.startsWith("[Drew surface")).join("\n\n");
+      const drawn = document.querySelector("[data-canvas]") ? new Set(blocks.map((b) => b.match(/^\[Drew surface (.+)\]$/)?.[1]).filter(Boolean)) : [];
+      t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-3 max-w-text">${md(prose)}${[...drawn].map(drewLink).join("")}</div>`);
     }
     if (!t.history.length) empty(t);
   };

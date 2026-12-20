@@ -15,6 +15,7 @@
 - **The lane gate covers more paths and reads its lines strictly.** Component contracts, the pattern, block and widget trees, the contract schemas, the core's fonts, lens and brand example, `packages/components/lib/`, `packages/tools/src/`, `apps/docs/build/templates.mjs` and the checks take at least the standard lane. The body has one `Lane:` line and, on a standard or deep PR, one `Review:` line, each with nothing else on it, so `pass/fail` is not a pass and the template's list of lanes is not a lane.
 - **The lane gate checks that the lane fits the files.** `tooling/checks/lane.mjs` refuses a lane smaller than a changed path takes (`LANE_FLOORS`): deep for the theme's tokens and manifests, the raw palettes and the A2UI kernel, standard for the rest of the A2UI runtime and the generators. It reads a review's commit only as the last word of the `Review:` line, so a date in a model's name is no longer taken for it.
 - **Reviews are back on Fable.** `INSTRUCTIONS.md` drops its temporary paragraph that put reviews on Sonnet 5.5; Fable is available again.
+- **"Show it" links stay.** In the design studio's chat, the link to a frame the agent drew went away when the agent wrote more after it, and when the page was reloaded. An error in an answer stays too.
 
 ## 0.50.0 (2026-12-18)
 
