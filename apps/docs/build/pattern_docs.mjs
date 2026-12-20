@@ -644,7 +644,7 @@ ${feature("ph-text-aa", "Fluid type", "Sizes grow with the screen, without a med
     </div>
   </div>
   <div class="flex flex-col gap-6" role="log" aria-label="Release review messages">
-    <div class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">What changed in this release?</p></div>
+    <div class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base wrap-anywhere fg-accent-1-contrast">What changed in this release?</p></div>
     <div class="flex flex-col gap-4" role="article" aria-label="Agent">
 ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done", "Read the changelog", { note: "0.4 s", detail: "CHANGELOG.md: 14,210 characters", first: true }), trace_step("done", "Wrote 24 words", { note: "1.7 s", detail: "Sonnet 5.5, thinking off\nStopped at the end of its answer", last: true })])}
       <div class="flex flex-col gap-3 max-w-text">
@@ -675,7 +675,7 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
       </div>
       <span id="pat-float-move-help" class="sr-only">Drag the title bar, or use the arrow keys here; Home puts the chat back.</span>
       <div class="flex flex-col gap-4 px-4" role="log" aria-label="Chat messages">
-        <div class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base fg-accent-1-contrast">Which pages changed?</p></div>
+        <div class="self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast" role="article" aria-label="You"><p class="text-base wrap-anywhere fg-accent-1-contrast">Which pages changed?</p></div>
         <p class="text-base" role="article" aria-label="Agent">The component index, the site map and nine new pattern pages.</p>
       </div>
       ${composer({ context: false, ident: "pat-float-composer", flush: true })}

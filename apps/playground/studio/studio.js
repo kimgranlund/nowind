@@ -162,11 +162,15 @@ async function draw(f) {
   f.errors = [];
   win.draw(messages || [], { onAction: (a) => chat.act(f.thread, a, f.surfaceId), onError: (errs) => f.errors.push(...errs) });
   win.inspect(f.inspecting, f.picked);
-  const fit = () => { iframe.style.height = `${Math.max(messages ? 240 : 480, win.document.documentElement.scrollHeight)}px`; };
-  if (!win.fitObserver) (win.fitObserver = new win.ResizeObserver(fit)).observe(win.document.body);
-  fit();
+  // A page is never shorter than its window, so it is measured from the least height, or it could only grow.
+  win.fit = () => {
+    iframe.style.height = `${current(f) ? 240 : 480}px`;
+    iframe.style.height = `${win.document.documentElement.scrollHeight}px`;
+  };
+  if (!win.fitObserver) (win.fitObserver = new win.ResizeObserver(() => win.fit())).observe(win.document.body);
+  win.fit();
   await win.document.fonts.ready;
-  requestAnimationFrame(() => requestAnimationFrame(() => { fit(); check(f, win); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { win.fit(); check(f, win); }));
 }
 
 function check(f, win) {
@@ -630,8 +634,16 @@ board.addEventListener("wheel", (e) => {
 
 // Keys, after Figma: V, H, F for the tools, Space held to pan, I or Enter to pick inside the selected frame, Escape up
 // a level (the pick's parent, then out of picking, then the board), ⌘D duplicate, ⌘Z and ⇧⌘Z versions, Delete, + and −
-// zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing. Keys pressed inside a frame arrive as messages.
-const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+// zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing or in an open list, and Enter and Space press a
+// button or link reached with the keyboard; one that was clicked leaves them to the canvas. Keys pressed inside a frame arrive as messages.
+const typing = (el) => el && (el.isContentEditable || el.closest("input, textarea, select"));
+// Whether focus got where it is by Tab, from inside a frame too, not a press. :focus-visible can't say: a key pressed
+// after a click turns it on.
+let tabbed = false;
+addEventListener("pointerdown", () => { tabbed = false; }, true);
+addEventListener("keydown", (e) => { if (e.key === "Tab") tabbed = true; }, true);
+addEventListener("blur", () => { if (document.activeElement?.tagName === "IFRAME") tabbed = true; });
+const pressing = (e) => tabbed && (e.key === "Enter" || e.key === " ") && e.target.matches?.("button, a, summary");
 async function escape() {
   const f = selected;
   if (f?.inspecting) {
@@ -642,7 +654,7 @@ async function escape() {
 }
 function key(e, prevent = () => {}) {
   const k = e.key.toLowerCase(), mod = e.meta || e.ctrl;
-  if (e.up) { if (e.key === " ") { space = false; setTool(tool); } return; }
+  if (e.up) { if (e.key === " " && space) { space = false; setTool(tool); } return; }
   if (mod) {
     if (k === "d" && selection().length) { prevent(); duplicate(selection()); }
     else if (k === "z" && selected) { prevent(); stepVersion(selected, e.shift ? 1 : -1); }
@@ -655,7 +667,7 @@ function key(e, prevent = () => {}) {
   if (k === "v") setTool("move");
   else if (k === "h") setTool("hand");
   else if (k === "f") setTool("frame");
-  else if ((k === "i" || k === "enter") && selected && current(selected)) setInspect(selected, !selected.inspecting || k === "enter");
+  else if ((k === "i" || k === "enter") && selected && current(selected)) { prevent(); setInspect(selected, !selected.inspecting || k === "enter"); }
   else if ((k === "delete" || k === "backspace") && selection().length) remove(selection());
   else if (k === "escape") escape();
   else if (k === "=" || k === "+") zoomAt(view.z * 1.25);
@@ -664,7 +676,7 @@ function key(e, prevent = () => {}) {
 const fromEvent = (e) => ({ key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey });
 // Escape closes an open popup first.
 const closing = (e) => e.key === "Escape" && document.querySelector("[popover]:popover-open");
-addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
+addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
 addEventListener("keyup", (e) => { if (e.key === " ") key({ ...fromEvent(e), up: true }); });
 addEventListener("message", (e) => {
   const f = frameOf(e.source);
@@ -676,14 +688,19 @@ addEventListener("message", (e) => {
   else if (d?.type === "nowind:canvas-pick" && f === selected) { f.picked = d.ids; f.pickedKinds = d.kinds; paintTarget(); }
 });
 
-// What the bars take from the board's foot, with the gap around them. On a phone the side panel sits right above them,
-// and starts collapsed, so the chat keeps the room over it; there, opening the one collapses the other.
+// What the bars take from the board's foot, with the gap around them. Where the chat and the side panel don't fit side by
+// side (a phone, or a narrow window with large text), the side panel sits right above the bars, and starts collapsed, so
+// the chat keeps the room over it; there, opening the one collapses the other.
 const narrow = matchMedia("(max-width: 639px)");
 const gutter = () => parseFloat(getComputedStyle(bars).insetBlockEnd);
-const foot = () => bars.offsetHeight + 2 * gutter() + (narrow.matches && !side.hidden ? Math.min(side.offsetHeight, board.offsetHeight / 2) + gutter() : 0);
+// The two panels and the gaps around them are 188 units wide (w-96, w-80 and three of 4), and the gutter is 4.
+const tight = () => narrow.matches || board.offsetWidth < 47 * gutter();
+const foot = () => bars.offsetHeight + 2 * gutter() + (tight() && !side.hidden ? Math.min(side.offsetHeight, board.offsetHeight / 2) + gutter() : 0);
+let wasTight = null;
 function placePanels() {
+  if (tight() !== wasTight) { wasTight = tight(); openSide(!wasTight); }
   const gap = gutter(), clear = bars.offsetHeight + 2 * gap;
-  Object.assign(side.style, narrow.matches
+  Object.assign(side.style, tight()
     ? { insetBlockStart: "auto", insetBlockEnd: `${clear}px`, maxBlockSize: "50%" }
     : { insetBlockStart: `${gap}px`, insetBlockEnd: "auto", maxBlockSize: `calc(100% - ${clear + gap}px)` });
   $("[data-export-note]").style.insetBlockEnd = `${clear}px`;
@@ -691,7 +708,7 @@ function placePanels() {
 }
 const sideToggle = $("[data-side-collapse]");
 function openSide(open) {
-  if (open && narrow.matches) openChat(false);
+  if (open && tight()) openChat(false);
   sideToggle.setAttribute("aria-expanded", String(open));
   sideToggle.setAttribute("aria-label", open ? "Collapse settings" : "Expand settings");
   sideToggle.title = open ? "Collapse settings" : "Expand settings";
@@ -700,7 +717,6 @@ function openSide(open) {
   $("[data-side-body]").hidden = !open;
 }
 sideToggle.addEventListener("click", () => openSide(sideToggle.getAttribute("aria-expanded") !== "true"));
-narrow.addEventListener("change", () => openSide(!narrow.matches));
 
 // The chat panel floats: drag it by its title bar; collapse it to the bar. It is as tall as what it holds, up to the
 // tools at the board's foot, where the feed scrolls; never under 240px.
@@ -715,8 +731,7 @@ const capChat = () => {
   chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "4 * var(--spacing)"} - ${foot()}px)`;
 };
 const handle = $("[data-chat-handle]"), collapse = $("[data-chat-collapse]");
-openSide(!narrow.matches);
-capChat();
+placePanels();
 let chatDrag = null;
 handle.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button")) return;
@@ -746,7 +761,7 @@ const chatEnd = () => {
 handle.addEventListener("pointerup", chatEnd);
 handle.addEventListener("pointercancel", chatEnd);
 function openChat(open) {
-  if (open && narrow.matches) openSide(false);
+  if (open && tight()) openSide(false);
   collapse.setAttribute("aria-expanded", String(open));
   collapse.setAttribute("aria-label", open ? "Collapse chat" : "Expand chat");
   collapse.title = open ? "Collapse chat" : "Expand chat";

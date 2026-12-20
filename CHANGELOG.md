@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A long word wraps in a message.** The Message component, the agent chat and the studio break a word or link wider than the bubble instead of letting it run past the edge.
+- **The studio's buttons answer Enter and Space.** One reached with the keyboard is pressed; Enter also started picking components, and Space only panned. After a click, Space still pans. Keys typed in an open list no longer change the tool.
+- **A studio frame gets shorter again.** It kept its tallest height after a step back to a shorter version, or a wider width.
+- **The studio's panels no longer overlap in a narrow window.** Where the chat and the settings don't fit side by side, the settings sit above the tools, as on a phone.
 - **The studio's outlines keep their size at any zoom.** The line around a frame, and the boxes and names of picked components, are drawn at the size they have at 100%, so they read when the board is zoomed out. A name with no room above its box moves inside it, and the checks no longer measure the names with the drawing.
 - **A studio frame is as wide as it says.** Its outline took 4px from the page inside, so a 768 frame drew at 764px, below the `md:` breakpoint.
 - **Your messages sit closer in their bubble.** The Message component, the agent chat and the studio use `px-3 py-2` instead of `px-4 py-3`.
