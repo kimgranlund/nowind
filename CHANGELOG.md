@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The design studio's toolbar is split in three.** The tools sit at the canvas's foot, zoom and keys at its bottom left, and a panel on the right holds the selected frame's width, colour mode, tier, versions, copies and checks, with labels. With several frames selected it holds what they share; with none it goes away. Its bar collapses it, and on a phone it starts collapsed.
+- **The studio's dots keep their distance.** The grid's dots stay 24 to 48px apart on screen at every zoom, instead of closing up as you zoom out.
+- **The studio's chat panel opens inside the canvas.** A place kept from a larger window could put it below the canvas or off its side. It now stays in view at any size, and goes back to its place when the window grows.
+
 ## 1.0.0 (2026-12-19)
 
 - **What 1.0.0 promises.** The README's Stability section says it: every class, variant, attribute, token, export, command and file name of `nowind-ui`, `@nowind-ui/core` and `@nowind-ui/tools` stays until a major release, deprecated first, and so do the `nowind.styles` layer and the tools' functions and flags, while looks may change in a minor with a changelog line. `@nowind-ui/a2ui`, `catalogs`, `components` and `patterns` are marked experimental and may break in a minor. `packages/core/src/names.lock.json` holds the names, as `tokens.lock.json` holds the tokens, and the checks fail a change that drops one early.
