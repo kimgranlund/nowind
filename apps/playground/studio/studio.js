@@ -7,7 +7,7 @@
 // components, and the next message changes only those. Each frame keeps its last versions and can be duplicated: its
 // history is a surface kernel Session (packages/a2ui/src/kernel.js), each version a transaction with its why (what was
 // asked), so undo, redo and the kept history are the kernel's, in the form nowind-surface prints.
-// The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the toolbar), and it
+// The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the view bar), and it
 // is kept in localStorage, threads included, so a reload keeps your frames and their conversations.
 import { loadCatalog } from "../../../packages/a2ui/src/a2ui.js";
 import { render } from "../../../packages/components/lib/render.mjs";
@@ -22,10 +22,14 @@ const empty = board.querySelector("[data-board-empty]");
 const panel = board.querySelector("[data-checks-panel]");
 const list = panel.querySelector("[data-checks]");
 const summary = panel.querySelector("[data-check-summary]");
-const note = panel.querySelector("[data-export-note]");
+const checksButton = board.querySelector("[data-checks-button]");  // opens the panel; says what the selected frame's checks found
+const side = board.querySelector("[data-side]");  // the selection's settings
+const bars = board.querySelector("[data-bars]");  // the view and the tools, along the board's foot
 const chatEl = board.querySelector("[data-agent-chat]");
 const $ = (s) => document.querySelector(s);
 const chatsBox = $("[data-chats]");
+// A short message above the tools, until the next one (an empty one clears it).
+const say = (text) => { $("[data-export-note]").innerHTML = text && `<span class="px-4 py-2 rounded-md border border-neutral-4 bg-neutral-1 shadow-lg text-base">${esc(text)}</span>`; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const KEY = "nowind-studio-board", GAP = 80, ROUNDS = 2, VERSIONS = 10, BOARD = "board";
 const lib = await loadCatalog();
@@ -44,10 +48,10 @@ const selection = () => (selected ? [selected] : group);
 function paintView() {
   world.style.transformOrigin = "0 0";
   world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
-  const step = 24 * view.z;
+  // The dots keep the zoom's multiples of 24 and stay 24 to 48px apart on screen.
+  const step = 24 * 2 ** (((Math.log2(view.z) % 1) + 1) % 1);
   grid.style.backgroundSize = `${step}px ${step}px`;
   grid.style.backgroundPosition = `${view.x}px ${view.y}px`;
-  grid.style.opacity = view.z < 0.2 ? "0" : "";
   $("[data-zoom-level]").textContent = `${Math.round(view.z * 100)}%`;
   for (const f of frames) place(f);
 }
@@ -72,11 +76,11 @@ function fitAll() {
   paintView();
   save();
 }
-// Bring a frame into view at the current zoom, its top a little below the toolbar.
+// Bring a frame into view at the current zoom, its top a little below the board's.
 function reveal(f) {
   const r = board.getBoundingClientRect();
   view.x = r.width / 2 - (f.x + f.width / 2) * view.z;
-  view.y = 120 - f.y * view.z;
+  view.y = 64 - f.y * view.z;
   paintView();
   save();
 }
@@ -171,14 +175,24 @@ function check(f, win) {
 
 function showChecks() {
   const f = selected;
-  panel.hidden = !f || !current(f);
-  if (panel.hidden) return;
+  const n = f && current(f) ? f.found?.length || 0 : 0, none = !f || !current(f);
+  const label = none ? "Checks: select a drawn frame" : n ? `Checks: ${n} finding${n === 1 ? "" : "s"}` : "Checks: no findings";
+  checksButton.setAttribute("aria-label", label);
+  checksButton.title = label;
+  checksButton.className = `inline-flex items-center justify-center shrink-0 ${n ? "h-8 ps-0 pe-4" : "size-8 p-0"} rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 fg-neutral-11 hover:fg-accent-1-11 text-base font-medium tabular-nums cursor-pointer`;
+  checksButton.innerHTML = n ? `<i class="icon ph ph-warning fg-warning-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>${n}</span>` : `<i class="icon ph ph-check-circle ${none ? "" : "fg-success-11 "}size-8 p-1.5 -m-px" aria-hidden="true"></i>`;
+  if (none) {
+    summary.textContent = "";
+    panel.querySelector("[data-check-hint]").hidden = true;
+    list.innerHTML = '<li class="px-4 py-3 text-base fg-neutral-11">Select a frame with a drawing in it to see what the checks found.</li>';
+    return;
+  }
   summary.textContent = f.found.length ? `${f.found.length} finding${f.found.length === 1 ? "" : "s"}` : "No findings";
   panel.querySelector("[data-check-hint]").hidden = !f.found.some((x) => x.node);
   const rows = f.found.length ? f.found : [{ kind: "All clear", rule: "", detail: `${f.name} passes the catalog check and the type, geometry and layout audits at ${f.width}px.` }];
   const body = (x) => `<i class="icon ph ${f.found.length ? "ph-warning fg-warning-11" : "ph-check-circle fg-success-11"} shrink-0" aria-hidden="true"></i><span class="min-w-0 break-words"><span class="font-medium">${esc(x.kind)}${x.rule ? ` · ${esc(x.rule)}` : ""}</span> <span class="fg-neutral-11">${esc(x.detail)}</span></span>`;
   list.innerHTML = rows.map((x, i) => `<li class="${i ? "border-t border-neutral-4" : ""}">${x.node
-    ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-accent-1-11 cursor-pointer">${body(x)}</button>`
+    ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line justify-start gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-accent-1-11 cursor-pointer">${body(x)}</button>`
     : `<div class="flex items-first-line gap-2 px-4 py-3 text-base">${body(x)}</div>`}</li>`).join("");
 }
 
@@ -241,10 +255,13 @@ chatsBox.addEventListener("click", (e) => {
 
 function paintProps() {
   const f = selected;
+  side.hidden = !f && !group.length;
+  $("[data-side-title]").textContent = f ? f.name : `${group.length} frames`;
+  for (const e of side.querySelectorAll("[data-one-frame]")) e.hidden = !f;
+  placePanels();
   for (const c of document.querySelectorAll("[data-frame-props] select, [data-frame-props] button")) c.disabled = f ? c.matches("[data-export], [data-inspect]") && !current(f) : !group.length || c.matches("[data-export], [data-inspect], [data-version]");
   const label = $("[data-version-label]");
   const [n, of] = f ? position(f) : [0, 0];
-  label.hidden = !f || of < 2;
   if (f) {
     $("[data-frame-width]").value = String(f.width);
     $("[data-frame-scheme]").value = f.scheme;
@@ -252,7 +269,7 @@ function paintProps() {
     $("[data-inspect]").setAttribute("aria-pressed", String(f.inspecting));
     $('[data-version="prev"]').disabled = n <= 1;
     $('[data-version="next"]').disabled = n >= of;
-    label.textContent = `v${n} of ${of}`;
+    label.textContent = of ? `${n} of ${of}` : "None yet";
     label.title = f.session?.history.at(-1)?.why || "";
   } else if (group.length) {  // a value they share, or none
     $("[data-inspect]").setAttribute("aria-pressed", "false");
@@ -517,12 +534,12 @@ async function exportFrame(kind) {
   if (!selected || !current(selected)) return;
   const win = await selected.ready;
   const text = kind === "html" ? win.document.querySelector("[data-root]").innerHTML.trim() : JSON.stringify(current(selected), null, 2);
-  try { await navigator.clipboard.writeText(text); note.textContent = kind === "html" ? "Copied the frame's HTML." : "Copied the A2UI messages."; }
-  catch { note.textContent = "The browser refused the clipboard."; }
-  setTimeout(() => { note.textContent = ""; }, 2000);
+  try { await navigator.clipboard.writeText(text); say(kind === "html" ? "Copied the frame's HTML." : "Copied the A2UI messages."); }
+  catch { say("The browser refused the clipboard."); }
+  setTimeout(() => say(""), 2000);
 }
 
-// Tools and the toolbar.
+// The tools, the view and the side panel.
 function setTool(t) {
   tool = t;
   for (const b of document.querySelectorAll("[data-tool]")) b.setAttribute("aria-pressed", String(b.dataset.tool === t));
@@ -550,7 +567,7 @@ const kindOf = (f, id) => current(f)?.find((m) => m.updateComponents)?.updateCom
 let drag = null;
 const shields = (on) => { for (const f of frames) f.el.querySelector("iframe").style.pointerEvents = on ? "none" : ""; };
 board.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("[data-agent-chat], [data-checks-panel], [role=toolbar]")) return;
+  if (e.target.closest("[data-agent-chat], [data-side], [role=toolbar]")) return;
   const frameEl = e.target.closest("[data-frame]"), f = frameEl && frames.find((x) => x.id === Number(frameEl.dataset.frame));
   const pan = tool === "hand" || space || e.button === 1;
   if (pan) drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
@@ -593,7 +610,7 @@ function wheel(dx, dy, ctrl, cx, cy) {
   clearTimeout(saveSoon); saveSoon = setTimeout(save, 300);
 }
 board.addEventListener("wheel", (e) => {
-  if (e.target.closest("[data-agent-chat], [data-checks-panel]")) return;
+  if (e.target.closest("[data-agent-chat], [data-side], [popover]")) return;
   e.preventDefault();
   wheel(e.deltaX, e.deltaY, e.ctrlKey || e.metaKey, e.clientX, e.clientY);
 }, { passive: false });
@@ -632,7 +649,9 @@ function key(e, prevent = () => {}) {
   else if (k === "-") zoomAt(view.z / 1.25);
 }
 const fromEvent = (e) => ({ key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey });
-addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
+// Escape closes an open popup first.
+const closing = (e) => e.key === "Escape" && document.querySelector("[popover]:popover-open");
+addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
 addEventListener("keyup", (e) => { if (e.key === " ") key({ ...fromEvent(e), up: true }); });
 addEventListener("message", (e) => {
   const f = frameOf(e.source);
@@ -644,41 +663,89 @@ addEventListener("message", (e) => {
   else if (d?.type === "nowind:canvas-pick" && f === selected) { f.picked = d.ids; f.pickedKinds = d.kinds; paintTarget(); }
 });
 
+// What the bars take from the board's foot, with the gap around them. On a phone the side panel sits right above them,
+// and starts collapsed, so the chat keeps the room over it; there, opening the one collapses the other.
+const narrow = matchMedia("(max-width: 639px)");
+const gutter = () => parseFloat(getComputedStyle(bars).insetBlockEnd);
+const foot = () => bars.offsetHeight + 2 * gutter() + (narrow.matches && !side.hidden ? Math.min(side.offsetHeight, board.offsetHeight / 2) + gutter() : 0);
+function placePanels() {
+  const gap = gutter(), clear = bars.offsetHeight + 2 * gap;
+  Object.assign(side.style, narrow.matches
+    ? { insetBlockStart: "auto", insetBlockEnd: `${clear}px`, maxBlockSize: "50%" }
+    : { insetBlockStart: `${gap}px`, insetBlockEnd: "auto", maxBlockSize: `calc(100% - ${clear + gap}px)` });
+  $("[data-export-note]").style.insetBlockEnd = `${clear}px`;
+  capChat();
+}
+const sideToggle = $("[data-side-collapse]");
+function openSide(open) {
+  if (open && narrow.matches) openChat(false);
+  sideToggle.setAttribute("aria-expanded", String(open));
+  sideToggle.setAttribute("aria-label", open ? "Collapse settings" : "Expand settings");
+  sideToggle.title = open ? "Collapse settings" : "Expand settings";
+  sideToggle.querySelector("i").classList.toggle("ph-caret-down", open);
+  sideToggle.querySelector("i").classList.toggle("ph-caret-up", !open);
+  $("[data-side-body]").hidden = !open;
+}
+sideToggle.addEventListener("click", () => openSide(sideToggle.getAttribute("aria-expanded") !== "true"));
+narrow.addEventListener("change", () => openSide(!narrow.matches));
+
 // The chat panel floats: drag it by its title bar; collapse it to the bar. It is as tall as what it holds, up to the
-// board's foot (its place from the top, then four units), where the feed scrolls; never under 240px.
-const capChat = () => { chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "20 * var(--spacing)"} - 4 * var(--spacing))`; };
-capChat();
+// tools at the board's foot, where the feed scrolls; never under 240px.
+// chatPlace is where it was last dropped, in px. The panel stays inside the board whatever its size now: the whole width
+// and, unless it is collapsed, at least that 240px, so a place from a larger window opens in view and comes back with it.
+let chatPlace = null;
+const capChat = () => {
+  if (chatPlace) {
+    const { x, y, w } = chatPlace, open = collapse.getAttribute("aria-expanded") === "true";
+    Object.assign(chatEl.style, { insetInlineStart: `clamp(0px, ${x}px, max(0px, 100% - ${w}px))`, insetInlineEnd: "auto", insetBlockStart: `clamp(0px, ${y}px, max(0px, 100% - ${(open ? 240 : 48) + foot()}px))`, inlineSize: `${w}px`, maxInlineSize: "100%" });
+  }
+  chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "4 * var(--spacing)"} - ${foot()}px)`;
+};
 const handle = $("[data-chat-handle]"), collapse = $("[data-chat-collapse]");
+openSide(!narrow.matches);
+capChat();
 let chatDrag = null;
 handle.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button")) return;
   const r = chatEl.getBoundingClientRect(), b = board.getBoundingClientRect();
-  Object.assign(chatEl.style, { insetInlineStart: `${r.left - b.left}px`, insetInlineEnd: "auto", insetBlockStart: `${r.top - b.top}px`, inlineSize: `${r.width}px` });
-  chatDrag = { sx: e.clientX, sy: e.clientY, x: r.left - b.left, y: r.top - b.top };
+  chatDrag = { w: r.width, moved: false, sx: e.clientX, sy: e.clientY, x: r.left - b.left, y: r.top - b.top };
   handle.setPointerCapture(e.pointerId);
   shields(true);
 });
 handle.addEventListener("pointermove", (e) => {
   if (!chatDrag) return;
-  const b = board.getBoundingClientRect();
-  const x = Math.min(Math.max(0, chatDrag.x + e.clientX - chatDrag.sx), b.width - 120), y = Math.min(Math.max(0, chatDrag.y + e.clientY - chatDrag.sy), b.height - 48);
-  chatEl.style.insetInlineStart = `${x}px`;
-  chatEl.style.insetBlockStart = `${y}px`;
+  chatDrag.moved = true;
+  chatPlace = { x: chatDrag.x + e.clientX - chatDrag.sx, y: chatDrag.y + e.clientY - chatDrag.sy, w: chatDrag.w };
   capChat();
 });
-const chatEnd = () => { if (!chatDrag) return; chatDrag = null; shields(false); localStorage.setItem(`${KEY}-chat`, JSON.stringify({ x: chatEl.style.insetInlineStart, y: chatEl.style.insetBlockStart, w: chatEl.style.inlineSize })); };
+const chatEnd = () => {
+  if (!chatDrag) return;
+  const { moved, w } = chatDrag;
+  chatDrag = null;
+  shields(false);
+  if (!moved) return;
+  // Kept where it shows, not where the pointer went past the edge.
+  const r = chatEl.getBoundingClientRect(), b = board.getBoundingClientRect();
+  chatPlace = { x: r.left - b.left, y: r.top - b.top, w };
+  capChat();
+  localStorage.setItem(`${KEY}-chat`, JSON.stringify({ x: `${chatPlace.x}px`, y: `${chatPlace.y}px`, w: `${w}px` }));
+};
 handle.addEventListener("pointerup", chatEnd);
 handle.addEventListener("pointercancel", chatEnd);
-collapse.addEventListener("click", () => {
-  const open = collapse.getAttribute("aria-expanded") === "true";
-  collapse.setAttribute("aria-expanded", String(!open));
-  collapse.setAttribute("aria-label", open ? "Expand chat" : "Collapse chat");
-  collapse.title = open ? "Expand chat" : "Collapse chat";
-  collapse.querySelector("i").classList.replace(open ? "ph-caret-down" : "ph-caret-up", open ? "ph-caret-up" : "ph-caret-down");
-  $("[data-chat-body]").hidden = open;
-});
+function openChat(open) {
+  if (open && narrow.matches) openSide(false);
+  collapse.setAttribute("aria-expanded", String(open));
+  collapse.setAttribute("aria-label", open ? "Collapse chat" : "Expand chat");
+  collapse.title = open ? "Collapse chat" : "Expand chat";
+  collapse.querySelector("i").classList.toggle("ph-caret-down", open);
+  collapse.querySelector("i").classList.toggle("ph-caret-up", !open);
+  $("[data-chat-body]").hidden = !open;
+  capChat();
+}
+collapse.addEventListener("click", () => openChat(collapse.getAttribute("aria-expanded") !== "true"));
 
 let saveFailed = false;
+const saved = () => { if (saveFailed) { saveFailed = false; say(""); } };
 // The board is kept between visits: each frame's place, look, versions and thread, the board's thread, and the view. A
 // thread that was working when the page closed comes back idle. When storage is full, older versions go first.
 function save() {
@@ -687,9 +754,9 @@ function save() {
   const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId, boardId: f.boardId,
     kept: keepVersions(f, versions), history: lean(f.thread) }));
   const state = (versions) => JSON.stringify({ view, board: lean(BOARD), frames: keep(versions) });
-  try { localStorage.setItem(KEY, state(true)); saveFailed = false; return; } catch {}
-  try { localStorage.setItem(KEY, state(false)); saveFailed = false; return; } catch {}
-  if (!saveFailed) { saveFailed = true; note.textContent = "The browser's storage is full, so the board isn't being kept; delete frames you no longer need."; panel.hidden = false; }
+  try { localStorage.setItem(KEY, state(true)); saved(); return; } catch {}
+  try { localStorage.setItem(KEY, state(false)); saved(); return; } catch {}
+  if (!saveFailed) { saveFailed = true; say("The browser's storage is full, so the board isn't being kept; delete frames you no longer need."); }
 }
 try {
   const kept = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -703,8 +770,9 @@ try {
     }
   }
   const c = JSON.parse(localStorage.getItem(`${KEY}-chat`) || "null");
-  if (c?.x) { Object.assign(chatEl.style, { insetInlineStart: c.x, insetInlineEnd: "auto", insetBlockStart: c.y, inlineSize: c.w || "" }); capChat(); }
+  if (c?.x) { chatPlace = { x: parseFloat(c.x) || 0, y: parseFloat(c.y) || 0, w: parseFloat(c.w) || chatEl.offsetWidth }; capChat(); }
 } catch (e) { console.warn("studio: the kept board didn't load", e); }
 empty.hidden = frames.length > 0;
 select(null);
+for (const e of [bars, side, board]) new ResizeObserver(placePanels).observe(e);
 paintView();
