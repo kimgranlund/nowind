@@ -635,7 +635,8 @@ board.addEventListener("wheel", (e) => {
 // Keys, after Figma: V, H, F for the tools, Space held to pan, I or Enter to pick inside the selected frame, Escape up
 // a level (the pick's parent, then out of picking, then the board), ⌘D duplicate, ⌘Z and ⇧⌘Z versions, Delete, + and −
 // zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing or in an open list, and Enter and Space press a
-// button or link reached with the keyboard; one that was clicked leaves them to the canvas. Keys pressed inside a frame arrive as messages.
+// button or link reached with the keyboard; one that was clicked leaves them to the canvas. None under a modal dialog
+// (the search, the site map), which the keys would act behind. Keys pressed inside a frame arrive as messages.
 const typing = (el) => el && (el.isContentEditable || el.closest("input, textarea, select"));
 // Whether focus got where it is by Tab, from inside a frame too, not a press. :focus-visible can't say: a key pressed
 // after a click turns it on.
@@ -676,7 +677,7 @@ function key(e, prevent = () => {}) {
 const fromEvent = (e) => ({ key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey });
 // Escape closes an open popup first.
 const closing = (e) => e.key === "Escape" && document.querySelector("[popover]:popover-open");
-addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
+addEventListener("keydown", (e) => { if (!document.querySelector(":modal") && !typing(document.activeElement) && !closing(e) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
 addEventListener("keyup", (e) => { if (e.key === " ") key({ ...fromEvent(e), up: true }); });
 addEventListener("message", (e) => {
   const f = frameOf(e.source);
@@ -703,6 +704,12 @@ function placePanels() {
   Object.assign(side.style, tight()
     ? { insetBlockStart: "auto", insetBlockEnd: `${clear}px`, maxBlockSize: "50%" }
     : { insetBlockStart: `${gap}px`, insetBlockEnd: "auto", maxBlockSize: `calc(100% - ${clear + gap}px)` });
+  // Above the bars it opens upward, so its bar goes to its foot: the caret stays where it was pressed, and a second press
+  // closes it instead of landing on Delete.
+  side.classList.toggle("flex-col", !tight());
+  side.classList.toggle("flex-col-reverse", tight());
+  sideToggle.parentElement.classList.toggle("border-b", !tight());
+  sideToggle.parentElement.classList.toggle("border-t", tight());
   $("[data-export-note]").style.insetBlockEnd = `${clear}px`;
   capChat();
 }

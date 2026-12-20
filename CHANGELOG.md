@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The studio's frames are harder to delete by accident.** In a narrow window, a double-click on the settings' arrow opened the panel and pressed Delete; the arrow now stays under the pointer. Keys pressed with the search or the site map open no longer reach the canvas behind it.
 - **A long word wraps in a message.** The Message component, the agent chat and the studio break a word or link wider than the bubble instead of letting it run past the edge.
 - **The studio's buttons answer Enter and Space.** One reached with the keyboard is pressed; Enter also started picking components, and Space only panned. After a click, Space still pans. Keys typed in an open list no longer change the tool.
 - **A studio frame gets shorter again.** It kept its tallest height after a step back to a shorter version, or a wider width.
