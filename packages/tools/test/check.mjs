@@ -100,6 +100,15 @@ export function check(root) {
     try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { page = String(e.stdout || ""); }
     if (!/geometryContract/.test(page)) errors.push("packages/tools/src/lint.mjs --page: runs no geometry audit on packages/tools/fixtures/lint/page.html, whose button has no height. Fix: pageLint in packages/tools/src/lint.mjs.");
+    // A field's two ends: each field in fields.html is linted on its own page, and gives the one finding its line expects, or none.
+    const fields = readFileSync(join(root, "packages/tools/fixtures/lint/fields.html"), "utf8").split("\n").filter((l) => l.includes("<input")).map((l) => [l.replace(/\s*<!--.*-->/, "").trim(), /expect: (.*?) -->/.exec(l)?.[1]]);
+    const got = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+      `import { pageLint } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
+      `process.stdout.write(JSON.stringify(${JSON.stringify(fields.map(([l]) => l))}.map((l) => pageLint([{ file: "fields.html", text: l }]).problems)));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
+    if (!fields.some(([, want]) => want) || fields.every(([, want]) => want)) errors.push("packages/tools/fixtures/lint/fields.html: needs fields that pass and fields marked expect:. Fix: the fixture.");
+    fields.forEach(([l, want], i) => {
+      if (want ? got[i].length !== 1 || !got[i][0].includes(want) : got[i].length) errors.push(`packages/tools/src/lint.mjs --page: field ${i + 1} of packages/tools/fixtures/lint/fields.html gives ${got[i].length ? `"${got[i][0].slice(0, 160)}"` : "no finding"}, not ${want ? `"${want}"` : "none"}. Fix: fieldEnds in packages/tools/src/lint.mjs, or the fixture.`);
+    });
   }
   // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
   // package's files uses is kept.
@@ -124,6 +133,8 @@ export function check(root) {
 export const BREAKS = [
   ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "flags the good fixture"],
   ["purge reads a content package as its entry file", "packages/tools/src/purge.mjs", (s) => s.replace("content && bare ? folder() || file()", "content && bare ? file() || folder()"), "a package named as content is read as its entry file alone"],
+  ["lint that passes a field with no side padding", "packages/tools/src/lint.mjs", (s) => s.replace("if (bare(k) && none(", "if (false && bare(k) && none("), 'not "no padding at its start"'],
+  ["lint that passes a field icon with no cell", "packages/tools/src/lint.mjs", (s) => s.replace('&& !k.toks.includes(cell)) found', "&& false) found"), 'not "the icon at its start isn\'t a cell"'],
   ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],

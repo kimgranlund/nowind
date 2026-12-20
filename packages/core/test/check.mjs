@@ -317,6 +317,20 @@ export function check(root) {
     }
   }
 
+  // 4d. Where the README writes a recipe out, it is the recipe's own stack, in any order: the recipes table's rows, and the
+  // Card and Select rows of Patterns. A size is written without what it shares with its base.
+  {
+    const recipes = new Map(JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.recipes.manifest.json"), "utf8")).classes.map((r) => [r.class, r]));
+    const rows = readFileSync(join(root, "README.md"), "utf8").split("\n").filter((l) => l.startsWith("| ")).map((l) => l.split(" | "));
+    const sorted = (xs) => [...new Set(xs)].sort().join(" ");
+    for (const [name, inRow] of [...["btn", "btn-primary", "btn-lg", "field", "card", "textarea", "alert"].map((c) => [c, (cell) => cell.includes(`\`${c}\``)]), ["card", (cell) => cell === "| Card"], ["select", (cell) => cell === "| Select"]]) {
+      const r = recipes.get(name), base = new Set(r?.of ? recipes.get(r.of).recipe.split(" ") : []);
+      const want = r && r.recipe.split(" ").filter((c) => !base.has(c)), row = rows.find(([cell]) => inRow(cell));
+      const spans = row ? [...row.slice(1).join(" | ").matchAll(/`(?:<\w+ class="([^"]+)">|([^`]+))`/g)].map((m) => sorted((m[1] || m[2]).split(" "))) : [];
+      if (!want || !spans.includes(sorted(want))) errors.push(`README.md: the ${row ? row[0].slice(2) : name} row doesn't give the ${name} recipe's stack${want ? `. Fix: write ${want.join(" ")}` : ", which the recipes manifest doesn't hold. Fix: the list in packages/core/test/check.mjs 4d"}.`);
+    }
+  }
+
   // The colour roles are worked out on every scope the geometry is, so a palette set on a scoped region reaches them.
   {
     const scopesOf = (file) => {
@@ -346,6 +360,8 @@ export const BREAKS = [
   ["local Inter Field off src/fonts.css", "packages/core/generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
   ["Inter Field off Inter's baseline", "packages/core/src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["retired class missing from the README", "README.md", (s) => s.replace("| `control-sm` | `h-7 px-3.5` |\n", ""), "From the shorthands doesn't list control-sm"],
+  ["README recipe row off its recipe", "README.md", (s) => s.replace("| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-0` |", "| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |"), "row doesn't give the card recipe's stack"],
+  ["README pattern row off its recipe", "README.md", (s) => s.replace('<select class="select-base h-8 ps-4 pe-0', '<select class="select-base h-8 px-4'), "the Select row doesn't give the select recipe's stack"],
   ["retired class whose replacement doesn't ship", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"h-7 px-3.5"', '"h-7 px-33"'), "the core ships no px-33"],
   ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
   ["bare layer outside nowind", "packages/core/generated/roles.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "packages/core/generated/roles.css: declares a bare @layer styles"],
