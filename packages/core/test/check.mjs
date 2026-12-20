@@ -6,7 +6,8 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { repo, walk, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, walk, CHECKERS, deprecating, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { deprecationErrors } from "../../../tooling/checks/names.mjs";
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
 
@@ -99,16 +100,12 @@ export function tokenInterface(root) {
 function interfaceErrors(root) {
   const { errors, inputs, public: pub, universe: known } = tokenInterface(root);
   const version = JSON.parse(readFileSync(join(root, "packages/core/package.json"), "utf8")).version;
-  const semver = (v) => String(v).split(".").map(Number).reduce((a, n) => a * 1000 + (n || 0), 0);
   if (!existsSync(join(root, LOCK))) return [...errors, `${LOCK}: missing. Fix: node tooling/checks/check.mjs --lock-tokens.`];
   const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
   const gone = new Map((lock.deprecated || []).map((d) => [d.token, d]));
   for (const d of lock.deprecated || []) {
-    if (!d.since || !d.use || !d.removeIn) errors.push(`${LOCK}: the deprecation of ${d.token} lacks since, use or removeIn. Fix: give all three.`);
-    else if (semver(d.removeIn) >= semver("1.0.0") && !/^\d+\.0\.0$/.test(d.removeIn)) errors.push(`${LOCK}: ${d.token} is to be removed in ${d.removeIn}, which is not a major release. Fix: a stable name stays until the next major (README.md, Stability).`);
-    else if (semver(d.removeIn) <= semver(d.since)) errors.push(`${LOCK}: ${d.token} is deprecated in ${d.since} and removed in ${d.removeIn}, so no release warns of it. Fix: remove it in a later major.`);
     if (!lock.inputs.includes(d.token) && !lock.public.includes(d.token)) errors.push(`${LOCK}: deprecates ${d.token}, which the interface never held. Fix: drop the entry.`);
-    if (d.removeIn && semver(version) < semver(d.removeIn) && !known.has(d.token)) errors.push(`${LOCK}: ${d.token} is deprecated until ${d.removeIn}, but the theme no longer declares it (packages/core/package.json is ${version}). Fix: keep it, as an alias of ${d.use || "its replacement"}, until ${d.removeIn}.`);
+    else errors.push(...deprecationErrors(LOCK, d.token, d, (due) => (due ? inputs.has(d.token) || pub.has(d.token) : known.has(d.token)), version));
   }
   for (const [kind, now] of [["inputs", inputs], ["public", pub]]) for (const t of lock[kind]) {
     if (gone.has(t)) continue;
@@ -334,7 +331,9 @@ export function check(root) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["a token to be removed in a minor", "packages/core/src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--F", "since": "1.1.0", "use": "--G", "removeIn": "1.2.0" }]'), "which is not a major release"],
+  ["a token to be removed in a minor", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "1.1.0", use: "--G", removeIn: "1.2.0" }), "which is not a major release"],
+  ["a token removed in an old minor", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.1.0", use: "--max-w-text", removeIn: "0.2.0" })]], null, "--max-w-form is to be removed in 0.2.0, which is not a major release"],
+  ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
@@ -353,8 +352,8 @@ export const BREAKS = [
   ["layer order not nested", "packages/core/dist/nowind.roles.min.css", (s) => s.replace("nowind.utilities.base,", "nowind.base,"), "packages/core/dist/nowind.roles.min.css: doesn't open with Nowind's nested layer order"],
   ["public token removed without a deprecation", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],
   ["input dropped from its manifest's marks", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--F",\n', ""), "input --F disappeared from the interface"],
-  ["deprecated token removed before its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.46.0", "use": "--max-w-text", "removeIn": "999.0.0" }]')]], null, "--max-w-form is deprecated until 999.0.0, but the theme no longer declares it"],
-  ["control: deprecated token removed in its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", (s) => s.replace('"deprecated": []', '"deprecated": [{ "token": "--max-w-form", "since": "0.1.0", "use": "--max-w-text", "removeIn": "0.2.0" }]')],
+  ["deprecated token removed before its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.46.0", use: "--max-w-text", removeIn: "999.0.0" })]], null, "--max-w-form is deprecated until 999.0.0, but"],
+  ["control: deprecated token removed in its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.1.0", use: "--max-w-text", removeIn: "9.0.0" })], ["packages/core/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "9.0.0"')],
     ...["packages/core/generated/nowind.tokens.json", "packages/core/dist/nowind.tokens.json"].map((f) => [f, (s) => { const j = JSON.parse(s); delete j["max-w"].form; return JSON.stringify(j, null, 2) + "\n"; }])], null, "!--max-w-form"],
   ["DTCG token left unresolved", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
   ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],

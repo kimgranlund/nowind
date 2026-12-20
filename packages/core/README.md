@@ -31,4 +31,6 @@ Or link it from a CDN:
 
 Its exports are `nowind-ui`'s but the tools: the purge, the lint and the build plugins are in `@nowind-ui/tools`. Most people install `nowind-ui`, which ships both.
 
+**Stable** from 1.0.0: its names leave only in a major release, deprecated first ([Stability](https://github.com/kimgranlund/nowind#stability)).
+
 Its source is in the [Nowind repository](https://github.com/kimgranlund/nowind) (`packages/core/`); the [README](https://github.com/kimgranlund/nowind#readme) is the full guide and [CHANGELOG.md](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) lists what changed. MIT.

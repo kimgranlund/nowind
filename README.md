@@ -737,10 +737,10 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 | **Stable** | `nowind-ui`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
 | **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
 
-- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; every input and public [token](#the-token-interface); every package export and command, and every file in `dist` (the font files aside), so a CDN link keeps working.
+- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; and the functions and flags of the tools.
 - **Looks may change.** A length, a colour or a shadow behind a name may move in a minor release, with a line in the [changelog](CHANGELOG.md). Pin a version, or keep a screenshot test, where a pixel matters.
-- **Not promised:** internal tokens, the markup and layers inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
-- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold every name, and the checks fail a change that drops one early.
+- **Not promised:** internal tokens, the other layers and the selectors inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
+- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, and what an export path points to, are held by review.
 
 ## Browser support
 
