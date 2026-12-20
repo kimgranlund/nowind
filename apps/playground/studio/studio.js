@@ -108,10 +108,10 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ke
       <span data-frame-badge class="inline-flex items-center gap-1 ms-auto shrink-0 text-sm fg-neutral-11 tabular-nums"></span>
     </div>
     <div data-frame-box aria-current="false" class="relative bg-neutral-1">
-      <iframe src="canvas.html" title="Frame" class="block w-full border-0"></iframe>
+      <div data-frame-edge aria-hidden="true" class="absolute" style="${UNZOOMED}"><div class="absolute border-2" style="inset: -2px"></div></div>
+      <iframe src="canvas.html" title="Frame" class="relative block w-full border-0"></iframe>
       <div data-frame-empty class="absolute inset-0 flex items-center justify-center p-6 text-center text-base fg-neutral-11 pointer-events-none">Empty frame. Select it and say in the chat what goes here.</div>
       <div data-shield class="absolute inset-0"></div>
-      <div data-frame-edge aria-hidden="true" class="absolute pointer-events-none" style="${UNZOOMED}"><div class="absolute border-2" style="inset: -2px"></div></div>
     </div>`;
   world.append(el);
   const frame = { id, key, thread: `frame-${key}`, el, x, y, width, scheme, tier, name: name || `Frame ${id}`, start: null, session: null, messages: null, origin, from, surfaceId, boardId,
@@ -585,7 +585,7 @@ board.addEventListener("pointerdown", (e) => {
   const pan = tool === "hand" || space || e.button === 1;
   if (pan) drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
   else if (f && tool !== "frame") {
-    const onHead = e.target.closest("[data-frame-head]"), onShield = e.target.closest("[data-shield]");
+    const onHead = e.target.closest("[data-frame-head], [data-frame-edge]"), onShield = e.target.closest("[data-shield]");
     const among = group.includes(f);
     if (e.shiftKey) selectAll(selection().includes(f) ? selection().filter((x) => x !== f) : [...selection(), f]);
     else if (!among && selected !== f) select(f);

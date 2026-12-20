@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **The studio's outlines keep their size at any zoom.** The line around a frame, and the boxes and names of picked components, are drawn at the size they have at 100%, so they read when the board is zoomed out. A name with no room above its box moves inside it.
+- **The studio's outlines keep their size at any zoom.** The line around a frame, and the boxes and names of picked components, are drawn at the size they have at 100%, so they read when the board is zoomed out. A name with no room above its box moves inside it, and the checks no longer measure the names with the drawing.
 - **A studio frame is as wide as it says.** Its outline took 4px from the page inside, so a 768 frame drew at 764px, below the `md:` breakpoint.
 - **Your messages sit closer in their bubble.** The Message component, the agent chat and the studio use `px-3 py-2` instead of `px-4 py-3`.
 - **Escape closes the studio's popups first.** With one open, it also deselected the frame.

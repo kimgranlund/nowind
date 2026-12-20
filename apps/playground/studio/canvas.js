@@ -29,7 +29,12 @@ const locate = (where = "") => {
   const el = els.find((e) => e.textContent.trim().replace(/\s+/g, " ").startsWith(m[3].replace(/…$/, "").trim())) || els[0];
   return el?.closest("[data-a2ui-node]")?.dataset.a2uiNode || null;
 };
-window.audit = () => [["type", "nowindRunTypeAudit", "Type"], ["geometry", "nowindRunGeometryAudit", "Geometry"], ["layout", "nowindRunLayoutAudit", "Layout"]]
+// The audits measure the whole page, so the layer of outlines and names leaves it while they run.
+window.audit = () => {
+  layer.remove();
+  try { return audits(); } finally { document.body.append(layer); }
+};
+const audits = () => [["type", "nowindRunTypeAudit", "Type"], ["geometry", "nowindRunGeometryAudit", "Geometry"], ["layout", "nowindRunLayoutAudit", "Layout"]]
   .filter(([, fn]) => typeof window[fn] === "function")
   .map(([id, fn, kind]) => {
     try { return { id, kind, findings: (window[fn]() || []).map((f) => ({ ...f, node: locate(f.where) })) }; }
@@ -62,13 +67,14 @@ const frame = (el, id, kind) => {
   if (kind === "pick") d.innerHTML = `<span class="absolute bottom-full start-0 px-1 bg-accent-1-9 fg-accent-1-contrast text-xs font-medium whitespace-nowrap">${label(id).replace(/[&<>]/g, "")}</span>`;
   layer.append(d);
   // The label sits above the box from its left edge; inside it with no room there, and slid back where it would
-  // pass the page's edge. One wider than the page at this zoom is left out.
+  // pass the page's edge. One the page can't hold at this zoom is left out.
   const name = d.firstElementChild;
   if (!name) return;
   if ((r.top + scrollY) * zoom < name.offsetHeight) name.classList.replace("bottom-full", "top-0");
   const past = name.getBoundingClientRect().right - innerWidth;
   if (past > 0) name.style.left = `${-past * zoom}px`;
-  if (name.getBoundingClientRect().left < 0) name.remove();
+  const at = name.getBoundingClientRect();
+  if (at.left < 0 || at.bottom > innerHeight + 1) name.remove();
 };
 let hover = null;
 function paintPicked() {
