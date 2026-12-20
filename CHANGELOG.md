@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A finished answer no longer moves the keyboard.** In the studio and the agent chat, the message box took the focus back when an answer ended, even if you had clicked the canvas since. It now takes it when you send or stop.
 - **The studio's canvas takes the keys when you click it.** After typing in the chat or using a list such as Insert, a click on a frame's name or the empty canvas left the keyboard there, so H, Space and Delete went to the field.
 - **The studio works better in Safari.** A trackpad pinch zooms the canvas instead of the page, and the icons beside a frame's name keep their size when the board is zoomed.
 - **The studio's frames are harder to delete by accident.** In a narrow window, a double-click on the settings' arrow opened the panel and pressed Delete; the arrow now stays under the pointer. Keys pressed with the search or the site map open no longer reach the canvas behind it.
