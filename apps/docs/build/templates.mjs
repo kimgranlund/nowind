@@ -62,7 +62,7 @@ export const GROUP_ORDER = [...new Set(COMPONENTS.map((c) => c["group"]))];
 export const BY_GROUP = sorted(COMPONENTS, (c) => GROUP_ORDER.indexOf(c["group"]));
 export const SECTIONS = [
     ["Docs", [["docs/docs-home.html", "Overview"], ["docs/guide.html", "Guide"], ["docs/colour.html", "Colour"],
-              ["docs/type-space.html", "Type and space"], ["docs/states.html", "States and variants"],
+              ["docs/type-space.html", "Type and space"], ["docs/control-layouts.html", "Control layouts"], ["docs/states.html", "States and variants"],
               ["docs/materials.html", "Materials"], ["docs/reference.html", "Reference"], ["docs/resets.html", "Resets"], ["docs/recipes.html", "Recipes"],
               ["docs/changelog.html", "Changelog"], ["docs/index.html", "Templates"]]],
     ["Components", [...[["docs/components-index.html", "All components"], ["components.html", "Showcase"]], ...BY_GROUP.map((c) => [`docs/c-${c["slug"]}.html`, c["name"]])]],
@@ -82,7 +82,7 @@ export function site_file(path) {
 }
 export const ORDER = SECTIONS.flatMap(([_, pages]) => pages.map(([path, _]) => path));
 export const LABELS = Object.fromEntries(SECTIONS.flatMap(([_, pages]) => [...pages]));
-export const TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/states.html": "States and variants",
+export const TITLES = {"docs/colour.html": "Colour", "docs/type-space.html": "Type and space", "docs/control-layouts.html": "Control layouts", "docs/states.html": "States and variants",
           "docs/materials.html": "Materials", "docs/recipes.html": "Recipes", "docs/resets.html": "Resets", "docs/docs-home.html": "Overview", "docs/guide.html": "Page layout", "docs/reference.html": "Page grid and shell",
           "docs/changelog.html": "Changelog", "docs/index.html": "About these templates", "docs/components-index.html": "Components",
           "components.html": "Showcase", "specimen.html": "Specimen", "utilities.html": "Utilities demo",
@@ -1149,38 +1149,31 @@ export const MATERIAL_DEMOS = {
 };
 
 export const RECIPE_DEMOS = [
-    ["buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>.",
+    ["buttons", "Buttons", "<code>btn</code> takes a tone; <code>icon-btn</code> holds one icon and an <code>aria-label</code>. A leading icon is a cell as tall as the button: add <code>ps-0</code> to the button and <code>size-8 p-1.5 -ms-px</code> to the icon.",
      `<div class="flex flex-wrap gap-3">
-  <button class="btn btn-primary"><i class="icon ph ph-check"></i><span>Save</span></button>
+  <button class="btn btn-primary ps-0"><i class="icon ph ph-check size-8 p-1.5 -ms-px"></i><span>Save</span></button>
   <button class="btn btn-secondary"><span>Cancel</span></button>
   <button class="btn btn-soft"><span>Soft</span></button>
   <button class="btn btn-ghost"><span>Ghost</span></button>
-  <button class="btn btn-danger"><i class="icon ph ph-trash"></i><span>Delete</span></button>
+  <button class="btn btn-danger ps-0"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
   <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
 </div>`],
     ["sizes", "Sizes", "A size goes with its base class: <code>btn btn-lg</code>, <code>icon-btn icon-btn-lg</code>, <code>field field-lg</code>. Medium is the base on its own. Each takes <code>sm</code> and <code>lg</code>: the base scaled by its height (28 and 36px at a 16px base), padding, icon box and corner included.",
      `<div class="flex flex-col gap-6">
-  <div role="toolbar" aria-label="Format" class="inline-flex self-start items-center gap-2 p-inset rounded-sm border border-neutral-5 bg-neutral-1">
-    <button class="btn btn-xs btn-ghost"><span>Bold</span></button>
-    <button class="icon-btn icon-btn-xs btn-ghost" aria-label="Italic"><i class="icon ph ph-text-italic p-0.5"></i></button>
-  </div>
   <div class="flex flex-wrap items-center gap-3">
     <button class="btn btn-sm btn-secondary"><span>Small</span></button>
     <button class="btn btn-secondary"><span>Medium</span></button>
     <button class="btn btn-lg btn-secondary"><span>Large</span></button>
-    <button class="btn btn-xl btn-primary"><span>Extra large</span></button>
   </div>
   <div class="flex flex-wrap items-center gap-3">
     <button class="icon-btn icon-btn-sm btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
     <button class="icon-btn btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
     <button class="icon-btn icon-btn-lg btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
-    <button class="icon-btn icon-btn-xl btn-secondary" aria-label="Settings"><i class="icon ph ph-gear"></i></button>
   </div>
   <div class="flex flex-col gap-3 max-w-form">
-    <div class="field field-sm"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>
-    <div class="field"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>
-    <div class="field field-lg"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>
-    <div class="field field-xl"><input aria-label="Extra large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Extra large"></div>
+    <div class="field field-sm px-3.5"><input aria-label="Small" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Small"></div>
+    <div class="field px-4"><input aria-label="Medium" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Medium"></div>
+    <div class="field field-lg px-4.5"><input aria-label="Large" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="Large"></div>
   </div>
 </div>`],
     ["small", "Segments", "<code>segment</code> sits only inside a <code>segmented</code> group.",
@@ -1191,12 +1184,12 @@ export const RECIPE_DEMOS = [
     <button class="segment" aria-pressed="false"><span>Month</span></button>
   </div>
 </div>`],
-    ["fields", "Fields and badges", "<code>field</code> is the box; the input inside stays bare. Wrap a badge's text in a <code>span</code>.",
+    ["fields", "Fields and badges", "<code>field</code> is the box; the input inside stays bare. Give the box its side padding: <code>px-4</code> around text, <code>ps-0 pe-4</code> with a leading icon cell. Wrap a badge's text in a <code>span</code>.",
      `<div class="flex flex-col gap-6 max-w-form">
   <div class="flex flex-col gap-2">
     <label for="cv-email" class="text-sm font-medium">Email</label>
-    <div class="field">
-      <i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i>
+    <div class="field ps-0 pe-4">
+      <i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
       <input id="cv-email" type="email" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" placeholder="ada@example.com">
     </div>
   </div>
@@ -1209,10 +1202,12 @@ export const RECIPE_DEMOS = [
   </div>
 </div>`],
     ["cards", "Cards", "<code>card</code> pads and rounds; lay its content out with utilities.",
-     `<div class="card flex flex-col gap-3 max-w-form">
-  <h3 class="text-lg font-semibold">Weekly report</h3>
-  <p class="fg-neutral-11">Six pages changed and two components were added.</p>
-  <div class="flex gap-3 pt-3">
+     `<div class="card space-y-4 max-w-form">
+  <div class="space-y-1">
+    <h3 class="text-lg font-semibold">Weekly report</h3>
+    <p class="fg-neutral-11">Six pages changed and two components were added.</p>
+  </div>
+  <div class="flex gap-3">
     <button class="btn btn-primary"><span>Open</span></button>
     <button class="btn btn-ghost"><span>Later</span></button>
   </div>
@@ -1360,6 +1355,89 @@ export function states_page() {
   return doc_page("states.html", "States and variants", art);
 }
 
+// ---------------------------------------------------------------- control layouts
+// Where a control's label goes. The same two fields are stacked, then side by side, so the two can be compared.
+const _FIELD = "flex items-center h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
+const _INPUT = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12";
+const _SELECT = "select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base";
+const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer";
+const _ZONES = "<option>Europe/Helsinki</option><option>Europe/London</option><option>America/New_York</option>";
+export const LAYOUT_DEMOS = {
+    "stacked": `<div class="flex flex-col gap-6 max-w-form">
+  <div class="flex flex-col gap-2">
+    <label for="lay-name" class="text-sm font-semibold">Full name</label>
+    <div class="${_FIELD}"><input id="lay-name" class="${_INPUT}" autocomplete="name" aria-describedby="lay-name-help"></div>
+    <span id="lay-name-help" class="text-sm fg-neutral-11">Shown on your profile.</span>
+  </div>
+  <div class="flex flex-col gap-2">
+    <label for="lay-zone" class="text-sm font-semibold">Time zone</label>
+    <select id="lay-zone" class="${_SELECT} w-full">${_ZONES}</select>
+  </div>
+</div>`,
+    "beside": `<div class="flex flex-col gap-6 max-w-form">
+  <div class="grid grid-cols-1 sm:grid-cols-3 sm:items-baseline gap-x-6 gap-y-2">
+    <label for="lay-name-2" class="text-sm font-semibold">Full name</label>
+    <div class="flex flex-col gap-2 sm:col-span-2">
+      <div class="${_FIELD}"><input id="lay-name-2" class="${_INPUT}" autocomplete="name" aria-describedby="lay-name-2-help"></div>
+      <span id="lay-name-2-help" class="text-sm fg-neutral-11">Shown on your profile.</span>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-3 sm:items-baseline gap-x-6 gap-y-2">
+    <label for="lay-zone-2" class="text-sm font-semibold">Time zone</label>
+    <select id="lay-zone-2" class="${_SELECT} w-full sm:col-span-2">${_ZONES}</select>
+  </div>
+</div>`,
+    "inline": `<div class="flex flex-col gap-6">
+  <div class="flex flex-col gap-3">
+    <label class="inline-flex items-center gap-3 w-fit text-base cursor-pointer"><input type="checkbox" checked> Product updates</label>
+    <label class="inline-flex items-center gap-3 w-fit text-base cursor-pointer"><input type="checkbox"> Weekly summary</label>
+  </div>
+  <div class="flex items-center gap-3">
+    <label for="lay-sort" class="text-sm font-semibold">Sort by</label>
+    <select id="lay-sort" class="${_SELECT} w-fit"><option>Newest</option><option>Oldest</option><option>Name</option></select>
+  </div>
+</div>`,
+    "row": `<div class="flex flex-wrap items-center gap-4">
+  <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
+  <select class="${_SELECT} w-fit" aria-label="Status"><option>Any status</option><option>Active</option><option>Archived</option></select>
+  <button type="button" class="${_BUTTON}"><span>Export</span></button>
+</div>`,
+    "columns": `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6 max-w-form">
+  <div class="flex flex-col gap-2 min-w-0">
+    <label for="lay-code" class="text-sm font-semibold">Postcode</label>
+    <div class="${_FIELD}"><input id="lay-code" class="${_INPUT}" autocomplete="postal-code"></div>
+  </div>
+  <div class="flex flex-col gap-2 min-w-0">
+    <label for="lay-city" class="text-sm font-semibold">City</label>
+    <div class="${_FIELD}"><input id="lay-city" class="${_INPUT}" autocomplete="address-level2"></div>
+  </div>
+</div>`,
+};
+
+export function control_layouts_page() {
+  const link = (href, name) => `<a href="${href}" class="fg-accent-1-11 hover:underline">${name}</a>`;
+  const rows = [
+    [link("#stacked", "Label above"), "Most forms, and every phone", "<code>flex-col</code>"],
+    [link("#beside", "Label beside"), "A wide page of short fields people scan and edit", "<code>sm:grid-cols-3</code>"],
+    [link("#inline", "Inline"), "A checkbox, radio or switch, or one short control in a bar", "<code>items-center</code>"],
+    [link("#settings", "Text and control at opposite ends"), "Settings that need a line of explanation", "<code>sm:flex-row</code>"],
+    [link("#row", "Controls in a row"), "Search, filters and actions above a list", "<code>flex-wrap</code>"],
+    [link("#columns", "Fields in columns"), "Short fields that belong together", "<code>sm:grid-cols-2</code>"],
+  ];
+  const settings = PATTERNS.find((x) => x["slug"] === "settings-section")["html"];
+  const art = [
+        page_head("Docs", "Control layouts", "Where a control sits beside its label and beside other controls. There is no layout class or attribute: each layout is a few flex or grid utilities around the same control. Start with the label above, and change it only for a reason below."),
+        section("choose", "Which to use", table(["Layout", "When", "Key class"], rows), p("Use one layout within a form. A form that mixes labels above and labels beside gives the eye no line to follow. Checkboxes and switches keep their inline label in any of them.")),
+        section("stacked", "Label above", p(`The default. The label, the control and its help text read down one edge, long labels and translations fit, and nothing changes on a phone. <code>gap-2</code> holds a field together and <code>gap-6</code> separates it from the next. More in ${link("c-text-field.html", "Text field")}.`), ...live("stacked.html", LAYOUT_DEMOS["stacked"])),
+        section("beside", "Label beside", p("The same two fields, with the labels in a column of their own from 640px up. It takes less height, but short labels leave a gap to cross and long ones wrap. <code>sm:items-baseline</code> lines each label up with the text in its control, even with help text underneath. Below 640px the label moves back above."), ...live("beside.html", LAYOUT_DEMOS["beside"])),
+        section("inline", "Inline", p(`The label and the control share one line. A checkbox, radio or switch goes inside its <code>label</code>, so the text is part of the target. A short select in a bar takes its label before it. More in ${link("c-form-controls.html", "Checkbox, radio and switch")} and ${link("c-choice-group.html", "Choice group")}.`), ...live("inline.html", LAYOUT_DEMOS["inline"])),
+        section("settings", "Text and control at opposite ends", p(`Each row says what a setting does at the start and holds its control at the end, with a rule between rows. On a phone the row stacks. The text is not a <code>label</code> here, so name each control with <code>aria-label</code>. More in ${link("p-settings-section.html", "Settings section")}.`), ...live("settings.html", settings)),
+        section("row", "Controls in a row", p(`Controls side by side with no visible label. The search takes the free width (<code>grow min-w-0</code>), the rest keep their own, and <code>flex-wrap</code> moves them to a second line when they run out of room. A placeholder is not a name: give each field and select an <code>aria-label</code>. More in ${link("p-filter-bar.html", "Filter bar")}.`), ...live("row.html", LAYOUT_DEMOS["row"])),
+        section("columns", "Fields in columns", p("Two short fields that are read as one thing, such as a postcode and a city, share a row from 640px up. Each keeps its label above. Keep unrelated fields in one column, so nobody misses one."), ...live("columns.html", LAYOUT_DEMOS["columns"])),
+    ].join("\n        ");
+  return doc_page("control-layouts.html", "Control layouts", art);
+}
+
 export function materials_page() {
   const mm = _m("packages/core/generated/theme/theme.materials.manifest.json");
   const rows = Object.entries(mm["materials"]).map(([k, v]) => [`<code>material-${k}</code>`, E(v)]);
@@ -1500,7 +1578,7 @@ export function main() {
   mkdirSync(OUT, { recursive: true });
   const files = {"guide.html": guide(), "reference.html": reference(), "changelog.html": changelog(),
              "docs-home.html": docs_home(), "index.html": index(), "components-index.html": components_index(), "patterns-index.html": patterns_index(), "blocks-index.html": blocks_index(), "widgets-index.html": widgets_index(), "classes.html": classes_page(), "roles.html": classes_page(true),
-             "colour.html": colour_page(), "type-space.html": type_space_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page()};
+             "colour.html": colour_page(), "type-space.html": type_space_page(), "control-layouts.html": control_layouts_page(), "states.html": states_page(), "materials.html": materials_page(), "recipes.html": recipes_page(), "resets.html": resets_page()};
   Object.assign(files, Object.fromEntries(COMPONENTS.map((c) => [`c-${c["slug"]}.html`, component_page(c)])));
   Object.assign(files, Object.fromEntries(PATTERNS.map((x) => [`p-${x["slug"]}.html`, component_page(x, "p")])));
   Object.assign(files, Object.fromEntries(BLOCKS.map((x) => [`b-${x["slug"]}.html`, component_page(x, "b")])));
@@ -1612,6 +1690,8 @@ function showcase_sections() {
 export function example_sources() {
   const out = ITEMS.flatMap(([c, _, src]) => [{ id: "example", html: c["html"] }, ...(c["examples"] ?? [])].map((x) => [`${src} ${c["slug"]} ${x["id"]}`, x["html"]]));
   out.push(...["breakpoints", "containers"].map((k) => [`apps/docs/build/templates.mjs states ${k}`, STATE_DEMOS[k]]));
+  out.push(...RECIPE_DEMOS.map(([k, _, __, html_]) => [`apps/docs/build/templates.mjs recipes ${k}`, expandRecipes(html_)]));
+  out.push(...Object.entries(LAYOUT_DEMOS).map(([k, v]) => [`apps/docs/build/templates.mjs layouts ${k}`, v]));
   out.push(...showcase_sections());
   return out;
 }
@@ -1635,6 +1715,7 @@ export function lint_examples() {
         }
       }
     }
+    for (const [k, h] of Object.entries(LAYOUT_DEMOS)) errors.push(...markupRules(h, `apps/docs/build/templates.mjs layouts ${k}`, { examples: true }));
     for (const [w, h] of showcase_sections()) errors.push(...markupRules(h, w, { examples: true }));
   }
   const sources = example_sources();
@@ -1644,6 +1725,8 @@ export function lint_examples() {
   // Every class an example, a hand page or a material demo names is in the bundle, or in a pack its page links.
   const hand = ["components.html", "utilities.html"].map((n) => [`apps/docs/${n}`, readFileSync(site_file(n), "utf8")]);
   hand.push(...Object.entries(MATERIAL_DEMOS).map(([k, v]) => [`apps/docs/docs/materials.html ${k}`, v])); // role demos: only the class names are checked here
+  // The recipes page links that pack, so its demos may name any recipe, but only one that exists (an unknown one stays
+  // unexpanded, and fails here).
   for (const [w, h] of [...sources, ...hand]) {
     for (const t of sorted(new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1]))))) {
       const pk = classHome(t);

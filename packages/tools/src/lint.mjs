@@ -87,6 +87,7 @@ function data() {
   DATA = {
     props, box, defined, steps, retired: retired?.classes || {},
     recipes: new Map(recipes.map((r) => [r.class, split(r.recipe)])),
+    replaces: new Map(recipes.filter((r) => r.replaces).map((r) => [r.class, { of: r.of, classes: new Set(split(r.replaces)) }])),
     packs: { roles: new Set(packs.roles), recipes: new Set(recipes.map((r) => r.class)) },
   };
   return DATA;
@@ -363,18 +364,21 @@ export function namedToNumeric(body) {
   return body.replace(/class="([^"]*)"/g, (_, c) => `class="${c.replace(pat, (m, a, _d, s) => `${a}-${String(Number(steps.get(s)) * 4)}`)}"`);
 }
 
-// Each recipe becomes the stack it stands for; the author's own utility wins where both set a property.
+// Each recipe becomes the stack it stands for; the author's own utility wins where both set a property,
+// and a size (btn-sm) takes the place of the size classes of the base it is written with (btn).
 export function expandRecipes(html) {
-  const { recipes, box } = data();
+  const { recipes, replaces, box } = data();
   const base = (t) => t.replace(/^\?/, "");
   return html.replace(/class="([^"]*)"/g, (_, c) => {
     const toks = split(c);
     const own = toks.filter((t) => !recipes.has(base(t)));
     const owned = new Set(own.filter((t) => !t.includes(":")).flatMap((t) => [...(box.get(t) || [])]));
     const expanded = [];
+    const sizes = toks.map((t) => replaces.get(base(t))).filter(Boolean);
     for (const t of toks) {
       const pre = t.startsWith("?") ? "?" : "";
       for (const r of recipes.get(base(t)) || []) {
+        if (sizes.some((z) => z.of === base(t) && z.classes.has(r))) continue;
         const rr = pre + r;
         if (!expanded.includes(rr) && !own.includes(rr) && !(!r.includes(":") && meets(box.get(r) || [], owned))) expanded.push(rr);
       }
