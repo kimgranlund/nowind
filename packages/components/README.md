@@ -1,5 +1,7 @@
 # @nowind-ui/components
 
+> **Experimental.** This package may break in a minor release; the [changelog](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) says what changed. Pin an exact version. The CSS it draws with, `nowind-ui`, is stable ([Stability](https://github.com/kimgranlund/nowind#stability)).
+
 [Nowind](https://kimgranlund.github.io/nowind/)'s component contracts as data: what each component accepts (its props) and renders (its parts, with a class set per variant), with the JSON Schemas they pass and the modules that draw them. No dependencies.
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@0.50.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@0.50.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.

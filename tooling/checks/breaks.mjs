@@ -20,7 +20,7 @@ export const walk = (dir) => readdirSync(dir).flatMap((n) => {
 });
 
 // The files the checks are made of: a change to any runs every break under --since.
-export const CHECKERS = ["tooling/checks/check.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.mjs", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/components/lib/icons.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs",
+export const CHECKERS = ["tooling/checks/check.mjs", "tooling/checks/names.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.mjs", "packages/tools/src/lint.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/components/lib/icons.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/plugins.mjs",
   "tooling/checks/breaks.mjs", "tooling/build/packages.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", "tooling/checks/lane.mjs", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
 
 // The built files are ignored, so a fresh checkout has none until it builds.
@@ -154,3 +154,6 @@ export async function main(suite, argv = process.argv) {
     process.exitCode = errors.length ? 1 : 0;
   }
 }
+
+// A break's mutation that adds a deprecation entry to a lock, whatever the lock already deprecates.
+export const deprecating = (entry) => (s) => { const lock = JSON.parse(s); lock.deprecated.push(entry); return JSON.stringify(lock, null, 2) + "\n"; };

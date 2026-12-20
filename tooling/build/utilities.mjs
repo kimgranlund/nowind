@@ -180,7 +180,6 @@ for (const f of ["body", "heading", "display", "mono"]) add(`font-${f}`, `font-f
 add("font-control", "font-family: var(--font-control)");
 add("font-sans", "font-family: var(--font-body); font-feature-settings: var(--font-body--font-feature-settings); font-variation-settings: var(--font-body--font-variation-settings)");
 for (const l of ["none", "tight", "snug", "normal", "relaxed"]) add(`leading-${l}`, `--_leading: var(--leading-${l}); line-height: var(--leading-${l})`);
-// Each tracking also records its value, so a control's label can take back the letter-space after its last letter.
 for (const t of ["tight", "normal", "wide", "widest"]) add(`tracking-${t}`, `letter-spacing: var(--tracking-${t})`);
 add("uppercase", "text-transform: uppercase");
 add("lowercase", "text-transform: lowercase");

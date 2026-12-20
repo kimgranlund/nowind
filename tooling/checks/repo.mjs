@@ -10,13 +10,18 @@ import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
-import { repo, CHECKERS, builtErrors, isMain, main } from "./breaks.mjs";
+import { NAMES, nameErrors } from "./names.mjs";
+import { repo, CHECKERS, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
 export function check(root, { twice = false } = {}) {
   // Every check reads the built files, so an unbuilt tree stops here.
   const built = builtErrors(root);
   if (built.length) return built;
   const errors = [];
+  // 0a. The stable names hold (README.md, Stability): no released class, variant, export, shipped file or command of the
+  // stable packages disappears without a deprecation entry.
+  errors.push(...nameErrors(root));
+
   // 0b. The packs: the core (reset, defaults, packages/core/generated/nowind.css) names no class the roles pack ships, so a page
   // that links only the core carries no rule for a class it can't use; and nothing sits directly in @layer nowind.utilities,
   // where it would beat every sublayer. Every height on the control ladder trims its label and counts as a control in
@@ -372,6 +377,23 @@ export function check(root, { twice = false } = {}) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["a class gone without a deprecation", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"'), "class h-7 (core) disappeared without a deprecation entry"],
+  ["a variant gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll(".hover\\:bg-neutral-4", ".hover\\:bg-neutral-4x"), "class hover:bg-neutral-4 disappeared without a deprecation entry"],
+  ["an export gone without a deprecation", "packages/nowind-ui/package.json", (s) => s.replace('    "./all.css": "./dist/nowind.all.min.css",\n', ""), "export nowind-ui ./all.css disappeared without a deprecation entry"],
+  ["a new class the lock doesn't hold", NAMES, (s) => s.replace(/\n\s*"h-7": "[^"]*",/, ""), "doesn't hold class h-7 (core)"],
+  ["a deprecated class dropped early", [[NAMES, deprecating({ kind: "class", name: "h-7", since: "1.1.0", use: "h-8", removeIn: "9.0.0" })], ["packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"')]], null, "class h-7 is deprecated until 9.0.0, but"],
+  ["a name deprecated in the release that removes it", NAMES, deprecating({ kind: "class", name: "h-7", since: "2.0.0", use: "h-8", removeIn: "2.0.0" }), "so no release warns of it"],
+  ["a deprecated class's variant dropped early", [[NAMES, deprecating({ kind: "class", name: "bg-neutral-4", since: "1.1.0", use: "bg-neutral-5", removeIn: "9.0.0" })], ["packages/core/dist/nowind.min.css", (s) => s.replaceAll(".hover\\:bg-neutral-4", ".hover\\:bg-neutral-4x")]], null, "class hover:bg-neutral-4 disappeared without a deprecation entry"],
+  ["a theme class gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll(".prose", ".prosex"), "class prose (core) disappeared without a deprecation entry"],
+  ["an attribute gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll("[data-tone", "[data-tonex"), "attribute data-tone disappeared without a deprecation entry"],
+  ["a file gone without a deprecation", NAMES, (s) => s.replace('"dist/nowind.all.min.css"', '"dist/nowind.gone.min.css"'), "dist/nowind.gone.min.css disappeared without a deprecation entry"],
+  ["a command gone without a deprecation", NAMES, (s) => s.replace('"nowind-lint"', '"nowind-gone"'), "nowind-gone disappeared without a deprecation entry"],
+  ["a deprecation of a name never held", NAMES, deprecating({ kind: "class", name: "h-nowhere", since: "1.1.0", use: "h-8", removeIn: "9.0.0" }), "deprecates class h-nowhere, which the lock never held"],
+  ["a deprecation without its replacement", NAMES, deprecating({ kind: "class", name: "h-7", since: "1.1.0", removeIn: "9.0.0" }), "the deprecation of class h-7 lacks since, use or removeIn"],
+  ["a deprecated class that outlives its major", [[NAMES, deprecating({ kind: "class", name: "h-7", since: "1.1.0", use: "h-8", removeIn: "9.0.0" })], ["packages/core/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "9.0.0"')]], null, "class h-7 was to be removed in 9.0.0, and 9.0.0 still ships it"],
+  ["a deprecation since no release", NAMES, deprecating({ kind: "class", name: "h-7", since: "soon", use: "h-8", removeIn: "9.0.0" }), "class h-7 is deprecated in soon, which is not a release"],
+  ["control: a deprecated class gone in its major", [[NAMES, deprecating({ kind: "class", name: "h-7", since: "1.1.0", use: "h-8", removeIn: "9.0.0" })], ["packages/core/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "9.0.0"')], ["packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"')]], null, "!class h-7 "],
+  ["a name to be removed in a minor", NAMES, deprecating({ kind: "class", name: "h-7", since: "1.1.0", use: "h-8", removeIn: "1.2.0" }), "which is not a major release"],
   ["a self-test key with a skip list of its own", "tooling/checks/breaks.mjs", (s) => s.replace("export const keyedFiles = (root) => allFiles(root);", 'export const keyedFiles = (root) => allFiles(root).filter((f) => !f.startsWith("evals/"));'), "the self-test's key misses"],
   ["a self-test key holding an ignored file", "tooling/checks/breaks.mjs", (s) => s.replace("export const keyedFiles = (root) => allFiles(root);", 'export const keyedFiles = (root) => [...allFiles(root), "node_modules/x"];'), "neither sources nor built files"],
   ["allFiles counting junk in a built folder", "tooling/build/build.mjs", (s) => s.replace("if (isIgnored(junk, rel, isDir)) continue;", ""), "allFiles lists"],

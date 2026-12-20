@@ -57,9 +57,9 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 | File | Link it for | Size (gzip) |
 |---|---|---|
 | `dist/nowind.min.css` | The core, always | 68 KiB |
-| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 22 KiB |
+| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 21 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
-| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.0 KiB |
+| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.1 KiB |
 | `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 77 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
@@ -71,7 +71,7 @@ The links pin release `v0.50.0`. Or copy `dist/nowind.min.css` (and `dist/nowind
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
-<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 22 KiB gzipped) -->
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 21 KiB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.50.0/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@0.50.0/dist/nowind.classless.min.css">
 
@@ -130,7 +130,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 | `@nowind-ui/catalogs` | The A2UI catalogs and the components manifest |
 | `@nowind-ui/a2ui` | The A2UI runtime, with its catalogs ([Generating UI as data](#for-coding-agents)) |
 
-The A2UI runtime, its catalogs and the components manifest are packages of their own, so a site that wants only the CSS doesn't install them. `nowind-a2ui` is now `@nowind-ui/a2ui`.
+The A2UI runtime, its catalogs, the component contracts and the patterns are experimental ([Stability](#stability)), and packages of their own, so a site that wants only the CSS doesn't install them. `nowind-a2ui` is now `@nowind-ui/a2ui`.
 
 1. **Get the file.** Link it from the CDN as above, install it (`npm install nowind-ui`, then `import "nowind-ui";` for the core or `import "nowind-ui/fonts.css";` for a part), or download `dist/nowind.min.css` from a release tag into your project (`public/`, `static/` or a `vendor/` folder). To update, change the tag in the link or copy the newer file; [CHANGELOG.md](CHANGELOG.md) lists what changed.
 2. **Load it once, before your own CSS.** In plain HTML, a `<link>` in the `<head>`. With a bundler, import the copied file from your entry point (`import "./vendor/nowind.min.css";` in Vite or webpack). Link or import `dist/nowind.fonts.css` before it for the default faces; it holds the one remote import (Google Fonts), which bundlers leave as it is.
@@ -366,8 +366,8 @@ The replacement gives a box the old class's size, padding, radius or gap. The pa
 
 Two adjustments have no replacement:
 
-- **A letter-spaced label.** In a `px-control` or `px-nested` box, a `<span>` directly inside with `tracking-*` or a letter-spaced text class was pulled in at its end by one letter-space, so it sat centred. Now it sits half a letter-space towards the start (about a pixel at `tracking-widest`). To centre it, give the span an end margin in your own CSS, such as `margin-inline-end: calc(-1 * var(--tracking-widest))`.
-- **A picker's options in a `control-sm` or `control-lg` text field box.** A `select-base` there had options inset by 3.5px or 4.5px; they now take the 4px every other picker has.
+- **A letter-spaced label.** In a `px-control` or `px-nested` box, a `<span>` directly inside, letter-spaced by `tracking-*` or a text class on it or on the box, was pulled in at its end by one letter-space, so it sat centred. Now it sits half a letter-space towards the start (about a pixel at `tracking-widest`). To centre it, give the span an end margin in your own CSS, such as `margin-inline-end: calc(-1 * var(--tracking-widest))`.
+- **A picker's options in a `control-sm` or `control-lg` text field box.** In a `select-base` there, the gap between an option's check and its label was 3.5px or 4.5px; it is now the 4px every other picker has.
 
 ## Reference
 
@@ -670,7 +670,7 @@ Every token is one of three kinds, marked under `interface` in each manifest (`d
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
 - **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 
-An input or public token, once released, stays: it is deprecated first, and still declared until the release its deprecation entry names, in [`packages/core/src/theme/tokens.lock.json`](packages/core/src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
+An input or public token, once released, stays: it is deprecated first, and still declared until the major release its deprecation entry names, in [`packages/core/src/theme/tokens.lock.json`](packages/core/src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
 
 A brand is a short file that sets inputs only, linked after the stylesheet ([`packages/core/examples/brand.css`](packages/core/examples/brand.css), `nowind-ui/brand.example.css`):
 
@@ -727,6 +727,20 @@ node tooling/build/bundle.mjs
 ```
 
 The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+
+## Stability
+
+From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
+
+| | Packages | What a minor release may change |
+|---|---|---|
+| **Stable** | `nowind-ui`, `@nowind-ui/core`, `@nowind-ui/tools` | It adds names and changes looks. It removes or renames nothing |
+| **Experimental** | `@nowind-ui/a2ui`, `@nowind-ui/catalogs`, `@nowind-ui/components`, `@nowind-ui/patterns` | Anything, breaking changes too. The changelog says what broke; pin an exact version |
+
+- **The names that hold.** Every class, each variant it takes (`hover:bg-neutral-4`, `md:flex-row`) and the file that ships it; the attributes `data-color-mode`, `data-tone` and `data-prose`, and the `nowind.styles` layer; every input and public [token](#the-token-interface); every package's export paths, commands and files in `dist` (the font files aside), so a CDN link keeps working; and the functions and flags of the tools.
+- **Looks may change.** A length, a colour or a shadow behind a name may move in a minor release, with a line in the [changelog](CHANGELOG.md). Pin a version, or keep a screenshot test, where a pixel matters.
+- **Not promised:** internal tokens, the other layers and the selectors inside the CSS, what a manifest holds beyond the names above, and which problems the lint reports.
+- **A name leaves in two steps.** It is deprecated first, with what to use instead, and still ships until the next major release. [`names.lock.json`](packages/core/src/names.lock.json) and [`tokens.lock.json`](packages/core/src/theme/tokens.lock.json) hold the names, and the checks fail a change that drops one early. The values of `data-tone`, the tools' functions and flags, and what an export path points to, are held by review.
 
 ## Browser support
 
