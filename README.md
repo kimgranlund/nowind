@@ -511,7 +511,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `field` | `flex items-center gap-1 h-8 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition`, with your padding (`px-4`, or `ps-0 pe-4` before an icon cell, `icon size-8 p-1.5 -ms-px -me-1`), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
 | `field-sm`, `field-lg` | A size for `field`: `field field-lg` |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
-| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |
+| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-0` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 | `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
 | `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full` |

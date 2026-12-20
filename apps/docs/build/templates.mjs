@@ -1715,6 +1715,7 @@ export function lint_examples() {
         }
       }
     }
+    for (const [k, _, __, h] of RECIPE_DEMOS) errors.push(...markupRules(expandRecipes(h), `apps/docs/build/templates.mjs recipes ${k}`, { examples: true }));
     for (const [k, h] of Object.entries(LAYOUT_DEMOS)) errors.push(...markupRules(h, `apps/docs/build/templates.mjs layouts ${k}`, { examples: true }));
     for (const [w, h] of showcase_sections()) errors.push(...markupRules(h, w, { examples: true }));
   }
