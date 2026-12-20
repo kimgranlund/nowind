@@ -617,8 +617,7 @@ board.addEventListener("wheel", (e) => {
 
 // Keys, after Figma: V, H, F for the tools, Space held to pan, I or Enter to pick inside the selected frame, Escape up
 // a level (the pick's parent, then out of picking, then the board), ⌘D duplicate, ⌘Z and ⇧⌘Z versions, Delete, + and −
-// zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing, and Enter and Space press a button
-// reached with Tab. Keys pressed inside a frame arrive as messages.
+// zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing. Keys pressed inside a frame arrive as messages.
 const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 async function escape() {
   const f = selected;
@@ -643,20 +642,16 @@ function key(e, prevent = () => {}) {
   if (k === "v") setTool("move");
   else if (k === "h") setTool("hand");
   else if (k === "f") setTool("frame");
-  else if ((k === "i" || k === "enter") && selected && current(selected)) { prevent(); setInspect(selected, !selected.inspecting || k === "enter"); }
+  else if ((k === "i" || k === "enter") && selected && current(selected)) setInspect(selected, !selected.inspecting || k === "enter");
   else if ((k === "delete" || k === "backspace") && selection().length) remove(selection());
   else if (k === "escape") escape();
   else if (k === "=" || k === "+") zoomAt(view.z * 1.25);
   else if (k === "-") zoomAt(view.z / 1.25);
 }
 const fromEvent = (e) => ({ key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey });
-let tabbed = false;  // whether focus last moved by Tab, not by the pointer: then Enter and Space are the focused button's
-addEventListener("pointerdown", () => { tabbed = false; }, true);
-addEventListener("keydown", (e) => { if (e.key === "Tab") tabbed = true; }, true);
-const pressing = (e) => tabbed && (e.key === "Enter" || e.key === " ") && e.target.closest?.("button, a[href]");
 // Escape closes an open popup first.
 const closing = (e) => e.key === "Escape" && document.querySelector("[popover]:popover-open");
-addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
+addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !closing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
 addEventListener("keyup", (e) => { if (e.key === " ") key({ ...fromEvent(e), up: true }); });
 addEventListener("message", (e) => {
   const f = frameOf(e.source);
