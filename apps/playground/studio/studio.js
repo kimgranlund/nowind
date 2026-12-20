@@ -7,7 +7,7 @@
 // components, and the next message changes only those. Each frame keeps its last versions and can be duplicated: its
 // history is a surface kernel Session (packages/a2ui/src/kernel.js), each version a transaction with its why (what was
 // asked), so undo, redo and the kept history are the kernel's, in the form nowind-surface prints.
-// The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the toolbar), and it
+// The board pans (wheel, Space or the Hand tool) and zooms (Ctrl or ⌘ with the wheel, a pinch, or the view bar), and it
 // is kept in localStorage, threads included, so a reload keeps your frames and their conversations.
 import { loadCatalog } from "../../../packages/a2ui/src/a2ui.js";
 import { render } from "../../../packages/components/lib/render.mjs";
@@ -606,7 +606,8 @@ board.addEventListener("wheel", (e) => {
 
 // Keys, after Figma: V, H, F for the tools, Space held to pan, I or Enter to pick inside the selected frame, Escape up
 // a level (the pick's parent, then out of picking, then the board), ⌘D duplicate, ⌘Z and ⇧⌘Z versions, Delete, + and −
-// zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing. Keys pressed inside a frame arrive as messages.
+// zoom, Shift+0 is 100% and Shift+1 fits every frame. None while typing, and Enter and Space press a focused
+// button; Space after a click on one still pans. Keys pressed inside a frame arrive as messages.
 const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 async function escape() {
   const f = selected;
@@ -638,7 +639,14 @@ function key(e, prevent = () => {}) {
   else if (k === "-") zoomAt(view.z / 1.25);
 }
 const fromEvent = (e) => ({ key: e.key, code: e.code, shift: e.shiftKey, meta: e.metaKey, ctrl: e.ctrlKey, alt: e.altKey });
-addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
+let clicked = null;  // the button last clicked, until Tab moves on
+addEventListener("pointerdown", (e) => { clicked = e.target.closest?.("button"); }, true);
+addEventListener("keydown", (e) => { if (e.key === "Tab") clicked = null; }, true);
+const pressing = (e) => {
+  const on = e.target.closest?.("button, a[href]");
+  return on && (e.key === "Enter" || (e.key === " " && on !== clicked));
+};
+addEventListener("keydown", (e) => { if (!typing(document.activeElement) && !pressing(e) && !e.target.closest?.("[data-agent-chat]")) key(fromEvent(e), () => e.preventDefault()); });
 addEventListener("keyup", (e) => { if (e.key === " ") key({ ...fromEvent(e), up: true }); });
 addEventListener("message", (e) => {
   const f = frameOf(e.source);
@@ -651,7 +659,7 @@ addEventListener("message", (e) => {
 });
 
 // What the bars take from the board's foot, with the gap around them. On a phone the side panel sits right above them,
-// and starts collapsed, so the chat keeps the room over it.
+// and starts collapsed, so the chat keeps the room over it; there, opening the one collapses the other.
 const narrow = matchMedia("(max-width: 639px)");
 const gutter = () => parseFloat(getComputedStyle(bars).insetBlockEnd);
 const foot = () => bars.offsetHeight + 2 * gutter() + (narrow.matches && !side.hidden ? Math.min(side.offsetHeight, board.offsetHeight / 2) + gutter() : 0);
@@ -665,6 +673,7 @@ function placePanels() {
 }
 const sideToggle = $("[data-side-collapse]");
 function openSide(open) {
+  if (open && narrow.matches) openChat(false);
   sideToggle.setAttribute("aria-expanded", String(open));
   sideToggle.setAttribute("aria-label", open ? "Collapse settings" : "Expand settings");
   sideToggle.title = open ? "Collapse settings" : "Expand settings";
@@ -673,7 +682,6 @@ function openSide(open) {
   $("[data-side-body]").hidden = !open;
 }
 sideToggle.addEventListener("click", () => openSide(sideToggle.getAttribute("aria-expanded") !== "true"));
-openSide(!narrow.matches);
 narrow.addEventListener("change", () => openSide(!narrow.matches));
 
 // The chat panel floats: drag it by its title bar; collapse it to the bar. It is as tall as what it holds, up to the
@@ -684,11 +692,12 @@ let chatPlace = null;
 const capChat = () => {
   if (chatPlace) {
     const { x, y, w } = chatPlace, open = collapse.getAttribute("aria-expanded") === "true";
-    Object.assign(chatEl.style, { insetInlineStart: `clamp(0px, ${x}px, max(0px, 100% - ${w}px))`, insetInlineEnd: "auto", insetBlockStart: `clamp(0px, ${y}px, max(0px, 100% - ${open ? `${240 + foot()}px` : "48px"}))`, inlineSize: `${w}px`, maxInlineSize: "100%" });
+    Object.assign(chatEl.style, { insetInlineStart: `clamp(0px, ${x}px, max(0px, 100% - ${w}px))`, insetInlineEnd: "auto", insetBlockStart: `clamp(0px, ${y}px, max(0px, 100% - ${(open ? 240 : 48) + foot()}px))`, inlineSize: `${w}px`, maxInlineSize: "100%" });
   }
   chatEl.style.maxBlockSize = `max(240px, 100% - ${chatEl.style.insetBlockStart || "4 * var(--spacing)"} - ${foot()}px)`;
 };
 const handle = $("[data-chat-handle]"), collapse = $("[data-chat-collapse]");
+openSide(!narrow.matches);
 capChat();
 let chatDrag = null;
 handle.addEventListener("pointerdown", (e) => {
@@ -718,17 +727,20 @@ const chatEnd = () => {
 };
 handle.addEventListener("pointerup", chatEnd);
 handle.addEventListener("pointercancel", chatEnd);
-collapse.addEventListener("click", () => {
-  const open = collapse.getAttribute("aria-expanded") === "true";
-  collapse.setAttribute("aria-expanded", String(!open));
-  collapse.setAttribute("aria-label", open ? "Expand chat" : "Collapse chat");
-  collapse.title = open ? "Expand chat" : "Collapse chat";
-  collapse.querySelector("i").classList.replace(open ? "ph-caret-down" : "ph-caret-up", open ? "ph-caret-up" : "ph-caret-down");
-  $("[data-chat-body]").hidden = open;
+function openChat(open) {
+  if (open && narrow.matches) openSide(false);
+  collapse.setAttribute("aria-expanded", String(open));
+  collapse.setAttribute("aria-label", open ? "Collapse chat" : "Expand chat");
+  collapse.title = open ? "Collapse chat" : "Expand chat";
+  collapse.querySelector("i").classList.toggle("ph-caret-down", open);
+  collapse.querySelector("i").classList.toggle("ph-caret-up", !open);
+  $("[data-chat-body]").hidden = !open;
   capChat();
-});
+}
+collapse.addEventListener("click", () => openChat(collapse.getAttribute("aria-expanded") !== "true"));
 
 let saveFailed = false;
+const saved = () => { if (saveFailed) { saveFailed = false; say(""); } };
 // The board is kept between visits: each frame's place, look, versions and thread, the board's thread, and the view. A
 // thread that was working when the page closed comes back idle. When storage is full, older versions go first.
 function save() {
@@ -737,8 +749,8 @@ function save() {
   const keep = (versions) => frames.map((f) => ({ key: f.key, x: f.x, y: f.y, width: f.width, scheme: f.scheme, tier: f.tier, name: f.name, origin: f.origin, from: f.from, surfaceId: f.surfaceId, boardId: f.boardId,
     kept: keepVersions(f, versions), history: lean(f.thread) }));
   const state = (versions) => JSON.stringify({ view, board: lean(BOARD), frames: keep(versions) });
-  try { localStorage.setItem(KEY, state(true)); saveFailed = false; return; } catch {}
-  try { localStorage.setItem(KEY, state(false)); saveFailed = false; return; } catch {}
+  try { localStorage.setItem(KEY, state(true)); saved(); return; } catch {}
+  try { localStorage.setItem(KEY, state(false)); saved(); return; } catch {}
   if (!saveFailed) { saveFailed = true; say("The browser's storage is full, so the board isn't being kept; delete frames you no longer need."); }
 }
 try {
