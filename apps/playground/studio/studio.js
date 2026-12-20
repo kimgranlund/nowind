@@ -89,6 +89,9 @@ function reveal(f) {
 
 // What marks a frame keeps its size on screen: it is laid out at the board's zoom and scaled back by it, so a 2px line is 2px.
 const UNZOOMED = "top: 0; left: 0; width: calc(100% * var(--zoom)); height: calc(100% * var(--zoom)); transform: scale(calc(1 / var(--zoom))); transform-origin: 0 0";
+// The name over a frame is h-7 and keeps that on screen: the same, with the room it takes above the frame made to match. Not CSS
+// zoom, which Safari applies twice to an icon's size.
+const HEAD = "width: calc(100% * var(--zoom)); margin-bottom: calc(7 * var(--spacing) * (1 / var(--zoom) - 1)); transform: scale(calc(1 / var(--zoom))); transform-origin: 0 0";
 // The line around a frame: working, selected, under the pointer, or none.
 function edge(f) {
   const line = f.el.querySelector("[data-frame-edge] > div"), busy = chat.status(f.thread) === "busy";
@@ -102,7 +105,7 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ke
   const el = document.createElement("article");
   el.className = "absolute flex flex-col";
   el.dataset.frame = id;
-  el.innerHTML = `<div data-frame-head class="flex items-center gap-2 min-w-0 pb-2 cursor-move">
+  el.innerHTML = `<div data-frame-head class="flex items-center gap-2 min-w-0 h-7 pb-2 cursor-move" style="${HEAD}">
       <i class="icon ph ph-frame-corners p-0.5 fg-neutral-11" aria-hidden="true"></i>
       <span data-frame-name class="truncate text-sm font-medium fg-neutral-11"></span>
       <span data-frame-badge class="inline-flex items-center gap-1 ms-auto shrink-0 text-sm fg-neutral-11 tabular-nums"></span>
@@ -131,13 +134,11 @@ function makeFrame({ x, y, width = 1280, scheme = "", tier = "product", name, ke
   draw(frame);
   return frame;
 }
-// A frame's name stays one size on screen at any zoom, as in Figma.
 function place(f) {
   f.el.style.left = `${f.x}px`;
   f.el.style.top = `${f.y}px`;
   f.el.style.width = `${f.width}px`;
   f.el.querySelector("[data-frame-name]").textContent = `${f.name} · ${f.width}`;
-  f.el.querySelector("[data-frame-head]").style.zoom = String(1 / view.z);
 }
 const frameOf = (win) => frames.find((x) => x.el.querySelector("iframe").contentWindow === win);
 
@@ -585,6 +586,8 @@ let drag = null;
 const shields = (on) => { for (const f of frames) f.el.querySelector("iframe").style.pointerEvents = on ? "none" : ""; };
 board.addEventListener("pointerdown", (e) => {
   if (e.target.closest("[data-agent-chat], [data-side], [role=toolbar]")) return;
+  // preventDefault below keeps focus where it was, so a field or list would go on taking the canvas's keys.
+  if (typing(document.activeElement)) document.activeElement.blur();
   const frameEl = e.target.closest("[data-frame]"), f = frameEl && frames.find((x) => x.id === Number(frameEl.dataset.frame));
   const pan = tool === "hand" || space || e.button === 1;
   if (pan) drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
@@ -619,7 +622,7 @@ board.addEventListener("pointercancel", end);
 // A double-click on a frame (its shield, or the selected frame's page) picks inside it.
 board.addEventListener("dblclick", (e) => { const f = selected; if (f && e.target.closest("[data-frame]") === f.el && current(f)) setInspect(f, true); });
 
-// Wheel and pinch: Ctrl or ⌘ (a trackpad pinch sends Ctrl) zooms at the pointer; otherwise the canvas pans.
+// Wheel and pinch: Ctrl or ⌘ (a trackpad pinch sends Ctrl, except in Safari) zooms at the pointer; otherwise the canvas pans.
 let saveSoon = 0;
 function wheel(dx, dy, ctrl, cx, cy) {
   if (ctrl) { zoomAt(view.z * Math.exp(-dy * 0.01), cx, cy); return; }
@@ -630,6 +633,18 @@ board.addEventListener("wheel", (e) => {
   if (e.target.closest("[data-agent-chat], [data-side], [popover]")) return;
   e.preventDefault();
   wheel(e.deltaX, e.deltaY, e.ctrlKey || e.metaKey, e.clientX, e.clientY);
+}, { passive: false });
+// Safari sends a pinch as gesture events with the scale since it began, not as a wheel with Ctrl. On a touch screen the
+// fingers' drag ends, since it would pan against the zoom.
+let pinch = null;
+function gesture(type, scale, cx, cy) {
+  if (type === "gesturestart") { end(); pinch = { z: view.z, cx, cy }; }
+  else if (pinch) zoomAt(pinch.z * scale, pinch.cx, pinch.cy);
+}
+for (const type of ["gesturestart", "gesturechange"]) board.addEventListener(type, (e) => {
+  if (e.target.closest("[data-agent-chat], [data-side], [popover]")) return;
+  e.preventDefault();
+  gesture(type, e.scale, e.clientX, e.clientY);
 }, { passive: false });
 
 // Keys, after Figma: V, H, F for the tools, Space held to pan, I or Enter to pick inside the selected frame, Escape up
@@ -685,6 +700,7 @@ addEventListener("message", (e) => {
   const d = e.data;
   if (d?.type === "nowind:canvas-key") key(d);
   else if (d?.type === "nowind:canvas-wheel") { const r = f.el.querySelector("iframe").getBoundingClientRect(); wheel(d.dx, d.dy, d.ctrl, r.left + d.x * view.z, r.top + d.y * view.z); }
+  else if (d?.type === "nowind:canvas-gesture") { const r = f.el.querySelector("iframe").getBoundingClientRect(); gesture(d.gesture, d.scale, r.left + d.x * view.z, r.top + d.y * view.z); }
   else if (d?.type === "nowind:canvas-dblclick" && f === selected && current(f)) setInspect(f, true);
   else if (d?.type === "nowind:canvas-pick" && f === selected) { f.picked = d.ids; f.pickedKinds = d.kinds; paintTarget(); }
 });

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The studio's canvas takes the keys when you click it.** After typing in the chat or using a list such as Insert, a click on a frame's name or the empty canvas left the keyboard there, so H, Space and Delete went to the field.
+- **The studio works better in Safari.** A trackpad pinch zooms the canvas instead of the page, and the icons beside a frame's name keep their size when the board is zoomed.
 - **The studio's frames are harder to delete by accident.** In a narrow window, a double-click on the settings' arrow opened the panel and pressed Delete; the arrow now stays under the pointer. Keys pressed with the search or the site map open no longer reach the canvas behind it.
 - **A long word wraps in a message.** The Message component, the agent chat and the studio break a word or link wider than the bubble instead of letting it run past the edge.
 - **The studio's buttons answer Enter and Space.** One reached with the keyboard is pressed; Enter also started picking components, and Space only panned. After a click, Space still pans. Keys typed in an open list no longer change the tool.

@@ -129,6 +129,12 @@ addEventListener("wheel", (e) => {
   e.preventDefault();
   post({ type: "nowind:canvas-wheel", dx: e.deltaX, dy: e.deltaY, ctrl: e.ctrlKey || e.metaKey, x: e.clientX, y: e.clientY });
 }, { passive: false });
+// Safari's pinch.
+for (const type of ["gesturestart", "gesturechange"]) addEventListener(type, (e) => {
+  if (parent === window) return;
+  e.preventDefault();
+  post({ type: "nowind:canvas-gesture", gesture: type, scale: e.scale, x: e.clientX, y: e.clientY });
+}, { passive: false });
 addEventListener("keydown", (e) => {
   const a = document.activeElement;
   // While the surface is in use, a focused control keeps its keys (Space presses a button, Backspace edits a field);
