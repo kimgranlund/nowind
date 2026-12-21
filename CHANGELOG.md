@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The docs site's frames follow the colour rules.** Its cards, tables and dividers used `border-neutral-4`, a step the paint contract keeps for fills; they are `border-neutral-3` now, a little fainter.
+
 ## 1.2.0 (2026-12-20)
 
 - **The page lint checks a field's two ends.** `nowind-lint --page` reports a field whose text has no padding at an edge, and one whose icon there isn't a cell as tall as the field. A page that passed before may now get these findings.
