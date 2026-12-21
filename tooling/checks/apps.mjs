@@ -109,6 +109,14 @@ export function check(root) {
     rmSync(dir, { recursive: true, force: true });
   }
 
+  // 7. The page lint's repository command (--lint-file) says so and exits 2 on a missing page or a folder, with no stack trace.
+  for (const p of ["no-such-page.html", "apps/docs"]) {
+    let code = 0, out = "";
+    try { out = execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint-file", join(root, p)], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
+    catch (e) { code = e.status; out = String(e.stdout || "") + String(e.stderr || ""); }
+    if (code !== 2 || !out.includes("nothing checked")) errors.push(`apps/docs/build/templates.mjs --lint-file ${p}: exits ${code}, not 2 with "nothing checked". Fix: --lint-file in apps/docs/build/templates.mjs.`);
+  }
+
   // 8. Every playground project (apps/playground/{id}) has a session, gateway and context that pass their JSON Schemas
   // (apps/playground/schemas) and agree with each other, and a replay that parses.
   const pg = join(root, "apps", "playground");
@@ -186,6 +194,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the docs' own frame or rule"],
+  ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["role class in an example", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
   ["control without a border", "apps/docs/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
   ["built-from slug that no entry has", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],

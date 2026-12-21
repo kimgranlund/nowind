@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The lint and the purge name an empty path.** When one of several paths holds no file to read, `nowind-lint` and `nowind-purge` skipped it in silence; they now name it on stderr and go on with the rest.
+- **The purge exits 2 when it reads no content.** It exited 1. The lint uses 1 for findings and 2 for nothing checked, and the purge now matches.
+- **The lint reads an input's `type` from that attribute alone.** Text such as `placeholder="type=image"`, or a `data-type`, made a text field look like another control, so its defaults were skipped.
+
 ## 1.3.0 (2026-12-21)
 
 - **The docs site's frames follow the colour rules.** Its cards, tables and dividers used `border-neutral-4`, a step the paint contract keeps for fills; they are `border-neutral-3` now, a little fainter.
