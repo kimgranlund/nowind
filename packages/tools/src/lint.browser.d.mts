@@ -49,6 +49,10 @@ export interface LintData {
   css: string;
 }
 
+/** The file extensions the lint reads, and how: { ".html": "html", ".tsx": "jsx", … }. */
+export declare const KINDS: Record<string, "html" | "jsx">;
+/** The packs a page or an app may link. */
+export declare const PACKS: LintPack[];
 /** Fetches the lint's data from the URL of a nowind-ui dist folder, such as https://cdn.jsdelivr.net/npm/nowind-ui@<version>/dist/. */
 export declare function fetchLintData(base: string | URL): Promise<void>;
 /** Hands the lint its data, or a function that returns it, called on the first lint. */

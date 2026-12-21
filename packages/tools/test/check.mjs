@@ -159,6 +159,12 @@ export function check(root) {
       else if (r.stdout !== "same") errors.push(`${file}: gives something else in a page than packages/tools/src/${name}.mjs gives in Node. Fix: ${file}.`);
     }
   }
+  // The shipped commands, single files that hold their browser module's text (tooling/build/runtime.mjs), print what the
+  // sources print: a name both halves declare, legal in two modules, would stop the copy from loading.
+  for (const [name, ...args] of [["lint", "--json", "packages/tools/fixtures/lint/bad.html", "packages/tools/fixtures/lint/bad.tsx"], ["purge", "packages/core/dist/nowind.min.css", "packages/tools/fixtures/lint/good.html"]]) {
+    const [src, copy] = [`packages/tools/src/${name}.mjs`, `packages/nowind-ui/dist/js/nowind.${name}.mjs`].map((f) => spawnSync(process.execPath, [join(root, f), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }));
+    if (src.status !== copy.status || src.stdout !== copy.stdout) errors.push(`packages/nowind-ui/dist/js/nowind.${name}.mjs: doesn't print what packages/tools/src/${name}.mjs prints (${/^\w*Error: .*/m.exec(copy.stderr)?.[0] || `exit ${copy.status}, the source's ${src.status}`}). Fix: packages/tools/src/${name}.mjs or tooling/build/runtime.mjs, then npm run build.`);
+  }
   // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
   // package's files uses is kept.
   {
@@ -197,6 +203,8 @@ export const BREAKS = [
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
+  ["shipped lint that declares a name twice", "packages/nowind-ui/dist/js/nowind.lint.mjs", (s) => s + "\nconst PACKS = [];\n", "nowind.lint.mjs: doesn't print what"],
+  ["shipped purge that drops the content", "packages/nowind-ui/dist/js/nowind.purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name) return false;"), "nowind.purge.mjs: doesn't print what"],
   ["lint that drops a rule", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
   ["lint that doesn't name a removed class's replacement", "packages/tools/src/lint.browser.mjs", (s) => s.replace("const was = Object.hasOwn(retired, name) ? retired[name] : null;", "const was = null;"), "doesn't say \"class gap-gutter was removed"],
   ["lint that misses a removed class under a variant", "packages/tools/src/lint.browser.mjs", (s) => s.replace("name = t.slice(variant.length);", "name = t;"), "doesn't say \"class md:px-control was removed"],
