@@ -97,10 +97,12 @@ export function check(root) {
     catch (e) { code = e.status; out = String(e.stdout || "") + String(e.stderr || ""); }
     if (code !== 2 || /\n\s+at /.test(out)) errors.push(`packages/tools/src/lint.mjs: a path that doesn't exist exits ${code}${/\n\s+at /.test(out) ? " with a stack trace" : ""}, not 2 with one line. Fix: the missing-path check in main.`);
     // Paths that hold no file to check exit 2 and say so, in both modes: a stylesheet is no file the lint reads, and a TSX file no page.
-    for (const args of [[join(root, "packages/core/examples/brand.css")], ["--page", join(root, "packages/tools/fixtures/lint/good.tsx")]]) {
+    const empty = mkdtempSync(join(tmpdir(), "nowind-lint-"));
+    for (const args of [[empty], [join(root, "packages/core/examples/brand.css")], ["--page", join(root, "packages/tools/fixtures/lint/good.tsx")]]) {
       const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...args], { cwd: root, encoding: "utf8" });
       if (r.status !== 2 || !/nothing checked/.test(r.stdout)) errors.push(`packages/tools/src/lint.mjs${args.length > 1 ? " --page" : ""}: a path with no file to check exits ${r.status}, not 2 with "nothing checked". Fix: main in packages/tools/src/lint.mjs.`);
     }
+    rmSync(empty, { recursive: true, force: true });
     let page = "";
     try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { page = String(e.stdout || ""); }
