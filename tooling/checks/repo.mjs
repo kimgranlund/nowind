@@ -101,7 +101,8 @@ export function check(root, { twice = false } = {}) {
       for (const [name, file, dir] of packages) {
         if (!existsSync(join(root, file))) continue;
         const pkg = JSON.parse(readFileSync(join(root, file), "utf8"));
-        const ships = (f) => (pkg.files || []).some((g) => g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
+        // A folder (a base URL for fetchLintData) ships when a file under it does.
+        const ships = (f) => (pkg.files || []).some((g) => f.endsWith("/") && g.startsWith(f) ? true : g.endsWith("/") ? f.startsWith(g) : new RegExp("^" + g.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*") + "$").test(f));
         for (const m of text.matchAll(new RegExp(`cdn\\.jsdelivr\\.net\\/npm\\/${name.replace(/[./]/g, "\\$&")}@[^/]+\\/([^"'\`)\\s<&\\\\]+)`, "g"))) if (!ships(m[1]) || !existsSync(join(root, dir, m[1]))) errors.push(`${page}: links ${m[1]} on the CDN, which ${name} doesn't ship. Fix: link a file under ${file}'s files.`);
       }
     }

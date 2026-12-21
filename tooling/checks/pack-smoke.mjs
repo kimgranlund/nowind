@@ -69,15 +69,15 @@ try {
       const spec = sub === "." ? pkg.name : `${pkg.name}/${sub.slice(2)}`;
       let file;
       try { file = require.resolve(spec); } catch {
-        const pick = (v) => typeof v === "string" ? v : pick(v.import ?? v.default ?? v.require ?? Object.values(v).find((x) => typeof x === "string" && !x.endsWith(".d.ts")));
+        const pick = (v) => typeof v === "string" ? v : pick(v.import ?? v.default ?? v.require ?? Object.values(v).find((x) => typeof x === "string" && !/\.d\.m?ts$/.test(x)));
         const target = key.includes("*") ? pick(value).replace("*", sub.slice(key.indexOf("*"))) : pick(value);
         file = join(installed, target);
       }
       if (!realpathSync(dirname(file)).startsWith(installed) && !file.startsWith(installed)) { errors.push(`exports ${sub}: ${spec} resolves outside the installed package (${file}).`); continue; }
       if (!existsSync(file)) { errors.push(`exports ${sub}: resolves to ${file}, which the tarball doesn't hold.`); continue; }
       checked++;
-      for (const t of targets(value)) if (/\.d\.ts$/.test(t) && !key.includes("*") && !existsSync(join(installed, t))) errors.push(`exports ${sub}: its types ${t} aren't in the tarball.`);
-      if (/\.m?js$/.test(file) && !/\.d\.ts$/.test(file)) {
+      for (const t of targets(value)) if (/\.d\.m?ts$/.test(t) && !key.includes("*") && !existsSync(join(installed, t))) errors.push(`exports ${sub}: its types ${t} aren't in the tarball.`);
+      if (/\.m?js$/.test(file) && !/\.d\.m?ts$/.test(file)) {
         try { execFileSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(spec)})`], { cwd: app, stdio: ["ignore", "ignore", "pipe"] }); }
         catch (e) { if (!/ReferenceError: (document|window|navigator|HTMLElement|customElements|matchMedia) is not defined/.test(String(e.stderr))) errors.push(`exports ${sub}: importing ${spec} fails (${String(e.stderr).trim().split("\n").find((l) => /Error/.test(l)) || "exit " + e.status}).`); }
       }

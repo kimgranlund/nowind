@@ -114,7 +114,8 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/theme.css`, `/reset.css`, `/defaults.css`, `/utilities.css` | One layer each |
 | `nowind-ui/roles.css`, `/recipes.css` | The packs |
 | `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
-| `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`) |
+| `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`), both with types |
+| `nowind-ui/purge/browser`, `nowind-ui/lint/browser` | The same two on text, without Node, for a page, a worker or an editor ([In a page](#in-a-page)) |
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
 
@@ -549,6 +550,23 @@ It reports `file:line: [rule] message. Fix: …` and exits 1 on any finding:
 - **step-by-job**, **on-solid** and **on-state**: a palette step off its job, text on a solid that isn't its contrast token, and grey text in a row that turns solid when chosen.
 
 Notes (`[defaults]`, never a failure) name what a partly styled button or field takes from the element defaults. Recipes count as the stacks they stand for, as above. In JSX it reads `className` and `class` strings, template literals and the string arguments of `clsx`, `cn`, `classnames`, `twMerge` and `cx`. A class inside a condition (`small && "h-6"`, a ternary in a template, an object key) is checked on its own but never paired with another, so `cn("h-8", small && "h-6")` passes; a class a template fills in (`` `fg-${tone}-11` ``) and any expression it can't read (a variable, a ternary) are skipped and counted in the summary, and so are variants on a component (`<Button>`) or an element with spread props, whose attributes it can't see. `--json` prints the findings as data, and `import { lint } from "nowind-ui/lint"` runs it on a string. Without `--page` it holds the rules above only; `--page` adds the full page lint (sizes, geometry, names, rhythm), and `import { pageLint } from "nowind-ui/lint"` runs it on `[{ file, text }]`.
+
+### In a page
+
+`nowind-ui/lint/browser` and `nowind-ui/purge/browser` are the lint and the purge without Node: they import nothing and work on text you hold, so an editor, a playground or a worker can run them. They give what the commands give, and have types. The lint reads Nowind's class data, so fetch that once from a `dist/` folder of the version you use:
+
+```js
+import { fetchLintData, lint, pageLint } from "nowind-ui/lint/browser";
+import { purgeContent } from "nowind-ui/purge/browser";
+
+await fetchLintData("https://cdn.jsdelivr.net/npm/nowind-ui@1.3.0/dist/");
+const { findings } = lint(source, { file: "App.tsx" });
+const { problems } = pageLint([{ file: "page.html", text: html }]);
+
+const { css } = purgeContent(stylesheet, [html, source], ["tier-*"], true);   // patterns to keep; true drops unread tokens
+```
+
+Without a bundler, import `dist/js/nowind.lint.browser.mjs` and `dist/js/nowind.purge.browser.mjs` from the CDN. An app that ships the data itself hands it over with `setLintData({ classes, manifest, recipes, css })`: three files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`) and the text of `nowind.min.css`. `KINDS` maps the file extensions the lint reads to how it reads them, and `PACKS` lists the packs it knows.
 
 ### In VS Code
 

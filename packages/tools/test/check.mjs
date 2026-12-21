@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The tools package's checks: the purge and build plugin self-tests, the JS lint's fixtures, its fix hints, exit codes and page lint. Usage:
+// The tools package's checks: the purge and build plugin self-tests, the JS lint's fixtures, its fix hints, exit codes and page lint, and both tools run without Node. Usage:
 //   node packages/tools/test/check.mjs                     check this repository
 //   node packages/tools/test/check.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node packages/tools/test/check.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
@@ -58,12 +58,12 @@ export function check(root) {
     }
     // A class a release removed is named with what to write instead, a variant's form too.
     for (const want of ["class gap-gutter was removed in 1.0.0, so it does nothing. Fix: write gap-1.", "class md:px-control was removed in 1.0.0, so it does nothing. Fix: write md:px-4.", "class hover:h-control was removed in 1.0.0, so it does nothing. Fix: write min-h-8, which takes no hover: here."])
-      if (found["bad.html"] && !found["bad.html"].some((x) => x.message === want)) errors.push(`packages/tools/src/lint.mjs: doesn't say "${want}" on ${where("bad.html")}. Fix: undefinedClass in packages/tools/src/lint.mjs.`);
+      if (found["bad.html"] && !found["bad.html"].some((x) => x.message === want)) errors.push(`packages/tools/src/lint.mjs: doesn't say "${want}" on ${where("bad.html")}. Fix: undefinedClass in packages/tools/src/lint.browser.mjs.`);
     const full = (x) => `${x.rule}@${x.line} ${x.message}`;
     if (found["bad.html"] && found["bad.tsx"]) {
       const a = found["bad.html"].map(full).sort(), b = found["bad.tsx"].map(full).sort();
       const diff = [...a.filter((x) => !b.includes(x)), ...b.filter((x) => !a.includes(x))];
-      if (diff.length) errors.push(`packages/tools/src/lint.mjs: reads bad.tsx unlike bad.html, the same markup: ${diff[0].slice(0, 200)}. Fix: the JSX reader in packages/tools/src/lint.mjs.`);
+      if (diff.length) errors.push(`packages/tools/src/lint.mjs: reads bad.tsx unlike bad.html, the same markup: ${diff[0].slice(0, 200)}. Fix: the JSX reader in packages/tools/src/lint.browser.mjs.`);
     }
   }
 
@@ -82,14 +82,14 @@ export function check(root) {
       const i = a.findIndex((x, k) => x !== b[k]);
       if (i >= 0 || a.length !== b.length) {
         const k = i >= 0 ? i : Math.min(a.length, b.length);
-        errors.push(`packages/tools/src/lint.mjs: the docs and CLI readings of packages/tools/fixtures/lint/${f} differ at element ${k + 1}: docs "${(a[k] ?? "none").trim()}", CLI "${(b[k] ?? "none").trim()}". Fix: make the two tokenizers in packages/tools/src/lint.mjs read it alike.`);
+        errors.push(`packages/tools/src/lint.mjs: the docs and CLI readings of packages/tools/fixtures/lint/${f} differ at element ${k + 1}: docs "${(a[k] ?? "none").trim()}", CLI "${(b[k] ?? "none").trim()}". Fix: make the two tokenizers in packages/tools/src/lint.browser.mjs read it alike.`);
       }
     }
   }
   // The lint works from an npm install alone: every string it prints (its Fix: hints and their hint tables) names a shipped file (nowind-ui/manifests/…) or a URL, never a
   // path only the repository has, and a path that doesn't exist exits 2 with one line, not a stack trace.
   {
-    const src = readFileSync(join(root, "packages/tools/src/lint.mjs"), "utf8");
+    const src = ["lint.mjs", "lint.browser.mjs"].map((n) => readFileSync(join(root, "packages/tools/src", n), "utf8")).join("\n");
     const printed = src.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");  // every string the lint can print, not its comments
     for (const m of printed.matchAll(/["`][^"`\n]*?\b((?:packages|apps|tooling)\/[\w./-]+)/g)) errors.push(`packages/tools/src/lint.mjs: a fix hint names ${m[1]}, which npm doesn't ship. Fix: name the shipped copy (nowind-ui/manifests/<file>) or a docs URL.`);
     let out = "", code = 0;
@@ -123,11 +123,11 @@ export function check(root) {
     const read = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
       `import { expandDefaults } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
       `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
-    TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.mjs.`); });
+    TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.browser.mjs.`); });
     let page = "";
     try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { page = String(e.stdout || ""); }
-    if (!/geometryContract/.test(page)) errors.push("packages/tools/src/lint.mjs --page: runs no geometry audit on packages/tools/fixtures/lint/page.html, whose button has no height. Fix: pageLint in packages/tools/src/lint.mjs.");
+    if (!/geometryContract/.test(page)) errors.push("packages/tools/src/lint.mjs --page: runs no geometry audit on packages/tools/fixtures/lint/page.html, whose button has no height. Fix: pageLint in packages/tools/src/lint.browser.mjs.");
     // A field's two ends: each field in fields.html is linted on its own page, and gives the one finding its line expects, or none.
     const fields = readFileSync(join(root, "packages/tools/fixtures/lint/fields.html"), "utf8").split("\n").filter((l) => l.includes("<input")).map((l) => [l.replace(/\s*<!--.*-->/, "").trim(), /expect: (.*?) -->/.exec(l)?.[1]]);
     const got = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
@@ -135,8 +135,35 @@ export function check(root) {
       `process.stdout.write(JSON.stringify(${JSON.stringify(fields.map(([l]) => l))}.map((l) => pageLint([{ file: "fields.html", text: l }]).problems)));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
     if (!fields.some(([, want]) => want) || fields.every(([, want]) => want)) errors.push("packages/tools/fixtures/lint/fields.html: needs fields that pass and fields marked expect:. Fix: the fixture.");
     fields.forEach(([l, want], i) => {
-      if (want ? got[i].length !== 1 || !got[i][0].includes(want) : got[i].length) errors.push(`packages/tools/src/lint.mjs --page: field ${i + 1} of packages/tools/fixtures/lint/fields.html gives ${got[i].length ? `"${got[i][0].slice(0, 160)}"` : "no finding"}, not ${want ? `"${want}"` : "none"}. Fix: fieldEnds in packages/tools/src/lint.mjs, or the fixture.`);
+      if (want ? got[i].length !== 1 || !got[i][0].includes(want) : got[i].length) errors.push(`packages/tools/src/lint.mjs --page: field ${i + 1} of packages/tools/fixtures/lint/fields.html gives ${got[i].length ? `"${got[i][0].slice(0, 160)}"` : "no finding"}, not ${want ? `"${want}"` : "none"}. Fix: fieldEnds in packages/tools/src/lint.browser.mjs, or the fixture.`);
     });
+  }
+  // The browser modules (lint.browser.mjs, purge.browser.mjs) import nothing and use nothing of Node's: each runs in a bare
+  // context with only the web's fetch, which serves the built package, and gives what the Node module gives.
+  {
+    const fx = (f) => JSON.stringify(readFileSync(join(root, "packages/tools/fixtures/lint", f), "utf8"));
+    const RUNS = {
+      lint: ['await fetchLintData("https://cdn.test/dist");', `[lint(${fx("bad.html")}, { file: "bad.html" }), lint(${fx("bad.tsx")}, { file: "src/bad.tsx" }), pageLint([{ file: "page.html", text: ${fx("page.html")} }])]`],
+      purge: ["", `purgeContent(await (await fetch("https://cdn.test/dist/nowind.min.css")).text(), [${fx("good.html")}], ["tier-*"], true)`],
+    };
+    for (const [name, [ready, call]] of Object.entries(RUNS)) {
+      const file = `packages/tools/src/${name}.browser.mjs`;
+      const script = `import { readFileSync } from "node:fs"; import { runInNewContext } from "node:vm";
+        const fetch = async (url) => { const text = readFileSync(${JSON.stringify(join(root, "packages/nowind-ui/dist"))} + url.replace("https://cdn.test/dist", ""), "utf8"); return { ok: true, json: async () => JSON.parse(text), text: async () => text }; };
+        const src = readFileSync(${JSON.stringify(join(root, file))}, "utf8").replace(/^export (?=(?:async )?(?:function|const) )/gm, "");
+        const page = await runInNewContext("(async () => {" + src + ${JSON.stringify(`\n${ready} return JSON.stringify(${call}); })()`)}, { fetch });
+        const { lint, pageLint, purgeContent } = await import(${JSON.stringify(pathToFileURL(join(root, `packages/tools/src/${name}.mjs`)).href)});
+        process.stdout.write(page === JSON.stringify(${call}) && page.length > 100 ? "same" : "differ");`;
+      const r = spawnSync(process.execPath, ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8" });
+      if (r.status !== 0) errors.push(`${file}: doesn't run without Node (${/^\w*Error: .*/m.exec(r.stderr)?.[0] || `exit ${r.status}`}). Fix: ${file}, which imports nothing and uses only what every browser has; reading files belongs in packages/tools/src/${name}.mjs.`);
+      else if (r.stdout !== "same") errors.push(`${file}: gives something else in a page than packages/tools/src/${name}.mjs gives in Node. Fix: ${file}.`);
+    }
+  }
+  // The shipped commands, single files that hold their browser module's text (tooling/build/runtime.mjs), print what the
+  // sources print: a name both halves declare, legal in two modules, would stop the copy from loading.
+  for (const [name, ...args] of [["lint", "--json", "packages/tools/fixtures/lint/bad.html", "packages/tools/fixtures/lint/bad.tsx"], ["purge", "packages/core/dist/nowind.min.css", "packages/tools/fixtures/lint/good.html"]]) {
+    const [src, copy] = [`packages/tools/src/${name}.mjs`, `packages/nowind-ui/dist/js/nowind.${name}.mjs`].map((f) => spawnSync(process.execPath, [join(root, f), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }));
+    if (src.status !== copy.status || src.stdout !== copy.stdout) errors.push(`packages/nowind-ui/dist/js/nowind.${name}.mjs: doesn't print what packages/tools/src/${name}.mjs prints (${/^\w*Error: .*/m.exec(copy.stderr)?.[0] || `exit ${copy.status}, the source's ${src.status}`}). Fix: packages/tools/src/${name}.mjs or tooling/build/runtime.mjs, then npm run build.`);
   }
   // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
   // package's files uses is kept.
@@ -159,28 +186,32 @@ export function check(root) {
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "flags the good fixture"],
+  ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "flags the good fixture"],
   ["purge reads a content package as its entry file", "packages/tools/src/purge.mjs", (s) => s.replace("content && bare ? folder() || file()", "content && bare ? file() || folder()"), "a package named as content is read as its entry file alone"],
-  ["lint that reads an input's type with its case", "packages/tools/src/lint.mjs", (s) => s.replaceAll("if (attrs.type) attrs.type = attrs.type.toLowerCase();", ""), "field 6 of packages/tools/fixtures/lint/fields.html"],
-  ["lint that passes a field with no side padding", "packages/tools/src/lint.mjs", (s) => s.replace("if (bare(k) && none(", "if (false && bare(k) && none("), 'not "no padding at its start"'],
-  ["lint that passes a field icon with no cell", "packages/tools/src/lint.mjs", (s) => s.replace('&& !k.toks.includes(cell)) found', "&& false) found"), 'not "the icon at its start isn\'t a cell"'],
-  ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
+  ["lint that reads an input's type with its case", "packages/tools/src/lint.browser.mjs", (s) => s.replaceAll("if (attrs.type) attrs.type = attrs.type.toLowerCase();", ""), "field 6 of packages/tools/fixtures/lint/fields.html"],
+  ["lint that passes a field with no side padding", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (bare(k) && none(", "if (false && bare(k) && none("), 'not "no padding at its start"'],
+  ["lint that passes a field icon with no cell", "packages/tools/src/lint.browser.mjs", (s) => s.replace('&& !k.toks.includes(cell)) found', "&& false) found"), 'not "the icon at its start isn\'t a cell"'],
+  ["lint fix hint naming a repository path", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
   ["lint that passes when it checks nothing", "packages/tools/src/lint.mjs", (s) => s.replace("if (!files.length) return nothing(", "if (false) return nothing("), "lint.mjs: a path with no file to check exits 0"],
   ["page lint that passes when it checks nothing", "packages/tools/src/lint.mjs", (s) => s.replace("if (!pages.length) return nothing(", "if (false) return nothing("), "--page: a path with no file to check exits 0"],
   ["lint that skips an empty path in silence", "packages/tools/src/lint.mjs", (s) => s.replace("if (empty.length && empty.length < paths.length)", "if (false)"), "lint.mjs: an empty folder beside a full one isn't named"],
   ["purge that skips an empty path in silence", "packages/tools/src/purge.mjs", (s) => s.replace("if (empty.length) console.error(", "if (false) console.error("), "purge.mjs: an empty folder beside a full one isn't named"],
   ["purge that calls no content a finding", "packages/tools/src/purge.mjs", (s) => s.replace("is always read)`); process.exit(2); }", "is always read)`); process.exit(1); }"), "content with no file to read exits 1"],
-  ["lint that reads data-type as a type", "packages/tools/src/lint.mjs", (s) => s.replace("const k = name.toLowerCase(), v", 'const k = name.toLowerCase().replace("data-", ""), v'), 'expandDefaults reads "<input data-type'],
-  ["lint that misses an upper-case input in a label", "packages/tools/src/lint.mjs", (s) => s.replace("matchAll(/<input\\b([^>]*)>/gi)", "matchAll(/<input\\b([^>]*)>/g)"), 'expandDefaults reads "<label><INPUT'],
+  ["lint that reads data-type as a type", "packages/tools/src/lint.browser.mjs", (s) => s.replace("const k = name.toLowerCase(), v", 'const k = name.toLowerCase().replace("data-", ""), v'), 'expandDefaults reads "<input data-type'],
+  ["lint that misses an upper-case input in a label", "packages/tools/src/lint.browser.mjs", (s) => s.replace("matchAll(/<input\\b([^>]*)>/gi)", "matchAll(/<input\\b([^>]*)>/g)"), 'expandDefaults reads "<label><INPUT'],
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
-  ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
-  ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
-  ["lint that doesn't name a removed class's replacement", "packages/tools/src/lint.mjs", (s) => s.replace("const was = Object.hasOwn(retired, name) ? retired[name] : null;", "const was = null;"), "doesn't say \"class gap-gutter was removed"],
-  ["lint that misses a removed class under a variant", "packages/tools/src/lint.mjs", (s) => s.replace("name = t.slice(variant.length);", "name = t;"), "doesn't say \"class md:px-control was removed"],
-  ["purge that keeps an unused class", "packages/tools/src/purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],
+  ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
+  ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
+  ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
+  ["shipped lint that declares a name twice", "packages/nowind-ui/dist/js/nowind.lint.mjs", (s) => s + "\nconst PACKS = [];\n", "nowind.lint.mjs: doesn't print what"],
+  ["shipped purge that drops the content", "packages/nowind-ui/dist/js/nowind.purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name) return false;"), "nowind.purge.mjs: doesn't print what"],
+  ["lint that drops a rule", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
+  ["lint that doesn't name a removed class's replacement", "packages/tools/src/lint.browser.mjs", (s) => s.replace("const was = Object.hasOwn(retired, name) ? retired[name] : null;", "const was = null;"), "doesn't say \"class gap-gutter was removed"],
+  ["lint that misses a removed class under a variant", "packages/tools/src/lint.browser.mjs", (s) => s.replace("name = t.slice(variant.length);", "name = t;"), "doesn't say \"class md:px-control was removed"],
+  ["purge that keeps an unused class", "packages/tools/src/purge.browser.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name && !used(name) && 0) return false;"), "packages/tools/src/purge.mjs --self-test"],
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
   ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],
-  ["token purge that drops a token another reads", "packages/tools/src/purge.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "packages/tools/src/purge.mjs --self-test"],
+  ["token purge that drops a token another reads", "packages/tools/src/purge.browser.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "packages/tools/src/purge.mjs --self-test"],
 ];
 
 export { CHECKERS };

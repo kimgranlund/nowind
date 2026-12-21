@@ -1667,7 +1667,7 @@ export function main() {
 }
 
 // ---------------------------------------------------------------- the examples lint
-// The rules live once, in packages/tools/src/lint.mjs (the nowind-lint engine); here is what only the docs know: where
+// The rules live once, in packages/tools/src/lint.browser.mjs (the nowind-lint engine); here is what only the docs know: where
 // the examples are, the registry, the hand pages and the demos, and how the lines read.
 
 

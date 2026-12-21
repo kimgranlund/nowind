@@ -13,11 +13,12 @@ npx nowind-lint --page page.html                              # the full page li
 
 | Import | What it is |
 |---|---|
-| `@nowind-ui/tools/purge` | The purge as a module |
-| `@nowind-ui/tools/lint` | The lint as a module: `lint`, `lintFiles` and `pageLint` |
+| `@nowind-ui/tools/purge` | The purge as a module, with types |
+| `@nowind-ui/tools/lint` | The lint as a module, with types: `lint`, `lintFiles` and `pageLint` |
+| `@nowind-ui/tools/purge/browser`, `@nowind-ui/tools/lint/browser` | The same two on text, without Node, for a page, a worker or an editor; the lint takes its data from `fetchLintData(url of a nowind-ui dist folder)` or `setLintData` |
 | `@nowind-ui/tools/vite`, `@nowind-ui/tools/postcss` | The build plugins, with types |
 
-`nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint`, `nowind-ui/vite` and `nowind-ui/postcss`.
+`nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint` (each with its `/browser`), `nowind-ui/vite` and `nowind-ui/postcss`.
 
 `nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage, a missing path or paths with no file to check. Where only some paths hold none, it names them on stderr and checks the rest. `nowind-purge` does the same, and exits 0 or 2.
 
