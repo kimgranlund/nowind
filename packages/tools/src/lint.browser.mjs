@@ -702,8 +702,8 @@ function paintRules(nodes) {
         const ok = (k >= 5 && k <= 8) || (k <= 2 && !alpha && ring) || ((k === 2 || k === 3) && !alpha && frame);
         if (!ok) out.push({ n, rule: "step-by-job", problem: `border ${t} (borders take 5–8; 2 or 3 on a container or a rule; 1–2 only as a cut-out ring)` });
       } else {
-        const ok = icon ? k >= 6 : [8, 11, 12].includes(k) || (k <= 2 && (inverse || Boolean(variant)));
-        if (!ok) out.push({ n, rule: "step-by-job", problem: `${icon ? "icon" : "text"} ${t} (${icon ? "icons take 6–12" : "text takes 11–12, 8 when quiet, 1–2 on an inverse surface"})` });
+        const ok = icon ? k >= 6 : [8, 11, 12].includes(k) || (k <= 2 && (inverse || Boolean(variant))) || (k === 6 && inverse);
+        if (!ok) out.push({ n, rule: "step-by-job", problem: `${icon ? "icon" : "text"} ${t} (${icon ? "icons take 6–12" : "text takes 11–12, 8 when quiet, 1–2 on an inverse surface, 6 there when quiet"})` });
         if (solid && !variant && surface[0] !== pal && (icon || alltext(n).trim()))
           out.push({ n, rule: "on-solid", problem: `${t} on a solid ${surface[0]}-${surface[1]} fill (use fg-${surface[0]}-contrast, fg-white or fg-black)` });
       }
