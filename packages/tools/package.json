@@ -23,8 +23,22 @@
   "author": "Kim Granlund",
   "type": "module",
   "exports": {
-    "./purge": "./src/purge.mjs",
-    "./lint": "./src/lint.mjs",
+    "./purge": {
+      "types": "./src/purge.d.mts",
+      "default": "./src/purge.mjs"
+    },
+    "./purge/browser": {
+      "types": "./src/purge.browser.d.mts",
+      "default": "./src/purge.browser.mjs"
+    },
+    "./lint": {
+      "types": "./src/lint.d.mts",
+      "default": "./src/lint.mjs"
+    },
+    "./lint/browser": {
+      "types": "./src/lint.browser.d.mts",
+      "default": "./src/lint.browser.mjs"
+    },
     "./vite": {
       "types": "./src/plugins.d.ts",
       "default": "./src/plugins.mjs"

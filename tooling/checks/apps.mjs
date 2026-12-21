@@ -96,16 +96,16 @@ export function check(root) {
     writeFileSync(join(dir, "good.html"), good); writeFileSync(join(dir, "bad.html"), bad); writeFileSync(join(dir, "gap.html"), gap);
     const lint = (f) => { try { execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint-file", join(dir, f)], { cwd: root, encoding: "utf8", stdio: "pipe" }); return ""; } catch (e) { return (e.stdout || "") + (e.stderr || "") || "failed"; } };
     const g = lint("good.html"), b = lint("bad.html");
-    if (g) errors.push(`templates.mjs --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expandRecipes in packages/tools/src/lint.mjs.`);
-    if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.mjs --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaultsGapAudit in packages/tools/src/lint.mjs must see the author's own classes.");
+    if (g) errors.push(`templates.mjs --lint-file: rejects a correct page with recipes: ${g.split("\n")[0].slice(0, 200)}. Fix: expandRecipes in packages/tools/src/lint.browser.mjs.`);
+    if (!/some sides only/.test(lint("gap.html"))) errors.push("templates.mjs --lint-file: passes a tab whose border-b-2 leaves the default border on its other sides. Fix: defaultsGapAudit in packages/tools/src/lint.browser.mjs must see the author's own classes.");
     if (!b) errors.push("templates.mjs --lint-file: passes a page whose btn also carries h-6. Fix: the page lint must expand recipes before the geometry rules run.");
     const packBody = '<main class="p-surface"><div class="p-md rounded-md border"><button class="inline-flex items-center h-7 px-3.5 rounded-3.5 border"><span>Save</span></button></div></main>';
     const links = (k) => k.map((x) => `<link rel="stylesheet" href="dist/nowind.${x}.min.css">`).join("");
     writeFileSync(join(dir, "packs.html"), `<!doctype html><html><head>${links(["roles"])}</head><body>${packBody}</body></html>`);
     writeFileSync(join(dir, "nopacks.html"), `<!doctype html><html><head></head><body>${packBody}</body></html>`);
     const pk = lint("packs.html");
-    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles pack and uses its classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: pageLint and namedToNumeric in packages/tools/src/lint.mjs.`);
-    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in pageLint in packages/tools/src/lint.mjs.");
+    if (pk) errors.push(`templates.mjs --lint-file: rejects a page that links the roles pack and uses its classes: ${pk.split("\n")[0].slice(0, 200)}. Fix: pageLint and namedToNumeric in packages/tools/src/lint.browser.mjs.`);
+    if (!/p-surface is in the roles pack, which this page doesn't link/.test(lint("nopacks.html"))) errors.push("templates.mjs --lint-file: passes a page that uses p-surface without linking the roles pack. Fix: the pack check in pageLint in packages/tools/src/lint.browser.mjs.");
     rmSync(dir, { recursive: true, force: true });
   }
 
@@ -205,7 +205,7 @@ export const BREAKS = [
   ["recipe demo whose field has no side padding", "apps/docs/build/templates.mjs", (s) => s.replace('<div class="field px-4"><input aria-label="Medium"', '<div class="field"><input aria-label="Medium"'), "no padding at its start"],
   ["control layout with a physical side", "apps/docs/build/templates.mjs", (s) => s.replace('const _FIELD = "flex items-center h-8', 'const _FIELD = "text-left flex items-center h-8'), "layouts stacked"],
   ["control layout off the geometry contract", "apps/docs/build/templates.mjs", (s) => s.replace('const _FIELD = "flex items-center h-8', 'const _FIELD = "flex items-center h-10'), "layouts stacked"],
-  ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "rejects a correct page with recipes"],
+  ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "rejects a correct page with recipes"],
   ["entry without a release", "apps/docs/build/block_docs.mjs", (s) => s.replace('"slug": "hero", "since": "0.20.0",', '"slug": "hero",'), "since is"],
   ["playground session naming a missing context source", "apps/playground/agent-chat/session.json", (s) => s.replace(/("sources": \[\s*)"classes"/, '$1"clases"'), "isn't in the context file"],
   ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],

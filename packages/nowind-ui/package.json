@@ -38,7 +38,14 @@
     "./vscode/html-data.json": "./dist/vscode/nowind.html-data.json",
     "./brand.example.css": "./examples/brand.css",
     "./lens": "./dist/js/nowind.lens.js",
-    "./purge": "./dist/js/nowind.purge.mjs",
+    "./purge": {
+      "types": "./dist/js/nowind.purge.d.mts",
+      "default": "./dist/js/nowind.purge.mjs"
+    },
+    "./purge/browser": {
+      "types": "./dist/js/nowind.purge.browser.d.mts",
+      "default": "./dist/js/nowind.purge.browser.mjs"
+    },
     "./vite": {
       "types": "./dist/js/nowind.plugins.d.ts",
       "default": "./dist/js/nowind.plugins.mjs"
@@ -47,7 +54,14 @@
       "types": "./dist/js/nowind.plugins.d.ts",
       "default": "./dist/js/nowind.plugins.mjs"
     },
-    "./lint": "./dist/js/nowind.lint.mjs",
+    "./lint": {
+      "types": "./dist/js/nowind.lint.d.mts",
+      "default": "./dist/js/nowind.lint.mjs"
+    },
+    "./lint/browser": {
+      "types": "./dist/js/nowind.lint.browser.d.mts",
+      "default": "./dist/js/nowind.lint.browser.mjs"
+    },
     "./tokens.json": "./dist/nowind.tokens.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",

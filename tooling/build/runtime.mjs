@@ -68,13 +68,22 @@ putA2ui("js/a2ui.bundle.js", bundle);
 putA2ui("js/a2ui.d.ts", read("packages/a2ui/src/a2ui.d.ts"));
 putA2ui("js/a2ui.bundle.d.ts", read("packages/a2ui/src/a2ui.d.ts"));
 put("js/nowind.lens.js", read("packages/core/src/lens.js"));
-// nowind-ui ships the tools from packages/tools/src as dist/js copies. The purge and the lint run from their copies with
-// nothing installed, so they may import only Node's own modules.
+// nowind-ui ships the tools from packages/tools/src as dist/js copies. Each is two modules: name.browser.mjs, which imports
+// nothing, so a page can load it, and name.mjs, the command, which reads files. The command's copy holds the browser module's
+// text in place of its two import lines, so the one file runs with nothing beside it; it may import only Node's own modules.
 const tools = {};
-for (const [from, to] of [["purge.mjs", "nowind.purge.mjs"], ["lint.mjs", "nowind.lint.mjs"]]) {
-  const src = read(`packages/tools/src/${from}`);
-  for (const [, dep] of src.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) if (!dep.startsWith("node:")) throw new Error(`runtime: packages/tools/src/${from} imports ${dep}; it may import only Node's own modules, so its copy runs with nothing installed`);
-  tools[`js/${to}`] = src;
+for (const name of ["purge", "lint"]) {
+  const browser = read(`packages/tools/src/${name}.browser.mjs`), beside = `"./${name}.browser.mjs"`;
+  if (/^\s*(?:import|export)\b[^;]*\bfrom\s*"/m.test(browser)) throw new Error(`runtime: packages/tools/src/${name}.browser.mjs imports a module; it may import nothing, so a page loads it alone`);
+  const lines = read(`packages/tools/src/${name}.mjs`).split("\n");
+  const at = lines.findIndex((l) => l.startsWith("import {") && l.endsWith(`from ${beside};`));
+  if (at < 0 || lines[at + 1] !== `export * from ${beside};`) throw new Error(`runtime: packages/tools/src/${name}.mjs doesn't import and re-export ${beside} on two lines, so its copy can't hold it`);
+  lines.splice(at, 2, "", browser.trimEnd());
+  const src = lines.join("\n");
+  for (const [, dep] of src.matchAll(/^(?:import|export)\b[^;]*\bfrom\s*"([^"]+)"/gm)) if (!dep.startsWith("node:")) throw new Error(`runtime: packages/tools/src/${name}.mjs imports ${dep}; it may import only Node's own modules and ${beside}, so its copy runs with nothing installed`);
+  tools[`js/nowind.${name}.mjs`] = src;
+  tools[`js/nowind.${name}.browser.mjs`] = browser;
+  for (const types of [`${name}.d.mts`, `${name}.browser.d.mts`]) tools[`js/nowind.${types}`] = read(`packages/tools/src/${types}`).replaceAll(beside, `"./nowind.${name}.browser.mjs"`);
 }
 // The build plugins run the purge beside them: Node's own modules and the sibling purge only.
 {
