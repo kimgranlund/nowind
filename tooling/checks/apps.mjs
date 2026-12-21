@@ -70,10 +70,13 @@ export function check(root) {
     }
   }
 
-  // 5c. The docs' own frames and rules take a border step the paint contract allows a container or a rule, never step 4 (a fill's).
-  for (const file of [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs")]) {
+  // 5c. The docs' and the playground's own frames and rules (and the studio eval's report) take a border step the paint
+  // contract allows a container or a rule, never step 4 (a fill's).
+  const inDir = (dir, re) => readdirSync(join(root, dir), { recursive: true }).filter((n) => re.test(n)).map((n) => join(root, dir, n));
+  for (const file of [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
+    ...inDir("apps/playground", /\.(html|m?js)$/), ...inDir("evals", /\.mjs$/)]) {
     const off = readFileSync(file, "utf8").match(/\bborder(-[a-z])?-neutral-4\b/);
-    if (off) errors.push(`${rel(file)}: ${off[0]} on the docs' own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
+    if (off) errors.push(`${rel(file)}: ${off[0]} on the site's own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
   }
 
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
@@ -185,7 +188,9 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the docs' own frame or rule"],
+  ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],
+  ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-3", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
+  ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],
   ["role class in an example", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
   ["control without a border", "apps/docs/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
   ["built-from slug that no entry has", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('"components": ["card", "button", "text-field"]', '"components": ["card", "buton", "text-field"]'), "which no entry has"],
