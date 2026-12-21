@@ -416,7 +416,7 @@ export function expandDefaults(html) {
     if (tag === "input" && !NOT_FIELD.includes(attrs.get("type"))) return STACKS.field;
     if (tag === "select" && !attrs.has("multiple") && !attrs.has("size")) return STACKS.field;
     if (tag === "textarea") return STACKS.textarea;
-    if (tag === "label" && ![...(inner || "").matchAll(/<input\b([^>]*)>/g)].some((m) => ["checkbox", "radio"].includes(attributes(m[1]).get("type")))) return STACKS.label;
+    if (tag === "label" && ![...(inner || "").matchAll(/<input\b([^>]*)>/gi)].some((m) => ["checkbox", "radio"].includes(attributes(m[1]).get("type")))) return STACKS.label;
     if (tag === "th") return (inner || "").includes("<button") || (inner || "").includes("<input") ? null : STACKS.th;
     return null;
   };
