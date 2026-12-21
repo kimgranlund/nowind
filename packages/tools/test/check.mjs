@@ -133,6 +133,7 @@ export function check(root) {
 export const BREAKS = [
   ["lint that reads a sized recipe as two sizes", "packages/tools/src/lint.mjs", (s) => s.replace("if (sizes.some((z) =>", "if (false && sizes.some((z) =>"), "flags the good fixture"],
   ["purge reads a content package as its entry file", "packages/tools/src/purge.mjs", (s) => s.replace("content && bare ? folder() || file()", "content && bare ? file() || folder()"), "a package named as content is read as its entry file alone"],
+  ["lint that reads an input's type with its case", "packages/tools/src/lint.mjs", (s) => s.replaceAll("if (attrs.type) attrs.type = attrs.type.toLowerCase();", ""), "field 6 of packages/tools/fixtures/lint/fields.html"],
   ["lint that passes a field with no side padding", "packages/tools/src/lint.mjs", (s) => s.replace("if (bare(k) && none(", "if (false && bare(k) && none("), 'not "no padding at its start"'],
   ["lint that passes a field icon with no cell", "packages/tools/src/lint.mjs", (s) => s.replace('&& !k.toks.includes(cell)) found', "&& false) found"), 'not "the icon at its start isn\'t a cell"'],
   ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],

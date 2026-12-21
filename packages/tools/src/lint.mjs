@@ -429,10 +429,10 @@ export function expandDefaults(html) {
   const NOT_FIELD = ["checkbox", "radio", "range", "color", "file", "hidden", "button", "submit", "reset", "image"];
   const stackFor = (tag, attrs, inner) => {
     if (tag === "button") return STACKS.button;
-    if (tag === "input" && !NOT_FIELD.some((t) => attrs.includes(`type="${t}"`))) return STACKS.field;
+    if (tag === "input" && !NOT_FIELD.some((t) => new RegExp(`\\stype\\s*=\\s*["']?${t}["'\\s>/]`, "i").test(`${attrs} `))) return STACKS.field;
     if (tag === "select" && !attrs.includes("multiple") && !attrs.includes(" size=")) return STACKS.field;
     if (tag === "textarea") return STACKS.textarea;
-    if (tag === "label" && !/<input[^>]*type="(checkbox|radio)"/.test(inner || "")) return STACKS.label;
+    if (tag === "label" && !/<input[^>]*type=["']?(checkbox|radio)\b/i.test(inner || "")) return STACKS.label;
     if (tag === "th") return (inner || "").includes("<button") || (inner || "").includes("<input") ? null : STACKS.th;
     return null;
   };
@@ -481,6 +481,7 @@ function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {
     if (!m[2]) continue;
     const tag = m[2].toLowerCase(), attrs = {};
     for (const a of m[3].matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) attrs[a[1].toLowerCase()] = decode(a[2] ?? a[3] ?? a[4] ?? "");
+    if (attrs.type) attrs.type = attrs.type.toLowerCase();
     start(tag, attrs, Boolean(m[4]));
     if (tag === "script" || tag === "style") {
       const e = html.toLowerCase().indexOf(`</${tag}`, at);
@@ -527,6 +528,7 @@ function walkDocs(html, { start = () => {}, end = () => {}, data: text = () => {
         if (!(a[1].toLowerCase() in attrs)) attrs[a[1].toLowerCase()] = v ? decode(v) : v ?? "";
         k = ATTR.lastIndex;
       }
+      if (attrs.type) attrs.type = attrs.type.toLowerCase();
       const rest = html.slice(k, stop).trim();
       flush(i);
       at = stop;

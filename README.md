@@ -397,7 +397,7 @@ Buttons and fields come three ways: a bare `<button>` or `<input>` takes the ele
   <i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span>
 </button>
 
-<div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border bg-neutral-1 cursor-text">
+<div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
   <i class="icon ph ph-scales fg-neutral-11 size-8 p-1.5 -ms-px -me-1"></i>
   <input inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent" value="72.5">
   <span class="fg-neutral-11">kg</span>
@@ -431,9 +431,9 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Pattern | Classes |
 |---|---|
 | Card | `p-6 rounded-md border border-neutral-2 bg-neutral-0`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-2` |
-| Segmented control | Group `<div role="group">` with `inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
+| Segmented control | Group `<div role="group">` with `inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
 | Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none` with the initials; `size-6` for a small one |
-| Badge | `inline-flex items-center h-6 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium`; with an icon first, `ps-0 pe-2.5` and `icon size-6 p-1.5 -ms-px` |
+| Badge | `inline-flex items-center w-fit h-6 shrink-0 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium whitespace-nowrap`; with an icon first, `ps-0 pe-2.5` and `icon size-6 p-1.5 -ms-px` |
 | Alert | One line: `flex items-center gap-xs p-xs rounded-md border border-info-6 bg-info-3`, icon `icon size-6 fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail a `p` in `text-base fg-info-11` |
 | Select | `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">`; `select-base` opts in to the styled picker, with its caret and check |
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |

@@ -318,16 +318,24 @@ export function check(root) {
   }
 
   // 4d. Where the README writes a recipe out, it is the recipe's own stack, in any order: the recipes table's rows, and the
-  // Card and Select rows of Patterns. A size is written without what it shares with its base.
+  // Card, Select, Segmented control and Badge rows of Patterns (a tone with its base: badge badge-success). A size is
+  // written without what it shares with its base. A field in the README's examples (a box with cursor-text) holds the
+  // field recipe's stack, with its own padding beside it.
   {
     const recipes = new Map(JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.recipes.manifest.json"), "utf8")).classes.map((r) => [r.class, r]));
     const rows = readFileSync(join(root, "README.md"), "utf8").split("\n").filter((l) => l.startsWith("| ")).map((l) => l.split(" | "));
     const sorted = (xs) => [...new Set(xs)].sort().join(" ");
-    for (const [name, inRow] of [...["btn", "btn-primary", "btn-lg", "field", "card", "textarea", "alert"].map((c) => [c, (cell) => cell.includes(`\`${c}\``)]), ["card", (cell) => cell === "| Card"], ["select", (cell) => cell === "| Select"]]) {
-      const r = recipes.get(name), base = new Set(r?.of ? recipes.get(r.of).recipe.split(" ") : []);
-      const want = r && r.recipe.split(" ").filter((c) => !base.has(c)), row = rows.find(([cell]) => inRow(cell));
+    for (const [name, inRow] of [...["btn", "btn-primary", "btn-lg", "field", "card", "textarea", "alert"].map((c) => [c, (cell) => cell.includes(`\`${c}\``)]), ["card", (cell) => cell === "| Card"], ["select", (cell) => cell === "| Select"], ["segmented", (cell) => cell === "| Segmented control"], ["segment", (cell) => cell === "| Segmented control"], ["badge badge-success", (cell) => cell === "| Badge"]]) {
+      const parts = name.split(" ").map((c) => recipes.get(c)), r = parts.every(Boolean) && parts[0];
+      const base = new Set(r?.of ? recipes.get(r.of).recipe.split(" ") : []);
+      const want = r && parts.flatMap((p) => p.recipe.split(" ")).filter((c) => !base.has(c)), row = rows.find(([cell]) => inRow(cell));
       const spans = row ? [...row.slice(1).join(" | ").matchAll(/`(?:<\w+ class="([^"]+)">|([^`]+))`/g)].map((m) => sorted((m[1] || m[2]).split(" "))) : [];
       if (!want || !spans.includes(sorted(want))) errors.push(`README.md: the ${row ? row[0].slice(2) : name} row doesn't give the ${name} recipe's stack${want ? `. Fix: write ${want.join(" ")}` : ", which the recipes manifest doesn't hold. Fix: the list in packages/core/test/check.mjs 4d"}.`);
+    }
+    const field = recipes.get("field").recipe.split(" ");
+    for (const [, cls] of readFileSync(join(root, "README.md"), "utf8").matchAll(/<div class="([^"]*\bcursor-text\b[^"]*)"/g)) {
+      const missing = field.filter((c) => !cls.split(" ").includes(c));
+      if (missing.length) errors.push(`README.md: the field example "${cls.slice(0, 60)}…" lacks the field recipe's ${missing.join(" ")}. Fix: write the field recipe's stack, with the example's own padding.`);
     }
   }
 
@@ -361,6 +369,9 @@ export const BREAKS = [
   ["Inter Field off Inter's baseline", "packages/core/src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["retired class missing from the README", "README.md", (s) => s.replace("| `control-sm` | `h-7 px-3.5` |\n", ""), "From the shorthands doesn't list control-sm"],
   ["README recipe row off its recipe", "README.md", (s) => s.replace("| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-0` |", "| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |"), "row doesn't give the card recipe's stack"],
+  ["README badge row off its recipe", "README.md", (s) => s.replace("h-6 shrink-0 px-2 rounded-full", "h-6 px-2 rounded-full"), "the Badge row doesn't give the badge badge-success recipe's stack"],
+  ["README segment off its recipe", "README.md", (s) => s.replace("text-base font-medium cursor-pointer`", "font-medium`"), "the Segmented control row doesn't give the segment recipe's stack"],
+  ["README field example off its recipe", "README.md", (s) => s.replace("ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7", "ps-0 pe-4 rounded-sm border bg-neutral-1 hover:border-accent-1-7"), "lacks the field recipe's border-transparent"],
   ["README pattern row off its recipe", "README.md", (s) => s.replace('<select class="select-base h-8 ps-4 pe-0', '<select class="select-base h-8 px-4'), "the Select row doesn't give the select recipe's stack"],
   ["retired class whose replacement doesn't ship", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"h-7 px-3.5"', '"h-7 px-33"'), "the core ships no px-33"],
   ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
