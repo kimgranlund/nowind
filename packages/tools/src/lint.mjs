@@ -7,7 +7,7 @@
 //   node nowind.lint.mjs --page <pages or folders…> [--json]    the page lint: every rule below plus the size, geometry,
 //                                                              behaviour and defaults audits the docs' examples pass
 //
-// Exit codes: 0 no findings, 1 findings, 2 bad usage or a path that doesn't exist.
+// Exit codes: 0 no findings, 1 findings, 2 bad usage, a path that doesn't exist or paths that hold no file to check.
 //
 // Files are .html, .htm, .jsx, .tsx, .js and .mjs (a folder is searched for them, skipping node_modules and dot
 // folders). It reports, as file:line: [rule] message, and exits 1 on any:
@@ -1267,8 +1267,14 @@ function main(argv) {
     console.log(`nowind-lint: ${missing.join(", ")}: no such file or folder`);
     return 2;
   }
+  // Nothing checked is never a pass: a wrong folder in a CI job would look clean.
+  const nothing = (kinds) => {
+    console.log(`nowind-lint: no file to check in ${paths.join(", ")}; nothing checked. Name the files or folders your classes are in (${kinds.join(" ")}; a folder is searched, skipping node_modules and dot folders)`);
+    return 2;
+  };
   if (argv.includes("--page")) {
     const pages = paths.flatMap((p) => collect(p, [])).filter((f) => KINDS[extname(f).toLowerCase()] === "html");
+    if (!pages.length) return nothing(Object.keys(KINDS).filter((k) => KINDS[k] === "html"));
     const { problems, notes } = pageLint(pages.map((file) => ({ file, text: readFileSync(file, "utf8") })));
     if (argv.includes("--json")) console.log(JSON.stringify({ files: pages.length, problems, notes }, null, 2));
     else {
@@ -1278,6 +1284,7 @@ function main(argv) {
     return problems.length ? 1 : 0;
   }
   const { files, findings, skipped } = lintFiles(paths, { packs });
+  if (!files.length) return nothing(Object.keys(KINDS));
   const fails = findings.filter((f) => !f.note), notesFound = findings.filter((f) => f.note);
   if (argv.includes("--json")) console.log(JSON.stringify({ files: files.length, findings, skipped }, null, 2));
   else {
