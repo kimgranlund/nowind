@@ -2,7 +2,7 @@
 // Purge: cuts a Nowind stylesheet down to the classes a site uses. It reads the CSS as ranges (rules, at-rules and the
 // gaps between them), keeps each selector whose classes all appear in the content, drops the rest, and writes the
 // original text of what it keeps, so a kept rule is byte for byte what it was and nothing is reprinted. No dependencies:
-// only Node's own modules, so it runs from a copy (dist/nowind.purge.mjs) with nothing installed.
+// only Node's own modules and purge.browser.mjs, whose text its copy (dist/js/nowind.purge.mjs) holds, so that runs with nothing installed.
 //
 //   node nowind.purge.mjs <css> <content…> [--keep 'tier-*,material-*'] [--tokens] [--out file]
 //
