@@ -2,7 +2,7 @@
 // Stamp the Nowind docs templates (designed with the massimo-vignelli agent). Shared parts are defined once here.
 // Usage: node apps/docs/build/templates.mjs [output-dir]   (default: apps/docs/docs/)
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -1796,6 +1796,11 @@ export function run(argv) {
     const paths = argv.slice(argv.indexOf("--lint-file") + 1).filter((a) => !a.startsWith("--"));
     if (!paths.length) {
       print("usage: node apps/docs/build/templates.mjs --lint-file page.html [more.html …]");
+      return done(2);
+    }
+    const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());
+    if (off.length) {
+      print(`--lint-file: ${off.join(", ")}: not a file; nothing checked. Name each page, or run node packages/tools/src/lint.mjs --page, which searches a folder.`);
       return done(2);
     }
     const { problems, notes } = pageLint(paths.map((file) => ({ file, text: readFileSync(file, "utf8") })));

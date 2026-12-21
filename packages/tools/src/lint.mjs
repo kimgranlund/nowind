@@ -415,6 +415,17 @@ function parentClasses(text, pos) {
   return stack.length ? stack[stack.length - 1][1] : [];
 }
 
+// A start tag's attributes by lower-case name (the first of each, as a browser keeps it), its type in lower case. A value
+// is read whole, so text in one (placeholder="type=image") is never an attribute, and neither is data-type a type.
+function attributes(text) {
+  const out = new Map();
+  for (const [, name, value = ""] of text.matchAll(/([^\s"'>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)) {
+    const k = name.toLowerCase(), v = value.replace(/^(["'])([\s\S]*)\1$/, "$2");
+    if (!out.has(k)) out.set(k, k === "type" ? v.toLowerCase() : v);
+  }
+  return out;
+}
+
 // The defaults layer: each button, field, label and table header gets the stack its element default stands for, less
 // what the author's own classes set.
 export function expandDefaults(html) {
@@ -427,12 +438,13 @@ export function expandDefaults(html) {
     th: "text-sm font-medium",
   };
   const NOT_FIELD = ["checkbox", "radio", "range", "color", "file", "hidden", "button", "submit", "reset", "image"];
-  const stackFor = (tag, attrs, inner) => {
+  const stackFor = (tag, text, inner) => {
+    const attrs = attributes(text);
     if (tag === "button") return STACKS.button;
-    if (tag === "input" && !NOT_FIELD.some((t) => new RegExp(`\\stype\\s*=\\s*["']?${t}["'\\s>/]`, "i").test(`${attrs} `))) return STACKS.field;
-    if (tag === "select" && !attrs.includes("multiple") && !attrs.includes(" size=")) return STACKS.field;
+    if (tag === "input" && !NOT_FIELD.includes(attrs.get("type"))) return STACKS.field;
+    if (tag === "select" && !attrs.has("multiple") && !attrs.has("size")) return STACKS.field;
     if (tag === "textarea") return STACKS.textarea;
-    if (tag === "label" && !/<input[^>]*type=["']?(checkbox|radio)\b/i.test(inner || "")) return STACKS.label;
+    if (tag === "label" && ![...(inner || "").matchAll(/<input\b([^>]*)>/gi)].some((m) => ["checkbox", "radio"].includes(attributes(m[1]).get("type")))) return STACKS.label;
     if (tag === "th") return (inner || "").includes("<button") || (inner || "").includes("<input") ? null : STACKS.th;
     return null;
   };
@@ -1272,8 +1284,12 @@ function main(argv) {
     console.log(`nowind-lint: no file to check in ${paths.join(", ")}; nothing checked. Name the files or folders your classes are in (${kinds.join(" ")}; a folder is searched, skipping node_modules and dot folders)`);
     return 2;
   };
-  if (argv.includes("--page")) {
-    const pages = paths.flatMap((p) => collect(p, [])).filter((f) => KINDS[extname(f).toLowerCase()] === "html");
+  const page = argv.includes("--page"), read = (p) => collect(p, []).filter((f) => !page || KINDS[extname(f).toLowerCase()] === "html");
+  // One path of several that holds no file is said too, on stderr, so --json stays JSON; the others decide the exit code.
+  const empty = paths.filter((p) => !read(p).length);
+  if (empty.length && empty.length < paths.length) console.error(`nowind-lint: no file to check in ${empty.join(", ")}; only the other paths are checked`);
+  if (page) {
+    const pages = paths.flatMap(read);
     if (!pages.length) return nothing(Object.keys(KINDS).filter((k) => KINDS[k] === "html"));
     const { problems, notes } = pageLint(pages.map((file) => ({ file, text: readFileSync(file, "utf8") })));
     if (argv.includes("--json")) console.log(JSON.stringify({ files: pages.length, problems, notes }, null, 2));

@@ -112,6 +112,14 @@ export function check(root) {
     rmSync(dir, { recursive: true, force: true });
   }
 
+  // 7. The page lint's repository command (--lint-file) says so and exits 2 on a missing page or a folder, with no stack trace.
+  for (const p of ["no-such-page.html", "apps/docs"]) {
+    let code = 0, out = "";
+    try { out = execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint-file", join(root, p)], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
+    catch (e) { code = e.status; out = String(e.stdout || "") + String(e.stderr || ""); }
+    if (code !== 2 || !out.includes("nothing checked")) errors.push(`apps/docs/build/templates.mjs --lint-file ${p}: exits ${code}, not 2 with "nothing checked". Fix: --lint-file in apps/docs/build/templates.mjs.`);
+  }
+
   // 8. Every playground project (apps/playground/{id}) has a session, gateway and context that pass their JSON Schemas
   // (apps/playground/schemas) and agree with each other, and a replay that parses.
   const pg = join(root, "apps", "playground");
@@ -188,6 +196,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],
   ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-3", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
   ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],

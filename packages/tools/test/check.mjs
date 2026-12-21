@@ -102,7 +102,28 @@ export function check(root) {
       const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...args], { cwd: root, encoding: "utf8" });
       if (r.status !== 2 || !/nothing checked/.test(r.stdout)) errors.push(`packages/tools/src/lint.mjs${args.length > 1 ? " --page" : ""}: a path with no file to check exits ${r.status}, not 2 with "nothing checked". Fix: main in packages/tools/src/lint.mjs.`);
     }
+    // One empty path of several is named on stderr, --json's output stays JSON, and the others decide the exit code.
+    for (const mode of [[], ["--page"]]) {
+      const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...mode, "--json", empty, join(root, "packages/tools/fixtures/lint/good.html")], { cwd: root, encoding: "utf8" });
+      let json = true;
+      try { JSON.parse(r.stdout); } catch { json = false; }
+      if (r.status === 2 || !json || !r.stderr.includes(`no file to check in ${empty};`)) errors.push(`packages/tools/src/lint.mjs${mode.length ? " --page" : ""}: an empty folder beside a full one isn't named on stderr (exit ${r.status}${json ? "" : ", its --json isn't JSON"}). Fix: main in packages/tools/src/lint.mjs.`);
+    }
+    // The purge too: content with no file to read exits 2 and writes nothing, and one empty path of several is named.
+    const purge = (...content) => spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/core/dist/nowind.min.css"), ...content], { cwd: root, encoding: "utf8" });
+    const none = purge(empty), some = purge(empty, join(root, "packages/tools/fixtures/lint/good.html"));
+    if (none.status !== 2 || none.stdout) errors.push(`packages/tools/src/purge.mjs: content with no file to read exits ${none.status}, not 2 with nothing written. Fix: the command in packages/tools/src/purge.mjs.`);
+    if (some.status !== 0 || !some.stdout || !some.stderr.includes(`no content file in ${empty};`)) errors.push(`packages/tools/src/purge.mjs: an empty folder beside a full one isn't named on stderr (exit ${some.status}). Fix: the command in packages/tools/src/purge.mjs.`);
     rmSync(empty, { recursive: true, force: true });
+    // The defaults layer's reading of a start tag: an input's type comes from its type attribute alone, and so does a
+    // select's multiple. Each tag takes the field's stack (h-8) or doesn't.
+    const TAGS = [['<input type="text" placeholder="e.g. type=image">', true], ['<input data-type="submit">', true], ["<input type=submit>", false], ["<input type=submit/>", true], ["<input TYPE = 'Checkbox'>", false], ["<input>", true],
+      ['<select aria-label="Pick multiple">', true], ["<select multiple>", false], ["<select\nsize=4>", false],
+      ['<label><input data-type="radio"> Name</label>', true, "text-sm"], ['<label><input class="size-4" type="radio"> Name</label>', false, "text-sm"], ['<label><INPUT type="radio"> Name</label>', false, "text-sm"]];
+    const read = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+      `import { expandDefaults } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
+      `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
+    TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.mjs.`); });
     let page = "";
     try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { page = String(e.stdout || ""); }
@@ -146,6 +167,11 @@ export const BREAKS = [
   ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
   ["lint that passes when it checks nothing", "packages/tools/src/lint.mjs", (s) => s.replace("if (!files.length) return nothing(", "if (false) return nothing("), "lint.mjs: a path with no file to check exits 0"],
   ["page lint that passes when it checks nothing", "packages/tools/src/lint.mjs", (s) => s.replace("if (!pages.length) return nothing(", "if (false) return nothing("), "--page: a path with no file to check exits 0"],
+  ["lint that skips an empty path in silence", "packages/tools/src/lint.mjs", (s) => s.replace("if (empty.length && empty.length < paths.length)", "if (false)"), "lint.mjs: an empty folder beside a full one isn't named"],
+  ["purge that skips an empty path in silence", "packages/tools/src/purge.mjs", (s) => s.replace("if (empty.length) console.error(", "if (false) console.error("), "purge.mjs: an empty folder beside a full one isn't named"],
+  ["purge that calls no content a finding", "packages/tools/src/purge.mjs", (s) => s.replace("is always read)`); process.exit(2); }", "is always read)`); process.exit(1); }"), "content with no file to read exits 1"],
+  ["lint that reads data-type as a type", "packages/tools/src/lint.mjs", (s) => s.replace("const k = name.toLowerCase(), v", 'const k = name.toLowerCase().replace("data-", ""), v'), 'expandDefaults reads "<input data-type'],
+  ["lint that misses an upper-case input in a label", "packages/tools/src/lint.mjs", (s) => s.replace("matchAll(/<input\\b([^>]*)>/gi)", "matchAll(/<input\\b([^>]*)>/g)"), 'expandDefaults reads "<label><INPUT'],
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
