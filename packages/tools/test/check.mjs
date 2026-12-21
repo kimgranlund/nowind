@@ -119,7 +119,7 @@ export function check(root) {
     // select's multiple. Each tag takes the field's stack (h-8) or doesn't.
     const TAGS = [['<input type="text" placeholder="e.g. type=image">', true], ['<input data-type="submit">', true], ["<input type=submit>", false], ["<input type=submit/>", true], ["<input TYPE = 'Checkbox'>", false], ["<input>", true],
       ['<select aria-label="Pick multiple">', true], ["<select multiple>", false], ["<select\nsize=4>", false],
-      ['<label><input data-type="radio"> Name</label>', true, "text-sm"], ['<label><input class="size-4" type="radio"> Name</label>', false, "text-sm"]];
+      ['<label><input data-type="radio"> Name</label>', true, "text-sm"], ['<label><input class="size-4" type="radio"> Name</label>', false, "text-sm"], ['<label><INPUT type="radio"> Name</label>', false, "text-sm"]];
     const read = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
       `import { expandDefaults } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
       `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
@@ -171,6 +171,7 @@ export const BREAKS = [
   ["purge that skips an empty path in silence", "packages/tools/src/purge.mjs", (s) => s.replace("if (empty.length) console.error(", "if (false) console.error("), "purge.mjs: an empty folder beside a full one isn't named"],
   ["purge that calls no content a finding", "packages/tools/src/purge.mjs", (s) => s.replace("is always read)`); process.exit(2); }", "is always read)`); process.exit(1); }"), "content with no file to read exits 1"],
   ["lint that reads data-type as a type", "packages/tools/src/lint.mjs", (s) => s.replace("const k = name.toLowerCase(), v", 'const k = name.toLowerCase().replace("data-", ""), v'), 'expandDefaults reads "<input data-type'],
+  ["lint that misses an upper-case input in a label", "packages/tools/src/lint.mjs", (s) => s.replace("matchAll(/<input\\b([^>]*)>/gi)", "matchAll(/<input\\b([^>]*)>/g)"), 'expandDefaults reads "<label><INPUT'],
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
