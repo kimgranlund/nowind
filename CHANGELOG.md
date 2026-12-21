@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The playground's frames follow the colour rules.** Its cards, the studio's panels and toolbars and the geometry jig's boxes used `border-neutral-4`, a step the paint contract keeps for fills; they are `border-neutral-3` now, a little fainter, like the docs.
+
 ## 1.3.0 (2026-12-21)
 
 - **The docs site's frames follow the colour rules.** Its cards, tables and dividers used `border-neutral-4`, a step the paint contract keeps for fills; they are `border-neutral-3` now, a little fainter.

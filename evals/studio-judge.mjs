@@ -177,15 +177,15 @@ async function main() {
     ...out.filter((x) => x.error).map((x) => `- ${x.id}#${x.seed}: ${x.error}`),
   ];
   writeFileSync(join(dir, "judge.md"), md.join("\n") + "\n");
-  const card = (x) => `<article class="grid grid-cols-1 lg:grid-cols-[1fr_16rem] gap-6 p-6 rounded-md border border-neutral-4 bg-neutral-1">
+  const card = (x) => `<article class="grid grid-cols-1 lg:grid-cols-[1fr_16rem] gap-6 p-6 rounded-md border border-neutral-3 bg-neutral-1">
   <div class="space-y-4 min-w-0">
     <div class="space-y-1"><h2 class="text-lg font-semibold">${esc(x.id)}#${x.seed}${x.holdout ? ' <span class="text-sm fg-neutral-11">holdout</span>' : ""}</h2><p class="text-sm fg-neutral-11">${esc(promptOf.get(x.id) || "")}</p></div>
     ${x.error ? `<p class="fg-danger-11">${esc(x.error)}</p>` : `<p class="text-base"><strong class="text-2xl font-semibold tabular-nums">${x.overall}/10</strong> ${esc(x.verdict)}</p>
     <p class="text-sm fg-neutral-11 tabular-nums">${KEYS.map((k) => `${k} ${x.scores[k]}`).join(" · ")}</p>
     <ul class="list-disc ps-5 space-y-1 text-sm">${x.issues.map((i) => `<li><strong>${esc(i.where)}</strong>: ${esc(i.problem)} <span class="fg-neutral-11">Fix: ${esc(i.fix)}</span></li>`).join("")}</ul>`}
-    <img class="w-full rounded-sm border border-neutral-4" loading="lazy" src="${esc(`${x.id}-${x.seed}-r${x.round}-1280.png`)}" alt="${esc(x.id)} at 1280px">
+    <img class="w-full rounded-sm border border-neutral-3" loading="lazy" src="${esc(`${x.id}-${x.seed}-r${x.round}-1280.png`)}" alt="${esc(x.id)} at 1280px">
   </div>
-  <img class="w-full rounded-sm border border-neutral-4" loading="lazy" src="${esc(`${x.id}-${x.seed}-r${x.round}-375.png`)}" alt="${esc(x.id)} at 375px">
+  <img class="w-full rounded-sm border border-neutral-3" loading="lazy" src="${esc(`${x.id}-${x.seed}-r${x.round}-375.png`)}" alt="${esc(x.id)} at 375px">
 </article>`;
   writeFileSync(join(dir, "sheet.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Judged: ${esc(runArg)}</title>
