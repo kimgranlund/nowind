@@ -7,18 +7,22 @@
 ```bash
 npm install -D @nowind-ui/tools
 npx nowind-purge @nowind-ui/core src --out public/nowind.css   # a stylesheet or folder may be a package path
-npx nowind-lint src
+npx nowind-lint src                                           # the same as npx nowind lint src; nowind purge too
 npx nowind-lint --page page.html                              # the full page lint: sizes, geometry, behaviour, packs
+npx nowind find btn hover:bg-accent-1-9 --accent-1-9          # what a recipe, a class or a token is
 ```
+
+Without the install, name the package: `npx -p @nowind-ui/tools nowind find btn`. `npx nowind` alone asks npm for another package.
 
 | Import | What it is |
 |---|---|
 | `@nowind-ui/tools/purge` | The purge as a module, with types |
 | `@nowind-ui/tools/lint` | The lint as a module, with types: `lint`, `lintFiles` and `pageLint` |
 | `@nowind-ui/tools/purge/browser`, `@nowind-ui/tools/lint/browser` | The same two on text, without Node, for a page, a worker or an editor; the lint takes its data from `fetchLintData(url of a nowind-ui dist folder)` or `setLintData` |
+| `@nowind-ui/tools/find` | What a class, recipe or token is, as a function on the manifests, with types; no Node needed |
 | `@nowind-ui/tools/vite`, `@nowind-ui/tools/postcss` | The build plugins, with types |
 
-`nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint` (each with its `/browser`), `nowind-ui/vite` and `nowind-ui/postcss`.
+`nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint` (each with its `/browser`), `nowind-ui/find`, `nowind-ui/vite` and `nowind-ui/postcss`.
 
 `nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage, a missing path or paths with no file to check. Where only some paths hold none, it names them on stderr and checks the rest. `nowind-purge` does the same, and exits 0 or 2.
 

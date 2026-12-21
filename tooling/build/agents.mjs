@@ -329,6 +329,8 @@ You are reading ${NAMES[dir]}. The same file is at the root of every Nowind pack
 
 ${registries.map(([name, url, what]) => `- [${name}](${url}): ${what}`).join("\n")}
 
+To look one name up (a class, recipe or token, or a piece of one): \`npx -p nowind-ui@${VERSION} nowind find btn --json\`. A removed class or a Tailwind class Nowind leaves out answers with what to write.
+
 ## Whole pages to start from
 
 ${examples.map(([k, u]) => `- [${k}](${u})`).join("\n")}

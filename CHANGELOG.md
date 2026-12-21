@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **One command, `nowind`.** `nowind find` says what a recipe, class or token is, what to write in place of a removed class or a Tailwind class Nowind leaves out, or which names hold a text (`npx -p nowind-ui nowind find btn`). `nowind lint` and `nowind purge` are `nowind-lint` and `nowind-purge`, which stay. The lookup is also a function with types, `nowind-ui/find`.
 - **The lint and the purge run in a page.** `nowind-ui/lint/browser` and `nowind-ui/purge/browser` (and the same under `@nowind-ui/tools`) are the two without Node, on text you hold, for an editor, a playground or a worker. `nowind-ui/lint` and `nowind-ui/purge` have types now.
 - **The lint and the purge name an empty path.** When one of several paths holds no file to read, `nowind-lint` and `nowind-purge` skipped it in silence; they now name it on stderr and go on with the rest.
 - **The purge exits 2 when it reads no content.** It exited 1. The lint uses 1 for findings and 2 for nothing checked, and the purge now matches.

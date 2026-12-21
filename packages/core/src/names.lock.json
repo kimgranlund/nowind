@@ -3233,6 +3233,7 @@
         "./defaults.css",
         "./dist/*",
         "./examples/*",
+        "./find",
         "./fonts.css",
         "./fonts.local.css",
         "./lens",
@@ -3254,6 +3255,9 @@
         "./vscode/html-data.json"
       ],
       "files": [
+        "dist/js/nowind.cli.mjs",
+        "dist/js/nowind.find.d.mts",
+        "dist/js/nowind.find.mjs",
         "dist/js/nowind.lens.js",
         "dist/js/nowind.lint.browser.d.mts",
         "dist/js/nowind.lint.browser.mjs",
@@ -3296,6 +3300,7 @@
         "dist/vscode/nowind.html-data.json"
       ],
       "commands": [
+        "nowind",
         "nowind-lint",
         "nowind-purge"
       ]
@@ -3361,6 +3366,7 @@
     "@nowind-ui/tools": {
       "exports": [
         "./agents.json",
+        "./find",
         "./lint",
         "./lint/browser",
         "./llms.txt",
@@ -3372,6 +3378,7 @@
       ],
       "files": [],
       "commands": [
+        "nowind",
         "nowind-lint",
         "nowind-purge"
       ]

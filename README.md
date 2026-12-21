@@ -116,6 +116,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
 | `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`), both with types |
 | `nowind-ui/purge/browser`, `nowind-ui/lint/browser` | The same two on text, without Node, for a page, a worker or an editor ([In a page](#in-a-page)) |
+| `nowind-ui/find` | What a class, recipe or token is, from the manifests, as a function with types (also `npx nowind find`; [Look a name up](#look-a-name-up)) |
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
 
@@ -125,7 +126,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
 | `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools |
-| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`) and the Vite and PostCSS plugins |
+| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both with a lookup (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
 | `@nowind-ui/patterns` | The pattern, block and widget trees and their schemas |
 | `@nowind-ui/catalogs` | The A2UI catalogs and the components manifest |
@@ -521,6 +522,19 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
 
 Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.3.0/dist/manifests/nowind.recipes.manifest.json) lists every recipe. They sit in the `nowind.recipes` layer, which comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
+
+## Look a name up
+
+```bash
+npx -p nowind-ui nowind find btn                 # a recipe: the classes it stands for and when to use it
+npx -p nowind-ui nowind find hover:bg-accent-1-9  # a class: what it declares, its variants and its docs
+npx -p nowind-ui nowind find --accent-1-9        # a token: its value and whether you may set it
+npx -p nowind-ui nowind find rounded             # anything else: the names that hold it
+```
+
+A class Nowind removed, or a Tailwind class it leaves out, answers with what to write instead. It exits 0 when it knows every name, 1 when one is in no class, recipe or token and 2 with no name; `--json` prints the records. In an editor or a page, `import { find } from "nowind-ui/find"` is the same lookup on data you hold: `find("btn", { classes, manifest, recipes, tokens, css })`, four files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`, `tokens.registry.json`) and the text of `nowind.all.min.css`.
+
+`nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. Keep the `-p nowind-ui`, or install the package first: `npx nowind` alone asks npm for another package, called `nowind`.
 
 ## Check your page
 

@@ -165,6 +165,31 @@ export function check(root) {
     const [src, copy] = [`packages/tools/src/${name}.mjs`, `packages/nowind-ui/dist/js/nowind.${name}.mjs`].map((f) => spawnSync(process.execPath, [join(root, f), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }));
     if (src.status !== copy.status || src.stdout !== copy.stdout) errors.push(`packages/nowind-ui/dist/js/nowind.${name}.mjs: doesn't print what packages/tools/src/${name}.mjs prints (${/^\w*Error: .*/m.exec(copy.stderr)?.[0] || `exit ${copy.status}, the source's ${src.status}`}). Fix: packages/tools/src/${name}.mjs or tooling/build/runtime.mjs, then npm run build.`);
   }
+  // The nowind command, from its source and its shipped copy: lint and purge print and exit as the tools do, find says
+  // what each kind of name is, and a name nothing holds, a missing name and a missing command have their own exit codes.
+  {
+    const run = (file, args) => spawnSync(process.execPath, [join(root, file), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+    const same = (a, b) => a.status === b.status && a.stdout === b.stdout && a.stderr === b.stderr;
+    for (const [cli, dir] of [["packages/tools/src/cli.mjs", "packages/tools/src/"], ["packages/nowind-ui/dist/js/nowind.cli.mjs", "packages/nowind-ui/dist/js/nowind."]]) {
+      const fix = `Fix: packages/tools/src/cli.mjs or packages/tools/src/find.mjs${cli.includes("/dist/") ? ", or their copies in tooling/build/runtime.mjs" : ""}.`;
+      for (const args of [["lint", "packages/tools/fixtures/lint/bad.html"], ["purge", "packages/core/dist/nowind.min.css", "nowhere"]])
+        if (!same(run(cli, args), run(`${dir}${args[0]}.mjs`, args.slice(1)))) errors.push(`${cli}: nowind ${args.join(" ")} isn't what nowind-${args.join(" ")} prints and exits with. ${fix}`);
+      const FOUND = [["btn", 0, "btn: a recipe"], ["hover:bg-accent-1-9", 0, "background-color: var(--accent-1-9)"], ["md:rounded-full", 0, "doesn't ship md:rounded-full"], ["p-surface", 0, "needs     nowind-ui/roles.css"], ["--accent-1-9", 0, "a token you may set"], ["control-sm", 0, "removed in 1.0.0; write h-7 px-3.5"], ["text-gray-700", 0, "not in Nowind; write"], ["rounded", 0, "names that hold it"], ["qqzz", 1, "no class, recipe or token holds this"]];
+      const all = run(cli, ["find", ...FOUND.map(([q]) => q)]).stdout.split("\n\n");
+      FOUND.forEach(([q, , want], i) => { if (!all[i]?.includes(want)) errors.push(`${cli}: nowind find ${q} doesn't say "${want}". ${fix}`); });
+      if (cli.includes("/dist/")) continue;   // the copy is the source's text beside renamed siblings: found and run above
+      const codes = [["find", "btn"], ["find", "btn", "qqzz"], ["find"], [], ["nope"], ["--help"]].map((a) => run(cli, a).status).join(" ");
+      if (codes !== "0 1 2 2 2 0") errors.push(`${cli}: a known name, an unknown one, no name, no command, a wrong command and --help exit ${codes}, not 0 1 2 2 2 0. ${fix}`);
+      try { if (JSON.parse(run(cli, ["find", "btn", "--json"]).stdout)[0].exact[0].is !== "recipe") throw 0; } catch { errors.push(`${cli}: nowind find btn --json isn't the result as data. ${fix}`); }
+    }
+    // find runs without Node: its text after the purge's browser module, in a bare context.
+    const bare = `import { runInNewContext } from "node:vm"; import { readFileSync } from "node:fs";
+      const text = (f) => readFileSync(${JSON.stringify(join(root, "packages/tools/src/"))} + f, "utf8").replace(/^import .*$/gm, "").replace(/^export (?=(?:async )?(?:function|const) )/gm, "");
+      const data = { classes: { classes: [] }, manifest: { retired: { classes: {} }, tailwind: { omitted: [] } }, recipes: { classes: [{ class: "btn", recipe: "flex", use: "" }] }, tokens: { tokens: [] }, css: ".btn{color:red}" };
+      process.stdout.write(runInNewContext("(() => {" + text("purge.browser.mjs") + "\\nreturn (() => {" + text("find.mjs") + "\\nreturn find('btn', data).exact[0].is; })(); })()", { data }));`;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", bare], { cwd: root, encoding: "utf8" });
+    if (r.stdout !== "recipe") errors.push(`packages/tools/src/find.mjs: doesn't run without Node (${/^\w*Error: .*/m.exec(r.stderr)?.[0] || `gives ${r.stdout}`}). Fix: packages/tools/src/find.mjs, which works on the data it is handed; reading files belongs in packages/tools/src/cli.mjs.`);
+  }
   // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
   // package's files uses is kept.
   {
@@ -203,6 +228,10 @@ export const BREAKS = [
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
+  ["nowind command that hides a tool's exit code", "packages/tools/src/cli.mjs", (s) => s.replace("return r.status ?? 1;", "return 0;"), "nowind lint packages/tools/fixtures/lint/bad.html isn't what"],
+  ["find that forgets a removed class", "packages/tools/src/find.mjs", (s) => s.replace("if (gone) exact.push", "if (false) exact.push"), "nowind find control-sm doesn't say"],
+  ["find that passes a variant Nowind doesn't ship", "packages/tools/src/find.mjs", (s) => s.replace("ships: variants.includes(variant)", "ships: true"), "nowind find md:rounded-full doesn't say"],
+  ["find that needs Node", "packages/tools/src/find.mjs", (s) => s.replace("const name = query.trim()", "process.cwd(); const name = query.trim()"), "find.mjs: doesn't run without Node"],
   ["shipped lint that declares a name twice", "packages/nowind-ui/dist/js/nowind.lint.mjs", (s) => s + "\nconst PACKS = [];\n", "nowind.lint.mjs: doesn't print what"],
   ["shipped purge that drops the content", "packages/nowind-ui/dist/js/nowind.purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name) return false;"), "nowind.purge.mjs: doesn't print what"],
   ["lint that drops a rule", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],
