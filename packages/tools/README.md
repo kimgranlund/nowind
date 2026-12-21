@@ -19,7 +19,7 @@ npx nowind-lint --page page.html                              # the full page li
 
 `nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint`, `nowind-ui/vite` and `nowind-ui/postcss`.
 
-`nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage or a missing path.
+`nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage, a missing path or paths with no file to check.
 
 **Stable** from 1.0.0: its names leave only in a major release, deprecated first ([Stability](https://github.com/kimgranlund/nowind#stability)).
 

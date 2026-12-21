@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "nod
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
 export function check(root) {
@@ -96,6 +96,13 @@ export function check(root) {
     try { out = execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), join(root, "no-such-page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { code = e.status; out = String(e.stdout || "") + String(e.stderr || ""); }
     if (code !== 2 || /\n\s+at /.test(out)) errors.push(`packages/tools/src/lint.mjs: a path that doesn't exist exits ${code}${/\n\s+at /.test(out) ? " with a stack trace" : ""}, not 2 with one line. Fix: the missing-path check in main.`);
+    // Paths that hold no file to check exit 2 and say so, in both modes: a stylesheet is no file the lint reads, and a TSX file no page.
+    const empty = mkdtempSync(join(tmpdir(), "nowind-lint-"));
+    for (const args of [[empty], [join(root, "packages/core/examples/brand.css")], ["--page", join(root, "packages/tools/fixtures/lint/good.tsx")]]) {
+      const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...args], { cwd: root, encoding: "utf8" });
+      if (r.status !== 2 || !/nothing checked/.test(r.stdout)) errors.push(`packages/tools/src/lint.mjs${args.length > 1 ? " --page" : ""}: a path with no file to check exits ${r.status}, not 2 with "nothing checked". Fix: main in packages/tools/src/lint.mjs.`);
+    }
+    rmSync(empty, { recursive: true, force: true });
     let page = "";
     try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { page = String(e.stdout || ""); }
@@ -137,6 +144,8 @@ export const BREAKS = [
   ["lint that passes a field with no side padding", "packages/tools/src/lint.mjs", (s) => s.replace("if (bare(k) && none(", "if (false && bare(k) && none("), 'not "no padding at its start"'],
   ["lint that passes a field icon with no cell", "packages/tools/src/lint.mjs", (s) => s.replace('&& !k.toks.includes(cell)) found', "&& false) found"), 'not "the icon at its start isn\'t a cell"'],
   ["lint fix hint naming a repository path", "packages/tools/src/lint.mjs", (s) => s.replace("(nowind-ui/manifests/nowind.recipes.manifest.json lists it)", "(packages/core/generated/nowind.recipes.manifest.json lists it)"), "which npm doesn't ship"],
+  ["lint that passes when it checks nothing", "packages/tools/src/lint.mjs", (s) => s.replace("if (!files.length) return nothing(", "if (false) return nothing("), "lint.mjs: a path with no file to check exits 0"],
+  ["page lint that passes when it checks nothing", "packages/tools/src/lint.mjs", (s) => s.replace("if (!pages.length) return nothing(", "if (false) return nothing("), "--page: a path with no file to check exits 0"],
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["lint that drops a rule", "packages/tools/src/lint.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],

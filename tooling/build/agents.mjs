@@ -302,7 +302,7 @@ const agents = (dir) => ({
   registries: registries.map(([name, url, what]) => ({ name, url, what })),
   examples: Object.fromEntries(examples),
   rules,
-  check: { command: `npx -p nowind-ui@${VERSION} nowind-lint --page page.html`, module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage or a missing path" } },
+  check: { command: `npx -p nowind-ui@${VERSION} nowind-lint --page page.html`, module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage, a missing path or paths with no file to check" } },
   docs: SITE + "site/",
 });
 const llms = (dir) => `# Nowind ${VERSION}
@@ -339,7 +339,7 @@ ${rules.map((r) => `- ${r}`).join("\n")}
 
 ## Check
 
-\`npx -p nowind-ui@${VERSION} nowind-lint --page page.html\` runs every rule Nowind's own examples pass. Exit 0: no findings; 1: findings, each with its fix; 2: bad usage or a missing path.
+\`npx -p nowind-ui@${VERSION} nowind-lint --page page.html\` runs every rule Nowind's own examples pass. Exit 0: no findings; 1: findings, each with its fix; 2: bad usage, a missing path or paths with no file to check.
 
 Docs: ${SITE}site/
 `;
