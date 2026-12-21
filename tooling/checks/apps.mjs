@@ -73,7 +73,7 @@ export function check(root) {
   // 5c. The docs' own frames and rules take a border step the paint contract allows a container or a rule, never step 4 (a fill's).
   for (const file of [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs")]) {
     const off = readFileSync(file, "utf8").match(/\bborder(-[a-z])?-neutral-4\b/);
-    if (off) errors.push(`${rel(file)}: ${off[0]} on the docs' own frame or rule. Fix: border-neutral-3 (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
+    if (off) errors.push(`${rel(file)}: ${off[0]} on the docs' own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
   }
 
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
