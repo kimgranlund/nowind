@@ -311,7 +311,7 @@ export function prev_next(path) {
   const nxt = (i < ORDER.length - 1 ? ORDER[i + 1] : null);
   const cells = [];
   if (prev) {
-    cells.push(`          <a href="${rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline transition-colors">
+    cells.push(`          <a href="${rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 no-underline transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon ph-bold ph-arrow-left p-0.5"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">${(TITLES[prev] ?? LABELS[prev])}</span>
           </a>`);
@@ -319,7 +319,7 @@ export function prev_next(path) {
     cells.push("          <span></span>");
   }
   if (nxt) {
-    cells.push(`          <a href="${rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 no-underline text-end transition-colors">
+    cells.push(`          <a href="${rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 no-underline text-end transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">${(TITLES[nxt] ?? LABELS[nxt])}</span>
           </a>`);
@@ -346,8 +346,8 @@ export function callout(kind, body_html) {
 }
 
 export function code(filename, lang, src) {
-  return `<figure class="flex flex-col min-w-0 rounded-md border border-neutral-4 bg-neutral-2 overflow-hidden">
-            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-4">
+  return `<figure class="flex flex-col min-w-0 rounded-md border border-neutral-3 bg-neutral-2 overflow-hidden">
+            <figcaption class="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-3">
               <span class="text-sm font-mono tabular-nums fg-neutral-11 truncate">${E(filename)}</span><span class="text-sm font-mono tabular-nums uppercase tracking-widest fg-neutral-8">${lang}</span>
             </figcaption>
             <pre class="px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums"><code>${E(strip(src, "\n"))}</code></pre>
@@ -360,11 +360,11 @@ export function table(headers, rows, align = null) {
   // Cells pad px-4 between columns and the table's outer sides one step below a card (ps-5, pe-5), as Table does.
   const last_col = headers.length - 1;
   const pad = (k) => (last_col === 0 ? "px-5" : (k === 0 ? "ps-5 pe-4" : (k === last_col ? "ps-4 pe-5" : "px-4")));
-  const ths = headers.map((h, k) => [k, [h, align[k]]]).map(([k, [h, a]]) => `<th scope="col" class="text-${a} ${pad(k)} py-3 border-b border-neutral-4 text-sm font-semibold fg-neutral-8">${h}</th>`).join("");
+  const ths = headers.map((h, k) => [k, [h, align[k]]]).map(([k, [h, a]]) => `<th scope="col" class="text-${a} ${pad(k)} py-3 border-b border-neutral-3 text-sm font-semibold fg-neutral-8">${h}</th>`).join("");
   const trs = [];
   for (let [n, r] of [...rows.entries()]) {
     last = n === rows.length - 1;
-    b = (last ? "" : " border-b border-neutral-4");
+    b = (last ? "" : " border-b border-neutral-3");
     // A class name in the first column breaks only after a hyphen, colon, slash or dot, never mid-word; code in the
     // other columns may break anywhere, so a wide table still fits a phone.
     joint = (c) => c.replace(/<code>(.*?)<\/code>/g, (...m) => `<code class="whitespace-normal">` + m[1].replace(/([-:\/.])(?=[^<>]*?(?:<|$))/g, "$1<wbr>") + "</code>");
@@ -372,7 +372,7 @@ export function table(headers, rows, align = null) {
     tds = r.map((c, k) => [k, [c, align[k]]]).map(([k, [c, a]]) => `<td class="text-${a} align-top ${pad(k)} py-3 break-words${b}">${c}</td>`).join("");
     trs.push(`                <tr>${tds}</tr>`);
   }
-  return `<div class="rounded-md border border-neutral-4 overflow-x-auto">
+  return `<div class="rounded-md border border-neutral-3 overflow-x-auto">
             <table class="w-full text-base">
               <thead><tr>${ths}</tr></thead>
               <tbody>
@@ -668,7 +668,7 @@ export function docs_home() {
         ["patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."],
         ["blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."],
     ];
-  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph ${i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">${t}</span>
               <span class="text-base fg-neutral-11">${d}</span>
@@ -679,7 +679,7 @@ export function docs_home() {
   const figures = [[`${thousands(counts["classes"])}`, "utility classes"], [`${thousands(counts["hover"])}`, "hover variants"],
                [`${thousands(counts["state"])}`, "state variants"], [`${thousands(counts["group"])}`, "group variants"],
                [`${thousands(counts["responsive"])}`, "breakpoint variants"], [String(roles.length), "type roles"], [String(Object.keys(palettes).length), "colour palettes"]];
-  const figs = figures.map(([n, l]) => `            <div class="flex items-baseline justify-between gap-3 py-3 border-b border-neutral-4">
+  const figs = figures.map(([n, l]) => `            <div class="flex items-baseline justify-between gap-3 py-3 border-b border-neutral-3">
               <dt class="text-base fg-neutral-11">${l}</dt><dd class="text-xl font-bold font-display tracking-tight tabular-nums">${n}</dd>
             </div>`).join("\n");
   const art = [
@@ -708,7 +708,7 @@ ${cols}
   const frame_diagram = `<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: an inverse band with the sections, a bar with the site map and search under a heavy rule, then blocks with a label column of three and content of nine">
             <div class="flex items-center px-4 py-3 bg-neutral-12 fg-neutral-1 text-sm font-semibold">band · sections · search</div>
             <div class="px-4 py-3 border-b-2 border-neutral-8 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
-            <div class="grid grid-cols-12 border-b border-neutral-4">
+            <div class="grid grid-cols-12 border-b border-neutral-3">
               <div class="col-span-3 p-4 text-sm font-semibold">label · 3</div>
               <div class="col-span-9 p-4 text-sm font-semibold fg-neutral-11">content · 9</div>
             </div>
@@ -744,7 +744,7 @@ ${cols}
         ["reference.html", "Reference", "Tables of classes and declarations, with code."],
         ["changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."],
     ];
-  const tpl_list = tpls.map(([h, t, d]) => `            <li><a href="${h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">${t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">${d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>`).join("\n");
+  const tpl_list = tpls.map(([h, t, d]) => `            <li><a href="${h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-3 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">${t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">${d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>`).join("\n");
   const art = [
         page_head("Templates", "A documentation system for Nowind", "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.", "No style element, no style attribute, no script"),
         section("purpose", "Purpose", p("A documentation reader is looking for one thing and wants to find it fast. These templates keep every part in the same place on every page, so after one visit the reader stops looking at the frame and reads the content.")),
@@ -759,7 +759,7 @@ ${cols}
                 "Every colour is a role class, so the pages follow light and dark mode by themselves.",
             ])),
         section("parts", "Which classes make which part", table(["Part", "Classes"], parts)),
-        section("templates", "The templates", `<ul role="list" class="flex flex-col border-t border-neutral-4">
+        section("templates", "The templates", `<ul role="list" class="flex flex-col border-t border-neutral-3">
 ${tpl_list}
           </ul>`),
         section("limits", "Known limits", ul([
@@ -940,9 +940,9 @@ export function classes_page(role = false) {
       if (prev) {
         cells.push(`<span class="col-span-12 ${span[2]}">${prev(k)}</span>`);
       }
-      rows_html.push(`            <li id="${class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-4">${cells.join("")}</li>`);
+      rows_html.push(`            <li id="${class_id(k)}" data-row class="scroll-mt-24 grid grid-cols-12 gap-x-3 gap-y-1 px-4 py-3 border-t border-neutral-3">${cells.join("")}</li>`);
     }
-    sections.push(block(sid, `<h2 class="text-base font-semibold">${title}</h2><span class="text-sm fg-neutral-11">${rows.length} classes</span>`, `<ul role="list" class="rounded-md border border-neutral-4 overflow-hidden">
+    sections.push(block(sid, `<h2 class="text-base font-semibold">${title}</h2><span class="text-sm fg-neutral-11">${rows.length} classes</span>`, `<ul role="list" class="rounded-md border border-neutral-3 overflow-hidden">
             <li aria-hidden="true" class="grid grid-cols-12 gap-x-3 px-4 py-3 bg-neutral-2">${head_row}</li>
 ${rows_html.join("\n")}
           </ul>`, { attrs: " data-classes" }));
@@ -952,7 +952,7 @@ ${rows_html.join("\n")}
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
         </div>`;
-  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">${title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">${rows.length}</span>
             </a>`).join("\n");
   const groups = section("groups", "Groups", `<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1058,7 +1058,7 @@ function _snip(slug, ex = null) {
 // A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
 // lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop).
 export function live(name, html_, { role_demo = false, frame = "" } = {}) {
-  return [`<div data-example${(role_demo ? " data-role-demo" : "")} class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1${(frame ? " " + frame : "")}">
+  return [`<div data-example${(role_demo ? " data-role-demo" : "")} class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1${(frame ? " " + frame : "")}">
 ${html_}
           </div>`, code(name, "HTML", html_)];
 }
@@ -1068,7 +1068,7 @@ ${html_}
 export function live_page(name, html_, height) {
   const doc = `<!doctype html><html><head><meta charset="utf-8">` + ["packages/core/src/fonts.css", "packages/core/src/theme.css", "packages/core/generated/reset.css", "packages/core/generated/defaults.css"].map((f) => `<link rel="stylesheet" href="../../${f}">`).join("") + `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">` + `<script>(function(){try{var p=parent.document.documentElement,d=document.documentElement;function s(){if(p.dataset.colorMode)d.dataset.colorMode=p.dataset.colorMode;else delete d.dataset.colorMode;d.style.fontSize=p.style.fontSize;d.style.setProperty("--fluid",p.style.getPropertyValue("--fluid"))}s();new MutationObserver(s).observe(p,{attributes:true})}catch(e){}})()</script>` + "</head><body>" + html_ + "</body></html>";
   const srcdoc = doc.replaceAll("&", "&amp;").replaceAll(`"`, "&quot;");
-  return [`<div class="rounded-md border border-neutral-4 overflow-hidden">
+  return [`<div class="rounded-md border border-neutral-3 overflow-hidden">
 <iframe title="${name}" class="block w-full border-0" height="${height}" srcdoc="${srcdoc}"></iframe>
           </div>`, code(name, "HTML", html_)];
 }
@@ -1105,7 +1105,7 @@ export const STATE_DEMOS = {
 function _material_card(m) {
   const lens = (m === "glass" ? " lens" : "");
   const label = (m === "glass" ? `<span class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">glass</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></span>` : `<span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">${m}</span>`);
-  return `  <div class="material-${m}${lens} p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-4 space-y-4">
+  return `  <div class="material-${m}${lens} p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-3 space-y-4">
     <div class="space-y-1">
       ${label}
       <span class="block text-lg font-semibold">Invite your team</span>
@@ -1122,7 +1122,7 @@ export const MATERIAL_DEMOS = {
     "materials": `<div class="absolute inset-0 bg-neutral-2 fg-accent-1-9 bg-dots bg-dots-xs" aria-hidden="true"></div>
 <div class="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 ` + ["flat", "physical", "frosted", "glass", "outline"].map((m) => _material_card(m)).join("\n") + "\n</div>",
-    "reliefs": `<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-4 max-w-form space-y-4">
+    "reliefs": `<div class="material-physical p-6 rounded-md relief-ground bg-neutral-1 border border-neutral-3 max-w-form space-y-4">
   <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
   <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-3">
@@ -1315,7 +1315,7 @@ export function resets_page() {
 export function recipes_page() {
   const m = _m("packages/core/generated/nowind.recipes.manifest.json");
   const rows = m["classes"].map((c) => [`<code>${E(c["class"])}</code>`, `<code>${E(c["recipe"])}</code>`, E(c["use"])]);
-  const demos = RECIPE_DEMOS.map(([sid, label, intro, html_]) => section(sid, label, p(intro), `<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
+  const demos = RECIPE_DEMOS.map(([sid, label, intro, html_]) => section(sid, label, p(intro), `<div data-example class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1">
 ${html_}
           </div>`, code(`${sid}.html`, "HTML", html_)));
   const art = [
@@ -1478,7 +1478,7 @@ export function component_page(c, prefix = "c") {
   const all_html = c["html"] + extras.map((x) => x["html"]).join("");
   const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
   function example(sid, label, html_, summary = null) {
-    return section(sid, label, ...(summary ? [p(summary)] : []), `<div data-example class="tier-product p-6 rounded-md border border-neutral-4 bg-neutral-1">
+    return section(sid, label, ...(summary ? [p(summary)] : []), `<div data-example class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1">
 ${html_}
           </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", html_));
   }
@@ -1521,7 +1521,7 @@ export function kind_index(items, prefix, name, intro) {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(items.map((x) => x["group"]))]) {
-    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${x["icon"]} fg-accent-1-11"></i><span>${x["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${x["summary"]}</span>
             </a>`).join("\n");
@@ -1551,7 +1551,7 @@ export function components_index() {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(COMPONENTS.map((c) => c["group"]))]) {
-    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-4 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${c["icon"]} fg-accent-1-11"></i><span>${c["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${c["summary"]}</span>
             </a>`).join("\n");
