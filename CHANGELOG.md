@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.3.0 (2026-12-21)
+
 - **The docs site's frames follow the colour rules.** Its cards, tables and dividers used `border-neutral-4`, a step the paint contract keeps for fills; they are `border-neutral-3` now, a little fainter.
 - **The lint fails when it checks nothing.** `nowind-lint` on paths that hold no HTML, JSX, TSX or script file (with `--page`, no HTML page) said "no findings" and passed; it now says nothing was checked and exits 2. A CI job pointed at the wrong folder, or only at files the lint doesn't read, starts to fail.
 
