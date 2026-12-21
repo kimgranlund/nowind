@@ -29,7 +29,7 @@ const chatEl = board.querySelector("[data-agent-chat]");
 const $ = (s) => document.querySelector(s);
 const chatsBox = $("[data-chats]");
 // A short message above the tools, until the next one (an empty one clears it).
-const say = (text) => { $("[data-export-note]").innerHTML = text && `<span class="px-4 py-2 rounded-md border border-neutral-4 bg-neutral-1 shadow-lg text-base">${esc(text)}</span>`; };
+const say = (text) => { $("[data-export-note]").innerHTML = text && `<span class="px-4 py-2 rounded-md border border-neutral-3 bg-neutral-1 shadow-lg text-base">${esc(text)}</span>`; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const KEY = "nowind-studio-board", GAP = 80, ROUNDS = 2, VERSIONS = 10, BOARD = "board";
 const lib = await loadCatalog();
@@ -208,7 +208,7 @@ function showChecks() {
   panel.querySelector("[data-check-hint]").hidden = !f.found.some((x) => x.node);
   const rows = f.found.length ? f.found : [{ kind: "All clear", rule: "", detail: `${f.name} passes the catalog check and the type, geometry and layout audits at ${f.width}px.` }];
   const body = (x) => `<i class="icon ph ${f.found.length ? "ph-warning fg-warning-11" : "ph-check-circle fg-success-11"} shrink-0" aria-hidden="true"></i><span class="min-w-0 break-words"><span class="font-medium">${esc(x.kind)}${x.rule ? ` · ${esc(x.rule)}` : ""}</span> <span class="fg-neutral-11">${esc(x.detail)}</span></span>`;
-  list.innerHTML = rows.map((x, i) => `<li class="${i ? "border-t border-neutral-4" : ""}">${x.node
+  list.innerHTML = rows.map((x, i) => `<li class="${i ? "border-t border-neutral-3" : ""}">${x.node
     ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line justify-start gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-accent-1-11 cursor-pointer">${body(x)}</button>`
     : `<div class="flex items-first-line gap-2 px-4 py-3 text-base">${body(x)}</div>`}</li>`).join("");
 }
