@@ -4,7 +4,7 @@
 
 [Nowind](https://kimgranlund.github.io/nowind/)'s pattern, block and widget contracts: worked surfaces (sign in, a pricing section, an app shell, a weather card) as trees of the component contracts in `@nowind-ui/components`, with their schemas.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.1.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.1.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.2.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.2.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install @nowind-ui/patterns
@@ -18,6 +18,6 @@ npm install @nowind-ui/patterns
 | `@nowind-ui/patterns/index.json` | Every pattern, block and widget id with its file |
 | `@nowind-ui/patterns/schema/<kind>.schema.json` | The pattern, block and widget schemas, which `$ref` `@nowind-ui/components`' `common.schema.json` |
 
-From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.1.0/patterns/sign-in.json`, and the list of every tree at `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.1.0/dist/index.json`. Draw one with `@nowind-ui/a2ui` or `renderTree` from `@nowind-ui/components/lib/render.mjs`.
+From the CDN, with no install: `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.2.0/patterns/sign-in.json`, and the list of every tree at `https://cdn.jsdelivr.net/npm/@nowind-ui/patterns@1.2.0/dist/index.json`. Draw one with `@nowind-ui/a2ui` or `renderTree` from `@nowind-ui/components/lib/render.mjs`.
 
 Its source is in the [Nowind repository](https://github.com/kimgranlund/nowind) (`packages/patterns/`); [CHANGELOG.md](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) lists what changed. MIT.

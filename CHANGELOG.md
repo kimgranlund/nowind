@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0 (2026-12-20)
+
 - **The page lint checks a field's two ends.** `nowind-lint --page` reports a field whose text has no padding at an edge, and one whose icon there isn't a cell as tall as the field. A page that passed before may now get these findings.
 - **The README's Card and Select patterns match the recipes.** They gave an older background, border and padding. A check now holds every stack the README writes out for a recipe to the recipe.
 - **The README's Segmented control, Badge and field examples match the recipes too.** They lacked parts of the recipes' stacks, such as the badge's `whitespace-nowrap` and the field's hover and invalid borders; the check covers them now.
