@@ -191,11 +191,23 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       if (got !== want) errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge is off (${got}, not ${want}). Fix: updateShape, so a data key that is empty or names a prototype (__proto__, constructor, prototype) goes back to the model as a problem, and mergeSurface, so each other key is escaped into one path segment (escapeKey in packages/a2ui/src/kernel.js), a removed component leaves its parent's children and each data key is set.`);
     } catch (e) { errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge couldn't run (${e.message.split("\n")[0]}).`); }
   }
+  // 10. The changelog page's reader (read_releases, apps/docs/build/templates.mjs): an indented line goes on with the
+  // bullet above it, an indented bullet nests under it, and a bullet's bold name is escaped and shows code as code.
+  {
+    const text = "# Changelog\n\n## 1.0.0 (2026-01-01)\n\nIntro.\n\n- **The `a` <b>\n  name.** one\n  two\n  - three\n    four\n- five\n";
+    const probe = `import { read_releases } from ${JSON.stringify(join(root, "apps", "docs", "build", "templates.mjs"))}; console.log(JSON.stringify(read_releases(${JSON.stringify(text)})));`;
+    const want = JSON.stringify([["1.0.0", "2026-01-01", true, ["Intro."], [[null, [["The <code>a</code> &lt;b&gt; name.", "One two", ["three four"]], [null, "five", []]]]]]]);
+    try {
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe" }).trim();
+      if (got !== want) errors.push(`apps/docs/build/templates.mjs: read_releases reads a wrapped and a nested bullet as ${got}, not ${want}, so the changelog page misplaces them. Fix: read_releases.`);
+    } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],
   ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-3", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],

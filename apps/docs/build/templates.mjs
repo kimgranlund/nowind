@@ -581,15 +581,17 @@ export function inline_md(text) {
   return text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 }
 
-// [(version, date, latest, intro, [(group or None, [(name or None, html)])])], newest first, Unreleased skipped.
-export function read_releases() {
-  let m, item, name, text;
-  let [releases, cur] = [[], null];
-  for (const line of splitlines(readFileSync(join(ROOT, "CHANGELOG.md"), "utf8"))) {
+// The releases a changelog's text holds, newest first (Unreleased skipped), each [version, date, latest, intro paragraphs, [heading, entries] groups]. An
+// entry is [name, text, nested bullets]; an indented line goes on with the bullet above it.
+export function read_releases(source = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8")) {
+  let m, name, text;
+  let [releases, cur, item] = [[], null, null];
+  for (const line of splitlines(source)) {
     m = line.match(/^## (\d+\.\d+\.\d+) \((\d{4}-\d{2}-\d{2})\)/);
     if (m) {
       cur = [m[1], m[2], false, [], [[null, []]]];
       releases.push(cur);
+      item = null;
       continue;
     }
     if (line.startsWith("## ")) {
@@ -601,16 +603,29 @@ export function read_releases() {
     }
     if (line.startsWith("### ")) {
       cur[4].push([line.slice(4).trim(), []]);
+      item = null;
     } else if (line.startsWith("- ")) {
-      item = line.slice(2).trim();
-      m = item.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
-      [name, text] = (m ? [m[1], m[2]] : [null, item]);
-      if ((name && text && isLower(text[0]))) {
-        text = text[0].toUpperCase() + text.slice(1);
-      }
-      cur[4].at(-1)[1].push([name, inline_md(text)]);
+      item = [line.slice(2).trim()];
+      cur[4].at(-1)[1].push(item);
+    } else if (item && /^\s+- /.test(line)) {
+      item.push(line.trim().slice(2).trim());
+    } else if (item && /^\s/.test(line)) {
+      item.push(`${item.pop()} ${line.trim()}`);
     } else {
+      item = null;
       cur[3].push(inline_md(line.trim()));
+    }
+  }
+  for (const r of releases) {
+    for (const g of r[4]) {
+      g[1] = g[1].map(([first, ...nested]) => {
+        m = first.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
+        [name, text] = (m ? [m[1], m[2]] : [null, first]);
+        if ((name && text && isLower(text[0]))) {
+          text = text[0].toUpperCase() + text.slice(1);
+        }
+        return [name && inline_md(name), inline_md(text), nested.map((t) => inline_md(t))];
+      });
     }
   }
   for (let r of releases) {
@@ -641,11 +656,12 @@ export function changelog() {
         body.push(subhead(g));
       }
       lis = [];
-      for (const [name, text] of entries) {
+      for (const [name, text, nested] of entries) {
+        const more = nested.length ? `<ul class="flex flex-col gap-1 ps-6 list-disc text-base">${nested.map((t) => `<li class="break-words">${t}</li>`).join("")}</ul>` : "";
         if (name) {
-          lis.push(`                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">${name}</span><p class="text-base break-words">${text}</p></li>`);
+          lis.push(`                <li class="flex flex-col gap-1 max-w-text"><span class="text-sm font-semibold fg-neutral-11">${name}</span><p class="text-base break-words">${text}</p>${more}</li>`);
         } else {
-          lis.push(`                <li class="max-w-text"><p class="text-base break-words">${text}</p></li>`);
+          lis.push(`                <li class="${more ? "flex flex-col gap-1 " : ""}max-w-text"><p class="text-base break-words">${text}</p>${more}</li>`);
         }
       }
       body.push(`<ul role="list" class="flex flex-col gap-4">
