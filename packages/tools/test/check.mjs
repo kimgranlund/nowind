@@ -179,6 +179,8 @@ export function check(root) {
       FOUND.forEach(([q, , want], i) => { if (!all[i]?.includes(want)) errors.push(`${cli}: nowind find ${q} doesn't say "${want}". ${fix}`); });
       const imported = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(join(root, cli)).href)})`], { encoding: "utf8" });
       if (imported.status !== 0 || imported.stdout || imported.stderr) errors.push(`${cli}: importing it runs the command (exit ${imported.status}). ${fix}`);
+      const usage = [[], ["nope"], ["--help"], ["find"], ["find", "--help"]].map((a) => { const u = run(cli, a); return `${u.status}${/usage: nowind (<command>|find <name…>)/.test(u.status ? u.stderr : u.stdout) ? "" : " without the usage"}`; }).join(", ");
+      if (usage !== "2, 2, 0, 2, 0") errors.push(`${cli}: no command, a wrong command, --help, find with no name and find --help exit ${usage}, not 2, 2, 0, 2, 0. ${fix}`);
       if (cli.includes("/dist/")) continue;   // the copy is the source's text beside renamed siblings: found and run above
       for (const [q, code] of FOUND) { const got = run(cli, ["find", q]).status; if (got !== code) errors.push(`${cli}: nowind find ${q} exits ${got}, not ${code} (0 is a name you can write as it is). ${fix}`); }
       // Every stable name (the name lock's classes, the token lock's tokens) prints, whatever its records hold, is one you
@@ -193,8 +195,16 @@ export function check(root) {
         const short = found.find((f) => String(locked[f.query]).split(" ").filter(Boolean).some((v) => !f.exact[0].variants.includes(`${v}:`)));
         if (short) errors.push(`${cli}: nowind find ${short.query} leaves out a variant the name lock gives it. ${fix}`);
       }
-      const codes = [["find", "btn", "qqzz"], ["find", "--help"], ["find"], [], ["nope"], ["--help"]].map((a) => run(cli, a).status).join(" ");
-      if (codes !== "1 0 2 2 2 0") errors.push(`${cli}: an unknown name beside a known one, find --help, no name, no command, a wrong command and --help exit ${codes}, not 1 0 2 2 2 0. ${fix}`);
+      const mixed = run(cli, ["find", "btn", "qqzz"]).status, dashed = run(cli, ["find", "--", "--F"]).status;
+      if (mixed !== 1) errors.push(`${cli}: an unknown name beside a known one exits ${mixed}, not 1. ${fix}`);
+      if (dashed !== 0) errors.push(`${cli}: nowind find -- --F exits ${dashed}, not 0: -- ends the options, it isn't a name. ${fix}`);
+      // With no data to read (a copy away from core), it says so and exits 2.
+      const away = mkdtempSync(join(tmpdir(), "nowind-find-"));
+      try {
+        for (const f of ["cli.mjs", "find.mjs", "purge.browser.mjs"]) writeFileSync(join(away, f), readFileSync(join(root, "packages/tools/src", f)));
+        const lost = spawnSync(process.execPath, [join(away, "cli.mjs"), "find", "btn"], { cwd: away, encoding: "utf8" });
+        if (lost.status !== 2 || !/^nowind find: can't find manifests\//.test(lost.stderr)) errors.push(`${cli}: nowind find with no data to read exits ${lost.status} (${lost.stderr.split("\n")[0]}), not 2 with what it can't find. ${fix}`);
+      } finally { rmSync(away, { recursive: true, force: true }); }
       try { if (JSON.parse(run(cli, ["find", "btn", "--json"]).stdout)[0].exact[0].is !== "recipe") throw 0; } catch { errors.push(`${cli}: nowind find btn --json isn't the result as data. ${fix}`); }
     }
     // find keeps nothing a caller can change: a result's list is its own.
@@ -249,6 +259,12 @@ export const BREAKS = [
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
   ["nowind command that hides a tool's exit code", "packages/tools/src/cli.mjs", (s) => s.replace("return r.status ?? 1;", "return 0;"), "nowind lint packages/tools/fixtures/lint/bad.html isn't what"],
+  ["nowind command that passes a wrong command", "packages/tools/src/cli.mjs", (s) => s.replace("  return 2;\n}", "  return 0;\n}"), "find with no name and find --help exit 0 without the usage"],
+  ["nowind command that hides its usage", "packages/tools/src/cli.mjs", (s) => s.replace("const USAGE = `usage: nowind <command>", "const USAGE = `nowind"), "without the usage"],
+  ["find with no name that passes", "packages/tools/src/cli.mjs", (s) => s.replace('[--json]"); return 2;', '[--json]"); return 0;'), "find with no name and find --help exit 2, 2, 0, 0"],
+  ["find with no data that passes", "packages/tools/src/cli.mjs", (s) => s.replace("console.error(e.message); return 2;", "console.error(e.message); return 0;"), "nowind find with no data to read exits 0"],
+  ["find that forgets one bad name among good ones", "packages/tools/src/cli.mjs", (s) => s.replace("found.every(usable)", "found.some(usable)"), "an unknown name beside a known one exits 0"],
+  ["find that takes -- as a name", "packages/tools/src/cli.mjs", (s) => s.replace(' && a !== "--" &&', " &&"), "-- ends the options"],
   ["nowind command that runs when imported", "packages/tools/src/cli.mjs", (s) => s.replace("if (process.argv[1] && real(", "if (true || real("), "importing it runs the command"],
   ["find that forgets a left-out variant on a real class", "packages/tools/src/find.mjs", (s) => s.replace("if (!known || has.ships === false)", "if (!known)"), "nowind find dark:bg-neutral-1 doesn't say"],
   ["find that calls a left-out class usable", "packages/tools/src/cli.mjs", (s) => s.replace("found.every(usable)", "found.every((f) => f.exact.length)"), "nowind find text-gray-700 exits 0, not 1"],

@@ -60,7 +60,7 @@ function main([command, ...args]) {
     return r.status ?? 1;
   }
   if (command === "find") {
-    const names = args.filter((a) => a !== "--json" && a.trim());
+    const names = args.filter((a) => a !== "--json" && a !== "--" && a.trim());
     if (names.includes("--help") || names.includes("-h")) { console.log(USAGE); return 0; }
     if (!names.length) { console.error("usage: nowind find <name…> [--json]"); return 2; }
     let all;

@@ -135,7 +135,7 @@ put("nowind.tokens.json", read("packages/core/generated/nowind.tokens.json"));
   const { classes } = JSON.parse(read("packages/core/generated/classes.manifest.json"));
   const values = classes.map((c) => ({
     name: c.class,
-    description: { kind: "markdown", value: `\`${c.declares}\`\n\n${c.note ? `${c.note}\n\n` : ""}${c.category}${c.role ? ", role class" : ""}${c.pack !== "core" ? `, in the ${c.pack} pack` : ""}. [Docs](https://kimgranlund.github.io/nowind/${c.page})` },
+    description: { kind: "markdown", value: `\`${c.declares}\`\n\n${c.note ? `${c.note.replace(/</g, "&lt;")}\n\n` : ""}${c.category}${c.role ? ", role class" : ""}${c.pack !== "core" ? `, in the ${c.pack} pack` : ""}. [Docs](https://kimgranlund.github.io/nowind/${c.page})` },
   }));
   put("vscode/nowind.html-data.json", JSON.stringify({ version: 1.1, globalAttributes: [{ name: "class", description: "Nowind classes: base classes only; variants (hover:, md:, …) prefix them.", valueSet: "nowind" }], valueSets: [{ name: "nowind", values }] }) + "\n");
 }
