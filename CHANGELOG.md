@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.4.0 (2026-12-21)
+
 - **One command, `nowind`.** `nowind lint` and `nowind purge` are `nowind-lint` and `nowind-purge` under one name (`npx -p nowind-ui nowind lint src/`), with the same options, output and exit codes. The two old commands stay.
 - **Quiet text on a dark bar is allowed.** The paint contract and the lint take `fg-neutral-6` (any palette's step 6) as quiet text on an inverse surface, such as an unselected link on `bg-neutral-12`; on the page it is still refused.
 - **The frame rule says when to use step 3.** A card, panel or rule takes border step 2, or step 3 where it sits, or may sit, on a subtle band. The lint already accepted both.
