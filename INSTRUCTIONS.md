@@ -6,7 +6,7 @@ Repo: kimgranlund/nowind, a plain-CSS design system with component contracts and
 
 Start: every coding thread runs the AGENTS.md start check first (npm ci && npm run build && node tooling/checks/check.mjs) and reports the last line of each. A failure stops the thread before any edit.
 
-Threads: one goal per thread, tied to one route of AGENTS.md (one package or one app). Title it by that goal. Work that drifts into another route gets its own thread. A thread ends in a merged PR, a published artifact or a decision, and says what is still open. Memory is off, so a settled decision goes into the repo (the folder contract or CHANGELOG.md) in the same PR, never only into chat.
+Threads: one goal per thread, tied to one route of AGENTS.md (one package or one app). Title it by that goal. Work that drifts into another route gets its own thread. A thread ends in a merged PR, a published artifact or a decision, and says what is still open. Memory is off, so a settled decision goes into the repo (the folder contract or a changelog entry in changes/) in the same PR, never only into chat.
 
 Lanes (AGENTS.md, Lanes and merging): every PR body carries "Lane:" and "Review:" lines. Take the smallest lane that fits.
 - quick: at most 4 files, no plan, no review. Auto-merges on green.
@@ -16,11 +16,11 @@ At most one re-plan per thread. After a second failed review or a second stall, 
 
 Gates before any PR (GitHub's gates check now reruns them on every PR): npm run build; node tooling/checks/check.mjs; node tooling/checks/check.mjs --self-test --force --since main. Put the last line of each in the PR body. tooling/checks/review.mjs is NOT RUN in the cloud (its Chromium fails); say so, never call it a pass.
 
-Merging: once a PR is open, turn on auto-merge (squash) and subscribe to it. GitHub merges when the gates and lane checks pass. Merge only through auto-merge, never directly: the ruleset lets admins bypass it, and threads act with my account. A push after a review needs the review again. I don't approve or merge PRs; the hold label is how I stop one. A PR open for 48 hours gets merged, closed or split. Every PR updates CHANGELOG.md under ## Unreleased and the route's CONTEXT.md.
+Merging: once a PR is open, turn on auto-merge (squash) and subscribe to it. GitHub merges when the gates and lane checks pass. Merge only through auto-merge, never directly: the ruleset lets admins bypass it, and threads act with my account. A push after a review needs the review again. I don't approve or merge PRs; the hold label is how I stop one. A PR open for 48 hours gets merged, closed or split. Every PR adds its changelog entry as a file in changes/ and updates the route's CONTEXT.md.
 
 Reviews: "review with <model> and merge if good" means: run the review on that model (the reviewer agent, or that model if I name another), check against AGENTS.md, set "Review: pass (<model>)" only on a pass, and let auto-merge do the rest. Report scoped-out gaps as follow-ups, not fixes.
 
-Parallel work: at most 3 build threads at once, each on its own route. Two threads never edit the same files. A change to a shared contract (a component contract, the token lock, AGENTS.md rules, a schema) merges before anything builds on it. Before merging, merge main in and rerun the gates; CHANGELOG.md conflicts are expected.
+Parallel work: at most 3 build threads at once, each on its own route. Two threads never edit the same files. A change to a shared contract (a component contract, the token lock, AGENTS.md rules, a schema) merges before anything builds on it. Before merging, merge main in and rerun the gates.
 
 Models and effort: quick lane, lookups and digests on Haiku 5.5, low. Standard work on Sonnet 5.5, medium. Deep builds (kernel, build pipeline, cascade and layers, tricky bugs) on Opus 5.5, high. Reviews, architecture forks and open decisions on Fable 5.2, high (xhigh only for the hardest), never for routine edits. The builder and the reviewer are never the same model.
 

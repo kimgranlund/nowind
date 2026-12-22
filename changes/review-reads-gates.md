@@ -1,0 +1,1 @@
+- **The review reads the gates instead of running them again.** The `reviewer` agent takes the result of `gates` from GitHub, which every merge waits for, and spends its time testing the change. The checks hold it to the job that runs the gates and to the ruleset requiring that job.

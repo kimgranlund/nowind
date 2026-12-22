@@ -4,12 +4,13 @@
 //   node tooling/checks/repo.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
 //   node tooling/checks/repo.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
-import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
+import { changeErrors } from "../release/changes.mjs";
 import { NAMES, nameErrors } from "./names.mjs";
 import { repo, CHECKERS, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
@@ -359,6 +360,21 @@ export function check(root, { twice = false, fresh = true } = {}) {
       if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
     }
   }
+  // The next release's changelog entries, one file per PR (tooling/release/changes.mjs), and the fold a release does.
+  errors.push(...changeErrors(root));
+  {
+    const tmp = mkdtempSync(join(tmpdir(), "nowind-changes-"));
+    try {
+      mkdirSync(join(tmp, "changes"));
+      for (const [f, text] of [["CHANGELOG.md", "# Changelog\n\n## 1.0.0 (2026-01-01)\n\n- **Old.** x\n"], ["changes/README.md", "how\n"], ["changes/b.md", "- **B.** b\n  more\n\n"], ["changes/a.md", "- **A.** a"]]) writeFileSync(join(tmp, f), text);
+      const probe = `import { foldChanges } from ${JSON.stringify(join(root, "tooling/release/changes.mjs"))}; foldChanges(${JSON.stringify(tmp)}, "1.1.0", "2026-02-02");`;
+      execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe" });
+      const got = readFileSync(join(tmp, "CHANGELOG.md"), "utf8"), left = readdirSync(join(tmp, "changes")).join(" ");
+      if (got !== "# Changelog\n\n## 1.1.0 (2026-02-02)\n\n- **A.** a\n- **B.** b\n  more\n\n## 1.0.0 (2026-01-01)\n\n- **Old.** x\n" || left !== "README.md") errors.push(`tooling/release/changes.mjs: foldChanges writes ${JSON.stringify(got.slice(0, 160))} and leaves ${left || "nothing"}, so a release's notes are wrong. Fix: foldChanges.`);
+    } catch (e) { errors.push(`tooling/release/changes.mjs: foldChanges couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
+    finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
+
   // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, the PR
   // template carries the Lane and Review lines it reads and names every lane, and every check the ruleset requires is a
   // job a workflow runs on pull_request, so the ruleset never waits on a check that never reports.
@@ -475,6 +491,11 @@ export const BREAKS = [
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
   ["a self-test that skips the slow part", "tooling/checks/breaks.mjs", (s) => s.replace("const errors = suite.check(root, options);", "const errors = suite.check(root, { ...options, ...suite.QUICK });"), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
   ["a self-test that clears a control on the quick checks", "tooling/checks/breaks.mjs", (s) => s.replace('if (suite.QUICK && !expect.startsWith("!"))', "if (suite.QUICK)").replace("const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));", 'const quick = suite.check(root, { ...options, ...suite.QUICK }), hit = expect.startsWith("!") ? !quick.some((e) => e.includes(expect.slice(1))) : quick.find((e) => e.includes(expect));'), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
+  ["a changelog that collects entries again", "CHANGELOG.md", (s) => s.replace("\n## ", "\n## Unreleased\n\n- **New.** x\n\n## "), "CHANGELOG.md: has an Unreleased section"],
+  ["a changelog entry that isn't a bullet", "changes/stray-entry.md", () => "## Added\n\nA thing.\n", "changes/stray-entry.md: line 1 isn't a changelog bullet"],
+  ["an empty changelog entry", "changes/stray-entry.md", () => "\n", "changes/stray-entry.md: holds no entry"],
+  ["a changelog entry a release would miss", "changes/Stray_Entry.txt", () => "- **New.** x\n", "changes/Stray_Entry.txt: not an entry file's name"],
+  ["a release that keeps the entry files", "tooling/release/changes.mjs", (s) => s.replace("  for (const f of files) rmSync(join(root, f));\n", ""), "tooling/release/changes.mjs: foldChanges writes"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],

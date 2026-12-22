@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 export const LANES = ["quick", "standard", "deep"];
 
-// A quick PR changes at most this many files, CHANGELOG.md and the contracts that describe it included.
+// A quick PR changes at most this many files, its changelog entry and the contracts that describe it included.
 export const QUICK_FILES = 4;
 
 // The smallest lane a path may take (AGENTS.md, Lanes and merging), the first match deciding: deep where the path settles
