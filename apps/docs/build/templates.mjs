@@ -175,8 +175,9 @@ export const TAB_OFF = ` tabindex="-1"`;
 export function site_map(path) {
   const cur = (section_of(path) || SECTIONS[0][0]);
   // Every line, a section, a heading or a page, is one row of one height, so the rail, the headings and the columns
-  // share their baselines. The row's bottom border is the line hover and the chosen section draw.
+  // share their baselines, and it is padded, not sized, so a name that wraps grows its row. The row's bottom border is the line hover and the chosen section draw.
   const row = "inline-flex items-center w-fit py-1 border-b-2 border-transparent text-base";
+  const gap = `<span class="block py-1 border-b-2 border-transparent select-none" aria-hidden="true">&nbsp;</span>`;
   function link(page) {
     const [pp, label] = page;
     const on = pp === path;
@@ -198,7 +199,6 @@ export function site_map(path) {
     return [["", pages]];
   }
   const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? "" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
-  const gap = `<span class="block py-1 border-b-2 border-transparent text-base select-none" aria-hidden="true">&nbsp;</span>`;
   function panel(n, pages) {
     let size, total, cols, at, run;
     const gs = groups(n, pages);
@@ -224,7 +224,7 @@ export function site_map(path) {
   return `<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg-neutral-1 fg-neutral-12 overflow-hidden">
 <div class="flex flex-col h-full">
   <div class="flex items-center justify-between gap-4 px-6 py-2 border-b-2 border-neutral-8">
-    <div class="tier-content"><h2 id="site-map-title" class="text-base font-semibold">Site map</h2></div>
+    <div class="tier-content"><h2 id="site-map-title" class="text-lg font-semibold">Site map</h2></div>
     <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
   <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-3 grow min-h-0 px-6">
@@ -293,12 +293,12 @@ ${site_map(path)}`;
 
 // The footer and the search script, for the page at site path.
 export function bottom(path) {
-  return `<footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8 text-sm fg-neutral-11">
-  <span>Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
+  return `<footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8">
+  <span class="text-sm fg-neutral-11">Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
-    <a href="${rel("docs/changelog.html", path)}" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
-    <a href="${rel("docs/index.html", path)}" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
-    <a href="https://github.com/kimgranlund/nowind" class="no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">GitHub</a>
+    <a href="${rel("docs/changelog.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
+    <a href="${rel("docs/index.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
+    <a href="https://github.com/kimgranlund/nowind" class="text-sm no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">GitHub</a>
   </span>
 </footer>
 ${LENS_SVG}<script src="${rel("shared/site.js", path)}" defer></script>
