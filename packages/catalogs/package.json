@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/catalogs",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Nowind's A2UI catalogs, written from its contracts (every contract embedded, and a lean runtime copy), and the components manifest. No dependencies. Agents: start at llms.txt in the package root.",
   "keywords": [
     "a2ui",

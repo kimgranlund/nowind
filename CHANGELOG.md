@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (2026-12-22)
+
+- **The self-test is faster and tests the same.** A break tries its suite's quick checks before the slow part (a fresh build of everything, or every run of the `nowind` command and its `find`), which now runs only when they didn't catch it, and GitHub uses every core of its machine.
+- **`nowind-lint` knows the roles pack's variants.** With the pack linked, `md:p-surface` and `hover:bg-inverse` pass; without it, the lint says which pack holds them instead of calling them undefined. An app that hands the lint its data adds the text of `nowind.roles.min.css` as `roles` (`setLintData`), and a copy of the lint kept outside its package needs that file beside `nowind.min.css`.
+- **Each PR writes its changelog entry in a file of its own.** `changes/<name>.md` replaces the shared `## Unreleased` section, so unrelated PRs no longer conflict on `CHANGELOG.md`. A release gathers the files under its version and deletes them.
+- **The review reads the gates instead of running them again.** The `reviewer` agent takes the result of `gates` from GitHub, which every merge waits for, and spends its time testing the change. The checks require one job of `ci.yml` to run all three gates, the ruleset to require it and the reviewer to name it; for a PR that changes `ci.yml`, the reviewer runs the gates itself.
+
 ## 1.5.0 (2026-12-21)
 
 - **`nowind find` looks a name up.** It says what a recipe, class or token is, what to write in place of a removed class or a Tailwind class Nowind leaves out, or which names hold a text (`npx -p nowind-ui nowind find btn`). It exits 0 only when you can write every name as it is. The lookup is also a function with types, `nowind-ui/find`.
