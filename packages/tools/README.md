@@ -24,7 +24,7 @@ Without the install, name the package: `npx -p @nowind-ui/tools nowind find btn`
 
 `nowind-ui` ships the same tools as `nowind-ui/purge`, `nowind-ui/lint` (each with its `/browser`), `nowind-ui/find`, `nowind-ui/vite` and `nowind-ui/postcss`.
 
-`nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage, a missing path or paths with no file to check. Where only some paths hold none, it names them on stderr and checks the rest. `nowind-purge` does the same, and exits 0 or 2.
+`nowind-lint` prints `file:line: [rule] message. Fix: …` and exits 0 with no findings, 1 on a finding and 2 on bad usage, a missing path, paths with no file to check or Nowind's data not found. Where only some paths hold none, it names them on stderr and checks the rest. `nowind-purge` does the same, and exits 0 or 2.
 
 **Stable** from 1.0.0: its names leave only in a major release, deprecated first ([Stability](https://github.com/kimgranlund/nowind#stability)).
 

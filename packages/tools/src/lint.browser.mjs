@@ -55,7 +55,8 @@ function data() {
   const props = new Map(classes.map((c) => [c.class, new Set(decl(c.declares))]));
   const box = new Map(classes.map((c) => [c.class, boxProps(decl(c.declares))]));
   const unesc = (m) => m.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
-  const names = (sheet) => [...sheet.matchAll(/\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)].map((m) => unesc(m[1]));
+  // The classes in a sheet's selectors: a layer's name (nowind.utilities.bp-md), a string, a url and a decimal hold dots too.
+  const names = (sheet) => [...sheet.replace(/@layer[^{;]*|url\((?:"(?:\\.|[^"\\])*"|[^)"]*)\)|"(?:\\.|[^"\\])*"/g, "").matchAll(/\.((?![0-9])(?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)].map((m) => unesc(m[1]));
   const defined = new Set(names(css)), role = new Set(packs.roles);
   const steps = new Map([...css.matchAll(/--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)/g)].map((m) => [m[1], m[2]]));
   DATA = {
