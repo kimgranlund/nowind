@@ -40,8 +40,8 @@ const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
 // that says so.
 export function verdict(suite, root, name, expect, options = {}) {
   if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
-  // The suite's slow part (QUICK turns it off) runs only when the rest didn't give the error, since it can only add
-  // errors: what is caught without it is caught with it. A control must be free of the error, so it runs everything.
+  // The suite's slow part (QUICK turns it off) runs only when the rest didn't give the error: it only adds errors, and
+  // catches what it throws, so what is caught without it is caught with it. A control must be free of the error, so it runs everything.
   if (suite.QUICK && !expect.startsWith("!")) {
     const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));
     if (hit) return { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` };

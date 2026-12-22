@@ -1,1 +1,1 @@
-- **The self-test is faster and tests the same.** A break tries its suite's quick checks before the slow part (a fresh build of everything, or every run of the `nowind` command), which now runs only when they didn't catch it, and GitHub uses every core of its machine.
+- **The self-test is faster and tests the same.** A break tries its suite's quick checks before the slow part (a fresh build of everything, or every run of the `nowind` command and its `find`), which now runs only when they didn't catch it, and GitHub uses every core of its machine.
