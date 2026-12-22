@@ -7,8 +7,10 @@
 //                                               skipped when no file in the repository has changed since it last passed on
 //                                               this machine
 //   node tooling/checks/check.mjs --self-test --force   run every break whatever the last pass (release.mjs does)
-//   node tooling/checks/check.mjs --self-test --force --since main   a lane's gate, per suite: every break if a checker
-//                                               changed since main, else only the breaks whose target file changed
+//   node tooling/checks/check.mjs --self-test --force --affected main   a lane's gate, before its PR: every break of a suite
+//                                               that loads a checker changed since main, else only the breaks whose target file changed
+//   node tooling/checks/check.mjs --self-test --force --since origin/main   GitHub's gate: every break of every suite if any
+//                                               checker changed, else only the breaks whose target file changed
 //   node tooling/checks/check.mjs --list-breaks  one line per break: suite, index, name, expected error, targets
 //   node tooling/checks/check.mjs --lock-tokens  add every input and public token the manifests mark to packages/core/src/theme/tokens.lock.json (never removes one)
 //   node tooling/checks/check.mjs --lock-names   add every new class, export, shipped file and command to packages/core/src/names.lock.json (never removes one)

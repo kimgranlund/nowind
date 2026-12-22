@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The repository-wide checks, which span packages: the packs and layer order, the Tailwind omissions, the CDN links, the context contracts, every package's name, version and files, and the deterministic build. Usage:
 //   node tooling/checks/repo.mjs                     check this repository
-//   node tooling/checks/repo.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught
+//   node tooling/checks/repo.mjs --self-test [--force] [--since <ref>]   break a copy each way BREAKS lists and confirm each is caught; --affected <ref> in place of --since narrows further
 //   node tooling/checks/repo.mjs --list-breaks       one line per break: suite, index, name, expected error, targets
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, rmSync, existsSync } from "node:fs";
@@ -343,6 +343,18 @@ export function check(root, { twice = false } = {}) {
       if (missed.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key misses ${missed.length} file(s) (first: ${missed[0]}), so a change there can leave a stale pass. Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore, not a list of its own.`);
       if (extra.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key holds ${extra.length} file(s) that are neither sources nor built files (first: ${extra[0]}). Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore.`);
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: keyedFiles couldn't run (${e.message.split("\n")[0]}).`); }
+    // The self-test's two ways to narrow (pick): --since runs all of a suite for any changed checker, --affected only for
+    // one the suite loads, found by running it (scriptsLoaded), a process it starts included.
+    try {
+      const probe = `import { pick, scriptsLoaded } from ${JSON.stringify(join(root, "tooling/checks/breaks.mjs"))};
+        const suite = { CHECKERS: ["a.mjs", "b.mjs"], BREAKS: [["one", "a.css"], ["two", [["b.css"], ["c.css"]]], ["three", "packages/core/dist/x.css"]] };
+        const n = (files, loaded) => pick(suite, new Set(files), loaded).picked.join("");
+        const r = await scriptsLoaded(["packages/tools/src/cli.mjs", "lint", "packages/tools/fixtures/lint/good.html"], ${JSON.stringify(root)});
+        console.log([n(["b.mjs"]), n(["b.mjs"], ["a.mjs"]), n(["b.mjs"], ["b.mjs"]), n(["c.css"]), n(["c.css"], []), n(["README.md"]), r.loaded.includes("packages/tools/src/lint.mjs")].join(" "));`;
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+      const want = "012 2 012 12 12 2 true";
+      if (got !== want) errors.push(`tooling/checks/breaks.mjs: the self-test narrows to ${got}, not ${want}. Fix: pick or scriptsLoaded there, or tooling/checks/loads.mjs, so --since and --affected run every break a change can reach.`);
+    } catch (e) { errors.push(`tooling/checks/breaks.mjs: pick couldn't run (${e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
       if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
@@ -462,6 +474,9 @@ export const BREAKS = [
   ["a lane self-test that crashes", "tooling/checks/lane.mjs", (s) => s.replace("const errors = selfTest();", "const errors = selfTest(); null.x;"), "--self-test failed"],
   ["a reviewer that names another gate", ".claude/agents/reviewer.md", (s) => s.replace("the required check `gates`", "the required check `tests`"), ".claude/agents/reviewer.md: doesn't name the required check gates"],
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
+  ["a self-test that ignores a changed checker", "tooling/checks/breaks.mjs", (s) => s.replace("picked: checkers.length ? all :", "picked: false ? all :"), "the self-test narrows to"],
+  ["a self-test that misses a script a check starts", "tooling/checks/loads.mjs", (s) => s.replace("if (to)", 'if (to && process.argv[1]?.endsWith("cli.mjs"))'), "the self-test narrows to"],
+  ["a self-test that narrows GitHub's gate", "tooling/checks/breaks.mjs", (s) => s.replace("(!loaded || loaded.includes(f))", "loaded?.includes(f)"), "the self-test narrows to"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],

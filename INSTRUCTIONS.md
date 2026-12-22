@@ -14,7 +14,7 @@ Lanes (AGENTS.md, Lanes and merging): every PR body carries "Lane:" and "Review:
 - deep (tokens, manifest contracts, layers, the build order, the A2UI kernel or format, public names, breaking changes, open decisions): a written plan, then one Fable review. Auto-merges once it says pass and the checks are green.
 At most one re-plan per thread. After a second failed review or a second stall, stop and ask me.
 
-Gates before any PR (GitHub's gates check now reruns them on every PR): npm run build; node tooling/checks/check.mjs; node tooling/checks/check.mjs --self-test --force --since main. Put the last line of each in the PR body. tooling/checks/review.mjs is NOT RUN in the cloud (its Chromium fails); say so, never call it a pass.
+Gates before any PR (GitHub's gates check runs them on every PR, with the wider --since self-test): npm run build; node tooling/checks/check.mjs; node tooling/checks/check.mjs --self-test --force --affected main. Put the last line of each in the PR body. tooling/checks/review.mjs is NOT RUN in the cloud (its Chromium fails); say so, never call it a pass.
 
 Merging: once a PR is open, turn on auto-merge (squash) and subscribe to it. GitHub merges when the gates and lane checks pass. Merge only through auto-merge, never directly: the ruleset lets admins bypass it, and threads act with my account. A push after a review needs the review again. I don't approve or merge PRs; the hold label is how I stop one. A PR open for 48 hours gets merged, closed or split. Every PR updates CHANGELOG.md under ## Unreleased and the route's CONTEXT.md.
 
