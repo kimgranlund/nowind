@@ -203,6 +203,8 @@ export const BREAKS = [
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
+  ["lint that lets inverse text sit anywhere", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(k === 6 && inverse)", "k === 6"), "differs from its expect markers"],
+  ["lint that refuses quiet inverse text", "packages/tools/src/lint.browser.mjs", (s) => s.replace(" || (k === 6 && inverse)", ""), "good.html"],
   ["shipped lint that declares a name twice", "packages/nowind-ui/dist/js/nowind.lint.mjs", (s) => s + "\nconst PACKS = [];\n", "nowind.lint.mjs: doesn't print what"],
   ["shipped purge that drops the content", "packages/nowind-ui/dist/js/nowind.purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name) return false;"), "nowind.purge.mjs: doesn't print what"],
   ["lint that drops a rule", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],

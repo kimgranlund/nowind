@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Quiet text on a dark bar is allowed.** The paint contract and the lint take `fg-neutral-6` (any palette's step 6) as quiet text on an inverse surface, such as an unselected link on `bg-neutral-12`; on the page it is still refused.
+- **The frame rule says when to use step 3.** A card, panel or rule takes border step 2, or step 3 where it sits, or may sit, on a subtle band. The lint already accepted both.
+- **The docs home page follows the size contract.** Its intro is body size and its section titles a step over it.
 - **The lint and the purge run in a page.** `nowind-ui/lint/browser` and `nowind-ui/purge/browser` (and the same under `@nowind-ui/tools`) are the two without Node, on text you hold, for an editor, a playground or a worker. `nowind-ui/lint` and `nowind-ui/purge` have types now.
 - **The lint and the purge name an empty path.** When one of several paths holds no file to read, `nowind-lint` and `nowind-purge` skipped it in silence; they now name it on stderr and go on with the rest.
 - **The purge exits 2 when it reads no content.** It exited 1. The lint uses 1 for findings and 2 for nothing checked, and the purge now matches.
