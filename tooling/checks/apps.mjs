@@ -208,7 +208,10 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     const CHOICES = [
       ["dialog: corner rounded-none", "h-dvh", "the site map fills the viewport, so it has no corner"],
       ["dialog: padding p-0", "h-dvh", "the site map's header and columns pad themselves, so their rule runs edge to edge"],
-      ["dialog title text is text-base", "<h3 class=\"inline-flex items-center w-fit border-b-2", "a group's heading is a row as its pages are, so the columns share their baselines"],
+      ["dialog title text is text-base", "<h3 class=\"inline-flex items-center w-fit py-1", "a group's heading is a row as its pages are, so the columns share their baselines"],
+      ["<button> is sized by padding", "", "a site map tab is a row as the pages beside it are, and a row is padded so a name that wraps grows it"],
+      ["tab: height min-h-0", "w-fit py-1", "a site map tab, for the same reason"],
+      ["tab: padding py-1 px-0", "w-fit py-1", "a site map tab, for the same reason"],
       ["keycap: no height class", "<kbd class=\"text-base font-medium\">", "the search field's shortcut reads as part of its text, not as a key"],
       ["title text is text-base", "<span class=\"text-base font-semibold\">", "the wordmark shares its row's text size with the sections beside it"],
       ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],

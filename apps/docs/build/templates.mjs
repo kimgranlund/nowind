@@ -175,12 +175,13 @@ export const TAB_OFF = ` tabindex="-1"`;
 export function site_map(path) {
   const cur = (section_of(path) || SECTIONS[0][0]);
   // Every line, a section, a heading or a page, is one row of one height, so the rail, the headings and the columns
-  // share their baselines. The row's bottom border is the line hover and the chosen section draw.
-  const row = "inline-flex items-center w-fit border-b-2 border-transparent text-base";
+  // share their baselines, and it is padded, not sized, so a name that wraps grows its row. The row's bottom border is the line hover and the chosen section draw.
+  const row = "inline-flex items-center w-fit py-1 border-b-2 border-transparent text-base";
+  const gap = `<span class="block py-1 border-b-2 border-transparent select-none" aria-hidden="true">&nbsp;</span>`;
   function link(page) {
     const [pp, label] = page;
     const on = pp === path;
-    return `<li class="flex min-h-8"><a href="${rel(pp, path)}"${(on ? CUR_PAGE + " autofocus" : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
+    return `<li class="flex"><a href="${rel(pp, path)}"${(on ? CUR_PAGE + " autofocus" : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
   }
   function ul(pages) {
     return `<ul role="list" class="flex flex-col list-none p-0">${pages.map((x) => link(x)).join("")}</ul>`;
@@ -197,7 +198,7 @@ export function site_map(path) {
     }
     return [["", pages]];
   }
-  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? "" : TAB_OFF)} class="${row} h-8 justify-start shrink-0 ps-0 pe-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
+  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? "" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
   function panel(n, pages) {
     let size, total, cols, at, run;
     const gs = groups(n, pages);
@@ -212,10 +213,10 @@ export function site_map(path) {
         if ((run + size / 2 > total * (at + 1) / 3 && at < 2)) {
           at += 1;
         }
-        cols[at].push(`<div class="flex flex-col min-w-0${cols[at].length ? " mt-8" : ""}"><h3 class="${row} min-h-8 font-semibold">${g[0]}</h3>${ul(g[1])}</div>`);
+        cols[at].push(`<div class="flex flex-col min-w-0"><h3 class="${row} font-semibold">${g[0]}</h3>${ul(g[1])}</div>`);
         run += size;
       }
-      stacks = cols.filter((x) => x.length).map((x) => x.join(""));
+      stacks = cols.filter((x) => x.length).map((x) => x.join(gap));
     }
     const body = stacks.map((x) => `<div class="flex flex-col min-w-0">${x}</div>`).join("");
     return `<div role="tabpanel" id="site-map-${n.toLowerCase()}" aria-labelledby="site-map-tab-${n.toLowerCase()}" class="grid grid-cols-1 @md:grid-cols-3 gap-x-3">${body}</div>`;
