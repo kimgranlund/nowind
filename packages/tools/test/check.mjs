@@ -232,6 +232,8 @@ export const BREAKS = [
   ["find that forgets a removed class", "packages/tools/src/find.mjs", (s) => s.replace("if (gone) exact.push", "if (false) exact.push"), "nowind find control-sm doesn't say"],
   ["find that passes a variant Nowind doesn't ship", "packages/tools/src/find.mjs", (s) => s.replace("ships: variants.includes(variant)", "ships: true"), "nowind find md:rounded-full doesn't say"],
   ["find that needs Node", "packages/tools/src/find.mjs", (s) => s.replace("const name = query.trim()", "process.cwd(); const name = query.trim()"), "find.mjs: doesn't run without Node"],
+  ["lint that lets inverse text sit anywhere", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(k === 6 && inverse)", "k === 6"), "differs from its expect markers"],
+  ["lint that refuses quiet inverse text", "packages/tools/src/lint.browser.mjs", (s) => s.replace(" || (k === 6 && inverse)", ""), "good.html"],
   ["shipped lint that declares a name twice", "packages/nowind-ui/dist/js/nowind.lint.mjs", (s) => s + "\nconst PACKS = [];\n", "nowind.lint.mjs: doesn't print what"],
   ["shipped purge that drops the content", "packages/nowind-ui/dist/js/nowind.purge.mjs", (s) => s.replace("if (name && !used(name)) return false;", "if (name) return false;"), "nowind.purge.mjs: doesn't print what"],
   ["lint that drops a rule", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (solid && !variant && surface[0] !== pal", "if (false && solid && !variant && surface[0] !== pal"), "differs from its expect markers"],

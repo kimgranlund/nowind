@@ -531,13 +531,13 @@
       {
         "job": "border",
         "classes": "border-{palette}-N",
-        "steps": "5–8, a5–a8; 2 on a container (a card, panel, table or region) or a rule between its parts, the lighter frame; 3 for a rule that may sit on a subtle band (step 2), such as a divider, so it shows there too",
+        "steps": "5–8, a5–a8; 2 on a container (a card, panel, table or region) or a rule between its parts, the lighter frame; 3 on a container or a rule that sits, or may sit, on a subtle band (step 2), so it shows there too",
         "exception": "1–2 as a cut-out ring the colour of the surface (rounded-full, border-2)"
       },
       {
         "job": "text",
         "classes": "fg-{palette}-N on text",
-        "steps": "11–12; 8 for quiet text (placeholder, faint, disabled); contrast, white or black on a solid; 1–2 on an inverse surface",
+        "steps": "11–12; 8 for quiet text (placeholder, faint, disabled); contrast, white or black on a solid; 1–2 on an inverse surface, 6 there when quiet (an unselected link in a dark bar)",
         "exception": ""
       },
       {

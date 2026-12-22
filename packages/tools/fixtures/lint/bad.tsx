@@ -11,6 +11,7 @@ export default function Bad(): JSX.Element { return (
   <span className="transition pressed:fg-accent-1-12">Pressed with no aria-pressed</span> {/* expect: variant-attribute */}
   <div className='bg-neutral-7 p-4' /> {/* expect: step-by-job */}
   <p className="fg-neutral-5">Text off its step</p> {/* expect: step-by-job */}
+  <p className="fg-neutral-6">Quiet inverse text on the page</p> {/* expect: step-by-job */}
   <div className={twMerge("p-4 border", "border-neutral-10")} /> {/* expect: step-by-job */}
   <div className="p-4 bg-accent-1-9">
     <p className="fg-neutral-12">{"Text on a solid"}</p> {/* expect: on-solid */}
