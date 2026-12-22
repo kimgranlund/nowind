@@ -37,7 +37,7 @@ export interface LintPage {
   text: string;
 }
 
-/** Nowind's data: three manifests of nowind-ui/manifests, parsed, and the text of nowind.min.css. */
+/** Nowind's data: three manifests of nowind-ui/manifests, parsed, and the text of nowind.min.css and nowind.roles.min.css. */
 export interface LintData {
   /** classes.manifest.json */
   classes: unknown;
@@ -47,6 +47,8 @@ export interface LintData {
   recipes: unknown;
   /** nowind.min.css */
   css: string;
+  /** nowind.roles.min.css. Without it, a variant of a roles class (md:p-surface) is reported as undefined. */
+  roles?: string;
 }
 
 /** The file extensions the lint reads, and how: { ".html": "html", ".tsx": "jsx", … }. */

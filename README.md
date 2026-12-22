@@ -580,7 +580,7 @@ const { problems } = pageLint([{ file: "page.html", text: html }]);
 const { css } = purgeContent(stylesheet, [html, source], ["tier-*"], true);   // patterns to keep; true drops unread tokens
 ```
 
-Without a bundler, import `dist/js/nowind.lint.browser.mjs` and `dist/js/nowind.purge.browser.mjs` from the CDN. An app that ships the data itself hands it over with `setLintData({ classes, manifest, recipes, css })`: three files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`) and the text of `nowind.min.css`. `KINDS` maps the file extensions the lint reads to how it reads them, and `PACKS` lists the packs it knows.
+Without a bundler, import `dist/js/nowind.lint.browser.mjs` and `dist/js/nowind.purge.browser.mjs` from the CDN. An app that ships the data itself hands it over with `setLintData({ classes, manifest, recipes, css, roles })`: three files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`) and the text of `nowind.min.css` and `nowind.roles.min.css` (without `roles`, a variant of a roles class, such as `md:p-surface`, is reported as undefined). `KINDS` maps the file extensions the lint reads to how it reads them, and `PACKS` lists the packs it knows.
 
 ### In VS Code
 

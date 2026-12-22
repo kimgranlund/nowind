@@ -4,7 +4,7 @@
 <body>
 <main class="flex flex-col gap-6 p-6">
   <p class="text-base fg-neutral-12 txt-lg">Undefined class</p> <!-- expect: undefined-class -->
-  <div class="p-surface">Roles pack not linked</div> <!-- expect: undefined-class -->
+  <div class="p-surface md:p-surface">Roles pack not linked</div> <!-- expect: undefined-class --> <!-- expect: undefined-class -->
   <div class="gap-gutter md:px-control hover:h-control">Removed classes</div> <!-- expect: undefined-class --> <!-- expect: undefined-class --> <!-- expect: undefined-class -->
   <div class="flex grid">Same property</div> <!-- expect: same-property -->
   <div class="p-4 px-2">Padding on one side twice</div> <!-- expect: same-property -->
