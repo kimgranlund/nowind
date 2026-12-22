@@ -249,17 +249,17 @@ export function check(root, { twice = false, fresh = true } = {}) {
   // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
   // file the build writes matches an OUTPUTS pattern, and .gitignore lists every pattern.
   {
+    const dirs = [];
     const copy = () => {
       const dir = mkdtempSync(join(tmpdir(), "nowind-check-"));
+      dirs.push(dir);
       for (const f of sourceFiles(root)) cpSync(join(root, f), join(dir, f));
       return dir;
     };
-    const dirs = [];
     try {
       const built = [];
       for (let k = 0; k < (!fresh ? 0 : twice ? 2 : 1); k++) {
         const dir = copy();
-        dirs.push(dir);
         try { build(dir); built.push(dir); } catch (e) { errors.push(`${e.message}. Fix: the script or the files it reads.`); break; }
       }
       if (fresh && built.length === dirs.length) {
@@ -289,7 +289,9 @@ export function check(root, { twice = false, fresh = true } = {}) {
     } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
       errors.push(`the fresh build couldn't be compared with the tree (${e.message.split("\n")[0]}). Fix: npm run build, or the file it names.`);
     } finally {
-      for (const d of dirs) rmSync(d, { recursive: true, force: true });
+      for (const d of dirs) {
+        try { rmSync(d, { recursive: true, force: true }); } catch (e) { errors.push(`a fresh build's folder can't be deleted (${e.message.split("\n")[0]}). Fix: the script that leaves a file or folder locked, then delete ${d}.`); }
+      }
     }
     const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
     for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
