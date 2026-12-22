@@ -2,7 +2,7 @@
 
 [Nowind](https://kimgranlund.github.io/nowind/)'s tools: the purge, which cuts Nowind's stylesheet to the classes a site uses, the lint for HTML, JSX and TSX, the lookup of any class, recipe or token, one command for the three (`nowind`), and the Vite and PostCSS plugins that purge the stylesheet in a build. They read `@nowind-ui/core`'s data, which installs with them.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@1.6.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@1.6.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@1.6.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@1.6.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install -D @nowind-ui/tools

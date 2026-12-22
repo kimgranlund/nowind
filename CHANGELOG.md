@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1 (2026-12-22)
+
+- **The changelog page keeps each note together.** A note's sub-points and wrapped lines, which had moved to the top of their release (0.40.0's among them), sit under the note again, and class names in a note's title show as code.
+- **A release that fails to commit is undone in full.** `tooling/release/release.mjs` had left its changes staged while saying every file was back; now they are put back, and it says so only when that worked.
+- **`nowind-lint` reports a layer's name used as a class.** `reset`, `defaults`, `styles`, `recipes`, `utilities` and the breakpoint layers (`bp-md`) had passed as classes, though no rule styles them; each is now an `undefined-class` finding.
+- **`nowind-lint` without Nowind's data says so.** A copy of the lint with no manifests beside it and no `@nowind-ui/core` installed had stopped with a stack trace and exit code 1, the code for findings; now it says in one line what it can't find or read, and exits 2.
+
 ## 1.6.0 (2026-12-22)
 
 - **The self-test is faster and tests the same.** A break tries its suite's quick checks before the slow part (a fresh build of everything, or every run of the `nowind` command and its `find`), which now runs only when they didn't catch it, and GitHub uses every core of its machine.
