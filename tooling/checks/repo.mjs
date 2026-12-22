@@ -371,6 +371,11 @@ export function check(root, { twice = false } = {}) {
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
+    // The reviewer reads the gates from GitHub instead of running them, so it names the job that runs them, which is required.
+    const ci = readFileSync(join(wf, "ci.yml"), "utf8"), gate = /^jobs:\n(?: *#.*\n)* {2}([\w-]+):/m.exec(ci)?.[1];
+    const reviewer = readFileSync(join(root, ".claude/agents/reviewer.md"), "utf8");
+    if (!reviewer.includes(`the required check \`${gate}\``)) errors.push(`.claude/agents/reviewer.md: doesn't name the required check ${gate}, the job .github/workflows/ci.yml runs the gates in, so the reviewer reads the wrong check or none. Fix: name it there.`);
+    if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
   }
   return errors;
@@ -455,6 +460,8 @@ export const BREAKS = [
   ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
   ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
   ["a lane self-test that crashes", "tooling/checks/lane.mjs", (s) => s.replace("const errors = selfTest();", "const errors = selfTest(); null.x;"), "--self-test failed"],
+  ["a reviewer that names another gate", ".claude/agents/reviewer.md", (s) => s.replace("the required check `gates`", "the required check `tests`"), ".claude/agents/reviewer.md: doesn't name the required check gates"],
+  ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
