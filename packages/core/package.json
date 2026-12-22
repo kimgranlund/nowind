@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/core",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Nowind's CSS: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step. Agents: start at llms.txt in the package root.",
   "keywords": [
     "css",

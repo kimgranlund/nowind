@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/components",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Nowind's component contracts as data, their schemas, and the modules that render them: render, chart geometry and the JSON Schema validator. No dependencies. Agents: start at llms.txt in the package root.",
   "keywords": [
     "design-system",
