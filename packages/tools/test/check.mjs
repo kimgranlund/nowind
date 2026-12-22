@@ -14,6 +14,9 @@ import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs
 // QUICK leaves out the slow part, the nowind command's runs and its find module's (verdict in tooling/checks/breaks.mjs).
 export const QUICK = { commands: false };
 
+// What a child process that failed says: its error's line, not the command it ran.
+const thrown = (e) => /^\w*Error: .*/m.exec(String(e.stderr || ""))?.[0] || String(e.message).split("\n")[0];
+
 export function check(root, { commands = true } = {}) {
   const errors = [];
   // The purge keeps every dist stylesheet whole when every class is used, and a page's purge keeps its rules.
@@ -55,7 +58,9 @@ export function check(root, { commands = true } = {}) {
       found[f] = got;
       const want = readFileSync(join(fx, f), "utf8").split("\n").flatMap((l, i) => [...l.matchAll(/expect: ([\w-]+)/g)].map((m) => `${m[1]}@${i + 1}`)).sort();
       const have = got.map(key).sort();
-      const missing = want.filter((w) => !have.includes(w)), extra = have.filter((h) => !want.includes(h));
+      // Counted, not only named: two markers of a rule on one line want two findings.
+      const less = (a, b) => { const left = [...b]; return a.filter((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); return i < 0; }); };
+      const missing = less(want, have), extra = less(have, want);
       if (missing.length || extra.length) errors.push(`packages/tools/src/lint.mjs: ${where(f)} differs from its expect markers: missing ${missing.join(", ") || "none"}; extra ${extra.join(", ") || "none"}. Fix: packages/tools/src/lint.mjs.`);
       for (const r of ["undefined-class", "same-property", "variant-attribute", "step-by-job", "on-solid", "on-state", "defaults"]) if (!want.some((w) => w.startsWith(`${r}@`))) errors.push(`packages/tools/src/lint.mjs: ${where(f)} marks no ${r} finding, so nothing proves the rule. Fix: add a line that breaks it.`);
     }
@@ -123,15 +128,33 @@ export function check(root, { commands = true } = {}) {
     const TAGS = [['<input type="text" placeholder="e.g. type=image">', true], ['<input data-type="submit">', true], ["<input type=submit>", false], ["<input type=submit/>", true], ["<input TYPE = 'Checkbox'>", false], ["<input>", true],
       ['<select aria-label="Pick multiple">', true], ["<select multiple>", false], ["<select\nsize=4>", false],
       ['<label><input data-type="radio"> Name</label>', true, "text-sm"], ['<label><input class="size-4" type="radio"> Name</label>', false, "text-sm"], ['<label><INPUT type="radio"> Name</label>', false, "text-sm"]];
-    const read = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
-      `import { expandDefaults } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
-      `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
-    TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.browser.mjs.`); });
-    // Every class of a pack is that pack's, under each variant the name lock gives it; a made-up variant is none's.
+    try {
+      const read = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+        `import { expandDefaults } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
+        `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
+      TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.browser.mjs.`); });
+    } catch (e) { errors.push(`packages/tools/src/lint.mjs: expandDefaults fails on a start tag (${thrown(e)}). Fix: expandDefaults in packages/tools/src/lint.browser.mjs.`); }
+    // With no data to read (a copy away from core) it says so in one line on stderr and exits 2, in both modes.
+    const away = mkdtempSync(join(tmpdir(), "nowind-lint-"));
+    try {
+      for (const f of ["lint.mjs", "lint.browser.mjs"]) writeFileSync(join(away, f), readFileSync(join(root, "packages/tools/src", f)));
+      for (const mode of [[], ["--page"]]) {
+        const r = spawnSync(process.execPath, [join(away, "lint.mjs"), ...mode, join(root, "packages/tools/fixtures/lint/good.html")], { cwd: away, encoding: "utf8" });
+        if (r.status !== 2 || r.stdout || !/^nowind-lint: can't find Nowind's .*\n$/.test(r.stderr)) errors.push(`packages/tools/src/lint.mjs${mode.length ? " --page" : ""}: with no data to read it exits ${r.status}${/\n\s+at /.test(r.stderr) ? " with a stack trace" : ""}, not 2 with one line saying what it can't find. Fix: readData and main in packages/tools/src/lint.mjs.`);
+      }
+    } finally { rmSync(away, { recursive: true, force: true }); }
+    // Every class of a pack is that pack's, under each variant the name lock gives it; a made-up variant is none's. The
+    // core's classes are the lock's and no other name in the stylesheet (a layer's: reset, utilities, bp-md).
     try {
       const locked = JSON.parse(readFileSync(join(root, "packages/core/src/names.lock.json"), "utf8")).classes;
       const packed = ["roles", "recipes"].flatMap((k) => Object.entries(locked[k]).flatMap(([c, v]) => [[c, k], ...v.split(" ").filter(Boolean).map((x) => [`${x}:${c}`, k])]));
       const asked = [...packed, ["nope:p-surface", ""]];
+      const core = new Set(Object.entries(locked.core).flatMap(([c, v]) => [c, ...v.split(" ").filter(Boolean).map((x) => `${x}:${c}`)]));
+      const defined = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+        `import { classData } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)}; process.stdout.write(JSON.stringify([...classData().defined]));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
+      const more = defined.filter((c) => !core.has(c)), gone = [...core].filter((c) => !defined.includes(c));
+      if (more.length) errors.push(`packages/tools/src/lint.mjs: takes ${more.slice(0, 5).join(", ")} for a class of the core, which the name lock doesn't have. Fix: names in packages/tools/src/lint.browser.mjs, or the name lock for a new class.`);
+      if (gone.length) errors.push(`packages/tools/src/lint.mjs: doesn't know ${gone.slice(0, 5).join(", ")}, which the name lock gives the core. Fix: names in packages/tools/src/lint.browser.mjs.`);
       const homes = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
         `import { classHome } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)}; import { readFileSync } from "node:fs";` +
         `process.stdout.write(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(classHome)));`], { cwd: root, encoding: "utf8", input: JSON.stringify(asked.map(([c]) => c)) }));
@@ -146,11 +169,13 @@ export function check(root, { commands = true } = {}) {
     if (!/geometryContract/.test(page)) errors.push("packages/tools/src/lint.mjs --page: runs no geometry audit on packages/tools/fixtures/lint/page.html, whose button has no height. Fix: pageLint in packages/tools/src/lint.browser.mjs.");
     // A field's two ends: each field in fields.html is linted on its own page, and gives the one finding its line expects, or none.
     const fields = readFileSync(join(root, "packages/tools/fixtures/lint/fields.html"), "utf8").split("\n").filter((l) => l.includes("<input")).map((l) => [l.replace(/\s*<!--.*-->/, "").trim(), /expect: (.*?) -->/.exec(l)?.[1]]);
-    const got = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+    let got = null;
+    try { got = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
       `import { pageLint } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
-      `process.stdout.write(JSON.stringify(${JSON.stringify(fields.map(([l]) => l))}.map((l) => pageLint([{ file: "fields.html", text: l }]).problems)));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
+      `process.stdout.write(JSON.stringify(${JSON.stringify(fields.map(([l]) => l))}.map((l) => pageLint([{ file: "fields.html", text: l }]).problems)));`], { cwd: root, encoding: "utf8", stdio: "pipe" })); }
+    catch (e) { errors.push(`packages/tools/src/lint.mjs --page: fails on a field of packages/tools/fixtures/lint/fields.html (${thrown(e)}). Fix: pageLint in packages/tools/src/lint.browser.mjs.`); }
     if (!fields.some(([, want]) => want) || fields.every(([, want]) => want)) errors.push("packages/tools/fixtures/lint/fields.html: needs fields that pass and fields marked expect:. Fix: the fixture.");
-    fields.forEach(([l, want], i) => {
+    if (got) fields.forEach(([l, want], i) => {
       if (want ? got[i].length !== 1 || !got[i][0].includes(want) : got[i].length) errors.push(`packages/tools/src/lint.mjs --page: field ${i + 1} of packages/tools/fixtures/lint/fields.html gives ${got[i].length ? `"${got[i][0].slice(0, 160)}"` : "no finding"}, not ${want ? `"${want}"` : "none"}. Fix: fieldEnds in packages/tools/src/lint.browser.mjs, or the fixture.`);
     });
   }
@@ -305,6 +330,11 @@ export const BREAKS = [
   ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],
   ["token purge that drops a token another reads", "packages/tools/src/purge.browser.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "packages/tools/src/purge.mjs --self-test"],
   ["lint that takes a pack class's variant for no class", "packages/tools/src/lint.mjs", (s) => s.replace(', roles: sheet("nowind.roles.min.css")', ""), "for no class at all, not one of the roles pack"],
+  ["lint that takes a layer's name for a class", "packages/tools/src/lint.browser.mjs", (s) => s.replace('@layer[^{;]*|', ""), "for a class of the core, which the name lock doesn't have"],
+  ["lint that loses a class", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(?![0-9])(?:", "(?![0-9t])(?:"), "which the name lock gives the core"],
+  ["lint with no data that crashes", "packages/tools/src/lint.mjs", (s) => s.replace("console.error(e.message); return 2;", "throw e;"), "with no data to read it exits 1 with a stack trace"],
+  ["lint that gives one finding where two are marked", "packages/tools/src/lint.mjs", (s) => s.replace("findings.push(...r.findings);", "findings.push(...r.findings.filter((x, i, all) => all.findIndex((y) => y.rule === x.rule && y.line === x.line) === i));"), "missing undefined-class@7"],
+  ["lint whose defaults reader throws", "packages/tools/src/lint.browser.mjs", (s) => s.replace("export function expandDefaults(", "export function expandDefaults() { throw new Error(\"broken\"); }\nfunction unused("), "expandDefaults fails on a start tag (Error: broken)"],
   ["lint that takes any variant of a pack class", "packages/tools/src/lint.browser.mjs", (s) => s.replace("PACKS.find((k) => packs[k].has(t))", 'PACKS.find((k) => packs[k].has(t.slice(t.lastIndexOf(":") + 1)))'), "takes nope:p-surface for a class of the roles pack"],
   ["a nowind command check that can't read its data", "packages/core/src/names.lock.json", () => "{", "the nowind command couldn't be checked ("],
 ];

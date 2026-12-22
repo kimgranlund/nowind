@@ -7,7 +7,8 @@
 //   node nowind.lint.mjs --page <pages or folders…> [--json]    the page lint: every rule below plus the size, geometry,
 //                                                              behaviour and defaults audits the docs' examples pass
 //
-// Exit codes: 0 no findings, 1 findings, 2 bad usage, a path that doesn't exist or paths that hold no file to check.
+// Exit codes: 0 no findings, 1 findings, 2 bad usage, a path that doesn't exist, paths that hold no
+// file to check or Nowind's data not found.
 //
 // Files are .html, .htm, .jsx, .tsx, .js and .mjs (a folder is searched for them, skipping node_modules and dot
 // folders). It reports, as file:line: [rule] message, and exits 1 on any:
@@ -42,15 +43,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const installedCore = () => { try { return dirname(createRequire(import.meta.url).resolve("@nowind-ui/core/package.json")); } catch { return null; } };
 const find = (beside, repo, pkg) => {
   const p = [join(here, beside), join(here, repo)].find((c) => existsSync(c)) || (() => { const core = installedCore(); return core && existsSync(join(core, pkg)) ? join(core, pkg) : null; })();
-  if (!p) throw new Error(`nowind lint: can't find ${beside} beside ${here}, or @nowind-ui/core's ${pkg}`);
+  if (!p) throw new Error(`nowind-lint: can't find Nowind's ${beside.split("/").pop()} beside ${here} or in @nowind-ui/core; nothing checked. Fix: run the lint of an installed nowind-ui, or install @nowind-ui/core.`);
   return p;
 };
-setLintData(() => {
+function readData() {
   const json = (n) => JSON.parse(readFileSync(find(`../manifests/${n}`, `../../core/generated/${n}`, `dist/manifests/${n}`), "utf8"));
   const sheet = (f) => readFileSync(find(`../${f}`, `../../core/dist/${f}`, `dist/${f}`), "utf8");
   return { classes: json("classes.manifest.json"), manifest: json("nowind.manifest.json"), recipes: json("nowind.recipes.manifest.json"),
     css: sheet("nowind.min.css"), roles: sheet("nowind.roles.min.css") };
-});
+}
+setLintData(readData);
 
 function collect(p, out) {
   const st = statSync(p);
@@ -95,6 +97,8 @@ function main(argv) {
   // One path of several that holds no file is said too, on stderr, so --json stays JSON; the others decide the exit code.
   const empty = paths.filter((p) => !read(p).length);
   if (empty.length && empty.length < paths.length) console.error(`nowind-lint: no file to check in ${empty.join(", ")}; only the other paths are checked`);
+  // Data that can't be read is no finding either: it is said on stderr, in one line, and exits 2.
+  if (empty.length < paths.length) try { const all = readData(); setLintData(all); } catch (e) { console.error(e.message); return 2; }
   if (page) {
     const pages = paths.flatMap(read);
     if (!pages.length) return nothing(Object.keys(KINDS).filter((k) => KINDS[k] === "html"));

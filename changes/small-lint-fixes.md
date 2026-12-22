@@ -1,0 +1,2 @@
+- **`nowind-lint` reports a layer's name used as a class.** `reset`, `defaults`, `styles`, `recipes`, `utilities` and the breakpoint layers (`bp-md`) had passed as classes, though no rule styles them; each is now an `undefined-class` finding.
+- **`nowind-lint` without Nowind's data says so.** A copy of the lint with no manifests beside it and no `@nowind-ui/core` installed had stopped with a stack trace and exit code 1, the code for findings; now it says in one line what it can't find and exits 2.
