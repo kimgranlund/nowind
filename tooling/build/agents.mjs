@@ -302,6 +302,7 @@ const agents = (dir) => ({
   registries: registries.map(([name, url, what]) => ({ name, url, what })),
   examples: Object.fromEntries(examples),
   rules,
+  find: { command: `npx -p nowind-ui@${VERSION} nowind find btn --json`, module: "import { find } from \"nowind-ui/find\"", exit: { 0: "every name can be written as it is", 1: "one can't: removed, left out, under a variant Nowind doesn't ship, part of a name, or no name at all", 2: "bad usage" } },
   check: { command: `npx -p nowind-ui@${VERSION} nowind-lint --page page.html`, module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage, a missing path or paths with no file to check" } },
   docs: SITE + "site/",
 });
@@ -328,6 +329,8 @@ You are reading ${NAMES[dir]}. The same file is at the root of every Nowind pack
 ## Find a part
 
 ${registries.map(([name, url, what]) => `- [${name}](${url}): ${what}`).join("\n")}
+
+To look one name up (a class, recipe or token, or a piece of one): \`npx -p nowind-ui@${VERSION} nowind find btn --json\`. A removed class or a Tailwind class Nowind leaves out answers with what to write. Keep the -p: without it npm looks for a package called nowind.
 
 ## Whole pages to start from
 

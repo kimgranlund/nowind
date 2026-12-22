@@ -875,8 +875,8 @@ export function markupRules(html, where, { examples = false } = {}) {
   }
   return out;
 }
-// A role class ships in the roles pack, or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope), which stays in the core.
-const ROLE_SCOPE = /^(?:(tier-|material-|relief-).+|text-chrome|caret|scope)$/;
+// A role class ships in the roles pack, or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope, light, dark, prose), which stays in the core.
+const ROLE_SCOPE = /^(?:(tier-|material-|relief-).+|text-chrome|caret|scope|light|dark|prose)$/;
 
 // The paint contract over sources: [where, rule, problem, element] for each finding.
 export function paintAudit(sources) {

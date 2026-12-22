@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/tools",
   "version": "1.4.0",
-  "description": "Nowind's tools: the purge (nowind-purge), the lint for HTML, JSX and TSX (nowind-lint), one command for both (nowind), and the Vite and PostCSS plugins that purge Nowind's stylesheet in a build. Agents: start at llms.txt in the package root.",
+  "description": "Nowind's tools: the purge (nowind-purge), the lint for HTML, JSX and TSX (nowind-lint), one command for both with a lookup of any class, recipe or token (nowind), and the Vite and PostCSS plugins that purge Nowind's stylesheet in a build. Agents: start at llms.txt in the package root.",
   "keywords": [
     "css",
     "purge",
@@ -38,6 +38,10 @@
     "./lint/browser": {
       "types": "./src/lint.browser.d.mts",
       "default": "./src/lint.browser.mjs"
+    },
+    "./find": {
+      "types": "./src/find.d.mts",
+      "default": "./src/find.mjs"
     },
     "./vite": {
       "types": "./src/plugins.d.ts",

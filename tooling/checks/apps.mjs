@@ -52,11 +52,11 @@ export function check(root) {
   }
 
   // 5b. The site's own chrome uses raw utilities too: no role class outside the scopes (tier-*, material-*, relief-*,
-  // text-chrome, caret), except on the role class list, which shows each one; and no class a release removed, which would do nothing.
+  // text-chrome, caret, scope, light, dark, prose), except on the role class list, which shows each one; and no class a release removed, which would do nothing.
   {
     const roleSet = new Set(JSON.parse(readFileSync(join(root, "packages/core/generated/classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
     const retired = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).retired.classes;
-    const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || c === "text-chrome" || c === "caret";
+    const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || ["text-chrome", "caret", "scope", "light", "dark", "prose"].includes(c);
     const chrome = [...pages, ...["agent-chat", "a2ui", "bridge", "geometry", "studio", ""].map((d) => join(root, "apps", "playground", d, "index.html")),
       ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
