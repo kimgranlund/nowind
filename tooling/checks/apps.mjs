@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, statSync, mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { repo, CHECKERS, isMain, main } from "./breaks.mjs";
 
@@ -202,11 +202,32 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       if (got !== want) errors.push(`apps/docs/build/templates.mjs: read_releases reads a wrapped and a nested bullet as ${got}, not ${want}, so the changelog page misplaces them. Fix: read_releases.`);
     } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
+  // 11. The home page, whose band, bar, site map and footer every page has, passes the page lint but for the choices
+  // below, each made on purpose: a new finding fails, and so does a line here that no longer names one.
+  {
+    const CHOICES = [
+      ["dialog: corner rounded-none", "h-dvh", "the site map fills the viewport, so it has no corner"],
+      ["dialog: padding p-0", "h-dvh", "the site map's header and columns pad themselves, so their rule runs edge to edge"],
+      ["dialog title text is text-base", "<h3 class=\"inline-flex items-center w-fit border-b-2", "a group's heading is a row as its pages are, so the columns share their baselines"],
+      ["keycap: no height class", "<kbd class=\"text-base font-medium\">", "the search field's shortcut reads as part of its text, not as a key"],
+      ["title text is text-base", "<span class=\"text-base font-semibold\">", "the wordmark shares its row's text size with the sections beside it"],
+      ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
+    ];
+    const page = "apps/docs/index.html";
+    try {
+      const r = spawnSync(process.execPath, [join(root, "packages", "tools", "src", "lint.mjs"), "--page", "--json", join(root, page)], { cwd: root, encoding: "utf8" });
+      const found = JSON.parse(r.stdout).problems.map((p) => p.slice(p.indexOf(": ") + 2)), names = ([what, on]) => (p) => (p.startsWith(what) || p.startsWith("<") && p.includes(what)) && p.includes(on);
+      for (const p of found.filter((f) => !CHOICES.some((c) => names(c)(f)))) errors.push(`${page}: the page lint finds: ${p.slice(0, 260)} Or, for a choice made on purpose, add it with its reason to CHOICES in tooling/checks/apps.mjs.`);
+      for (const c of CHOICES.filter((c) => !found.some(names(c)))) errors.push(`${page}: the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES in tooling/checks/apps.mjs.`);
+    } catch (e) { errors.push(`${page}: the page lint couldn't run on it (${e.message.split("\n")[0]}). Fix: packages/tools/src/lint.mjs.`); }
+  }
   return errors;
 }
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-accent-1-7", "text-lg hover:bg-accent-1-4 hover:border-accent-1-7"), "the page lint finds: <a> tints its fill"],
+  ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replaceAll('<kbd class="text-base font-medium">', '<kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-3 text-sm font-mono">'), 'the page lint no longer finds "keycap: no height class"'],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],
