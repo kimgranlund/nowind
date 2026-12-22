@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The nowind command: nowind lint and nowind purge run the lint and the purge beside this file, as nowind-lint and
 // nowind-purge do, so their output and exit codes are the same by construction; nowind find looks a name up (find.mjs).
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -67,4 +67,6 @@ function main([command, ...args]) {
   return 2;
 }
 
-process.exitCode = main(process.argv.slice(2));
+// Only as the command: an import of the file (nowind-ui/dist/js/nowind.cli.mjs) runs nothing.
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+if (process.argv[1] && real(fileURLToPath(import.meta.url)) === real(process.argv[1])) process.exitCode = main(process.argv.slice(2));

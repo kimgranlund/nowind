@@ -177,6 +177,8 @@ export function check(root) {
       const FOUND = [["btn", 0, "btn: a recipe"], ["hover:bg-accent-1-9", 0, "background-color: var(--accent-1-9)"], ["md:rounded-full", 0, "doesn't ship md:rounded-full"], ["p-surface", 0, "needs     nowind-ui/roles.css"], ["--accent-1-9", 0, "a token you may set"], ["control-sm", 0, "removed in 1.0.0; write h-7 px-3.5"], ["text-gray-700", 0, "not in Nowind; write"], ["rounded", 0, "names that hold it"], ["qqzz", 1, "no class, recipe or token holds this"]];
       const all = run(cli, ["find", ...FOUND.map(([q]) => q)]).stdout.split("\n\n");
       FOUND.forEach(([q, , want], i) => { if (!all[i]?.includes(want)) errors.push(`${cli}: nowind find ${q} doesn't say "${want}". ${fix}`); });
+      const imported = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(join(root, cli)).href)})`], { encoding: "utf8" });
+      if (imported.status !== 0 || imported.stdout || imported.stderr) errors.push(`${cli}: importing it runs the command (exit ${imported.status}). ${fix}`);
       if (cli.includes("/dist/")) continue;   // the copy is the source's text beside renamed siblings: found and run above
       const codes = [["find", "btn"], ["find", "btn", "qqzz"], ["find"], [], ["nope"], ["--help"]].map((a) => run(cli, a).status).join(" ");
       if (codes !== "0 1 2 2 2 0") errors.push(`${cli}: a known name, an unknown one, no name, no command, a wrong command and --help exit ${codes}, not 0 1 2 2 2 0. ${fix}`);
@@ -229,6 +231,7 @@ export const BREAKS = [
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
   ["nowind command that hides a tool's exit code", "packages/tools/src/cli.mjs", (s) => s.replace("return r.status ?? 1;", "return 0;"), "nowind lint packages/tools/fixtures/lint/bad.html isn't what"],
+  ["nowind command that runs when imported", "packages/tools/src/cli.mjs", (s) => s.replace("if (process.argv[1] && real(", "if (true || real("), "importing it runs the command"],
   ["find that forgets a removed class", "packages/tools/src/find.mjs", (s) => s.replace("if (gone) exact.push", "if (false) exact.push"), "nowind find control-sm doesn't say"],
   ["find that passes a variant Nowind doesn't ship", "packages/tools/src/find.mjs", (s) => s.replace("ships: variants.includes(variant)", "ships: true"), "nowind find md:rounded-full doesn't say"],
   ["find that needs Node", "packages/tools/src/find.mjs", (s) => s.replace("const name = query.trim()", "process.cwd(); const name = query.trim()"), "find.mjs: doesn't run without Node"],
