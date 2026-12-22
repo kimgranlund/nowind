@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { PACKAGES, setVersion } from "../build/packages.mjs";
 import { build, isOutput, sourceFiles } from "../build/build.mjs";
 import { changeFiles, foldChanges } from "./changes.mjs";
+import { restore } from "./restore.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -86,8 +87,8 @@ if (git("status", "--porcelain")) fail("the working tree has changes; commit the
 
 if (!changeFiles(root).length) fail("changes/ holds no entry, so the release would have no notes");
 
-// git clean without -x leaves the ignored built files alone.
-const restore = () => { try { git("checkout", "--", "."); git("clean", "-fdq"); } catch {} };
+// Puts every file back, and says whether that worked.
+const back = () => restore(root) ? "every file is back as it was" : "some files couldn't be put back (see git status)";
 const steps = [];
 try {
   versionStep(root);
@@ -107,21 +108,17 @@ try {
   for (const { dir, name } of PACKAGES) run(`pack smoke ${name}`, process.execPath, ["tooling/checks/pack-smoke.mjs", `packages/${dir}`]);
   run("review all", process.execPath, ["tooling/checks/review.mjs", "all"]);
 } catch (e) {
-  restore();
-  fail(`stopped at ${e.message}; every file is back as it was. Fix it, commit, and run again.`);
+  fail(`stopped at ${e.message}; ${back()}. Fix it, commit, and run again.`);
 }
 try {
   git("add", "-A");
-  // Sources only: a built file staged here means .gitignore no longer lists its OUTPUTS pattern. Unstage first, since
-  // restore() puts files back from the index.
+  // Sources only: a built file staged here means .gitignore no longer lists its OUTPUTS pattern.
   const built = git("diff", "--cached", "--name-only").split("\n").filter((f) => f && isOutput(f));
   if (built.length) {
-    git("reset", "-q");
-    restore();
-    fail(`would commit a built file: ${built[0]}${built.length > 1 ? ` and ${built.length - 1} more` : ""}; every file is back as it was. Fix: list its OUTPUTS pattern in .gitignore.`);
+    fail(`would commit a built file: ${built[0]}${built.length > 1 ? ` and ${built.length - 1} more` : ""}; ${back()}. Fix: list its OUTPUTS pattern in .gitignore.`);
   }
   git("commit", "-q", "-m", `Release ${version}`);
-} catch (e) { restore(); fail(`the release commit failed (${e.message.split("\n")[0]}); every file is back as it was.`); }
+} catch (e) { fail(`the release commit failed (${e.message.split("\n")[0]}); ${back()}.`); }
 try { git("tag", "-a", `v${version}`, "-m", `Nowind ${version}`); }
 catch (e) { fail(`committed ${git("rev-parse", "--short", "HEAD")} but the tag failed (${e.message.split("\n")[0]}). Fix it with: git tag -a v${version} -m "Nowind ${version}"`); }
 console.log(`release: committed and tagged v${version} (${git("rev-parse", "--short", "HEAD")}). Not pushed. When you're ready:`);

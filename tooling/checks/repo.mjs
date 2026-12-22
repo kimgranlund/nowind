@@ -381,6 +381,29 @@ export function check(root, { twice = false, fresh = true } = {}) {
     } catch (e) { errors.push(`tooling/release/changes.mjs: foldChanges couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
     finally { rmSync(tmp, { recursive: true, force: true }); }
   }
+  // A release that stops puts back what it changed, staged and created, and leaves an ignored file (tooling/release/restore.mjs).
+  {
+    const tmp = mkdtempSync(join(tmpdir(), "nowind-restore-"));
+    try {
+      // Without GIT_DIR and the rest, which a hook sets: they would point these commands at this repository.
+      const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+      const git = (...a) => execFileSync("git", ["-c", "user.name=check", "-c", "user.email=check@localhost", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...a], { cwd: tmp, env, encoding: "utf8", stdio: "pipe" });
+      const put = (f, text) => writeFileSync(join(tmp, f), text);
+      git("init", "-q");
+      for (const f of ["changed", "staged", "deleted"]) put(f, "before\n");
+      put(".gitignore", "built\n");
+      git("add", "-A");
+      git("commit", "-q", "-m", "x");
+      put("staged", "after\n"); put("created-staged", "x"); rmSync(join(tmp, "deleted"));
+      git("add", "-A");
+      put("changed", "after\n"); put("created", "x"); put("built", "x");
+      const probe = `import { restore } from ${JSON.stringify(join(root, "tooling/release/restore.mjs"))}; console.log(restore(${JSON.stringify(tmp)}), restore(${JSON.stringify(join(tmp, "missing"))}));`;
+      const said = execFileSync("node", ["--input-type=module", "-e", probe], { env, encoding: "utf8", stdio: "pipe" }).trim();
+      const left = git("status", "--porcelain").trim().replace(/\s+/g, " ");
+      if (said !== "true false" || left || !existsSync(join(tmp, "built"))) errors.push(`tooling/release/restore.mjs: restore leaves ${left || "nothing changed"}${existsSync(join(tmp, "built")) ? "" : ", deletes an ignored file"} and answers ${said} for a tree it can put back and one it can't, so a release that stops isn't undone as it says. Fix: restore.`);
+    } catch (e) { errors.push(`tooling/release/restore.mjs: restore couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
+    finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
 
   // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, the PR
   // template carries the Lane and Review lines it reads and names every lane, and every check the ruleset requires is a
@@ -518,6 +541,8 @@ export const BREAKS = [
   ["an empty changelog entry", "changes/stray-entry.md", () => "\n", "changes/stray-entry.md: holds no entry"],
   ["a changelog entry a release would miss", "changes/Stray_Entry.txt", () => "- **New.** x\n", "changes/Stray_Entry.txt: not an entry file's name"],
   ["a release that keeps the entry files", "tooling/release/changes.mjs", (s) => s.replace("  for (const f of files) rmSync(join(root, f));\n", ""), "tooling/release/changes.mjs: foldChanges writes"],
+  ["a stopped release that leaves its changes staged", "tooling/release/restore.mjs", (s) => s.replace('git("reset", "-q", "--hard");', 'git("checkout", "--", ".");'), "tooling/release/restore.mjs: restore leaves"],
+  ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],

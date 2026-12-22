@@ -1,0 +1,1 @@
+- **The changelog page keeps each note together.** A note's sub-points and wrapped lines, which had moved to the top of their release (0.40.0's among them), sit under the note again, and class names in a note's title show as code.
