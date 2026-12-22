@@ -127,6 +127,19 @@ export function check(root, { commands = true } = {}) {
       `import { expandDefaults } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};` +
       `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
     TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.browser.mjs.`); });
+    // Every class of a pack is that pack's, under each variant the name lock gives it; a made-up variant is none's.
+    try {
+      const locked = JSON.parse(readFileSync(join(root, "packages/core/src/names.lock.json"), "utf8")).classes;
+      const packed = ["roles", "recipes"].flatMap((k) => Object.entries(locked[k]).flatMap(([c, v]) => [[c, k], ...v.split(" ").filter(Boolean).map((x) => [`${x}:${c}`, k])]));
+      const asked = [...packed, ["nope:p-surface", ""]];
+      const homes = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
+        `import { classHome } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)}; import { readFileSync } from "node:fs";` +
+        `process.stdout.write(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(classHome)));`], { cwd: root, encoding: "utf8", input: JSON.stringify(asked.map(([c]) => c)) }));
+      const lost = asked.findIndex(([, k], i) => homes[i] !== k);
+      if (lost >= 0) errors.push(`packages/tools/src/lint.mjs: takes ${asked[lost][0]} for ${homes[lost] ? `a class of the ${homes[lost]} pack` : homes[lost] === null ? "a class of the core" : "no class at all"}, not ${asked[lost][1] ? `one of the ${asked[lost][1]} pack` : "no class"}. Fix: packs in packages/tools/src/lint.browser.mjs, or its data in packages/tools/src/lint.mjs.`);
+    } catch (e) {
+      errors.push(`packages/tools/src/lint.mjs: the packs' classes couldn't be checked against packages/core/src/names.lock.json (${e.message.split("\n")[0]}). Fix: the name lock, or packages/tools/src/lint.mjs.`);
+    }
     let page = "";
     try { execFileSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), "--page", join(root, "packages/tools/fixtures/lint/page.html")], { cwd: root, encoding: "utf8", stdio: "pipe" }); }
     catch (e) { page = String(e.stdout || ""); }
@@ -291,6 +304,8 @@ export const BREAKS = [
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
   ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],
   ["token purge that drops a token another reads", "packages/tools/src/purge.browser.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "packages/tools/src/purge.mjs --self-test"],
+  ["lint that takes a pack class's variant for no class", "packages/tools/src/lint.mjs", (s) => s.replace(', roles: sheet("nowind.roles.min.css")', ""), "for no class at all, not one of the roles pack"],
+  ["lint that takes any variant of a pack class", "packages/tools/src/lint.browser.mjs", (s) => s.replace("PACKS.find((k) => packs[k].has(t))", 'PACKS.find((k) => packs[k].has(t.slice(t.lastIndexOf(":") + 1)))'), "takes nope:p-surface for a class of the roles pack"],
   ["a nowind command check that can't read its data", "packages/core/src/names.lock.json", () => "{", "the nowind command couldn't be checked ("],
 ];
 

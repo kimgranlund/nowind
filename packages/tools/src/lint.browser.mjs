@@ -32,8 +32,9 @@ const PACK_FIX = {
   recipes: "write the utility stack the recipe stands for (nowind-ui/manifests/nowind.recipes.manifest.json lists it).",
 };
 
-// Nowind's own data, which every rule reads: the class, pack and recipe manifests as objects and the core stylesheet's
-// text. It is an object or a function that returns one, called on the first lint. lint.mjs reads it from disk;
+// Nowind's own data, which every rule reads: the class, pack and recipe manifests as objects, the core stylesheet's
+// text (css) and the roles pack's (roles), which says which variants its classes take: without it, a variant of one
+// reads as undefined. It is an object or a function that returns one, called on the first lint. lint.mjs reads it from disk;
 // elsewhere hand it over with setLintData, or let fetchLintData get it from a nowind-ui dist folder's URL.
 let SOURCE = null, DATA = null;
 export function setLintData(source) { SOURCE = source; DATA = null; }
@@ -43,29 +44,30 @@ export async function fetchLintData(base) {
     if (!r.ok) throw new Error(`nowind lint: ${url} answered ${r.status}. Fix: give the URL of a nowind-ui dist folder.`);
     return file.endsWith(".json") ? r.json() : r.text();
   };
-  const [classes, manifest, recipes, css] = await Promise.all(["manifests/classes.manifest.json", "manifests/nowind.manifest.json", "manifests/nowind.recipes.manifest.json", "nowind.min.css"].map(get));
-  setLintData({ classes, manifest, recipes, css });
+  const [classes, manifest, recipes, css, roles] = await Promise.all(["manifests/classes.manifest.json", "manifests/nowind.manifest.json", "manifests/nowind.recipes.manifest.json", "nowind.min.css", "nowind.roles.min.css"].map(get));
+  setLintData({ classes, manifest, recipes, css, roles });
 }
 function data() {
   if (DATA) return DATA;
   if (!SOURCE) throw new Error("nowind lint: no data to lint with. Fix: await fetchLintData(url of a nowind-ui dist folder), or call setLintData, before the first lint.");
-  const { classes: { classes }, manifest: { packs, retired }, recipes: { classes: recipes }, css } = typeof SOURCE === "function" ? SOURCE() : SOURCE;
+  const { classes: { classes }, manifest: { packs, retired }, recipes: { classes: recipes }, css, roles = "" } = typeof SOURCE === "function" ? SOURCE() : SOURCE;
   const decl = (v) => v.split(";").filter((d) => d.includes(":") && !d.trim().startsWith("--")).map((d) => d.split(":")[0].trim());
   const props = new Map(classes.map((c) => [c.class, new Set(decl(c.declares))]));
   const box = new Map(classes.map((c) => [c.class, boxProps(decl(c.declares))]));
   const unesc = (m) => m.replace(/\\([0-9a-fA-F]{1,6}) ?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\(.)/g, "$1");
-  const defined = new Set([...css.matchAll(/\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)].map((m) => unesc(m[1])));
+  const names = (sheet) => [...sheet.matchAll(/\.((?:[a-zA-Z0-9_-]|\\[0-9a-fA-F]{1,6} ?|\\.)+)/g)].map((m) => unesc(m[1]));
+  const defined = new Set(names(css)), role = new Set(packs.roles);
   const steps = new Map([...css.matchAll(/--space-([\w]+): calc\(([\d.]+) \* var\(--F\)\)/g)].map((m) => [m[1], m[2]]));
   DATA = {
     props, box, defined, steps, retired: retired?.classes || {},
     recipes: new Map(recipes.map((r) => [r.class, split(r.recipe)])),
     replaces: new Map(recipes.filter((r) => r.replaces).map((r) => [r.class, { of: r.of, classes: new Set(split(r.replaces)) }])),
-    packs: { roles: new Set(packs.roles), recipes: new Set(recipes.map((r) => r.class)) },
+    packs: { roles: new Set([...role, ...names(roles).filter((t) => role.has(t.slice(t.lastIndexOf(":") + 1)))]), recipes: new Set(recipes.map((r) => r.class)) },
   };
   return DATA;
 }
 
-// The classes the bundle defines and each opt-in pack's classes, for the docs lint's class checks.
+// The classes the bundle defines and each opt-in pack's classes, with their variants, for the docs lint's class checks.
 export function classData() {
   const { defined, packs } = data();
   return { defined, packs };

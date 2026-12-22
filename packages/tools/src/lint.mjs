@@ -27,7 +27,7 @@
 // counts as linked when the file links or imports its stylesheet (nowind-ui/roles.css, nowind.roles.min.css) or
 // --packs names it, for an app that imports its CSS in another file.
 //
-// The data comes from the files beside it: the core stylesheet (nowind.min.css) and the class, pack and recipe
+// The data comes from the files beside it: the core and roles stylesheets (nowind.min.css, nowind.roles.min.css) and the class, pack and recipe
 // manifests (dist/manifests in nowind-ui, packages/core/generated/ in the repository, or an installed @nowind-ui/core). As a module: lint(text, {file, packs}) and
 // lintFiles(paths, {packs}) return {findings, skipped}; pageLint([{file, text}]) returns {problems, notes}.
 import { readFileSync, readdirSync, statSync, existsSync, realpathSync } from "node:fs";
@@ -47,8 +47,9 @@ const find = (beside, repo, pkg) => {
 };
 setLintData(() => {
   const json = (n) => JSON.parse(readFileSync(find(`../manifests/${n}`, `../../core/generated/${n}`, `dist/manifests/${n}`), "utf8"));
+  const sheet = (f) => readFileSync(find(`../${f}`, `../../core/dist/${f}`, `dist/${f}`), "utf8");
   return { classes: json("classes.manifest.json"), manifest: json("nowind.manifest.json"), recipes: json("nowind.recipes.manifest.json"),
-    css: readFileSync(find("../nowind.min.css", "../../core/dist/nowind.min.css", "dist/nowind.min.css"), "utf8") };
+    css: sheet("nowind.min.css"), roles: sheet("nowind.roles.min.css") };
 });
 
 function collect(p, out) {
