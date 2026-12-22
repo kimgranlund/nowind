@@ -33,7 +33,7 @@ export function find(query, { classes, manifest, recipes, tokens, css }) {
   const token = tokens.tokens.find((t) => t.token === name);
   if (token) exact.push({ ...token, is: "token", name });
   // A class may come with its variant (hover:bg-accent-1-9): the base class is what it is, and the variant is there or not.
-  const at = name.lastIndexOf(":") + 1, variant = name.slice(0, at), base = name.slice(at), variants = variantsOf(css).get(base) || [];
+  const at = name.lastIndexOf(":") + 1, variant = name.slice(0, at), base = name.slice(at), variants = [...(variantsOf(css).get(base) || [])];
   const recipe = recipes.classes.find((r) => r.class === base), cls = classes.classes.find((c) => c.class === base);
   const has = variant ? { variant, ships: variants.includes(variant) } : {};
   if (recipe) exact.push({ ...recipe, is: "recipe", name: base, variants, ...has });

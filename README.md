@@ -105,7 +105,7 @@ Nowind declares its layers under one `nowind` layer: `nowind.reset, nowind.defau
 
 ### Use it in your project
 
-Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`), the one most people install. It installs `@nowind-ui/core` and `@nowind-ui/tools`, and ships their files itself, so every path below works from the CDN; its commands (`nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`), the one most people install. It installs `@nowind-ui/core` and `@nowind-ui/tools`, and ships their files itself, so every path below works from the CDN; its commands (`nowind`, `nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
 
 | Import | File |
 |---|---|
@@ -532,7 +532,7 @@ npx -p nowind-ui nowind find --accent-1-9        # a token: its value and whethe
 npx -p nowind-ui nowind find rounded             # anything else: the names that hold it
 ```
 
-A class Nowind removed, or a Tailwind class it leaves out, answers with what to write instead. It exits 0 when you can write every name as it is, 1 when you can't write one (removed, left out, under a variant Nowind doesn't ship, or only part of a name) and 2 with no name; `--json` prints the records. In an editor or a page, `import { find } from "nowind-ui/find"` is the same lookup on data you hold: `find("btn", { classes, manifest, recipes, tokens, css })`, four files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`, `tokens.registry.json`) and the text of `nowind.all.min.css`.
+A class Nowind removed, or a Tailwind class it leaves out, answers with what to write instead. It exits 0 when you can write every name as it is, 1 when you can't write one (removed, left out, under a variant Nowind doesn't ship, part of a name, or no name at all) and 2 with no name; `--json` prints the records. In an editor or a page, `import { find } from "nowind-ui/find"` is the same lookup on data you hold: `find("btn", { classes, manifest, recipes, tokens, css })`, four files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`, `tokens.registry.json`) and the text of `nowind.all.min.css`.
 
 `nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. Keep the `-p nowind-ui`, or install the package first: `npx nowind` alone asks npm for another package, called `nowind`.
 

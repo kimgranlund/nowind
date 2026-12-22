@@ -28,8 +28,9 @@ function data(path) {
   return readFileSync(file, "utf8");
 }
 
-// A token's value on one line: a font's faces are a list, and a shadow's layers are left to the declaration under it.
-const value = (v) => Array.isArray(v) ? (v.some((x) => x.startsWith("{")) ? "" : v.join(", ")) : String(v);
+// A token's value on one line: a font's faces and an easing's points are lists, and a shadow's layers are left to the
+// declaration under it.
+const value = (v) => Array.isArray(v) ? (v.some((x) => String(x).startsWith("{")) ? "" : v.join(", ")) : String(v);
 // A name you can write as it is: a token, or a class or recipe Nowind ships, under the variant named.
 const usable = ({ exact }) => exact.some((e) => ["token", "class", "recipe"].includes(e.is) && e.ships !== false);
 

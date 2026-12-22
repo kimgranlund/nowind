@@ -14,8 +14,8 @@ export interface FindData {
   css: string;
 }
 
-/** A token's value: text, a number (a weight), or a list (a font's faces, a shadow's layers as JSON). */
-export type TokenValue = string | number | string[];
+/** A token's value: text, a number (a weight), or a list (a font's faces, an easing's four numbers, a shadow's layers as JSON). */
+export type TokenValue = string | number | (string | number)[];
 
 interface Styled {
   name: string;
