@@ -12,8 +12,6 @@ import { allFiles } from "../build/build.mjs";
 export const NAMES = "packages/core/src/names.lock.json";
 // The stable packages. The others (a2ui, catalogs, components, patterns) are experimental, so nothing here holds them.
 const STABLE = { "nowind-ui": "packages/nowind-ui", "@nowind-ui/core": "packages/core", "@nowind-ui/tools": "packages/tools" };
-// Classes the theme and the defaults define, which the class manifest doesn't list.
-const THEME_CLASSES = ["light", "dark", "scope", "prose"];
 // The attributes the README tells markup to write, which the core stylesheet reads.
 const ATTRIBUTES = ["data-color-mode", "data-prose", "data-tone"];
 const FILES = { core: "packages/core/dist/nowind.min.css", roles: "packages/core/dist/nowind.roles.min.css", recipes: "packages/core/dist/nowind.recipes.min.css" };
@@ -40,10 +38,15 @@ export function deprecationErrors(file, what, { since, use, removeIn }, ships, v
 }
 
 // Every name the build ships now, in the lock's shape. A class comes from its manifest, since a selector may name one no
-// rule sets (a list of heights); its variants come from the stylesheet.
+// rule sets (a list of heights); its variants come from the stylesheet. The scopes the theme and the element defaults define
+// (the manifest's Scopes) are not utilities, so nothing else holds them to the stylesheet: they count only where it has them.
 export function shipped(root) {
   const classes = { core: {}, roles: {}, recipes: {} };
-  for (const c of json(root, "packages/core/generated/classes.manifest.json").classes) (classes[c.pack] ||= {})[c.class] = new Set();
+  const scopes = new Set();
+  for (const c of json(root, "packages/core/generated/classes.manifest.json").classes) {
+    if (c.category === "Scopes") scopes.add(c.class);
+    else (classes[c.pack] ||= {})[c.class] = new Set();
+  }
   for (const c of json(root, "packages/core/generated/nowind.recipes.manifest.json").classes) classes.recipes[c.class] = new Set();
   for (const [pack, file] of Object.entries(FILES)) {
     const css = readFileSync(join(root, file), "utf8");
@@ -52,7 +55,7 @@ export function shipped(root) {
       if (/^\s*@(?!scope)/.test(m[1])) continue;
       for (const [, raw] of m[1].matchAll(/\.((?:\\[0-9a-fA-F]{1,6} ?|\\.|[\w-])+)/g)) {
         const name = unesc(raw), i = name.lastIndexOf(":");
-        if (i < 0) { if (pack === "core" && THEME_CLASSES.includes(name)) classes.core[name] ||= new Set(); continue; }
+        if (i < 0) { if (pack === "core" && scopes.has(name)) classes.core[name] ||= new Set(); continue; }
         classes[pack][name.slice(i + 1)]?.add(name.slice(0, i));
       }
     }

@@ -4,7 +4,7 @@ A runtime CSS foundation with no build step and no dependencies. Link one file a
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install. [For coding agents](#for-coding-agents) says the same in prose.
 
-Contents: [Why Nowind](#why-nowind) · [Philosophy: classes first](#philosophy-classes-first) · [Getting started](#getting-started) · [For coding agents](#for-coding-agents) · [Theming](#theming) · [Fluid sizing](#fluid-sizing) · [Nowind, Prewind and Tailwind](#nowind-prewind-and-tailwind) · [Reference](#reference) · [Element defaults](#element-defaults) · [Recipes](#recipes) · [Check your page](#check-your-page) · [Purge](#purge) · [Variants](#variants) · [Customise](#customise) · [Changing the theme](#changing-the-theme) · [Browser support](#browser-support) · [Credits](#credits)
+Contents: [Why Nowind](#why-nowind) · [Philosophy: classes first](#philosophy-classes-first) · [Getting started](#getting-started) · [For coding agents](#for-coding-agents) · [Theming](#theming) · [Fluid sizing](#fluid-sizing) · [Nowind, Prewind and Tailwind](#nowind-prewind-and-tailwind) · [Reference](#reference) · [Element defaults](#element-defaults) · [Recipes](#recipes) · [Look a name up](#look-a-name-up) · [Check your page](#check-your-page) · [Purge](#purge) · [Variants](#variants) · [Customise](#customise) · [Changing the theme](#changing-the-theme) · [Stability](#stability) · [Browser support](#browser-support) · [Credits](#credits)
 
 If you know Tailwind, you know Nowind's layout, spacing and sizing: `flex`, `p-4`, `gap-2`, `rounded-md`, `shadow-sm`, `max-w-md`, `hover:`, `md:` have the same names. Colour does not: text is `fg-neutral-11`, not `text-gray-700` ([what Nowind leaves out](#what-nowind-leaves-out)). The differences: spacing is Tailwind's numeric scale (`p-4`, `h-9`, `gap-2.5`) and, beside it, t-shirt steps (`p-md`), both scaling fluidly with the base size, colors are Radix-style 12-step palettes, and lengths come from one geometric system instead of arbitrary numbers.
 
@@ -52,7 +52,7 @@ Link the fonts and the bundle:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/dist/nowind.min.css">
 ```
 
-That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`). Two packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
+That is the core: the theme, reset, element defaults, every utility and the scopes (`tier-*`, `material-*`, `relief-*`, `scope`, `light`, `dark`, `prose`). Two packs are opt-in, each its own file, so a page that writes only utilities carries none of them:
 
 | File | Link it for | Size (gzip) |
 |---|---|---|
@@ -116,6 +116,7 @@ Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` t
 | `nowind-ui/fonts.css`, `nowind-ui/fonts.local.css` | The web fonts from Google; the same faces from the package's own `dist/fonts/` |
 | `nowind-ui/lens`, `nowind-ui/purge`, `nowind-ui/lint` | The glass lens; the purge (also `npx nowind-purge`); the lint for HTML, JSX and TSX (also `npx nowind-lint`), both with types |
 | `nowind-ui/purge/browser`, `nowind-ui/lint/browser` | The same two on text, without Node, for a page, a worker or an editor ([In a page](#in-a-page)) |
+| `nowind-ui/find` | What a class, recipe or token is, from the manifests, as a function with types (also `npx nowind find`; [Look a name up](#look-a-name-up)) |
 | `nowind-ui/vite`, `nowind-ui/postcss` | The purge as a Vite or PostCSS plugin, run when the app builds ([Build with Vite or PostCSS](#build-with-vite-or-postcss)) |
 | `nowind-ui/manifests/*` | The manifests: classes, recipes, defaults and the theme's |
 
@@ -125,7 +126,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
 | `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools |
-| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both (`nowind`) and the Vite and PostCSS plugins |
+| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both with a lookup (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
 | `@nowind-ui/patterns` | The pattern, block and widget trees and their schemas |
 | `@nowind-ui/catalogs` | The A2UI catalogs and the components manifest |
@@ -159,7 +160,7 @@ The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every 
 
 If you are an agent writing markup with Nowind, this is the route. `AGENTS.md`, `CLAUDE.md` and the folder contracts `AGENTS.md` routes to (`CONTEXT.md`, `INDEX.md`, `INSTRUCTIONS.md`, `CONTRIBUTING.md`) are for changing Nowind itself; you don't need them to use it.
 
-**Start at `llms.txt`.** Every package carries the same entry file at its root, on the CDN with no install: [`llms.txt`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/llms.txt), and the same as data in [`agents.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/agents.json): the load lines, the hosts a page reaches, a whole-page recipe, every registry below, the example pages, the rules and the lint.
+**Start at `llms.txt`.** Every package carries the same entry file at its root, on the CDN with no install: [`llms.txt`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/llms.txt), and the same as data in [`agents.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/agents.json): the load lines, the hosts a page reaches, a whole-page recipe, every registry below, the example pages, the rules, the lookup and the lint.
 
 1. **Link the CSS** from [Getting started](#getting-started), and Phosphor's icon font if you use icons ([Buttons, fields and icons](#buttons-fields-and-icons)). Write no CSS and no `style=""`: every look is a class. The one exception is data: a mark placed by its value carries it as a custom property (`style="--x: 20%"`) that a class reads (`start-(--x)`).
 2. **Find the part you need** in [`components.index.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.4.0/dist/components.index.json), small enough for a prompt (under 96 KiB): every component, pattern, block and widget, one record each, with its purpose, status, props (`name: type`), an example A2UI node, what to avoid, what to load beyond the core, whether it draws icons, and paths to its contract, schema and docs. Not sure which part? [`chooser.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.4.0/dist/chooser.json) lists jobs by kind of page (form, navigation, status, report, layout, agent, glance), each with the part for it and what to use instead. The full records, with the classes each example uses, are [`components.manifest.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@1.4.0/dist/components.manifest.json). Whole pages to start from: [form](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/examples/form.html), [settings](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/examples/settings.html), [dashboard](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/examples/dashboard.html), [report](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/examples/report.html) and [app frame](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/examples/app-frame.html), each linking the CDN only and passing the page lint.
@@ -522,6 +523,19 @@ The most repeated stacks in the examples also come as single classes, in an opti
 
 Each is generated from its utility stack and checked to render the same in every state; [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.4.0/dist/manifests/nowind.recipes.manifest.json) lists every recipe. They sit in the `nowind.recipes` layer, which comes before the utilities, so any utility on the element still wins: `btn btn-primary rounded-full` is a pill. The examples and docs use the utilities, so you can always see what a class is made of.
 
+## Look a name up
+
+```bash
+npx -p nowind-ui nowind find btn                 # a recipe: the classes it stands for and when to use it
+npx -p nowind-ui nowind find hover:bg-accent-1-9  # a class: what it declares, its variants and its docs
+npx -p nowind-ui nowind find --accent-1-9        # a token: its value and whether you may set it
+npx -p nowind-ui nowind find rounded             # anything else: the names that hold it
+```
+
+A class Nowind removed, or a Tailwind class it leaves out, answers with what to write instead. It exits 0 when you can write every name as it is, 1 when you can't write one (removed, left out, under a variant Nowind doesn't ship, part of a name, or no name at all) and 2 with no name; `--json` prints the records. In an editor or a page, `import { find } from "nowind-ui/find"` is the same lookup on data you hold: `find("btn", { classes, manifest, recipes, tokens, css })`, four files of `nowind-ui/manifests/` parsed (`classes.manifest.json`, `nowind.manifest.json`, `nowind.recipes.manifest.json`, `tokens.registry.json`) and the text of `nowind.all.min.css`.
+
+`nowind lint` and `nowind purge` are the two commands below under the same name: `nowind-lint` and `nowind-purge` take the same options and give the same output. Keep the `-p nowind-ui`, or install the package first: `npx nowind` alone asks npm for another package, called `nowind`.
+
 ## Check your page
 
 Nowind's own examples are held to a set of contracts: one size for each kind of text, one geometry for each kind of part, a palette step for each job, and state variants that can fire. Run the same checks on your markup, by hand or as the last step of generating it:
@@ -533,17 +547,6 @@ npx -p nowind-ui nowind-lint --page page.html   # or -p @nowind-ui/tools; no clo
 It needs Node 18 or later and nothing else; inside a clone, `node apps/docs/build/templates.mjs --lint-file page.html` runs the same function (`pageLint`). It exits 0 with no findings, 1 on a finding and 2 on bad usage, a path that doesn't exist or paths with no file to check, and every fix names a file the package ships (`nowind-ui/manifests/…`).
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
-
-### One command for both
-
-`nowind lint` and `nowind purge` are `nowind-lint` and `nowind-purge` ([Purge](#purge)) under one name: the same options, output and exit codes. With `nowind-ui` installed:
-
-```bash
-npx nowind lint src/
-npx nowind purge nowind-ui/core.css src/ --out public/nowind.css
-```
-
-Without the install, name the package: `npx -p nowind-ui nowind lint src/`. `npx nowind` alone would ask npm for another package, called `nowind`.
 
 ### In JSX and TSX
 

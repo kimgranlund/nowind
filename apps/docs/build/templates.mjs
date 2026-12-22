@@ -886,11 +886,11 @@ export function pack_of(k) {
   return pack_classes()["roles"].has(k) ? "roles" : "core";
 }
 
-export const SCOPES = /(tier-|material-|relief-).+|text-chrome|caret|scope/;
+export const SCOPES = /(tier-|material-|relief-).+|text-chrome|caret|scope|light|dark|prose/;
 
 // Role classes name a role (p-surface, fg-weak, text-heading-md); regular ones a scale step or a property value (p-6,
 // border-warning-7). The rule lives once, in isRoleClass in tooling/build/utilities.mjs: a role class ships in the roles pack,
-// or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope), which stays in the core.
+// or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope, light, dark, prose), which stays in the core.
 export function is_role(cat, k) {
   return (pack_classes()["roles"].has(k) || k.match(anchored(SCOPES, "full")) != null);
 }
@@ -947,7 +947,7 @@ export function classes_page(role = false) {
 ${rows_html.join("\n")}
           </ul>`, { attrs: " data-classes" }));
   }
-  const head = page_head("Reference", title_, `${kicker_name} ${what} ${total} of them, with what each declares, read from <code>packages/core/generated/classes.md</code>. The rest are in <a href="${other}">${other_title}</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. ` + (role ? "Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." : ""), "Nowind __VERSION__ · generated from packages/core/generated/classes.md");
+  const head = page_head("Reference", title_, `${kicker_name} ${what} ${total} of them, with what each declares, read from <code>packages/core/generated/classes.md</code>. The rest are in <a href="${other}">${other_title}</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. ` + (role ? "Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>, <code>scope</code>, <code>light</code>, <code>dark</code>, <code>prose</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." : ""), "Nowind __VERSION__ · generated from packages/core/generated/classes.md");
   const search = `<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
@@ -1658,8 +1658,8 @@ export function main() {
                          "avoid": x["avoid"].map((t) => unescape(t.replace(/<[^>]+>/g, ""))),
                          "classes": classes_of(x["html"]), ...entry_extras(x)}))};
   const classes = {"file": "packages/core/generated/nowind.css", "generated": "apps/docs/build/templates.mjs from packages/core/generated/classes.md",
-               "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles is the opt-in dist/nowind.roles.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
-               "classes": read_classes().flatMap(([cat, crows]) => crows.map(([k, decl]) => ({"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl,
+               "description": "Every base class, one record each: its category (the packages/core/generated/classes.md heading), the file that ships it (pack: core is dist/nowind.min.css; roles is the opt-in dist/nowind.roles.min.css), whether it is a role class (names a role: a container level, a colour role, a type role, a control length, a material or a tier) or regular (a step on a scale or a property value), what it declares, a note where the declaration doesn't say enough, and its docs page. Variants (hover:, sm:, @md: and the rest) apply these to a state or a width; packages/core/generated/nowind.manifest.json says which variants each family takes.",
+               "classes": read_classes().flatMap(([cat, crows]) => crows.map(([k, decl]) => ({"class": k, "category": cat, "role": is_role(cat, k), "pack": pack_of(k), "declares": decl, ...(CLASS_NOTES[k] ? {"note": CLASS_NOTES[k]} : {}),
                             "page": `site/docs/${CLASS_PAGES[is_role(cat, k)][0]}#${class_id(k)}`})))};
   writeFileSync(join(ROOT, "packages/core/generated/classes.manifest.json"), pyjson(classes, 2) + "\n");
   writeFileSync(join(ROOT, "packages/catalogs/dist/components.manifest.json"), pyjson(comp, 2) + "\n");

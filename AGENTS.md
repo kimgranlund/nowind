@@ -20,7 +20,7 @@ Every folder with its own routes, files and rules has a `CONTEXT.md`, its routes
 | Add a palette or a type role, or change faces | [`packages/core/src/CONTRIBUTING.md`](packages/core/src/CONTRIBUTING.md) | Doing one |
 | Change a generator or a generated file | [`tooling/build/CONTEXT.md`](tooling/build/CONTEXT.md), then [`packages/core/CONTEXT.md`](packages/core/CONTEXT.md) for core's built files | Before the first edit in `tooling/build/` or a file a script writes |
 | Change a check, the review or the studio eval | [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md) | Before the first edit in `tooling/checks/` or `evals/`, or when a check fails |
-| Change the purge, the lint, the `nowind` command or the build plugins | [`packages/tools/CONTEXT.md`](packages/tools/CONTEXT.md) | Before the first edit in `packages/tools/` |
+| Change the purge, the lint, the lookup, the `nowind` command or the build plugins | [`packages/tools/CONTEXT.md`](packages/tools/CONTEXT.md) | Before the first edit in `packages/tools/` |
 | Change the mount table, or move a folder the site serves | [`apps/CONTEXT.md`](apps/CONTEXT.md) | Before the first edit of `apps/mounts.mjs` |
 | Change the docs builder | [`apps/docs/CONTEXT.md`, Builder](apps/docs/CONTEXT.md#builder) | Before the first edit in `apps/docs/build/` |
 | Change a playground demo, the dev server or the gateway | [`apps/playground/CONTEXT.md`](apps/playground/CONTEXT.md) | Before the first edit in `apps/playground/` |

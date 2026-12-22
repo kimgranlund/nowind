@@ -869,14 +869,14 @@ export function markupRules(html, where, { examples = false } = {}) {
       for (const t of split(c[1])) {
         const base = t.split(":").at(-1);
         if (props.has(base) && (packs.roles.has(base) || ROLE_SCOPE.test(base)))
-          out.push(`${where}: ${t} is a role class. Fix: use regular classes in examples (the step, space or size it stands for).`);
+          out.push(`${where}: ${t} is a role class. Fix: use regular classes in examples (the step, space or size it stands for), and leave a scope (tier-*, material-*, scope, light, dark, prose) to the page around the example.`);
       }
     }
   }
   return out;
 }
-// A role class ships in the roles pack, or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope), which stays in the core.
-const ROLE_SCOPE = /^(?:(tier-|material-|relief-).+|text-chrome|caret|scope)$/;
+// A role class ships in the roles pack, or is a scope (tier-*, material-*, relief-*, text-chrome, caret, scope, light, dark, prose), which stays in the core.
+const ROLE_SCOPE = /^(?:(tier-|material-|relief-).+|text-chrome|caret|scope|light|dark|prose)$/;
 
 // The paint contract over sources: [where, rule, problem, element] for each finding.
 export function paintAudit(sources) {

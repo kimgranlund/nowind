@@ -1,6 +1,6 @@
 # packages/nowind-ui: the easy install
 
-`packages/nowind-ui/` is the npm package `nowind-ui`, the one most people install or link from a CDN. Its export surface and tarball are 0.47.0's without the shorthands pack (`./shorthands.css` and its files, removed in 1.0.0), plus the agent entry files, the example pages, the lint and the purge as browser modules with types, and the `nowind` command. Its files are copies, not re-exports: an export can't point into a dependency, and jsDelivr serves only the package's own tarball. `tooling/build/runtime.mjs` assembles them from [`packages/core/CONTEXT.md`](../core/CONTEXT.md) and [`packages/tools/CONTEXT.md`](../tools/CONTEXT.md); its `dependencies` on both are for installs.
+`packages/nowind-ui/` is the npm package `nowind-ui`, the one most people install or link from a CDN. Its export surface and tarball are 0.47.0's without the shorthands pack (`./shorthands.css` and its files, removed in 1.0.0), plus the agent entry files, the example pages, the lint and the purge as browser modules with types, and the `nowind` command with its lookup. Its files are copies, not re-exports: an export can't point into a dependency, and jsDelivr serves only the package's own tarball. `tooling/build/runtime.mjs` assembles them from [`packages/core/CONTEXT.md`](../core/CONTEXT.md) and [`packages/tools/CONTEXT.md`](../tools/CONTEXT.md); its `dependencies` on both are for installs.
 
 | Task | Read next | Load when |
 |---|---|---|

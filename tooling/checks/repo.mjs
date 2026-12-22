@@ -345,7 +345,7 @@ export function check(root, { twice = false } = {}) {
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: keyedFiles couldn't run (${e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
-      if (existsSync(file) && /npx nowind[- ]/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
+      if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
     }
   }
   // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, the PR
@@ -399,7 +399,7 @@ export const BREAKS = [
   ["a self-test key holding an ignored file", "tooling/checks/breaks.mjs", (s) => s.replace("export const keyedFiles = (root) => allFiles(root);", 'export const keyedFiles = (root) => [...allFiles(root), "node_modules/x"];'), "neither sources nor built files"],
   ["allFiles counting junk in a built folder", "tooling/build/build.mjs", (s) => s.replace("if (isIgnored(junk, rel, isDir)) continue;", ""), "allFiles lists"],
   ["agent entry file with a bare npx", "packages/nowind-ui/llms.txt", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind-lint/, "npx nowind-lint"), "runs a command with a bare npx"],
-  ["agent entry file with a bare npx nowind", "packages/core/agents.json", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind-lint/, "npx nowind lint"), "runs a command with a bare npx"],
+  ["agent entry file with a bare npx nowind", "packages/core/agents.json", (s) => s.replace(/npx -p nowind-ui@[0-9.]+ nowind find/, "npx nowind find"), "runs a command with a bare npx"],
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
   ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
   ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],

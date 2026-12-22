@@ -95,12 +95,14 @@ for (const name of ["purge", "lint"]) {
   tools["js/nowind.plugins.d.ts"] = read("packages/tools/src/plugins.d.ts");
 }
 
-// The nowind command, beside the two tools it runs.
-{
-  const src = read("packages/tools/src/cli.mjs");
-  for (const dep of imports(src)) if (!dep.startsWith("node:")) throw new Error(`runtime: packages/tools/src/cli.mjs imports ${dep}; it may import only Node's own modules, so its copy runs with nothing installed`);
-  tools["js/nowind.cli.mjs"] = src;
+// The lookup and the nowind command, beside the tools they use: each names its siblings by their dist names here.
+for (const [name, siblings] of [["find", ["purge.browser"]], ["cli", ["find"]]]) {
+  let src = read(`packages/tools/src/${name}.mjs`);
+  for (const dep of imports(src)) if (!dep.startsWith("node:") && !siblings.includes(dep.replace(/^\.\/|\.mjs$/g, ""))) throw new Error(`runtime: packages/tools/src/${name}.mjs imports ${dep}; it may import only Node's own modules and ${siblings.join(", ")}.mjs, so its copy runs with nothing installed`);
+  for (const s of siblings) src = src.replaceAll(`from "./${s}.mjs"`, `from "./nowind.${s}.mjs"`);
+  tools[`js/nowind.${name}.mjs`] = src;
 }
+tools["js/nowind.find.d.mts"] = read("packages/tools/src/find.d.mts");
 
 // The catalogs and the components manifest go with the runtime: copies of what tooling/build/a2ui.mjs and
 // apps/docs/build/templates.mjs write into packages/catalogs/dist/, since jsDelivr serves only the package's own tarball and the
@@ -133,7 +135,7 @@ put("nowind.tokens.json", read("packages/core/generated/nowind.tokens.json"));
   const { classes } = JSON.parse(read("packages/core/generated/classes.manifest.json"));
   const values = classes.map((c) => ({
     name: c.class,
-    description: { kind: "markdown", value: `\`${c.declares}\`\n\n${c.category}${c.role ? ", role class" : ""}${c.pack !== "core" ? `, in the ${c.pack} pack` : ""}. [Docs](https://kimgranlund.github.io/nowind/${c.page})` },
+    description: { kind: "markdown", value: `\`${c.declares}\`\n\n${c.note ? `${c.note.replace(/</g, "&lt;")}\n\n` : ""}${c.category}${c.role ? ", role class" : ""}${c.pack !== "core" ? `, in the ${c.pack} pack` : ""}. [Docs](https://kimgranlund.github.io/nowind/${c.page})` },
   }));
   put("vscode/nowind.html-data.json", JSON.stringify({ version: 1.1, globalAttributes: [{ name: "class", description: "Nowind classes: base classes only; variants (hover:, md:, …) prefix them.", valueSet: "nowind" }], valueSets: [{ name: "nowind", values }] }) + "\n");
 }
