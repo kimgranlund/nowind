@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
-// QUICK leaves out the slow part, the nowind command's runs (verdict in tooling/checks/breaks.mjs).
+// QUICK leaves out the slow part, the nowind command's runs and its find module's (verdict in tooling/checks/breaks.mjs).
 export const QUICK = { commands: false };
 
 export function check(root, { commands = true } = {}) {
@@ -170,7 +170,7 @@ export function check(root, { commands = true } = {}) {
   }
   // The nowind command, from its source and its shipped copy: lint and purge print and exit as the tools do, find says
   // what each kind of name is, and a name nothing holds, a missing name and a missing command have their own exit codes.
-  if (commands) {
+  if (commands) try {
     const run = (file, args) => spawnSync(process.execPath, [join(root, file), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
     const same = (a, b) => a.status === b.status && a.stdout === b.stdout && a.stderr === b.stderr;
     for (const [cli, dir] of [["packages/tools/src/cli.mjs", "packages/tools/src/"], ["packages/nowind-ui/dist/js/nowind.cli.mjs", "packages/nowind-ui/dist/js/nowind."]]) {
@@ -222,6 +222,8 @@ export function check(root, { commands = true } = {}) {
       process.stdout.write(runInNewContext("(() => {" + text("purge.browser.mjs") + "\\nreturn (() => {" + text("find.mjs") + "\\nreturn find('btn', data).exact[0].is; })(); })()", { data }));`;
     const r = spawnSync(process.execPath, ["--input-type=module", "-e", bare], { cwd: root, encoding: "utf8" });
     if (r.stdout !== "recipe") errors.push(`packages/tools/src/find.mjs: doesn't run without Node (${/^\w*Error: .*/m.exec(r.stderr)?.[0] || `gives ${r.stdout}`}). Fix: packages/tools/src/find.mjs, which works on the data it is handed; reading files belongs in packages/tools/src/cli.mjs.`);
+  } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
+    errors.push(`the nowind command couldn't be checked (${e.message.split("\n")[0]}). Fix: the file it reads: packages/core/src/names.lock.json, packages/core/generated/tokens.registry.json or packages/tools/src/.`);
   }
   // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
   // package's files uses is kept.
@@ -289,6 +291,7 @@ export const BREAKS = [
   ["build plugin that forgets keep", "packages/tools/src/plugins.mjs", (s) => s.replace("return { content: options.content || DEFAULT_CONTENT, keep, tokens", "return { content: options.content || DEFAULT_CONTENT, keep: [], tokens"), "packages/tools/src/plugins.mjs --self-test"],
   ["build plugin that misses Nowind's renamed layers", "packages/tools/src/plugins.mjs", (s) => s.replace("|nowind\\.reset\\b)/", ")/"), "packages/tools/src/plugins.mjs --self-test"],
   ["token purge that drops a token another reads", "packages/tools/src/purge.browser.mjs", (s) => s.replace("for (const r of graph.get(n) || []) todo.push(r);", ""), "packages/tools/src/purge.mjs --self-test"],
+  ["a nowind command check that can't read its data", "packages/core/src/names.lock.json", () => "{", "the nowind command couldn't be checked ("],
 ];
 
 export { CHECKERS };

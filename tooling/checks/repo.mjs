@@ -285,6 +285,8 @@ export function check(root, { twice = false, fresh = true } = {}) {
         const writes = new Set(filesA.filter(isOutput));
         for (const f of allFiles(root).filter(isOutput)) if (!writes.has(f)) errors.push(`${f}: a built file the build no longer writes. Fix: delete it, then npm run build.`);
       }
+    } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
+      errors.push(`the fresh build couldn't be compared with the tree (${e.message.split("\n")[0]}). Fix: npm run build, or the file it names.`);
     } finally {
       for (const d of dirs) rmSync(d, { recursive: true, force: true });
     }
@@ -346,12 +348,15 @@ export function check(root, { twice = false, fresh = true } = {}) {
       if (missed.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key misses ${missed.length} file(s) (first: ${missed[0]}), so a change there can leave a stale pass. Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore, not a list of its own.`);
       if (extra.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key holds ${extra.length} file(s) that are neither sources nor built files (first: ${extra[0]}). Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore.`);
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: keyedFiles couldn't run (${e.message.split("\n")[0]}).`); }
-    // A break is tried without its suite's slow part, then with it (verdict), and a control with everything.
+    // A break is tried without its suite's slow part, then with it (verdict), its own options kept in both, and a
+    // control with everything.
     try {
       const probe = `import { verdict } from ${JSON.stringify(join(root, "tooling/checks/breaks.mjs"))};
-        const suite = { QUICK: { slow: false }, check: (root, { slow = true } = {}) => (slow ? ["quick", "slow"] : ["quick"]) };
-        console.log(["quick", "slow", "none", "!slow", "!none"].map((want) => verdict(suite, "", "", want).ok).join(" "));`;
-      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
+        const runs = [], suite = { QUICK: { slow: false }, check: (root, { slow = true, own } = {}) => { runs.push([slow, own]); return slow ? ["quick", "slow"] : ["quick"]; } };
+        console.log(["quick", "slow", "none", "!slow", "!none"].map((want) => verdict(suite, "", "", want).ok).join(" "));
+        runs.length = 0; verdict(suite, "", "", "slow", { slow: true, own: 1 }); console.log(JSON.stringify(runs));`;
+      const [got, runs] = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim().split("\n");
+      if (runs !== "[[false,1],[true,1]]") errors.push(`tooling/checks/breaks.mjs: a break with options of its own runs its suite's check with ${runs}, not its options without the slow part, then with it. Fix: verdict.`);
       if (got !== "true true false false true") errors.push(`tooling/checks/breaks.mjs: a break its suite's quick checks catch, one its slow part catches, one neither does, a control the slow part flags and a clean control pass as ${got}, not true true false false true. Fix: verdict.`);
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: verdict couldn't run (${e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
@@ -473,6 +478,8 @@ export const BREAKS = [
   ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "deep", "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
   ["a lane gate that lets a token through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"deep", "a token or a manifest contract"', '"quick", "a token or a manifest contract"'), 'case "a token in a quick PR"'],
   ["a lane gate that reads a model's date as the sha", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+([0-9a-f]{7,40})$/", "/^pass\\b.*?\\b([0-9a-f]{7,40})\\b/"), 'case "a dated model, then the head\'s sha"'],
+  ["a build check that can't read a built file", [["apps/docs/shared/search.json", () => null], ["apps/docs/shared/search.json/x", () => "x"]], null, "the fresh build couldn't be compared with the tree ("],
+  ["a self-test that drops a break's options", "tooling/checks/breaks.mjs", (s) => s.replace("{ ...options, ...suite.QUICK }", "suite.QUICK"), "a break with options of its own runs"],
   ["a lane gate that takes a hedged verdict", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+(", "/^pass.*\\s("), 'case "a hedged verdict"'],
   ["a lane gate that lets a check through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"standard", "a check"', '"quick", "a check"'), 'case "a check in a quick PR"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
