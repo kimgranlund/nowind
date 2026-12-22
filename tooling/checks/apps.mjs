@@ -202,8 +202,9 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       if (got !== want) errors.push(`apps/docs/build/templates.mjs: read_releases reads a wrapped and a nested bullet as ${got}, not ${want}, so the changelog page misplaces them. Fix: read_releases.`);
     } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
-  // 11. The home page, whose band, bar, site map and footer every page has, passes the page lint but for the choices
-  // below, each made on purpose: a new finding fails, and so does a line here that no longer names one.
+  // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
+  // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
+  // a page: any other finding fails, and so does a line here that no longer names one.
   {
     const CHOICES = [
       ["dialog: corner rounded-none", "h-dvh", "the site map fills the viewport, so it has no corner"],
@@ -215,14 +216,28 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       ["keycap: no height class", "<kbd class=\"text-base font-medium\">", "the search field's shortcut reads as part of its text, not as a key"],
       ["title text is text-base", "<span class=\"text-base font-semibold\">", "the wordmark shares its row's text size with the sections beside it"],
       ["sets text-sm but has no kind", "<code class=\"block", "a code block takes the docs' code frames' size, which the size contract doesn't list"],
+      ["title text is text-base", "<a class=\"inline-flex items-center w-fit py-1", "the current page's link in the site map is bold on a row as the others are"],
     ];
-    const page = "apps/docs/index.html";
+    const names = ([what, on]) => (p) => (p.startsWith(what) || p.startsWith("<") && p.includes(what)) && p.includes(on);
+    const dir = mkdtempSync(join(tmpdir(), "nowind-chrome-"));
+    const all = [];
     try {
-      const r = spawnSync(process.execPath, [join(root, "packages", "tools", "src", "lint.mjs"), "--page", "--json", join(root, page)], { cwd: root, encoding: "utf8" });
-      const found = JSON.parse(r.stdout).problems.map((p) => p.slice(p.indexOf(": ") + 2)), names = ([what, on]) => (p) => (p.startsWith(what) || p.startsWith("<") && p.includes(what)) && p.includes(on);
-      for (const p of found.filter((f) => !CHOICES.some((c) => names(c)(f)))) errors.push(`${page}: the page lint finds: ${p.slice(0, 260)} Or, for a choice made on purpose, add it with its reason to CHOICES in tooling/checks/apps.mjs.`);
-      for (const c of CHOICES.filter((c) => !found.some(names(c)))) errors.push(`${page}: the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES in tooling/checks/apps.mjs.`);
-    } catch (e) { errors.push(`${page}: the page lint couldn't run on it (${e.message.split("\n")[0]}). Fix: packages/tools/src/lint.mjs.`); }
+      const inner = "apps/docs/components.html", text = readFileSync(join(root, inner), "utf8");
+      const chrome = [...text.matchAll(/<!--nowind:(top|bottom)-->[\s\S]*?<!--\/nowind:\1-->/g)].map((m) => m[0]);
+      if (chrome.length !== 2 || !chrome.join("").includes("aria-current")) errors.push(`${inner}: its chrome has ${chrome.length} marked parts, or no current link, so the page lint can't read it. Fix: the nowind:top and nowind:bottom markers, or name another page here.`);
+      writeFileSync(join(dir, "chrome.html"), chrome.join("\n"));
+      for (const [where, file] of [["apps/docs/index.html", join(root, "apps/docs/index.html")], [`${inner}'s chrome`, join(dir, "chrome.html")]]) {
+        const r = spawnSync(process.execPath, [join(root, "packages", "tools", "src", "lint.mjs"), "--page", "--json", file], { cwd: root, encoding: "utf8" });
+        const found = JSON.parse(r.stdout).problems.map((p) => p.slice(p.indexOf(": ") + 2)), seen = new Set();
+        for (const p of found) {
+          const c = CHOICES.find((x) => names(x)(p));
+          if (c && !seen.has(c)) { seen.add(c); all.push(c); continue; }
+          errors.push(`${where}: the page lint finds${c ? " again" : ""}: ${p.slice(0, 260)} Or, for a choice made on purpose, add it with its reason to CHOICES in tooling/checks/apps.mjs.`);
+        }
+      }
+      for (const c of CHOICES.filter((x) => !all.includes(x))) errors.push(`apps/docs/index.html: the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES in tooling/checks/apps.mjs.`);
+    } catch (e) { errors.push(`apps/docs/index.html: the page lint couldn't run on it or the chrome (${e.message.split("\n")[0]}). Fix: packages/tools/src/lint.mjs.`); }
+    finally { rmSync(dir, { recursive: true, force: true }); }
   }
   return errors;
 }
@@ -230,7 +245,9 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-accent-1-7", "text-lg hover:bg-accent-1-4 hover:border-accent-1-7"), "the page lint finds: <a> tints its fill"],
-  ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replaceAll('<kbd class="text-base font-medium">', '<kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-3 text-sm font-mono">'), 'the page lint no longer finds "keycap: no height class"'],
+  ["site map's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace(/(<a [^>]*aria-current="page"[^>]*class=")inline-flex/, "$1hover:bg-accent-1-4 inline-flex"), "components.html's chrome: the page lint finds: <a> tints its fill"],
+  ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
+  ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],
