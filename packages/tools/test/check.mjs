@@ -134,13 +134,15 @@ export function check(root, { commands = true } = {}) {
         `process.stdout.write(JSON.stringify(${JSON.stringify(TAGS.map(([t]) => t))}.map((t) => expandDefaults(t))));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
       TAGS.forEach(([t, want, cls = "h-8"], i) => { if (new RegExp(`\\b${cls}\\b`).test(read[i]) !== want) errors.push(`packages/tools/src/lint.mjs: expandDefaults reads ${JSON.stringify(t)} wrongly (${JSON.stringify(read[i])}). Fix: attributes in packages/tools/src/lint.browser.mjs.`); });
     } catch (e) { errors.push(`packages/tools/src/lint.mjs: expandDefaults fails on a start tag (${thrown(e)}). Fix: expandDefaults in packages/tools/src/lint.browser.mjs.`); }
-    // With no data to read (a copy away from core) it says so in one line on stderr and exits 2, in both modes.
+    // With no data to read (a copy away from core), or a manifest that isn't JSON, it says so in one line on stderr and exits 2.
     const away = mkdtempSync(join(tmpdir(), "nowind-lint-"));
     try {
-      for (const f of ["lint.mjs", "lint.browser.mjs"]) writeFileSync(join(away, f), readFileSync(join(root, "packages/tools/src", f)));
-      for (const mode of [[], ["--page"]]) {
-        const r = spawnSync(process.execPath, [join(away, "lint.mjs"), ...mode, join(root, "packages/tools/fixtures/lint/good.html")], { cwd: away, encoding: "utf8" });
-        if (r.status !== 2 || r.stdout || !/^nowind-lint: can't find Nowind's .*\n$/.test(r.stderr)) errors.push(`packages/tools/src/lint.mjs${mode.length ? " --page" : ""}: with no data to read it exits ${r.status}${/\n\s+at /.test(r.stderr) ? " with a stack trace" : ""}, not 2 with one line saying what it can't find. Fix: readData and main in packages/tools/src/lint.mjs.`);
+      for (const d of ["js", "manifests"]) mkdirSync(join(away, d));
+      for (const f of ["lint.mjs", "lint.browser.mjs"]) writeFileSync(join(away, "js", f), readFileSync(join(root, "packages/tools/src", f)));
+      for (const [mode, broken] of [[[], false], [["--page"], false], [[], true]]) {
+        if (broken) writeFileSync(join(away, "manifests", "classes.manifest.json"), "{ broken");
+        const r = spawnSync(process.execPath, [join(away, "js", "lint.mjs"), ...mode, join(root, "packages/tools/fixtures/lint/good.html")], { cwd: away, encoding: "utf8" });
+        if (r.status !== 2 || r.stdout || !(broken ? /^nowind-lint: can't read Nowind's .*classes\.manifest\.json .*\n$/ : /^nowind-lint: can't find Nowind's .*\n$/).test(r.stderr)) errors.push(`packages/tools/src/lint.mjs${mode.length ? " --page" : ""}: with ${broken ? "a broken manifest" : "no data to read"} it exits ${r.status}${/\n\s+at /.test(r.stderr) ? " with a stack trace" : ""}, not 2 with one line saying what it can't ${broken ? "read" : "find"}. Fix: readData and main in packages/tools/src/lint.mjs.`);
       }
     } finally { rmSync(away, { recursive: true, force: true }); }
     // Every class of a pack is that pack's, under each variant the name lock gives it; a made-up variant is none's. The
@@ -152,6 +154,12 @@ export function check(root, { commands = true } = {}) {
       const core = new Set(Object.entries(locked.core).flatMap(([c, v]) => [c, ...v.split(" ").filter(Boolean).map((x) => `${x}:${c}`)]));
       const defined = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
         `import { classData } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)}; process.stdout.write(JSON.stringify([...classData().defined]));`], { cwd: root, encoding: "utf8", stdio: "pipe" }));
+      // Text in a sheet that holds a dot, a quote or a bracket is no class, and hides none of those after it.
+      const sheet = String.raw`@layer nowind.reset{.a{mask:url("data:x.org'rotate(4.5)'")}.b{mask:url(y.svg)}.c::before{content:"\".no"}.d{opacity:.5}}`;
+      const seen = execFileSync(process.execPath, ["--input-type=module", "-e",
+        `import { classData, setLintData } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.browser.mjs")).href)};` +
+        `setLintData(${JSON.stringify({ classes: { classes: [] }, manifest: { packs: { roles: [] } }, recipes: { classes: [] }, css: sheet })}); process.stdout.write([...classData().defined].join(" "));`], { cwd: root, encoding: "utf8", stdio: "pipe" });
+      if (seen !== "a b c d") errors.push(`packages/tools/src/lint.browser.mjs: reads the classes "${seen}" from a sheet with "a b c d". Fix: names in packages/tools/src/lint.browser.mjs.`);
       const more = defined.filter((c) => !core.has(c)), gone = [...core].filter((c) => !defined.includes(c));
       if (more.length) errors.push(`packages/tools/src/lint.mjs: takes ${more.slice(0, 5).join(", ")} for a class of the core, which the name lock doesn't have. Fix: names in packages/tools/src/lint.browser.mjs, or the name lock for a new class.`);
       if (gone.length) errors.push(`packages/tools/src/lint.mjs: doesn't know ${gone.slice(0, 5).join(", ")}, which the name lock gives the core. Fix: names in packages/tools/src/lint.browser.mjs.`);
@@ -332,6 +340,8 @@ export const BREAKS = [
   ["lint that takes a pack class's variant for no class", "packages/tools/src/lint.mjs", (s) => s.replace(', roles: sheet("nowind.roles.min.css")', ""), "for no class at all, not one of the roles pack"],
   ["lint that takes a layer's name for a class", "packages/tools/src/lint.browser.mjs", (s) => s.replace('@layer[^{;]*|', ""), "for a class of the core, which the name lock doesn't have"],
   ["lint that loses a class", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(?![0-9])(?:", "(?![0-9t])(?:"), "which the name lock gives the core"],
+  ["lint that loses the classes after a bracket in a url", "packages/tools/src/lint.browser.mjs", (s) => s.replace(String.raw`url\((?:"(?:\\.|[^"\\])*"|[^)"]*)\)`, String.raw`url\([^)]*\)`), 'from a sheet with "a b c d"'],
+  ["lint with a broken manifest it doesn't name", "packages/tools/src/lint.mjs", (s) => s.replace("throw new Error(`nowind-lint: can't read", "throw e; new Error(`nowind-lint: can't read"), "with a broken manifest it exits 2"],
   ["lint with no data that crashes", "packages/tools/src/lint.mjs", (s) => s.replace("console.error(e.message); return 2;", "throw e;"), "with no data to read it exits 1 with a stack trace"],
   ["lint that gives one finding where two are marked", "packages/tools/src/lint.mjs", (s) => s.replace("findings.push(...r.findings);", "findings.push(...r.findings.filter((x, i, all) => all.findIndex((y) => y.rule === x.rule && y.line === x.line) === i));"), "missing undefined-class@7"],
   ["lint whose defaults reader throws", "packages/tools/src/lint.browser.mjs", (s) => s.replace("export function expandDefaults(", "export function expandDefaults() { throw new Error(\"broken\"); }\nfunction unused("), "expandDefaults fails on a start tag (Error: broken)"],

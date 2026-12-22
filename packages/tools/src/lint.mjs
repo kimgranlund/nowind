@@ -43,11 +43,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const installedCore = () => { try { return dirname(createRequire(import.meta.url).resolve("@nowind-ui/core/package.json")); } catch { return null; } };
 const find = (beside, repo, pkg) => {
   const p = [join(here, beside), join(here, repo)].find((c) => existsSync(c)) || (() => { const core = installedCore(); return core && existsSync(join(core, pkg)) ? join(core, pkg) : null; })();
-  if (!p) throw new Error(`nowind-lint: can't find Nowind's ${beside.split("/").pop()} beside ${here} or in @nowind-ui/core; nothing checked. Fix: run the lint of an installed nowind-ui, or install @nowind-ui/core.`);
+  if (!p) throw new Error(`nowind-lint: can't find Nowind's ${beside.split("/").pop()} under ${dirname(here)} or in @nowind-ui/core; nothing checked. Fix: run the lint of an installed nowind-ui, or install @nowind-ui/core.`);
   return p;
 };
 function readData() {
-  const json = (n) => JSON.parse(readFileSync(find(`../manifests/${n}`, `../../core/generated/${n}`, `dist/manifests/${n}`), "utf8"));
+  const json = (n) => {
+    const p = find(`../manifests/${n}`, `../../core/generated/${n}`, `dist/manifests/${n}`);
+    try { return JSON.parse(readFileSync(p, "utf8")); } catch (e) { throw new Error(`nowind-lint: can't read Nowind's ${p} (${e.message.split("\n")[0]}); nothing checked. Fix: install the package again.`); }
+  };
   const sheet = (f) => readFileSync(find(`../${f}`, `../../core/dist/${f}`, `dist/${f}`), "utf8");
   return { classes: json("classes.manifest.json"), manifest: json("nowind.manifest.json"), recipes: json("nowind.recipes.manifest.json"),
     css: sheet("nowind.min.css"), roles: sheet("nowind.roles.min.css") };
