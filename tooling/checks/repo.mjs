@@ -371,11 +371,19 @@ export function check(root, { twice = false } = {}) {
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
-    // The reviewer reads the gates from GitHub instead of running them, so it names the job that runs them, which is required.
-    const ci = readFileSync(join(wf, "ci.yml"), "utf8"), gate = /^jobs:\n(?: *#.*\n)* {2}([\w-]+):/m.exec(ci)?.[1];
-    const reviewer = readFileSync(join(root, ".claude/agents/reviewer.md"), "utf8");
-    if (!reviewer.includes(`the required check \`${gate}\``)) errors.push(`.claude/agents/reviewer.md: doesn't name the required check ${gate}, the job .github/workflows/ci.yml runs the gates in, so the reviewer reads the wrong check or none. Fix: name it there.`);
-    if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
+    // The reviewer reads the gates from GitHub instead of running them, so one job of ci.yml runs all three, with nothing
+    // that lets it pass without them, the ruleset requires that job, and the reviewer names it.
+    const GATES = ["npm run build", "node tooling/checks/check.mjs", "node tooling/checks/check.mjs --self-test --force --since origin/main"];
+    const ciJobs = (readFileSync(join(wf, "ci.yml"), "utf8").split(/^jobs:.*\n/m)[1] || "").split(/^(?= {2}[\w-]+:)/m).map((t) => [/^ {2}([\w-]+):/.exec(t)?.[1], t]).filter(([id]) => id);
+    const [gate, job] = ciJobs.find(([, t]) => GATES.every((g) => t.split("\n").some((l) => l.replace(/^\s*(- )?run:\s*/, "") === g && /^\s*(- )?run:/.test(l)))) || [];
+    if (!gate) errors.push(`.github/workflows/ci.yml: no job runs all three gates (${GATES.join("; ")}), so a green check says nothing and the reviewer, who reads it instead of running them, passes a PR on it. Fix: a run: step for each, in one job.`);
+    else {
+      const soft = /^\s*(?:- )?(continue-on-error|if|shell):/m.exec(job)?.[1];
+      if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
+      const reviewer = readFileSync(join(root, ".claude/agents/reviewer.md"), "utf8");
+      if (!reviewer.includes(`the required check \`${gate}\``)) errors.push(`.claude/agents/reviewer.md: doesn't name the required check ${gate}, the job of .github/workflows/ci.yml that runs the gates, so the reviewer reads the wrong check or none. Fix: name it there.`);
+      if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
+    }
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
   }
   return errors;
@@ -461,6 +469,10 @@ export const BREAKS = [
   ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
   ["a lane self-test that crashes", "tooling/checks/lane.mjs", (s) => s.replace("const errors = selfTest();", "const errors = selfTest(); null.x;"), "--self-test failed"],
   ["a reviewer that names another gate", ".claude/agents/reviewer.md", (s) => s.replace("the required check `gates`", "the required check `tests`"), ".claude/agents/reviewer.md: doesn't name the required check gates"],
+  ["a gates job that skips a gate", ".github/workflows/ci.yml", (s) => s.replace("run: node tooling/checks/check.mjs\n", "run: \"true\"\n"), ".github/workflows/ci.yml: no job runs all three gates"],
+  ["a gates job that only echoes a gate", ".github/workflows/ci.yml", (s) => s.replace("run: npm run build", "run: echo npm run build"), ".github/workflows/ci.yml: no job runs all three gates"],
+  ["a gates job that passes with a gate failing", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    continue-on-error: true\n"), "the job gates has continue-on-error:"],
+  ["another job before the gates", ".github/workflows/ci.yml", (s) => s.replace("jobs:\n", "jobs:\n\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n\n"), "!the required check"],
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
