@@ -3233,7 +3233,6 @@
         "./defaults.css",
         "./dist/*",
         "./examples/*",
-        "./find",
         "./fonts.css",
         "./fonts.local.css",
         "./lens",
@@ -3256,8 +3255,6 @@
       ],
       "files": [
         "dist/js/nowind.cli.mjs",
-        "dist/js/nowind.find.d.mts",
-        "dist/js/nowind.find.mjs",
         "dist/js/nowind.lens.js",
         "dist/js/nowind.lint.browser.d.mts",
         "dist/js/nowind.lint.browser.mjs",
@@ -3366,7 +3363,6 @@
     "@nowind-ui/tools": {
       "exports": [
         "./agents.json",
-        "./find",
         "./lint",
         "./lint/browser",
         "./llms.txt",

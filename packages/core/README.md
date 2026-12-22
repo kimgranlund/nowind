@@ -29,7 +29,7 @@ Or link it from a CDN:
 | `/tokens.json` | The tokens as W3C DTCG JSON |
 | `/llms.txt`, `/agents.json` | The agent entry files |
 
-Its exports are `nowind-ui`'s but the tools: the purge, the lint, the lookup (`find`), the `nowind` command and the build plugins are in `@nowind-ui/tools`. Most people install `nowind-ui`, which ships both.
+Its exports are `nowind-ui`'s but the tools: the purge, the lint, the `nowind` command and the build plugins are in `@nowind-ui/tools`. Most people install `nowind-ui`, which ships both.
 
 **Stable** from 1.0.0: its names leave only in a major release, deprecated first ([Stability](https://github.com/kimgranlund/nowind#stability)).
 

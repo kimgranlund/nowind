@@ -62,10 +62,6 @@
       "types": "./dist/js/nowind.lint.browser.d.mts",
       "default": "./dist/js/nowind.lint.browser.mjs"
     },
-    "./find": {
-      "types": "./dist/js/nowind.find.d.mts",
-      "default": "./dist/js/nowind.find.mjs"
-    },
     "./tokens.json": "./dist/nowind.tokens.json",
     "./manifests/*": "./dist/manifests/*",
     "./dist/*": "./dist/*",
