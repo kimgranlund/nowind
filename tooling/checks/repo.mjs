@@ -389,8 +389,8 @@ export function check(root, { twice = false, fresh = true } = {}) {
     const [gate, job] = ciJobs.find(([, t]) => GATES.every((g) => t.split("\n").some((l) => l.replace(/^\s*(- )?run:\s*/, "") === g && /^\s*(- )?run:/.test(l)))) || [];
     if (!gate) errors.push(`.github/workflows/ci.yml: no job runs all three gates (${GATES.join("; ")}), so a green check says nothing and the reviewer, who reads it instead of running them, passes a PR on it. Fix: a run: step for each, in one job.`);
     else {
-      const soft = /^\s*(?:- )?(continue-on-error|if|shell):/m.exec(job)?.[1];
-      if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
+      const soft = /^\s*(?:- )?(continue-on-error|if|needs|shell):/m.exec(job)?.[1];
+      if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass, or count as passed, with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
       const reviewer = readFileSync(join(root, ".claude/agents/reviewer.md"), "utf8");
       if (!reviewer.includes(`the required check \`${gate}\``)) errors.push(`.claude/agents/reviewer.md: doesn't name the required check ${gate}, the job of .github/workflows/ci.yml that runs the gates, so the reviewer reads the wrong check or none. Fix: name it there.`);
       if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
@@ -483,6 +483,7 @@ export const BREAKS = [
   ["a gates job that skips a gate", ".github/workflows/ci.yml", (s) => s.replace("run: node tooling/checks/check.mjs\n", "run: \"true\"\n"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that only echoes a gate", ".github/workflows/ci.yml", (s) => s.replace("run: npm run build", "run: echo npm run build"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that passes with a gate failing", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    continue-on-error: true\n"), "the job gates has continue-on-error:"],
+  ["a gates job that waits for another", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    needs: lint\n"), "the job gates has needs:"],
   ["another job before the gates", ".github/workflows/ci.yml", (s) => s.replace("jobs:\n", "jobs:\n\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n\n"), "!the required check"],
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
   ["a self-test that skips the slow part", "tooling/checks/breaks.mjs", (s) => s.replace("const errors = suite.check(root, options);", "const errors = suite.check(root, { ...options, ...suite.QUICK });"), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
