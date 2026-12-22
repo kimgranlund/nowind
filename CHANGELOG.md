@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **The self-test before a PR runs what the change can reach.** `node tooling/checks/check.mjs --self-test --affected main` runs a suite's breaks only when a changed script is one that suite loads, where `--since` runs every suite's. GitHub's required check keeps `--since`, now on every core of its machine, and a release still runs every break.
+- **The self-test is faster and tests the same.** A break tries its suite's quick checks before the slow part (a fresh build of everything, or every run of the `nowind` command), which now runs only when they didn't catch it, and GitHub uses every core of its machine.
 - **The review reads the gates instead of running them again.** The `reviewer` agent takes the result of `gates` from GitHub, which every merge waits for, and spends its time testing the change. The checks hold it to the job that runs the gates and to the ruleset requiring that job.
 
 ## 1.5.0 (2026-12-21)

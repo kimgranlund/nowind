@@ -11,7 +11,10 @@ import { pathToFileURL } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
 import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
-export function check(root) {
+// QUICK leaves out the slow part, the nowind command's runs (verdict in tooling/checks/breaks.mjs).
+export const QUICK = { commands: false };
+
+export function check(root, { commands = true } = {}) {
   const errors = [];
   // The purge keeps every dist stylesheet whole when every class is used, and a page's purge keeps its rules.
   try {
@@ -167,7 +170,7 @@ export function check(root) {
   }
   // The nowind command, from its source and its shipped copy: lint and purge print and exit as the tools do, find says
   // what each kind of name is, and a name nothing holds, a missing name and a missing command have their own exit codes.
-  {
+  if (commands) {
     const run = (file, args) => spawnSync(process.execPath, [join(root, file), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
     const same = (a, b) => a.status === b.status && a.stdout === b.stdout && a.stderr === b.stderr;
     for (const [cli, dir] of [["packages/tools/src/cli.mjs", "packages/tools/src/"], ["packages/nowind-ui/dist/js/nowind.cli.mjs", "packages/nowind-ui/dist/js/nowind."]]) {
@@ -289,6 +292,6 @@ export const BREAKS = [
 ];
 
 export { CHECKERS };
-export const SUITE = { name: "tools", file: join(repo, "packages/tools/test/check.mjs"), check, BREAKS, CHECKERS };
+export const SUITE = { name: "tools", file: join(repo, "packages/tools/test/check.mjs"), check, BREAKS, CHECKERS, QUICK };
 
 if (isMain(import.meta.url)) await main(SUITE);

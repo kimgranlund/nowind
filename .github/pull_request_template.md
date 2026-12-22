@@ -9,7 +9,7 @@ Review: pending
 <!-- The last line of each, run on the final commit. -->
 - `npm run build`:
 - `node tooling/checks/check.mjs`:
-- `node tooling/checks/check.mjs --self-test --force --affected main`:
+- `node tooling/checks/check.mjs --self-test --force --since main`:
 - `node tooling/checks/review.mjs`: NOT RUN, or its result
 
 ## Follow-ups

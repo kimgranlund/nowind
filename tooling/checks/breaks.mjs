@@ -1,12 +1,12 @@
 // The break harness every check suite shares (tooling/checks/repo.mjs, tooling/checks/apps.mjs and each
 // packages/<dir>/test/check.mjs). A suite exports check(root, options), which returns error strings, BREAKS, CHECKERS
-// and SUITE = { name, file, check, BREAKS, CHECKERS }, and calls main(SUITE) when it is run directly. A break is
+// and SUITE = { name, file, check, BREAKS, CHECKERS, QUICK? }, and calls main(SUITE) when it is run directly. A break is
 // [name, file | [[file, change], ...], change | null, expect, options?]: runBreak copies the repository, applies the
 // change, runs the suite's check on the copy, and passes when an error contains expect (a control, expect starting
 // with !, passes when none does).
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { dirname, join, sep } from "node:path";
 import { tmpdir, availableParallelism } from "node:os";
 import { execFileSync, execFile } from "node:child_process";
@@ -19,10 +19,9 @@ export const walk = (dir) => readdirSync(dir).flatMap((n) => {
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
 
-// The files the checks are made of: a change to any runs every break under --since, and every break of the suites that
-// load it under --affected.
+// The files the checks are made of: a change to any runs every break under --since.
 export const CHECKERS = ["tooling/checks/check.mjs", "tooling/checks/names.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.mjs", "packages/tools/src/lint.mjs", "packages/tools/src/lint.browser.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/components/lib/icons.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/purge.browser.mjs", "packages/tools/src/find.mjs", "packages/tools/src/cli.mjs", "packages/tools/src/plugins.mjs",
-  "tooling/checks/breaks.mjs", "tooling/checks/loads.mjs", "tooling/build/packages.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", "tooling/checks/lane.mjs", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
+  "tooling/checks/breaks.mjs", "tooling/build/packages.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", "tooling/checks/lane.mjs", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
 
 // The built files are ignored, so a fresh checkout has none until it builds.
 export const builtErrors = (root) => existsSync(join(root, "packages/core/dist/nowind.min.css")) ? [] : ["packages/core/dist/nowind.min.css: missing, so the tree isn't built. Fix: npm run build."];
@@ -36,6 +35,26 @@ export const isMain = (url) => Boolean(process.argv[1]) && realpathSync(process.
 export const keyedFiles = (root) => allFiles(root);
 
 const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
+
+// Whether a suite's check gives the error a break expects of the tree at root (or, for a control, doesn't), and the line
+// that says so.
+export function verdict(suite, root, name, expect, options = {}) {
+  if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
+  // The suite's slow part (QUICK turns it off) runs only when the rest didn't give the error, since it can only add
+  // errors: what is caught without it is caught with it. A control must be free of the error, so it runs everything.
+  if (suite.QUICK && !expect.startsWith("!")) {
+    const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));
+    if (hit) return { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` };
+  }
+  const errors = suite.check(root, options);
+  // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
+  if (expect.startsWith("!")) {
+    const hit = errors.find((e) => e.includes(expect.slice(1)));
+    return hit ? { ok: false, line: `FAIL  self-test control "${name}" was flagged: ${hit}` } : { ok: true, line: `PASS  self-test control "${name}" is accepted` };
+  }
+  const hit = errors.find((e) => e.includes(expect));
+  return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
+}
 
 // One break in a copy of the repository: whether the suite's check caught it, and the line that says so.
 export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
@@ -56,39 +75,10 @@ export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
         writeFileSync(target, after);
       }
     }
-    const errors = suite.check(tmp, options);
-    if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
-    // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
-    if (expect.startsWith("!")) {
-      const hit = errors.find((e) => e.includes(expect.slice(1)));
-      return hit ? { ok: false, line: `FAIL  self-test control "${name}" was flagged: ${hit}` } : { ok: true, line: `PASS  self-test control "${name}" is accepted` };
-    }
-    const hit = errors.find((e) => e.includes(expect));
-    return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
+    return verdict(suite, tmp, name, expect, options);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-}
-
-// Run node with args, and the CHECKERS it and the processes it starts load, wherever they load them from (a check runs
-// the scripts of a temporary copy too).
-export function scriptsLoaded(args, root = repo) {
-  const dir = mkdtempSync(join(tmpdir(), "nowind-loads-")), to = join(dir, "loads");
-  const env = { ...process.env, NOWIND_LOADS: to, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ""} --import ${pathToFileURL(join(root, "tooling/checks/loads.mjs"))}`.trim() };
-  return new Promise((done) => execFile(process.execPath, args, { cwd: root, env, maxBuffer: 1 << 26 }, (err, stdout, stderr) => {
-    const urls = existsSync(to) ? readFileSync(to, "utf8").split("\n").map((u) => u.split("?")[0]) : [];
-    rmSync(dir, { recursive: true, force: true });
-    done({ ok: !err, out: `${stdout}${stderr}`, loaded: CHECKERS.filter((c) => urls.some((u) => u.endsWith(`/${c}`))) });
-  }));
-}
-
-// The breaks of a suite a set of changed files asks for, by index, and the changed checkers that ask for all of them:
-// every break when a file the checks are made of changed (under --affected, one this suite loads), else those whose
-// target changed. git never reports an ignored built file as changed, so a break that edits one always runs.
-export function pick(suite, changed, loaded = null) {
-  const checkers = [...changed].filter((f) => suite.CHECKERS.includes(f) && (!loaded || loaded.includes(f)));
-  const all = suite.BREAKS.map((_, i) => i);
-  return { checkers, picked: checkers.length ? all : all.filter((i) => targets(suite.BREAKS[i]).some((f) => changed.has(f) || isOutput(f))) };
 }
 
 // One line per break: suite, index, name, expected error, and its target files joined with commas.
@@ -109,35 +99,22 @@ export async function selfTest(suites, argv = process.argv) {
     console.log("self-test: skipped, nothing it depends on changed since it last passed (--force runs it)");
     return true;
   }
-  // --since <ref>: GitHub's gate, per suite (pick): every break of every suite when a file the checks are made of changed
-  // since ref, else only the breaks whose target changed. --affected <ref>: a lane's gate, before its PR: the same, but a
-  // changed checker runs the breaks of the suites that load it (scriptsLoaded), and the others' only where a target
-  // changed. release.mjs runs it with --force and neither.
-  const affected = argv.includes("--affected");
-  const sinceAt = argv.indexOf(affected ? "--affected" : "--since");
+  // --since <ref>: a lane's gate, per suite. Every break of a suite when a file the checks are made of changed since
+  // ref, else only the breaks whose target changed, else none. release.mjs runs it with --force and no --since.
+  const sinceAt = argv.indexOf("--since");
   let changed = null;
   if (sinceAt > -1) {
     const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" }).split("\n").filter(Boolean);
     changed = new Set([...git("diff", "--name-only", argv[sinceAt + 1]), ...git("ls-files", "--others", "--exclude-standard")]);
   }
-  // Under --affected each suite's own check runs here, traced, so it isn't run again below.
-  let ran = null;
-  if (affected) {
-    const built = builtErrors(repo);
-    if (built.length) { console.log(`FAIL  self-test: ${built[0]}`); process.exitCode = 1; return false; }
-    ran = await Promise.all(suites.map((s) => scriptsLoaded([s.file])));
-    const bad = ran.findIndex((r) => !r.ok);
-    if (bad > -1) { console.log(`FAIL  self-test: ${suites[bad].name}: the repository has errors before any break: ${ran[bad].out.trim().split("\n")[0]}`); process.exitCode = 1; return false; }
-    const blind = ran.findIndex((r) => !r.loaded.includes("tooling/checks/breaks.mjs"));
-    if (blind > -1) { console.log(`FAIL  self-test: ${suites[blind].name}: --affected can't tell which scripts it loads (tooling/checks/loads.mjs needs Node 22.15 or later). Fix: a newer Node, or --since ${argv[sinceAt + 1]}.`); process.exitCode = 1; return false; }
-  }
   const jobs = [];
-  for (const [k, s] of suites.entries()) {
+  for (const s of suites) {
     let picked = s.BREAKS.map((_, i) => i);
     if (changed) {
       const ref = argv[sinceAt + 1];
-      const p = pick(s, changed, ran?.[k].loaded), checkers = p.checkers;
-      picked = p.picked;
+      const checkers = [...changed].filter((f) => s.CHECKERS.includes(f));
+      // git never reports an ignored built file as changed, so a break that edits one always runs.
+      if (!checkers.length) picked = picked.filter((i) => targets(s.BREAKS[i]).some((f) => changed.has(f) || isOutput(f)));
       console.log(checkers.length ? `self-test: ${s.name}: ${checkers.join(", ")} changed since ${ref}, so every break runs` : `self-test: ${s.name}: ${picked.length} of ${s.BREAKS.length} breaks target a file changed since ${ref}`);
     }
     jobs.push(...picked.map((i) => [s, i]));
@@ -146,7 +123,7 @@ export async function selfTest(suites, argv = process.argv) {
   const built = builtErrors(repo);
   if (built.length) { console.log(`FAIL  self-test: ${built[0]}`); process.exitCode = 1; return false; }
   // A repository with errors of its own would pass a break whose phrase one of them holds.
-  if (!ran) for (const s of suites.filter((x) => jobs.some(([j]) => j === x))) {
+  for (const s of suites.filter((x) => jobs.some(([j]) => j === x))) {
     const own = s.check(repo);
     if (own.length) { console.log(`FAIL  self-test: ${s.name}: the repository has ${own.length} error(s) before any break: ${own[0]}`); process.exitCode = 1; return false; }
   }
