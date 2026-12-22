@@ -38,20 +38,22 @@ export function find(query, { classes, manifest, recipes, tokens, css }) {
   const has = variant ? { variant, ships: variants.includes(variant) } : {};
   if (recipe) exact.push({ ...recipe, is: "recipe", name: base, variants, ...has });
   if (cls) exact.push({ ...cls, is: "class", name: base, variants, ...has });
-  if (!exact.length) {
-    const gone = Object.hasOwn(manifest.retired.classes, base) ? manifest.retired.classes[base] : null;
+  const known = exact.length > 0;
+  // What to write instead: of a class that is gone, or of one Nowind leaves out, by the whole name too, since a variant can
+  // be what is left out (dark:bg-neutral-1, whose class is real).
+  if (!known || has.ships === false) {
+    const gone = !known && Object.hasOwn(manifest.retired.classes, base) ? manifest.retired.classes[base] : null;
+    const left = gone ? null : manifest.tailwind.omitted.find((o) => new RegExp(o.match).test(name) || !known && new RegExp(o.match).test(base));
     if (gone) exact.push({ is: "removed", name: base, removedIn: gone.removedIn, use: gone.use });
-    else {
-      const left = manifest.tailwind.omitted.find((o) => new RegExp(o.match).test(name) || new RegExp(o.match).test(base));
-      if (left) exact.push({ is: "omitted", name, use: left.use, why: left.why });
-    }
+    if (left) exact.push({ is: "omitted", name, use: left.use, why: left.why });
   }
   // Names that hold the text: those that start with it first, then the manifests' order. An exact name lists its own
   // family (btn: btn-primary, btn-sm), not every name it happens to sit in (p-4: gap-4).
-  const text = name.toLowerCase(), family = exact.some((e) => ["token", "recipe", "class"].includes(e.is));
+  // Part of a name after a variant (hover:rounded) is looked for without it.
+  const text = base.toLowerCase(), family = known;
   const pick = (names) => {
     const starts = (n) => n.toLowerCase().replace(/^--/, "").startsWith(text.replace(/^--/, ""));
-    const hits = names.filter((n) => family ? n.startsWith(`${base}-`) : n.toLowerCase().includes(text));
+    const hits = names.filter((n) => family ? n.startsWith(`${base}-`) : text && n.toLowerCase().includes(text));
     return [...hits.filter(starts), ...hits.filter((n) => !starts(n))];
   };
   return { query, exact, matches: { recipes: pick(recipes.classes.map((r) => r.class)), classes: pick(classes.classes.map((c) => c.class)), tokens: pick(tokens.tokens.map((t) => t.token)) } };

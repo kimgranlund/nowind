@@ -17,7 +17,7 @@ const USAGE = `usage: nowind <command>
   nowind find <name…> [--json]               what a class, recipe or token is, or the names that hold a text
 
 nowind lint and nowind purge take every option of nowind-lint and nowind-purge.
-Exit codes: 0 fine; 1 findings, or a name find doesn't know; 2 bad usage or nothing to read.`;
+Exit codes: 0 fine; 1 findings, or for find a name you can't write as it is; 2 bad usage or nothing to read.`;
 
 // A data file: beside this copy (nowind-ui's dist), in the repository (packages/core), or in an installed @nowind-ui/core.
 function data(path) {
@@ -28,6 +28,11 @@ function data(path) {
   return readFileSync(file, "utf8");
 }
 
+// A token's value on one line: a font's faces are a list, and a shadow's layers are left to the declaration under it.
+const value = (v) => Array.isArray(v) ? (v.some((x) => x.startsWith("{")) ? "" : v.join(", ")) : String(v);
+// A name you can write as it is: a token, or a class or recipe Nowind ships, under the variant named.
+const usable = ({ exact }) => exact.some((e) => ["token", "class", "recipe"].includes(e.is) && e.ships !== false);
+
 const LIMIT = 40;
 function print({ query, exact, matches }) {
   const out = [];
@@ -36,7 +41,7 @@ function print({ query, exact, matches }) {
     if (e.is === "class") out.push(`${e.name}: a class (${e.category})`, `  declares  ${e.declares}`, ...(e.pack === "core" ? [] : [`  needs     nowind-ui/${e.pack}.css (or nowind-ui/all.css)`]), `  docs      https://kimgranlund.github.io/nowind/${e.page}`);
     if (e.variants?.length) out.push(`  variants  ${e.variants.join(" ")}`);
     if (e.variant && !e.ships) out.push(`  Nowind doesn't ship ${e.variant}${e.name}, so it does nothing`);
-    if (e.is === "token") out.push(`${e.name}: a token you may ${e.kind === "input" ? "set" : "read, not set"}`, `  is        ${e.purpose}`, `  value     ${e.value}${e.dark ? ` (dark: ${e.dark})` : ""}`, `  from      ${e.derivation}`, ...(e.avoid ? [`  avoid     ${e.avoid}`] : []), ...(e.instead ? [`  instead   ${e.instead}`] : []));
+    if (e.is === "token") out.push(`${e.name}: a token you may ${e.kind === "input" ? "set" : "read, not set"}`, ...(e.purpose ? [`  is        ${e.purpose}`] : []), ...(value(e.value) ? [`  value     ${value(e.value)}${e.dark === undefined ? "" : ` (dark: ${value(e.dark)})`}`] : []), `  from      ${e.derivation}`, ...(e.avoid ? [`  avoid     ${e.avoid}`] : []), ...(e.instead ? [`  instead   ${e.instead}`] : []));
     if (e.is === "removed") out.push(`${e.name}: removed in ${e.removedIn}; write ${e.use}`);
     if (e.is === "omitted") out.push(`${e.name}: not in Nowind; write classes such as ${e.use.join(", ")} (${e.why})`);
   }
@@ -55,12 +60,13 @@ function main([command, ...args]) {
   }
   if (command === "find") {
     const names = args.filter((a) => a !== "--json" && a.trim());
+    if (names.includes("--help") || names.includes("-h")) { console.log(USAGE); return 0; }
     if (!names.length) { console.error("usage: nowind find <name…> [--json]"); return 2; }
     const json = (f) => JSON.parse(data(`manifests/${f}`));
     const all = { classes: json("classes.manifest.json"), manifest: json("nowind.manifest.json"), recipes: json("nowind.recipes.manifest.json"), tokens: json("tokens.registry.json"), css: data("nowind.all.min.css") };
     const found = names.map((n) => find(n, all));
     console.log(args.includes("--json") ? JSON.stringify(found, null, 2) : found.map(print).join("\n\n"));
-    return found.every((f) => f.exact.length || Object.values(f.matches).some((m) => m.length)) ? 0 : 1;
+    return found.every(usable) ? 0 : 1;
   }
   if (command === "--help" || command === "-h" || command === "help") { console.log(USAGE); return 0; }
   console.error(command ? `nowind: no command ${command}\n\n${USAGE}` : USAGE);

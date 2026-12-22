@@ -174,14 +174,15 @@ export function check(root) {
       const fix = `Fix: packages/tools/src/cli.mjs or packages/tools/src/find.mjs${cli.includes("/dist/") ? ", or their copies in tooling/build/runtime.mjs" : ""}.`;
       for (const args of [["lint", "packages/tools/fixtures/lint/bad.html"], ["purge", "packages/core/dist/nowind.min.css", "nowhere"]])
         if (!same(run(cli, args), run(`${dir}${args[0]}.mjs`, args.slice(1)))) errors.push(`${cli}: nowind ${args.join(" ")} isn't what nowind-${args.join(" ")} prints and exits with. ${fix}`);
-      const FOUND = [["btn", 0, "btn: a recipe"], ["hover:bg-accent-1-9", 0, "background-color: var(--accent-1-9)"], ["md:rounded-full", 0, "doesn't ship md:rounded-full"], ["p-surface", 0, "needs     nowind-ui/roles.css"], ["--accent-1-9", 0, "a token you may set"], ["control-sm", 0, "removed in 1.0.0; write h-7 px-3.5"], ["text-gray-700", 0, "not in Nowind; write"], ["rounded", 0, "names that hold it"], ["qqzz", 1, "no class, recipe or token holds this"]];
+      const FOUND = [["btn", 0, "btn: a recipe"], ["hover:bg-accent-1-9", 0, "background-color: var(--accent-1-9)"], ["--text-base", 0, "read, not set\n  value"], ["--body-lg--font-family", 0, "value     Inter, "], ["hover:rounded", 1, "rounded-sm"], ["dark:bg-neutral-1", 1, "dark:bg-neutral-1: not in Nowind; write"], ["md:rounded-full", 1, "doesn't ship md:rounded-full"], ["p-surface", 0, "needs     nowind-ui/roles.css"], ["--accent-1-9", 0, "a token you may set"], ["control-sm", 1, "removed in 1.0.0; write h-7 px-3.5"], ["text-gray-700", 1, "not in Nowind; write"], ["rounded", 1, "names that hold it"], ["qqzz", 1, "no class, recipe or token holds this"]];
       const all = run(cli, ["find", ...FOUND.map(([q]) => q)]).stdout.split("\n\n");
       FOUND.forEach(([q, , want], i) => { if (!all[i]?.includes(want)) errors.push(`${cli}: nowind find ${q} doesn't say "${want}". ${fix}`); });
       const imported = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(join(root, cli)).href)})`], { encoding: "utf8" });
       if (imported.status !== 0 || imported.stdout || imported.stderr) errors.push(`${cli}: importing it runs the command (exit ${imported.status}). ${fix}`);
       if (cli.includes("/dist/")) continue;   // the copy is the source's text beside renamed siblings: found and run above
-      const codes = [["find", "btn"], ["find", "btn", "qqzz"], ["find"], [], ["nope"], ["--help"]].map((a) => run(cli, a).status).join(" ");
-      if (codes !== "0 1 2 2 2 0") errors.push(`${cli}: a known name, an unknown one, no name, no command, a wrong command and --help exit ${codes}, not 0 1 2 2 2 0. ${fix}`);
+      for (const [q, code] of FOUND) { const got = run(cli, ["find", q]).status; if (got !== code) errors.push(`${cli}: nowind find ${q} exits ${got}, not ${code} (0 is a name you can write as it is). ${fix}`); }
+      const codes = [["find", "btn", "qqzz"], ["find", "--help"], ["find"], [], ["nope"], ["--help"]].map((a) => run(cli, a).status).join(" ");
+      if (codes !== "1 0 2 2 2 0") errors.push(`${cli}: an unknown name beside a known one, find --help, no name, no command, a wrong command and --help exit ${codes}, not 1 0 2 2 2 0. ${fix}`);
       try { if (JSON.parse(run(cli, ["find", "btn", "--json"]).stdout)[0].exact[0].is !== "recipe") throw 0; } catch { errors.push(`${cli}: nowind find btn --json isn't the result as data. ${fix}`); }
     }
     // find runs without Node: its text after the purge's browser module, in a bare context.
@@ -232,6 +233,8 @@ export const BREAKS = [
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
   ["nowind command that hides a tool's exit code", "packages/tools/src/cli.mjs", (s) => s.replace("return r.status ?? 1;", "return 0;"), "nowind lint packages/tools/fixtures/lint/bad.html isn't what"],
   ["nowind command that runs when imported", "packages/tools/src/cli.mjs", (s) => s.replace("if (process.argv[1] && real(", "if (true || real("), "importing it runs the command"],
+  ["find that forgets a left-out variant on a real class", "packages/tools/src/find.mjs", (s) => s.replace("if (!known || has.ships === false)", "if (!known)"), "nowind find dark:bg-neutral-1 doesn't say"],
+  ["find that calls a left-out class usable", "packages/tools/src/cli.mjs", (s) => s.replace("found.every(usable)", "found.every((f) => f.exact.length)"), "nowind find text-gray-700 exits 0, not 1"],
   ["find that forgets a removed class", "packages/tools/src/find.mjs", (s) => s.replace("if (gone) exact.push", "if (false) exact.push"), "nowind find control-sm doesn't say"],
   ["find that passes a variant Nowind doesn't ship", "packages/tools/src/find.mjs", (s) => s.replace("ships: variants.includes(variant)", "ships: true"), "nowind find md:rounded-full doesn't say"],
   ["find that needs Node", "packages/tools/src/find.mjs", (s) => s.replace("const name = query.trim()", "process.cwd(); const name = query.trim()"), "find.mjs: doesn't run without Node"],

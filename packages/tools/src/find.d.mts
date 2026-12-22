@@ -14,6 +14,9 @@ export interface FindData {
   css: string;
 }
 
+/** A token's value: text, a number (a weight), or a list (a font's faces, a shadow's layers as JSON). */
+export type TokenValue = string | number | string[];
+
 interface Styled {
   name: string;
   /** The variants the class takes, such as "hover:" and "md:". */
@@ -23,11 +26,14 @@ interface Styled {
   ships?: boolean;
 }
 
-/** One thing a name is. A record also holds the other fields of its manifest. */
+/**
+ * One thing a name is. A record also holds the other fields of its manifest, which are not promised: rely on these. A name
+ * can be two things: a class Nowind has under a variant it leaves out (dark:bg-neutral-1) is that class and "omitted".
+ */
 export type Found =
   | (Styled & { is: "recipe"; recipe: string; use: string })
   | (Styled & { is: "class"; category: string; pack: string; declares: string; page: string })
-  | { is: "token"; name: string; kind: "input" | "public"; purpose: string; derivation: string; reads: string[]; value: string; dark?: string; avoid?: string; instead?: string }
+  | { is: "token"; name: string; kind: "input" | "public"; purpose: string | null; derivation: string; reads: string[]; value: TokenValue; dark?: TokenValue; avoid?: string; instead?: string }
   | { is: "removed"; name: string; removedIn: string; use: string }
   | { is: "omitted"; name: string; use: string[]; why: string };
 
