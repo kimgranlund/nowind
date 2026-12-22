@@ -1,0 +1,1 @@
+- **The review reads the gates instead of running them again.** The `reviewer` agent takes the result of `gates` from GitHub, which every merge waits for, and spends its time testing the change. The checks require one job of `ci.yml` to run all three gates, the ruleset to require it and the reviewer to name it; for a PR that changes `ci.yml`, the reviewer runs the gates itself.

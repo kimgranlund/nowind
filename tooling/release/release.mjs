@@ -6,8 +6,8 @@
 //          prints copy: <dir> and a would commit: <path> line per source it changes; no gate runs, nothing is written here
 //   1. First review the changes since the last tag: run /code-review in Claude Code on that range (this script prints
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
-//   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; dates the
-//      changelog's Unreleased entries under the new version; moves the CDN links to the new tag (nowind-ui@, nowind-a2ui@
+//   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; puts the
+//      entries in changes/ into CHANGELOG.md under the new version and deletes their files; moves the CDN links to the new tag (nowind-ui@, nowind-a2ui@
 //      and each @nowind-ui/<dir>@, in README.md, every packages/<dir>/README.md, llms.txt and the landing page); stamps "since";
 //      sets every package's version and its ranges on the others (setVersion, tooling/build/packages.mjs);
 //      builds (tooling/build/build.mjs); runs check.mjs, its self-test, the link check, the pack smoke of every package
@@ -22,6 +22,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PACKAGES, setVersion } from "../build/packages.mjs";
 import { build, isOutput, sourceFiles } from "../build/build.mjs";
+import { changeFiles, foldChanges } from "./changes.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -35,14 +36,13 @@ const newer = (a, b) => { const [x, y] = [a, b].map((v) => v.split(".").map(Numb
 if (!newer(version, last)) fail(`${version} is not newer than the last release, ${last}`);
 if (git("tag", "-l", `v${version}`)) fail(`the tag v${version} already exists`);
 
-// The version step, applied to the tree at: dates the changelog's Unreleased entries under the version, moves the CDN
+// The version step, applied to the tree at: folds the entries in changes/ into the changelog under the version, moves the CDN
 // links (README.md, every package README and the landing page), stamps "since" in the docs data and the contracts,
 // and sets every package's version and its ranges on the others.
 function versionStep(at) {
-  const changelog = join(at, "CHANGELOG.md");
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  writeFileSync(changelog, readFileSync(changelog, "utf8").replace("## Unreleased\n", `## Unreleased\n\n## ${version} (${date})\n`));
+  foldChanges(at, version, date);
   const [lmaj, lmin] = last.split("."), [vmaj, vmin] = version.split(".");
   // The CDN links: nowind-ui@, the retired nowind-a2ui@ and each scoped package's @nowind-ui/<dir>@.
   const links = (s) => [...new Set(["nowind-ui", "nowind-a2ui", ...PACKAGES.map((p) => p.name)])].reduce((t, n) => t.replaceAll(`${n}@${last}`, `${n}@${version}`), s);
@@ -69,6 +69,7 @@ if (args.includes("--dry-run")) {
   console.log(`copy: ${copy}`);
   try { versionStep(copy); build(copy); } catch (e) { fail(`the dry run stopped: ${e.message}`); }
   for (const f of sourceFiles(copy)) if (!existsSync(join(root, f)) || !readFileSync(join(root, f)).equals(readFileSync(join(copy, f)))) console.log(`would commit: ${f}`);
+  for (const f of sourceFiles(root)) if (!existsSync(join(copy, f))) console.log(`would delete: ${f}`);
   process.exit(0);
 }
 
@@ -83,8 +84,7 @@ if (!args.includes("--reviewed")) {
 if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") fail("release from main");
 if (git("status", "--porcelain")) fail("the working tree has changes; commit them first");
 
-const m = readFileSync(join(root, "CHANGELOG.md"), "utf8").match(/## Unreleased\n([\s\S]*?)\n## /);
-if (!m || !m[1].trim()) fail("CHANGELOG.md has nothing under ## Unreleased");
+if (!changeFiles(root).length) fail("changes/ holds no entry, so the release would have no notes");
 
 // git clean without -x leaves the ignored built files alone.
 const restore = () => { try { git("checkout", "--", "."); git("clean", "-fdq"); } catch {} };

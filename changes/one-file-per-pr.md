@@ -1,0 +1,1 @@
+- **Each PR writes its changelog entry in a file of its own.** `changes/<name>.md` replaces the shared `## Unreleased` section, so unrelated PRs no longer conflict on `CHANGELOG.md`. A release gathers the files under its version and deletes them.

@@ -11,7 +11,7 @@ Every file a new component touches, in order. The checks named fail when one is 
 3. Its classes follow the examples rules in [`apps/docs/INSTRUCTIONS.md`](../../apps/docs/INSTRUCTIONS.md); checked by the examples lint.
 4. A recipe, when its stack repeats in the examples: an entry in the contract's `recipes` and in `RECIPES` in `tooling/build/recipes.mjs` (the Recipes rule in `apps/docs/INSTRUCTIONS.md`).
 5. The A2UI catalog, when the contract has `a2ui.name`: `node tooling/build/a2ui.mjs`, which `npm run build` runs.
-6. A line in `CHANGELOG.md` under `## Unreleased`.
+6. A changelog entry, a new file in `changes/`.
 7. `npm run build`, then `node tooling/checks/check.mjs`.
 
 A pattern, block or widget is a tree of these contracts in `packages/patterns/` ([`packages/patterns/CONTEXT.md`](../patterns/CONTEXT.md)), with its docs entry as [`apps/docs/CONTRIBUTING.md`](../../apps/docs/CONTRIBUTING.md#adding-a-component-page) says.

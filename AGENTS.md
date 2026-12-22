@@ -43,7 +43,8 @@ Files no folder contract holds, and folders with no contract.
 | `AGENTS.md`, `CLAUDE.md` | Entry files: how to change Nowind (`CLAUDE.md` imports this file) | yes, in the same change as what they describe |
 | `README.md` | How people use Nowind | yes, in the same change as what it describes |
 | `INSTRUCTIONS.md` | The owner's standing rules for Claude Code sessions (threads, lanes, merging, models, what needs the owner), copied verbatim from the Claude project's instructions; read it after this file | yes, when the owner changes the project's instructions |
-| `CHANGELOG.md` | Releases; `## Unreleased` collects changes until a release dates it | yes, with every change people would notice |
+| `CHANGELOG.md` | Releases, newest first; a release writes its section from `changes/` | only to correct a released entry |
+| `changes/` | The next release's changelog entries, one file per PR, so PRs don't conflict on `CHANGELOG.md`: `changes/README.md` says how to write one, and `tooling/release/changes.mjs` folds them in at a release (checked: `tooling/checks/repo.mjs`) | yes, a new file with every change people would notice |
 | `package-lock.json` | The workspace's lockfile, so `npm ci` installs (the start check under [Cloud sessions](#cloud-sessions)). Nowind has no outside dependencies, so it holds the workspace links and each package's version and its ranges on the others, which match its `package.json` (checked: `tooling/checks/repo.mjs`). A release sets them with `setVersion` (`tooling/build/packages.mjs`) | only through `npm install --package-lock-only` |
 | `LICENSE` | MIT | yes |
 | `llms.txt` | The repository's pointer for agents using Nowind: the pinned CDN `llms.txt` and `agents.json` of the current release, which `tooling/build/agents.mjs` writes into every package; served at the site's root (`apps/mounts.mjs`), and `tooling/release/release.mjs` moves its links with each release | yes |
@@ -82,7 +83,7 @@ Every PR names its lane in its body, a line `Lane: quick`, `Lane: standard` or `
 
 | Lane | What | Plan and review | Merges |
 |---|---|---|---|
-| quick | A doc line, a copy fix, a one-file fix outside the paths with a smallest lane (below): at most 4 files with `CHANGELOG.md` and the contracts | None; `Review: none` | On green |
+| quick | A doc line, a copy fix, a one-file fix outside the paths with a smallest lane (below): at most 4 files with its entry in `changes/` and the contracts | None; `Review: none` | On green |
 | standard | One component, pattern, script or check, behind contracts that stay as they are | A three-line plan in the thread; one review by the `reviewer` agent | On green, once `Review: pass` |
 | deep | A token, a manifest contract, the layers, the build's order, the A2UI runtime's kernel or format, a public name, a breaking change, an open decision | A written plan; one review by the `reviewer` agent | On green, once `Review: pass` |
 
@@ -92,7 +93,7 @@ Every PR names its lane in its body, a line `Lane: quick`, `Lane: standard` or `
   - Standard: the rest of `packages/a2ui/src/`, the component contracts, the pattern, block and widget trees, the contract schemas, `packages/core/src/fonts.css`, `packages/core/src/lens.js`, `packages/core/examples/`, `packages/components/lib/`, `packages/tools/src/`, the scripts in `tooling/build/` and `apps/docs/build/templates.mjs`, and the checks (the scripts in `tooling/checks/` and each package's own suite). One of these that changes a token, the layers, the build's order or a public name is still deep: the reviewer checks that the lane fits.
 - **The owner approves no PR.** The owner's decision: no PR waits for the owner's approval or merge. The review and the checks decide, and the `hold` label is how the owner stops one. An open decision is asked and settled before its PR; releases, tags and the repository's settings stay the owner's.
 - **Merging.** Once the PR is open, the thread turns on GitHub's auto-merge (squash). GitHub merges when the required checks `gates` (`.github/workflows/ci.yml`) and `lane` (`.github/workflows/lane.yml`, which runs `tooling/checks/lane.mjs` on the PR as it is now) pass. The `hold` label stops a merge, and a draft never merges. A thread merges only through auto-merge, never directly: the ruleset lets admins bypass it, and a thread acts with the owner's account. A push after `Review: pass` needs the review again, since the review names the commit it read (checked).
-- **One at a time.** Two PRs never change the same files. A PR that conflicts with `main` (`CHANGELOG.md` most often) merges `main` in, runs the gates again and pushes.
+- **One at a time.** Two PRs never change the same files. PRs that share no file run side by side, since each writes its changelog entry in a file of its own. A PR that conflicts with `main` merges `main` in, runs the gates again and pushes.
 
 ## Keep the context current
 
@@ -100,7 +101,7 @@ Every change updates, in the same commit, what describes it:
 
 - **Manifests.** A hand-written manifest changes with its CSS. A generated one (`packages/core/generated/nowind.manifest.json`, `packages/catalogs/dist/components.manifest.json`, the typography, space, shadow, motion and materials manifests) changes through its script's text, never by hand.
 - **Entry files.** `AGENTS.md`, or the folder's `INDEX.md` (a file's row) or `CONTEXT.md` (a route or rule), when a file, script, rule or naming pattern changes; `README.md` when how people use Nowind changes.
-- **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and `CHANGELOG.md` under `## Unreleased`.
+- **Docs.** The docs page that covers it (most read the manifests, so they follow by themselves) and the changelog entry, a new file in `changes/`.
 - **Checks.** A new rule gets a check in the suite of the package whose files it reads (`packages/<dir>/test/check.mjs`), or in `tooling/checks/repo.mjs` when it spans packages, or in `tooling/checks/apps.mjs` for the docs and the playground, or in the examples lint, and a self-test break beside it, in that suite's `BREAKS`, that proves the check fires.
 
 `node tooling/checks/check.mjs` fails when neither this file nor a folder contract of the file's folder names a repo file, or names a path that doesn't exist or that a clean checkout lacks (an ignored file).

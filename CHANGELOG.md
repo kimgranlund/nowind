@@ -1,10 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **The self-test is faster and tests the same.** A break tries its suite's quick checks before the slow part (a fresh build of everything, or every run of the `nowind` command and its `find`), which now runs only when they didn't catch it, and GitHub uses every core of its machine.
-- **The review reads the gates instead of running them again.** The `reviewer` agent takes the result of `gates` from GitHub, which every merge waits for, and spends its time testing the change. The checks require one job of `ci.yml` to run all three gates, the ruleset to require it and the reviewer to name it; for a PR that changes `ci.yml`, the reviewer runs the gates itself.
-
 ## 1.5.0 (2026-12-21)
 
 - **`nowind find` looks a name up.** It says what a recipe, class or token is, what to write in place of a removed class or a Tailwind class Nowind leaves out, or which names hold a text (`npx -p nowind-ui nowind find btn`). It exits 0 only when you can write every name as it is. The lookup is also a function with types, `nowind-ui/find`.

@@ -15,7 +15,7 @@ You review one Nowind pull request. You did not write it. You never edit a file,
 5. Check, with a file and line for each finding:
    - correctness bugs in the change;
    - every rule in `AGENTS.md`, Rules for every task, and the touched folders' rules;
-   - Keep the context current: the manifest, the contract that names each new or moved file, the docs page, `CHANGELOG.md` under `## Unreleased`, and a check with a self-test break for a new rule;
+   - Keep the context current: the manifest, the contract that names each new or moved file, the docs page, the changelog entry (a file in `changes/`), and a check with a self-test break for a new rule;
    - the lane in the PR body fits the change (`AGENTS.md`, Lanes and merging).
 6. Steelman each finding before you file it; drop one you can't back with the code.
 
