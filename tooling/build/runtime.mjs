@@ -95,6 +95,13 @@ for (const name of ["purge", "lint"]) {
   tools["js/nowind.plugins.d.ts"] = read("packages/tools/src/plugins.d.ts");
 }
 
+// The nowind command, beside the two tools it runs.
+{
+  const src = read("packages/tools/src/cli.mjs");
+  for (const dep of imports(src)) if (!dep.startsWith("node:")) throw new Error(`runtime: packages/tools/src/cli.mjs imports ${dep}; it may import only Node's own modules, so its copy runs with nothing installed`);
+  tools["js/nowind.cli.mjs"] = src;
+}
+
 // The catalogs and the components manifest go with the runtime: copies of what tooling/build/a2ui.mjs and
 // apps/docs/build/templates.mjs write into packages/catalogs/dist/, since jsDelivr serves only the package's own tarball and the
 // bundle loads ../nowind.catalog.runtime.json beside itself.

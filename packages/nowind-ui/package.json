@@ -71,6 +71,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "nowind": "dist/js/nowind.cli.mjs",
     "nowind-purge": "dist/js/nowind.purge.mjs",
     "nowind-lint": "dist/js/nowind.lint.mjs"
   },

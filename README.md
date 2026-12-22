@@ -105,7 +105,7 @@ Nowind declares its layers under one `nowind` layer: `nowind.reset, nowind.defau
 
 ### Use it in your project
 
-Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`), the one most people install. It installs `@nowind-ui/core` and `@nowind-ui/tools`, and ships their files itself, so every path below works from the CDN; its commands (`nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
+Nowind is a stylesheet: there is nothing to build. It is on npm as `nowind-ui` too, with the minified files of a release (`npm install nowind-ui`), the one most people install. It installs `@nowind-ui/core` and `@nowind-ui/tools`, and ships their files itself, so every path below works from the CDN; its commands (`nowind`, `nowind-lint`, `nowind-purge`) need Node 18 or later, and Phosphor's icon font is an optional peer (`@phosphor-icons/web`), for pages that load the icons from the package rather than the CDN. Import its parts by name:
 
 | Import | File |
 |---|---|
@@ -125,7 +125,7 @@ Nowind is seven packages on npm at one shared version, built from the folders un
 |---|---|
 | `nowind-ui` | The easy install: the CSS, the fonts, the manifests and the tools, every path above |
 | `@nowind-ui/core` | The CSS, the fonts, the manifests, the DTCG tokens and VS Code's class data: `nowind-ui`'s exports but the tools |
-| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`) and the Vite and PostCSS plugins |
+| `@nowind-ui/tools` | The purge (`nowind-purge`), the lint (`nowind-lint`), one command for both (`nowind`) and the Vite and PostCSS plugins |
 | `@nowind-ui/components` | The component contracts and their schema, with the render, chart-geometry and schema modules |
 | `@nowind-ui/patterns` | The pattern, block and widget trees and their schemas |
 | `@nowind-ui/catalogs` | The A2UI catalogs and the components manifest |
@@ -533,6 +533,17 @@ npx -p nowind-ui nowind-lint --page page.html   # or -p @nowind-ui/tools; no clo
 It needs Node 18 or later and nothing else; inside a clone, `node apps/docs/build/templates.mjs --lint-file page.html` runs the same function (`pageLint`). It exits 0 with no findings, 1 on a finding and 2 on bad usage, a path that doesn't exist or paths with no file to check, and every fix names a file the package ships (`nowind-ui/manifests/…`).
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
+
+### One command for both
+
+`nowind lint` and `nowind purge` are `nowind-lint` and `nowind-purge` ([Purge](#purge)) under one name: the same options, output and exit codes. With `nowind-ui` installed:
+
+```bash
+npx nowind lint src/
+npx nowind purge nowind-ui/core.css src/ --out public/nowind.css
+```
+
+Without the install, name the package: `npx -p nowind-ui nowind lint src/`. `npx nowind` alone would ask npm for another package, called `nowind`.
 
 ### In JSX and TSX
 

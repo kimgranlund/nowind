@@ -398,7 +398,7 @@ export function tokensOf(tree, path = []) {
 // When not to use a token, and what to use instead: one rule per family of names, first match wins. Every input or
 // public token gets the first that matches; the last matches all.
 const AVOID = [
-  [/^--(accent-\d|neutral|danger|warning|success|info)-a?\d+$/, "Text from a step under 11, a fill from 6 to 8 or a border off 5 to 8: each step has a job.", "Fills 1 to 5 (9 for a solid with its -contrast), borders 5 to 8, text 11 and 12; or a colour role (--fg-*, --bg-*, --border-*)."],
+  [/^--(accent-\d|neutral|danger|warning|success|info)-a?\d+$/, "Text from a step its surface doesn't take, a fill from 6 to 8 or a border off 5 to 8: each step has a job.", "Fills 1 to 5 (9 for a solid with its -contrast), borders 5 to 8, text 11 and 12 (8 when quiet; on a dark bar 1 and 2, 6 when quiet); or a colour role (--fg-*, --bg-*, --border-*)."],
   [/^--colors-/, "In page CSS: the library is the raw ramp, under the palettes, so a rebrand doesn't reach it.", "The palette step or colour role it feeds (--accent-1-9, --fg-accent-1)."],
   [/^--(fg|bg|border|component|surface|on-solid)/, "As a raw value copied into CSS, or on a surface of another palette.", "Read it with var() in @layer nowind.styles; a utility class (fg-*, bg-*, border-*) in markup."],
   [/^--(space|spacing)/, "For a control's height or a corner: space steps are gaps and insets.", "--h-control and the control ladder for heights; --radius-* for corners."],

@@ -165,6 +165,21 @@ export function check(root) {
     const [src, copy] = [`packages/tools/src/${name}.mjs`, `packages/nowind-ui/dist/js/nowind.${name}.mjs`].map((f) => spawnSync(process.execPath, [join(root, f), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }));
     if (src.status !== copy.status || src.stdout !== copy.stdout) errors.push(`packages/nowind-ui/dist/js/nowind.${name}.mjs: doesn't print what packages/tools/src/${name}.mjs prints (${/^\w*Error: .*/m.exec(copy.stderr)?.[0] || `exit ${copy.status}, the source's ${src.status}`}). Fix: packages/tools/src/${name}.mjs or tooling/build/runtime.mjs, then npm run build.`);
   }
+  // The nowind command, from its source and its shipped copy: lint and purge print and exit as the tools do, an import
+  // runs nothing, and a missing or wrong command exits 2 with the usage.
+  {
+    const run = (file, args) => spawnSync(process.execPath, [join(root, file), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+    const same = (a, b) => a.status === b.status && a.stdout === b.stdout && a.stderr === b.stderr;
+    for (const [cli, dir] of [["packages/tools/src/cli.mjs", "packages/tools/src/"], ["packages/nowind-ui/dist/js/nowind.cli.mjs", "packages/nowind-ui/dist/js/nowind."]]) {
+      const fix = `Fix: packages/tools/src/cli.mjs${cli.includes("/dist/") ? ", or its copy in tooling/build/runtime.mjs" : ""}.`;
+      for (const args of [["lint", "packages/tools/fixtures/lint/bad.html"], ["purge", "packages/core/dist/nowind.min.css", "nowhere"]])
+        if (!same(run(cli, args), run(`${dir}${args[0]}.mjs`, args.slice(1)))) errors.push(`${cli}: nowind ${args.join(" ")} isn't what nowind-${args.join(" ")} prints and exits with. ${fix}`);
+      const imported = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(join(root, cli)).href)})`], { encoding: "utf8" });
+      if (imported.status !== 0 || imported.stdout || imported.stderr) errors.push(`${cli}: importing it runs the command (exit ${imported.status}). ${fix}`);
+      const usage = [[], ["nope"], ["--help"]].map((a) => { const u = run(cli, a); return `${u.status}${/usage: nowind <command>/.test(u.status ? u.stderr : u.stdout) ? "" : " without the usage"}`; }).join(", ");
+      if (usage !== "2, 2, 0") errors.push(`${cli}: no command, a wrong command and --help exit ${usage}, not 2, 2, 0. ${fix}`);
+    }
+  }
   // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
   // package's files uses is kept.
   {
@@ -203,6 +218,9 @@ export const BREAKS = [
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "purge.browser.mjs: doesn't run without Node"],
+  ["nowind command that hides a tool's exit code", "packages/tools/src/cli.mjs", (s) => s.replace("return r.status ?? 1;", "return 0;"), "nowind lint packages/tools/fixtures/lint/bad.html isn't what"],
+  ["nowind command that passes a wrong command", "packages/tools/src/cli.mjs", (s) => s.replace("  return 2;", "  return 0;"), "no command, a wrong command and --help exit"],
+  ["nowind command that runs when imported", "packages/tools/src/cli.mjs", (s) => s.replace("if (process.argv[1] && real(", "if (true || real("), "importing it runs the command"],
   ["lint that lets inverse text sit anywhere", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(k === 6 && inverse)", "k === 6"), "differs from its expect markers"],
   ["lint that refuses quiet inverse text", "packages/tools/src/lint.browser.mjs", (s) => s.replace(" || (k === 6 && inverse)", ""), "good.html"],
   ["shipped lint that declares a name twice", "packages/nowind-ui/dist/js/nowind.lint.mjs", (s) => s + "\nconst PACKS = [];\n", "nowind.lint.mjs: doesn't print what"],

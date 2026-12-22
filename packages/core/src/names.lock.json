@@ -3254,6 +3254,7 @@
         "./vscode/html-data.json"
       ],
       "files": [
+        "dist/js/nowind.cli.mjs",
         "dist/js/nowind.lens.js",
         "dist/js/nowind.lint.browser.d.mts",
         "dist/js/nowind.lint.browser.mjs",
@@ -3296,6 +3297,7 @@
         "dist/vscode/nowind.html-data.json"
       ],
       "commands": [
+        "nowind",
         "nowind-lint",
         "nowind-purge"
       ]
@@ -3372,6 +3374,7 @@
       ],
       "files": [],
       "commands": [
+        "nowind",
         "nowind-lint",
         "nowind-purge"
       ]

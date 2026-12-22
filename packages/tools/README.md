@@ -1,15 +1,17 @@
 # @nowind-ui/tools
 
-[Nowind](https://kimgranlund.github.io/nowind/)'s tools: the purge, which cuts Nowind's stylesheet to the classes a site uses, the lint for HTML, JSX and TSX, and the Vite and PostCSS plugins that purge the stylesheet in a build. They read `@nowind-ui/core`'s data, which installs with them.
+[Nowind](https://kimgranlund.github.io/nowind/)'s tools: the purge, which cuts Nowind's stylesheet to the classes a site uses, the lint for HTML, JSX and TSX, one command for both (`nowind`), and the Vite and PostCSS plugins that purge the stylesheet in a build. They read `@nowind-ui/core`'s data, which installs with them.
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@1.3.0/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/tools@1.3.0/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install -D @nowind-ui/tools
 npx nowind-purge @nowind-ui/core src --out public/nowind.css   # a stylesheet or folder may be a package path
-npx nowind-lint src
+npx nowind-lint src                                           # the same as npx nowind lint src; nowind purge too
 npx nowind-lint --page page.html                              # the full page lint: sizes, geometry, behaviour, packs
 ```
+
+Without the install, name the package: `npx -p @nowind-ui/tools nowind lint src`. `npx nowind` alone asks npm for another package.
 
 | Import | What it is |
 |---|---|
