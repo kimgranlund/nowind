@@ -1,6 +1,6 @@
 // The break harness every check suite shares (tooling/checks/repo.mjs, tooling/checks/apps.mjs and each
 // packages/<dir>/test/check.mjs). A suite exports check(root, options), which returns error strings, BREAKS, CHECKERS
-// and SUITE = { name, file, check, BREAKS, CHECKERS }, and calls main(SUITE) when it is run directly. A break is
+// and SUITE = { name, file, check, BREAKS, CHECKERS, QUICK? }, and calls main(SUITE) when it is run directly. A break is
 // [name, file | [[file, change], ...], change | null, expect, options?]: runBreak copies the repository, applies the
 // change, runs the suite's check on the copy, and passes when an error contains expect (a control, expect starting
 // with !, passes when none does).
@@ -36,6 +36,26 @@ export const keyedFiles = (root) => allFiles(root);
 
 const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
 
+// Whether a suite's check gives the error a break expects of the tree at root (or, for a control, doesn't), and the line
+// that says so.
+export function verdict(suite, root, name, expect, options = {}) {
+  if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
+  // The suite's slow part (QUICK turns it off) runs only when the rest didn't give the error: it only adds errors, and
+  // catches what it throws, so what is caught without it is caught with it. A control must be free of the error, so it runs everything.
+  if (suite.QUICK && !expect.startsWith("!")) {
+    const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));
+    if (hit) return { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` };
+  }
+  const errors = suite.check(root, options);
+  // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
+  if (expect.startsWith("!")) {
+    const hit = errors.find((e) => e.includes(expect.slice(1)));
+    return hit ? { ok: false, line: `FAIL  self-test control "${name}" was flagged: ${hit}` } : { ok: true, line: `PASS  self-test control "${name}" is accepted` };
+  }
+  const hit = errors.find((e) => e.includes(expect));
+  return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
+}
+
 // One break in a copy of the repository: whether the suite's check caught it, and the line that says so.
 export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
@@ -55,15 +75,7 @@ export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
         writeFileSync(target, after);
       }
     }
-    const errors = suite.check(tmp, options);
-    if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
-    // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
-    if (expect.startsWith("!")) {
-      const hit = errors.find((e) => e.includes(expect.slice(1)));
-      return hit ? { ok: false, line: `FAIL  self-test control "${name}" was flagged: ${hit}` } : { ok: true, line: `PASS  self-test control "${name}" is accepted` };
-    }
-    const hit = errors.find((e) => e.includes(expect));
-    return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
+    return verdict(suite, tmp, name, expect, options);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -115,8 +127,9 @@ export async function selfTest(suites, argv = process.argv) {
     const own = s.check(repo);
     if (own.length) { console.log(`FAIL  self-test: ${s.name}: the repository has ${own.length} error(s) before any break: ${own[0]}`); process.exitCode = 1; return false; }
   }
-  // Each break runs in its own process, several at once.
-  const width = Math.max(1, Math.min(8, availableParallelism() - 2));
+  // Each break runs in its own process, several at once: every core of a CI machine, which runs nothing else, and two
+  // fewer than a person's machine has, up to eight.
+  const width = process.env.CI ? availableParallelism() : Math.max(1, Math.min(8, availableParallelism() - 2));
   const results = [];
   let next = 0;
   const worker = async () => {

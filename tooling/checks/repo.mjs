@@ -13,7 +13,10 @@ import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build
 import { NAMES, nameErrors } from "./names.mjs";
 import { repo, CHECKERS, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
-export function check(root, { twice = false } = {}) {
+// QUICK leaves out the slow part, the fresh build of section 4 (verdict in tooling/checks/breaks.mjs).
+export const QUICK = { fresh: false };
+
+export function check(root, { twice = false, fresh = true } = {}) {
   // Every check reads the built files, so an unbuilt tree stops here.
   const built = builtErrors(root);
   if (built.length) return built;
@@ -245,20 +248,20 @@ export function check(root, { twice = false } = {}) {
   // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
   // file the build writes matches an OUTPUTS pattern, and .gitignore lists every pattern.
   {
-    const fresh = () => {
+    const dirs = [];
+    const copy = () => {
       const dir = mkdtempSync(join(tmpdir(), "nowind-check-"));
+      dirs.push(dir);
       for (const f of sourceFiles(root)) cpSync(join(root, f), join(dir, f));
       return dir;
     };
-    const dirs = [];
     try {
       const built = [];
-      for (let k = 0; k < (twice ? 2 : 1); k++) {
-        const dir = fresh();
-        dirs.push(dir);
+      for (let k = 0; k < (!fresh ? 0 : twice ? 2 : 1); k++) {
+        const dir = copy();
         try { build(dir); built.push(dir); } catch (e) { errors.push(`${e.message}. Fix: the script or the files it reads.`); break; }
       }
-      if (built.length === dirs.length) {
+      if (fresh && built.length === dirs.length) {
         const [a, b] = built;
         const filesA = allFiles(a);
         if (b) {
@@ -282,8 +285,12 @@ export function check(root, { twice = false } = {}) {
         const writes = new Set(filesA.filter(isOutput));
         for (const f of allFiles(root).filter(isOutput)) if (!writes.has(f)) errors.push(`${f}: a built file the build no longer writes. Fix: delete it, then npm run build.`);
       }
+    } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
+      errors.push(`the fresh build couldn't be compared with the tree (${e.message.split("\n")[0]}). Fix: npm run build, or the file it names.`);
     } finally {
-      for (const d of dirs) rmSync(d, { recursive: true, force: true });
+      for (const d of dirs) {
+        try { rmSync(d, { recursive: true, force: true }); } catch (e) { errors.push(`a fresh build's folder can't be deleted (${e.message.split("\n")[0]}). Fix: the script that leaves a file or folder locked, then delete ${d}.`); }
+      }
     }
     const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
     for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
@@ -343,6 +350,17 @@ export function check(root, { twice = false } = {}) {
       if (missed.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key misses ${missed.length} file(s) (first: ${missed[0]}), so a change there can leave a stale pass. Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore, not a list of its own.`);
       if (extra.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key holds ${extra.length} file(s) that are neither sources nor built files (first: ${extra[0]}). Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore.`);
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: keyedFiles couldn't run (${e.message.split("\n")[0]}).`); }
+    // A break is tried without its suite's slow part, then with it (verdict), its own options kept in both, and a
+    // control with everything.
+    try {
+      const probe = `import { verdict } from ${JSON.stringify(join(root, "tooling/checks/breaks.mjs"))};
+        const runs = [], suite = { QUICK: { slow: false }, check: (root, { slow = true, own } = {}) => { runs.push([slow, own]); return slow ? ["quick", "slow"] : ["quick"]; } };
+        console.log(["quick", "slow", "none", "!slow", "!none"].map((want) => verdict(suite, "", "", want).ok).join(" "));
+        runs.length = 0; verdict(suite, "", "", "slow", { slow: true, own: 1 }); console.log(JSON.stringify(runs));`;
+      const [got, runs] = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim().split("\n");
+      if (runs !== "[[false,1],[true,1]]") errors.push(`tooling/checks/breaks.mjs: a break with options of its own runs its suite's check with ${runs}, not its options without the slow part, then with it. Fix: verdict.`);
+      if (got !== "true true false false true") errors.push(`tooling/checks/breaks.mjs: a break its suite's quick checks catch, one its slow part catches, one neither does, a control the slow part flags and a clean control pass as ${got}, not true true false false true. Fix: verdict.`);
+    } catch (e) { errors.push(`tooling/checks/breaks.mjs: verdict couldn't run (${e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
       if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
@@ -378,8 +396,8 @@ export function check(root, { twice = false } = {}) {
     const [gate, job] = ciJobs.find(([, t]) => GATES.every((g) => t.split("\n").some((l) => l.replace(/^\s*(- )?run:\s*/, "") === g && /^\s*(- )?run:/.test(l)))) || [];
     if (!gate) errors.push(`.github/workflows/ci.yml: no job runs all three gates (${GATES.join("; ")}), so a green check says nothing and the reviewer, who reads it instead of running them, passes a PR on it. Fix: a run: step for each, in one job.`);
     else {
-      const soft = /^\s*(?:- )?(continue-on-error|if|shell):/m.exec(job)?.[1];
-      if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
+      const soft = /^\s*(?:- )?(continue-on-error|if|needs|shell):/m.exec(job)?.[1];
+      if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass, or count as passed, with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
       const reviewer = readFileSync(join(root, ".claude/agents/reviewer.md"), "utf8");
       if (!reviewer.includes(`the required check \`${gate}\``)) errors.push(`.claude/agents/reviewer.md: doesn't name the required check ${gate}, the job of .github/workflows/ci.yml that runs the gates, so the reviewer reads the wrong check or none. Fix: name it there.`);
       if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
@@ -462,6 +480,8 @@ export const BREAKS = [
   ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "deep", "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
   ["a lane gate that lets a token through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"deep", "a token or a manifest contract"', '"quick", "a token or a manifest contract"'), 'case "a token in a quick PR"'],
   ["a lane gate that reads a model's date as the sha", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+([0-9a-f]{7,40})$/", "/^pass\\b.*?\\b([0-9a-f]{7,40})\\b/"), 'case "a dated model, then the head\'s sha"'],
+  ["a build check that can't read a built file", [["apps/docs/shared/search.json", () => null], ["apps/docs/shared/search.json/x", () => "x"]], null, "the fresh build couldn't be compared with the tree ("],
+  ["a self-test that drops a break's options", "tooling/checks/breaks.mjs", (s) => s.replace("{ ...options, ...suite.QUICK }", "suite.QUICK"), "a break with options of its own runs"],
   ["a lane gate that takes a hedged verdict", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+(", "/^pass.*\\s("), 'case "a hedged verdict"'],
   ["a lane gate that lets a check through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"standard", "a check"', '"quick", "a check"'), 'case "a check in a quick PR"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
@@ -472,14 +492,17 @@ export const BREAKS = [
   ["a gates job that skips a gate", ".github/workflows/ci.yml", (s) => s.replace("run: node tooling/checks/check.mjs\n", "run: \"true\"\n"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that only echoes a gate", ".github/workflows/ci.yml", (s) => s.replace("run: npm run build", "run: echo npm run build"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that passes with a gate failing", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    continue-on-error: true\n"), "the job gates has continue-on-error:"],
+  ["a gates job that waits for another", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    needs: lint\n"), "the job gates has needs:"],
   ["another job before the gates", ".github/workflows/ci.yml", (s) => s.replace("jobs:\n", "jobs:\n\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n\n"), "!the required check"],
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
+  ["a self-test that skips the slow part", "tooling/checks/breaks.mjs", (s) => s.replace("const errors = suite.check(root, options);", "const errors = suite.check(root, { ...options, ...suite.QUICK });"), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
+  ["a self-test that clears a control on the quick checks", "tooling/checks/breaks.mjs", (s) => s.replace('if (suite.QUICK && !expect.startsWith("!"))', "if (suite.QUICK)").replace("const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));", 'const quick = suite.check(root, { ...options, ...suite.QUICK }), hit = expect.startsWith("!") ? !quick.some((e) => e.includes(expect.slice(1))) : quick.find((e) => e.includes(expect));'), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
 export { CHECKERS };
-export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS };
+export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS, QUICK };
 
 if (isMain(import.meta.url)) await main(SUITE);
