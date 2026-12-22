@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.0 (2026-12-21)
+
 - **`nowind find` looks a name up.** It says what a recipe, class or token is, what to write in place of a removed class or a Tailwind class Nowind leaves out, or which names hold a text (`npx -p nowind-ui nowind find btn`). It exits 0 only when you can write every name as it is. The lookup is also a function with types, `nowind-ui/find`.
 - **The class list has the four scope classes.** `scope`, `light`, `dark` and `prose` are in `classes.manifest.json`, the classes page and the VS Code data, with what each does; they always shipped, but no list named them.
 

@@ -1,6 +1,6 @@
 {
   "name": "@nowind-ui/a2ui",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Nowind's A2UI runtime: renders A2UI surfaces with Nowind's component contracts, with its catalog and components manifest. Agents: start at llms.txt in the package root.",
   "keywords": [
     "a2ui",
@@ -60,14 +60,14 @@
     "agents.json"
   ],
   "dependencies": {
-    "@nowind-ui/catalogs": "1.4.0",
-    "@nowind-ui/components": "1.4.0"
+    "@nowind-ui/catalogs": "1.5.0",
+    "@nowind-ui/components": "1.5.0"
   },
   "engines": {
     "node": ">=18"
   },
   "peerDependencies": {
-    "@nowind-ui/core": "1.4.0"
+    "@nowind-ui/core": "1.5.0"
   },
   "peerDependenciesMeta": {
     "@nowind-ui/core": {

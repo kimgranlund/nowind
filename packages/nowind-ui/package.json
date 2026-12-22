@@ -1,6 +1,6 @@
 {
   "name": "nowind-ui",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. No build step. Agents: start at llms.txt in the package root.",
   "keywords": [
     "css",
@@ -101,8 +101,8 @@
     "provenance": true
   },
   "dependencies": {
-    "@nowind-ui/core": "1.4.0",
-    "@nowind-ui/tools": "1.4.0"
+    "@nowind-ui/core": "1.5.0",
+    "@nowind-ui/tools": "1.5.0"
   },
   "engines": {
     "node": ">=18"
