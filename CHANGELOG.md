@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.2 (2026-12-22)
+
+- **The docs' link cards take the state layer on hover**, with their title in the accent, as the home page's link cards do.
+- **The site's home page and chrome pass the page lint.** The home page's link cards take the state layer on hover, with their title in the accent, instead of a fill of their own, and the site map's title is a step larger. `nowind-lint --page` on the home page and on the chrome every page has now finds only the choices made on purpose, which a check holds with their reasons.
+- **The playground's project cards take the state layer on hover**, with their title in the accent, as the home page's link cards do.
+
 ## 1.6.1 (2026-12-22)
 
 - **The changelog page keeps each note together.** A note's sub-points and wrapped lines, which had moved to the top of their release (0.40.0's among them), sit under the note again, and class names in a note's title show as code.
