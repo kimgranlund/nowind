@@ -326,6 +326,7 @@ export const BREAKS = [
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint that takes a manifest of any shape", "packages/tools/src/lint.mjs", (s) => s.replace("if (!shaped(HOLDS[n], d))", "if (false)"), "with a classes.manifest.json it can't read it exits 1"],
   ["find that takes a manifest of any shape", "packages/tools/src/cli.mjs", (s) => s.replace("throw new Error(\"it doesn't hold what the lookup reads\");", "rows = null;"), "nowind find with the manifest {} exits"],
+  ["lint that loses its place after a letter lower case makes two", "packages/tools/src/lint.browser.mjs", (s) => s.replace('html.slice(at).search(new RegExp(`</${tag}`, "i"))', "html.toLowerCase().indexOf(`</${tag}`, at) - at"), "the docs and CLI readings of"],
   ["purge that crashes on a folder for a stylesheet", "packages/tools/src/purge.mjs", (s) => s.replace("if (statSync(cssFile).isDirectory())", "if (false)"), "a folder named as the stylesheet exits 1"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],

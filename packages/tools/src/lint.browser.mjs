@@ -471,8 +471,9 @@ function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {
     if (attrs.type) attrs.type = attrs.type.toLowerCase();
     start(tag, attrs, Boolean(m[4]));
     if (tag === "script" || tag === "style") {
-      const e = html.toLowerCase().indexOf(`</${tag}`, at);
-      const stop = e < 0 ? html.length : e;
+      // Found in the page as it is: lower-cased, a letter such as İ is two, and every place after it shifts.
+      const e = html.slice(at).search(new RegExp(`</${tag}`, "i"));
+      const stop = e < 0 ? html.length : at + e;
       text(html.slice(at, stop), true);
       re.lastIndex = at = stop;
       continue;

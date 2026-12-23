@@ -1,0 +1,1 @@
+- **`nowind-lint` keeps its place after a script on a page with `İ`.** Each one before a script or style had shifted the reading by a letter, so the tags after it could be missed.
