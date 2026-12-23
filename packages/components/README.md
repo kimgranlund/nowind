@@ -4,7 +4,7 @@
 
 [Nowind](https://kimgranlund.github.io/nowind/)'s component contracts as data: what each component accepts (its props) and renders (its parts, with a class set per variant), with the JSON Schemas they pass and the modules that draw them. No dependencies.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.2/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.2/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.3/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.3/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 ```bash
 npm install @nowind-ui/components
@@ -27,8 +27,8 @@ The markup uses Nowind's classes, so a page needs Nowind's CSS (`nowind-ui`).
 From the CDN, with no install:
 
 ```js
-const button = await (await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.2/components/button.json")).json();
-import { render } from "https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.2/lib/render.mjs";
+const button = await (await fetch("https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.3/components/button.json")).json();
+import { render } from "https://cdn.jsdelivr.net/npm/@nowind-ui/components@1.6.3/lib/render.mjs";
 document.querySelector("#app").innerHTML = render(button, { label: "Save", tone: "primary" });
 ```
 

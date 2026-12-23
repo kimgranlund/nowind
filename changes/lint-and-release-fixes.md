@@ -1,3 +1,0 @@
-- **`nowind-lint` and `nowind find` say when they can't read Nowind's data.** A manifest that is valid JSON of another shape, or a stylesheet that is a folder, had stopped the lint with a stack trace, exit code 1 or a bare `EISDIR`; now each says in one line which file it can't read, and exits 2. `nowind-purge` does the same when its stylesheet is a folder.
-- **The changelog page shows a bold name with an asterisk in its code.** `space-y-*` (0.40.0) and `leading-*` (0.21.0) had stood between literal `**`.
-- **A release stops on a malformed changelog entry.** `tooling/release/release.mjs` had folded any file in `changes/` into the notes as it was; now an entry of the wrong shape, a folder, or an Unreleased section in `CHANGELOG.md` stops it with nothing written.
