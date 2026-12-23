@@ -574,9 +574,10 @@ for (let _w of WIDGETS) {
   _w["html"] = _widget_html(_w);
 }
 
-// Escape, then turn `code` into <code> and **bold** into <strong>. An asterisk in code (`p-*`) is never a bold's end.
+// Escape, then turn `code` into <code> and **bold** into <strong>. An asterisk in code (`p-*`) is never a bold's end, and a
+// backtick with no pair is a character: the three alternatives never match the same text, so a bold that never closes is quick to fail.
 export function inline_md(text) {
-  const inline = (s) => s.replace(/`([^`]+)`|\*\*((?:`[^`]+`|[^*])+)\*\*/g, (_, code, bold) => code ? `<code>${code}</code>` : `<strong>${inline(bold)}</strong>`);
+  const inline = (s) => s.replace(/`([^`]+)`|\*\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+)\*\*/g, (_, code, bold) => code ? `<code>${code}</code>` : `<strong>${inline(bold)}</strong>`);
   return inline(escapeText(text));
 }
 
@@ -618,7 +619,7 @@ export function read_releases(source = readFileSync(join(ROOT, "CHANGELOG.md"), 
   for (const r of releases) {
     for (const g of r[4]) {
       g[1] = g[1].map(([first, ...nested]) => {
-        m = first.match(/^\*\*((?:`[^`]+`|[^*])+?):?\*\*:?\s*(.*)$/);
+        m = first.match(/^\*\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?):?\*\*:?\s*(.*)$/);
         [name, text] = (m ? [m[1], m[2]] : [null, first]);
         if ((name && text && isLower(text[0]))) {
           text = text[0].toUpperCase() + text.slice(1);

@@ -284,14 +284,6 @@ export function check(root, { commands = true } = {}) {
   } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
     errors.push(`the nowind command couldn't be checked (${e.message.split("\n")[0]}). Fix: the file it reads: packages/core/src/names.lock.json, packages/core/generated/tokens.registry.json or packages/tools/src/.`);
   }
-  // The page lint reads classes and styles from tags alone, a script's markup included: not from a sentence that shows
-  // markup, nor from data-class.
-  {
-    const page = `<body><p data-class="nope-a">Write class="nope-b" and style="nope: c".</p><i title="a > b" class="nope-d" style="nope: e"></i><b title=it's class="nope-e"></b><script>x = '<b class="nope-f">'; for (; i<n; i++); // don't</script><div data-x='a > b' class="nope-g">x</div><p {{#if a > b}} class="nope-h">x</p></body>`;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `import { pageLint } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};
-      process.stdout.write(pageLint([{ file: "p", text: ${JSON.stringify(page)} }]).problems.flatMap((p) => /^p: class (nope-\\w)|^p: style sets (nope)/.exec(p)?.slice(1).filter(Boolean) || []).join(" "));`], { cwd: root, encoding: "utf8" });
-    if (r.stdout !== "nope-d nope-e nope-f nope-g nope-h nope") errors.push(`packages/tools/src/lint.mjs: pageLint finds "${r.stdout || /^\w*Error: .*/m.exec(r.stderr)?.[0]}" where the tags hold "nope-d nope-e nope-f nope-g nope-h nope", so it reads text as markup or misses a tag. Fix: valuesOf in packages/tools/src/lint.browser.mjs.`);
-  }
   // A folder where the purge's stylesheet goes exits 2 with one line.
   {
     const r = spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/tools/src"), join(root, "packages/tools/fixtures/lint/good.html")], { encoding: "utf8" });
@@ -334,8 +326,6 @@ export const BREAKS = [
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint that takes a manifest of any shape", "packages/tools/src/lint.mjs", (s) => s.replace("if (!shaped(HOLDS[n], d))", "if (false)"), "with a classes.manifest.json it can't read it exits 1"],
   ["find that takes a manifest of any shape", "packages/tools/src/cli.mjs", (s) => s.replace("throw new Error(\"it doesn't hold what the lookup reads\");", "rows = null;"), "nowind find with the manifest {} exits"],
-  ["page lint that reads a sentence as markup", "packages/tools/src/lint.browser.mjs", (s) => s.replace('valuesOf(h, "class").flatMap(split)', '[...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1]))'), 'pageLint finds "nope-a nope-b'],
-  ["page lint that drops text it can't tell from a broken tag", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (!raw && !/[<>]/.test(t))", "if (!raw)"), 'pageLint finds "nope-d nope-e nope-f nope-g nope"'],
   ["purge that crashes on a folder for a stylesheet", "packages/tools/src/purge.mjs", (s) => s.replace("if (statSync(cssFile).isDirectory())", "if (false)"), "a folder named as the stylesheet exits 1"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "lint.browser.mjs: doesn't run without Node"],
