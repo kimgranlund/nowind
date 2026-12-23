@@ -485,8 +485,7 @@ function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {
 
 // The docs lint reads a page as the HTML5 tokenizer does: an attribute name may hold a quote, so a broken attribute
 // doesn't end the tag early; iframe, xmp, noembed and noframes bodies are raw text like script and style, and textarea
-// and title bodies are text (their entities decoded) with no tags in them. It adds, to what walkHtml reports, a start tag's
-// source, and where text is (from, to), its raw "text" for a closed textarea or title.
+// and title bodies are text (their entities decoded) with no tags in them.
 const WS = "\\t\\n\\r\\f ";
 const TAG_END = new RegExp(`[a-zA-Z][^${WS}/>]*[${WS}/]*(?:(?<=['"${WS}/])[^${WS}/>][^${WS}/=>]*(?:[${WS}]*=[${WS}]*(?:'[^']*'|"[^"]*"|(?!['"])[^>${WS}]*))?[${WS}/]*)*>?`, "y");
 const TAG_NAME = new RegExp(`([a-zA-Z][^${WS}/>]*)(?:[${WS}]|/(?!>))*`, "y");
@@ -496,7 +495,7 @@ const DOCS_RCDATA = new Set(["textarea", "title"]);
 export const DOCS_VOID = new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"]);
 function walkDocs(html, { start = () => {}, end = () => {}, data: text = () => {} }) {
   let at = 0, i = 0;
-  const flush = (to) => { if (to > at) text(html.slice(at, to), false, at, to); };
+  const flush = (to) => { if (to > at) text(html.slice(at, to), false); };
   const tagAt = (k) => { TAG_END.lastIndex = k; const m = TAG_END.exec(html); return m && m[0].endsWith(">") ? k + m[0].length : -1; };
   while ((i = html.indexOf("<", i)) >= 0) {
     const c = html[i + 1] ?? "";
@@ -521,15 +520,15 @@ function walkDocs(html, { start = () => {}, end = () => {}, data: text = () => {
       const rest = html.slice(k, stop).trim();
       flush(i);
       at = stop;
-      if (rest !== ">" && rest !== "/>") { text(html.slice(i, stop), false, i, stop); i = stop; continue; }
-      start(tag, attrs, rest === "/>", html.slice(i, stop));
+      if (rest !== ">" && rest !== "/>") { text(html.slice(i, stop), false); i = stop; continue; }
+      start(tag, attrs, rest === "/>");
       if (rest === "/>") end(tag);
       else if (DOCS_RAW.has(tag) || DOCS_RCDATA.has(tag)) {
         const close = new RegExp(`</${tag}(?=[${WS}/>])`, "ig");
         close.lastIndex = stop;
         const e = close.exec(html);
         const to = e ? e.index : html.length;
-        text(DOCS_RCDATA.has(tag) ? decode(html.slice(stop, to)) : html.slice(stop, to), e && DOCS_RCDATA.has(tag) ? "text" : true, stop, to);
+        text(DOCS_RCDATA.has(tag) ? decode(html.slice(stop, to)) : html.slice(stop, to), true);
         at = i = to;
         continue;
       }
@@ -769,38 +768,6 @@ const sortCp = (xs) => [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 // The packs a page's <link>s load (roles, recipes).
 export function linkedPacks(text) {
   return new Set(PACKS.filter((k) => linkRe(k).test(text)));
-}
-
-// Where a page's text is, as [from, to] pairs in order, by the HTML5 tokenizer; text that holds a tag it couldn't read, or
-// markup in a title (an SVG's holds elements), is left out. Null when template code may have ended a tag early: the page
-// holds a delimiter of PHP, ERB or Handlebars (TEMPLATE) anywhere, or one start tag isn't plain (PLAIN_TAG: names of
-// letters, digits and @ : . _ -, each with no value, a quoted one with a space or the tag's end after it, or an unquoted
-// one with no quote or bracket) or holds a bracket it doesn't close.
-const TEMPLATE = /<[?%#]|\{[{%#]/;
-const PLAIN_TAG = /^<[a-zA-Z][\w:.-]*(?:\s+[@:]?[\w:.-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'`=<>()[\]{}$%@#]+))?)*\s*\/?>$/;
-const count = (s, re) => s.match(re)?.length ?? 0;
-function textSpans(html) {
-  if (TEMPLATE.test(html)) return null;
-  const spans = [];
-  let plain = true;
-  walkDocs(html, {
-    start(tag, attrs, closed, src) { plain &&= PLAIN_TAG.test(src) && count(src, /[([{]/g) === count(src, /[)\]}]/g); },
-    data(t, raw, from, to) { if ((!raw || raw === "text") && !/<[a-zA-Z]/.test(html.slice(from, to))) spans.push([from, to]); },
-  });
-  return plain ? spans : null;
-}
-
-// The values of one attribute (class, style) in a page as it was written, by their quotes. One that starts in the page's
-// text is a sentence that shows it, and data-class is another attribute; every other is read, a script's strings and
-// comments too. Each start is read on its own, so a sentence's open quote never hides the next tag's.
-function valuesOf(html, spans, name, quoted) {
-  const values = [];
-  let k = 0;
-  for (const m of html.matchAll(new RegExp(`(?<![\\w-])${name}=(?=(${quoted}))`, "g"))) {
-    while (k < spans.length && spans[k][1] <= m.index) k++;
-    if (k >= spans.length || spans[k][0] > m.index) values.push(m[1].slice(1, -1));
-  }
-  return values;
 }
 
 // One example's markup rules: accessible names, labels, alignment, rhythm, padding, icon cells, state and the small
@@ -1175,11 +1142,10 @@ export function defaultNotes(sources) {
 // classes, physical sides) are skipped. Returns {problems, notes}: sorted lines, each naming the page, the rule and the
 // fix; notes never fail. apps/docs/build/templates.mjs --lint-file runs this function, so the two can't drift.
 export function pageLint(pages) {
-  const srcs = [], raw = [], written = [], linked = {};
+  const srcs = [], raw = [], linked = {};
   for (const { file, text } of pages) {
     linked[file] = linkedPacks(text);
     let body = text.includes("<body") ? text.slice(text.indexOf("<body")) : text;
-    written.push([body, textSpans(body)]);
     body = namedToNumeric(body.replace(/class='([^']*)'/g, 'class="$1"'));
     srcs.push([file, expandDefaults(expandRecipes(body))]);
     raw.push([file, expandRecipes(body)]);
@@ -1189,12 +1155,8 @@ export function pageLint(pages) {
   errors.push(...geometryAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. Fix: the contract's classes (geometryContract in nowind-ui/manifests/theme.geometry.manifest.json). ${lab}`));
   errors.push(...paintAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${PAINT_FIX} ${lab}`));
   errors.push(...behaviourAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${BEHAVIOUR_FIX} ${lab}`));
-  // Read from the page as written: the steps above rewrite a tag up to its first >, which may be in a value. A page
-  // textSpans gives null for is read by the attributes' quotes alone, its text and data-class too.
-  for (const [i, [w, h]] of srcs.entries()) {
-    const [page, spans] = written[i];
-    const lists = !spans ? [...h.matchAll(/class="([^"]*)"/g)].map((m) => m[1]) : valuesOf(page, spans, "class", `"[^"]*"|'[^']*'`).map((v) => /"([^"]*)"/.exec(expandRecipes(namedToNumeric(`class="${v.replaceAll('"', " ")}"`)))[1]);
-    for (const t of [...new Set(lists.flatMap(split))].sort()) {
+  for (const [w, h] of srcs) {
+    for (const t of [...new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1])))].sort()) {
       const pk = classHome(t);
       if (pk === null || (pk && linked[w].has(pk))) continue;
       if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
@@ -1203,10 +1165,9 @@ export function pageLint(pages) {
   }
   const dataProps = new Set([...[...classData().defined].join(" ").matchAll(/\(--([\w-]+)\)/g)].map((m) => m[1]));
   const allowed = [...dataProps].sort().map((d) => "--" + d).join(", ");
-  for (const [i, [w, h]] of srcs.entries()) {
-    const [page, spans] = written[i];
-    for (const st of spans ? valuesOf(page, spans, "style", '"[^"]*"') : [...h.matchAll(/style="([^"]*)"/g)].map((m) => m[1])) {
-      for (const decl of st.split(";").map((d) => d.trim()).filter(Boolean)) {
+  for (const [w, h] of srcs) {
+    for (const st of h.matchAll(/style="([^"]*)"/g)) {
+      for (const decl of st[1].split(";").map((d) => d.trim()).filter(Boolean)) {
         const name = decl.split(":")[0].trim();
         if (!name.startsWith("--") || !dataProps.has(name.slice(2)))
           errors.push(`${w}: style sets ${name}, but an example's style may hold only the data properties the utilities read (${allowed}). Fix: a class for the look, a data property for where a mark sits.`);

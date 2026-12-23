@@ -284,45 +284,6 @@ export function check(root, { commands = true } = {}) {
   } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
     errors.push(`the nowind command couldn't be checked (${e.message.split("\n")[0]}). Fix: the file it reads: packages/core/src/names.lock.json, packages/core/generated/tokens.registry.json or packages/tools/src/.`);
   }
-  // The page lint reads no class or style from a sentence that shows one, nor from data-class, and a > or < in a
-  // value, a script or a sample split over elements hides none of a tag's: each line of markup, with what it must find. A
-  // page with a template delimiter, or a tag that isn't plain, is read by the quotes alone, its text and data-class too.
-  {
-    const lines = [
-      [`<p data-class="nope-a">Don't write class="nope-b" or style="nope: c".</p>`, ""],
-      [`<title>class="nope-a"</title><textarea>class="nope-b"</textarea>`, ""],
-      [`<code><b>class="nope-a</b> <b class="nope-b">nope-c"</b></code>`, "nope-b"],
-      [`<p>Write class="flex<wbr>gap-4" on it. <span class="nope-a">x</span></p>`, "nope-a"],
-      [`<p>Write style="flex<!-- a -->gap-4". <span style="nope: c">x</span></p>`, "nope"],
-      [`<p class="nope-a <?= x ?> nope-b">x</p>`, "nope-a nope-b"],
-      [`<p style="content: '</a>'; nope: c">x</p><p class="[&>p]:x nope-a [&<q]:y">x</p>`, "nope-a nope"],
-      [`<li <?php if ($a->b): ?> class="nope-a" <?php endif; ?>>x</li><li <%= a %> class="nope-b" <%= b %>>x</li><p @if(a > b) class="nope-c" @endif>x</p>`, "nope-a nope-b nope-c"],
-      [`<div <?= $a ?> data-tip="<b>x</b>" class="nope-a" style="nope: c">x</div>`, "nope-a nope"],
-      [`<a href="<%= item["url"] %>" class="nope-a" style="nope: c">x</a>`, "nope-a nope"],
-      [`<a href="@Url("a", b > c)" class="nope-a">x</a><p \${a > b} class="nope-b" title="<b>x</b>" style="nope: c">x</p>`, "nope-a nope-b nope"],
-      [`<a href='x['a > b']' class="nope-a">x</a>`, "nope-a"],
-      [`<li [% IF a > b %] class="nope-a" data-h="<b>x</b>" style="nope: c">x</li>`, "nope-a nope"],
-      [`<a title="[% x(" a > b ") %]" class="nope-a">x</a>`, "nope-a"],
-      [`<?php $a = 1; ?><p data-class="nope-b">class="nope-a"</p>`, "nope-a nope-b"],
-      [`<svg><title><tspan class="nope-a">x</tspan></title></svg>`, "nope-a"],
-      [`<p>a > b, class="nope-a"</p><p title='never closed><b class="nope-b">x</b>`, "nope-b"],
-      [`<i title="a > b" class="nope-a" style="nope: c"></i>`, "nope-a nope"],
-      [`<div data-x='a > b' class="nope-a" title="<b>x</b>" style="nope: c">x</div>`, "nope-a nope"],
-      [`<script>x = 'class="nope-a"';</script>`, "nope-a"],
-      [`<button title="a > b">x</button><p>Write class="nope-a".</p>`, ""],
-      [`<button title="a > b" class="nope-a">x</button><p title="class='nope-b' > y" class='nope-c btn'>x</p>`, "nope-a nope-b nope-c"],
-      [`<b title=it's class="nope-a"></b>`, "nope-a"],
-      [`<script>for (; i<n; i++) x = a > b ? 'class="nope-a"' : 1; // don't</script><div data-x='a > b' class="nope-b">x</div>`, "nope-a nope-b"],
-      [`<p>İİİİİİİİİİİİ</p><script>x = 1;</script><div class="nope-a" data-h="<b>x</b>">x</div>`, "nope-a"],
-      [`<div <%= attrs %> class="nope-a" data-h="<b>x</b>">x</div><p {{#if a > b}} class="nope-b">x</p>`, "nope-a nope-b"],
-      [`<a data-a="<i>x</i>"class="nope-a" data-b="<b>y</b>">x</a>`, "nope-a"],
-    ];
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `import { pageLint } from ${JSON.stringify(pathToFileURL(join(root, "packages/tools/src/lint.mjs")).href)};
-      process.stdout.write(JSON.stringify(${JSON.stringify(lines.map(([l]) => l))}.map((text) => pageLint([{ file: "p", text }]).problems.flatMap((p) => /^p: class (nope-\\w) |^p: style sets (nope),/.exec(p)?.slice(1).filter(Boolean) || []).join(" "))));`], { cwd: root, encoding: "utf8" });
-    let got = [];
-    try { got = JSON.parse(r.stdout); } catch { errors.push(`packages/tools/src/lint.mjs: pageLint couldn't run on a line of markup (${/^\w*Error: .*/m.exec(r.stderr)?.[0]}). Fix: packages/tools/src/lint.browser.mjs.`); }
-    got.forEach((g, i) => { if (g !== lines[i][1]) errors.push(`packages/tools/src/lint.mjs: pageLint finds "${g}" in ${lines[i][0]}, not "${lines[i][1]}". Fix: valuesOf in packages/tools/src/lint.browser.mjs.`); });
-  }
   // A folder where the purge's stylesheet goes exits 2 with one line.
   {
     const r = spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/tools/src"), join(root, "packages/tools/fixtures/lint/good.html")], { encoding: "utf8" });
@@ -365,15 +326,6 @@ export const BREAKS = [
   ["lint that crashes on a missing path", "packages/tools/src/lint.mjs", (s) => s.replace("const missing = paths.filter((p) => !existsSync(p));", "const missing = [];"), "not 2 with one line"],
   ["lint that takes a manifest of any shape", "packages/tools/src/lint.mjs", (s) => s.replace("if (!shaped(HOLDS[n], d))", "if (false)"), "with a classes.manifest.json it can't read it exits 1"],
   ["find that takes a manifest of any shape", "packages/tools/src/cli.mjs", (s) => s.replace("throw new Error(\"it doesn't hold what the lookup reads\");", "rows = null;"), "nowind find with the manifest {} exits"],
-  ["page lint that reads a sentence as markup", "packages/tools/src/lint.browser.mjs", (s) => s.replace("spans.push([from, to]);", ";"), 'pageLint finds "nope-b nope" in <p data-class'],
-  ["page lint that skips past a sentence's value", "packages/tools/src/lint.browser.mjs", (s) => s.replace("=(?=(${quoted}))`", "=(${quoted})`"), 'in <code><b>class="nope-a</b>'],
-  ["page lint that reads a page with template code as HTML", "packages/tools/src/lint.browser.mjs", (s) => s.replace("if (TEMPLATE.test(html)) return null;", ""), 'in <?php $a = 1;'],
-  ["page lint that misses template code in a tag", "packages/tools/src/lint.browser.mjs", (s) => s.replace("return plain ? spans : null;", "return spans;"), 'in <a href="@Url('],
-  ["page lint that misses a bracket a tag leaves open", "packages/tools/src/lint.browser.mjs", (s) => s.replace(" && count(src, /[([{]/g) === count(src, /[)\\]}]/g)", ""), 'in <a title="[% x('],
-  ["page lint that drops what follows a tag it can't read", "packages/tools/src/lint.browser.mjs", (s) => s.replace("&& !/<[a-zA-Z]/.test(html.slice(from, to))", ""), "in <p>a > b,"],
-  ["page lint that drops a script's strings as text", "packages/tools/src/lint.browser.mjs", (s) => s.replace('if ((!raw || raw === "text") &&', "if ("), 'in <script>x = '],
-  ["page lint that reads classes from the rewritten page", "packages/tools/src/lint.browser.mjs", (s) => s.replace("written.push([body, textSpans(body)]);", "").replace("raw.push([file, expandRecipes(body)]);", "raw.push([file, expandRecipes(body)]); written.push([srcs.at(-1)[1], textSpans(srcs.at(-1)[1])]);"), 'in <button title="a > b">'],
-  ["page lint that reads data-class as class", "packages/tools/src/lint.browser.mjs", (s) => s.replace("(?<![\\\\w-])${name}=", "${name}="), 'pageLint finds "nope-a" in <p data-class'],
   ["lint that loses its place after a letter lower case makes two", "packages/tools/src/lint.browser.mjs", (s) => s.replace('html.slice(at).search(new RegExp(`</${tag}`, "i"))', "html.toLowerCase().indexOf(`</${tag}`, at) - at"), "the docs and CLI readings of"],
   ["purge that crashes on a folder for a stylesheet", "packages/tools/src/purge.mjs", (s) => s.replace("if (statSync(cssFile).isDirectory())", "if (false)"), "a folder named as the stylesheet exits 1"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs and CLI readings of"],
