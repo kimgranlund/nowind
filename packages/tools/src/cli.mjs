@@ -17,15 +17,26 @@ const USAGE = `usage: nowind <command>
   nowind find <name…> [--json]               what a class, recipe or token is, or the names that hold a text
 
 nowind lint and nowind purge take every option of nowind-lint and nowind-purge.
-Exit codes: 0 fine; 1 findings, or for find a name you can't write as it is; 2 bad usage or nothing to read.`;
+Exit codes: 0 fine; 1 findings, or for find a name you can't write as it is; 2 bad usage, nothing to read or Nowind's data not found or unreadable.`;
 
 // A data file: beside this copy (nowind-ui's dist), in the repository (packages/core), or in an installed @nowind-ui/core.
-function data(path) {
+function data(path, parse = (text) => text) {
   const name = path.split("/").pop(), repo = path.startsWith("manifests/") ? `generated/${name}` : `dist/${name}`;
   const installed = () => { try { return join(dirname(createRequire(import.meta.url).resolve("@nowind-ui/core/package.json")), "dist", path); } catch { return null; } };
   const file = [join(here, "..", path), join(here, "../../core", repo), installed()].find((p) => p && existsSync(p));
   if (!file) throw new Error(`nowind find: can't find ${path} beside ${here}, or in @nowind-ui/core`);
-  return readFileSync(file, "utf8");
+  try { return parse(readFileSync(file, "utf8")); } catch (e) { throw new Error(`nowind find: can't read Nowind's ${file} (${e.message.split("\n")[0]}). Fix: install the package again.`); }
+}
+// A manifest, parsed, and its list of rows (each with these keys as text): valid JSON of another shape is as unreadable as
+// a broken file.
+function manifest(name, list, keys) {
+  return data(`manifests/${name}`, (text) => {
+    const d = JSON.parse(text);
+    let rows = null;
+    try { rows = list(d); } catch { /* another shape */ }
+    if (!Array.isArray(rows) || !rows.length || !rows.every((r) => keys.every((k) => typeof r?.[k] === "string"))) throw new Error("it doesn't hold what the lookup reads");
+    return d;
+  });
 }
 
 // A token's value on one line: a font's faces and an easing's points are lists, and a shadow's layers are left to the
@@ -64,8 +75,15 @@ function main([command, ...args]) {
     if (names.includes("--help") || names.includes("-h")) { console.log(USAGE); return 0; }
     if (!names.length) { console.error("usage: nowind find <name…> [--json]"); return 2; }
     let all;
-    const json = (f) => JSON.parse(data(`manifests/${f}`));
-    try { all = { classes: json("classes.manifest.json"), manifest: json("nowind.manifest.json"), recipes: json("nowind.recipes.manifest.json"), tokens: json("tokens.registry.json"), css: data("nowind.all.min.css") }; } catch (e) { console.error(e.message); return 2; }
+    try {
+      all = {
+        classes: manifest("classes.manifest.json", (d) => d.classes, ["class", "declares"]),
+        manifest: manifest("nowind.manifest.json", (d) => d.retired.classes && d.tailwind.omitted, ["match"]),
+        recipes: manifest("nowind.recipes.manifest.json", (d) => d.classes, ["class", "recipe"]),
+        tokens: manifest("tokens.registry.json", (d) => d.tokens, ["token"]),
+        css: data("nowind.all.min.css"),
+      };
+    } catch (e) { console.error(e.message); return 2; }
     const found = names.map((n) => find(n, all));
     console.log(args.includes("--json") ? JSON.stringify(found, null, 2) : found.map(print).join("\n\n"));
     return found.every(usable) ? 0 : 1;

@@ -8,7 +8,7 @@
 //                                                              behaviour and defaults audits the docs' examples pass
 //
 // Exit codes: 0 no findings, 1 findings, 2 bad usage, a path that doesn't exist, paths that hold no
-// file to check or Nowind's data not found.
+// file to check or Nowind's data not found or unreadable.
 //
 // Files are .html, .htm, .jsx, .tsx, .js and .mjs (a folder is searched for them, skipping node_modules and dot
 // folders). It reports, as file:line: [rule] message, and exits 1 on any:
@@ -46,12 +46,24 @@ const find = (beside, repo, pkg) => {
   if (!p) throw new Error(`nowind-lint: can't find Nowind's ${beside.split("/").pop()} under ${dirname(here)} or in @nowind-ui/core; nothing checked. Fix: run the lint of an installed nowind-ui, or install @nowind-ui/core.`);
   return p;
 };
+// What each manifest must hold for the rules to read it: valid JSON of another shape is as unreadable as a broken file.
+const rows = (d, key) => d.classes.length > 0 && d.classes.every((c) => typeof c.class === "string" && typeof c[key] === "string");
+const HOLDS = {
+  "classes.manifest.json": (d) => rows(d, "declares"),
+  "nowind.manifest.json": (d) => Array.isArray(d.packs.roles),
+  "nowind.recipes.manifest.json": (d) => rows(d, "recipe"),
+};
+const shaped = (holds, d) => { try { return holds(d); } catch { return false; } };
 function readData() {
-  const json = (n) => {
-    const p = find(`../manifests/${n}`, `../../core/generated/${n}`, `dist/manifests/${n}`);
-    try { return JSON.parse(readFileSync(p, "utf8")); } catch (e) { throw new Error(`nowind-lint: can't read Nowind's ${p} (${e.message.split("\n")[0]}); nothing checked. Fix: install the package again.`); }
+  const read = (p, parse) => {
+    try { return parse(readFileSync(p, "utf8")); } catch (e) { throw new Error(`nowind-lint: can't read Nowind's ${p} (${e.message.split("\n")[0]}); nothing checked. Fix: install the package again.`); }
   };
-  const sheet = (f) => readFileSync(find(`../${f}`, `../../core/dist/${f}`, `dist/${f}`), "utf8");
+  const json = (n) => read(find(`../manifests/${n}`, `../../core/generated/${n}`, `dist/manifests/${n}`), (text) => {
+    const d = JSON.parse(text);
+    if (!shaped(HOLDS[n], d)) throw new Error("it doesn't hold what the lint reads");
+    return d;
+  });
+  const sheet = (f) => read(find(`../${f}`, `../../core/dist/${f}`, `dist/${f}`), (text) => text);
   return { classes: json("classes.manifest.json"), manifest: json("nowind.manifest.json"), recipes: json("nowind.recipes.manifest.json"),
     css: sheet("nowind.min.css"), roles: sheet("nowind.roles.min.css") };
 }

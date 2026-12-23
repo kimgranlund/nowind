@@ -192,15 +192,16 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     } catch (e) { errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge couldn't run (${e.message.split("\n")[0]}).`); }
   }
   // 10. The changelog page's reader (read_releases, apps/docs/build/templates.mjs): an indented line goes on with the
-  // bullet above it, an indented bullet nests under it, and a bullet's bold name is escaped and shows code as code.
+  // bullet above it, an indented bullet nests under it, and a bullet's bold name is escaped and shows code as code,
+  // an asterisk in it included. A bold that never closes is read as text, at once: a build that waits on it hangs a release.
   {
-    const text = "# Changelog\n\n## 1.0.0 (2026-01-01)\n\nIntro.\n\n- **The `a` <b>\n  name.** one\n  two\n  - three\n    four\n- five\n";
+    const text = "# Changelog\n\n## 1.0.0 (2026-01-01)\n\nIntro.\n\n- **The `a` <b>\n  name.** one\n  two\n  - three\n    four\n- five\n- **`p-*` and `m-*`:** six **`q-*`**\n- **A ` b.** c\n- **Open " + "`a` ".repeat(60) + "\n";
     const probe = `import { read_releases } from ${JSON.stringify(join(root, "apps", "docs", "build", "templates.mjs"))}; console.log(JSON.stringify(read_releases(${JSON.stringify(text)})));`;
-    const want = JSON.stringify([["1.0.0", "2026-01-01", true, ["Intro."], [[null, [["The <code>a</code> &lt;b&gt; name.", "One two", ["three four"]], [null, "five", []]]]]]]);
+    const want = JSON.stringify([["1.0.0", "2026-01-01", true, ["Intro."], [[null, [["The <code>a</code> &lt;b&gt; name.", "One two", ["three four"]], [null, "five", []], ["<code>p-*</code> and <code>m-*</code>", "Six <strong><code>q-*</code></strong>", []], ["A ` b.", "C", []], [null, `**Open ${"<code>a</code> ".repeat(60).trim()}`, []]]]]]]);
     try {
-      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe" }).trim();
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe", timeout: 20000 }).trim();
       if (got !== want) errors.push(`apps/docs/build/templates.mjs: read_releases reads a wrapped and a nested bullet as ${got}, not ${want}, so the changelog page misplaces them. Fix: read_releases.`);
-    } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
+    } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${e.code === "ETIMEDOUT" ? "stopped after 20 seconds: a pattern that tries every reading of a bold that never closes" : (e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
   // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
@@ -235,7 +236,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
           errors.push(`${where}: the page lint finds${c ? " again" : ""}: ${p.slice(0, 260)} Or, for a choice made on purpose, add it with its reason to CHOICES in tooling/checks/apps.mjs.`);
         }
       }
-      for (const c of CHOICES.filter((x) => !all.includes(x))) errors.push(`apps/docs/index.html: the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES in tooling/checks/apps.mjs.`);
+      for (const c of CHOICES.filter((x) => !all.includes(x))) errors.push(`tooling/checks/apps.mjs: on the home page (apps/docs/index.html) and the chrome, the page lint no longer finds "${c[0]}" (${c[2]}). Fix: take it out of CHOICES.`);
     } catch (e) { errors.push(`apps/docs/index.html: the page lint couldn't run on it or the chrome (${e.message.split("\n")[0]}). Fix: packages/tools/src/lint.mjs.`); }
     finally { rmSync(dir, { recursive: true, force: true }); }
   }
@@ -248,6 +249,8 @@ export const BREAKS = [
   ["site map's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace(/(<a [^>]*aria-current="page"[^>]*class=")inline-flex/, "$1hover:bg-accent-1-4 inline-flex"), "components.html's chrome: the page lint finds: <a> tints its fill"],
   ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
   ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
+  ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
+  ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],

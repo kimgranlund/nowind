@@ -16,7 +16,8 @@
 // the element defaults stay whole. @keyframes, @property, @font-face and the @layer order statements are kept as they
 // are; an @scope is kept when its root's classes are used; any other block whose rules are all dropped goes too.
 //
-// Exit codes: 0 done, 2 bad usage, a path that doesn't exist or content that holds no file to read (nothing is written).
+// Exit codes: 0 done, 2 bad usage, a path that doesn't exist, a folder for the stylesheet or content that
+// holds no file to read (nothing is written).
 //
 // --tokens also drops every custom property (theme token) no kept rule reads, following var() through tokens that read
 // other tokens. A token the content names (`var(--accent-1-9)` in your own CSS or a style attribute, `--x` in a script)
@@ -114,6 +115,7 @@ if (isMain) {
     const missing = [cssFile, ...content].filter((p) => !existsSync(p));
     if (missing.length) { console.error(`purge: no such file or folder: ${missing.join(", ")}`); process.exit(2); }
     const found = content.map((c) => files(c)), empty = content.filter((c, i) => !found[i].length);
+    if (statSync(cssFile).isDirectory()) { console.error(`purge: ${cssFile} is a folder, not a stylesheet; nothing written. Name the stylesheet first, then the files or folders your classes are in`); process.exit(2); }
     const css = readFileSync(cssFile, "utf8"), texts = found.flat().map((f) => readFileSync(f, "utf8")), n = texts.length;
     if (!n) { console.error(`purge: no content file read from ${content.join(", ")}; nothing written. Name the files or folders your classes are in (folders are searched for ${[...EXT].join(" ")}; a file named directly is always read)`); process.exit(2); }
     if (empty.length) console.error(`purge: no content file in ${empty.join(", ")}; classes used only there are dropped`);

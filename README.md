@@ -544,7 +544,7 @@ Nowind's own examples are held to a set of contracts: one size for each kind of 
 npx -p nowind-ui nowind-lint --page page.html   # or -p @nowind-ui/tools; no clone needed
 ```
 
-It needs Node 18 or later and nothing else; inside a clone, `node apps/docs/build/templates.mjs --lint-file page.html` runs the same function (`pageLint`). It exits 0 with no findings, 1 on a finding and 2 on bad usage, a path that doesn't exist, paths with no file to check or Nowind's data not found, and every fix names a file the package ships (`nowind-ui/manifests/…`).
+It needs Node 18 or later and nothing else; inside a clone, `node apps/docs/build/templates.mjs --lint-file page.html` runs the same function (`pageLint`). It exits 0 with no findings, 1 on a finding and 2 on bad usage, a path that doesn't exist, paths with no file to check or Nowind's data not found or unreadable, and every fix names a file the package ships (`nowind-ui/manifests/…`).
 
 It reads the page's classes only (no browser). It treats each button, field, label and table header as carrying its element default, and expands the recipes into their stacks, then lets your own utilities override both as the cascade does. Each finding names the element, the rule and the fix. Notes, which don't fail the run, name what a partly styled button or field takes from the element defaults: a `<button class="h-8">` with no padding class gets the default padding. It skips the two rules that bind only Nowind's examples: you may use role classes and physical sides.
 
