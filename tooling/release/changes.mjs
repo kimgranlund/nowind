@@ -13,7 +13,7 @@ const read = (root, f) => readFileSync(join(root, f), "utf8");
 // What is wrong with the entries, or with a CHANGELOG.md that still collects them.
 export function changeErrors(root) {
   const errors = [];
-  if (/^#+\s*\[?unreleased\b/im.test(read(root, "CHANGELOG.md"))) errors.push(`CHANGELOG.md: has an Unreleased section, which every PR would edit. Fix: move its entries to a file of their own in ${CHANGES}/ (${CHANGES}/README.md).`);
+  if (/^##[ \t].*\bunreleased\b/im.test(read(root, "CHANGELOG.md"))) errors.push(`CHANGELOG.md: has an Unreleased section, which every PR would edit. Fix: move its entries to a file of their own in ${CHANGES}/ (${CHANGES}/README.md).`);
   for (const f of changeFiles(root)) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(f.slice(CHANGES.length + 1))) { errors.push(`${f}: not an entry file's name. Fix: lower-case words joined with hyphens, then .md.`); continue; }
     if (!statSync(join(root, f)).isFile()) { errors.push(`${f}: a folder, not an entry file. Fix: move its entries to files of their own in ${CHANGES}/.`); continue; }

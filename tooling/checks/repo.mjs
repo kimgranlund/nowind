@@ -378,7 +378,7 @@ export function check(root, { twice = false, fresh = true } = {}) {
       execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe" });
       const got = readFileSync(join(tmp, "CHANGELOG.md"), "utf8"), left = readdirSync(join(tmp, "changes")).join(" ");
       if (got !== "# Changelog\n\n## 1.1.0 (2026-02-02)\n\n- **A.** a\n- **B.** b\n  more\n\n## 1.0.0 (2026-01-01)\n\n- **Old.** x\n" || left !== "README.md") errors.push(`tooling/release/changes.mjs: foldChanges writes ${JSON.stringify(got.slice(0, 160))} and leaves ${left || "nothing"}, so a release's notes are wrong. Fix: foldChanges.`);
-      // An entry of the wrong shape, a folder, and an Unreleased section of any spelling each stop it with nothing written.
+      // An entry of the wrong shape, a folder, and an Unreleased section each stop it with nothing written.
       const kept = readFileSync(join(tmp, "CHANGELOG.md"), "utf8");
       const [entry, log] = [join(tmp, "changes", "c.md"), join(tmp, "CHANGELOG.md")];
       for (const [what, set] of [["an entry that isn't a bullet", () => writeFileSync(entry, "## Added\n")], ["a folder named as an entry", () => { rmSync(entry); mkdirSync(entry); }],
@@ -550,7 +550,7 @@ export const BREAKS = [
   ["an empty changelog entry", "changes/stray-entry.md", () => "\n", "changes/stray-entry.md: holds no entry"],
   ["a changelog entry a release would miss", "changes/Stray_Entry.txt", () => "- **New.** x\n", "changes/Stray_Entry.txt: not an entry file's name"],
   ["a release that folds in a malformed entry", "tooling/release/changes.mjs", (s) => s.replace("if (wrong.length)", "if (false)"), "with nothing written, on an entry that isn't a bullet"],
-  ["an Unreleased section the check doesn't see", "tooling/release/changes.mjs", (s) => s.replace("\\[?unreleased\\b/im", "Unreleased/m"), "with nothing written, on an Unreleased section"],
+  ["an Unreleased section the check doesn't see", "tooling/release/changes.mjs", (s) => s.replace("/^##[ \\t].*\\bunreleased\\b/im", "/^## Unreleased/m"), "with nothing written, on an Unreleased section"],
   ["a release that keeps the entry files", "tooling/release/changes.mjs", (s) => s.replace("  for (const f of files) rmSync(join(root, f));\n", ""), "tooling/release/changes.mjs: foldChanges writes"],
   ["a stopped release that leaves its changes staged", "tooling/release/restore.mjs", (s) => s.replace('git("reset", "-q", "--hard");', 'git("checkout", "--", ".");'), "tooling/release/restore.mjs: restore leaves"],
   ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],

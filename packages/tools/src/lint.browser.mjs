@@ -456,13 +456,13 @@ export function expandDefaults(html) {
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENTITIES[e.toLowerCase()] ?? m);
 
-// The tag events an HTML parser reports, in order: start(tag, attrs, selfClosing), end(tag) and data(text, raw). A
-// self-closing tag reports its start and then its end; script and style bodies are raw text.
+// The tag events an HTML parser reports, in order: start(tag, attrs, selfClosing), end(tag) and data(text, raw, at), at
+// being where the text starts. A self-closing tag reports its start and then its end; script and style bodies are raw text.
 function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {} }) {
   const re = /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\?[^>]*>|<\/([a-zA-Z][^\s/>]*)[^>]*>|<([a-zA-Z][^\s/>]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
   let at = 0, m;
   while ((m = re.exec(html))) {
-    if (m.index > at) text(html.slice(at, m.index), false);
+    if (m.index > at) text(html.slice(at, m.index), false, at);
     at = re.lastIndex;
     if (m[1]) { end(m[1].toLowerCase()); continue; }
     if (!m[2]) continue;
@@ -473,13 +473,13 @@ function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {
     if (tag === "script" || tag === "style") {
       const e = html.toLowerCase().indexOf(`</${tag}`, at);
       const stop = e < 0 ? html.length : e;
-      text(html.slice(at, stop), true);
+      text(html.slice(at, stop), true, at);
       re.lastIndex = at = stop;
       continue;
     }
     if (m[4]) end(tag);
   }
-  if (at < html.length) text(html.slice(at), false);
+  if (at < html.length) text(html.slice(at), false, at);
 }
 
 // The docs lint reads a page as the HTML5 tokenizer does: an attribute name may hold a quote, so a broken attribute
@@ -769,10 +769,13 @@ export function linkedPacks(text) {
   return new Set(PACKS.filter((k) => linkRe(k).test(text)));
 }
 
-// The values of one attribute (class, style) in a page's start tags, scripts' markup included. Text that shows markup
-// (class="…" in a sentence) is no attribute, and neither is data-class. A tag whose quotes don't pair is read to its first >.
-const TAGS = /<[a-zA-Z](?:"[^"]*"|'[^']*'|[^"'>])*>|<[a-zA-Z][^>]*>/g;
-const valuesOf = (html, name) => [...html.matchAll(TAGS)].flatMap(([tag]) => [...tag.matchAll(new RegExp(`(?<![\\w-])${name}="([^"]*)"`, "g"))].map((m) => m[1]));
+// The values of one attribute (class, style) in a page, less those a sentence shows (class="…" in text) and data-class.
+// Only text with no angle bracket is left out: with one, it may be the rest of a tag too broken to read, and it stays.
+function valuesOf(html, name) {
+  let out = "", from = 0;
+  walkHtml(html, { data(t, raw, at) { if (!raw && !/[<>]/.test(t)) { out += html.slice(from, at); from = at + t.length; } } });
+  return [...(out + html.slice(from)).matchAll(new RegExp(`(?<![\\w-])${name}="([^"]*)"`, "g"))].map((m) => m[1]);
+}
 
 // One example's markup rules: accessible names, labels, alignment, rhythm, padding, icon cells, state and the small
 // control's place, each line "where: problem. Fix: …". With examples, also the physical classes and role classes the

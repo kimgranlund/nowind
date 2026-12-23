@@ -17,7 +17,7 @@ const USAGE = `usage: nowind <command>
   nowind find <name…> [--json]               what a class, recipe or token is, or the names that hold a text
 
 nowind lint and nowind purge take every option of nowind-lint and nowind-purge.
-Exit codes: 0 fine; 1 findings, or for find a name you can't write as it is; 2 bad usage or nothing to read.`;
+Exit codes: 0 fine; 1 findings, or for find a name you can't write as it is; 2 bad usage, nothing to read or Nowind's data not found or unreadable.`;
 
 // A data file: beside this copy (nowind-ui's dist), in the repository (packages/core), or in an installed @nowind-ui/core.
 function data(path, parse = (text) => text) {

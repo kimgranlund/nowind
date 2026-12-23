@@ -16,7 +16,8 @@
 // the element defaults stay whole. @keyframes, @property, @font-face and the @layer order statements are kept as they
 // are; an @scope is kept when its root's classes are used; any other block whose rules are all dropped goes too.
 //
-// Exit codes: 0 done, 2 bad usage, a path that doesn't exist or content that holds no file to read (nothing is written).
+// Exit codes: 0 done, 2 bad usage, a path that doesn't exist, a folder for the stylesheet or content that
+// holds no file to read (nothing is written).
 //
 // --tokens also drops every custom property (theme token) no kept rule reads, following var() through tokens that read
 // other tokens. A token the content names (`var(--accent-1-9)` in your own CSS or a style attribute, `--x` in a script)
