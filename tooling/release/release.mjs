@@ -3,7 +3,8 @@
 //
 // Usage: node tooling/release/release.mjs <version> --reviewed
 //        node tooling/release/release.mjs <version> --dry-run   the version step and the build in a copy of the sources:
-//          prints copy: <dir> and a would commit: <path> line per source it changes; no gate runs, nothing is written here
+//          prints copy: <dir>, a would commit: <path> line per source it changes and a would delete: <path> line per entry
+//          file it folds in; no gate runs, nothing is written here
 //   1. First review the changes since the last tag: run /code-review in Claude Code on that range (this script prints
 //      it when run without --reviewed). --reviewed says the review is done and its findings are fixed.
 //   2. The script then: checks the tree is clean and on main, and the version is newer than the last tag; puts the
@@ -38,7 +39,7 @@ if (!newer(version, last)) fail(`${version} is not newer than the last release, 
 if (git("tag", "-l", `v${version}`)) fail(`the tag v${version} already exists`);
 
 // The version step, applied to the tree at: folds the entries in changes/ into the changelog under the version, moves the CDN
-// links (README.md, every package README and the landing page), stamps "since" in the docs data and the contracts,
+// links (README.md, every package README, llms.txt and the landing page), stamps "since" in the docs data and the contracts,
 // and sets every package's version and its ranges on the others.
 function versionStep(at) {
   const today = new Date();

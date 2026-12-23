@@ -114,6 +114,7 @@ if (isMain) {
     const missing = [cssFile, ...content].filter((p) => !existsSync(p));
     if (missing.length) { console.error(`purge: no such file or folder: ${missing.join(", ")}`); process.exit(2); }
     const found = content.map((c) => files(c)), empty = content.filter((c, i) => !found[i].length);
+    if (statSync(cssFile).isDirectory()) { console.error(`purge: ${cssFile} is a folder, not a stylesheet; nothing written. Name the stylesheet first, then the files or folders your classes are in`); process.exit(2); }
     const css = readFileSync(cssFile, "utf8"), texts = found.flat().map((f) => readFileSync(f, "utf8")), n = texts.length;
     if (!n) { console.error(`purge: no content file read from ${content.join(", ")}; nothing written. Name the files or folders your classes are in (folders are searched for ${[...EXT].join(" ")}; a file named directly is always read)`); process.exit(2); }
     if (empty.length) console.error(`purge: no content file in ${empty.join(", ")}; classes used only there are dropped`);

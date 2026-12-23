@@ -769,6 +769,11 @@ export function linkedPacks(text) {
   return new Set(PACKS.filter((k) => linkRe(k).test(text)));
 }
 
+// The values of one attribute (class, style) in a page's start tags, scripts' markup included. Text that shows markup
+// (class="…" in a sentence) is no attribute, and neither is data-class. A tag whose quotes don't pair is read to its first >.
+const TAGS = /<[a-zA-Z](?:"[^"]*"|'[^']*'|[^"'>])*>|<[a-zA-Z][^>]*>/g;
+const valuesOf = (html, name) => [...html.matchAll(TAGS)].flatMap(([tag]) => [...tag.matchAll(new RegExp(`(?<![\\w-])${name}="([^"]*)"`, "g"))].map((m) => m[1]));
+
 // One example's markup rules: accessible names, labels, alignment, rhythm, padding, icon cells, state and the small
 // control's place, each line "where: problem. Fix: …". With examples, also the physical classes and role classes the
 // examples may not use (an author's page may).
@@ -1155,7 +1160,7 @@ export function pageLint(pages) {
   errors.push(...paintAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${PAINT_FIX} ${lab}`));
   errors.push(...behaviourAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${BEHAVIOUR_FIX} ${lab}`));
   for (const [w, h] of srcs) {
-    for (const t of [...new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1])))].sort()) {
+    for (const t of [...new Set(valuesOf(h, "class").flatMap(split))].sort()) {
       const pk = classHome(t);
       if (pk === null || (pk && linked[w].has(pk))) continue;
       if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
@@ -1165,8 +1170,8 @@ export function pageLint(pages) {
   const dataProps = new Set([...[...classData().defined].join(" ").matchAll(/\(--([\w-]+)\)/g)].map((m) => m[1]));
   const allowed = [...dataProps].sort().map((d) => "--" + d).join(", ");
   for (const [w, h] of srcs) {
-    for (const st of h.matchAll(/style="([^"]*)"/g)) {
-      for (const decl of st[1].split(";").map((d) => d.trim()).filter(Boolean)) {
+    for (const st of valuesOf(h, "style")) {
+      for (const decl of st.split(";").map((d) => d.trim()).filter(Boolean)) {
         const name = decl.split(":")[0].trim();
         if (!name.startsWith("--") || !dataProps.has(name.slice(2)))
           errors.push(`${w}: style sets ${name}, but an example's style may hold only the data properties the utilities read (${allowed}). Fix: a class for the look, a data property for where a mark sits.`);

@@ -303,7 +303,7 @@ const agents = (dir) => ({
   examples: Object.fromEntries(examples),
   rules,
   find: { command: `npx -p nowind-ui@${VERSION} nowind find btn --json`, module: "import { find } from \"nowind-ui/find\"", exit: { 0: "every name can be written as it is", 1: "one can't: removed, left out, under a variant Nowind doesn't ship, part of a name, or no name at all", 2: "bad usage" } },
-  check: { command: `npx -p nowind-ui@${VERSION} nowind-lint --page page.html`, module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage, a missing path, paths with no file to check or Nowind's data not found" } },
+  check: { command: `npx -p nowind-ui@${VERSION} nowind-lint --page page.html`, module: "import { pageLint } from \"nowind-ui/lint\"", exit: { 0: "no findings", 1: "findings", 2: "bad usage, a missing path, paths with no file to check or Nowind's data not found or unreadable" } },
   docs: SITE + "site/",
 });
 const llms = (dir) => `# Nowind ${VERSION}
@@ -342,7 +342,7 @@ ${rules.map((r) => `- ${r}`).join("\n")}
 
 ## Check
 
-\`npx -p nowind-ui@${VERSION} nowind-lint --page page.html\` runs every rule Nowind's own examples pass. Exit 0: no findings; 1: findings, each with its fix; 2: bad usage, a missing path, paths with no file to check or Nowind's data not found.
+\`npx -p nowind-ui@${VERSION} nowind-lint --page page.html\` runs every rule Nowind's own examples pass. Exit 0: no findings; 1: findings, each with its fix; 2: bad usage, a missing path, paths with no file to check or Nowind's data not found or unreadable.
 
 Docs: ${SITE}site/
 `;
