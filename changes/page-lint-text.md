@@ -1,2 +1,2 @@
-- **`nowind-lint --page` no longer reads a sentence as markup.** Text that shows markup (`class="…"` or `style="…"`) and a `data-class` attribute had been reported as classes the bundle doesn't define, or styles the page may not set.
+- **`nowind-lint --page` no longer reads a sentence as markup.** Text that shows markup (`class="…"` or `style="…"`) and a `data-class` attribute had been reported as classes the bundle doesn't define, or styles the page may not set. A page that holds a PHP, ERB or Handlebars delimiter, or a start tag that isn't plain HTML, is read as before.
 - **`nowind-lint` keeps its place after a script on a page with `İ`.** Each one before a script or style had shifted the reading by a letter, so the tags after it could be missed.
