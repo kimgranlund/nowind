@@ -684,7 +684,7 @@ export function docs_home() {
         ["patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."],
         ["blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."],
     ];
-  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph ${i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">${t}</span>
               <span class="text-base fg-neutral-11">${d}</span>
@@ -968,7 +968,7 @@ ${rows_html.join("\n")}
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
         </div>`;
-  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">${title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">${rows.length}</span>
             </a>`).join("\n");
   const groups = section("groups", "Groups", `<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1537,7 +1537,7 @@ export function kind_index(items, prefix, name, intro) {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(items.map((x) => x["group"]))]) {
-    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${x["icon"]} fg-accent-1-11"></i><span>${x["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${x["summary"]}</span>
             </a>`).join("\n");
@@ -1567,7 +1567,7 @@ export function components_index() {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(COMPONENTS.map((c) => c["group"]))]) {
-    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 hover:bg-accent-1-4 no-underline fg-neutral-12 transition-colors">
+    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${c["icon"]} fg-accent-1-11"></i><span>${c["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${c["summary"]}</span>
             </a>`).join("\n");
