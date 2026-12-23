@@ -4,7 +4,7 @@
 
 The A2UI runtime for [Nowind](https://kimgranlund.github.io/nowind/): a `Surface` takes A2UI messages, checks them against the catalog, draws each component from its Nowind contract, writes bound fields back to the data model and sends actions. It ships with its catalog and the components manifest, and installs `@nowind-ui/components` and `@nowind-ui/catalogs`, which they come from. It was `nowind-a2ui` until 0.47.0.
 
-**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.3/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.3/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
+**Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.4/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.4/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
 The runtime draws Nowind classes, so the page needs Nowind's CSS: install `nowind-ui` (or `@nowind-ui/core`, its optional peer) beside it, or link the stylesheet from the CDN.
 
@@ -22,7 +22,7 @@ const surface = new Surface(document.querySelector("#app"), lib, { onAction: (a)
 Or from the CDN, with no install:
 
 ```js
-import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.3/dist/js/a2ui.bundle.js";
+import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.4/dist/js/a2ui.bundle.js";
 ```
 
 | Import | File |
@@ -42,7 +42,7 @@ import { loadCatalog, Surface } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2
 `bridge(surface)` registers the surface with the page's model context ([WebMCP](https://webmachinelearning.github.io/webmcp/), `navigator.modelContext`) as four tools: `nowind_snapshot` (the components and the data model), `nowind_query` (components by id or type, or the data at a path), `nowind_act` (A2UI messages, or a press of a component's action, each checked against the catalog, and a data update against the surface's own path and root rules, before it applies, so a refused one reports `applied: false`; `dryRun` only checks) and `nowind_subscribe` (data edits, actions and errors since a cursor). It is opt-in, and does nothing in a browser without a model context. `dispose()` unregisters the tools.
 
 ```js
-import { bridge } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.3/dist/js/bridge.js";
+import { bridge } from "https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.6.4/dist/js/bridge.js";
 const tools = bridge(surface);  // or bridge(surface, { prefix: "orders_" })
 ```
 

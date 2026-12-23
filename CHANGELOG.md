@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.4 (2026-12-23)
+
+- **`nowind-lint` keeps its place after a script on a page with `İ`.** Each one before a script or style had shifted the reading by a letter, so the tags after it could be missed.
+
 ## 1.6.3 (2026-12-23)
 
 - **`nowind-lint` and `nowind find` say when they can't read Nowind's data.** A manifest that is valid JSON of another shape, or a stylesheet that is a folder, had stopped the lint with a stack trace, exit code 1 or a bare `EISDIR`; now each says in one line which file it can't read, and exits 2. `nowind-purge` does the same when its stylesheet is a folder.
