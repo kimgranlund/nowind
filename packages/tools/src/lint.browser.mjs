@@ -471,8 +471,9 @@ function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {
     if (attrs.type) attrs.type = attrs.type.toLowerCase();
     start(tag, attrs, Boolean(m[4]));
     if (tag === "script" || tag === "style") {
-      const e = html.toLowerCase().indexOf(`</${tag}`, at);
-      const stop = e < 0 ? html.length : e;
+      // Found in the page as it is: lower-cased, a letter such as İ is two, and every place after it shifts.
+      const e = html.slice(at).search(new RegExp(`</${tag}`, "i"));
+      const stop = e < 0 ? html.length : at + e;
       text(html.slice(at, stop), true);
       re.lastIndex = at = stop;
       continue;
@@ -768,6 +769,15 @@ const sortCp = (xs) => [...xs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 export function linkedPacks(text) {
   return new Set(PACKS.filter((k) => linkRe(k).test(text)));
 }
+
+// The values of one attribute (class, style) in a page, less those its text shows (class="…" in a sentence) and those of
+// a longer name (data-class). Text is a run between a > and a <. A run that ends in an open attribute value is kept, since
+// it is the rest of a tag whose values hold both (a='x > y' class="flex" b="<i>"), and so is a script, whose strings may
+// be markup: a doubt keeps a finding, and never drops one. A value never holds an end tag: that is text whose quotes sit in
+// two elements (<b>class="icon</b> <b>ph"</b>).
+const TEXT = /<script\b[\s\S]*?(?:<\/script|$)|(?<=^|>)[^<>]+(?=<|$)/gi;
+const OPEN_VALUE = /=\s*(?:"[^"]*|'[^']*|[^\s"']*)$/;
+const valuesOf = (html, name) => [...html.replace(TEXT, (run) => run[0] === "<" || OPEN_VALUE.test(run) ? run : "").matchAll(new RegExp(`(?<![\\w-])${name}="((?:(?!</[a-zA-Z])[^"])*)"`, "g"))].map((m) => m[1]);
 
 // One example's markup rules: accessible names, labels, alignment, rhythm, padding, icon cells, state and the small
 // control's place, each line "where: problem. Fix: …". With examples, also the physical classes and role classes the
@@ -1155,7 +1165,7 @@ export function pageLint(pages) {
   errors.push(...paintAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${PAINT_FIX} ${lab}`));
   errors.push(...behaviourAudit(srcs).map(([w, k, prob, lab]) => `${w}: ${k}: ${prob}. ${BEHAVIOUR_FIX} ${lab}`));
   for (const [w, h] of srcs) {
-    for (const t of [...new Set([...h.matchAll(/class="([^"]*)"/g)].flatMap((m) => split(m[1])))].sort()) {
+    for (const t of [...new Set(valuesOf(h, "class").flatMap(split))].sort()) {
       const pk = classHome(t);
       if (pk === null || (pk && linked[w].has(pk))) continue;
       if (pk) errors.push(`${w}: class ${t} is in the ${pk} pack, which this page doesn't link. Fix: link dist/nowind.${pk}.min.css after dist/nowind.min.css, or ${PACK_FIX[pk]}`);
@@ -1165,8 +1175,8 @@ export function pageLint(pages) {
   const dataProps = new Set([...[...classData().defined].join(" ").matchAll(/\(--([\w-]+)\)/g)].map((m) => m[1]));
   const allowed = [...dataProps].sort().map((d) => "--" + d).join(", ");
   for (const [w, h] of srcs) {
-    for (const st of h.matchAll(/style="([^"]*)"/g)) {
-      for (const decl of st[1].split(";").map((d) => d.trim()).filter(Boolean)) {
+    for (const st of valuesOf(h, "style")) {
+      for (const decl of st.split(";").map((d) => d.trim()).filter(Boolean)) {
         const name = decl.split(":")[0].trim();
         if (!name.startsWith("--") || !dataProps.has(name.slice(2)))
           errors.push(`${w}: style sets ${name}, but an example's style may hold only the data properties the utilities read (${allowed}). Fix: a class for the look, a data property for where a mark sits.`);
