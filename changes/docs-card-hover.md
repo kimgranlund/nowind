@@ -1,0 +1,1 @@
+- **The docs' link cards take the state layer on hover**, with their title in the accent, as the home page's link cards do.
