@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.5 (2026-12-24)
+
+- **Text field and Command palette tell a screen reader more.** A text field's help line is linked to its input, as its error already was, and a command palette's field names the active result as the arrow keys, the filter or a click move it (`aria-activedescendant`). In your own markup, give each result an id and name the active one.
+
 ## 1.6.4 (2026-12-23)
 
 - **`nowind-lint` keeps its place after a script on a page with `İ`.** Each one before a script or style had shifted the reading by a letter, so the tags after it could be missed.
