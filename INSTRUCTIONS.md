@@ -16,9 +16,9 @@ At most one re-plan per thread. After a second failed review or a second stall, 
 
 Gates before any PR (GitHub's gates check now reruns them on every PR): npm run build; node tooling/checks/check.mjs; node tooling/checks/check.mjs --self-test --force --since main. Put the last line of each in the PR body. tooling/checks/review.mjs is NOT RUN in the cloud (its Chromium fails); say so, never call it a pass.
 
-Merging: once a PR is open, turn on auto-merge (squash) and subscribe to it. GitHub merges when the gates and lane checks pass. Merge only through auto-merge, never directly: the ruleset lets admins bypass it, and threads act with my account. A push after a review needs the review again. I don't approve or merge PRs; the hold label is how I stop one. A PR open for 48 hours gets merged, closed or split. Every PR adds its changelog entry as a file in changes/ and updates the route's CONTEXT.md.
+Merging: once a PR is open, turn on auto-merge (squash) and subscribe to it. GitHub merges when the gates and lane checks pass. Merge only through auto-merge, never directly: the ruleset lets admins bypass it, and threads act with my account. A push after a review needs the review again. I don't approve or merge PRs; the hold label is how I stop one. A PR open for 48 hours gets merged, closed or split. Every PR adds its changelog entry as a file in changes/ and updates the route's CONTEXT.md or INDEX.md when a route, rule or file changes.
 
-Reviews: "review with <model> and merge if good" means: run the review on that model (the reviewer agent, or that model if I name another), check against AGENTS.md, set "Review: pass (<model>)" only on a pass, and let auto-merge do the rest. Report scoped-out gaps as follow-ups, not fixes.
+Reviews: "review with <model> and merge if good" means: run the review on that model (the reviewer agent, or that model if I name another), check against AGENTS.md, set "Review: pass (<model>) <sha>" only on a pass, and let auto-merge do the rest. Report scoped-out gaps as follow-ups, not fixes.
 
 Parallel work: at most 3 build threads at once, each on its own route. Two threads never edit the same files. A change to a shared contract (a component contract, the token lock, AGENTS.md rules, a schema) merges before anything builds on it. Before merging, merge main in and rerun the gates.
 
