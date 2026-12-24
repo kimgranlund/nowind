@@ -59,6 +59,23 @@ function combos(contract) {
   return out;
 }
 
+// The links between parts, in markup drawn on its own: every attribute that names an id finds it there, no id is used
+// twice, and a combobox whose list has a chosen option names it (aria-activedescendant), since focus stays in the field.
+const LINKS = /\s(for|list|popovertarget|commandfor|interestfor|aria-(?:controls|describedby|labelledby|activedescendant|owns|details|errormessage))="([^"]*)"/g;
+const OPENS_ELSEWHERE = new Set(["text-trigger"]);  // opens a popover the page draws, by the id it is given
+export function linkProblems(html) {
+  const problems = new Set(), ids = [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
+  for (const id of new Set(ids)) if (ids.filter((x) => x === id).length > 1) problems.add(`the id ${id} is used twice`);
+  for (const [, attr, value] of html.matchAll(LINKS)) for (const id of value.split(/\s+/)) if (!ids.includes(id)) problems.add(`${attr} names ${id || "nothing"}, an id nothing drawn has`);
+  for (const [field] of html.matchAll(/<input\b[^>]*\srole="combobox"[^>]*>/g)) {
+    const list = field.match(/\saria-controls="([^"]+)"/)?.[1], at = html.indexOf(` id="${list}"`);
+    const chosen = at < 0 ? null : html.slice(at, html.indexOf("</ul>", at)).match(/<li\b[^>]*\saria-selected="true"[^>]*>/)?.[0];
+    if (chosen && field.match(/\saria-activedescendant="([^"]+)"/)?.[1] !== chosen.match(/\sid="([^"]+)"/)?.[1]) problems.add("a combobox doesn't name its chosen option in aria-activedescendant");
+    else if (chosen && !/\sid="/.test(chosen)) problems.add("a combobox's chosen option has no id for aria-activedescendant");
+  }
+  return [...problems];
+}
+
 function sample(contract) {
   const p = {};
   for (const [k, d] of Object.entries(contract.props)) {
@@ -70,7 +87,7 @@ function sample(contract) {
     if (d.type === "items") p[k] = Array.from({ length: Math.max(3, ...Object.values(d.fields).map((f) => f.values?.length || 0)) }, (_, i) => `Item ${i + 1}`).map((label, i) => Object.fromEntries(Object.entries(d.fields).map(([f, fd]) =>
       [f, fd.type === "id" ? undefined : fd.type === "icon" ? "circle" : fd.type === "enum" ? fd.values[i % fd.values.length] : fd.type === "number" ? i + 1 : fd.type === "numbers" ? [i + 1, i + 2] : fd.type === "boolean" ? i === 0 : fd.type === "url" ? "#" : `${label} ${f}`])));
     if (d.type === "icon" && d.required) p[k] = "circle";
-    if (d.type === "children") p[k] = ['<p class="text-base">A child</p>'];
+    if (d.type === "children") p[k] = Array(contract.behaviour === "tabs" ? 2 : 1).fill('<p class="text-base">A child</p>');  // a panel per tab
     if (d.type === "number" && d.required) p[k] = 10;
     if (d.type === "url" && d.required) p[k] = "#";
   }
@@ -221,7 +238,11 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
       for (const n of kind === "blocks" ? tree : own) usedAll.add(n.component);
       for (const n of own) ownAll.add(n.component);
       const tag = { blocks: "block", widgets: "widget" }[kind] || "pattern";
-      try { fixtures.push(`<div data-${tag}="${item.id}${unit.size ? "-" + unit.size : ""}">${renderTree(tree, byId, { prefix: `${tag.slice(0, 2)}-${item.id}-${unit.size ? unit.size + "-" : ""}`, data })}</div>`); }
+      try {
+        const html = renderTree(tree, byId, { prefix: `${tag.slice(0, 2)}-${item.id}-${unit.size ? unit.size + "-" : ""}`, data });
+        for (const p of linkProblems(html)) errors.push(`${at}: ${p}. Fix: the id, or the attribute that names it.`);
+        fixtures.push(`<div data-${tag}="${item.id}${unit.size ? "-" + unit.size : ""}">${html}</div>`);
+      }
       catch (e) { errors.push(`${at}: doesn't render (${e.message}).`); }
     }
     // The components it uses match the ones its docs entry names.
@@ -342,6 +363,17 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
       const frame = (combo, html) => (contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
       for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${frame(combo, render(contract, { ...sample(contract), ...combo }))}</div>`);
       for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
+      // Links between parts: a help or error line has an id its field's aria-describedby names, and what is drawn (each
+      // example, each combination, the sample with each optional string) links only to ids it holds.
+      for (const part of parts(contract.root)) if (["help", "error"].includes(part.part)) {
+        const id = part.attrs?.id;
+        if (!id || !parts(contract.root).some((x) => (x.attrs?.["aria-describedby"] || "").includes(id))) errors.push(`${file}: the ${part.part} line isn't linked to its field, so a screen reader doesn't read it there. Fix: an id on it, named in the field's aria-describedby.`);
+      }
+      const strings = Object.entries(props).filter(([, p]) => p.type === "string" && !p.required).map(([k]) => ({ ...sample(contract), [k]: "Text" }));
+      const linked = new Set([...contract.examples.map((ex) => ex.props), ...strings, ...all.slice(0, 5000).map((c) => ({ ...sample(contract), ...c }))].flatMap((p) => linkProblems(render(contract, p))));
+      if (OPENS_ELSEWHERE.has(contract.id)) for (const p of linked) if (p.startsWith("popovertarget ")) linked.delete(p);
+      for (const html of (slug === "none" ? [] : docs[slug]) || []) for (const p of linkProblems(html)) linked.add(`${p} (in its docs example)`);
+      for (const p of linked) errors.push(`${file}: ${p}. Fix: the id, or the attribute that names it.`);
       // The docs examples: every element a recipe part would render is a combination the recipe can make. An element
       // may carry the base classes of several parts (a caret and a mark icon are both icon icon-sm ph-bold): it passes
       // when one of them makes it, and an error names the most specific.

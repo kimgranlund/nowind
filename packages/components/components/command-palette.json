@@ -66,6 +66,9 @@
       "description": "The active result, bound."
     }
   },
+  "derive": {
+    "active": "activeItem"
+  },
   "root": {
     "part": "root",
     "element": "div",
@@ -93,6 +96,7 @@
               "role": "combobox",
               "aria-expanded": "true",
               "aria-controls": "{id}-results",
+              "aria-activedescendant": "{?active.index:{id}-option-{active.index}:}",
               "aria-label": "{label}",
               "placeholder": "{label}",
               "value": "{query}"
@@ -177,6 +181,7 @@
             },
             "attrs": {
               "role": "{?item.kind=heading:presentation:option}",
+              "id": "{?item.kind!=heading:{id}-option-{index}:}",
               "data-value": "{?item.kind!=heading:{item.label}:}",
               "aria-selected": "{?item.kind!=heading&item.label=@value:true:}{?item.kind!=heading&item.label!=@value:false:}"
             },
@@ -314,7 +319,7 @@
   },
   "a11y": {
     "role": "dialog holding a combobox and a listbox",
-    "name": "Its label.",
+    "name": "Its label; the field names the active result (aria-activedescendant).",
     "keyboard": "Typing searches; Up and Down move the active result; Enter opens it; Tab moves to the filters; Escape closes the palette."
   },
   "alternatives": [

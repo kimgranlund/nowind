@@ -236,7 +236,7 @@
               "placeholder": "{placeholder}",
               "value": "{value}",
               "aria-invalid": "{error?true}",
-              "aria-describedby": "{error?{id}-error}"
+              "aria-describedby": "{?help&!error:{id}-help:}{error?{id}-error}"
             }
           },
           {
@@ -262,6 +262,9 @@
         "element": "span",
         "when": "help&!error",
         "class": "text-sm fg-neutral-11",
+        "attrs": {
+          "id": "{id}-help"
+        },
         "text": "{help}"
       },
       {

@@ -408,6 +408,7 @@ export class Surface {
     const at = options.indexOf(b);  // a scale (Rating) fills its marks up to the chosen one: data-fill names the on and off classes
     options.forEach((o, i) => { const f = o.querySelector("[data-fill]"); if (!f) return; const [on, off] = f.dataset.fill.split(" "); f.classList.toggle(on, i <= at); f.classList.toggle(off, i > at); });
     for (const l of wrap.querySelectorAll("[data-chosen]")) l.textContent = b.dataset.value;  // a trigger that names the choice
+    if (this.contracts[node.component]?.behaviour === "palette") this.#active(wrap);
     hit.closest("[popover]")?.hidePopover();
   }
 
@@ -452,6 +453,13 @@ export class Surface {
       if (!li.hidden) shown++;
     }
     close();
+    this.#active(wrap);
+  }
+  // Focus stays in the palette's field, so the field names the active result; none while the filter hides it.
+  #active(wrap) {
+    const input = wrap.querySelector("[role=combobox]"), on = [...wrap.querySelectorAll("[role=option]")].find((o) => !o.hidden && o.getAttribute("aria-selected") === "true");
+    if (on?.id) input?.setAttribute("aria-activedescendant", on.id);
+    else input?.removeAttribute("aria-activedescendant");
   }
   #paletteKey(e) {
     const wrap = e.target.closest?.("[data-a2ui-node]"), node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
@@ -464,6 +472,7 @@ export class Surface {
     if (!next) return;
     if (isPath(node.value)) { setAt(this.data, node.value.path, next.dataset.value); this.onData(this.data); } else node.value = next.dataset.value;
     for (const o of wrap.querySelectorAll("[role=option]")) o.setAttribute("aria-selected", o === next);
+    this.#active(wrap);
     next.scrollIntoView({ block: "nearest" });
   }
   #closeMenu(e) { if (e.target.closest("[role=menuitem]")) e.target.closest("[popover]")?.hidePopover(); }

@@ -285,6 +285,29 @@ console.log(JSON.stringify(out));`;
     if (got !== wantAll) errors.push(`packages/a2ui/src/kernel.js: the kernel mishandles a hard input (${got}, not ${wantAll}). Fix: print quotes a data path with any character but ASCII letters, digits and _~.-/:@$ and parse reads it back, a value's quotes and brackets close, an empty top-level key is refused and an undo that can't apply stays in the history; a why is one line; composition reads a bound path with pathKeys; lint compares a problem by its rule and subject, and the parts it counts (a worse one is new, a lesser one isn't); a non-list children is refused, not thrown (kidsOf); and mcp.mjs answers bad arguments, unknown tools, batches and a notification method with an id with errors, catches a fault per request, and --mcp passes --lint.`);
   }
   {
+    // A palette's field names its active result (aria-activedescendant), on a stand-in for the DOM: Down moves it, a
+    // filter that hides the result leaves none, showing it again brings it back, and a click names the one clicked.
+    const probe = `import { Surface } from ${JSON.stringify(join(root, "packages", "a2ui", "src", "a2ui.js"))};
+import { readFileSync } from "node:fs";
+globalThis.CSS = { escape: String };
+const el = (attrs, textContent = "") => ({ attrs, textContent, hidden: false, dataset: {}, get id() { return attrs.id || ""; }, tagName: attrs.tag || "LI", value: "",
+  getAttribute: (k) => attrs[k] ?? null, setAttribute(k, v) { attrs[k] = String(v); }, removeAttribute(k) { delete attrs[k]; }, scrollIntoView() {}, querySelector: () => null, matches: () => false });
+const input = el({ tag: "INPUT" }), options = ["One", "Two"].map((t, i) => Object.assign(el({ role: "option", id: "o" + i, "aria-selected": "false" }, t), { dataset: { value: t } }));
+const wrap = { dataset: { a2uiNode: "root" }, contains: () => true, querySelector: (s) => (/input|combobox/.test(s) ? input : null), querySelectorAll: (s) => (/option|listbox/.test(s) ? options : []) };
+for (const x of [input, ...options]) x.closest = (s) => (s.includes("data-a2ui-node") ? wrap : s.includes("data-value") && x !== input ? x : null);
+const on = {}, host = { addEventListener(t, f) { (on[t] ||= []).push(f); }, querySelectorAll: () => options, querySelector: () => wrap };
+const contracts = { CommandPalette: JSON.parse(readFileSync(${JSON.stringify(join(root, "packages", "components", "components", "command-palette.json"))}, "utf8")) };
+const s = new Surface(host, { catalog: {}, contracts });
+s.nodes.set("root", { id: "root", component: "CommandPalette" });
+const fire = (t, target, more = {}) => { for (const f of on[t]) f({ target, preventDefault() {}, ...more }); return input.getAttribute("aria-activedescendant"); };
+const type = (v) => { input.value = v; return fire("input", input); };
+console.log(JSON.stringify([fire("keydown", input, { key: "ArrowDown" }), fire("keydown", input, { key: "ArrowDown" }), type("one"), type(""), fire("click", options[0])]));`;
+    const want = JSON.stringify(["o0", "o1", null, "o1", "o0"]);
+    let got;
+    try { got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim(); } catch (e) { got = `couldn't run (${String(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]})`; }
+    if (got !== want) errors.push(`packages/a2ui/src/a2ui.js: a command palette's field doesn't name its active result (${got}, not ${want}). Fix: #active, after a key, a filter and a click.`);
+  }
+  {
     // A root data update (path /, A2UI's whole data model): the runtime's setAt replaces the model and getAt reads it
     // whole; the kernel's fromMessages reads a lone slash or no path as the root, and refuses a path that isn't a string
     // or a root value that isn't an object of safe keys, so nowind-surface exits 2 on such a file instead of throwing.
@@ -319,6 +342,9 @@ console.log(JSON.stringify([JSON.stringify(d), JSON.stringify(R.getAt(d, "/")), 
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
+  ["palette key that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('o === next);\n    this.#active(wrap);', "o === next);"), "doesn't name its active result"],
+  ["palette naming a result its filter hides", "packages/a2ui/src/a2ui.js", (s) => s.replace('find((o) => !o.hidden && o.getAttribute("aria-selected")', 'find((o) => o.getAttribute("aria-selected")'), "doesn't name its active result"],
+  ["palette click that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('?.behaviour === "palette") this.#active(wrap);', '?.behaviour === "palette") ;'), "doesn't name its active result"],
   ["runtime reading / as the key \"\"", "packages/components/lib/render.mjs", (s) => s.replace('const pathKeys = (path) => (path === "/" ? [] : path.split("/").slice(1)).map(', 'const pathKeys = (path) => path.split("/").slice(1).map('), "a root data update is off"],
   ["kernel refusing a root data update", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === undefined || path === "/") doc.data =', 'if (false) doc.data ='), "a root data update is off"],
   ["kernel refusing a missing path", "packages/a2ui/src/kernel.js", (s) => s.replace('if (path === undefined || path === "/")', 'if (path === "/")'), "a root data update is off"],

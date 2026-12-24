@@ -1,0 +1,1 @@
+- **Text field and Command palette tell a screen reader more.** A text field's help line is linked to its input, as its error already was, and a command palette's field names the active result as the arrow keys, the filter or a click move it (`aria-activedescendant`). In your own markup, give each result an id and name the active one.
