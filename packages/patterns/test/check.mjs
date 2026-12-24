@@ -32,6 +32,8 @@ export const BREAKS = [
   ["headline stats two to a phone's row", "packages/patterns/blocks/stats-band.json", (s) => s.replace('"phone": "1",', '"phone": "2",'), "which a phone's half row can't hold"],
   ["table primary column without stack", "packages/patterns/patterns/data-table.json", (s) => s.replace('"label": "Customer"\n        }', '"label": "Customer",\n          "primary": true\n        }'), "a primary column only takes effect with stack"],
   ["shell column region that always shows", "packages/patterns/blocks/app-shell.json", (s) => s.replace('"show": "wider",', '"show": "always",'), "squeezes the shell on a phone"],
+  ["tree whose dialog names a title that has no id", "packages/components/components/dialog.json", (s) => s.replace('"id": "{id}-title"', '"id": "title"'), "an id nothing drawn has"],
+  ["pattern's docs example whose help line nothing names", "apps/docs/build/pattern_docs.mjs", (s) => s.replace(' aria-describedby="pat-invite-help"', ""), "under pat-invite isn't linked"],
   ["block tree changing a node its pattern lacks", "packages/patterns/blocks/app-shell.json", (s) => s.replace('"edited": {', '"subtitle": {'), "has no node subtitle"],
 ];
 

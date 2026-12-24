@@ -248,4 +248,12 @@ export function tableBars({ columns = [], rows = [] } = {}) {
   }));
 }
 
-export const DERIVE = { chart, dots, steps, trace, tableBars };
+// The chosen item of a list whose keyboard focus stays in a field (a command palette's results): its place, which the
+// field's aria-activedescendant names. Empty when nothing listed is chosen; a heading never is.
+export function activeItem({ items = [], value } = {}) {
+  if (!Array.isArray(items) || value === undefined || value === null || value === "") return {};
+  const index = items.findIndex((it) => it && it.kind !== "heading" && String(it.label) === String(value));
+  return index < 0 ? {} : { index };
+}
+
+export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem };

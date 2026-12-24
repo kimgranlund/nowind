@@ -476,9 +476,9 @@ export const COMPONENTS = [
     <label for="doc-name" class="text-sm font-semibold">Full name</label>
     <div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <i class="icon ph ph-user-circle fg-neutral-11 size-8 p-1.5 -ms-px -me-1" aria-hidden="true"></i>
-      <input id="doc-name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace">
+      <input id="doc-name" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" autocomplete="name" placeholder="Ada Lovelace" aria-describedby="doc-name-help">
     </div>
-    <span class="text-sm fg-neutral-11">Shown on your profile.</span>
+    <span id="doc-name-help" class="text-sm fg-neutral-11">Shown on your profile.</span>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-email" class="text-sm font-semibold">Email</label>
@@ -491,8 +491,8 @@ export const COMPONENTS = [
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-photo" class="text-sm font-semibold">Photo</label>
-    <input id="doc-photo" type="file" accept="image/*">
-    <span class="text-sm fg-neutral-11">PNG or JPEG, up to 5 MB. The reset themes the button.</span>
+    <input id="doc-photo" type="file" accept="image/*" aria-describedby="doc-photo-help">
+    <span id="doc-photo-help" class="text-sm fg-neutral-11">PNG or JPEG, up to 5 MB. The reset themes the button.</span>
   </div>
 </div>`,
         "examples": [
@@ -1554,7 +1554,7 @@ ${CALENDAR_DAYS}
         "summary": "A search field with a close button and filters over grouped results, one line each, with the active result <code>aria-selected</code> and marked with the Enter key, and the keys in a footer. Shown here in place; on a page it is a modal <code>&lt;dialog&gt;</code> opened with ⌘K.",
         "html": `<div class="flex flex-col rounded-lg bg-neutral-1 fg-neutral-12 border border-neutral-6 shadow-xl" role="dialog" aria-label="Command menu">
   <div class="flex items-center gap-1 ps-6 pe-3 py-3">
-    <i class="icon ph ph-magnifying-glass fg-neutral-11"></i><input class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0" role="combobox" aria-expanded="true" aria-controls="doc-cmd-results" aria-label="Search commands" placeholder="Search commands" value="new">
+    <i class="icon ph ph-magnifying-glass fg-neutral-11"></i><input class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0" role="combobox" aria-expanded="true" aria-controls="doc-cmd-results" aria-activedescendant="doc-cmd-option-1" aria-label="Search commands" placeholder="Search commands" value="new">
     <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
   <div class="px-6 pb-3 border-b border-neutral-6 overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
@@ -1562,10 +1562,10 @@ ${CALENDAR_DAYS}
   </div></div>
   <ul id="doc-cmd-results" role="listbox" class="flex flex-col px-3 py-inset list-none">
     <li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Create</li>
-    <li role="option" aria-selected="true" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document</span><i class="icon ph ph-arrow-elbow-down-left size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
-    <li role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-folder-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New folder</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
+    <li id="doc-cmd-option-1" role="option" aria-selected="true" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document</span><i class="icon ph ph-arrow-elbow-down-left size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
+    <li id="doc-cmd-option-2" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-folder-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New folder</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
     <li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Team</li>
-    <li role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Invite a new member</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
+    <li id="doc-cmd-option-3" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Invite a new member</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
   </ul>
   <div class="flex flex-wrap items-center gap-6 px-6 py-3 border-t border-neutral-6 text-sm fg-neutral-11">
     <span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↑</kbd><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↓</kbd><span>Navigate</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↵</kbd><span>Open</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">Tab</kbd><span>Filter</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">Esc</kbd><span>Close</span></span>
@@ -1722,8 +1722,8 @@ ${CALENDAR_DAYS}
         "examples": [
             {"id": "invalid", "label": "Wrong code",
              "summary": "<code>aria-invalid</code> on every cell paints the border in the danger colour; the reason goes under the cells.",
-             "html": otp("doc-otp-bad", "Verification code", { value: "482913", invalid: true, script: false }).replaceAll("</div>\n</div>", `</div>
-  <span class="text-sm fg-danger-11">That code doesn’t match. Check the latest email, or send a new one.</span>
+             "html": otp("doc-otp-bad", "Verification code", { value: "482913", invalid: true, script: false }).replace('id="doc-otp-bad"', 'id="doc-otp-bad" aria-describedby="doc-otp-bad-error"').replaceAll("</div>\n</div>", `</div>
+  <span id="doc-otp-bad-error" class="text-sm fg-danger-11">That code doesn’t match. Check the latest email, or send a new one.</span>
 </div>`)},
         ],
         "use": [`<code>inputmode="numeric"</code> on every cell, so phones show the number pad.`, "Without the script the cells still work one by one; the script only moves focus and spreads a paste."],
