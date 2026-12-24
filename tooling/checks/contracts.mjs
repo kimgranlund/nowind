@@ -59,19 +59,50 @@ function combos(contract) {
   return out;
 }
 
-// The links between parts, in markup drawn on its own: every attribute that names an id finds it there, no id is used
-// twice, and a combobox whose list has a chosen option names it (aria-activedescendant), since focus stays in the field.
-const LINKS = /\s(for|list|popovertarget|commandfor|interestfor|aria-(?:controls|describedby|labelledby|activedescendant|owns|details|errormessage))="([^"]*)"/g;
+// The links between parts, read from drawn markup (a contract, a tree or a docs example, each on its own): every attribute
+// that names an id finds it there, no id is used twice, a line of text after a labelled field in its label's box (its help
+// or its error) is named by the field's aria-describedby, and an input that is a combobox names its list's chosen option in
+// aria-activedescendant, since the focus stays in it.
+const LINKS = ["for", "list", "form", "headers", "popovertarget", "commandfor", "interestfor", ...["controls", "describedby", "labelledby", "activedescendant", "owns", "details", "errormessage", "flowto"].map((a) => `aria-${a}`)];
+const VOID = new Set(["input", "img", "br", "hr", "source", "col", "track", "wbr", "area", "embed", "link", "meta"]);
 const OPENS_ELSEWHERE = new Set(["text-trigger"]);  // opens a popover the page draws, by the id it is given
+// Well-formed markup as elements: {tag, attrs, kids, text}, the root holding them all; text in it is never read as a tag.
+function elements(html) {
+  const root = { tag: "", attrs: {}, kids: [], text: "" }, all = [];
+  let cur = root;
+  for (const [, comment, end, tag, attrs, text] of html.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|([^<]+)/g)) {
+    if (comment) continue;
+    if (text !== undefined) { cur.text += text; continue; }
+    if (end) { let x = cur; while (x && x.tag !== tag) x = x.parent; if (x) cur = x.parent; continue; }
+    const node = { tag, kids: [], text: "", parent: cur, attrs: Object.fromEntries([...attrs.matchAll(/([^\s=/"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g)].map((m) => [m[1], m[2] ?? m[3] ?? m[4] ?? ""])) };
+    cur.kids.push(node);
+    all.push(node);
+    if (!VOID.has(tag) && !attrs.endsWith("/")) cur = node;
+  }
+  return all;
+}
 export function linkProblems(html) {
-  const problems = new Set(), ids = [...html.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
-  for (const id of new Set(ids)) if (ids.filter((x) => x === id).length > 1) problems.add(`the id ${id} is used twice`);
-  for (const [, attr, value] of html.matchAll(LINKS)) for (const id of value.split(/\s+/)) if (!ids.includes(id)) problems.add(`${attr} names ${id || "nothing"}, an id nothing drawn has`);
-  for (const [field] of html.matchAll(/<input\b[^>]*\srole="combobox"[^>]*>/g)) {
-    const list = field.match(/\saria-controls="([^"]+)"/)?.[1], at = html.indexOf(` id="${list}"`);
-    const chosen = at < 0 ? null : html.slice(at, html.indexOf("</ul>", at)).match(/<li\b[^>]*\saria-selected="true"[^>]*>/)?.[0];
-    if (chosen && field.match(/\saria-activedescendant="([^"]+)"/)?.[1] !== chosen.match(/\sid="([^"]+)"/)?.[1]) problems.add("a combobox doesn't name its chosen option in aria-activedescendant");
-    else if (chosen && !/\sid="/.test(chosen)) problems.add("a combobox's chosen option has no id for aria-activedescendant");
+  const problems = new Set(), all = elements(html), byId = new Map(), under = (n, x) => { for (; x; x = x.parent) if (x === n) return true; return false; };
+  const names = (n, attr) => (n.attrs[attr] || "").split(/\s+/).filter(Boolean);
+  for (const n of all) if (n.attrs.id) { if (byId.has(n.attrs.id)) problems.add(`the id ${n.attrs.id} is used twice`); else byId.set(n.attrs.id, n); }
+  for (const n of all) for (const attr of LINKS) {
+    if (n.attrs[attr] === undefined) continue;
+    if (!names(n, attr).length) problems.add(`${attr} on a ${n.tag} names nothing`);
+    for (const id of names(n, attr)) if (!byId.has(id)) problems.add(`${attr} names ${id}, an id nothing drawn has`);
+  }
+  for (const l of all) {
+    const field = l.tag === "label" && byId.get(l.attrs.for);
+    // A slider, a meter or a progress bar says its own value, which the text beside it only shows.
+    if (!field || under(l, field) || !(["textarea", "select"].includes(field.tag) || (field.tag === "input" && !["range", "color", "checkbox", "radio"].includes(field.attrs.type)))) continue;
+    const after = l.parent.kids.slice(l.parent.kids.findIndex((k) => under(k, field)) + 1);
+    for (const line of after) if (["span", "p", "small"].includes(line.tag) && line.text.trim() && !names(field, "aria-describedby").includes(line.attrs.id))
+      problems.add(`the line "${line.text.trim().slice(0, 40)}" under ${field.attrs.id} isn't linked to its field, so a screen reader doesn't read it there (an id on it, named in the field's aria-describedby)`);
+  }
+  for (const n of all) {
+    if (n.tag !== "input" || n.attrs.role !== "combobox") continue;
+    const list = byId.get(n.attrs["aria-controls"]);
+    const chosen = list && all.find((o) => o.attrs.role === "option" && o.attrs["aria-selected"] === "true" && under(list, o));
+    if (chosen && (!chosen.attrs.id || n.attrs["aria-activedescendant"] !== chosen.attrs.id)) problems.add("a combobox doesn't name its chosen option in aria-activedescendant");
   }
   return [...problems];
 }
@@ -197,6 +228,7 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
     const docs = docsByslug[item.id];
     if (!docs) { errors.push(`${file}: no entry ${item.id} in ${docsFile}.`); continue; }
     if (docs.since !== item.since) errors.push(`${file}: since is ${item.since}, but its docs entry says ${docs.since}. Fix: make them match.`);
+    for (const html of (docs.html || []).filter(Boolean)) for (const p of linkProblems(html)) errors.push(`${file}: ${p} (in its docs example). Fix: the id, or the attribute that names it.`);
     // A widget is one tree per size; a pattern or block is one tree.
     const units = kind === "widgets" ? Object.entries(item.sizes).map(([size, u]) => ({ label: ` ${size}`, size, tree: u.tree })) : [{ label: "", tree: item.tree }];
     const usedAll = new Set(), ownAll = new Set();
@@ -260,7 +292,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
   // The schemas $ref each other by file name: the component and shared schemas in packages/components, the tree schemas in packages/patterns.
   const registry = Object.fromEntries([schemaDir, join(root, "packages", "patterns", "schema")].flatMap((d) => readdirSync(d).filter((n) => n.endsWith(".schema.json")).map((n) => [n, JSON.parse(readFileSync(join(d, n), "utf8"))])));
   const dumped = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e",
-    "const [{COMPONENTS},{PATTERNS},{BLOCKS},{WIDGETS}]=await Promise.all(['component','pattern','block','widget'].map((k)=>import('./apps/docs/build/'+k+'_docs.mjs')));const by=(xs,f)=>Object.fromEntries(xs.map((x)=>[x.slug,f(x)]));console.log(JSON.stringify({widgetDocs:by(WIDGETS,(x)=>({since:x.since??null,components:x.components??[]})),docs:by(COMPONENTS,(c)=>[c.html,...(c.examples??[]).map((x)=>x.html)]),since:by(COMPONENTS,(c)=>c.since??null),patterns:PATTERNS.map((x)=>x.slug),patternDocs:by(PATTERNS,(x)=>({since:x.since??null,components:x.components??[]})),blockDocs:by(BLOCKS,(x)=>({since:x.since??null,components:x.components??[],patterns:x.patterns??[]}))}))"],
+    "const [{COMPONENTS},{PATTERNS},{BLOCKS},{WIDGETS}]=await Promise.all(['component','pattern','block','widget'].map((k)=>import('./apps/docs/build/'+k+'_docs.mjs')));const by=(xs,f)=>Object.fromEntries(xs.map((x)=>[x.slug,f(x)]));console.log(JSON.stringify({widgetDocs:by(WIDGETS,(x)=>({since:x.since??null,components:x.components??[]})),docs:by(COMPONENTS,(c)=>[c.html,...(c.examples??[]).map((x)=>x.html)]),since:by(COMPONENTS,(c)=>c.since??null),patterns:PATTERNS.map((x)=>x.slug),patternDocs:by(PATTERNS,(x)=>({since:x.since??null,components:x.components??[],html:[x.html,...(x.examples??[]).map((e)=>e.html)]})),blockDocs:by(BLOCKS,(x)=>({since:x.since??null,components:x.components??[],patterns:x.patterns??[],html:[x.html,...(x.examples??[]).map((e)=>e.html)]}))}))"],
     { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }));
   const docs = dumped.docs, slugs = new Set([...Object.keys(docs), ...dumped.patterns]);
   const byId = Object.fromEntries(loadContracts(root).map(({ contract }) => [contract.id, contract]));
@@ -363,13 +395,10 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
       const frame = (combo, html) => (contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
       for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${frame(combo, render(contract, { ...sample(contract), ...combo }))}</div>`);
       for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
-      // Links between parts: a help or error line has an id its field's aria-describedby names, and what is drawn (each
-      // example, each combination, the sample with each optional string) links only to ids it holds.
-      for (const part of parts(contract.root)) if (["help", "error"].includes(part.part)) {
-        const id = part.attrs?.id;
-        if (!id || !parts(contract.root).some((x) => (x.attrs?.["aria-describedby"] || "").includes(id))) errors.push(`${file}: the ${part.part} line isn't linked to its field, so a screen reader doesn't read it there. Fix: an id on it, named in the field's aria-describedby.`);
-      }
+      // Links between parts (linkProblems), in each example, each combination, the sample with each optional string and
+      // with all of them, and the docs examples.
       const strings = Object.entries(props).filter(([, p]) => p.type === "string" && !p.required).map(([k]) => ({ ...sample(contract), [k]: "Text" }));
+      strings.push(Object.assign({}, ...strings));
       const linked = new Set([...contract.examples.map((ex) => ex.props), ...strings, ...all.slice(0, 5000).map((c) => ({ ...sample(contract), ...c }))].flatMap((p) => linkProblems(render(contract, p))));
       if (OPENS_ELSEWHERE.has(contract.id)) for (const p of linked) if (p.startsWith("popovertarget ")) linked.delete(p);
       for (const html of (slug === "none" ? [] : docs[slug]) || []) for (const p of linkProblems(html)) linked.add(`${p} (in its docs example)`);

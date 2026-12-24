@@ -583,11 +583,11 @@ ${upload("poster.tiff", "", 0, "error")}
         "html": `<form class="flex flex-col gap-2 max-w-form">
   <label for="pat-invite" class="text-sm font-medium">Invite by email</label>
   <div class="flex flex-col sm:flex-row gap-3">
-    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com"></div>
+    <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-envelope-simple fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input id="pat-invite" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="pat-invite-help"></div>
     <select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Role"><option>Editor</option><option>Viewer</option><option>Owner</option></select>
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer" type="submit"><span>Send invite</span></button>
   </div>
-  <span class="text-sm fg-neutral-11">Editors can change every project, but not billing.</span>
+  <span id="pat-invite-help" class="text-sm fg-neutral-11">Editors can change every project, but not billing.</span>
 </form>`,
         "use": ["Default the role to the one most people get."],
         "avoid": ["Asking for a name; the person adds it when they join."],
