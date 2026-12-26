@@ -58,7 +58,7 @@ export function check(root) {
     const retired = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).retired.classes;
     const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || ["text-chrome", "caret", "scope", "light", "dark", "prose"].includes(c);
     const chrome = [...pages, ...["agent-chat", "a2ui", "bridge", "geometry", "studio", ""].map((d) => join(root, "apps", "playground", d, "index.html")),
-      ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
+      ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/agent-chat/markdown.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
     for (const file of chrome) {
       const text = readFileSync(file, "utf8");
@@ -203,6 +203,13 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
       if (got !== want) errors.push(`apps/docs/build/templates.mjs: read_releases reads a wrapped and a nested bullet as ${got}, not ${want}, so the changelog page misplaces them. Fix: read_releases.`);
     } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${e.code === "ETIMEDOUT" ? "stopped after 20 seconds: a pattern that tries every reading of a bold that never closes" : (e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
+  // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
+  try {
+    execFileSync(process.execPath, [join(root, "tooling", "checks", "markdown.test.mjs")], { encoding: "utf8", stdio: "pipe", timeout: 60000 });
+  } catch (e) {
+    const failed = [...new Set([...String(e.stdout || "").matchAll(/^\s*(?:✖|not ok \d+ -) (.+?)(?: \([\d.]+ms\))?$/gm)].map((m) => m[1]).filter((n) => n !== "failing tests:"))];
+    errors.push(`apps/playground/agent-chat/markdown.js: ${failed.length ? `the chat's Markdown fails: ${failed.join("; ")}` : `its tests couldn't run (${(String(e.stderr || "").split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]).trim()})`}. Fix: node tooling/checks/markdown.test.mjs shows each case.`);
+  }
   // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
@@ -250,6 +257,8 @@ export const BREAKS = [
   ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
   ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
+  ["chat link that goes anywhere", "apps/playground/agent-chat/markdown.js", (s) => s.replace("/^(https?:\\/\\/|mailto:)[^", "/^(\\w+:)[^"), "a link elsewhere is text"],
+  ["chat Markdown that can't load", "apps/playground/agent-chat/markdown.js", (s) => s.replace("export const markdown", "const markdown"), "its tests couldn't run"],
   ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
@@ -313,7 +322,9 @@ export const BREAKS = [
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 
-export { CHECKERS };
-export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS };
+// The chat's unit tests are this suite's alone.
+const OWN = [...CHECKERS, "tooling/checks/markdown.test.mjs"];
+export { OWN as CHECKERS };
+export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 
 if (isMain(import.meta.url)) await main(SUITE);
