@@ -7,7 +7,7 @@ import { markdown } from "../../apps/playground/agent-chat/markdown.js";
 
 const FIGURE = /<figure class="[^"]*"><figcaption.*?<span[^>]*>(.*?)<\/span>.*?<pre[^>]*><code[^>]*>([\s\S]*?)<\/code><\/pre><\/figure>/g;
 // The markup without its link attributes and heading classes, a code block as [language|code].
-const draw = (s) => markdown(s).replace(FIGURE, "[$1|$2]").replace(/ target="_blank" rel="noopener noreferrer"/g, "").replace(/<(h\d) class="[^"]*">/g, "<$1>");
+const draw = (s) => markdown(s).replace(FIGURE, "[$1|$2]").replace(/ target="_blank" rel="noopener noreferrer"/g, "").replace(/<(h\d) class="[^"]*"><span class="prose">(.*?)<\/span>/g, "<$1>$2");
 const CASES = {
   "headings, one to six": ["# A\n## B\n### C\n#### D\n##### E\n###### F ##", "<h1>A</h1><h2>B</h2><h3>C</h3><h4>D</h4><h5>E</h5><h6>F</h6>"],
   "headings by underline": ["A\n===\n\nB\n---", "<h1>A</h1><h2>B</h2>"],
@@ -35,14 +35,18 @@ const CASES = {
   "a list nested by two spaces under a number": ["1. a\n  - b\n2. c", "<ol><li>a<ul><li>b</li></ul></li><li>c</li></ol>"],
   "a list nested by four spaces": ["1. a\n    - b\n        - c\n2. d", "<ol><li>a<ul><li>b<ul><li>c</li></ul></li></ul></li><li>d</li></ol>"],
   "a list with gaps": ["1. a\n\n2. b\n\n   more", "<ol><li><p>a</p></li><li><p>b</p><p>more</p></li></ol>"],
+  "an item of two paragraphs": ["1. a\n2. b\n\n   c", "<ol><li>a</li><li><p>b</p><p>c</p></li></ol>"],
+  "an item with words after its list": ["- a\n  - b\n\n  c", "<ul><li><p>a</p><ul><li>b</li></ul><p>c</p></li></ul>"],
   "a list from three": ["3. c\n4. d", '<ol start="3"><li>c</li><li>d</li></ol>'],
   "tasks": ["- [x] a\n- [ ] b", '<ul><li style="list-style:none"><input type="checkbox" disabled checked aria-label="Done"> a</li><li style="list-style:none"><input type="checkbox" disabled aria-label="To do"> b</li></ul>'],
   "a task with a list in it": ["- [ ] a\n  - b", '<ul><li style="list-style:none"><input type="checkbox" disabled aria-label="To do"> a<ul><li>b</li></ul></li></ul>'],
   "code in an item": ["1. a\n\n   ```js\n   x\n\n     y\n   ```\n2. b", "<ol><li><p>a</p>[js|x\n\n  y]</li><li>b</li></ol>"],
   "code by fence": ["```c++\n<a> **b**\n```\n~~~\n```\n~~~\nc", "[c++|&lt;a&gt; **b**]" + "[code|```]" + "<p>c</p>"],
+  "tabs in code": ["```make\nall:\n\techo\n```\n1. a\n\n\t```\n\t\tb\n\t```\n\n> ```\n> \tc\n> ```", "[make|all:\n\techo]<ol><li><p>a</p>[code|\tb]</li></ol><blockquote>[code|\tc]</blockquote>"],
+  "a tab after a mark": ["-\ta\n#\tb", "<ul><li>a</li></ul><h1>b</h1>"],
   "a longer fence": ["````md\n```js\nx\n```\n````", "[md|```js\nx\n```]"],
   "code by indent": ["a\n\n    b\n      c\n\nd", "<p>a</p>[code|b\n  c]<p>d</p>"],
-  "a table": ["Lead:\n| A | B | C |\n|---|:-:|--:|\n| `a\\|b` | **2** |\n| 1<br>2 | 3 | 4 | 5 |\nafter", '<p>Lead:</p><div><table><thead><tr><th>A</th><th class="text-center">B</th><th class="text-end">C</th></tr></thead><tbody><tr><td><code>a|b</code></td><td class="text-center"><strong>2</strong></td><td class="text-end"></td></tr><tr><td>1<br>2</td><td class="text-center">3</td><td class="text-end">4</td></tr></tbody></table></div><p>after</p>'],
+  "a table": ["Lead:\n| A | B | C |\n|---|:-:|--:|\n| `a\\|b` | **2** |\n| 1<br>2 | 3 | 4 | 5 |\nafter", '<p>Lead:</p><div><table><thead><tr><th>A</th><th style="text-align:center">B</th><th style="text-align:end">C</th></tr></thead><tbody><tr><td><code>a|b</code></td><td style="text-align:center"><strong>2</strong></td><td style="text-align:end"></td></tr><tr><td>1<br>2</td><td style="text-align:center">3</td><td style="text-align:end">4</td></tr></tbody></table></div><p>after</p>'],
   "a table without outer bars": ["A | B\n--- | ---\n1 | 2", "<div><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div>"],
   "bars that make no table": ["a | b\nc | d", "<p>a | b<br>c | d</p>"],
   "Windows line ends and tabs": ["- a\r\n\t- b\r\n", "<ul><li>a<ul><li>b</li></ul></li></ul>"],
@@ -76,7 +80,7 @@ test("text made of marks draws safely", () => {
   }
 });
 test("long and deep text draws in time", () => {
-  for (const t of ["> ".repeat(5000), "- ".repeat(5000) + "a", "*a ".repeat(5000), "a*b".repeat(3000), "[".repeat(3000), "`".repeat(5000), "[a](".repeat(2000), "| a ".repeat(3000), "https://x.dev/" + ")".repeat(5000), "\\".repeat(5001), " ".repeat(5000) + "x"]) {
+  for (const t of ["> ", "- ", "1. ", "*a ", "a*b", "a**b*c", "*a _b ", "[", "[a", "[a](", "[a](<", "]", "`", "`a``b", "| a ", "https://x.dev/)", "\\", "<", "<a@", "&", "# ", ":-|", "a\n", "- a\n", "a|b\n-|-\n"].map((x) => x.repeat(65536 / x.length)).concat(["", "# a", "[a](", "[a](b", ":-|-", "a", "- a", "#"].map((x) => x + " ".repeat(65536) + "b"), "#".repeat(65536), "[".repeat(20000) + "a" + "](x)".repeat(20000))) {
     const from = performance.now();
     assert.ok(balanced(markdown(t)));
     assert.ok(performance.now() - from < 1000, `${JSON.stringify(t.slice(0, 12))}… took ${Math.round(performance.now() - from)} ms`);

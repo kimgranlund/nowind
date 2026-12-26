@@ -97,7 +97,7 @@
     const { content } = Object.assign(document.createElement("template"), { innerHTML: md(text) });
     content.querySelectorAll("figure").forEach((f) => f.replaceWith(" code "));
     content.querySelectorAll("br").forEach((b) => b.replaceWith(" "));
-    content.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, th, td").forEach((b) => b.append(" "));
+    content.querySelectorAll("p, h1, h2, h3, h4, h5, h6, ul, ol, li, th, td").forEach((b) => { b.prepend(" "); b.append(" "); });
     return content.textContent.replace(/\s+/g, " ").trim();
   };
 

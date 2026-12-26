@@ -4,18 +4,19 @@
 // trusted: HTML in it is text, a link goes to the web or an address or is text, and an image is a link, so drawing an
 // answer fetches nothing.
 // Departures from CommonMark, for a chat: each line break shows, a list nested by two spaces nests under a number too,
-// a table may follow its lead line, and there are no reference links or raw HTML (but <br>).
+// a table may follow its lead line, the entities are the common ones (ENTITY), a tab that indents is four spaces but in
+// a fenced code block, and there are no reference links or raw HTML (but <br>).
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // Headings step down from a little over the text's size: a feed isn't a page.
 const HEADINGS = ["text-xl font-bold", "text-lg font-bold", "text-base font-bold", "text-base font-semibold", "text-sm font-semibold", "text-sm font-semibold fg-neutral-11"];
 const COPY = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
-const DEPTH = 12;  // quotes and lists nested deeper are text
+const DEPTH = 12;  // quotes, lists and labels nested deeper are text
 
 // ---- Inlines ------------------------------------------------------------------------------------------------------
 
 const ENTITY = /&amp;(amp|lt|gt|quot|apos|nbsp|copy|reg|trade|times|middot|bull|hellip|ndash|mdash|larr|rarr|#\d{1,6}|#x[\da-f]{1,5});/gi;
-const words = (s) => esc(s).replace(ENTITY, "&$1;").replace(/ *\n/g, "<br>");
+const words = (s) => s.split("\n").map((l, k, all) => esc(k < all.length - 1 ? l.trimEnd() : l).replace(ENTITY, "&$1;")).join("<br>");
 const PUNCT = /[\p{P}\p{S}]/u;
 const webLink = (url) => /^(https?:\/\/|mailto:)[^\s\p{Cc}]+$/iu.test(url);
 const anchor = (url, html) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
@@ -32,24 +33,33 @@ const spanEnd = (s, i, n) => {
 };
 const run = (s, i) => { let n = 1; while (s[i + n] === s[i]) n++; return n; };
 
-// [label](address "title") at i, the bracket: { label, url, end }, or null.
-function linkAt(s, i) {
-  let depth = 0, at = i;
-  for (; at < s.length; at++) {
-    if (s[at] === "\\") at++;
-    else if (s[at] === "`") { const n = run(s, at), end = spanEnd(s, at, n); at = (end < 0 ? at : end) + n - 1; }
-    else if (s[at] === "[") depth++;
-    else if (s[at] === "]" && !--depth) break;
+// Where each bracket that opens closes, escapes and code aside.
+function brackets(s) {
+  const open = [], ends = new Map();
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\") i++;
+    else if (s[i] === "`") { const n = run(s, i), end = spanEnd(s, i, n); i = (end < 0 ? i : end) + n - 1; }
+    else if (s[i] === "[") open.push(i);
+    else if (s[i] === "]" && open.length) ends.set(open.pop(), i);
   }
-  if (at >= s.length || s[at + 1] !== "(") return null;
-  const m = /\(\s*(?:<([^<>\n]*)>|((?:\\.|[^\s()\\]|\((?:\\.|[^\s()\\])*\))*))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
-  m.lastIndex = at + 1;
-  const hit = m.exec(s);
-  return hit && { label: s.slice(i + 1, at), url: (hit[1] ?? hit[2]).replace(/\\([!-/:-@[-`{-~])/g, "$1"), end: m.lastIndex };
+  return ends;
+}
+// [label](address "title") whose brackets are at i and at: { label, url, end }, or null. Each part is read once, since a
+// pattern over all of it tries every split of a long run of spaces.
+function linkAt(s, i, at) {
+  if (at === undefined || s[at + 1] !== "(") return null;
+  let p = at + 2;
+  const gap = () => { const from = p; while (p < s.length && /\s/.test(s[p])) p++; return p > from; };
+  const read = (re) => { re.lastIndex = p; const m = re.exec(s); if (m) p = re.lastIndex; return m; };
+  gap();
+  const dest = read(/<([^<>\n]*)>|((?:\\.|[^\s()\\]|\((?:\\.|[^\s()\\])*\))*)/y);
+  if (gap()) { read(/"[^"]*"|'[^']*'|\([^()]*\)/y); gap(); }
+  return s[p] === ")" ? { label: s.slice(i + 1, at), url: (dest[1] ?? dest[2]).replace(/\\([!-/:-@[-`{-~])/g, "$1"), end: p + 1 } : null;
 }
 
-function inline(s, linked = false) {
+function inline(s, linked = 0) {
   const out = [];  // strings of HTML, and runs of * _ ~~ that may mark: { ch, n, size, open, close, before, after }
+  const ends = s.includes("](") ? brackets(s) : new Map();
   let text = "";
   const flush = () => { if (text) out.push(words(text)); text = ""; };
   const add = (html) => { flush(); out.push(html); };
@@ -68,9 +78,9 @@ function inline(s, linked = false) {
     }
     const image = c === "!" && s[i + 1] === "[";
     if (image || c === "[") {
-      const l = linkAt(s, i + (image ? 1 : 0));
+      const open = i + (image ? 1 : 0), l = linkAt(s, open, ends.get(open));
       if (l) {
-        const label = image ? esc(l.label || (linked ? "image" : l.url)) : inline(l.label, true);
+        const label = image ? esc(l.label || (linked ? "image" : l.url)) : linked < DEPTH ? inline(l.label, linked + 1) : esc(l.label);
         add(linked ? label : webLink(l.url) ? anchor(l.url, label || esc(l.url)) : `${label}${l.url ? ` (${esc(l.url)})` : ""}`);
         i = l.end;
         continue;
@@ -130,27 +140,43 @@ function inline(s, linked = false) {
 
 // ---- Blocks -------------------------------------------------------------------------------------------------------
 
-const indent = (l) => l.length - l.trimStart().length;
+// A line's indent in columns, and the line without up to n of them. A tab, which only code keeps, runs to the next fourth.
+const indent = (l) => { let n = 0; for (const c of l) { if (c === " ") n++; else if (c === "\t") n += 4 - (n % 4); else break; } return n; };
+const dedent = (l, n) => {
+  let at = 0, k = 0;
+  while (at < n && (l[k] === " " || l[k] === "\t")) at += l[k++] === " " ? 1 : 4 - (at % 4);
+  return " ".repeat(Math.max(0, at - n)) + l.slice(k);
+};
 const FENCE = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})\s*([^\s`]*)/;
-const HEADING = /^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/;
+// A heading's level and words, without the hashes that may close it, or null.
+const heading = (l) => {
+  const m = /^ {0,3}(#{1,6})(?: (.*))?$/.exec(l);
+  if (!m) return null;
+  const text = (m[2] || "").trim();
+  let end = text.length;
+  while (text[end - 1] === "#") end--;
+  return [m[1].length, end === 0 || text[end - 1] === " " ? text.slice(0, end).trim() : text];
+};
 const RULE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
 const QUOTE = /^ {0,3}> ?/;
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])(?:( +)(.*)|)$/;
-const COLUMNS = /^ {0,3}\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 
 // A table row's cells. \| is a bar in a cell, code or not.
 const cells = (line) => line.trim().replace(/^\|/, "").replace(/(^|[^\\])\|$/, "$1").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
-const tableAt = (lines, i) => lines[i].includes("|") && lines[i + 1]?.includes("-") && (lines[i + 1].includes("|") || lines[i + 1].includes(":")) && COLUMNS.test(lines[i + 1]) && cells(lines[i]).length === cells(lines[i + 1]).length;
+const tableAt = (lines, i) => lines[i].includes("|") && lines[i + 1]?.includes("-") && (lines[i + 1].includes("|") || lines[i + 1].includes(":")) && cells(lines[i + 1]).every((c) => /^:?-+:?$/.test(c)) && cells(lines[i]).length === cells(lines[i + 1]).length;
 // Whether a line ends the paragraph above it. A number other than 1 doesn't ("born in\n1986. …"), nor does an empty item.
 const starts = (lines, i) => {
   const l = lines[i], item = ITEM.exec(l);
-  return FENCE.test(l) || (HEADING.test(l) && /#\s+\S/.test(l)) || RULE.test(l) || QUOTE.test(l) || (item?.[4] && (!/\d/.test(item[2]) || parseInt(item[2]) === 1)) || tableAt(lines, i);
+  return FENCE.test(l) || heading(l)?.[1] || RULE.test(l) || QUOTE.test(l) || (item?.[4] && (!/\d/.test(item[2]) || parseInt(item[2]) === 1)) || tableAt(lines, i);
 };
 
 const figure = (lang, code) => `<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-2 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-2"><span class="text-sm font-mono fg-neutral-11">${esc(lang || "code")}</span><button type="button" data-copy class="${COPY}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(code)}</code></pre></figure>`;
 
+// Prose styles stop inside a classed element, so a heading's words are a prose box of their own.
+const title = (n, words) => `<h${n} class="${HEADINGS[n - 1]}"><span class="prose">${inline(words)}</span></h${n}>`;
+
 function table(lines) {
-  const ends = cells(lines[1]).map((c) => (/^:-+:$/.test(c) ? ' class="text-center"' : /-:$/.test(c) ? ' class="text-end"' : ""));
+  const ends = cells(lines[1]).map((c) => (/^:-+:$/.test(c) ? ' style="text-align:center"' : /-:$/.test(c) ? ' style="text-align:end"' : ""));
   const row = (tag, line) => { const c = cells(line); return `<tr>${ends.map((e, k) => `<${tag}${e}>${inline(c[k] || "")}</${tag}>`).join("")}</tr>`; };
   return `<div><table><thead>${row("th", lines[0])}</thead>${lines.length > 2 ? `<tbody>${lines.slice(2).map((l) => row("td", l)).join("")}</tbody>` : ""}</table></div>`;
 }
@@ -172,7 +198,7 @@ function list(lines, i, depth) {
         const inside = indent(l) >= inset || (!fence && item && item[1].length >= m[1].length + 2);
         if (!inside && (fence || !own.at(-1).trim() || item || starts(lines, i))) break;
       }
-      const line = l.slice(Math.min(indent(l), inset));
+      const line = dedent(l, inset);
       if (fence) { if (new RegExp(`^ {0,3}\\${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null; } else fence = FENCE.exec(line)?.[1];
       own.push(line);
     }
@@ -185,8 +211,8 @@ function list(lines, i, depth) {
   const html = items.map((own) => {
     const task = /^\[([ xX])\](?:\s+|$)/.exec(own[0]);
     if (task) own[0] = own[0].slice(task[0].length);
-    // Its paragraphs are drawn bare, so its lines sit close, unless the list has gaps or the item holds more than text and lists.
-    const parsed = blocks(own, depth + 1), bare = !loose && parsed.every((b) => b.p !== undefined || b.list);
+    // Its paragraphs are drawn bare, so its lines sit close, unless the list has gaps or the item holds more than one paragraph and lists.
+    const parsed = blocks(own, depth + 1), bare = !loose && parsed.every((b) => b.p !== undefined || b.list) && parsed.filter((b) => b.p !== undefined).length < 2;
     const body = parsed.map((b, k) => (b.p !== undefined && (bare || (task && !k)) ? b.p : b.html)).join("");
     return task ? `<li style="list-style:none"><input type="checkbox" disabled${task[1] === " " ? "" : " checked"} aria-label="${task[1] === " " ? "To do" : "Done"}"> ${body}</li>` : `<li>${body}</li>`;
   }).join("");
@@ -205,14 +231,14 @@ function blocks(lines, depth = 0) {
     const fence = FENCE.exec(l);
     if (fence) {
       const close = new RegExp(`^ {0,3}\\${fence[1][0]}{${fence[1].length},}\\s*$`), off = indent(l), code = [];
-      for (i++; i < lines.length && !close.test(lines[i]); i++) code.push(lines[i].slice(Math.min(indent(lines[i]), off)));
+      for (i++; i < lines.length && !close.test(lines[i]); i++) code.push(dedent(lines[i], off));
       i++;
       out.push({ html: figure(fence[2], code.join("\n").replace(/\n+$/, "")) });
       continue;
     }
-    const h = HEADING.exec(l);
+    const h = heading(l);
     if (h) {
-      if (h[2]) out.push({ html: `<h${h[1].length} class="${HEADINGS[h[1].length - 1]}">${inline(h[2])}</h${h[1].length}>` });
+      if (h[1]) out.push({ html: title(...h) });
       i++;
       continue;
     }
@@ -243,9 +269,20 @@ function blocks(lines, depth = 0) {
     const from = i;
     for (i++; i < lines.length && lines[i].trim() && !/^ {0,3}(=+|-{3,})\s*$/.test(lines[i]) && !starts(lines, i); ) i++;
     const under = /^ {0,3}(=+|-{3,})\s*$/.exec(lines[i] || "");
-    if (under) { const n = under[1][0] === "=" ? 1 : 2; out.push({ html: `<h${n} class="${HEADINGS[n - 1]}">${inline(lines.slice(from, i).map((x) => x.trimStart()).join("\n").trimEnd())}</h${n}>` }); i++; } else para(lines.slice(from, i));
+    if (under) { out.push({ html: title(under[1][0] === "=" ? 1 : 2, lines.slice(from, i).map((x) => x.trimStart()).join("\n").trimEnd()) }); i++; } else para(lines.slice(from, i));
   }
   return out;
 }
 
-export const markdown = (text) => blocks(String(text).replace(/\r\n?/g, "\n").replace(/^[ \t]+/gm, (s) => s.replace(/\t/g, "    ")).split("\n")).map((b) => b.html).join("");
+// The text's lines, with each tab that indents one or follows a list's mark as spaces, but a fenced block's as they are.
+function linesOf(text) {
+  let fence = null;
+  return text.replace(/\r\n?/g, "\n").split("\n").map((l) => {
+    if (fence) { if (fence.test(l)) fence = null; return l; }
+    const open = /^[\s>]*(?:(?:[-*+]|\d{1,9}[.)])\s+)*(`{3,}(?=[^`]*$)|~{3,})/.exec(l)?.[1];
+    if (open) fence = new RegExp(`^[\\s>]*\\${open[0]}{${open.length},}\\s*$`);
+    return l.replace(/^\s+/, (x) => " ".repeat(indent(x))).replace(/^( *(?:[-*+]|\d{1,9}[.)]|#{1,6}))\t/, "$1 ");
+  });
+}
+
+export const markdown = (text) => blocks(linesOf(String(text))).map((b) => b.html).join("");
