@@ -13,6 +13,7 @@ import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build
 import { changeErrors } from "../release/changes.mjs";
 import { NAMES, nameErrors } from "./names.mjs";
 import { typeErrors } from "./types.mjs";
+import { steps } from "./workflows.mjs";
 import { repo, CHECKERS, collect, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
 export function check(root, { twice = false, until } = {}) {
@@ -371,10 +372,19 @@ export function check(root, { twice = false, until } = {}) {
     for (const m of laneSrc.matchAll(/^import .* from "([^"]+)";$/gm)) if (!m[1].startsWith("node:")) errors.push(`tooling/checks/lane.mjs: imports ${m[1]}, so a change there, outside the deep lane, can stop the lane gate from deciding. Fix: node: modules only.`);
     const wf = join(root, ".github/workflows");
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
-    // The check needs TypeScript, so a job that runs it installs first: a tag's publish job would fail with nothing published.
+    // The type check needs TypeScript, so a job that runs it installs first: a tag's publish job would fail with nothing
+    // published. A step that may be skipped or fail (soft) installs nothing the job can count on, nor does npm ci without
+    // the development dependencies. A package's own suite (npm test -w) reads no types.
+    const TYPED = /tooling\/checks\/(?:check|repo|types)\.mjs|\bnpm (?:test|t|run test)\b(?!.*\s(?:-w|--workspace)\b)/;
+    const INSTALLS = /(?:^|&&|;)\s*["']?npm ci\b(?![^\n;&]*--(?:omit[= ]dev|production|only[= ]prod))/m;
     for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) for (const job of (readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "").split(/^(?= {2}[\w-]+:)/m)) {
-      const at = job.search(/^\s*(?:- )?run:.*tooling\/checks\/check\.mjs/m);
-      if (at >= 0 && !/^\s*(?:- )?run: npm ci\b/m.test(job.slice(0, at))) errors.push(`.github/workflows/${f}: runs tooling/checks/check.mjs with no npm ci before it, so the type check has no TypeScript and the job fails. Fix: a run: npm ci step first.`);
+      let installed = false;
+      for (const s of steps(job)) {
+        const run = s.run.replace(/\\\n/g, " ").replace(/^\s*#.*$/gm, "");
+        const typed = TYPED.exec(run);
+        if (typed && !installed && !INSTALLS.test(run.slice(0, typed.index))) errors.push(`.github/workflows/${f}: runs ${typed[0]} with no npm ci before it, so the type check has no TypeScript and the job fails. Fix: npm ci first, with the development dependencies, in a step nothing skips.`);
+        installed ||= !s.soft && INSTALLS.test(run);
+      }
     }
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
@@ -530,6 +540,10 @@ export const BREAKS = [
   ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
   ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
   ["a publish that checks without installing", ".github/workflows/publish.yml", (s) => s.replace("run: npm ci --ignore-scripts", "run: echo skipped"), ".github/workflows/publish.yml: runs tooling/checks/check.mjs with no npm ci before it"],
+  ["a publish that installs without TypeScript", ".github/workflows/publish.yml", (s) => s.replace("run: npm ci --ignore-scripts", "run: npm ci --omit=dev"), ".github/workflows/publish.yml: runs tooling/checks/check.mjs with no npm ci before it"],
+  ["a publish whose install may be skipped", ".github/workflows/publish.yml", (s) => s.replace("        run: npm ci --ignore-scripts", "        if: false\n        run: npm ci --ignore-scripts"), ".github/workflows/publish.yml: runs tooling/checks/check.mjs with no npm ci before it"],
+  ["a deploy that tests in a block without installing", ".github/workflows/pages.yml", (s) => s.replace("        run: npm run build", "        run: |\n          # npm ci\n          npm run build\n          npm test"), ".github/workflows/pages.yml: runs npm test with no npm ci before it"],
+  ["a deploy that installs and tests in one block", ".github/workflows/pages.yml", (s) => s.replace("        run: npm run build", "        run: |\n          npm ci\n          npm run build\n          npm test"), "!.github/workflows/pages.yml: runs npm test"],
   ["a gates job that skips a gate", ".github/workflows/ci.yml", (s) => s.replace("run: node tooling/checks/check.mjs\n", "run: \"true\"\n"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that passes with a gate failing", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    continue-on-error: true\n"), "the job gates has continue-on-error:"],
   ["a gates job that waits for another", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    needs: lint\n"), "the job gates has needs:"],
@@ -546,6 +560,7 @@ export const BREAKS = [
   ["a wrong argument in a tools script", "packages/tools/src/lint.browser.mjs", (s) => s.replace("start(tag, attrs, rest === \"/>\");", "start(attrs, tag, rest === \"/>\");"), "types: packages/tools/src/lint.browser.mjs"],
   ["a script the type check doesn't read", "tsconfig.json", (s) => s.replace('"packages/tools/src/find.mjs", ', ""), "packages/tools/src/find.mjs: the type check doesn't read it"],
   ["a script that turns the type check off", "packages/core/src/lens.js", (s) => `// @TS-NoCheck\n${s}`, "packages/core/src/lens.js: turns the type check off"],
+  ["a type file that turns the type check off", "packages/a2ui/src/bridge.d.ts", (s) => `// @ts-nocheck\n${s}`, "packages/a2ui/src/bridge.d.ts: turns the type check off"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 

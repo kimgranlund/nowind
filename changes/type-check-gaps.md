@@ -1,0 +1,1 @@
+- **The type check has fewer ways round it.** A type file added to a package's source needs a review, `@ts-nocheck` is refused in type files as well as scripts, and a workflow that runs the check is held to installing TypeScript first however it is written. Nothing in the packages changes.

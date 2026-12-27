@@ -20,7 +20,7 @@ export function typeErrors(root) {
   const read = new Set(lines.map((l) => relative(real, l.trim()).split(sep).join("/")));
   const dirs = [...readdirSync(join(root, "packages")).map((d) => `packages/${d}/src`), "packages/components/lib"].filter((d) => existsSync(join(root, d)));
   for (const d of dirs) for (const f of readdirSync(join(root, d), { recursive: true }).map((f) => `${d}/${String(f).split(sep).join("/")}`)) {
-    if (!/\.[mc]?js$/.test(f)) continue;
+    if (!/\.([mc]?[jt]s|[jt]sx)$/.test(f)) continue;
     if (!read.has(f)) errors.push(`${f}: the type check doesn't read it. Fix: list it in files in tsconfig.json.`);
     else if (/@ts-(nocheck|ignore|expect-error)/i.test(readFileSync(join(root, f), "utf8"))) errors.push(`${f}: turns the type check off. Fix: give the value its type.`);
   }
