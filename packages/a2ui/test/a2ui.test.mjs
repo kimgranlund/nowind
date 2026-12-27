@@ -1,16 +1,5 @@
 // The A2UI runtime's unit tests: the Surface's data paths and palette (a2ui.js), the WebMCP bridge, the surface kernel,
 // nowind-surface and its MCP server. packages/a2ui/test/check.mjs runs it, and each of its breaks names the test that
-// A range slider's two inputs on stand-ins, and what each move leaves: the values, the fill and what is printed.
-function range(low, high, out = []) {
-  const style = {}, on = {}, print = { low: {}, high: {} }, inputs = [low, high].map((v) => ({ value: String(v), min: "0", max: "200", style: {} }));
-  out.push(...inputs);
-  const pair = { dataset: { unit: "€" }, querySelectorAll: () => inputs, style: { setProperty(k, v) { style[k] = v; } }, closest: () => ({ querySelector: (s) => print[s.slice(6, -1)] }) };
-  R.controls({ addEventListener(t, f) { (on[t] ||= []).push(f); } });
-  for (const i of inputs) i.closest = (s) => (s === ".range-pair" ? pair : null);
-  return (i, v) => { inputs[i].value = String(v); for (const f of on.input) f({ target: inputs[i] }); return [inputs.map((x) => x.value), style["--lo"], style["--span"], print.low.textContent, print.high.textContent]; };
-}
-test("a range slider's handle stops at the other, and the fill and the values follow", () => { const move = range(40, 100); same([move(0, 150), move(1, 180), move(1, 20)], [[["100", "100"], "50%", "0%", "€100", "€100"], [["100", "180"], "50%", "40%", "€100", "€180"], [["100", "100"], "50%", "0%", "€100", "€100"]]); });
-test("a range slider's handles at one end can be parted: the one with room lies on top", () => { const inputs = []; const move = range(0, 0, inputs); const top = () => inputs.map((x) => x.style.zIndex ?? ""); move(1, 0); const start = top(); move(1, 200); move(0, 200); same([start, top()], [["", "3"], ["3", ""]]); });
 // fails; alone: node packages/a2ui/test/a2ui.test.mjs. The palette, the menus and the bridge run on stand-ins for the DOM.
 import { test, after, mock } from "node:test";
 import assert from "node:assert/strict";
@@ -201,6 +190,18 @@ test("a toast's time stands still under the pointer, and a redraw doesn't start 
 test("a toast's close button closes it and sends nothing; its action sends and closes it", () => {
   const press = (i) => { const t = toast({ closable: true, actionLabel: "Undo", action: { name: "undo" } }); try { t.m.doc.querySelectorAll("[type=button]")[i].click(); return [t.there(), t.sent]; } finally { t.end(); } };
   same([press(1), press(0)], [[false, []], [false, ["undo"]]]);
+});
+// A range slider's two inputs on stand-ins, and what each move leaves: the values, the fill and what is printed.
+function range(low, high, out = []) {
+  const style = {}, on = {}, print = { low: {}, high: {} }, inputs = [low, high].map((v) => ({ value: String(v), min: "0", max: "200", style: {} }));
+  out.push(...inputs);
+  const pair = { dataset: { unit: "€" }, querySelectorAll: () => inputs, style: { setProperty(k, v) { style[k] = v; } }, closest: () => ({ querySelector: (s) => print[s.slice(6, -1)] }) };
+  R.controls({ addEventListener(t, f) { (on[t] ||= []).push(f); } });
+  for (const i of inputs) i.closest = (s) => (s === ".range-pair" ? pair : null);
+  return (i, v) => { inputs[i].value = String(v); for (const f of on.input) f({ target: inputs[i] }); return [inputs.map((x) => x.value), style["--lo"], style["--span"], print.low.textContent, print.high.textContent]; };
+}
+test("a range slider's handle stops at the other, and the fill and the values follow", () => { const move = range(40, 100); same([move(0, 150), move(1, 180), move(1, 20)], [[["100", "100"], "50%", "0%", "€100", "€100"], [["100", "180"], "50%", "40%", "€100", "€180"], [["100", "100"], "50%", "0%", "€100", "€100"]]); });
+test("a range slider's handles at one end can be parted: the one with room lies on top", () => { const inputs = []; const move = range(0, 0, inputs); const top = () => inputs.map((x) => x.style.zIndex ?? ""); move(1, 0); const start = top(); move(1, 200); move(0, 200); same([start, top()], [["", "3"], ["3", ""]]); });
 // Pictures over what they cover, on stand-ins: which are left once controls runs, and after one more fails.
 test("a picture that can't load is taken away, before controls ran or after", () => {
   const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));
