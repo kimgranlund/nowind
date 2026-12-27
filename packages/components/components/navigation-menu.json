@@ -1,0 +1,265 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "navigation-menu",
+  "name": "Navigation menu",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "NavigationMenu",
+    "bind": {
+      "value": "current"
+    }
+  },
+  "description": "A site's main links in a row, where some open a panel of further links, each with a line about it. Works outside a navbar, and without a script.",
+  "props": {
+    "id": {
+      "type": "id",
+      "required": true,
+      "a2ui": "omit",
+      "description": "Ids for the parts that point at each other; the A2UI runtime derives it."
+    },
+    "label": {
+      "type": "string",
+      "description": "The navigation's name.",
+      "default": "Main"
+    },
+    "items": {
+      "type": "items",
+      "required": true,
+      "description": "The links, in order. One another names in under is a button that opens a panel, not a link.",
+      "fields": {
+        "label": {
+          "type": "string",
+          "description": "What the link says.",
+          "required": true
+        },
+        "href": {
+          "type": "url",
+          "description": "Where it goes. Leave it out on an item that opens a panel."
+        },
+        "under": {
+          "type": "string",
+          "description": "The label of the item whose panel it sits in."
+        },
+        "detail": {
+          "type": "string",
+          "description": "A line about the page, in a panel."
+        }
+      }
+    },
+    "value": {
+      "type": "string",
+      "description": "The current page's label, bound."
+    }
+  },
+  "derive": {
+    "entries": "menu"
+  },
+  "root": {
+    "part": "root",
+    "element": "nav",
+    "attrs": {
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "list",
+        "element": "ul",
+        "class": "flex flex-wrap items-center gap-1 m-0 p-0 list-none",
+        "children": [
+          {
+            "part": "entry",
+            "element": "li",
+            "each": "entries",
+            "class": "group",
+            "children": [
+              {
+                "part": "link",
+                "element": "a",
+                "when": "!item.items",
+                "class": "inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-3 current:fg-accent-1-11",
+                "attrs": {
+                  "href": "{item.href}",
+                  "data-value": "{item.label}",
+                  "aria-current": "{?item.label=@value:page:false}"
+                },
+                "children": [
+                  {
+                    "part": "link-label",
+                    "element": "span",
+                    "text": "{item.label}"
+                  }
+                ]
+              },
+              {
+                "part": "trigger",
+                "element": "button",
+                "when": "item.items",
+                "class": "inline-flex items-center justify-center h-8 ps-4 pe-0 gap-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11",
+                "attrs": {
+                  "type": "button",
+                  "popovertarget": "{id}-{item.at}"
+                },
+                "children": [
+                  {
+                    "part": "trigger-label",
+                    "element": "span",
+                    "text": "{item.label}"
+                  },
+                  {
+                    "part": "caret",
+                    "element": "i",
+                    "class": "icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1",
+                    "attrs": {
+                      "aria-hidden": "true"
+                    }
+                  }
+                ]
+              },
+              {
+                "part": "panel",
+                "element": "div",
+                "when": "item.items",
+                "class": "anchor-bottom w-80 max-w-screen p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+                "attrs": {
+                  "id": "{id}-{item.at}",
+                  "popover": true
+                },
+                "children": [
+                  {
+                    "part": "panel-list",
+                    "element": "ul",
+                    "class": "flex flex-col gap-inset m-0 p-0 list-none",
+                    "attrs": {
+                      "aria-label": "{item.label}"
+                    },
+                    "children": [
+                      {
+                        "part": "panel-entry",
+                        "element": "li",
+                        "each": "item.items",
+                        "children": [
+                          {
+                            "part": "panel-link",
+                            "element": "a",
+                            "class": "flex flex-col gap-2 px-4 py-3 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-3 current:fg-accent-1-11",
+                            "attrs": {
+                              "href": "{item.href}",
+                              "data-value": "{item.label}",
+                              "aria-current": "{?item.label=@value:page:false}"
+                            },
+                            "children": [
+                              {
+                                "part": "panel-label",
+                                "element": "span",
+                                "class": "font-medium",
+                                "text": "{item.label}"
+                              },
+                              {
+                                "part": "detail",
+                                "element": "span",
+                                "class": "fg-neutral-11",
+                                "when": "item.detail",
+                                "text": "{item.detail}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "open": {
+      "trigger": ":popover-open on a panel"
+    },
+    "current": {
+      "trigger": "aria-current=\"page\""
+    }
+  },
+  "events": {
+    "press": "click"
+  },
+  "a11y": {
+    "role": "navigation, with lists of links",
+    "name": "Its label.",
+    "keyboard": "Tab moves through the links and buttons; Enter or Space opens a panel, whose links come next; Escape closes it."
+  },
+  "alternatives": [
+    {
+      "use": "navbar",
+      "when": "it is the app's top bar, with a wordmark and actions"
+    },
+    {
+      "use": "menubar",
+      "when": "they are commands, not pages"
+    },
+    {
+      "use": "sidebar-nav",
+      "when": "there are many pages, in groups"
+    }
+  ],
+  "examples": [
+    {
+      "id": "site",
+      "props": {
+        "id": "cx-navigation",
+        "label": "Main",
+        "value": "Pricing",
+        "items": [
+          {
+            "label": "Products"
+          },
+          {
+            "label": "Boards",
+            "under": "Products",
+            "href": "#",
+            "detail": "Plan work in columns."
+          },
+          {
+            "label": "Documents",
+            "under": "Products",
+            "href": "#",
+            "detail": "Write and comment together."
+          },
+          {
+            "label": "Automations",
+            "under": "Products",
+            "href": "#",
+            "detail": "Let rules do the routine."
+          },
+          {
+            "label": "Resources"
+          },
+          {
+            "label": "Guides",
+            "under": "Resources",
+            "href": "#",
+            "detail": "Start here, step by step."
+          },
+          {
+            "label": "Changelog",
+            "under": "Resources",
+            "href": "#",
+            "detail": "What each release changed."
+          },
+          {
+            "label": "Pricing",
+            "href": "#"
+          },
+          {
+            "label": "About",
+            "href": "#"
+          }
+        ]
+      }
+    }
+  ]
+}

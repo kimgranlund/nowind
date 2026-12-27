@@ -68,7 +68,8 @@
           "tableBars",
           "activeItem",
           "menu",
-          "menubar"
+          "menubar",
+          "span"
         ]
       }
     },

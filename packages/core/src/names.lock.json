@@ -2533,6 +2533,7 @@
       "py-sm": "sm md lg xl 2xl",
       "py-xl": "sm md lg xl 2xl",
       "py-xs": "sm md lg xl 2xl",
+      "range-pair": "",
       "reading-flow-flex-flow": "sm md lg xl 2xl",
       "reading-flow-flex-visual": "sm md lg xl 2xl",
       "reading-flow-grid-columns": "sm md lg xl 2xl",

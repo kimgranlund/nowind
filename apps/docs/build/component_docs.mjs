@@ -163,7 +163,7 @@ Binds /mentions
 Passed the catalog check`, last: true }),
 ]);
 
-// The menus, Toolbar, Resizable split, Password field and Avatar take their keys, drag, show key and failed picture from the A2UI runtime's controls(), the same code a surface runs.
+// The menus, Toolbar, Resizable split, Range slider, Password field and Avatar take their keys, drag, handles, show key and failed picture from the A2UI runtime's controls(), the same code a surface runs.
 export const CONTROLS_SCRIPT = `<script type="module">
 import { controls } from "../../packages/a2ui/src/a2ui.js";
 controls(document);
@@ -1083,8 +1083,23 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     </div>
   </div>
 </div>`,
+        "examples": [
+            {"id": "upright", "label": "Upright",
+             "summary": `<code>aria-orientation="vertical"</code> stands a range input up, its lowest value at the foot. Give it a height.`,
+             "html": `<div class="flex gap-6">
+  <div class="flex flex-col items-center gap-2"><input id="doc-bass" type="range" aria-orientation="vertical" min="0" max="10" value="7" class="h-40"><label for="doc-bass" class="text-sm font-medium">Bass</label></div>
+  <div class="flex flex-col items-center gap-2"><input id="doc-treble" type="range" aria-orientation="vertical" min="0" max="10" value="4" class="h-40"><label for="doc-treble" class="text-sm font-medium">Treble</label></div>
+</div>`},
+        ],
         "use": ["Print the value next to the label so the slider isn't the only way to read it.", "Show the ends of the range when they mean something."],
         "avoid": ["A slider for an exact number; pair it with a number field or use one."],
+    },
+    {
+        "slug": "range-slider", "since": "unreleased", "name": "Range slider", "icon": "ph-arrows-horizontal", "group": "Forms",
+        "summary": `Two native range inputs over one track (<code>range-pair</code>), for the lowest and the highest of a range. The A2UI runtime's <code>controls()</code> stops the handles from crossing and moves the fill.`,
+        "html": drawn("range-slider", "price") + "\n" + CONTROLS_SCRIPT,
+        "use": ["Print both values, so the handles aren't the only way to read them.", "Name what the range is of; each handle says whether it is the lowest or the highest."],
+        "avoid": ["Exact numbers; use two number fields.", "Dates; use a date range."],
     },
     {
         "slug": "number-field", "since": "0.20.0", "name": "Number field", "icon": "ph-plus-minus", "group": "Forms",
@@ -1544,6 +1559,13 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         ],
         "use": ["Every item a context menu holds must also be reachable another way (a toolbar, an action menu, a shortcut): people don't know to right-click.", "Shortcuts at the end of each row, in the mono face."],
         "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
+    },
+    {
+        "slug": "navigation-menu", "since": "unreleased", "name": "Navigation menu", "icon": "ph-compass", "group": "Navigation",
+        "summary": "A site's main links in a row, where some open a panel of further links with a line about each. It needs no script: a panel is a popover, so opening one closes the other, and Escape or a press outside closes it.",
+        "html": drawn("navigation-menu", "site"),
+        "use": ["Panels for sections with several pages people choose between; plain links for the rest.", "One line about each page in a panel, when its name alone doesn't say what is there.", "Under a narrow header, or in a page's own bar: the row wraps."],
+        "avoid": ["Commands; use a menubar or an action menu.", "A panel for one or two pages; link them directly."],
     },
     {
         "slug": "menubar", "since": "unreleased", "name": "Menubar", "icon": "ph-list-dashes", "group": "Navigation",

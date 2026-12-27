@@ -338,6 +338,7 @@ add("anchor-below", "max-width: none; max-height: none; inset: var(--shell-heade
 
 // The customizable select (appearance: base-select): the picker takes the theme's overlay look.
 add("select-base", "appearance: base-select; align-items: center");
+add("range-pair", "display: grid; align-items: center; isolation: isolate");
 for (const k of ["round", "squircle", "bevel", "scoop", "notch", "square"]) add(`corner-${k}`, `corner-shape: ${k}`);
 add("stagger", "transition-delay: calc((sibling-index() - 1) * var(--duration-stagger)); animation-delay: calc((sibling-index() - 1) * var(--duration-stagger))");
 add("scroll-state", "container-type: scroll-state");
@@ -840,6 +841,8 @@ const reset = `@layer nowind.reset {
     box-shadow: inset 0 0 0 var(--border-width) var(--border-strong), var(--shadow-xs);
   }
   :where(input[type="range"]:dir(rtl))::-webkit-slider-thumb { border-image-slice: 0 1 0 0; border-image-width: 0 100vw 0 0; border-image-outset: 0 100vw 0 0; }
+  :where(input[type="range"][aria-orientation="vertical"]) { writing-mode: vertical-lr; direction: rtl; overflow: clip; }
+  :where(input[type="range"][aria-orientation="vertical"])::-webkit-slider-thumb { border-image: linear-gradient(90deg, transparent calc(50% - var(--_track) / 2), var(--solid-accent-1) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 1 0 / 0 0 100vh 0 / 0 0 100vh 0; }
   :where(input[type="range"])::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: var(--_thumb);
@@ -989,6 +992,23 @@ out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-s
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
 out.push("  .select-base { min-inline-size: 0; }");
+// Two range inputs over one track, the lowest and the highest: the pair draws the track and the fill from --lo and --span,
+// each input lets the pointer through except at its handle, and the focused one lies on top. Both inputs fill the same
+// place, so the focus ring goes round the handle, not the input; nothing clips it at the track's ends.
+out.push("  .range-pair { --_track: max(calc((var(--mark-md) - var(--range-track-cut)) / var(--range-track-parts)), var(--border-width)); }");
+out.push("  .range-pair::before, .range-pair::after, .range-pair > input { grid-area: 1 / 1; }");
+out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }");
+out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--solid-accent-1); }");
+out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:disabled)::after { opacity: 0.5; }");
+out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");
+out.push("  .range-pair > input:focus { z-index: 2; }");
+out.push("  .range-pair > input:focus-visible { outline: none; }");
+for (const thumb of ["-webkit-slider-thumb", "-moz-range-thumb"]) out.push(`  .range-pair > input:focus-visible::${thumb} { outline: 2px solid var(--border-accent-1-strong); outline-offset: 2px; }`);
+out.push("  .range-pair > input::-webkit-slider-runnable-track { background: transparent; }");
+out.push("  .range-pair > input::-moz-range-track, .range-pair > input::-moz-range-progress { background: transparent; }");
+out.push("  .range-pair > input::-webkit-slider-thumb { border-image: none; pointer-events: auto; }");
+out.push("  .range-pair > input::-moz-range-thumb { pointer-events: auto; }");
+out.push("  @media (forced-colors: active) { .range-pair::before, .range-pair::after { forced-color-adjust: none; background: CanvasText; } .range-pair::after { background: Highlight; } }");
 // A base select's own minimum block size (24px in Chromium) and block padding would hold it above h-6 at a small root, taller than its
 // height class; under :where so a min-h- utility still wins.
 out.push("  :where(.select-base) { min-block-size: 0; padding-block: 0; }");
@@ -1211,7 +1231,7 @@ const GROUPS = [
   ["Controls and icons", (c) => /^(icon|mark-|gap-px)/.test(c)],
   ["Levels and tiers", (c) => /^(p[xy]?-(surface|dialog|region|page)|gap-(field|row|group|section|page)|m[tb]-section|tier-)/.test(c)],
   ["Materials", (c) => /^(material|relief)-/.test(c)],
-  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|-?rotate-|stagger$|scroll-state$|table-stack$)/.test(c)],
+  ["Motion, anchors and select", (c) => /^(transition|duration-|ease-|animate-|anchor-|select-base|range-pair$|-?rotate-|stagger$|scroll-state$|table-stack$)/.test(c)],
   ["Page grid and shell", (c) => /^(gap-(x-)?grid|p-grid-inset|px-grid|w-sidebar|w-rail|(min-)?h-header|top-header|(max-)?h-below-header|h-command|max-w-measure)/.test(c)],
   ["Type", (c, d) => /font-size/.test(d)],
   ["Text color", (c, d) => /^color:/.test(d)],

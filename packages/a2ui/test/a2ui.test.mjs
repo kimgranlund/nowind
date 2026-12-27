@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
 import { render } from "../../components/lib/render.mjs";
-import { menu } from "../../components/lib/chart-geometry.mjs";
+import { menu, span } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
 
@@ -174,6 +174,19 @@ test("a button that names a menu but opens none still sends its action", () => {
   same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
 });
 test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
+// A range slider's two inputs on stand-ins, and what each move leaves: the values, the fill and what is printed.
+function range(low, high, out = []) {
+  const style = {}, on = {}, print = { low: {}, high: {} }, inputs = [low, high].map((v) => ({ value: String(v), min: "0", max: "200", style: {} }));
+  out.push(...inputs);
+  const pair = { dataset: { unit: "€" }, querySelectorAll: () => inputs, style: { setProperty(k, v) { style[k] = v; } }, closest: () => ({ querySelector: (s) => print[s.slice(6, -1)] }) };
+  R.controls({ addEventListener(t, f) { (on[t] ||= []).push(f); } });
+  for (const i of inputs) i.closest = (s) => (s === ".range-pair" ? pair : null);
+  return (i, v) => { inputs[i].value = String(v); for (const f of on.input) f({ target: inputs[i] }); return [inputs.map((x) => x.value), style["--lo"], style["--span"], print.low.textContent, print.high.textContent]; };
+}
+test("a range slider's handle stops at the other, and the fill and the values follow", () => { const move = range(40, 100); same([move(0, 150), move(1, 180), move(1, 20)], [[["100", "100"], "50%", "0%", "€100", "€100"], [["100", "180"], "50%", "40%", "€100", "€180"], [["100", "100"], "50%", "0%", "€100", "€100"]]); });
+test("a range slider's handles at one end can be parted: the one with room lies on top", () => { const inputs = []; const move = range(0, 0, inputs); const top = () => inputs.map((x) => x.style.zIndex ?? ""); move(1, 0); const start = top(); move(1, 200); move(0, 200); same([start, top()], [["", "3"], ["3", ""]]); });
+test("a range's fill starts at the low value and ends at the high one, inside the track", () => same([span({ low: 80, high: 240, max: 400 }), span({ low: -5, high: 500, min: 20, max: 220 }), span({ low: 60, high: 40 })].map((x) => x.style), ["--lo: 20%; --span: 40%", "--lo: 0%; --span: 100%", "--lo: 60%; --span: 0%"]));
+test("a navigation menu's items go through menu as options do", () => same(menu({ items: [{ label: "A" }, { label: "B", under: "A" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]]]));
 // Pictures over what they cover, on stand-ins: which are left once controls runs, and after one more fails.
 test("a picture that can't load is taken away, before controls ran or after", () => {
   const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));

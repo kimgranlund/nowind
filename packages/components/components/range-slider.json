@@ -1,0 +1,184 @@
+{
+  "$schema": "../schema/component.schema.json",
+  "schemaVersion": 1,
+  "id": "range-slider",
+  "name": "Range slider",
+  "since": "unreleased",
+  "a2ui": {
+    "name": "RangeSlider",
+    "bind": {
+      "low": "value",
+      "high": "value"
+    }
+  },
+  "description": "A slider with two handles, for the lowest and the highest of a range (a price, a year): two native range inputs over one track. A few lines of script keep the handles from crossing and the fill between them.",
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "What the range is of (Price)."
+    },
+    "low": {
+      "type": "number",
+      "description": "The range's start.",
+      "required": true
+    },
+    "high": {
+      "type": "number",
+      "description": "The range's end.",
+      "required": true
+    },
+    "min": {
+      "type": "number",
+      "description": "The lowest value.",
+      "default": 0
+    },
+    "max": {
+      "type": "number",
+      "description": "The highest value.",
+      "required": true
+    },
+    "step": {
+      "type": "number",
+      "description": "The step between values."
+    },
+    "unit": {
+      "type": "string",
+      "description": "What stands before each printed value (€)."
+    }
+  },
+  "derive": {
+    "fill": "span"
+  },
+  "root": {
+    "part": "root",
+    "element": "div",
+    "class": "flex flex-col gap-2",
+    "attrs": {
+      "role": "group",
+      "aria-label": "{label}"
+    },
+    "children": [
+      {
+        "part": "head",
+        "element": "div",
+        "class": "flex justify-between text-sm font-medium",
+        "children": [
+          {
+            "part": "label",
+            "element": "span",
+            "text": "{label}"
+          },
+          {
+            "part": "values",
+            "element": "span",
+            "class": "fg-neutral-11 tabular-nums",
+            "children": [
+              {
+                "part": "low-value",
+                "element": "span",
+                "attrs": {
+                  "data-low": true
+                },
+                "text": "{unit}{low}"
+              },
+              {
+                "part": "dash",
+                "element": "span",
+                "text": " – "
+              },
+              {
+                "part": "high-value",
+                "element": "span",
+                "attrs": {
+                  "data-high": true
+                },
+                "text": "{unit}{high}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "track",
+        "element": "div",
+        "class": "range-pair w-full",
+        "attrs": {
+          "style": "{fill.style}",
+          "data-unit": "{unit}"
+        },
+        "children": [
+          {
+            "part": "low",
+            "element": "input",
+            "attrs": {
+              "type": "range",
+              "aria-label": "Lowest",
+              "min": "{min}",
+              "max": "{max}",
+              "step": "{step}",
+              "value": "{low}",
+              "data-bind": "low"
+            }
+          },
+          {
+            "part": "high",
+            "element": "input",
+            "attrs": {
+              "type": "range",
+              "aria-label": "Highest",
+              "min": "{min}",
+              "max": "{max}",
+              "step": "{step}",
+              "value": "{high}",
+              "data-bind": "high"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "states": {
+    "focus": {
+      "trigger": ":focus-visible on a handle"
+    },
+    "disabled": {
+      "trigger": ":disabled on both"
+    }
+  },
+  "events": {
+    "change": "input"
+  },
+  "a11y": {
+    "role": "group with two sliders",
+    "name": "The group by its label; the handles Lowest and Highest.",
+    "keyboard": "Tab moves between the handles; arrow keys step; Home and End go as far as the other handle."
+  },
+  "alternatives": [
+    {
+      "use": "slider",
+      "when": "there is one value"
+    },
+    {
+      "use": "number-field",
+      "when": "people need exact numbers"
+    },
+    {
+      "use": "date-range",
+      "when": "the ends are dates"
+    }
+  ],
+  "examples": [
+    {
+      "id": "price",
+      "props": {
+        "label": "Price",
+        "low": 80,
+        "high": 240,
+        "max": 400,
+        "step": 10,
+        "unit": "€"
+      }
+    }
+  ]
+}
