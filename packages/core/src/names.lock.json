@@ -3064,7 +3064,6 @@
       "bg-danger": "hover",
       "bg-info": "hover",
       "bg-inverse": "hover active selected current pressed expanded open has-checked disabled",
-      "bg-page": "hover active selected current pressed expanded open has-checked disabled",
       "bg-scrim": "hover active selected current pressed expanded open has-checked disabled",
       "bg-solid": "hover active selected current pressed expanded open has-checked disabled",
       "bg-solid-accent-1": "hover active selected current pressed expanded open has-checked",
