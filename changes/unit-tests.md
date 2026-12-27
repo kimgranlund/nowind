@@ -1,1 +1,0 @@
-- **The tools and the A2UI runtime have named unit tests.** `packages/tools/test/tools.test.mjs` and `packages/a2ui/test/a2ui.test.mjs` run on Node's own test runner, one named test for each thing a command or a function does, in place of code in strings compared as one long result. A failure names what broke, and each break of the two suites runs only the test it should fail.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.7 (2026-12-26)
+
+- **The self-test takes less work and proves the same.** A break's check stops at the error the break expects instead of running to its end, for every suite, in place of the quick checks 1.6.0 tried first; and a break's copy leaves out ignored folders such as the review's output. All the breaks together take about 40% less processor time.
+- **The tools and the A2UI runtime have named unit tests.** `packages/tools/test/tools.test.mjs` and `packages/a2ui/test/a2ui.test.mjs` run on Node's own test runner, one named test for each thing a command or a function does, in place of code in strings compared as one long result. A failure names what broke, and each break of the two suites runs only the test it should fail.
+
 ## 1.6.6 (2026-12-26)
 
 - **The playground's chats draw all of an answer's Markdown.** Tables, quotes, links, italics, struck text, rules, task lists, nested lists and all six headings had shown as typed or gone flat; code blocks in any language, and inside a list, draw too. Headings stay close to the text's size, an image is a link, and only web and mail addresses are links. The agent chat and the design studio share it.

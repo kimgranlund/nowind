@@ -1,1 +1,0 @@
-- **The self-test takes less work and proves the same.** A break's check stops at the error the break expects instead of running to its end, for every suite, in place of the quick checks 1.6.0 tried first; and a break's copy leaves out ignored folders such as the review's output. All the breaks together take about 40% less processor time.
