@@ -163,7 +163,7 @@ Binds /mentions
 Passed the catalog check`, last: true }),
 ]);
 
-// The menus, Toolbar, Resizable split and Password field take their keys, drag and show key from the A2UI runtime's controls(), the same code a surface runs.
+// The menus, Toolbar, Resizable split, Password field and Avatar take their keys, drag, show key and failed picture from the A2UI runtime's controls(), the same code a surface runs.
 export const CONTROLS_SCRIPT = `<script type="module">
 import { controls } from "../../packages/a2ui/src/a2ui.js";
 controls(document);
