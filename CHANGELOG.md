@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.9 (2026-12-27)
+
+- **The type check has fewer ways round it.** A type file added to a package's source needs a review, `@ts-nocheck` is refused in type files as well as scripts, and a workflow that runs the check is held to installing TypeScript first however it is written. Nothing in the packages changes.
+
 ## 1.6.8 (2026-12-26)
 
 - **GitHub runs the whole self-test; a PR no longer needs it run by hand first.** Before a PR, `AGENTS.md` asks for the build, the check and the tests of each changed package, and the browser review only when the change can alter how something looks. The required check `gates` still runs the build, the check and the whole self-test before any merge, and a release still runs everything.
