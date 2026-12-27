@@ -267,7 +267,7 @@ export class Surface {
     this.nodes = new Map();
     this.data = {};
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); });
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
@@ -307,7 +307,7 @@ export class Surface {
   #html(id, trail = new Set()) {
     const node = this.nodes.get(id);
     if (!node) return trail.size ? `<span class="text-sm fg-danger-11">Missing ${id}</span>` : "";
-    if (trail.has(id)) return "";
+    if (trail.has(id) || node._closed) return "";  // a toast that closed stays closed until its node is sent again
     trail = new Set(trail).add(id);
     const contract = this.contracts[node.component];
     const props = {};
@@ -330,6 +330,7 @@ export class Surface {
   }
 
   draw() {
+    this.#toasts();
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
     const html = this.#html("root");
     this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
@@ -599,6 +600,28 @@ export class Surface {
     this.#active(wrap);
     next.scrollIntoView({ block: "nearest" });
   }
+  // Toasts: one with seconds closes by itself, its time standing still while the pointer or the focus is on any of them or
+  // the page is hidden; its close button and its action close it at once. The time is the node's, so a redraw keeps it.
+  #toasts() {
+    const timed = [...this.nodes.values()].filter((n) => !n._closed && Number(this.resolve(n.seconds)) > 0 && this.contracts[n.component]?.id === "toast");
+    if (!timed.length) { clearInterval(this._clock); this._clock = null; return; }
+    this._clock ||= setInterval(() => this.#tick(), 250);
+  }
+  #tick() {
+    const drawn = [...this.el.querySelectorAll("[data-seconds]")];
+    if (this.el.ownerDocument.hidden || drawn.some((t) => t.matches(":hover, :focus-within"))) return;
+    for (const t of drawn) {
+      const node = this.nodes.get(t.closest("[data-a2ui-node]")?.dataset.a2uiNode);
+      if (!node) continue;
+      node._left = (node._left ?? Number(t.dataset.seconds)) - 0.25;
+      if (node._left <= 0) this.#close(node, t);
+    }
+  }
+  #close(node, toast) { node._closed = true; toast.remove(); this.#toasts(); }
+  #shut(e) {
+    const toast = e.target.closest?.("button") && e.target.closest("[role=status], [role=alert]"), node = toast && this.nodes.get(toast.closest("[data-a2ui-node]")?.dataset.a2uiNode);
+    if (this.contracts[node?.component]?.id === "toast") this.#close(node, toast);
+  }
   // A menu's checkable items: what controls() just changed goes back to the options, so a redraw keeps it.
   #checked(e) {
     const item = e.target.closest?.("[role=menuitemcheckbox], [role=menuitemradio]"), wrap = item?.closest("[data-a2ui-node]");
@@ -611,7 +634,7 @@ export class Surface {
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for], [aria-haspopup=menu]")) return;  // a filter chooses and a menu's button opens, neither acts  // a button's press, or a link that sends an action instead of going
+    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for], [aria-haspopup=menu], [data-close]")) return;  // a filter chooses and a menu's button opens, neither acts, nor does a toast's close button  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));

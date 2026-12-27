@@ -434,6 +434,33 @@ export const COMPONENTS = [
   <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Undo</span></button>
 </div>`,
         "examples": [
+            {"id": "timed", "label": "One that closes by itself",
+             "summary": "Toasts gather in a corner, newest at the bottom, each with a close button. This script gives each its time (6 seconds) and stops the clock while the pointer or the focus is on any of them; Escape closes the newest. In a surface the A2UI runtime does the same for a toast with <code>seconds</code>.",
+             "html": `<button type="button" id="copy-link" class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11"><span>Copy link</span></button>
+<ol id="toasts" role="list" aria-label="Notifications" class="fixed bottom-4 end-4 z-50 flex flex-col items-end gap-2 m-0 p-0 list-none"></ol>
+<template id="toast">
+  <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
+    <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
+    <span class="text-base fg-neutral-1"></span>
+    <button type="button" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Close"><i class="icon ph-bold ph-x p-0.5"></i></button>
+  </li>
+</template>
+<script>
+const corner = document.getElementById("toasts");
+function toast(message, seconds = 6) {
+  const item = document.getElementById("toast").content.firstElementChild.cloneNode(true);
+  item.querySelector("span").textContent = message;
+  item.querySelector("button").onclick = () => item.remove();
+  corner.append(item);
+  const clock = setInterval(() => {
+    if (!document.hidden && !corner.matches(":hover, :focus-within")) seconds -= 0.25;
+    if (seconds <= 0) item.remove();
+    if (!item.isConnected) clearInterval(clock);
+  }, 250);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") corner.lastElementChild?.remove(); });
+document.getElementById("copy-link").onclick = () => toast("Link copied");
+</script>`},
             {"id": "stack", "label": "A stack",
              "summary": `Several toasts at once sit in one list at the end edge, newest at the bottom, a small gap apart (<code>gap-2</code>), each its own width. An error takes <code>role="alert"</code>; the others stay <code>status</code>.`,
              "html": `<ol role="list" aria-label="Notifications" class="flex flex-col items-end gap-2">
