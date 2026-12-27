@@ -46,7 +46,7 @@
     "indeterminate": {
       "type": "boolean",
       "default": false,
-      "description": "Neither on nor off: some of the choices under it are on (a Select all). Only a checkbox shows it, and the first press clears it. HTML has no attribute for it, so the page sets the input's indeterminate property where data-indeterminate is; the A2UI runtime does it."
+      "description": "Neither on nor off: some of the choices under it are on (a Select all). Only a checkbox shows it, and the first press clears it. HTML has no attribute for it, so a page sets the input's indeterminate property by script; in a surface the A2UI runtime does it."
     }
   },
   "root": {

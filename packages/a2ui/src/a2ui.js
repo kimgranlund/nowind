@@ -42,6 +42,9 @@ export function controls(el) {
     const key = e.target.closest?.("[data-reveal]");
     if (key) reveal(key, key.getAttribute("aria-pressed") !== "true");
   });
+  const failed = (img) => { if (img.matches?.("img[data-fallback]")) img.remove(); };  // a picture that can't load leaves what it covers (an avatar's initials)
+  for (const img of el.querySelectorAll?.("img[data-fallback]") ?? []) if (img.complete && !img.naturalWidth) failed(img);  // it failed before this ran
+  el.addEventListener("error", (e) => failed(e.target), true);  // an image's error doesn't bubble
   el.addEventListener("submit", (e) => { for (const key of e.target.querySelectorAll?.("[data-reveal]") ?? []) reveal(key, false); });
   el.addEventListener("keydown", (e) => {
     const bar = e.target.closest?.("[role=toolbar]");
