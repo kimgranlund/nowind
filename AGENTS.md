@@ -56,7 +56,7 @@ Files no folder contract holds, and folders with no contract.
 | `.github/workflows/lane.yml` | The required check `lane`: on every PR event (an edit, a label, a push), from `main`'s copy (`pull_request_target`, so a PR can't loosen its own gate; checked), reads the PR's live body, labels and files (a renamed file's old path too) and runs `tooling/checks/lane.mjs` on them, failing when it decides nothing | yes, in a deep PR |
 | `.github/rulesets/main.json` | The ruleset for `main`: a PR to change it, squash merges, `gates` and `lane` required, no force push or deletion, the repository's admins bypass it (the owner's release push). GitHub applies it only once the owner imports it (Settings, Rules, Rulesets, New ruleset, Import; Enforcement status Active; Create); `tooling/checks/repo.mjs` holds every check it requires to a workflow job, and the job that runs the three gates to being required | yes, then the owner imports it again |
 | `.github/pull_request_template.md` | Every PR's body: the `Lane:` and `Review:` lines `tooling/checks/lane.mjs` reads, the results of the checks run before the PR and follow-ups | yes |
-| `.gitignore` | What git ignores: installs, local settings, the `.sdlc` and `review` folders, and every `OUTPUTS` pattern (checked). `sourceFiles` in `tooling/build/build.mjs` reads it, so a source is what a clean checkout has | yes |
+| `.gitignore` | What git ignores: installs, local settings, the `.sdlc`, `review` and `.worktrees` folders, and every `OUTPUTS` pattern (checked). `sourceFiles` in `tooling/build/build.mjs` reads it, so a source is what a clean checkout has | yes |
 | `index.html`, `apps/docs/index.html` | The root redirects to site/, the URL `apps/docs/index.html` is served at (`apps/mounts.mjs`); it is the GitHub Pages landing page | yes, except between the `<!--nowind:top-->` and `<!--nowind:bottom-->` markers |
 | `evals/` | The design studio's eval and its test set: their rows are in [`tooling/checks/INDEX.md`, Evals](tooling/checks/INDEX.md#evals), reached from [`tooling/checks/CONTEXT.md`](tooling/checks/CONTEXT.md#evals) | yes |
 
@@ -119,6 +119,8 @@ Every change updates, in the same commit, what describes it:
 ## Git
 
 The repository is `github.com/kimgranlund/nowind`, branch `main`. Built files (every package's dist folder, the generated CSS and manifests, the built docs pages and `search.json`: `OUTPUTS` in `tooling/build/build.mjs`) are ignored and never committed. Commit sources only, after `npm run build` and `node tooling/checks/check.mjs` pass.
+
+Worktrees live inside the main checkout, in `.worktrees/<name>/` on the branch `claude/<name>`. The folder is ignored, so the build and the checks of the main checkout never read it. Never run `git clean` with `-x` or `-ff` there: it deletes what the folder holds.
 
 ## Cloud sessions
 
