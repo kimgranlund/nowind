@@ -166,7 +166,14 @@ test("a Surface's menu keeps a check in its options and sends it with the action
   m.item("Export").click(); m.item("Grid").click();
   same([options[0].checked, sent], [true, [{ value: "Grid", checked: true }]]);
 });
-test("a menu's option goes under the one it names, and one that names nothing stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined]]));
+test("a button that names a menu but opens none still sends its action", () => {
+  const sent = [], m = drawn("text-trigger", { label: "More", popup: "menu" });
+  const s = new R.Surface(m.doc, { catalog: {}, contracts: { TextTrigger: read("components/components/text-trigger.json") } }, { onAction: (a) => sent.push(a.name) });
+  s.nodes.set("root", { id: "root", component: "TextTrigger", action: { name: "did" } });
+  m.item("More").click();
+  same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
+});
+test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
 // Pictures over what they cover, on stand-ins: which are left once controls runs, and after one more fails.
 test("a picture that can't load is taken away, before controls ran or after", () => {
   const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));
