@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 (2026-12-27)
+
+- **The playground's chat says when an answer was cut off.** An error partway through an answer was followed by word that the answer was complete, and a drawing cut off at the length limit went missing without a word. Each now ends with the reason alone.
+
 ## 1.7.0 (2026-12-27)
 
 - **Menubar, a new component.** An app's commands in a row of menus (File, Edit, View). Left and Right, or the pointer, move to the next menu while one is open.

@@ -1,1 +1,0 @@
-- **The playground's chat says when an answer was cut off.** An error partway through an answer was followed by word that the answer was complete, and a drawing cut off at the length limit went missing without a word. Each now ends with the reason alone.
