@@ -194,6 +194,15 @@ test("a toast's time stands still under the pointer, and a redraw doesn't start 
   const t = toast({ seconds: 5 });
   try { t.after(4); t.box.hovered = true; t.after(10); const held = t.there(); t.box.hovered = false; t.s.draw(); t.after(1); same([held, t.there()], [true, false]); } finally { t.end(); }
 });
+test("a toast that closed shows again when it is sent again, the same message as before", () => {
+  const t = toast({ seconds: 5 }), node = t.s.nodes.get("root"), errors = [];
+  try {
+    Object.assign(t.s, { catalog, onError: (e) => errors.push(...e) });
+    t.after(5); const closed = !t.there(); t.s.draw(); const empty = t.m.doc.innerHTML;
+    t.s.apply({ updateComponents: { surfaceId: "s", components: [node] } });
+    same([closed, empty, /Copied/.test(t.m.doc.innerHTML), errors, Object.keys(node).filter((k) => k.startsWith("_"))], [true, "", true, [], []]);
+  } finally { t.end(); }
+});
 test("a toast's close button closes it and sends nothing; its action sends and closes it", () => {
   const press = (i) => { const t = toast({ closable: true, actionLabel: "Undo", action: { name: "undo" } }); try { t.m.doc.querySelectorAll("[type=button]")[i].click(); return [t.there(), t.sent]; } finally { t.end(); } };
   same([press(1), press(0)], [[false, []], [false, ["undo"]]]);

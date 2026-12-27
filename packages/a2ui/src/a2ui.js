@@ -270,6 +270,7 @@ export class Surface {
     this.icons = icons;  // inline SVG for the font icons (inlineIcons)
     this.id = null;
     this.nodes = new Map();
+    this._toasts = new Map();  // a toast's id: the seconds it has left, 0 once closed; beside the nodes, which the bridge hands out as they were sent
     this.data = {};
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
     el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#shut(e); this.#sent(e); });
@@ -287,8 +288,8 @@ export class Surface {
     const errors = [];
     validate(message, this.catalog.$defs.Message, "message", errors, "", this.catalog);
     if (errors.length) return this.onError(errors);
-    if (message.createSurface) { this.id = message.createSurface.surfaceId; this.nodes.clear(); this.data = {}; }
-    else if (message.deleteSurface) { this.nodes.clear(); this.data = {}; this.el.innerHTML = ""; return; }
+    if (message.createSurface) { this.id = message.createSurface.surfaceId; this.nodes.clear(); this._toasts.clear(); this.data = {}; }
+    else if (message.deleteSurface) { this.nodes.clear(); this._toasts.clear(); this.data = {}; this.el.innerHTML = ""; return; }
     else if (message.updateComponents) {
       for (const node of message.updateComponents.components) {
         const schema = this.catalog.components[node.component];
@@ -296,7 +297,7 @@ export class Surface {
         const e = [];
         validate(node, schema, `component ${node.id}`, e, "", this.catalog);
         if (e.length) errors.push(...e);
-        else this.nodes.set(node.id, node);
+        else { this.nodes.set(node.id, node); this._toasts.delete(node.id); }
       }
     } else if (message.updateDataModel) {
       const refused = dataUpdateErrors(message.updateDataModel);
@@ -312,7 +313,7 @@ export class Surface {
   #html(id, trail = new Set()) {
     const node = this.nodes.get(id);
     if (!node) return trail.size ? `<span class="text-sm fg-danger-11">Missing ${id}</span>` : "";
-    if (trail.has(id) || node._closed) return "";  // a toast that closed stays closed until its node is sent again
+    if (trail.has(id) || this._toasts.get(id) === 0) return "";  // a toast that closed stays closed until its node is sent again
     trail = new Set(trail).add(id);
     const contract = this.contracts[node.component];
     const props = {};
@@ -606,9 +607,9 @@ export class Surface {
     next.scrollIntoView({ block: "nearest" });
   }
   // Toasts: one with seconds closes by itself, its time standing still while the pointer or the focus is on any of them or
-  // the page is hidden; its close button and its action close it at once. The time is the node's, so a redraw keeps it.
+  // the page is hidden; its close button and its action close it at once. A redraw keeps the time; sending the toast again starts it over.
   #toasts() {
-    const timed = [...this.nodes.values()].filter((n) => !n._closed && Number(this.resolve(n.seconds)) > 0 && this.contracts[n.component]?.id === "toast");
+    const timed = [...this.nodes.values()].filter((n) => this._toasts.get(n.id) !== 0 && Number(this.resolve(n.seconds)) > 0 && this.contracts[n.component]?.id === "toast");
     if (!timed.length) { clearInterval(this._clock); this._clock = null; return; }
     this._clock ||= setInterval(() => this.#tick(), 250);
   }
@@ -618,11 +619,12 @@ export class Surface {
     for (const t of drawn) {
       const node = this.nodes.get(t.closest("[data-a2ui-node]")?.dataset.a2uiNode);
       if (!node) continue;
-      node._left = (node._left ?? Number(t.dataset.seconds)) - 0.25;
-      if (node._left <= 0) this.#close(node, t);
+      const left = Math.max(0, (this._toasts.get(node.id) ?? Number(t.dataset.seconds)) - 0.25);
+      this._toasts.set(node.id, left);
+      if (left === 0) this.#close(node, t);
     }
   }
-  #close(node, toast) { node._closed = true; toast.remove(); this.#toasts(); }
+  #close(node, toast) { this._toasts.set(node.id, 0); toast.remove(); this.#toasts(); }
   #shut(e) {
     const toast = e.target.closest?.("button") && e.target.closest("[role=status], [role=alert]"), node = toast && this.nodes.get(toast.closest("[data-a2ui-node]")?.dataset.a2uiNode);
     if (this.contracts[node?.component]?.id === "toast") this.#close(node, toast);
