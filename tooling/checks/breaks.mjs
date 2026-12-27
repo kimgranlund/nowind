@@ -127,7 +127,7 @@ export async function selfTest(suites, argv = process.argv) {
     console.log("self-test: skipped, nothing it depends on changed since it last passed (--force runs it)");
     return true;
   }
-  // --since <ref>: a lane's gate, per suite. Every break of a suite when a file the checks are made of changed since
+  // --since <ref>: what GitHub runs on a PR, per suite. Every break of a suite when a file the checks are made of changed since
   // ref, else only the breaks whose target changed, else none. release.mjs runs it with --force and no --since.
   const sinceAt = argv.indexOf("--since");
   let changed = null;

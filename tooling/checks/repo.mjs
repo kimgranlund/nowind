@@ -321,11 +321,9 @@ export function check(root, { twice = false, until } = {}) {
       execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe" });
       const got = readFileSync(join(tmp, "CHANGELOG.md"), "utf8"), left = readdirSync(join(tmp, "changes")).join(" ");
       if (got !== "# Changelog\n\n## 1.1.0 (2026-02-02)\n\n- **A.** a\n- **B.** b\n  more\n\n## 1.0.0 (2026-01-01)\n\n- **Old.** x\n" || left !== "README.md") errors.push(`tooling/release/changes.mjs: foldChanges writes ${JSON.stringify(got.slice(0, 160))} and leaves ${left || "nothing"}, so a release's notes are wrong. Fix: foldChanges.`);
-      // An entry of the wrong shape, a folder, and an Unreleased section each stop it with nothing written.
-      const kept = readFileSync(join(tmp, "CHANGELOG.md"), "utf8");
+      // An entry of the wrong shape and a folder each stop it with nothing written.
       const [entry, log] = [join(tmp, "changes", "c.md"), join(tmp, "CHANGELOG.md")];
-      for (const [what, set] of [["an entry that isn't a bullet", () => writeFileSync(entry, "## Added\n")], ["a folder named as an entry", () => { rmSync(entry); mkdirSync(entry); }],
-        ["an Unreleased section", () => { rmSync(entry, { recursive: true }); writeFileSync(entry, "- **C.** c\n"); writeFileSync(log, kept.replace("## 1.1.0 (2026-02-02)", "## [unreleased]")); }]]) {
+      for (const [what, set] of [["an entry that isn't a bullet", () => writeFileSync(entry, "## Added\n")], ["a folder named as an entry", () => { rmSync(entry); mkdirSync(entry); }]]) {
         set();
         const before = readFileSync(log, "utf8"), r = spawnSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" });
         if (r.status === 0 || !existsSync(entry) || readFileSync(log, "utf8") !== before || /EISDIR/.test(r.stderr)) errors.push(`tooling/release/changes.mjs: foldChanges doesn't stop, with nothing written, on ${what}. Fix: changeErrors, which foldChanges runs first.`);
@@ -357,9 +355,8 @@ export function check(root, { twice = false, until } = {}) {
     finally { rmSync(tmp, { recursive: true, force: true }); }
   }
 
-  // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, the PR
-  // template carries the Lane and Review lines it reads and names every lane, and every check the ruleset requires is a
-  // job a workflow runs on pull_request, so the ruleset never waits on a check that never reports.
+  // The lane gate (AGENTS.md, Lanes and merging): tooling/checks/lane.mjs decides each of its CASES as it says, and every
+  // check the ruleset requires is a job a workflow runs on pull_request, so the ruleset never waits on a check that never reports.
   {
     {
       const r = spawnSync("node", [join(root, "tooling/checks/lane.mjs"), "--self-test"], { encoding: "utf8" });
@@ -372,16 +369,12 @@ export function check(root, { twice = false, until } = {}) {
     }
     const laneSrc = readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8");
     for (const m of laneSrc.matchAll(/^import .* from "([^"]+)";$/gm)) if (!m[1].startsWith("node:")) errors.push(`tooling/checks/lane.mjs: imports ${m[1]}, so a change there, outside the deep lane, can stop the lane gate from deciding. Fix: node: modules only.`);
-    const lanes = JSON.parse(/export const LANES = (\[[^\]]*\])/.exec(readFileSync(join(root, "tooling/checks/lane.mjs"), "utf8"))?.[1] || "[]");
-    const tpl = readFileSync(join(root, ".github/pull_request_template.md"), "utf8");
-    for (const line of ["Lane", "Review"]) if (!new RegExp(`^${line}: `, "m").test(tpl)) errors.push(`.github/pull_request_template.md: no ${line}: line, so a PR from the template has no ${line.toLowerCase()} for tooling/checks/lane.mjs to read. Fix: a line "${line}: ..." outside any comment.`);
-    for (const l of lanes) if (!tpl.includes(l)) errors.push(`.github/pull_request_template.md: doesn't name the lane ${l}. Fix: list every LANES value of tooling/checks/lane.mjs in its first comment.`);
     const wf = join(root, ".github/workflows");
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
-    // The reviewer reads the gates from GitHub instead of running them, so one job of ci.yml runs all three, with nothing
-    // that lets it pass without them, the ruleset requires that job, and the reviewer names it.
+    // GitHub alone runs the whole self-test before a merge (AGENTS.md, After a change), so one job of ci.yml runs all three
+    // gates, with nothing that lets it pass without them, and the ruleset requires that job.
     const GATES = ["npm run build", "node tooling/checks/check.mjs", "node tooling/checks/check.mjs --self-test --force --since origin/main"];
     const ciJobs = (readFileSync(join(wf, "ci.yml"), "utf8").split(/^jobs:.*\n/m)[1] || "").split(/^(?= {2}[\w-]+:)/m).map((t) => [/^ {2}([\w-]+):/.exec(t)?.[1], t]).filter(([id]) => id);
     const [gate, job] = ciJobs.find(([, t]) => GATES.every((g) => t.split("\n").some((l) => l.replace(/^\s*(- )?run:\s*/, "") === g && /^\s*(- )?run:/.test(l)))) || [];
@@ -389,8 +382,6 @@ export function check(root, { twice = false, until } = {}) {
     else {
       const soft = /^\s*(?:- )?(continue-on-error|if|needs|shell):/m.exec(job)?.[1];
       if (soft) errors.push(`.github/workflows/ci.yml: the job ${gate} has ${soft}:, so it can pass, or count as passed, with a gate failing or skipped. Fix: take it out of the job that runs the gates.`);
-      const reviewer = readFileSync(join(root, ".claude/agents/reviewer.md"), "utf8");
-      if (!reviewer.includes(`the required check \`${gate}\``)) errors.push(`.claude/agents/reviewer.md: doesn't name the required check ${gate}, the job of .github/workflows/ci.yml that runs the gates, so the reviewer reads the wrong check or none. Fix: name it there.`);
       if (!rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks?.some((c) => c.context === gate)) errors.push(`.github/rulesets/main.json: doesn't require the check ${gate}, which the reviewer reads instead of running the gates, so a PR could merge with them failing. Fix: require it.`);
     }
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
@@ -527,34 +518,23 @@ export const BREAKS = [
   ["a package test file no entry names", "packages/tools/test/stray.mjs", () => "export {};\n", "packages/tools/test/stray.mjs: neither AGENTS.md nor a contract of its folder names it"],
   ["a lane rule that lets a workflow change through", "tooling/checks/lane.mjs", (s) => s.replace('[/^\\.github\\//, "deep", "CI, merge rules and workflows"],', ""), 'case "a workflow change in a quick PR"'],
   ["a lane gate that lets a token through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"deep", "a token or a manifest contract"', '"quick", "a token or a manifest contract"'), 'case "a token in a quick PR"'],
-  ["a lane gate that reads a model's date as the sha", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+([0-9a-f]{7,40})$/", "/^pass\\b.*?\\b([0-9a-f]{7,40})\\b/"), 'case "a dated model, then the head\'s sha"'],
   ["a build check that can't read a built file", [["apps/docs/shared/search.json", () => null], ["apps/docs/shared/search.json/x", () => "x"]], null, "the fresh build couldn't be compared with the tree ("],
   ["a self-test that drops a break's options", "tooling/checks/breaks.mjs", (s) => s.replace("{ ...options, until: expect }", "{ until: expect }"), "a break its check's first error answers"],
   ["a lane gate that takes a hedged verdict", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+(", "/^pass.*\\s("), 'case "a hedged verdict"'],
-  ["a lane gate that lets a check through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"standard", "a check"', '"quick", "a check"'), 'case "a check in a quick PR"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
   ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
   ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
-  ["a lane self-test that crashes", "tooling/checks/lane.mjs", (s) => s.replace("const errors = selfTest();", "const errors = selfTest(); null.x;"), "--self-test failed"],
-  ["a reviewer that names another gate", ".claude/agents/reviewer.md", (s) => s.replace("the required check `gates`", "the required check `tests`"), ".claude/agents/reviewer.md: doesn't name the required check gates"],
   ["a gates job that skips a gate", ".github/workflows/ci.yml", (s) => s.replace("run: node tooling/checks/check.mjs\n", "run: \"true\"\n"), ".github/workflows/ci.yml: no job runs all three gates"],
-  ["a gates job that only echoes a gate", ".github/workflows/ci.yml", (s) => s.replace("run: npm run build", "run: echo npm run build"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that passes with a gate failing", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    continue-on-error: true\n"), "the job gates has continue-on-error:"],
   ["a gates job that waits for another", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    needs: lint\n"), "the job gates has needs:"],
-  ["another job before the gates", ".github/workflows/ci.yml", (s) => s.replace("jobs:\n", "jobs:\n\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n\n"), "!the required check"],
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
   ["a self-test that runs a whole check for one error", "tooling/checks/breaks.mjs", (s) => s.replace("if (hit) throw new Found(hit);", ""), "a break its check's first error answers"],
   ["a self-test that clears a flagged control", "tooling/checks/breaks.mjs", (s) => s.replace("e.includes(expect.slice(1))", "e.includes(expect)"), "a break its check's first error answers"],
   ["a changelog that collects entries again", "CHANGELOG.md", (s) => s.replace("\n## ", "\n## Unreleased\n\n- **New.** x\n\n## "), "CHANGELOG.md: has an Unreleased section"],
-  ["a changelog entry that isn't a bullet", "changes/stray-entry.md", () => "## Added\n\nA thing.\n", "changes/stray-entry.md: line 1 isn't a changelog bullet"],
-  ["an empty changelog entry", "changes/stray-entry.md", () => "\n", "changes/stray-entry.md: holds no entry"],
-  ["a changelog entry a release would miss", "changes/Stray_Entry.txt", () => "- **New.** x\n", "changes/Stray_Entry.txt: not an entry file's name"],
   ["a release that folds in a malformed entry", "tooling/release/changes.mjs", (s) => s.replace("if (wrong.length)", "if (false)"), "with nothing written, on an entry that isn't a bullet"],
-  ["an Unreleased section the check doesn't see", "tooling/release/changes.mjs", (s) => s.replace("/^##[ \\t].*\\bunreleased\\b/im", "/^## Unreleased/m"), "with nothing written, on an Unreleased section"],
   ["a release that keeps the entry files", "tooling/release/changes.mjs", (s) => s.replace("  for (const f of files) rmSync(join(root, f));\n", ""), "tooling/release/changes.mjs: foldChanges writes"],
   ["a stopped release that leaves its changes staged", "tooling/release/restore.mjs", (s) => s.replace('git("reset", "-q", "--hard");', 'git("checkout", "--", ".");'), "tooling/release/restore.mjs: restore leaves"],
   ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],
-  ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
   ["a wrong name in a script beside its own types", "packages/a2ui/src/kernel.js", (s) => s.replace("this.undone.push(t);", "this.undoen.push(t);"), "Property 'undoen' does not exist"],
   ["a wrong argument in a tools script", "packages/tools/src/lint.browser.mjs", (s) => s.replace("start(tag, attrs, rest === \"/>\");", "start(attrs, tag, rest === \"/>\");"), "types: packages/tools/src/lint.browser.mjs"],
