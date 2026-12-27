@@ -693,7 +693,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
         "avoid": ["A placeholder instead of a label.", `A unit inside the value ("72.5 kg"): it breaks number keyboards and parsing.`, "More than one trailing action in a box."],
     },
     {
-        "slug": "password-field", "since": "unreleased", "name": "Password field", "icon": "ph-password", "group": "Forms",
+        "slug": "password-field", "since": "1.7.0", "name": "Password field", "icon": "ph-password", "group": "Forms",
         "summary": "A password with a key that shows what was typed. The key is a toggle: <code>aria-pressed</code> says whether the password shows, and the input's <code>type</code> follows.",
         "html": `<div class="flex flex-col gap-6 max-w-form">
 ${drawn("password-field", "current")}
@@ -1122,7 +1122,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "avoid": ["A slider for an exact number; pair it with a number field or use one."],
     },
     {
-        "slug": "range-slider", "since": "unreleased", "name": "Range slider", "icon": "ph-arrows-horizontal", "group": "Forms",
+        "slug": "range-slider", "since": "1.7.0", "name": "Range slider", "icon": "ph-arrows-horizontal", "group": "Forms",
         "summary": `Two native range inputs over one track (<code>range-pair</code>), for the lowest and the highest of a range. The A2UI runtime's <code>controls()</code> stops the handles from crossing and moves the fill.`,
         "html": drawn("range-slider", "price") + "\n" + CONTROLS_SCRIPT,
         "use": ["Print both values, so the handles aren't the only way to read them.", "Name what the range is of; each handle says whether it is the lowest or the highest."],
@@ -1588,14 +1588,14 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
     },
     {
-        "slug": "navigation-menu", "since": "unreleased", "name": "Navigation menu", "icon": "ph-compass", "group": "Navigation",
+        "slug": "navigation-menu", "since": "1.7.0", "name": "Navigation menu", "icon": "ph-compass", "group": "Navigation",
         "summary": "A site's main links in a row, where some open a panel of further links with a line about each. It needs no script: a panel is a popover, so opening one closes the other, and Escape or a press outside closes it.",
         "html": drawn("navigation-menu", "site"),
         "use": ["Panels for sections with several pages people choose between; plain links for the rest.", "One line about each page in a panel, when its name alone doesn't say what is there.", "Under a narrow header, or in a page's own bar: the row wraps."],
         "avoid": ["Commands; use a menubar or an action menu.", "A panel for one or two pages; link them directly."],
     },
     {
-        "slug": "menubar", "since": "unreleased", "name": "Menubar", "icon": "ph-list-dashes", "group": "Navigation",
+        "slug": "menubar", "since": "1.7.0", "name": "Menubar", "icon": "ph-list-dashes", "group": "Navigation",
         "summary": "An app's commands in a row of menus, as a desktop app has them. Tab reaches the bar once; Left and Right move along it, and with a menu open they, or the pointer, open the next one.",
         "html": drawn("menubar", "editor") + "\n" + CONTROLS_SCRIPT,
         "use": ["Menus people know from desktop apps, in their order: File, Edit, View.", "The shortcut at the end of a command that has one.", "Commands people also reach another way; a bar of menus is where they look when they don't know it."],

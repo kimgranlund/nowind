@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "navigation-menu",
   "name": "Navigation menu",
-  "since": "unreleased",
+  "since": "1.7.0",
   "a2ui": {
     "name": "NavigationMenu",
     "bind": {

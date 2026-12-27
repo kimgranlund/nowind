@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.0 (2026-12-27)
+
+- **Menubar, a new component.** An app's commands in a row of menus (File, Edit, View). Left and Right, or the pointer, move to the next menu while one is open.
+- **Menus take checks, choices and submenus.** An option of an Action menu, a Context menu or a Menubar can be a `check` (`checkbox` or `radio`) and can sit `under` another, which then opens it as a submenu.
+- **Menus work from the keyboard on any page.** The A2UI runtime's `controls()` now runs every `role="menu"`: arrows, Home, End and letters move, Right and Left open and close a submenu, and `data-context-menu` opens a menu at the pointer. In a surface, an action from a checkable item also carries `context.checked`, and pressing a button that opens a menu no longer sends the component's action.
+- **Navigation menu, a new component.** A site's main links in a row, some opening a panel of further links with a line about each. It works outside a navbar and needs no script.
+- **Range slider, a new component.** Two native range inputs over one track, with the new class `range-pair`, for a lowest and a highest value. The A2UI runtime's `controls()` keeps the handles from crossing.
+- **Sliders stand up.** A range input with `aria-orientation="vertical"` is drawn upright, its lowest value at the foot.
+- **Password field, a new component.** A labelled password with a key that shows what was typed; the A2UI runtime's `controls()` runs the key and hides the password again when its form is sent.
+- **Sliders fill up to the thumb in Chrome, Edge and Safari**, as they already did in Firefox. A disabled slider fades.
+- **A progress bar with no value moves.** It showed an empty track; now part of it moves from end to end, still and faded with reduced motion.
+- **Avatar takes a picture**, over its initials, which show while it loads. The A2UI runtime's `controls()` takes away one that can't load, so they stay.
+- **Four components take a new option.** Accordions can open one at a time (`group`), a dialog can be an alert dialog (`alert`), a popover card can open on hover (`hover`), and a checkbox can show that some of its choices are on (`indeterminate`).
+- **`<mark>` and a select's option groups take the theme.** Marked text has the warning tint, and a group's name reads as a label.
+- **The page lint reads a link with a tab's line (`border-b-4`) as a tab**, as it does `role="tab"`.
+- **New examples:** tab links, grouped options, a Select all checkbox, a progress bar for an unknown time.
+- **A Toast closes by itself.** In a surface, `seconds` sets how long it stays; the time stops while the pointer or the focus is on it, or on another that closes by itself. `closable` adds a close button, and pressing the action closes it too. Sending the toast again shows it again. The docs have a short script that does the same on a plain page, with a corner where toasts gather.
+
 ## 1.6.9 (2026-12-27)
 
 - **The type check has fewer ways round it.** A type file added to a package's source needs a review, `@ts-nocheck` is refused in type files as well as scripts, and a workflow that runs the check is held to installing TypeScript first however it is written. Nothing in the packages changes.

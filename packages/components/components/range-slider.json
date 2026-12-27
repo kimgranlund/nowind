@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "range-slider",
   "name": "Range slider",
-  "since": "unreleased",
+  "since": "1.7.0",
   "a2ui": {
     "name": "RangeSlider",
     "bind": {
