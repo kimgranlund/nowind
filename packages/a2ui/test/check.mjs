@@ -24,7 +24,7 @@ export const BREAKS = [
   ["password key that changes only its own state", "packages/a2ui/src/a2ui.js", (s) => s.replace('field.type = on ? "text" : "password";', ""), "a password's key shows it, and hides it again"],
   ["password left showing when its form is sent", "packages/a2ui/src/a2ui.js", (s) => s.replace("?? []) reveal(key, false);", "?? []) ;"), "a form being sent hides a password that shows"],
   ["submenu closed with the focus left in it", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (inside) openerOf(popup)?.focus();", ""), "Right opens a submenu and Left closes it, back on its item"],
-  ["menubar left from a submenu to a menu's own items", "packages/a2ui/src/a2ui.js", (s) => s.replace('b.closest(MENU).getAttribute("role") === "menubar" && popupOf(b)', "popupOf(b)"), "in a menubar Left and Right move between menus, from a submenu too"],
+  ["menubar left from a submenu to a menu's own items", "packages/a2ui/src/a2ui.js", (s) => s.replace("popupOf(b)?.contains(menu)", "popupOf(b)?.contains(menu) && !popupOf(b).querySelector('[popover]')"), "in a menubar Left and Right move between menus, from a submenu too"],
   ["Space on a check that closes its menu", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (!keep) closeMenus(item);", "closeMenus(item);"), "Space checks an item and leaves the menu open"],
   ["choice that clears no other", "packages/a2ui/src/a2ui.js", (s) => s.replace("show(x, x === item);", "if (x === item) show(x, true);"), "a choice clears the others between the same rules, and no other check"],
   ["choice that reaches past its rules", "packages/a2ui/src/a2ui.js", (s) => s.replace("run.slice(from, to < 0 ? undefined : to)", "run"), "a choice clears the others between the same rules, and no other check"],

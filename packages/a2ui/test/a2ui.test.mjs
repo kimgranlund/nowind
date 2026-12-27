@@ -154,7 +154,9 @@ test("Escape closes one menu at a time and gives the focus back", () => { const 
 test("in a menubar Left and Right move between menus, from a submenu too", () => { const m = menubar(); same([m.press("ArrowRight"), m.press("ArrowLeft"), m.press("ArrowDown", "End", "ArrowRight", "ArrowRight"), m.press("ArrowRight")], [["View", 0], ["File", 0], ["Grid", 1], ["New", 1]]); });
 test("choosing an item closes its menus and gives the focus back", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.item("PNG").click(); same(m.now(), ["File", 0]); });
 test("Space checks an item and leaves the menu open", () => { const m = menubar(); m.focus("View"); same([m.press("ArrowDown", " "), m.checks()], [["Grid", 1], ["false", "false", "true"]]); });
-test("a choice clears the others between the same rules, and no other check", () => { const m = menubar(); m.focus("View"); m.press("ArrowDown", "ArrowDown", " "); same(m.checks(), ["true", "true", "false"]); });
+test("a choice clears the others between the same rules, and no other check", () => { const m = menubar(); m.focus("View"); m.press("ArrowDown", "ArrowDown", " "); same(m.checks(), ["true", "true", "false"]);
+  const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
+  R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
 test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
 test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
   const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];

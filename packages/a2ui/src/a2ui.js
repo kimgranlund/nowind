@@ -141,7 +141,7 @@ function menus(el) {
     else if (key === "ArrowLeft" || key === "ArrowRight") {
       const popup = menu.closest("[popover]"), from = openerOf(popup), inMenu = from?.closest(MENU)?.getAttribute("role") === "menu";
       if (key === "ArrowLeft" && inMenu) { e.preventDefault(); return closeMenu(popup); }
-      const top = [...document.querySelectorAll("[role=menubar] [aria-haspopup=menu]")].find((b) => b.closest(MENU).getAttribute("role") === "menubar" && popupOf(b)?.contains(menu));
+      const top = [...document.querySelectorAll("[role=menubar] [aria-haspopup=menu]")].find((b) => popupOf(b)?.contains(menu));  // the first in the page is the bar's own
       if (!top) return;
       const tops = menuItems(top.closest(MENU)), n = tops[(tops.indexOf(top) + (key === "ArrowRight" ? 1 : tops.length - 1)) % tops.length];
       e.preventDefault(); rove(tops, n);
