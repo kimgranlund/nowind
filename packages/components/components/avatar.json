@@ -11,7 +11,7 @@
   "props": {
     "initials": {
       "type": "string",
-      "description": "Up to two letters, or +5 for the rest of a group. With an image they show until it loads, and stay when it can't.",
+      "description": "Up to two letters, or +5 for the rest of a group. With an image they show until it loads, and stay when it can't: the A2UI runtime takes a picture that failed away.",
       "required": true
     },
     "name": {
@@ -67,7 +67,8 @@
         "class": "absolute inset-0 w-full h-full rounded-full object-cover",
         "attrs": {
           "src": "{image}",
-          "alt": true
+          "alt": true,
+          "data-fallback": true
         }
       }
     ]
