@@ -308,9 +308,10 @@ test("the MCP server answers initialize with the client's version and lists six 
 });
 test("the MCP server gives a notification no reply", () => same(mcp(save(surface()), [], [rpc(undefined, "notifications/initialized"), rpc(1, "ping")]).all.map((m) => m.id), [1]));
 test("the MCP server runs, plans, prints, undoes and redoes on one session", () => {
-  const { by, body, words } = mcp(save(surface()), [], [call(1, "surface_run", { commands: ['add Text #t in #root text="Hi" -- greet'] }), call(2, "surface_run", { commands: ["add Button #b in #root label=3"] }), call(3, "surface_plan", { commands: ['add Text #u in #root text="Plan"'] }),
+  const { all, by, body, words } = mcp(save(surface()), [], [call(1, "surface_run", { commands: ['add Text #t in #root text="Hi" -- greet'] }), call(2, "surface_run", { commands: ["add Button #b in #root label=3"] }), call(3, "surface_plan", { commands: ['add Text #u in #root text="Plan"'] }),
     call(4, "surface_script", {}), call(5, "surface_undo", {}), call(6, "surface_redo", {}), call(7, "surface_snapshot", {})]);
   same([body(1).status, by(2).result.isError, body(2).status, body(3).status], ["applied", true, "refused", "planned"]);
+  assert.equal(all.length, 7);
   same([words(4), body(5).undone.why, body(6).redone.why], ['add Text #t in #root text="Hi" -- greet', "greet", "greet"]);
   same(body(7).components.map((c) => c.id), ["root", "t"], "the plan kept nothing");
 });
@@ -321,6 +322,7 @@ test("the MCP server saves each applied change with --write", () => {
 });
 test("the MCP server answers bad requests with errors and goes on", () => {
   const { all, by, body } = mcp(save(navbar("a")), [], [call(1, "surface_run", null), call(3, "surface_run", { commands: ['put {"id":"root","component":"Column","children":5}'] }), "[]", "7", rpc(5, "notifications/initialized"), call(7, "surface_snapshot")]);
+  assert.equal(all.length, 6);
   same([by(1).result.isError, by(3).result.isError, by(5).error.code, body(7).components.length], [true, true, -32601, 3]);
   same(all.filter((m) => m.id === null).map((m) => m.error.code), [-32600, -32600]);
 });

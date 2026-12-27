@@ -38,6 +38,8 @@ export const BREAKS = [
   ["purge that crashes on a folder for a stylesheet", "packages/tools/src/purge.mjs", (s) => s.replace("if (statSync(cssFile).isDirectory())", "if (false)"), "the purge refuses a folder for a stylesheet"],
   ["lint tokenizers that read one page differently", "packages/tools/src/lint.browser.mjs", (s) => s.replace('const PARSE_VOID = new Set(["input", "img", "br", ', 'const PARSE_VOID = new Set(["input", "img", '), "the docs lint and the command read agree.html alike"],
   ["browser lint that needs Node", "packages/tools/src/lint.browser.mjs", (s) => s.replace("kind = kind ||", "kind = kind || process.env.KIND ||"), "the lint gives in a page what it gives in Node"],
+  ["browser lint that imports a module", "packages/tools/src/lint.browser.mjs", (s) => 'import { readFileSync } from "node:fs";\n' + s, "the lint gives in a page what it gives in Node"],
+  ["browser purge that imports a module", "packages/tools/src/purge.browser.mjs", (s) => 'import { readFileSync } from "node:fs";\n' + s, "the purge gives in a page what it gives in Node"],
   ["browser purge that needs Node", "packages/tools/src/purge.browser.mjs", (s) => s.replace("const candidates = new Set(), patterns", "Buffer.from(css); const candidates = new Set(), patterns"), "the purge gives in a page what it gives in Node"],
   ["nowind command that hides a tool's exit code", "packages/tools/src/cli.mjs", (s) => s.replace("return r.status ?? 1;", "return 0;"), "nowind lint is nowind-lint"],
   ["nowind command that passes a wrong command", "packages/tools/src/cli.mjs", (s) => s.replace("  return 2;\n}", "  return 0;\n}"), "nowind prints the usage and exits 2"],

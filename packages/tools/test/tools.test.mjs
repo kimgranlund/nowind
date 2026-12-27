@@ -20,10 +20,10 @@ const read = (path) => readFileSync(join(root, path), "utf8");
 const SRC = "packages/tools/src", SHIPPED = "packages/nowind-ui/dist/js", FX = "packages/tools/fixtures/lint", CSS = "packages/core/dist/nowind.min.css";
 const fixture = (name) => read(`${FX}/${name}`);
 
-const tmp = mkdtempSync(join(tmpdir(), "nowind-tools-"));
-after(() => rmSync(tmp, { recursive: true, force: true }));
-let folders = 0;
-const folder = (...inside) => { const dir = join(tmp, String(++folders)); mkdirSync(join(dir, ...inside), { recursive: true }); return dir; };
+// Made at the first use, so a file that fails to load leaves none.
+let tmp, folders = 0;
+after(() => { if (tmp) rmSync(tmp, { recursive: true, force: true }); });
+const folder = (...inside) => { tmp ??= mkdtempSync(join(tmpdir(), "nowind-tools-")); const dir = join(tmp, String(++folders)); mkdirSync(join(dir, ...inside), { recursive: true }); return dir; };
 
 // A command of the repository, run at its root, or a file anywhere, run where cwd says: its exit code and what it prints.
 const run = (file, args = [], cwd = root) => { const r = spawnSync(process.execPath, [cwd === root ? join(root, file) : file, ...args], { cwd, encoding: "utf8", maxBuffer: 1 << 26 }); return { status: r.status, stdout: r.stdout, stderr: r.stderr }; };
@@ -134,22 +134,26 @@ FIELDS.forEach(([field, want], i) => test(`the page lint gives field ${i + 1} of
 
 // ---- Without Node, and as shipped --------------------------------------------------------------------------------------
 
-// A browser module's text as a script: a bare context with only the web's fetch, which serves the built package.
-const script = (file) => read(`${SRC}/${file}`).replace(/^import .*$/gm, "").replace(/^export (?=(?:async )?(?:function|const) )/gm, "");
+// A browser module's text as a script, any import left in to fail: a bare context with only the web's fetch, which serves the built package.
+const script = (file) => read(`${SRC}/${file}`).replace(/^export (?=(?:async )?(?:function|const) )/gm, "");
 const fetchBuilt = async (url) => { const text = read(`packages/nowind-ui/dist${url.replace("https://cdn.test/dist", "")}`); return { ok: true, json: async () => JSON.parse(text), text: async () => text }; };
 const inPage = (file, call) => runInNewContext(`(async () => { ${script(file)}\nreturn JSON.stringify(await (${call})()); })()`, { fetch: fetchBuilt });
 test("the lint gives in a page what it gives in Node", async () => {
   const [html, tsx, page] = ["bad.html", "bad.tsx", "page.html"].map(fixture);
   const got = await inPage("lint.browser.mjs", `async () => { await fetchLintData("https://cdn.test/dist"); return [lint(${JSON.stringify(html)}, { file: "bad.html" }), lint(${JSON.stringify(tsx)}, { file: "src/bad.tsx" }), pageLint([{ file: "page.html", text: ${JSON.stringify(page)} }])]; }`);
+  assert.ok(got.length > 100, got);
   assert.equal(got, JSON.stringify([lint(html, { file: "bad.html" }), lint(tsx, { file: "src/bad.tsx" }), pageLint([{ file: "page.html", text: page }])]));
 });
 test("the purge gives in a page what it gives in Node", async () => {
   const got = await inPage("purge.browser.mjs", `async () => purgeContent(await (await fetch("https://cdn.test/dist/nowind.min.css")).text(), [${JSON.stringify(fixture("good.html"))}], ["tier-*"], true)`);
+  assert.ok(got.length > 100, got);
   assert.equal(got, JSON.stringify(purgeContent(read("packages/nowind-ui/dist/nowind.min.css"), [fixture("good.html")], ["tier-*"], true)));
 });
+// find imports the purge's module alone, whose text comes before it here.
 test("find runs in a page, after the purge's module", () => {
+  same([...script("find.mjs").matchAll(/^import .* from "(.*)";$/gm)].map((m) => m[1]), ["./purge.browser.mjs"]);
   const data = { classes: { classes: [] }, manifest: { retired: { classes: {} }, tailwind: { omitted: [] } }, recipes: { classes: [{ class: "btn", recipe: "flex", use: "" }] }, tokens: { tokens: [] }, css: ".btn{color:red}" };
-  assert.equal(runInNewContext(`(() => { ${script("purge.browser.mjs")}\nreturn (() => { ${script("find.mjs")}\nreturn find("btn", data).exact[0].is; })(); })()`, { data }), "recipe");
+  assert.equal(runInNewContext(`(() => { ${script("purge.browser.mjs")}\nreturn (() => { ${script("find.mjs").replace(/^import .*$/gm, "")}\nreturn find("btn", data).exact[0].is; })(); })()`, { data }), "recipe");
 });
 // The shipped commands are single files that hold their browser module's text (tooling/build/runtime.mjs): a name both
 // halves declare, legal in two modules, would stop the copy from loading.

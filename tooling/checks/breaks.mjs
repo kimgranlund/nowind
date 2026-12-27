@@ -57,13 +57,13 @@ export function collect(until) {
 // name of the test the break fails, and that test runs alone.
 export function unitErrors(root, file, until) {
   const only = until ? [`--test-name-pattern=${until.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}`] : [];
-  const r = spawnSync(process.execPath, [...only, join(root, file)], { cwd: root, encoding: "utf8", timeout: 120000, maxBuffer: 1 << 26 });
+  const r = spawnSync(process.execPath, ["--test-reporter=spec", ...only, join(root, file)], { cwd: root, encoding: "utf8", timeout: 120000, maxBuffer: 1 << 26 });
   if (r.status === 0) return [];
-  // The report ends with each failed test under its name, and what it found.
-  const [, report = ""] = r.stdout.split(/^✖ failing tests:$/m);
+  // The report (spec's: Node 22 and before print TAP to a pipe unless told) ends with each failed test under its name, and what it found.
+  const [, report = ""] = (r.stdout ?? "").split(/^✖ failing tests:$/m);
   const failed = report.split(/^✖ /m).slice(1).map((t) => [t.split("\n")[0].replace(/ \([\d.]+ms\)$/, ""), t.split("\n").slice(1).map((l) => l.trim()).filter(Boolean).slice(0, 8).join(" ").slice(0, 300)]);
   if (failed.length) return failed.map(([name, found]) => `${file}: "${name}" fails: ${found}`);
-  return [`${file}: couldn't run (${r.error?.message ?? (r.stderr.split("\n").find((l) => /Error/.test(l)) || `exit ${r.status}`).trim()}). Fix: the file it names, or the test file.`];
+  return [`${file}: couldn't run (${r.error?.message ?? ((r.stderr ?? "").split("\n").find((l) => /Error/.test(l)) || `exit ${r.status}`).trim()}). Fix: the file it names, or the test file.`];
 }
 
 // Whether a suite's check gives the error a break expects of the tree at root (or, for a control, doesn't), and the line
