@@ -1,0 +1,338 @@
+// The A2UI runtime's unit tests: the Surface's data paths and palette (a2ui.js), the WebMCP bridge, the surface kernel,
+// nowind-surface and its MCP server. packages/a2ui/test/check.mjs runs it, and each of its breaks names the test that
+// fails; alone: node packages/a2ui/test/a2ui.test.mjs. The palette and the bridge run on stand-ins for the DOM.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { Readable, Writable } from "node:stream";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import * as K from "../src/kernel.js";
+import * as R from "../src/a2ui.js";
+import { bridge } from "../src/bridge.js";
+import { serve } from "../src/mcp.mjs";
+
+const same = assert.deepEqual;
+const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+const catalog = read("catalogs/dist/a2ui.catalog.json");
+
+// A surface of a root column and the components given; each takes its id from its key.
+const surface = (parts = {}, data = {}, children = Object.keys(parts)) => ({ surfaceId: "s", components: [{ id: "root", component: "Column", children }, ...Object.entries(parts).map(([id, c]) => ({ id, ...c }))], data });
+const text = (t) => ({ component: "Text", text: t });
+const button = (label) => ({ component: "Button", label });
+const navbar = (...ids) => surface({ nav: { component: "Navbar", brand: "Acme", children: ids }, ...Object.fromEntries(ids.map((id) => [id, button(id)])) }, {}, ["nav"]);
+const childrenOf = (doc, id = "root") => doc.components.find((c) => c.id === id).children;
+const refuses = (f) => assert.throws(f, K.KernelError);
+
+const tmp = mkdtempSync(join(tmpdir(), "nowind-a2ui-"));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+let files = 0;
+const save = (value) => { const file = join(tmp, `${++files}.json`); writeFileSync(file, JSON.stringify(value)); return file; };
+const cli = (args, input) => spawnSync(process.execPath, [fileURLToPath(new URL("../src/cli.mjs", import.meta.url)), ...args], { encoding: "utf8", input });
+const exit = (...args) => cli(args).status;
+
+// ---- The Surface --------------------------------------------------------------------------------------------------
+
+test("table cells sort by what they say: durations by length, figures by size", () => {
+  same(["48 min", "2 h 40 min", "31 min", "1 h 05 min"].sort(R.compareCells), ["31 min", "48 min", "1 h 05 min", "2 h 40 min"]);
+  same(["€1.2M", "€950k", "9", "1,284"].sort(R.compareCells), ["9", "1,284", "€950k", "€1.2M"]);
+  same(["99.98%", "100%", "−3.5%"].sort(R.compareCells), ["−3.5%", "99.98%", "100%"]);
+});
+test("a data path never reaches an object's prototype", () => {
+  const data = {};
+  for (const p of ["/__proto__/polluted", "/a/__proto__/polluted", "/constructor/prototype/polluted"]) R.setAt(data, p, 1);
+  same([{}.polluted, data, R.getAt(data, "/__proto__")], [undefined, {}, undefined]);
+  same([R.safePath("/a/b"), R.safePath("/a/prototype")], [true, false]);
+});
+test("a data path sets and reads the data's own keys", () => {
+  const data = {};
+  R.setAt(data, "/contact/name", "Ada");
+  same([data, R.getAt(data, "/contact/name")], [{ contact: { name: "Ada" } }, "Ada"]);
+});
+test("the root path replaces and reads the whole data", () => {
+  const data = { a: 1 }, self = { a: 1 };
+  R.setAt(data, "/", { x: 1 });
+  same([data, R.getAt(data, "/")], [{ x: 1 }, { x: 1 }]);
+  R.setAt(self, "/", self);
+  same(self, { a: 1 }, "by itself");
+});
+test("the root path refuses a value that isn't an object of safe keys", () => {
+  const keep = { a: 1 };
+  for (const v of [JSON.parse('{"__proto__":{"p":1},"ok":2}'), { "": 1 }, 3]) R.setAt(keep, "/", v);
+  same([JSON.stringify(keep), Object.getPrototypeOf(keep) === Object.prototype], ['{"a":1}', true]);
+});
+test("a path with no slash isn't the root", () => {
+  const keep = { a: 1 };
+  R.setAt(keep, "a", { z: 1 });
+  same(keep, { a: 1 });
+});
+test("a Surface reports a root value that isn't an object and keeps its data", () => {
+  const errors = [], stand = { catalog, data: { a: 1 }, nodes: new Map(), id: "s", onData() {}, onError(e) { errors.push(...e); }, draw() {} };
+  R.Surface.prototype.apply.call(stand, { updateDataModel: { surfaceId: "s", path: "/", value: 3 } });
+  same([stand.data, errors.length], [{ a: 1 }, 1]);
+});
+
+// A command palette's field and two results, enough of the DOM for the Surface's handlers.
+function palette() {
+  globalThis.CSS = { escape: String };
+  const el = (attrs, textContent = "") => ({ attrs, textContent, hidden: false, dataset: {}, get id() { return attrs.id || ""; }, tagName: attrs.tag || "LI", value: "",
+    getAttribute: (k) => attrs[k] ?? null, setAttribute(k, v) { attrs[k] = String(v); }, removeAttribute(k) { delete attrs[k]; }, scrollIntoView() {}, querySelector: () => null, matches: () => false });
+  const input = el({ tag: "INPUT" }), options = ["One", "Two"].map((t, i) => Object.assign(el({ role: "option", id: `o${i}`, "aria-selected": "false" }, t), { dataset: { value: t } }));
+  const wrap = { dataset: { a2uiNode: "root" }, contains: () => true, querySelector: (s) => (/input|combobox/.test(s) ? input : null), querySelectorAll: (s) => (/option|listbox/.test(s) ? options : []) };
+  for (const x of [input, ...options]) x.closest = (s) => (s.includes("data-a2ui-node") ? wrap : s.includes("data-value") && x !== input ? x : null);
+  const on = {}, host = { addEventListener(t, f) { (on[t] ||= []).push(f); }, querySelectorAll: () => options, querySelector: () => wrap };
+  const s = new R.Surface(host, { catalog: {}, contracts: { CommandPalette: read("components/components/command-palette.json") } });
+  s.nodes.set("root", { id: "root", component: "CommandPalette" });
+  const fire = (t, target, more = {}) => { for (const f of on[t]) f({ target, preventDefault() {}, ...more }); return input.getAttribute("aria-activedescendant"); };
+  return { down: () => fire("keydown", input, { key: "ArrowDown" }), type: (v) => { input.value = v; return fire("input", input); }, click: (i) => fire("click", options[i]) };
+}
+test("a palette's field names the result Down moves to", () => { const p = palette(); same([p.down(), p.down()], ["o0", "o1"]); });
+test("a palette's field names no result its filter hides, and names it again when it shows", () => { const p = palette(); p.down(); p.down(); same([p.type("one"), p.type("")], [null, "o1"]); });
+test("a palette's field names the result clicked", () => { const p = palette(); p.down(); p.down(); same(p.click(0), "o0"); });
+
+// ---- The WebMCP bridge ---------------------------------------------------------------------------------------------
+
+function bridged() {
+  const s = { id: "s", catalog, nodes: new Map(), data: {}, onData() {}, onAction() {}, onError() {},
+    resolve(v) { return v && typeof v === "object" && "path" in v ? v.path.split("/").filter(Boolean).reduce((o, k) => o?.[k], this.data) : v; },
+    apply(m) { if (m.updateComponents) for (const n of m.updateComponents.components) this.nodes.set(n.id, n); if (m.updateDataModel) { this.data[m.updateDataModel.path.slice(1)] = m.updateDataModel.value; this.onData(this.data); } } };
+  const tools = new Map(), b = bridge(s, { context: { registerTool(t) { tools.set(t.name, t); }, unregisterTool(n) { tools.delete(n); } } });
+  return { s, b, tools, call: async (name, input) => (await tools.get(`nowind_${name}`).execute(input)).structuredContent };
+}
+const send = { updateComponents: { surfaceId: "s", components: [{ id: "send", component: "Button", label: "Send", action: { name: "send", context: { to: { path: "/to" } } } }] } };
+test("the bridge registers its four tools, and dispose takes them back", () => {
+  const { b, tools } = bridged();
+  same([...tools.keys()], ["nowind_snapshot", "nowind_query", "nowind_act", "nowind_subscribe"]);
+  b.dispose();
+  same(tools.size, 0);
+});
+test("the bridge does nothing with no model context", () => same(bridge(bridged().s, { context: null }).tools.length, 0));
+test("act applies a message the catalog accepts, and query finds it", async () => {
+  const { s, call } = bridged();
+  same([(await call("act", { messages: [send] })).applied, s.nodes.size, (await call("query", { component: "Button" })).components.length], [true, 1, 1]);
+});
+test("act with dryRun applies nothing", async () => {
+  const { s, call } = bridged();
+  same([(await call("act", { messages: [send], dryRun: true })).applied, s.nodes.size], [false, 0]);
+});
+test("act refuses a message the catalog rejects", async () => {
+  const { s, call } = bridged(), r = await call("act", { messages: [{ updateComponents: { surfaceId: "s", components: [{ id: "x", component: "Button", label: 3 }] } }] });
+  same([r.applied, r.results[0].errors.length > 0, s.nodes.has("x")], [false, true, false]);
+});
+test("act refuses a data update the Surface refuses, dryRun or not", async () => {
+  for (const update of [{ path: "/", value: "x" }, { path: "/__proto__/x", value: 1 }]) for (const dryRun of [true, false]) {
+    const { s, call } = bridged(), r = await call("act", { messages: [{ updateDataModel: { surfaceId: "s", ...update } }], dryRun });
+    same([r.applied, r.results[0].errors.length > 0, s.data], [false, true, {}], JSON.stringify({ update, dryRun }));
+  }
+});
+test("subscribe hears a data edit and a press, its context resolved", async () => {
+  const { call } = bridged();
+  await call("act", { messages: [send] });
+  await call("act", { messages: [{ updateDataModel: { surfaceId: "s", path: "/to", value: "Ada" } }], press: "send" });
+  const { events } = await call("subscribe", { since: 0 });
+  same([events.map((e) => e.kind), events[1].action.context.to], [["data", "action"], "Ada"]);
+});
+test("a bridge that can't register every tool leaves the surface as it was", () => {
+  const onData = () => {}, s = { id: "s", catalog: {}, nodes: new Map(), data: {}, onData, onAction() {}, onError() {}, resolve() {}, apply() {} }, tools = new Set();
+  assert.throws(() => bridge(s, { context: { registerTool(t) { if (tools.size === 2) throw new Error("taken"); tools.add(t.name); }, unregisterTool(n) { tools.delete(n); } } }), /taken/);
+  same([tools.size, s.onData === onData], [0, true]);
+});
+
+// ---- The kernel ----------------------------------------------------------------------------------------------------
+
+test("a command prints back as it was written", () => {
+  for (const l of ['add Button #b in #root at 0 label="Send" -- a send button', "set #b label=null", "move #b out", "move #b in #root at 0", "remove #b", 'put {"id":"t","component":"Text","text":"a b"}', 'data /to="Ada"', "data /to", 'set #b label="a -- b" -- a why after a value that holds one'])
+    same(K.print(K.parse(l)), l);
+});
+test("a why starts after a quoted value that holds its mark", () => same(K.parse('set #b label="a -- b" -- why').why, "why"));
+test("a command short of its parts is refused", () => refuses(() => K.parse("set #b")));
+test("a transaction applies its steps in order", () => {
+  const s = new K.Session(surface(), { catalog });
+  same([s.run(['add Text #t in #root text="Hi"', 'add Button #b in #root label="Send"', 'data /to="Ada"']).status, childrenOf(s.doc), s.doc.data], ["applied", ["t", "b"], { to: "Ada" }]);
+});
+test("a transaction with a refused step changes nothing", () => {
+  const start = surface({ t: text("Hi"), b: button("Send") }), r = K.run(start, ['set #t text="Bye"', "set #b label=3"], { catalog });
+  same([r.status, r.doc], ["refused", start]);
+});
+test("a plan keeps nothing", () => {
+  const s = new K.Session(surface({ t: text("Hi"), b: button("Send") }));
+  same([s.run("move #b in #root at 0", { plan: true }).status, childrenOf(s.doc)], ["planned", ["t", "b"]]);
+});
+test("an agent's change over the limit is a proposal, applied on accept", () => {
+  const s = new K.Session(surface(), { settings: { proposeAbove: 2 } }), p = s.run(["x", "y", "z"].map((id) => `add Text #${id} in #root text="1"`), { caller: "agent" });
+  same([p.status, s.doc.components.length], ["proposed", 1]);
+  same([s.accept(p.proposal).status, s.doc.components.length], ["applied", 4]);
+});
+test("a proposal refused on accept stays, to accept again", () => {
+  const s = new K.Session(surface(), { settings: { proposeAbove: 0 } });
+  s.run("add Column #list in #root");
+  const p = s.run('add Text #t in #list text="x"', { caller: "agent" });
+  s.run("remove #list");
+  same([p.status, s.accept(p.proposal).status], ["proposed", "refused"]);
+  s.undo();
+  assert.ok(s.proposals[p.proposal], "the proposal is gone");
+  same([s.accept(p.proposal).status, s.proposals[p.proposal]], ["applied", null]);
+});
+test("undo returns to the start", () => {
+  const start = surface(), s = new K.Session(start);
+  s.run(['add Text #t in #root text="Hi"', 'data /to="Ada"']);
+  s.run("remove #t");
+  while (s.undo());
+  same(s.doc, start);
+});
+test("undo of a data step takes away the parents it made or puts back what it replaced", () => {
+  for (const [data, line] of [[{}, 'data /contact/name="Ada"'], [{ contact: "none" }, 'data /contact/name="Ada"'], [{ a: { b: 1 } }, "data /a/b"], [{}, "data /x/y"]]) {
+    const s = new K.Session(surface({}, data));
+    s.run(line);
+    s.undo();
+    same(s.doc.data, data, line);
+  }
+});
+test("an undo that can't apply stays in the history", () => {
+  const s = new K.Session(surface());
+  s.run("data /a=1");
+  s.history[0].inverse = [{ op: "data", args: { path: "/" } }];
+  refuses(() => s.undo());
+  same(s.history.length, 1);
+});
+test("a data step never reaches an object's prototype", () => {
+  refuses(() => K.applyStep(surface(), { op: "data", args: { path: "/__proto__/polluted", value: 1 } }));
+  same({}.polluted, undefined);
+});
+test("a data path's keys are JSON pointer segments, as the runtime reads them", () => {
+  const path = `/${["a/b", "", "c~d"].map(K.escapeKey).join("/")}`, line = `data ${path}=1`, s = new K.Session(surface());
+  same(K.print(K.parse(line)), line);
+  s.run(line);
+  same([Object.keys(s.doc.data), R.getAt(s.doc.data, path)], [["a/b"], 1]);
+  s.undo();
+  same(s.doc.data, {});
+});
+for (const key of ["a=b", "a  b", "x -- y", "{k", 'q"', "a/b", "c~d"]) test(`the data key ${key} prints and parses to itself`, () => {
+  const s = new K.Session(surface());
+  s.run(K.parse(K.print({ op: "data", args: { path: `/${K.escapeKey(key)}`, value: 1 } })));
+  same(s.doc.data, { [key]: 1 });
+});
+test("a quoted path that isn't a string is refused", () => refuses(() => K.parse('data "/a\\x"=1')));
+test("a bare path with a bracket is refused", () => same(K.run(surface(), "data /a[=1 -- w").status, "refused"));
+test("a binding to a path with a space prints so it runs again", () => {
+  const s = new K.Session(surface());
+  s.run('add Text #t in #root text={"path":"/a b"}');
+  same(new K.Session(surface()).run(s.script()).status, "applied");
+});
+test("a data step refuses an empty top-level key", () => same(K.run(surface(), "data //=1").status, "refused"));
+test("a transition refuses an empty top-level key", () => refuses(() => K.transition(surface(), surface({}, { "": 1 }))));
+test("messages refuse an empty top-level key", () => refuses(() => K.toMessages(surface({}, { "": 1 }))));
+test("a value whose bracket never opened is refused", () => same(K.run(surface(), "data /a=x] -- why").status, "refused"));
+test("a bracket that closes nothing doesn't swallow the why", () => same(K.run(surface(), "data /a=] -- why [").status, "refused"));
+test("a why is one line of the script", () => {
+  const s = new K.Session(surface());
+  s.run('add Text #t in #root text="x"', { why: "one\ntwo" });
+  same([s.script().split("\n").length, s.history[0].why], [1, "one two"]);
+});
+test("a children that isn't a list is refused, not thrown", () => same(K.run(surface(), 'put {"id":"root","component":"Column","children":5}').status, "refused"));
+
+// ---- The kernel's lint and transition ------------------------------------------------------------------------------
+
+test("lint refuses a change that adds a composition problem and changes nothing", () => {
+  const start = navbar("a"), r = K.run(start, 'add Button #b in #nav label="Sign in"', { lint: true });
+  same([r.status, r.errors.some((e) => e.startsWith("lint: nav:")), r.doc], ["refused", true, start]);
+});
+test("without lint the same change applies, one problem in it", () => {
+  const r = K.run(navbar("a"), 'add Button #b in #nav label="Sign in"');
+  same([r.status, K.composition(r.doc).length], ["applied", 1]);
+});
+test("lint lets through a change beside a problem that was there", () => same(K.run(navbar("a", "b"), 'add Text #t in #root text="Hi"', { lint: true }).status, "applied"));
+test("lint refuses a problem made worse", () => same(K.run(navbar("a", "b", "c"), 'add Button #d in #nav label="More"', { lint: true }).status, "refused"));
+test("lint lets a problem be made smaller or reordered", () => {
+  for (const step of ["remove #c", "move #c in #nav at 0"]) same(K.run(navbar("a", "b", "c"), step, { lint: true }).status, "applied", step);
+});
+test("lint knows a problem by its rule and subject, not its words", () => {
+  const titled = surface({ t1: { ...text("Old name"), variant: "title" }, t2: { ...text("Part"), variant: "title" } });
+  same(K.composition(titled).length, 1);
+  for (const name of ['"New name"', '"New \\"quoted\\" name: 2"']) same(K.run(titled, `set #t1 text=${name}`, { lint: true }).status, "applied", name);
+});
+test("lint sees a new problem that differs by a digit from one that was there", () => same(K.run(surface({ f1: text({ path: "/form/field1" }) }), "add Text #f2 in #root text=@/form/field2", { lint: true }).status, "refused"));
+test("composition reads a bound path's escaped key", () => same(K.composition(surface({ t: text({ path: "/a~1b" }) }, { "a/b": "x" })), []));
+test("a transition takes one surface to the other, and undo takes it back", () => {
+  const a = surface({ x: text("A"), y: text("Y") }, { keep: 1, gone: 2, "a/b": 3 }), b = surface({ x: text("B"), z: text("Z") }, { keep: 1, "a/b": 4, n: { m: 5 } });
+  const norm = (d) => [[...d.components].sort((p, q) => p.id.localeCompare(q.id)), d.data], s = new K.Session(a);
+  same(s.run(K.transition(a, b, "asked").map(K.print).map(K.parse)).status, "applied");
+  same([norm(s.doc), s.history[0].why], [norm(b), "asked"]);
+  s.undo();
+  same(norm(s.doc), norm(a));
+});
+test("a transition to the same surface has no steps", () => same(K.transition(surface({ x: text("A") }), surface({ x: text("A") })), []));
+
+// ---- Messages ------------------------------------------------------------------------------------------------------
+
+const data = (update) => ({ updateDataModel: { surfaceId: "s", ...update } });
+test("messages read a lone slash as the whole data", () => same(K.fromMessages([{ createSurface: { surfaceId: "s", catalogId: "nowind" } }, data({ path: "/b", value: 2 }), data({ path: "/", value: { a: 1 } })]).data, { a: 1 }));
+test("messages read a missing path as the whole data", () => same(K.fromMessages([data({ value: { n: 1 } })]).data, { n: 1 }));
+test("messages refuse a path that isn't a string and a root that isn't an object of safe keys", () => {
+  for (const u of [{ path: 7 }, { path: "/", value: 3 }, { path: "/", value: { "": 1 } }]) refuses(() => K.fromMessages([data(u)]));
+});
+
+// ---- nowind-surface ------------------------------------------------------------------------------------------------
+
+const ADD = 'add Button #b in #root label="Send"';
+test("nowind-surface --write saves what applied and exits 0", () => { const f = save(surface()); same([exit(f, ADD, "--write"), childrenOf(JSON.parse(readFileSync(f, "utf8")))], [0, ["b"]]); });
+test("nowind-surface exits 1 on a refused step and leaves the file", () => { const f = save(surface()); same([exit(f, "add Button #b in #root label=3", "--write"), JSON.parse(readFileSync(f, "utf8"))], [1, surface()]); });
+test("nowind-surface --plan writes nothing", () => { const f = save(surface()); same([exit(f, ADD, "--plan", "--write"), JSON.parse(readFileSync(f, "utf8"))], [0, surface()]); });
+test("nowind-surface exits 3 on a proposal", () => same(exit(save(surface()), ADD, "--as", "agent", "--propose-above", "0"), 3));
+test("nowind-surface exits 2 on a missing file", () => same(exit(join(tmp, "missing.json"), ADD), 2));
+test("nowind-surface --write keeps a file's other keys", () => { const f = save({ title: "Mine", ...surface() }); same([exit(f, ADD, "--write"), JSON.parse(readFileSync(f, "utf8")).title], [0, "Mine"]); });
+test("nowind-surface exits 2 on a file of two surfaces and leaves it", () => {
+  const two = ["a", "b"].map((surfaceId) => ({ updateComponents: { surfaceId, components: surface().components } })), f = save(two);
+  same([exit(f, ADD, "--write"), JSON.parse(readFileSync(f, "utf8"))], [2, two]);
+});
+test("nowind-surface exits 2 on messages with a wrong data path or root", () => {
+  for (const u of [{ path: "/", value: 1 }, { path: 1, value: 1 }]) same(exit(save([{ updateComponents: { surfaceId: "s", components: surface().components } }, data(u)]), ADD), 2, JSON.stringify(u));
+});
+test("nowind-surface --lint exits 1 on a composition problem", () => same([["--lint"], []].map((o) => exit(save(navbar("a")), 'add Button #b in #nav label="Sign in"', ...o)), [1, 0]));
+
+// ---- Its MCP server ------------------------------------------------------------------------------------------------
+
+const rpc = (id, method, params) => JSON.stringify({ jsonrpc: "2.0", id, method, params });
+const call = (id, name, args) => rpc(id, "tools/call", { name, arguments: args });
+// The replies of nowind-surface --mcp to the lines given: all of them, one by its id, and the body a tool call returns.
+function mcp(file, options, lines) {
+  const out = cli([file, "--mcp", ...options], `${lines.join("\n")}\n`), all = out.stdout.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)), by = (id) => all.find((m) => m.id === id);
+  const words = (id) => by(id)?.result?.content?.[0]?.text ?? "";
+  return { status: out.status, all, by, words, body: (id) => JSON.parse(words(id)) };
+}
+test("the MCP server answers initialize with the client's version and lists six tools", () => {
+  const { all, by, status } = mcp(save(surface()), [], [rpc(1, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "check", version: "1" } }), rpc(2, "tools/list")]);
+  same([all.length, by(1).result.protocolVersion, by(2).result.tools.length, status], [2, "2025-06-18", 6, 0]);
+});
+test("the MCP server gives a notification no reply", () => same(mcp(save(surface()), [], [rpc(undefined, "notifications/initialized"), rpc(1, "ping")]).all.map((m) => m.id), [1]));
+test("the MCP server runs, plans, prints, undoes and redoes on one session", () => {
+  const { all, by, body, words } = mcp(save(surface()), [], [call(1, "surface_run", { commands: ['add Text #t in #root text="Hi" -- greet'] }), call(2, "surface_run", { commands: ["add Button #b in #root label=3"] }), call(3, "surface_plan", { commands: ['add Text #u in #root text="Plan"'] }),
+    call(4, "surface_script", {}), call(5, "surface_undo", {}), call(6, "surface_redo", {}), call(7, "surface_snapshot", {})]);
+  same([body(1).status, by(2).result.isError, body(2).status, body(3).status], ["applied", true, "refused", "planned"]);
+  assert.equal(all.length, 7);
+  same([words(4), body(5).undone.why, body(6).redone.why], ['add Text #t in #root text="Hi" -- greet', "greet", "greet"]);
+  same(body(7).components.map((c) => c.id), ["root", "t"], "the plan kept nothing");
+});
+test("the MCP server saves each applied change with --write", () => {
+  const f = save(surface());
+  mcp(f, ["--write"], [call(1, "surface_run", { commands: [ADD] })]);
+  same(childrenOf(JSON.parse(readFileSync(f, "utf8"))), ["b"]);
+});
+test("the MCP server answers bad requests with errors and goes on", () => {
+  const { all, by, body } = mcp(save(navbar("a")), [], [call(1, "surface_run", null), call(3, "surface_run", { commands: ['put {"id":"root","component":"Column","children":5}'] }), "[]", "7", rpc(5, "notifications/initialized"), call(7, "surface_snapshot")]);
+  assert.equal(all.length, 6);
+  same([by(1).result.isError, by(3).result.isError, by(5).error.code, body(7).components.length], [true, true, -32601, 3]);
+  same(all.filter((m) => m.id === null).map((m) => m.error.code), [-32600, -32600]);
+});
+test("the MCP server knows no tool by a prototype's name", () => same(mcp(save(surface()), [], [call(1, "constructor")]).by(1).error?.code, -32602));
+test("the MCP server refuses a composition problem with --lint", () => {
+  const { by, words } = mcp(save(navbar("a")), ["--lint", "--as", "person"], [call(1, "surface_run", { commands: ['add Button #b in #nav label="Sign in"'] })]);
+  same([by(1).result.isError, words(1).includes("lint: nav:")], [true, true]);
+});
+test("the MCP server outlives a fault in a request", async () => {
+  const said = [];
+  await serve({ doc: { surfaceId: "s" }, run() { throw new TypeError("boom"); } }, {}, Readable.from([`${call(1, "surface_run", { commands: ["x"] })}\n`, `${rpc(2, "ping")}\n`]), new Writable({ write(c, e, done) { said.push(JSON.parse(String(c))); done(); } }));
+  same(said.map((m) => m.error?.code ?? "ok"), [-32603, "ok"]);
+});
