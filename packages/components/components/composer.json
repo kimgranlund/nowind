@@ -83,7 +83,7 @@
             "part": "chip",
             "element": "span",
             "each": "chips",
-            "class": "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium",
+            "class": "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-mono font-medium",
             "children": [
               {
                 "part": "chip-icon",

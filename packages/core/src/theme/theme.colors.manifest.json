@@ -32,6 +32,7 @@
       "--{bg,component,border,solid,fg}-{palette}",
       "--{bg,component,border,solid,fg}-{palette}-{weak,strong,subtle}",
       "--fg-inverse-weak",
+      "--bg-page",
       "--on-solid",
       "--on-solid-{palette}",
       "--scrim"
@@ -526,7 +527,7 @@
         "job": "fill",
         "classes": "bg-{palette}-N",
         "steps": "1–5, 9–10, a1–a5, white, black",
-        "exception": "11–12 as an inverse surface whose text is fg 1–2, contrast, white or black"
+        "exception": "11–12 as an inverse surface whose text is fg 1–2, contrast, white or black: a primary button or a chosen item (pressed:bg-neutral-12 pressed:fg-neutral-1), a toast, a tooltip"
       },
       {
         "job": "border",

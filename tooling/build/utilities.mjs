@@ -252,7 +252,7 @@ for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `borde
 // levels, so rounded-md p-inset holds rounded-sm items concentrically, and likewise one step down anywhere. Each
 // rounded-* class also hands its children the radius that runs parallel inside its own padding and border (--_nest),
 // which rounded-inner reads for any other pairing. The reset sets --_inset and --_bw to 0 on every element, so they never leak from an ancestor.
-const nest = (cls, r, more = "") => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--_inset) - var(--_bw)))${more}`);
+const nest = (cls, r, more = "") => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--corner-factor) * (var(--_inset) + var(--_bw))))${more}`);
 nest("rounded-none", "0px");
 nest("rounded-2xs", "var(--radius-2xs)");
 nest("rounded-xs", "var(--radius-xs)");
@@ -615,6 +615,8 @@ const BUTTONS = 'button:not(select > button), input[type="button"], input[type="
 const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
 // What a person presses, sets or reads as a name takes the control face; a paragraph inside one keeps the body's.
+// A link at a control's height is a button to look at, so it takes the control face too; a link in text keeps the text's.
+const LINKED = ["6", "7", "8", "9"].flatMap((n) => [`.h-${n}`, `.min-h-${n}`]).join(", ");
 const NAMED = 'button, select, textarea, input, label, legend, summary, th, [role="button"], [role="tab"], [role="option"], [role^="menuitem"]';
 const DEFAULTS_CSS = [
   `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
@@ -627,6 +629,7 @@ const DEFAULTS_CSS = [
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
   `:where(${NAMED}) { font-family: var(--font-control); }`,
+  `:where(a:is(${LINKED})) { font-family: var(--font-control); }`,
   `:where(${NAMED}) :where(p) { font-family: var(--font-body); }`,
   `:where(${TEXT_INPUT}) { font-family: ${DT["field-font"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
@@ -1257,7 +1260,7 @@ const ROLE_WORDS = /-(surface|dialog|region|page|field|row|group|section|control
 const NAMED_SPACE = new RegExp(`^(-?(p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)-(${SPACE.join("|")})$`);
 const groupOf = (c) => GROUPS.find(([, f]) => f(c, D.get(c) || ""))[0];
 function isRoleClass(c) {
-  if (/^icon(-|$)/.test(c) || NAMED_SPACE.test(c) || c === "gap-px") return false;
+  if (/^icon(-|$)/.test(c) || NAMED_SPACE.test(c) || c === "gap-px" || c === "bg-page") return false;
   const g = groupOf(c);
   if (ROLE_GROUPS.has(g) || (g !== "Layout and misc" && ROLE_WORDS.test(c))) return true;
   if (["Text color", "Background color", "Border color"].includes(g)) return !/(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$/.test(c);

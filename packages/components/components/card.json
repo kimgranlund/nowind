@@ -63,7 +63,7 @@
         "raised": "shadow-sm"
       },
       "tone": {
-        "plain": "bg-neutral-0 border-neutral-2",
+        "plain": "bg-neutral-0 border-transparent",
         "accent": "bg-neutral-12 border-transparent fg-neutral-1"
       },
       "fill": {
@@ -108,7 +108,7 @@
             "text": "{kicker}",
             "variants": {
               "tone": {
-                "plain": "fg-accent-1-11",
+                "plain": "fg-neutral-11",
                 "accent": "fg-neutral-1"
               }
             }

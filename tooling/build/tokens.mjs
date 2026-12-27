@@ -286,6 +286,7 @@ function typed(name, decls, mode) {
     if (q.u === "px") return { type: "dimension", value: { value: round(q.v), unit: "px" } };
     if (q.u === "") return { type: "number", value: round(q.v) };
   }
+  if (v?.t === "fn" && v.name === "superellipse") return { type: "string", value: serialize(values), note: "A CSS corner-shape, which DTCG has no type for, so it stays a CSS value." };
   if (v?.t === "num" && v.u === "%") return { type: "string", value: serialize(values), note: "A percentage of the containing block, so it stays a CSS value." };
   if (vitems.length && vitems.every((x) => x.t === "ident")) return { type: "string", value: serialize(values), note: `CSS keyword${vitems.length > 1 ? "s" : ""}, which DTCG has no type for, so ${vitems.length > 1 ? "they stay" : "it stays"} a CSS value.` };
   if (vitems.length > 1 && vitems.every((x) => x.t === "num")) return { type: "string", value: serialize(values), note: "A shorthand of several lengths (block, then inline), resolved in px, which one DTCG dimension can't hold, so it stays a CSS value." };

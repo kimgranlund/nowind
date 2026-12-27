@@ -642,6 +642,7 @@
       "bg-neutral-a8": "",
       "bg-neutral-a9": "",
       "bg-no-repeat": "",
+      "bg-page": "hover active selected current pressed expanded open has-checked disabled",
       "bg-repeat": "",
       "bg-repeat-x": "",
       "bg-repeat-y": "",

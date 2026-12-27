@@ -210,7 +210,7 @@ export function composer({ running = false, context = true, ident = "doc-compose
   let end;
   // Standing context, sent with every message: one button with a count opens a switch for each source.
   const picker = (context ? `
-    <button class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-full state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="${ident}-context" aria-haspopup="dialog" aria-label="Context: ${CONTEXT.filter((c) => c[3]).length} of ${CONTEXT.length} sources on" data-context><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count>${CONTEXT.filter((c) => c[3]).length}</span></button>
+    <button class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="${ident}-context" aria-haspopup="dialog" aria-label="Context: ${CONTEXT.filter((c) => c[3]).length} of ${CONTEXT.length} sources on" data-context><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count>${CONTEXT.filter((c) => c[3]).length}</span></button>
     <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
       <div class="px-4 pt-3 pb-1"><span class="text-lg font-semibold" id="${ident}-context-title">Context</span></div>${CONTEXT.map(([icon, label, what, on], k) => `
       <label class="flex flex-col gap-0.5 px-4 py-2 fg-neutral-12 hover:fg-neutral-12 cursor-pointer transition-colors">
@@ -377,10 +377,10 @@ export const COMPONENTS = [
         "slug": "badge", "since": "0.6.0", "name": "Badge", "icon": "ph-tag", "group": "Status",
         "summary": "A short label for a status or category, at the nested control size.",
         "html": `<div class="flex flex-wrap items-center gap-2">
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border bg-neutral-3 border-neutral-6 fg-neutral-11 text-sm font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
-  <span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium shrink-0 whitespace-nowrap"><i class="icon ph-bold ph-check size-6 p-1.5 -ms-px"></i><span>Paid</span></span>
-  <span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border bg-warning-3 border-warning-6 fg-warning-11 text-sm font-medium shrink-0 whitespace-nowrap"><i class="icon ph-bold ph-clock size-6 p-1.5 -ms-px"></i><span>Pending</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-info-9 fg-info-contrast text-sm font-medium shrink-0 whitespace-nowrap"><span>New</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border bg-neutral-3 border-neutral-6 fg-neutral-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
+  <span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><i class="icon ph-bold ph-check size-6 p-1.5 -ms-px"></i><span>Paid</span></span>
+  <span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border bg-warning-3 border-warning-6 fg-warning-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><i class="icon ph-bold ph-clock size-6 p-1.5 -ms-px"></i><span>Pending</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-info-9 fg-info-contrast text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>New</span></span>
 </div>`,
         "use": ["Pair a status color with its word, never color alone."],
         "avoid": ["A badge as a button; badges aren't interactive."],
@@ -417,8 +417,8 @@ export const COMPONENTS = [
   </div>
   <p class="ps-9 text-base fg-danger-11">The build stopped at step 4 of 6.</p>
   <div class="flex justify-end gap-2 pt-2">
-    <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
-    <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-danger-a3 fg-danger-11 hover:fg-danger-12 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
+    <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><span>View logs</span></button>
+    <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-danger-a3 fg-danger-11 hover:fg-danger-12 text-base font-medium cursor-pointer"><span>Dismiss</span></button>
   </div>
 </div>`},
         ],
@@ -431,7 +431,7 @@ export const COMPONENTS = [
         "html": `<div class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
   <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
   <span class="text-base fg-neutral-1">Changes saved</span>
-  <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button>
+  <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button>
 </div>`,
         "examples": [
             {"id": "timed", "label": "One that closes by itself",
@@ -467,7 +467,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="alert">
       <i class="icon ph ph-x-circle fg-danger-9 size-6"></i>
       <span class="text-base fg-neutral-1">Upload failed</span>
-      <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Retry</span></button>
+      <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Retry</span></button>
     </li>
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
       <i class="icon ph ph-info fg-info-9 size-6"></i>
@@ -476,7 +476,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
       <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
       <span class="text-base fg-neutral-1">Changes saved</span>
-      <button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button>
+      <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button>
     </li>
 </ol>`},
             {"id": "detail", "label": "Title, detail and action",
@@ -487,7 +487,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <div class="grow min-w-0 flex flex-col gap-1">
       <span class="text-lg font-medium fg-neutral-1">Invite sent</span>
       <span class="text-sm fg-neutral-8">grace@example.com can now join the workspace.</span>
-      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button></div>
+      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button></div>
     </div>
     <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-neutral-12" aria-label="Dismiss"><i class="icon ph-bold ph-x p-0.5"></i></button>
   </div>
@@ -496,7 +496,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <div class="grow min-w-0 flex flex-col gap-1">
       <span class="text-lg font-medium fg-neutral-1">Upload failed</span>
       <span class="text-sm fg-neutral-8">report.pdf is over the 10 MB limit.</span>
-      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Retry</span></button></div>
+      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Retry</span></button></div>
     </div>
     <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-neutral-12" aria-label="Dismiss"><i class="icon ph-bold ph-x p-0.5"></i></button>
   </div>
@@ -1443,9 +1443,9 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   <fieldset class="flex flex-col gap-2 border-0 p-0">
     <legend class="text-sm font-semibold pb-2">Topics</legend>
     <div class="flex flex-wrap gap-2">
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Design" checked><span>Design</span></label>
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Tokens"><span>Tokens</span></label>
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Motion"><span>Motion</span></label>
+      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Design" checked><span>Design</span></label>
+      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Tokens"><span>Tokens</span></label>
+      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Motion"><span>Motion</span></label>
     </div>
   </fieldset>
 </div>`,
@@ -1746,10 +1746,10 @@ ${CALENDAR_DAYS}
         "slug": "tag", "since": "0.20.0", "name": "Tag", "icon": "ph-tag", "group": "Status",
         "summary": "A label someone added, at the nested height on a full round, in a neutral, tinted, solid or draft (dashed) face. A removable tag ends in its own small round key.",
         "html": `<div class="flex flex-wrap items-center gap-2">
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium shrink-0 whitespace-nowrap"><span>Design</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-medium shrink-0 whitespace-nowrap"><span>Research</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-medium shrink-0 whitespace-nowrap"><span>Launch</span></span>
-  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Design</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-accent-2-6 bg-accent-2-3 fg-accent-2-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Research</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-3-9 fg-accent-3-contrast text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Launch</span></span>
+  <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-dashed border-neutral-7 bg-transparent fg-neutral-11 text-sm font-mono font-medium shrink-0 whitespace-nowrap"><span>Draft</span></span>
   <span class="inline-flex items-center ps-2.5 pe-0 rounded-full border border-neutral-6 bg-neutral-2 fg-neutral-12 text-sm font-medium"><span>Tokens</span><button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Remove Tokens"><i class="icon ph-bold ph-x p-0.5"></i></button></span>
 </div>`,
         "use": ["Tags for what people file things under; badges for a status the system sets.", "Name each remove key after its tag (Remove Tokens)."],

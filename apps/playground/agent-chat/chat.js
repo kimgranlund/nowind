@@ -303,7 +303,7 @@
   // What the agent reads with every message: a standing setting, so one button with a count stands for it, and its
   // popover lists every source with a switch, what it holds and how long it is.
   const thousands = (n) => (n < 1000 ? String(n) : `${Math.round(n / 1000)}k`);
-  const contextPicker = () => `<button type="button" data-context popovertarget="pg-context" aria-haspopup="dialog" class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-full state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer"><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count></span></button>
+  const contextPicker = () => `<button type="button" data-context popovertarget="pg-context" aria-haspopup="dialog" class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer"><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count></span></button>
         <div id="pg-context" popover role="dialog" aria-labelledby="pg-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
           <div class="flex items-baseline justify-between gap-4 px-4 pt-3 pb-1"><span id="pg-context-title" class="text-lg font-semibold">Context</span><span data-context-total class="text-sm fg-neutral-11 tabular-nums"></span></div>
           ${contextFile.sources.map((s) => `<label class="flex flex-col gap-0.5 px-4 py-2 rounded-sm fg-neutral-12 hover:fg-neutral-12 cursor-pointer transition-colors">
@@ -464,10 +464,10 @@
   const paintMode = () => {
     const modeBadge = slot.querySelector("[data-mode]");
     if (!modeBadge) return;
-    if (!mode) { modeBadge.className = "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border border-neutral-6 text-sm font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
+    if (!mode) { modeBadge.className = "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border border-neutral-6 text-sm font-mono font-medium fg-neutral-11"; modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ph-circle-notch animate-spin"></i><span>Connecting</span>`; return; }
     const live = mode === "live";
     modeBadge.title = modeHint;
-    modeBadge.className = `inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
+    modeBadge.className = `inline-flex items-center h-6 ps-0 pe-2.5 rounded-full border text-sm font-mono font-medium ${live ? "border-success-6 bg-success-3 fg-success-11" : "border-neutral-6 bg-neutral-3 fg-neutral-11"}`;
     modeBadge.innerHTML = `<i class="icon size-6 p-1.5 -ms-px ph-bold ${live ? "ph-lightning" : "ph-play"}"></i><span>${esc(live ? session.labels.live : session.labels.replay)}</span>`;
   };
   // message goes under the composer; hint is only the badge's tooltip.

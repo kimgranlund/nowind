@@ -54,7 +54,7 @@
         "accent"
       ],
       "default": "plain",
-      "description": "plain, or accent (on an accent Section: its text in the solid's contrast colour)."
+      "description": "plain, or accent (on an accent Section, the inverse surface: its text in the page's colour)."
     }
   },
   "root": {
@@ -75,7 +75,7 @@
         "class": "text-xs font-mono uppercase tracking-widest",
         "variants": {
           "tone": {
-            "plain": "fg-accent-1-11",
+            "plain": "fg-neutral-11",
             "accent": "fg-neutral-1"
           }
         },

@@ -216,7 +216,7 @@ function showChecks() {
 // What the chat changes, above its composer: the board, or the selected frame and the components picked in it.
 function paintTarget() {
   const f = selected, box = $("[data-target]");
-  const chip = (icon, text, tone = "bg-neutral-3 fg-neutral-12") => `<span class="inline-flex items-center h-6 ps-0 pe-2.5 max-w-full rounded-full ${tone} text-sm font-medium"><i class="icon size-6 p-1.5 ph ph-${icon}" aria-hidden="true"></i><span class="truncate">${esc(text)}</span></span>`;
+  const chip = (icon, text, tone = "bg-neutral-3 fg-neutral-12") => `<span class="inline-flex items-center h-6 ps-0 pe-2.5 max-w-full rounded-full ${tone} text-sm font-mono font-medium"><i class="icon size-6 p-1.5 ph ph-${icon}" aria-hidden="true"></i><span class="truncate">${esc(text)}</span></span>`;
   if (group.length) {
     box.innerHTML = chip("frame-corners", `${group.length} frames selected`, "bg-accent-1-3 fg-accent-1-11") + `<span class="text-sm fg-neutral-11">Your message can change ${group.every(current) ? "any of them" : "those that aren't empty"}.</span>`;
     return;
@@ -224,7 +224,7 @@ function paintTarget() {
   if (!f) { box.innerHTML = chip("squares-four", "Board: each drawing becomes a new frame"); return; }
   const kinds = f.pickedKinds || [];
   box.innerHTML = chip("frame-corners", `${f.name} · ${f.width}${current(f) ? "" : " · empty"}`, "bg-accent-1-3 fg-accent-1-11")
-    + f.picked.map((id, i) => `<span class="inline-flex items-center h-6 ps-0 pe-0 max-w-full rounded-full bg-neutral-12 fg-neutral-1 text-sm font-medium"><i class="icon size-6 p-1.5 ph ph-cursor-click" aria-hidden="true"></i><span class="truncate">${esc(kinds[i] ? `${kinds[i]} · ${id}` : id)}</span><button type="button" data-unpick="${esc(id)}" aria-label="Stop changing only ${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-1 cursor-pointer"><i class="icon size-6 p-1.5 ph ph-x" aria-hidden="true"></i></button></span>`).join("")
+    + f.picked.map((id, i) => `<span class="inline-flex items-center h-6 ps-0 pe-0 max-w-full rounded-full bg-neutral-12 fg-neutral-1 text-sm font-mono font-medium"><i class="icon size-6 p-1.5 ph ph-cursor-click" aria-hidden="true"></i><span class="truncate">${esc(kinds[i] ? `${kinds[i]} · ${id}` : id)}</span><button type="button" data-unpick="${esc(id)}" aria-label="Stop changing only ${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-1 cursor-pointer"><i class="icon size-6 p-1.5 ph ph-x" aria-hidden="true"></i></button></span>`).join("")
     + (f.picked.length ? "" : `<span class="text-sm fg-neutral-11">${current(f) ? "Double-click the frame to pick parts of it." : "Your message draws into this frame."}</span>`);
 }
 function paintChatHead() {

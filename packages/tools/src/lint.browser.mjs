@@ -689,7 +689,7 @@ function paintRules(nodes) {
     const icon = n.tag === "i" || n.toks.includes("icon");
     const surface = chain.map(baseBg).find(Boolean) || null;
     const plain = surface && surface[0] !== "wb" && !surface[1].startsWith("a");
-    const turns = [...ancestors(n)].find((a) => a.toks.some((x) => /^(selected|current|pressed):bg-[a-z]+(-\d)?-9$/.test(x)));
+    const turns = [...ancestors(n)].find((a) => a.toks.some((x) => /^(selected|current|pressed):bg-[a-z]+(-\d)?-(9|12)$/.test(x)));
     if (turns && !chain.slice(0, chain.indexOf(turns)).some(baseBg)) {
       const own = n.toks.filter((x) => /^fg-(neutral|accent-\d)-\d+$/.test(x));
       if (own.length) out.push({ n, rule: "on-state", problem: `${own[0]} inside an element that turns solid when chosen (use opacity-70, which follows its colour)` });
@@ -706,7 +706,8 @@ function paintRules(nodes) {
       const k = num(st), alpha = st.startsWith("a");
       if (prop === "bg") {
         let ok = alpha ? k <= 5 : k <= 5 || k === 9 || k === 10;
-        if (!ok && k >= 11 && !alpha) ok = n.toks.some((x) => INVERSE_TEXT.test(x)) || !alltext(n).trim();
+        // An inverse fill a state brings takes its text from the same state (pressed:bg-neutral-12 pressed:fg-neutral-1).
+        if (!ok && k >= 11 && !alpha) ok = n.toks.some((x) => variant ? x.startsWith(`${variant}:`) && INVERSE_TEXT.test(x.slice(variant.length + 1)) : INVERSE_TEXT.test(x)) || !alltext(n).trim();
         if (!ok) out.push({ n, rule: "step-by-job", problem: `fill ${t} (fills take 1–5, 9–10, a1–a5; 11–12 only as an inverse surface with fg 1–2)` });
       } else if (prop === "border") {
         const frame = n.toks.some((x) => /^(?:rounded-(md|lg|xl)|border-[btyse])$/.test(x));
@@ -804,7 +805,7 @@ export function markupRules(html, where, { examples = false } = {}) {
     const tight = ["space-y-1", "space-y-2"].filter((t) => n.toks.includes(t));
     if (tight.length && n.kids.some(holds) && n.kids.some((k) => !holds(k)))
       out.push(`${where}: <${n.tag} class="${n.toks.join(" ").slice(0, 80)}"> spaces its text and its controls at one text step (${tight.join(" ")}), so the controls read as part of the text. Fix: space-y-1 within the text group, space-y-4 between it and the controls (nest the text in its own space-y-1). [rule: rhythm]`);
-    const primaries = n.kids.filter((k) => k.tag === "button" && k.toks.includes("bg-accent-1-9"));
+    const primaries = n.kids.filter((k) => k.tag === "button" && (k.toks.includes("bg-neutral-12") || k.toks.includes("bg-accent-1-9")));
     if (primaries.length > 1 && !primaries.some((k) => "aria-haspopup" in k.attrs || "popovertarget" in k.attrs))
       out.push(`${where}: ${primaries.length} primary buttons side by side, so nothing says which one matters. Fix: one primary; make the others secondary or ghost. [rule: one-primary]`);
   }
@@ -1027,7 +1028,7 @@ export function geometryAudit(sources) {
     if ("popover" in n.attrs || (toks.has("absolute") && toks.has("rounded-md"))) return toks.has("bg-neutral-12") ? "tooltip" : "popover";
     if (t === "dialog" || role === "dialog") return "dialog";
     if (["status", "alert"].includes(role)) {
-      if (toks.has("bg-neutral-12")) return "toast";
+      if (toks.has("bg-neutral-12") && [...toks].some((x) => x.startsWith("shadow-"))) return "toast";
       return [...toks].some((x) => /^bg-[a-z]+-3$/.test(x)) ? "alert" : null;
     }
     if (t === "label" && toks.has("rounded-sm") && toks.has("border")) return "option card";

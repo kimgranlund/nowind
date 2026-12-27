@@ -6,6 +6,8 @@
     "inputs": [
       "--F",
       "--radius-units",
+      "--corner-factor",
+      "--corner-shape",
       "--border-width"
     ],
     "public": [
@@ -118,8 +120,13 @@
     },
     {
       "token": "--corner-factor",
-      "value": "1",
-      "use": "× margin added per level out."
+      "value": "1.57",
+      "use": "× margin added per level out, and taken off per level in (rounded-inner too). 1.57 keeps nested corners parallel when drawn as --corner-shape; a browser that draws round corners takes 1."
+    },
+    {
+      "token": "--corner-shape",
+      "value": "superellipse(1.75)",
+      "use": "The curve every rounded-* corner is drawn with, squarer than a circle: the reset puts it on every element. rounded-full and the round marks (a radio, a slider thumb, a track) stay round, and a corner-* class picks another. A browser without corner-shape draws round corners at --radius-units 1.75, about 7px, which look the same size."
     },
     {
       "token": "--container-max",
