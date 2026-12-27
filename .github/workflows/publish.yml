@@ -39,6 +39,10 @@ jobs:
           done < "$RUNNER_TEMP/packages.txt"
           echo "version=$tag" >> "$GITHUB_ENV"
 
+      # TypeScript, which the check needs. No package's scripts run: this job may publish.
+      - name: Install
+        run: npm ci --ignore-scripts
+
       # The built files are never committed: build every package's dist/ from the tagged sources.
       - name: Build
         id: build

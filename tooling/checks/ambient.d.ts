@@ -13,6 +13,7 @@ interface Navigator {
 interface Document { modelContext?: any }
 interface Window { nowindLens?: { refresh(): void } }
 
-// A query or an event answers with an HTML element here, never SVG or MathML, so its members need no cast.
+// A query answers with an Element and an event with an EventTarget; the scripts use nearly all of them as HTML elements,
+// so those have an HTML element's members without a cast. An SVG element passes too, though it lacks some.
 interface Element extends Pick<HTMLElement, "dataset" | "hidden" | "offsetWidth" | "offsetHeight" | "focus"> {}
 interface EventTarget { closest?: Element["closest"] }
