@@ -57,7 +57,7 @@
         },
         "under": {
           "type": "string",
-          "description": "The label of the action whose submenu it sits in: that action then opens the submenu instead of acting. One level deep."
+          "description": "The label of the action whose submenu it sits in: that action then opens the submenu instead of acting. One level deep, and never under a checkable one."
         },
         "check": {
           "type": "enum",
