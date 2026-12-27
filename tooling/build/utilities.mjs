@@ -993,14 +993,17 @@ out.push("  .select-base option:hover, .select-base option:focus-visible { backg
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
 out.push("  .select-base { min-inline-size: 0; }");
 // Two range inputs over one track, the lowest and the highest: the pair draws the track and the fill from --lo and --span,
-// each input lets the pointer through except at its handle, and the focused one lies on top.
+// each input lets the pointer through except at its handle, and the focused one lies on top. Both inputs fill the same
+// place, so the focus ring goes round the handle, not the input; nothing clips it at the track's ends.
 out.push("  .range-pair { --_track: max(calc((var(--mark-md) - var(--range-track-cut)) / var(--range-track-parts)), var(--border-width)); }");
 out.push("  .range-pair::before, .range-pair::after, .range-pair > input { grid-area: 1 / 1; }");
 out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }");
 out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--solid-accent-1); }");
 out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:disabled)::after { opacity: 0.5; }");
-out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; pointer-events: none; }");
+out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");
 out.push("  .range-pair > input:focus { z-index: 2; }");
+out.push("  .range-pair > input:focus-visible { outline: none; }");
+for (const thumb of ["-webkit-slider-thumb", "-moz-range-thumb"]) out.push(`  .range-pair > input:focus-visible::${thumb} { outline: 2px solid var(--border-accent-1-strong); outline-offset: 2px; }`);
 out.push("  .range-pair > input::-webkit-slider-runnable-track { background: transparent; }");
 out.push("  .range-pair > input::-moz-range-track, .range-pair > input::-moz-range-progress { background: transparent; }");
 out.push("  .range-pair > input::-webkit-slider-thumb { border-image: none; pointer-events: auto; }");

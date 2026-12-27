@@ -120,7 +120,7 @@
                 "part": "panel",
                 "element": "div",
                 "when": "item.items",
-                "class": "anchor-bottom w-80 max-w-full p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+                "class": "anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
                 "attrs": {
                   "id": "{id}-{item.at}",
                   "popover": true
