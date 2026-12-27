@@ -1,7 +1,7 @@
 // The A2UI runtime's unit tests: the Surface's data paths and palette (a2ui.js), the WebMCP bridge, the surface kernel,
 // nowind-surface and its MCP server. packages/a2ui/test/check.mjs runs it, and each of its breaks names the test that
 // fails; alone: node packages/a2ui/test/a2ui.test.mjs. The palette, the menus and the bridge run on stand-ins for the DOM.
-import { test, after } from "node:test";
+import { test, after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
@@ -105,16 +105,17 @@ test("a password's key shows it, and hides it again", () => { const p = password
 test("a form being sent hides a password that shows", () => { const p = password(); p.press(); same(p.send(), ["password", "false"]); });
 // Menus, on stand-ins read from what the contracts draw: enough of an element for the roles, the popovers and the focus.
 function drawn(id, props) {
+  globalThis.CSS = { escape: String };
   const doc = { activeElement: null, on: {}, addEventListener(t, f) { (this.on[t] ||= []).push(f); } }, all = [];
   class El {
     constructor(tag, attrs, parent) { Object.assign(this, { tag, attrs, parentElement: parent, ownerDocument: doc, text: "", open: false }); all.push(this); }
     getAttribute(k) { return this.attrs[k] ?? null; }
     setAttribute(k, v) { this.attrs[k] = String(v); }
     hasAttribute(k) { return k in this.attrs; }
-    get dataset() { return { option: this.attrs["data-option"], action: this.attrs["data-action"], a2uiNode: this.attrs["data-a2ui-node"] }; }
+    get dataset() { return { seconds: this.attrs["data-seconds"], option: this.attrs["data-option"], action: this.attrs["data-action"], a2uiNode: this.attrs["data-a2ui-node"] }; }
     get textContent() { return this.text + all.filter((e) => e.parentElement === this).map((e) => e.textContent).join(""); }
     get classList() { return { toggle: (c, on) => { this.hides = on; } }; }
-    matches(list) { return list.split(/,\s*/).some((s) => s === ":popover-open" ? this.open : [...s.matchAll(/\[([\w-]+)(?:=([\w-]+))?\]/g)].every(([, k, v]) => k in this.attrs && (v === undefined || this.attrs[k] === v)) && (s.startsWith("[") || s === this.tag)); }
+    matches(list) { return list.split(/,\s*/).some((s) => s === ":popover-open" ? this.open : s === ":hover" ? this.hovered : [...s.matchAll(/\[([\w-]+)(?:=([\w-]+))?\]/g)].every(([, k, v]) => k in this.attrs && (v === undefined || this.attrs[k] === v)) && (s.startsWith("[") || s === this.tag)); }
     closest(s) { return this.matches(s) ? this : this.parentElement?.closest(s) ?? null; }
     contains(e) { return e === this || Boolean(e?.parentElement && this.contains(e.parentElement)); }
     querySelectorAll(s) { const last = (one) => one.trim().split(/\s+(?![^[]*\])/).at(-1); return all.filter((e) => e !== this && this.contains(e) && e.matches(s.split(/,\s*/).map(last).join(", "))); }
@@ -122,8 +123,10 @@ function drawn(id, props) {
     focus() { doc.activeElement = this; }
     hidePopover() { for (const e of all) if (e.open && this.contains(e)) e.open = false; }
     click() { fire("click", this); }
+    remove() { all.splice(0, all.length, ...all.filter((e) => !this.contains(e))); }
     dispatchEvent(e) { fire(e.type, this); }
   }
+  doc.ownerDocument = doc;
   const fire = (type, target, more = {}) => { let stopped = false; for (const f of doc.on[type] ?? []) f({ target, type, detail: 1, isTrusted: false, preventDefault() { stopped = true; }, ...more }); if (type === "click" && !stopped && target.attrs.popovertarget) { const p = doc.getElementById(target.attrs.popovertarget); if (p.open) p.hidePopover(); else { for (const e of all) if (e.open && !e.contains(target)) e.open = false; p.open = true; } } return doc; };
   doc.getElementById = (i) => all.find((e) => e.attrs.id === i) ?? null;
   doc.querySelectorAll = (s) => all.filter((e) => e.matches(s.trim().split(/\s+(?![^[]*\])/).at(-1)));
@@ -174,6 +177,54 @@ test("a button that names a menu but opens none still sends its action", () => {
   same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
 });
 test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
+// A toast in a Surface: what is left of it, and what was sent, as its clock runs.
+function toast(props) {
+  mock.timers.enable({ apis: ["setInterval"] });
+  const node = { id: "root", component: "Toast", message: "Copied", ...props }, sent = [], m = drawn("toast", node);
+  const s = new R.Surface(m.doc, { catalog: {}, contracts: { Toast: read("components/components/toast.json") } }, { onAction: (a) => sent.push(a.name) });
+  s.nodes.set("root", node);
+  s.draw();
+  const box = m.doc.querySelector("[data-message], [role=status]");
+  return { s, m, box, sent, there: () => m.doc.querySelector("[role=status]") !== null, after: (seconds) => mock.timers.tick(seconds * 1000), end: () => mock.timers.reset() };
+}
+test("a toast with seconds closes when they have passed, and stays closed in a redraw", () => {
+  const t = toast({ seconds: 5 });
+  try { t.after(4); const before = t.there(); t.after(1); t.s.draw(); same([before, t.there(), t.m.doc.innerHTML], [true, false, ""]); } finally { t.end(); }
+});
+test("a toast's time stands still under the pointer, and a redraw doesn't start it again", () => {
+  const t = toast({ seconds: 5 });
+  try { t.after(4); t.box.hovered = true; t.after(10); const held = t.there(); t.box.hovered = false; t.s.draw(); t.after(1); same([held, t.there()], [true, false]); } finally { t.end(); }
+});
+test("a toast that closed shows again when it is sent again, the same message as before", () => {
+  const t = toast({ seconds: 5 }), node = t.s.nodes.get("root"), errors = [];
+  try {
+    Object.assign(t.s, { catalog, onError: (e) => errors.push(...e) });
+    t.after(5); const closed = !t.there(); t.s.draw(); const empty = t.m.doc.innerHTML;
+    t.s.apply({ updateComponents: { surfaceId: "s", components: [node] } });
+    same([closed, empty, /Copied/.test(t.m.doc.innerHTML), errors, Object.keys(node).filter((k) => k.startsWith("_"))], [true, "", true, [], []]);
+  } finally { t.end(); }
+});
+test("a toast's close button closes it and sends nothing; its action sends and closes it", () => {
+  const press = (i) => { const t = toast({ closable: true, actionLabel: "Undo", action: { name: "undo" } }); try { t.m.doc.querySelectorAll("[type=button]")[i].click(); return [t.there(), t.sent]; } finally { t.end(); } };
+  same([press(1), press(0)], [[false, []], [false, ["undo"]]]);
+});
+test("a toast is closed before its action is sent, so a redraw or the toast sent again finds it so", () => {
+  const press = (handle) => { const t = toast({ actionLabel: "Undo", action: { name: "undo" } }); Object.assign(t.s, { catalog, onAction: () => handle(t.s) }); try { t.m.doc.querySelectorAll("[type=button]")[0].click(); return t.m.doc.innerHTML; } finally { t.end(); } };
+  const again = press((s) => s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component: "Toast", message: "Restored" }] } }));
+  same([press((s) => s.draw()), /Restored/.test(again)], ["", true]);
+});
+test("a toast with 0 seconds stays beside one that closes", () => {
+  const t = toast({ seconds: 0 }), all = t.m.doc.querySelectorAll, gone = [];
+  const other = { closest: () => ({ dataset: { a2uiNode: "b" } }), matches: () => false, remove() { gone.push("b"); } };
+  t.m.doc.querySelectorAll = (s) => [...all(s), ...(s === "[data-seconds]" && !gone.length ? [other] : [])];
+  t.s.nodes.set("b", { id: "b", component: "Toast", seconds: 5 });
+  try { t.s.draw(); t.after(6); same([t.there(), gone, t.s._clock], [true, ["b"], null]); } finally { t.end(); }
+});
+test("a deleted surface stops its toasts' clock", () => {
+  const t = toast({ seconds: 5 }), ran = Boolean(t.s._clock);
+  t.m.doc.querySelectorAll = () => (t.m.doc.innerHTML ? [t.box] : []);
+  try { t.s.catalog = catalog; t.s.apply({ deleteSurface: { surfaceId: "s" } }); same([ran, t.s._clock], [true, null]); } finally { t.end(); }
+});
 // A range slider's two inputs on stand-ins, and what each move leaves: the values, the fill and what is printed.
 function range(low, high, out = []) {
   const style = {}, on = {}, print = { low: {}, high: {} }, inputs = [low, high].map((v) => ({ value: String(v), min: "0", max: "200", style: {} }));
