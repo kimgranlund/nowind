@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.8 (2026-12-26)
+
+- **GitHub runs the whole self-test; a PR no longer needs it run by hand first.** Before a PR, `AGENTS.md` asks for the build, the check and the tests of each changed package, and the browser review only when the change can alter how something looks. The required check `gates` still runs the build, the check and the whole self-test before any merge, and a release still runs everything.
+- **The repository checks less of its own process.** The checks on the PR template's lines and the reviewer's wording are gone, with 11 of the self-test's breaks; those that stop a bad merge or a broken release stay.
+- **The shipped scripts are type-checked.** TypeScript now reads the scripts the packages ship, as part of `node tooling/checks/check.mjs`, and fails on a name that doesn't exist, an argument against a written type or a wrong type. It found no bug in them; the types it couldn't work out are now written beside the code. It is the repository's one development dependency: the packages still have none.
+
 ## 1.6.7 (2026-12-26)
 
 - **The self-test takes less work and proves the same.** A break's check stops at the error the break expects instead of running to its end, for every suite, in place of the quick checks 1.6.0 tried first; and a break's copy leaves out ignored folders such as the review's output. All the breaks together take about 40% less processor time.
