@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { validate } from "../../packages/components/lib/schema.mjs";
-import { repo, CHECKERS, collect, isMain, main } from "./breaks.mjs";
+import { repo, CHECKERS, collect, unitErrors, isMain, main } from "./breaks.mjs";
 
 export function check(root, { until } = {}) {
   const errors = collect(until);
@@ -204,12 +204,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     } catch (e) { errors.push(`apps/docs/build/templates.mjs: read_releases couldn't run (${e.code === "ETIMEDOUT" ? "stopped after 20 seconds: a pattern that tries every reading of a bold that never closes" : (e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   }
   // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
-  try {
-    execFileSync(process.execPath, [join(root, "tooling", "checks", "markdown.test.mjs")], { encoding: "utf8", stdio: "pipe", timeout: 60000 });
-  } catch (e) {
-    const failed = [...new Set([...String(e.stdout || "").matchAll(/^\s*(?:✖|not ok \d+ -) (.+?)(?: \([\d.]+ms\))?$/gm)].map((m) => m[1]).filter((n) => n !== "failing tests:"))];
-    errors.push(`apps/playground/agent-chat/markdown.js: ${failed.length ? `the chat's Markdown fails: ${failed.join("; ")}` : `its tests couldn't run (${(String(e.stderr || "").split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]).trim()})`}. Fix: node tooling/checks/markdown.test.mjs shows each case.`);
-  }
+  errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
   // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
@@ -258,7 +253,7 @@ export const BREAKS = [
   ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
   ["changelog page that ends a bold name at an asterisk in its code", "apps/docs/build/templates.mjs", (s) => s.replace("first.match(/^\\*\\*((?:`[^`]+`|[^*`]|`(?![^`]*`))+?)", "first.match(/^\\*\\*([^*]+?)"), "read_releases reads a wrapped"],
   ["chat link that goes anywhere", "apps/playground/agent-chat/markdown.js", (s) => s.replace("/^(https?:\\/\\/|mailto:)[^", "/^(\\w+:)[^"), "a link elsewhere is text"],
-  ["chat Markdown that can't load", "apps/playground/agent-chat/markdown.js", (s) => s.replace("export const markdown", "const markdown"), "its tests couldn't run"],
+  ["chat Markdown that can't load", "apps/playground/agent-chat/markdown.js", (s) => s.replace("export const markdown", "const markdown"), "markdown.test.mjs: couldn't run"],
   ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
