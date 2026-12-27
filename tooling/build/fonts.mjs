@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const out = join(root, "packages/core/generated", "fonts");
 const SUBSETS = ["latin", "latin-ext"];
-const LICENCES = { inter: "Inter", intertight: "Inter Tight", ibmplexmono: "IBM Plex Mono" };
+const LICENCES = { inter: "Inter", intertight: "Inter Tight" };
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 
 const src = readFileSync(join(root, "packages/core/src", "fonts.css"), "utf8");
@@ -48,5 +48,7 @@ for (const [dir, family] of Object.entries(LICENCES)) {
   const text = await get(`https://raw.githubusercontent.com/google/fonts/main/ofl/${dir}/OFL.txt`, "text");
   writeFileSync(join(out, `OFL-${dir}.txt`), text.replace(/^/, `${family}\n\n`));
 }
+// The faces Google doesn't serve: their files are kept in packages/core/src/fonts/ with their licences, which bundle.mjs copies.
+blocks.push(...[...src.matchAll(/@font-face\s*\{[^}]*url\("\.\/fonts\/[^}]*\}/g)].map((m) => m[0].replace(/\s+/g, " ")));
 writeFileSync(join(root, "packages/core/generated", "fonts.local.css"), blocks.join("\n") + "\n");
 console.log(`fonts: ${blocks.length - 1} faces and Inter Field in packages/core/generated/fonts.local.css, ${local.size} files in packages/core/generated/fonts/`);

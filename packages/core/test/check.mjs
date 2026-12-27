@@ -201,10 +201,10 @@ export function check(root, { until } = {}) {
     const localField = fieldFace(localCss);
     const strip = (face) => (face || "").replace(/url\("[^"]+"\)/, "url()").replace(/\s+/g, " ").trim();
     if (!localField || strip(localField) !== strip(fieldFace(themeCss))) errors.push("packages/core/generated/fonts.local.css: its Inter Field face isn't packages/core/src/fonts.css's. Fix: node tooling/build/fonts.mjs (online), then node tooling/build/bundle.mjs.");
-    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!existsSync(join(root, "packages/core/generated/fonts", f))) errors.push(`packages/core/generated/fonts.local.css: names fonts/${f}, which packages/core/generated/fonts/ doesn't hold. Fix: node tooling/build/fonts.mjs (online).`);
-    const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")));
+    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!["generated", "src"].some((d) => existsSync(join(root, "packages/core", d, "fonts", f)))) errors.push(`packages/core/generated/fonts.local.css: names fonts/${f}, which neither packages/core/generated/fonts/ nor packages/core/src/fonts/ holds. Fix: node tooling/build/fonts.mjs (online), or add the file.`);
+    const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")).concat([...themeCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field")));
     const famsLocal = new Set([...localCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field"));
-    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`packages/core/generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but packages/core/src/fonts.css imports ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
+    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`packages/core/generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but packages/core/src/fonts.css loads ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
   }
 
   // 1. No comments in the CSS. 2. No color-mix().
@@ -364,7 +364,8 @@ export const BREAKS = [
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
   ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["web font back in the theme", "packages/core/src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
-  ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&family=IBM+Plex+Mono:wght@400;500", "&family=IBM+Plex+Mono:wght@400;500&family=Roboto"), "but packages/core/src/fonts.css imports"],
+  ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&display=swap", "&family=Roboto&display=swap"), "but packages/core/src/fonts.css loads"],
+  ["Paper Mono without its file", "packages/core/generated/fonts.local.css", (s) => s.replace("fonts/paper-mono.woff2", "fonts/paper.woff2"), "names fonts/paper.woff2"],
   ["local Inter Field off src/fonts.css", "packages/core/generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
   ["Inter Field off Inter's baseline", "packages/core/src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["retired class missing from the README", "README.md", (s) => s.replace("| `control-sm` | `h-7 px-3.5` |\n", ""), "From the shorthands doesn't list control-sm"],

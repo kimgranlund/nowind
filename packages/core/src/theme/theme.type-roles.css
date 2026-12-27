@@ -1,5 +1,5 @@
 :root, .scope, .tier-product, .tier-content, .tier-brand {
-  --font-control: var(--font-body);
+  --font-control: var(--font-mono);
 
   --display-lg: var(--text-6xl);
   --display-lg--line-height: calc(var(--display-lg) * 1.25 - 1.5px);

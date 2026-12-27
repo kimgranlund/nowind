@@ -613,6 +613,8 @@ const BUTTONS = 'button:not(select > button), input[type="button"], input[type="
 // outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
 const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
+// What a person presses, sets or reads as a name takes the control face; a paragraph inside one keeps the body's.
+const NAMED = 'button, select, textarea, input, label, legend, summary, th, [role="button"], [role="tab"], [role="option"], [role^="menuitem"]';
 const DEFAULTS_CSS = [
   `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
   `:where(${BUTTONS}):where(:not(${HAS_HEIGHT})) { min-block-size: ${DT["button-height"]}; }`,
@@ -623,6 +625,8 @@ const DEFAULTS_CSS = [
   `@media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: ${DT["button-primary-bg-hover"]}; } }`,
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
+  `:where(${NAMED}) { font-family: var(--font-control); }`,
+  `:where(${NAMED}) :where(p) { font-family: var(--font-body); }`,
   `:where(${TEXT_INPUT}) { font-family: ${DT["field-font"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not(${HAS_HEIGHT}, ${BARE_INPUT})) { min-block-size: ${DT["field-height"]}; }`,

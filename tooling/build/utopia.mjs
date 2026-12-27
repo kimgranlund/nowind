@@ -64,8 +64,8 @@ const typeCss = `${header}:root {
   --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-heading: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-field: "Inter Field", var(--font-body);
+  --font-mono: "Paper Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-field: "Paper Mono Field", var(--font-mono);
   --font-body--font-feature-settings: normal;
   --font-body--font-variation-settings: normal;
   --font-heading--font-feature-settings: normal;
