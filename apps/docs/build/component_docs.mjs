@@ -163,7 +163,7 @@ Binds /mentions
 Passed the catalog check`, last: true }),
 ]);
 
-// Toolbar, Resizable split and Password field take their keys, drag and show key from the A2UI runtime's controls(), the same code a surface runs.
+// The menus, Toolbar, Resizable split and Password field take their keys, drag and show key from the A2UI runtime's controls(), the same code a surface runs.
 export const CONTROLS_SCRIPT = `<script type="module">
 import { controls } from "../../packages/a2ui/src/a2ui.js";
 controls(document);
@@ -1536,60 +1536,32 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "context-menu", "since": "0.21.0", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
         "summary": "The menu a right-click opens, at the pointer: the same items as an action menu, each with its shortcut. The area is focusable, so Shift+F10 or the menu key opens it too, at the area's centre.",
-        "html": `<div tabindex="0" data-context-menu="doc-context" class="flex items-center justify-center p-12 rounded-md border-2 border-dashed border-neutral-6 text-center select-none" aria-label="Design canvas, right-click for actions"><p class="text-base fg-neutral-11">Right-click here, or focus it and press Shift+F10.</p></div>
-<div id="doc-context" popover class="w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
-  <div class="flex flex-col gap-inset" role="menu" aria-label="Canvas actions">
-    <button class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-scissors size-8 p-1.5 -ms-px -me-1"></i><span class="grow text-start">Cut</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌘X</span></button>
-    <button class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px -me-1"></i><span class="grow text-start">Copy</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌘C</span></button>
-    <button class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-clipboard-text size-8 p-1.5 -ms-px -me-1"></i><span class="grow text-start">Paste</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌘V</span></button>
-    <div class="py-1" role="separator"><div class="border-t border-neutral-2"></div></div>
-    <button class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-danger-11 hover:fg-danger-12" role="menuitem"><i class="icon ph ph-trash size-8 p-1.5 -ms-px -me-1"></i><span class="grow text-start">Delete</span><span class="ps-6 text-sm fg-neutral-11 font-mono">⌫</span></button>
-  </div>
-</div>
-<script>
-document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEach((area) => {
-  area.dataset.contextReady = "";
-  const menu = document.getElementById(area.dataset.contextMenu);
-  if (!menu) return;
-  area.addEventListener("contextmenu", (e) => {
-    e.preventDefault();
-    const r = area.getBoundingClientRect();
-    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
-    menu.style.margin = "0";
-    menu.style.inset = "auto";
-    menu.showPopover();
-    const w = menu.offsetWidth, h = menu.offsetHeight;
-    menu.style.left = Math.min(x, innerWidth - w - 8) + "px";
-    menu.style.top = Math.min(y, innerHeight - h - 8) + "px";
-    menu.querySelector("[role=menuitem]")?.focus();
-  });
-  menu.addEventListener("keydown", (e) => {
-    const items = [...menu.querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); }
-  });
-  menu.addEventListener("click", (e) => { if (e.target.closest("[role=menuitem]")) menu.hidePopover(); });
-  menu.addEventListener("toggle", (e) => { if (e.newState === "closed") area.focus(); });
-});
-</script>`,
+        "html": drawn("context-menu", "canvas") + "\n" + CONTROLS_SCRIPT,
+        "examples": [
+            {"id": "layer", "label": "Checks and a submenu",
+             "summary": "The items an action menu takes: settings with a check, and a submenu that opens beside its item.",
+             "html": drawn("context-menu", "layer")},
+        ],
         "use": ["Every item a context menu holds must also be reachable another way (a toolbar, an action menu, a shortcut): people don't know to right-click.", "Shortcuts at the end of each row, in the mono face."],
         "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
     },
     {
+        "slug": "menubar", "since": "unreleased", "name": "Menubar", "icon": "ph-list-dashes", "group": "Navigation",
+        "summary": "An app's commands in a row of menus, as a desktop app has them. Tab reaches the bar once; Left and Right move along it, and with a menu open they, or the pointer, open the next one.",
+        "html": drawn("menubar", "editor") + "\n" + CONTROLS_SCRIPT,
+        "use": ["Menus people know from desktop apps, in their order: File, Edit, View.", "The shortcut at the end of a command that has one.", "Commands people also reach another way; a bar of menus is where they look when they don't know it."],
+        "avoid": ["Links to pages; use a navbar.", "A bar for one or two menus; use action menus."],
+    },
+    {
         "slug": "action-menu", "since": "0.20.0", "name": "Action menu", "icon": "ph-dots-three-vertical", "group": "Overlays",
-        "summary": `The actions for one item, behind an icon button: a <code>role="menu"</code> popover with a rule between groups and the destructive action last, in the danger colour. A script can open the same menu on right-click with <code>showPopover()</code>.`,
-        "html": `<div class="inline-block">
-<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-accent-1-11" popovertarget="doc-actions" aria-label="Actions for Q3 report"><i class="icon ph-bold ph-dots-three-vertical size-8 p-1.5 -m-px"></i></button>
-<div id="doc-actions" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
-  <div class="flex flex-col gap-inset" role="menu" aria-label="Actions for Q3 report">
-    <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-pencil-simple size-8 p-1.5 -ms-px"></i><span class="grow text-start">Rename</span></button>
-    <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span class="grow text-start">Duplicate</span></button>
-    <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-accent-1-11" role="menuitem"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span class="grow text-start">Share</span></button>
-    <div class="py-1" role="separator"><div class="border-t border-neutral-2"></div></div>
-    <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-danger-11 hover:fg-danger-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span class="grow text-start">Delete</span></button>
-  </div>
-</div>
-</div>`,
-        "use": ["Name the button after its item (Actions for Q3 report), since its icon says nothing.", "Put the destructive action last, after a rule."],
+        "summary": `The actions for one item, behind an icon button: a <code>role="menu"</code> popover with a rule between groups and the destructive action last, in the danger colour. The keys (arrows, Home, End, a letter) come from the A2UI runtime's <code>controls()</code>; without it, Tab moves through the actions.`,
+        "html": drawn("action-menu", "report") + "\n" + CONTROLS_SCRIPT,
+        "examples": [
+            {"id": "view", "label": "Checks and a submenu",
+             "summary": `An action can turn a setting on and off (<code>role="menuitemcheckbox"</code>) or be one of the choices between two rules (<code>role="menuitemradio"</code>), with <code>aria-checked</code> for its state. One with a caret opens a submenu beside it. Space checks an item and leaves the menu open; Enter or a press closes it. Listen for <code>change</code> on the menu and read <code>aria-checked</code>.`,
+             "html": drawn("action-menu", "view")},
+        ],
+        "use": ["Name the button after its item (Actions for Q3 report), since its icon says nothing.", "Put the destructive action last, after a rule.", "A submenu for a few variations of one action (Export as PNG, SVG, PDF), one level deep."],
         "avoid": ["An action menu for the one action most people take; show that as a button."],
     },
     {

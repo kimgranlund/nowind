@@ -1,0 +1,3 @@
+- **Menubar, a new component.** An app's commands in a row of menus (File, Edit, View). Left and Right, or the pointer, move to the next menu while one is open.
+- **Menus take checks, choices and submenus.** An option of an Action menu, a Context menu or a Menubar can be a `check` (`checkbox` or `radio`) and can sit `under` another, which then opens it as a submenu.
+- **Menus work from the keyboard on any page.** The A2UI runtime's `controls()` now runs every `role="menu"`: arrows, Home, End and letters move, Right and Left open and close a submenu, and `data-context-menu` opens a menu at the pointer. In a surface, an action from a checkable item also carries `context.checked`, and pressing a menu's own button no longer sends the component's action.

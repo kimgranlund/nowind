@@ -7,8 +7,7 @@
   "a2ui": {
     "name": "ContextMenu"
   },
-  "behaviour": "context-menu",
-  "description": "An area whose right-click (or Shift+F10 when focused) opens a menu at the pointer: the same items as an action menu, each with its shortcut.",
+  "description": "An area whose right-click (or Shift+F10 when focused) opens a menu at the pointer: the same items as an action menu, each with its shortcut. An item can be a check, one of a few choices, or open a submenu.",
   "props": {
     "id": {
       "type": "id",
@@ -60,9 +59,28 @@
         "group": {
           "type": "boolean",
           "description": "Starts a new group, after a rule."
+        },
+        "under": {
+          "type": "string",
+          "description": "The label of the action whose submenu it sits in: that action then opens the submenu instead of acting. One level deep."
+        },
+        "check": {
+          "type": "enum",
+          "values": [
+            "checkbox",
+            "radio"
+          ],
+          "description": "checkbox for a setting it turns on and off, radio for one of the choices between two rules (group)."
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "It is on: a check before it."
         }
       }
     }
+  },
+  "derive": {
+    "entries": "menu"
   },
   "root": {
     "part": "root",
@@ -108,7 +126,7 @@
               {
                 "part": "entry",
                 "element": "div",
-                "each": "options",
+                "each": "entries",
                 "class": "contents",
                 "attrs": {
                   "role": "none"
@@ -133,7 +151,7 @@
                   {
                     "part": "action",
                     "element": "button",
-                    "class": "flex items-center gap-1 h-8 {?item.icon:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                    "class": "flex items-center gap-1 h-8 {?item.lead:ps-0:ps-4} {?item.items:pe-0:pe-4} rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                     "variants": {
                       "item.tone": {
                         "neutral": "fg-neutral-12 hover:fg-accent-1-11",
@@ -143,15 +161,32 @@
                     },
                     "attrs": {
                       "type": "button",
-                      "role": "menuitem",
-                      "data-action": "{item.label}"
+                      "role": "{item.role}",
+                      "aria-checked": "{item.state}",
+                      "data-action": "{item.label}",
+                      "data-option": "{item.at}",
+                      "aria-haspopup": "{?item.items:menu:}",
+                      "popovertarget": "{?item.items:{id}-{item.at}:}"
                     },
                     "children": [
+                      {
+                        "part": "check",
+                        "element": "i",
+                        "class": "icon ph-bold ph-check size-8 p-1.5 -ms-px -me-1{?item.state=true:: invisible}",
+                        "when": "item.cell",
+                        "attrs": {
+                          "aria-hidden": "true",
+                          "data-check": true
+                        }
+                      },
                       {
                         "part": "icon",
                         "element": "i",
                         "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px -me-1",
-                        "when": "item.icon"
+                        "when": "item.icon",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        }
                       },
                       {
                         "part": "action-label",
@@ -165,6 +200,118 @@
                         "class": "ps-6 text-sm fg-neutral-11 font-mono",
                         "when": "item.shortcut",
                         "text": "{item.shortcut}"
+                      },
+                      {
+                        "part": "caret",
+                        "element": "i",
+                        "class": "icon ph-bold ph-caret-right fg-neutral-11 size-8 p-2 -me-px -ms-1",
+                        "when": "item.items",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "submenu",
+                    "element": "div",
+                    "class": "anchor-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+                    "when": "item.items",
+                    "attrs": {
+                      "id": "{id}-{item.at}",
+                      "popover": true
+                    },
+                    "children": [
+                      {
+                        "part": "submenu-list",
+                        "element": "div",
+                        "class": "flex flex-col gap-inset",
+                        "attrs": {
+                          "role": "menu",
+                          "aria-label": "{item.label}"
+                        },
+                        "children": [
+                          {
+                            "part": "sub-entry",
+                            "element": "div",
+                            "each": "item.items",
+                            "class": "contents",
+                            "attrs": {
+                              "role": "none"
+                            },
+                            "children": [
+                              {
+                                "part": "sub-separator",
+                                "element": "div",
+                                "class": "py-1",
+                                "when": "item.group",
+                                "attrs": {
+                                  "role": "separator"
+                                },
+                                "children": [
+                                  {
+                                    "part": "sub-separator-line",
+                                    "element": "div",
+                                    "class": "border-t border-neutral-2"
+                                  }
+                                ]
+                              },
+                              {
+                                "part": "sub-action",
+                                "element": "button",
+                                "class": "flex items-center gap-1 h-8 {?item.lead:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                                "variants": {
+                                  "item.tone": {
+                                    "neutral": "fg-neutral-12 hover:fg-accent-1-11",
+                                    "danger": "fg-danger-11 hover:fg-danger-12",
+                                    "undefined": "fg-neutral-12 hover:fg-accent-1-11"
+                                  }
+                                },
+                                "attrs": {
+                                  "type": "button",
+                                  "role": "{item.role}",
+                                  "aria-checked": "{item.state}",
+                                  "data-action": "{item.label}",
+                                  "data-option": "{item.at}"
+                                },
+                                "children": [
+                                  {
+                                    "part": "sub-check",
+                                    "element": "i",
+                                    "class": "icon ph-bold ph-check size-8 p-1.5 -ms-px -me-1{?item.state=true:: invisible}",
+                                    "when": "item.cell",
+                                    "attrs": {
+                                      "aria-hidden": "true",
+                                      "data-check": true
+                                    }
+                                  },
+                                  {
+                                    "part": "sub-icon",
+                                    "element": "i",
+                                    "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px -me-1",
+                                    "when": "item.icon",
+                                    "attrs": {
+                                      "aria-hidden": "true"
+                                    }
+                                  },
+                                  {
+                                    "part": "sub-action-label",
+                                    "element": "span",
+                                    "class": "grow text-start",
+                                    "text": "{item.label}"
+                                  },
+                                  {
+                                    "part": "sub-shortcut",
+                                    "element": "span",
+                                    "class": "ps-6 text-sm fg-neutral-11 font-mono",
+                                    "when": "item.shortcut",
+                                    "text": "{item.shortcut}"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -182,6 +329,12 @@
     },
     "hover": {
       "trigger": ":hover"
+    },
+    "checked": {
+      "trigger": "aria-checked on a checkable item"
+    },
+    "submenu": {
+      "trigger": ":popover-open on the submenu"
     }
   },
   "events": {
@@ -190,7 +343,7 @@
   "a11y": {
     "role": "menu",
     "name": "The area by its label; the menu by menuLabel.",
-    "keyboard": "Shift+F10 or the menu key opens it on the focused area; Up and Down move; Enter runs an action; Escape closes it and focus returns to the area."
+    "keyboard": "Shift+F10 or the menu key opens it on the focused area; Up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape closes it. Focus returns to the area."
   },
   "alternatives": [
     {
@@ -228,6 +381,46 @@
             "shortcut": "⌫",
             "tone": "danger",
             "group": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "layer",
+      "props": {
+        "id": "cx-layer",
+        "label": "Layer, right-click for actions",
+        "hint": "Right-click here for a layer's actions.",
+        "menuLabel": "Layer actions",
+        "options": [
+          {
+            "label": "Visible",
+            "check": "checkbox",
+            "checked": true
+          },
+          {
+            "label": "Locked",
+            "check": "checkbox"
+          },
+          {
+            "label": "Arrange",
+            "group": true
+          },
+          {
+            "label": "Bring to front",
+            "under": "Arrange",
+            "shortcut": "⌘]"
+          },
+          {
+            "label": "Send to back",
+            "under": "Arrange",
+            "shortcut": "⌘["
+          },
+          {
+            "label": "Delete",
+            "tone": "danger",
+            "group": true,
+            "shortcut": "⌫"
           }
         ]
       }
