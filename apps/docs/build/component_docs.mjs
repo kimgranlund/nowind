@@ -83,6 +83,10 @@ export function drawn(cid, eid = null) {
   return eid == null ? _DRAWN._patterns[cid] : _DRAWN[cid][eid];
 }
 
+// A contract drawn with a docs page's own props, where its examples say something else.
+const drawnWith = (cid, props) => render(JSON.parse(readFileSync(join(ROOT, `packages/components/components/${cid}.json`), "utf8")), props);
+const ACCORDION = (title, body, open = false) => drawnWith("accordion", { title, open, group: "doc-faq", children: [`<p class="text-base fg-neutral-11">${body}</p>`] });
+
 export function response_actions({ meta = "Just now · 340 tokens", versions = true } = {}) {
   const v = (versions ? `
     <div class="flex items-center gap-1" role="group" aria-label="Response versions">
@@ -158,6 +162,12 @@ Stopped to draw a surface` }),
 Binds /mentions
 Passed the catalog check`, last: true }),
 ]);
+
+// Toolbar, Resizable split and Password field take their keys, drag and show key from the A2UI runtime's controls(), the same code a surface runs.
+export const CONTROLS_SCRIPT = `<script type="module">
+import { controls } from "../../packages/a2ui/src/a2ui.js";
+controls(document);
+</script>`;
 
 export const COMPOSER_SCRIPT = `<script>
 document.querySelectorAll("[data-composer]:not([data-composer-ready])").forEach((form) => {
@@ -656,6 +666,18 @@ export const COMPONENTS = [
         "avoid": ["A placeholder instead of a label.", `A unit inside the value ("72.5 kg"): it breaks number keyboards and parsing.`, "More than one trailing action in a box."],
     },
     {
+        "slug": "password-field", "since": "unreleased", "name": "Password field", "icon": "ph-password", "group": "Forms",
+        "summary": "A password with a key that shows what was typed. The key is a toggle: <code>aria-pressed</code> says whether the password shows, and the input's <code>type</code> follows.",
+        "html": `<div class="flex flex-col gap-6 max-w-form">
+${drawn("password-field", "current")}
+${drawn("password-field", "new")}
+${drawn("password-field", "error")}
+</div>
+` + CONTROLS_SCRIPT,
+        "use": ["<code>autocomplete=\"new-password\"</code> where people choose one, so their password manager offers a strong one.", "The rule for a new password as help, before they type.", "Hide it again when the form is sent, so the browser doesn't save it as plain text; <code>controls()</code> does."],
+        "avoid": ["A second field to confirm it; the show key lets people check.", "Blocking paste: it breaks password managers."],
+    },
+    {
         "slug": "select", "since": "0.6.0", "name": "Select", "icon": "ph-list-dashes", "group": "Forms",
         "summary": "A native select. <code>select-base</code> turns on the customizable select, so the picker takes the theme; a <code>&lt;button&gt;</code> holding <code>&lt;selectedcontent&gt;</code> lets a long value end in an ellipsis instead of wrapping.",
         "html": `<div class="flex flex-col gap-2 max-w-form">
@@ -667,6 +689,26 @@ export const COMPONENTS = [
     <option>America/New_York (UTC−5)</option>
   </select>
 </div>`,
+        "examples": [
+            {"id": "groups", "label": "Groups",
+             "summary": `<code>&lt;optgroup&gt;</code> names a group, <code>&lt;hr&gt;</code> draws a rule between groups, and <code>disabled</code> dims an option.`,
+             "html": `<div class="flex flex-col gap-2 max-w-form">
+  <label for="doc-model" class="text-sm font-semibold">Paper size</label>
+  <select id="doc-model" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">
+    <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate"></selectedcontent></button>
+    <optgroup label="ISO">
+      <option>A4</option>
+      <option>A3</option>
+      <option disabled>A2</option>
+    </optgroup>
+    <hr>
+    <optgroup label="North America">
+      <option>Letter</option>
+      <option>Legal</option>
+    </optgroup>
+  </select>
+</div>`},
+        ],
         "use": ["Five or more options; fewer fit a segmented control or radios."],
         "avoid": ["Options people need to compare side by side."],
     },
@@ -680,6 +722,28 @@ export const COMPONENTS = [
   <label class="flex items-center justify-between gap-4 max-w-form text-base cursor-pointer"><span>Email me about mentions</span><input type="checkbox" role="switch" checked></label>
   <input type="range" class="max-w-form" value="60" aria-label="Volume">
 </div>`,
+        "examples": [
+            {"id": "mixed", "label": "Select all",
+             "summary": `A checkbox over a list shows a dash while only some are on. HTML has no attribute for it: a line of script sets <code>indeterminate</code>.`,
+             "html": `<fieldset class="flex flex-col gap-3 border-0 p-0" id="doc-topics">
+  <legend class="sr-only">Notifications</legend>
+  <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="checkbox" data-all> All notifications</label>
+  <div class="flex flex-col gap-3 ps-6">
+    <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="checkbox" checked> Mentions</label>
+    <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="checkbox"> Replies</label>
+    <label class="inline-flex items-center gap-3 text-base cursor-pointer"><input type="checkbox"> Weekly summary</label>
+  </div>
+</fieldset>
+<script>
+{
+  const set = document.getElementById("doc-topics"), all = set.querySelector("[data-all]"), each = [...set.querySelectorAll("input:not([data-all])")];
+  const sync = () => { const on = each.filter((i) => i.checked).length; all.checked = on === each.length; all.indeterminate = on > 0 && on < each.length; };
+  all.addEventListener("change", () => each.forEach((i) => { i.checked = all.checked; }));
+  each.forEach((i) => i.addEventListener("change", sync));
+  sync();
+}
+</script>`},
+        ],
         "use": ["A switch for a setting that applies at once; a checkbox for one that waits for Save.", "Wrap each one in its label, so the text is part of the target."],
         "avoid": ["Wrapping inputs in custom elements; the reset styles the native ones."],
     },
@@ -705,6 +769,15 @@ export const COMPONENTS = [
   <button role="tab" aria-selected="false" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-credit-card size-8 p-1.5"></i><span>Billing</span></button>
   <button role="tab" aria-selected="false" class="inline-flex items-center h-8 ps-0 pe-4 border-t-0 border-x-0 border-b-4 border-transparent selected:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 selected:fg-neutral-12 text-base font-medium cursor-pointer rounded-none"><i class="icon ph ph-users size-8 p-1.5"></i><span>Members</span></button>
 </div>`,
+        "examples": [
+            {"id": "links", "label": "Tab links",
+             "summary": `When each tab is a page of its own, use links in a <code>&lt;nav&gt;</code>: the look is the same, read from <code>aria-current</code>, and the back button works.`,
+             "html": `<nav class="flex gap-6 border-b border-neutral-2 overflow-x-auto" aria-label="Account">
+  <a href="#" aria-current="page" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Profile</a>
+  <a href="#" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Billing</a>
+  <a href="#" class="inline-flex items-center h-8 px-4 border-t-0 border-x-0 border-b-4 border-transparent current:border-accent-1-8 bg-transparent fg-neutral-11 hover:fg-accent-1-11 current:fg-neutral-12 text-base font-medium no-underline rounded-none">Members</a>
+</nav>`},
+        ],
         "use": ["Moving <code>aria-selected</code> is all the script a tab needs for its look."],
         "avoid": ["More than six tabs; use a sidebar."],
     },
@@ -763,6 +836,11 @@ export const COMPONENTS = [
     </div>
   </div>
 </dialog>`,
+        "examples": [
+            {"id": "alert", "label": "Alert dialog",
+             "summary": `For an action that can't be undone, <code>role=&quot;alertdialog&quot;</code> has a screen reader read the consequence as the dialog opens, by <code>aria-describedby</code>. Cancel comes first, so it takes the focus. Escape still closes it.`,
+             "html": drawn("dialog", "alert")},
+        ],
         "use": ["<code>m-auto</code> centers it; the reset zeroes margins.", "Confirm destructive actions with the action's own word, not OK."],
         "avoid": ["Dialogs that open on page load."],
     },
@@ -779,6 +857,13 @@ export const COMPONENTS = [
     <div class="flex flex-col gap-3 pb-4"><p class="text-base fg-neutral-11">Yes. Any class works in any HTML.</p></div>
   </details>
 </div>`,
+        "examples": [
+            {"id": "one-at-a-time", "label": "One open at a time",
+             "summary": `Give each <code>&lt;details&gt;</code> the same <code>name</code> and the browser closes the open one when another opens. No script.`,
+             "html": `<div class="max-w-form">
+${[["Do I need a build step?", "No. Link one stylesheet; every class already exists.", true], ["Does it work in a CMS?", "Yes. Any class works in any HTML."], ["Can I change the colours?", "Yes. Set the accent tokens; everything follows."]].map(([title, body, open]) => ACCORDION(title, body, open)).join("\n")}
+</div>`},
+        ],
         "use": ["<code>list-none</code> on the summary hides the marker, including Safari's."],
         "avoid": ["Hiding content most people need; show it."],
     },
@@ -786,11 +871,19 @@ export const COMPONENTS = [
         "slug": "avatar", "since": "0.6.0", "name": "Avatar and group", "icon": "ph-user-circle", "group": "Data display",
         "summary": "Initials on an accent solid, one control height square; a group overlaps them.",
         "html": `<div class="flex items-center">
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none">AL</span>
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast text-sm font-medium -ms-2 leading-none">GH</span>
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast text-sm font-medium -ms-2 leading-none">KJ</span>
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 text-sm font-medium -ms-2 leading-none">+5</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none">AL</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast text-sm font-medium -ms-2 leading-none">GH</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast text-sm font-medium -ms-2 leading-none">KJ</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 text-sm font-medium -ms-2 leading-none">+5</span>
 </div>`,
+        "examples": [
+            {"id": "picture", "label": "Picture",
+             "summary": `The picture sits over the initials, so they show while it loads. When it can't, the A2UI runtime's <code>controls()</code> takes the picture away (<code>data-fallback</code>), or some browsers would draw a broken image over them. Its <code>alt</code> is empty: the initials already say who it is.`,
+             "html": `<div class="flex items-center gap-4">
+  ${drawn("avatar", "picture")}
+  ${drawn("avatar", "person")}
+</div>` + "\n" + CONTROLS_SCRIPT},
+        ],
         "use": ["A border in the page color separates overlapping avatars."],
         "avoid": ["More than five in a row; end with a count."],
     },
@@ -813,6 +906,11 @@ export const COMPONENTS = [
     </div>
   </div>
 </div>`,
+        "examples": [
+            {"id": "unknown", "label": "Unknown time",
+             "summary": `Leave out <code>value</code> and the bar moves from end to end: work is under way, for a time nobody knows. With reduced motion it fills the track, still and faded.`,
+             "html": `<div class="max-w-form">${drawn("progress", "unknown")}</div>`},
+        ],
         "use": ["Always print the value next to the bar.", "<code>progress</code> for a task under way; <code>meter</code> for a level within a range, which turns warning or danger past its <code>high</code> and <code>low</code>."],
         "avoid": ["A bar for something that isn't a share of a whole."],
     },
@@ -1496,7 +1594,7 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     },
     {
         "slug": "popover-card", "since": "0.20.0", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
-        "summary": "A preview of a person or a thing, opened from its name with <code>popovertarget</code> and placed with <code>anchor-bottom</code>. A hover card is the same card, shown by a script on hover and focus.",
+        "summary": "A preview of a person or a thing, opened from its name with <code>popovertarget</code> and placed with <code>anchor-bottom</code>. It can open on hover too.",
         "html": `<p class="text-base max-w-text">Reviewed by <button class="inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-accent-1-12 font-medium underline cursor-pointer" popovertarget="doc-person">Ada Lovelace</button> on Monday.</p>
 <div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg text-sm">
   <div class="flex gap-4 p-3">
@@ -1508,6 +1606,11 @@ document.querySelectorAll("[data-context-menu]:not([data-context-ready])").forEa
     </div>
   </div>
 </div>`,
+        "examples": [
+            {"id": "hover", "label": "Hover card",
+             "summary": `The same card with <code>interestfor</code> beside <code>popovertarget</code>: a moment's hover or keyboard focus opens it, and moving away closes it. Where a browser lacks <code>interestfor</code>, a press still opens it. No script.`,
+             "html": `<div class="text-base max-w-text">Reviewed by ${drawn("popover-card", "hover")} on Monday.</div>`},
+        ],
         "use": ["Facts that help people decide whether to open the full page."],
         "avoid": ["Anything people need to finish a task; a card that only shows on hover is easy to miss."],
     },
@@ -1938,12 +2041,6 @@ ${drawn("attachment", "failed")}
         "avoid": ["An attachment card for a form's files; use file upload, with its drop zone and list."],
     },
 ]);
-
-// Toolbar and Resizable split take their keys and drag from the A2UI runtime's controls(), the same code a surface runs.
-export const CONTROLS_SCRIPT = `<script type="module">
-import { controls } from "../../packages/a2ui/src/a2ui.js";
-controls(document);
-</script>`;
 
 export const RATING_SCRIPT = `<script>
 document.querySelectorAll("[data-rating]:not([data-rating-ready])").forEach((r) => {

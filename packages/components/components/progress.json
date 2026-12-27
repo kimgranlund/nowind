@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Progress"
   },
-  "description": "A native <progress> under its label, with the value as text at the end of the label row.",
+  "description": "A native <progress> under its label, with the value as text at the end of the label row. With no value the bar moves from end to end: under way, for an unknown time.",
   "props": {
     "id": {
       "type": "id",
@@ -22,8 +22,7 @@
     },
     "value": {
       "type": "number",
-      "description": "How far, out of max.",
-      "required": true
+      "description": "How far, out of max. Left out, nobody knows how far."
     },
     "max": {
       "type": "number",
@@ -74,7 +73,11 @@
       }
     ]
   },
-  "states": {},
+  "states": {
+    "indeterminate": {
+      "trigger": ":indeterminate (no value)"
+    }
+  },
   "events": {},
   "a11y": {
     "role": "progressbar",
@@ -84,7 +87,7 @@
   "alternatives": [
     {
       "use": "loading",
-      "when": "how far along it is isn't known"
+      "when": "the wait is short, or it stands in for content on its way"
     }
   ],
   "examples": [
@@ -95,6 +98,14 @@
         "label": "Uploading",
         "value": 64,
         "text": "64%"
+      }
+    },
+    {
+      "id": "unknown",
+      "props": {
+        "id": "cx-sync",
+        "label": "Syncing",
+        "text": "Checking for changes…"
       }
     }
   ]

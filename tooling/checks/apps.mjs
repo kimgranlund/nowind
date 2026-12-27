@@ -290,6 +290,7 @@ export const BREAKS = [
   ["ladder corner off its height", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state", "h-7 rounded-sm state"), "control sm: corner rounded-sm"],
   ["control link with the browser's underline", "apps/docs/components.html", (s) => s.replace(/(<a href="#" class="[^"]*?size-8[^"]*?) no-underline([^"]*" aria-label="Previous")/, "$1$2"), "keeps the browser's underline"],
   ["role class in the chrome", "apps/docs/shared/site.js", (s) => s.replace('"w-full max-w-text h-96', '"w-full max-w-measure h-96'), "role class max-w-measure in the site's chrome"],
+  ["lint that reads a tab link as a plain control", "packages/tools/src/lint.browser.mjs", (s) => s.replace(' || toks.has("border-b-4")', ""), "no border width"],
   ["control with no border width", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state border border-transparent", "h-7 rounded-3.5 state"), "no border width"],
   ["badge off the geometry contract", "apps/docs/components.html", (s) => s.replace(/(class="inline-flex items-center w-fit h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
   ["card off the geometry contract", "apps/docs/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2', '<div class="p-6 rounded-sm bg-neutral-0 border border-neutral-2'), "card: corner rounded-sm"],

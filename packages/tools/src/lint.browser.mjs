@@ -1018,7 +1018,7 @@ export function geometryAudit(sources) {
       if (meets(SMALL)) return "small control";
       for (const z of ["sm", "lg"]) if (meets(union(LADDER[z].h, LADDER[z].sq))) return `control ${z}`;
       if (t === "summary" && !meets(union(LADDER.md.h, LADDER.md.sq))) return null;
-      if (role === "tab" || toks.has("border-b-2")) return "tab";
+      if (role === "tab" || toks.has("border-b-2") || toks.has("border-b-4")) return "tab";
       return "control";
     }
     if (toks.has("cursor-text") || (!["td", "th"].includes(t) && meets(LADDER.md.h) && n.kids.some((k) => ["input", "select", "textarea"].includes(k.tag)))) return "field box";
