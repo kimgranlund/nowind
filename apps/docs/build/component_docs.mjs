@@ -1114,8 +1114,8 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
             {"id": "upright", "label": "Upright",
              "summary": `<code>aria-orientation="vertical"</code> stands a range input up, its lowest value at the foot. Give it a height.`,
              "html": `<div class="flex gap-6">
-  <div class="flex flex-col items-center gap-2 text-sm font-medium"><input id="doc-bass" type="range" aria-orientation="vertical" min="0" max="10" value="7" class="h-40"><label for="doc-bass">Bass</label></div>
-  <div class="flex flex-col items-center gap-2 text-sm font-medium"><input id="doc-treble" type="range" aria-orientation="vertical" min="0" max="10" value="4" class="h-40"><label for="doc-treble">Treble</label></div>
+  <div class="flex flex-col items-center gap-2"><input id="doc-bass" type="range" aria-orientation="vertical" min="0" max="10" value="7" class="h-40"><label for="doc-bass" class="text-sm font-medium">Bass</label></div>
+  <div class="flex flex-col items-center gap-2"><input id="doc-treble" type="range" aria-orientation="vertical" min="0" max="10" value="4" class="h-40"><label for="doc-treble" class="text-sm font-medium">Treble</label></div>
 </div>`},
         ],
         "use": ["Print the value next to the label so the slider isn't the only way to read it.", "Show the ends of the range when they mean something."],
