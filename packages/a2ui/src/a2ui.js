@@ -29,11 +29,13 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
 }
 
 // Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
-// and toggles, a password's show key, and a resizable split's handle (drag it, or Left, Right, Home and End on it).
+// and toggles, a password's show key, a picture that failed to load, menus (action menus, context menus and menubars), and a resizable split's handle
+// (drag it, or Left, Right, Home and End on it).
 const WIRED = new WeakSet();
 export function controls(el) {
   if (WIRED.has(el)) return;
   WIRED.add(el);
+  menus(el);
   el.addEventListener("click", (e) => {
     const b = e.target.closest?.("[role=toolbar] button[aria-pressed]");
     if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
@@ -75,6 +77,118 @@ export function controls(el) {
     h.addEventListener("pointercancel", up);
   });
 }
+// Menus, by their roles alone. In a menu Up, Down, Home and End move, and a letter goes to the next item that starts with
+// it; Right opens a submenu on its first item, and Left closes it. In a menubar Left and Right move between menus, and with
+// one open they, or the pointer, open the next. A checkable item changes its aria-checked and fires change; choosing an
+// item closes the menus, but Space on a checkable one leaves them open. A menu opened from the keyboard takes the focus.
+// An area with data-context-menu opens the menu it names at the pointer, or at its centre from the keyboard.
+const ITEM = "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]", MENU = "[role=menu], [role=menubar]";
+const menuItems = (menu) => [...menu.querySelectorAll(ITEM)].filter((i) => i.closest(MENU) === menu && !i.disabled);
+const popupOf = (button) => { const p = button?.getAttribute("popovertarget"); return p ? button.ownerDocument.getElementById(p) : null; };
+const isOpen = (popup) => Boolean(popup?.matches(":popover-open"));
+// Opened through its button, so the popover is placed by it; a press of an open one would close it.
+const openMenu = (button, focus) => { const p = popupOf(button); if (!p) return; if (!isOpen(p)) button.click(); if (focus) menuItems(p.querySelector("[role=menu]") ?? p)[0]?.focus(); };
+const openerOf = (popup) => [...(popup?.ownerDocument.querySelectorAll("[aria-haspopup=menu]") ?? [])].find((b) => popupOf(b) === popup);
+// Closes a menu and gives the focus back to the button that opened it, unless what was chosen has moved it elsewhere.
+const closeMenu = (popup) => {
+  if (!isOpen(popup)) return;
+  const inside = popup.contains(popup.ownerDocument.activeElement);
+  popup.hidePopover();
+  if (inside) openerOf(popup)?.focus();
+};
+const closeMenus = (item) => {
+  let popup = item.closest(MENU)?.closest("[popover]"), up;
+  while (popup && (up = popup.parentElement?.closest("[role=menu]")?.closest("[popover]"))) popup = up;
+  closeMenu(popup);
+};
+function check(item) {
+  const radio = item.getAttribute("role") === "menuitemradio", on = radio || item.getAttribute("aria-checked") !== "true";
+  if (radio) {  // the choices between two separators are one set
+    const run = [...item.closest(MENU).querySelectorAll(`${ITEM}, [role=separator]`)].filter((x) => x.closest(MENU) === item.closest(MENU)), at = run.indexOf(item);
+    const wall = (x) => x.getAttribute("role") === "separator", from = run.findLastIndex((x, i) => i < at && wall(x)) + 1, to = run.findIndex((x, i) => i > at && wall(x));
+    for (const x of run.slice(from, to < 0 ? undefined : to)) if (x.getAttribute("role") === "menuitemradio") show(x, x === item);
+  } else show(item, on);
+  item.dispatchEvent(new Event("change", { bubbles: true }));
+}
+const show = (item, on) => { item.setAttribute("aria-checked", String(on)); item.querySelector("[data-check]")?.classList.toggle("invisible", !on); };
+function menus(el) {
+  let keep = false, wait;
+  el.addEventListener("click", (e) => {
+    const item = e.target.closest?.(ITEM), button = item ?? e.target.closest?.("[aria-haspopup=menu]");
+    if (button && popupOf(button)) {  // opens a menu; from the keyboard (a trusted click with no pointer) focus goes into it
+      if (e.isTrusted && item?.closest(MENU).getAttribute("role") === "menu" && isOpen(popupOf(item))) e.preventDefault();  // the pointer opened it already; a press keeps it
+      if (e.detail === 0 && e.isTrusted) setTimeout(() => { if (isOpen(popupOf(button))) openMenu(button, true); });
+      return;
+    }
+    if (!item) return;
+    if (item.hasAttribute("aria-checked")) check(item);
+    if (!keep) closeMenus(item);
+  });
+  el.addEventListener("keydown", (e) => {
+    const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
+    if (!menu) {
+      const button = e.target.closest?.("[aria-haspopup=menu]");
+      if (button && e.key === "ArrowDown") { e.preventDefault(); openMenu(button, true); }
+      return;
+    }
+    const bar = menu.getAttribute("role") === "menubar", items = menuItems(menu), i = items.indexOf(item);
+    const key = getComputedStyle(menu).direction === "rtl" ? ({ ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" })[e.key] ?? e.key : e.key;
+    const to = (n) => items[(n + items.length) % items.length];
+    let next;
+    if (key === "Escape" && !bar) { const popup = menu.closest("[popover]"); if (popup) { e.preventDefault(); closeMenu(popup); } return; }  // one level at a time
+    if (key === "Home") next = items[0];
+    else if (key === "End") next = items.at(-1);
+    else if (bar && (key === "ArrowLeft" || key === "ArrowRight")) next = to(i + (key === "ArrowRight" ? 1 : -1));
+    else if (!bar && (key === "ArrowDown" || key === "ArrowUp")) next = to(i + (key === "ArrowDown" ? 1 : -1));
+    else if ((bar ? key === "ArrowDown" : key === "ArrowRight") && popupOf(item)) { e.preventDefault(); return openMenu(item, true); }
+    else if (key === "ArrowLeft" || key === "ArrowRight") {
+      const popup = menu.closest("[popover]"), from = openerOf(popup), inMenu = from?.closest(MENU)?.getAttribute("role") === "menu";
+      if (key === "ArrowLeft" && inMenu) { e.preventDefault(); return closeMenu(popup); }
+      const top = [...document.querySelectorAll("[role=menubar] [aria-haspopup=menu]")].find((b) => popupOf(b)?.contains(menu));  // the first in the page is the bar's own
+      if (!top) return;
+      const tops = menuItems(top.closest(MENU)), n = tops[(tops.indexOf(top) + (key === "ArrowRight" ? 1 : tops.length - 1)) % tops.length];
+      e.preventDefault(); rove(tops, n);
+      return popupOf(n) ? openMenu(n, true) : n.focus();
+    } else if (key === " " && item.hasAttribute("aria-checked")) { e.preventDefault(); keep = true; item.click(); keep = false; return; }
+    else if (key.length === 1 && key !== " " && !e.metaKey && !e.ctrlKey && !e.altKey) next = [...items.slice(i + 1), ...items.slice(0, i + 1)].find((x) => x.textContent.trim().toLowerCase().startsWith(key.toLowerCase()));
+    if (!next) return;
+    e.preventDefault();
+    if (!bar) return next.focus();
+    const was = isOpen(popupOf(item));
+    rove(items, next); next.focus();
+    if (was) { if (popupOf(next)) openMenu(next, true); else popupOf(item).hidePopover(); }
+  });
+  el.addEventListener("keyup", (e) => { if (e.key === " " && e.target.closest?.(ITEM)?.hasAttribute("aria-checked")) e.preventDefault(); });  // Firefox presses a button as Space comes up
+  el.addEventListener("pointerover", (e) => {  // a mouse over an item opens its submenu and closes another's; over a menubar with a menu open, the next menu
+    const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
+    if (!menu || e.pointerType === "touch") return;
+    clearTimeout(wait);
+    const other = menuItems(menu).find((x) => x !== item && isOpen(popupOf(x)));
+    if (menu.getAttribute("role") === "menubar") { if (other && popupOf(item)) { rove(menuItems(menu), item); openMenu(item); item.focus(); } return; }
+    if (!other && !popupOf(item)) return;
+    wait = setTimeout(() => { if (popupOf(item)) openMenu(item); else if (isOpen(popupOf(other))) popupOf(other).hidePopover(); }, 120);
+  });
+  el.addEventListener("toggle", (e) => {  // the button says whether its menu is open
+    if (!e.target.matches?.("[popover]")) return;
+    openerOf(e.target)?.setAttribute("aria-expanded", String(e.newState === "open"));
+  }, true);
+  el.addEventListener("contextmenu", (e) => {
+    const area = e.target.closest?.("[data-context-menu]"), popup = area?.ownerDocument.getElementById(area.dataset.contextMenu);
+    if (!popup) return;
+    e.preventDefault();
+    const r = area.getBoundingClientRect(), keyboard = e.button !== 2 && e.clientX === 0 && e.clientY === 0;  // Shift+F10 or the menu key: no pointer to open at
+    const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
+    Object.assign(popup.style, { margin: "0", inset: "auto" });
+    popup.showPopover();
+    popup.style.left = `${Math.min(x, innerWidth - popup.offsetWidth - 8)}px`;
+    popup.style.top = `${Math.min(y, innerHeight - popup.offsetHeight - 8)}px`;
+    popup.querySelector(ITEM)?.focus();
+    const back = (t) => { if (t.target !== popup || t.newState !== "closed") return; popup.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
+    popup.removeEventListener("toggle", popup._nwBack || back); popup._nwBack = back;
+    popup.addEventListener("toggle", back);
+  });
+}
+const rove = (items, on) => { for (const x of items) x.setAttribute("tabindex", x === on ? "0" : "-1"); };
 // A password's show key: pressed, its field (aria-controls) shows what was typed; a form being sent hides it again, so a
 // browser never saves the password as plain text.
 function reveal(key, on) {
@@ -141,15 +255,15 @@ export class Surface {
     this.nodes = new Map();
     this.data = {};
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); this.#closeMenu(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
-    el.addEventListener("contextmenu", (e) => this.#context(e));
-    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#menuKey(e); this.#paletteKey(e); });
+    el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); });
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#compose(e.target.closest?.("[data-a2ui-node]")));
     el.addEventListener("input", (e) => this.#otp(e));
     el.addEventListener("input", (e) => this.#edit(e));
     el.addEventListener("change", (e) => this.#edit(e));
+    el.addEventListener("change", (e) => this.#checked(e));
   }
 
   apply(message) {
@@ -438,34 +552,6 @@ export class Surface {
     hit.closest("[popover]")?.hidePopover();
   }
 
-  // Context menu (behaviour: context-menu): a right-click, or Shift+F10 or the menu key on the focused area, opens the
-  // menu at the pointer (the area's centre from the keyboard), kept on screen, with focus on its first item.
-  #context(e) {
-    const area = e.target.closest("[data-context-menu]"), wrap = area?.closest("[data-a2ui-node]");
-    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (this.contracts[node?.component]?.behaviour !== "context-menu") return;
-    const menu = wrap.querySelector(`#${CSS.escape(area.dataset.contextMenu)}`);
-    if (!menu) return;
-    e.preventDefault();
-    const r = area.getBoundingClientRect();
-    const keyboard = e.button !== 2 && e.clientX === 0 && e.clientY === 0;  // Shift+F10 or the menu key: no pointer to open at
-    const x = keyboard ? r.left + r.width / 2 : e.clientX, y = keyboard ? r.top + r.height / 2 : e.clientY;
-    Object.assign(menu.style, { margin: "0", inset: "auto" });
-    menu.showPopover();
-    menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
-    menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
-    menu.querySelector("[role=menuitem]")?.focus();
-    const back = (t) => { if (t.newState !== "closed") return; menu.removeEventListener("toggle", back); area.focus(); };  // the open's own toggle passes by
-    menu.removeEventListener("toggle", menu._nwBack || back); menu._nwBack = back;
-    menu.addEventListener("toggle", back);
-  }
-  // In any menu, Up and Down move between items; choosing one closes the popover it sits in.
-  #menuKey(e) {
-    const menu = e.target.closest?.("[role=menu]");
-    if (!menu || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
-    const items = [...menu.querySelectorAll("[role=menuitem]")], i = items.indexOf(document.activeElement);
-    e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
-  }
   // Command palette (behaviour: palette): what is typed filters the results, and a group with none left hides its
   // heading; Up and Down move the active result among those shown, and Enter opens it (as a click would).
   #filter(wrap) {
@@ -501,17 +587,25 @@ export class Surface {
     this.#active(wrap);
     next.scrollIntoView({ block: "nearest" });
   }
-  #closeMenu(e) { if (e.target.closest("[role=menuitem]")) e.target.closest("[popover]")?.hidePopover(); }
+  // A menu's checkable items: what controls() just changed goes back to the options, so a redraw keeps it.
+  #checked(e) {
+    const item = e.target.closest?.("[role=menuitemcheckbox], [role=menuitemradio]"), wrap = item?.closest("[data-a2ui-node]");
+    const node = wrap && this.nodes.get(wrap.dataset.a2uiNode), options = node && this.resolve(node.options);
+    if (!Array.isArray(options)) return;
+    for (const x of item.closest("[role=menu]").querySelectorAll("[data-option][aria-checked]")) if (options[x.dataset.option]) options[x.dataset.option].checked = x.getAttribute("aria-checked") === "true";
+    if (isPath(node.options)) this.onData(this.data);
+  }
 
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for]")) return;  // a filter chooses, it doesn't act  // a button's press, or a link that sends an action instead of going
+    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for]") || popupOf(e.target.closest("[aria-haspopup=menu]"))) return;  // a filter chooses and a button with a menu opens it, neither acts  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
     const which = e.target.closest("[data-action], [data-value]:not([data-value=''])");  // which item of a menu or list was pressed
     if (which && wrap.contains(which) && context.value === undefined) context.value = which.dataset.action ?? which.dataset.value;
+    if (which?.hasAttribute("aria-checked") && context.checked === undefined) context.checked = which.getAttribute("aria-checked") === "true";
     this.onAction({ surfaceId: this.id, componentId: node.id, name: node.action.name, context });
   }
 }

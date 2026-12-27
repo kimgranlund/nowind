@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "ActionMenu"
   },
-  "description": "An item's actions behind an icon button: a role=menu popover with a rule between groups and the destructive action in the danger colour.",
+  "description": "An item's actions behind an icon button: a role=menu popover with a rule between groups and the destructive action in the danger colour. An action can be a check, one of a few choices, or open a submenu.",
   "props": {
     "id": {
       "type": "id",
@@ -45,6 +45,22 @@
         "group": {
           "type": "boolean",
           "description": "Starts a new group, after a rule."
+        },
+        "under": {
+          "type": "string",
+          "description": "The label of the action whose submenu it sits in: that action then opens the submenu instead of acting. One level deep, and never under a checkable one."
+        },
+        "check": {
+          "type": "enum",
+          "values": [
+            "checkbox",
+            "radio"
+          ],
+          "description": "checkbox for a setting it turns on and off, radio for one of the choices between two rules (group)."
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "It is on: a check before it."
         }
       }
     },
@@ -53,6 +69,9 @@
       "default": "dots-three-vertical",
       "description": "The trigger's icon (list for a menu of links)."
     }
+  },
+  "derive": {
+    "entries": "menu"
   },
   "root": {
     "part": "root",
@@ -66,7 +85,8 @@
         "attrs": {
           "type": "button",
           "popovertarget": "{id}",
-          "aria-label": "{label}"
+          "aria-label": "{label}",
+          "aria-haspopup": "menu"
         },
         "children": [
           {
@@ -97,7 +117,7 @@
               {
                 "part": "entry",
                 "element": "div",
-                "each": "options",
+                "each": "entries",
                 "class": "contents",
                 "attrs": {
                   "role": "none"
@@ -122,7 +142,7 @@
                   {
                     "part": "action",
                     "element": "button",
-                    "class": "flex items-center h-8 {?item.icon:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                    "class": "flex items-center h-8 {?item.lead:ps-0:ps-4} {?item.items:pe-0:pe-4} rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                     "variants": {
                       "item.tone": {
                         "neutral": "fg-neutral-12 hover:fg-accent-1-11",
@@ -132,21 +152,143 @@
                     },
                     "attrs": {
                       "type": "button",
-                      "role": "menuitem",
-                      "data-action": "{item.label}"
+                      "role": "{item.role}",
+                      "aria-checked": "{item.state}",
+                      "data-action": "{item.label}",
+                      "data-option": "{item.at}",
+                      "aria-haspopup": "{?item.items:menu:}",
+                      "popovertarget": "{?item.items:{id}-{item.at}:}"
                     },
                     "children": [
+                      {
+                        "part": "check",
+                        "element": "i",
+                        "class": "icon ph-bold ph-check size-8 p-1.5 -ms-px{?item.state=true:: invisible}",
+                        "when": "item.cell",
+                        "attrs": {
+                          "aria-hidden": "true",
+                          "data-check": true
+                        }
+                      },
                       {
                         "part": "icon",
                         "element": "i",
                         "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px",
-                        "when": "item.icon"
+                        "when": "item.icon",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        }
                       },
                       {
                         "part": "action-label",
                         "element": "span",
                         "class": "grow text-start",
                         "text": "{item.label}"
+                      },
+                      {
+                        "part": "caret",
+                        "element": "i",
+                        "class": "icon ph-bold ph-caret-right fg-neutral-11 size-8 p-2 -me-px",
+                        "when": "item.items",
+                        "attrs": {
+                          "aria-hidden": "true"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "submenu",
+                    "element": "div",
+                    "class": "anchor-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+                    "when": "item.items",
+                    "attrs": {
+                      "id": "{id}-{item.at}",
+                      "popover": true
+                    },
+                    "children": [
+                      {
+                        "part": "submenu-list",
+                        "element": "div",
+                        "class": "flex flex-col gap-inset",
+                        "attrs": {
+                          "role": "menu",
+                          "aria-label": "{item.label}"
+                        },
+                        "children": [
+                          {
+                            "part": "sub-entry",
+                            "element": "div",
+                            "each": "item.items",
+                            "class": "contents",
+                            "attrs": {
+                              "role": "none"
+                            },
+                            "children": [
+                              {
+                                "part": "sub-separator",
+                                "element": "div",
+                                "class": "py-1",
+                                "when": "item.group",
+                                "attrs": {
+                                  "role": "separator"
+                                },
+                                "children": [
+                                  {
+                                    "part": "sub-separator-line",
+                                    "element": "div",
+                                    "class": "border-t border-neutral-2"
+                                  }
+                                ]
+                              },
+                              {
+                                "part": "sub-action",
+                                "element": "button",
+                                "class": "flex items-center h-8 {?item.lead:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
+                                "variants": {
+                                  "item.tone": {
+                                    "neutral": "fg-neutral-12 hover:fg-accent-1-11",
+                                    "danger": "fg-danger-11 hover:fg-danger-12",
+                                    "undefined": "fg-neutral-12 hover:fg-accent-1-11"
+                                  }
+                                },
+                                "attrs": {
+                                  "type": "button",
+                                  "role": "{item.role}",
+                                  "aria-checked": "{item.state}",
+                                  "data-action": "{item.label}",
+                                  "data-option": "{item.at}"
+                                },
+                                "children": [
+                                  {
+                                    "part": "sub-check",
+                                    "element": "i",
+                                    "class": "icon ph-bold ph-check size-8 p-1.5 -ms-px{?item.state=true:: invisible}",
+                                    "when": "item.cell",
+                                    "attrs": {
+                                      "aria-hidden": "true",
+                                      "data-check": true
+                                    }
+                                  },
+                                  {
+                                    "part": "sub-icon",
+                                    "element": "i",
+                                    "class": "icon ph ph-{item.icon} size-8 p-1.5 -ms-px",
+                                    "when": "item.icon",
+                                    "attrs": {
+                                      "aria-hidden": "true"
+                                    }
+                                  },
+                                  {
+                                    "part": "sub-action-label",
+                                    "element": "span",
+                                    "class": "grow text-start",
+                                    "text": "{item.label}"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -164,6 +306,12 @@
     },
     "hover": {
       "trigger": ":hover"
+    },
+    "checked": {
+      "trigger": "aria-checked on a checkable item"
+    },
+    "submenu": {
+      "trigger": ":popover-open on the submenu"
     }
   },
   "events": {
@@ -172,7 +320,7 @@
   "a11y": {
     "role": "button and menu",
     "name": "Its label (aria-label).",
-    "keyboard": "Enter opens it; Escape closes it; Tab moves through the actions."
+    "keyboard": "Enter or Down opens it on its first item; up and Down move, Home and End go to the first and last, a letter to the next that starts with it; Right opens a submenu and Left closes it; Enter runs an action, Space checks one and leaves the menu open; Escape closes it."
   },
   "alternatives": [
     {
@@ -182,6 +330,10 @@
     {
       "use": "button",
       "when": "there are one or two actions: show them"
+    },
+    {
+      "use": "menubar",
+      "when": "it is a whole app's commands, in menus along the top"
     }
   ],
   "examples": [
@@ -204,6 +356,51 @@
             "icon": "trash",
             "tone": "danger",
             "group": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "view",
+      "props": {
+        "id": "cx-view",
+        "label": "View options",
+        "icon": "sliders-horizontal",
+        "options": [
+          {
+            "label": "Show grid",
+            "check": "checkbox",
+            "checked": true
+          },
+          {
+            "label": "Show rulers",
+            "check": "checkbox"
+          },
+          {
+            "label": "Small rows",
+            "check": "radio",
+            "group": true
+          },
+          {
+            "label": "Large rows",
+            "check": "radio",
+            "checked": true
+          },
+          {
+            "label": "Export",
+            "group": true
+          },
+          {
+            "label": "PNG",
+            "under": "Export"
+          },
+          {
+            "label": "SVG",
+            "under": "Export"
+          },
+          {
+            "label": "PDF",
+            "under": "Export"
           }
         ]
       }

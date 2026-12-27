@@ -1,6 +1,6 @@
 // The A2UI runtime's unit tests: the Surface's data paths and palette (a2ui.js), the WebMCP bridge, the surface kernel,
 // nowind-surface and its MCP server. packages/a2ui/test/check.mjs runs it, and each of its breaks names the test that
-// fails; alone: node packages/a2ui/test/a2ui.test.mjs. The palette and the bridge run on stand-ins for the DOM.
+// fails; alone: node packages/a2ui/test/a2ui.test.mjs. The palette, the menus and the bridge run on stand-ins for the DOM.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -11,6 +11,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import * as K from "../src/kernel.js";
 import * as R from "../src/a2ui.js";
+import { render } from "../../components/lib/render.mjs";
+import { menu } from "../../components/lib/chart-geometry.mjs";
 import { bridge } from "../src/bridge.js";
 import { serve } from "../src/mcp.mjs";
 
@@ -101,6 +103,77 @@ function password() {
 }
 test("a password's key shows it, and hides it again", () => { const p = password(); same([p.press(), p.press()], [["text", "true"], ["password", "false"]]); });
 test("a form being sent hides a password that shows", () => { const p = password(); p.press(); same(p.send(), ["password", "false"]); });
+// Menus, on stand-ins read from what the contracts draw: enough of an element for the roles, the popovers and the focus.
+function drawn(id, props) {
+  const doc = { activeElement: null, on: {}, addEventListener(t, f) { (this.on[t] ||= []).push(f); } }, all = [];
+  class El {
+    constructor(tag, attrs, parent) { Object.assign(this, { tag, attrs, parentElement: parent, ownerDocument: doc, text: "", open: false }); all.push(this); }
+    getAttribute(k) { return this.attrs[k] ?? null; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    hasAttribute(k) { return k in this.attrs; }
+    get dataset() { return { option: this.attrs["data-option"], action: this.attrs["data-action"], a2uiNode: this.attrs["data-a2ui-node"] }; }
+    get textContent() { return this.text + all.filter((e) => e.parentElement === this).map((e) => e.textContent).join(""); }
+    get classList() { return { toggle: (c, on) => { this.hides = on; } }; }
+    matches(list) { return list.split(/,\s*/).some((s) => s === ":popover-open" ? this.open : [...s.matchAll(/\[([\w-]+)(?:=([\w-]+))?\]/g)].every(([, k, v]) => k in this.attrs && (v === undefined || this.attrs[k] === v)) && (s.startsWith("[") || s === this.tag)); }
+    closest(s) { return this.matches(s) ? this : this.parentElement?.closest(s) ?? null; }
+    contains(e) { return e === this || Boolean(e?.parentElement && this.contains(e.parentElement)); }
+    querySelectorAll(s) { const last = (one) => one.trim().split(/\s+(?![^[]*\])/).at(-1); return all.filter((e) => e !== this && this.contains(e) && e.matches(s.split(/,\s*/).map(last).join(", "))); }
+    querySelector(s) { return this.querySelectorAll(s)[0] ?? null; }
+    focus() { doc.activeElement = this; }
+    hidePopover() { for (const e of all) if (e.open && this.contains(e)) e.open = false; }
+    click() { fire("click", this); }
+    dispatchEvent(e) { fire(e.type, this); }
+  }
+  const fire = (type, target, more = {}) => { let stopped = false; for (const f of doc.on[type] ?? []) f({ target, type, detail: 1, isTrusted: false, preventDefault() { stopped = true; }, ...more }); if (type === "click" && !stopped && target.attrs.popovertarget) { const p = doc.getElementById(target.attrs.popovertarget); if (p.open) p.hidePopover(); else { for (const e of all) if (e.open && !e.contains(target)) e.open = false; p.open = true; } } return doc; };
+  doc.getElementById = (i) => all.find((e) => e.attrs.id === i) ?? null;
+  doc.querySelectorAll = (s) => all.filter((e) => e.matches(s.trim().split(/\s+(?![^[]*\])/).at(-1)));
+  doc.querySelector = (s) => doc.querySelectorAll(s)[0] ?? null;
+  let at = new El("div", { "data-a2ui-node": "root" }, null);
+  for (const [, close, tag, attrs, text] of render(read(`components/components/${id}.json`), props).matchAll(/<(\/)?([a-z]+)((?:\s+[\w-]+(?:="[^"]*")?)*)>([^<]*)/g)) {
+    if (close) { at = at.parentElement; continue; }
+    at = new El(tag, Object.fromEntries([...attrs.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? ""])), at);
+    at.text = text;
+  }
+  globalThis.getComputedStyle = () => ({ direction: "ltr" });
+  globalThis.document = doc;
+  const item = (name) => all.find((e) => e.tag === "button" && (e.attrs["data-action"] ?? e.textContent) === name);
+  const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
+  return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
+}
+const FILES = [["New", {}], ["Export", {}], ["PNG", { under: "Export" }], ["PDF", { under: "Export" }]].map(([label, o]) => ({ menu: "File", label, ...o }));
+const VIEW = [["Grid", { check: "checkbox", checked: true }], ["Fit", { check: "radio", group: true }], ["Full", { check: "radio", checked: true }]].map(([label, o]) => ({ menu: "View", label, ...o }));
+function menubar(more) {
+  const m = drawn("menubar", { id: "m", label: "Editor", options: [...FILES, ...VIEW], ...more });
+  R.controls(m.doc);
+  m.focus("File");
+  return m;
+}
+test("a menu's keys move through its items, and a letter finds one", () => { const m = menubar(); same([m.press("ArrowDown"), m.press("ArrowUp"), m.press("Home"), m.press("e")].map(([at]) => at), ["New", "Export", "New", "Export"]); });
+test("Right opens a submenu and Left closes it, back on its item", () => { const m = menubar(); same([m.press("ArrowDown", "End", "ArrowRight"), m.press("ArrowLeft")], [["PNG", 2], ["Export", 1]]); });
+test("Escape closes one menu at a time and gives the focus back", () => { const m = menubar(); same([m.press("ArrowDown", "End", "ArrowRight", "Escape"), m.press("Escape")], [["Export", 1], ["File", 0]]); });
+test("in a menubar Left and Right move between menus, from a submenu too", () => { const m = menubar(); same([m.press("ArrowRight"), m.press("ArrowLeft"), m.press("ArrowDown", "End", "ArrowRight", "ArrowRight"), m.press("ArrowRight")], [["View", 0], ["File", 0], ["Grid", 1], ["New", 1]]); });
+test("choosing an item closes its menus and gives the focus back", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.item("PNG").click(); same(m.now(), ["File", 0]); });
+test("Space checks an item and leaves the menu open", () => { const m = menubar(); m.focus("View"); same([m.press("ArrowDown", " "), m.checks()], [["Grid", 1], ["false", "false", "true"]]); });
+test("a choice clears the others between the same rules, and no other check", () => { const m = menubar(); m.focus("View"); m.press("ArrowDown", "ArrowDown", " "); same(m.checks(), ["true", "true", "false"]);
+  const two = drawn("action-menu", { id: "m", label: "Sort", options: [{ label: "Name", check: "radio", checked: true }, { label: "Date", check: "radio" }, { label: "Up", check: "radio", checked: true, group: true }, { label: "Down", check: "radio" }] });
+  R.controls(two.doc); two.item("Date").click(); same(two.checks(), ["false", "true", "true", "false"]); });
+test("a press on an item whose submenu is open keeps it open", () => { const m = menubar(); m.press("ArrowDown", "End", "ArrowRight"); m.fire("click", m.item("Export"), { isTrusted: true }); same(m.now()[1], 2); });
+test("a Surface's menu keeps a check in its options and sends it with the action, and opening a submenu sends nothing", () => {
+  const options = [{ label: "Grid", check: "checkbox" }, { label: "Export" }, { label: "PNG", under: "Export" }], sent = [];
+  const m = drawn("action-menu", { id: "m", label: "More", options });
+  const s = new R.Surface(m.doc, { catalog: {}, contracts: { ActionMenu: read("components/components/action-menu.json") } }, { onAction: (a) => sent.push(a.context) });
+  s.nodes.set("root", { id: "root", component: "ActionMenu", options, action: { name: "did" } });
+  m.item("Export").click(); m.item("Grid").click();
+  same([options[0].checked, sent], [true, [{ value: "Grid", checked: true }]]);
+});
+test("a button that names a menu but opens none still sends its action", () => {
+  const sent = [], m = drawn("text-trigger", { label: "More", popup: "menu" });
+  const s = new R.Surface(m.doc, { catalog: {}, contracts: { TextTrigger: read("components/components/text-trigger.json") } }, { onAction: (a) => sent.push(a.name) });
+  s.nodes.set("root", { id: "root", component: "TextTrigger", action: { name: "did" } });
+  m.item("More").click();
+  same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
+});
+test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
 // Pictures over what they cover, on stand-ins: which are left once controls runs, and after one more fails.
 test("a picture that can't load is taken away, before controls ran or after", () => {
   const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));

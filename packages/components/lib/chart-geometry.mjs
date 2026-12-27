@@ -271,4 +271,37 @@ export function activeItem({ items = [], value } = {}) {
   return index < 0 ? {} : { index };
 }
 
-export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem };
+// A menu's options (a flat list, as an agent writes it) as its entries: an option whose under names another's label goes
+// into that one's submenu (one level deep; one whose name matches nothing, or a checkable option, stays in the menu), at is its place in the list,
+// and check gives it a menu's checkable role and state. In a menu with a checkable item, one with no icon keeps an empty
+// cell where the check would be, so the labels line up.
+/** @param {{ options?: Record<string, any>[] }} [props] */
+export function menu({ options = [] } = {}) {
+  if (!Array.isArray(options)) return [];
+  /** @type {Record<string, any>[]} */
+  const all = options.map((o, at) => ({ ...o, at }));
+  const top = all.filter((o) => !o.under || !all.some((t) => t !== o && !t.under && !t.check && t.label === o.under));
+  const draw = (list) => {
+    const checks = list.some((o) => o.check);
+    return list.map((o) => {
+      const under = all.filter((s) => !top.includes(s) && s.under === o.label), cell = Boolean(o.check || (checks && !o.icon));
+      return { ...o, cell, lead: cell || Boolean(o.icon), role: { checkbox: "menuitemcheckbox", radio: "menuitemradio" }[o.check] ?? "menuitem", state: o.check ? String(Boolean(o.checked)) : undefined, items: under.length && !o.check ? draw(under) : undefined };
+    });
+  };
+  return draw(top);
+}
+
+// A menubar's options as its menus, in the order they first appear, each with its entries (menu, above).
+/** @param {{ options?: Record<string, any>[] }} [props] */
+export function menubar({ options = [] } = {}) {
+  if (!Array.isArray(options)) return [];
+  /** @type {Record<string, any>[]} */
+  const at = options.map((o, i) => ({ ...o, at: i }));
+  return [...new Set(at.map((o) => o.menu))].map((label, i) => {
+    const mine = at.filter((o) => o.menu === label);
+    const place = (list) => list.map((e) => ({ ...e, at: mine[e.at].at, items: e.items && place(e.items) }));
+    return { label, key: `menu-${i}`, tab: i === 0 ? "0" : "-1", entries: place(menu({ options: mine })) };
+  });
+}
+
+export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar };
