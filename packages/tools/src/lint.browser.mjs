@@ -26,6 +26,7 @@ const BOX = new Set(["h-header", ...SIZED]);
 const VOID = new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"]);
 const PARSE_VOID = new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr", "col"]);
 const MODIFIERS = new Set(["icon", "icon-xl", "icon-line"]);
+/** @type {("roles" | "recipes")[]} */
 export const PACKS = ["roles", "recipes"];
 const PACK_FIX = {
   roles: "write the utilities it stands for (a palette step, a numeric space step, a text size and weight); role classes are for authors who link the roles pack.",
@@ -458,6 +459,11 @@ const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] 
 
 // The tag events an HTML parser reports, in order: start(tag, attrs, selfClosing), end(tag) and data(text, raw). A
 // self-closing tag reports its start and then its end; script and style bodies are raw text.
+/**
+ * @typedef {{ start?: (tag: string, attrs: Record<string, string>, selfClosing: boolean) => void, end?: (tag: string) => void, data?: (text: string, raw: boolean) => void }} Handlers
+ * @param {string} html
+ * @param {Handlers} on
+ */
 function walkHtml(html, { start = () => {}, end = () => {}, data: text = () => {} }) {
   const re = /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\?[^>]*>|<\/([a-zA-Z][^\s/>]*)[^>]*>|<([a-zA-Z][^\s/>]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
   let at = 0, m;
@@ -493,6 +499,7 @@ const ATTR = new RegExp(`((?<=['"${WS}/])[^${WS}/>][^${WS}/=>]*)([${WS}]*=[${WS}
 const DOCS_RAW = new Set(["script", "style", "xmp", "iframe", "noembed", "noframes"]);
 const DOCS_RCDATA = new Set(["textarea", "title"]);
 export const DOCS_VOID = new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"]);
+/** @param {string} html @param {Handlers} on */
 function walkDocs(html, { start = () => {}, end = () => {}, data: text = () => {} }) {
   let at = 0, i = 0;
   const flush = (to) => { if (to > at) text(html.slice(at, to), false); };
@@ -1188,6 +1195,7 @@ const linkRe = (k) => new RegExp(`<link[^>]+href="[^"]*(nowind\\.${k}(\\.min)?|n
 const importRe = (k) => new RegExp(`(nowind\\.${k}(\\.min)?|nowind\\.all\\.min|(?<![\\w.])(${k}|all))\\.css$`);
 
 // Lint one file's text. kind is html or jsx (from the file's extension when not given); packs names packs it may use.
+/** @param {string} text @param {{ file?: string, kind?: "html" | "jsx", packs?: ("roles" | "recipes")[] }} [options] */
 export function lint(text, { file = "page.html", kind, packs = [] } = {}) {
   kind = kind || KINDS[/\.\w+$/.exec(file)?.[0].toLowerCase()] || "html";
   const stats = { unread: 0, patterns: 0, components: 0, unseen: 0 };

@@ -433,6 +433,7 @@ export function diff(before, after) {
 export const size = (d) => new Set([...d.added, ...d.removed, ...d.changed.map((c) => c.id), ...d.moved.map((m) => m.id)]).size;
 
 // Who may apply what, in one place: a person applies; an agent applies up to proposeAbove components and proposes above.
+/** @param {import("./kernel.js").Caller} caller @param {import("./kernel.js").Diff} d @param {import("./kernel.js").Settings} [settings] */
 export function decide(caller, d, settings = DEFAULTS) {
   if (caller === "person") return { verdict: "direct", reason: "a person's edit applies" };
   const n = size(d), limit = settings.proposeAbove ?? DEFAULTS.proposeAbove;
@@ -443,6 +444,12 @@ export function decide(caller, d, settings = DEFAULTS) {
 // inverse, diff, errors, reason}. doc is the surface after (unchanged unless applied).
 // lint (true for composition, or a function from a surface to problems) refuses a transaction whose result has a
 // problem the surface before it didn't, so a surface that already breaks a rule still takes edits that don't add one.
+/**
+ * @param {import("./kernel.js").SurfaceDoc} doc
+ * @param {Parameters<typeof import("./kernel.js").run>[1]} input
+ * @param {Parameters<typeof import("./kernel.js").run>[2]} [options]
+ * @returns {import("./kernel.js").Result}
+ */
 export function run(doc, input, { catalog = null, caller = "person", plan = false, settings = DEFAULTS, why, lint = null } = {}) {
   const errors = [];
   let steps = [];
@@ -481,9 +488,21 @@ export function run(doc, input, { catalog = null, caller = "person", plan = fals
 // A session: one surface, its history of applied transactions (each with its why and inverse), undo and redo, and the
 // proposals agents left. script() is every applied step as text, which replays on a fresh session to the same surface.
 export class Session {
+  /** @param {import("./kernel.js").SurfaceDoc} doc @param {ConstructorParameters<typeof import("./kernel.js").Session>[1]} [options] */
   constructor(doc, { catalog = null, settings = DEFAULTS, lint = null } = {}) {
-    Object.assign(this, { doc: clone(doc), catalog, settings, lint, history: [], undone: [], proposals: [] });
+    /** @type {import("./kernel.js").SurfaceDoc} */
+    this.doc = clone(doc);
+    this.catalog = catalog;
+    this.settings = settings;
+    this.lint = lint;
+    /** @type {import("./kernel.js").Session["history"]} */
+    this.history = [];
+    /** @type {import("./kernel.js").Session["history"]} */
+    this.undone = [];
+    /** @type {import("./kernel.js").Session["proposals"]} */
+    this.proposals = [];
   }
+  /** @param {Parameters<import("./kernel.js").Session["run"]>[0]} input @param {Parameters<import("./kernel.js").Session["run"]>[1]} [options] */
   run(input, { caller = "person", plan = false, why } = {}) {
     const r = run(this.doc, input, { catalog: this.catalog, caller, plan, settings: this.settings, why, lint: this.lint });
     if (r.status === "applied") { this.doc = r.doc; this.history.push({ why: oneLine(r.steps[0]?.why ?? why), steps: r.steps, inverse: r.inverse }); this.undone = []; }

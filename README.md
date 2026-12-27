@@ -758,7 +758,7 @@ node tooling/build/utilities.mjs
 node tooling/build/bundle.mjs
 ```
 
-The scripts need Node 18 or later and have no dependencies. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
+The scripts need Node 18 or later and have one development dependency, TypeScript, which checks the shipped scripts' types. People who use Nowind never run them. No built file is committed: `npm run build` builds every package's `dist/` and the docs site, so a clone runs it before anything else. [AGENTS.md](AGENTS.md) has the rules for every task and, in [its route table](AGENTS.md#routes), routes each task to the folder contract (a folder's `CONTEXT.md` with its rules, and the `INDEX.md` beside it that lists its files); `tooling/checks/check.mjs` enforces them. `npm test` runs every check and its self-test; `npm test -w <package>` runs one package's own checks (its `test/check.mjs`).
 
 ## Stability
 

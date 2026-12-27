@@ -24,6 +24,7 @@ export function format(v, { prefix = "", unit = "" } = {}) {
 // The domain: min and max given, else from the data. Columns and areas show magnitude, so they include zero, as in
 // native-dom-charts; a line includes it only when the data sits near it (its low end within half its span of zero),
 // and otherwise fits the data, so its shape takes the height (a response time from 15 to 24 minutes, a share price).
+/** @param {number[]} values @param {{ kind?: string, min?: number, max?: number, nice?: boolean }} [options] */
 export function scale(values, { kind = "column", min, max, nice = true } = {}) {
   let lo = Math.min(...values), hi = Math.max(...values);
   const near = lo >= 0 ? lo <= (hi - lo) / 2 : hi >= 0 || -hi <= (hi - lo) / 2;
@@ -86,6 +87,10 @@ export function ribbon(points, { aspect = 16 / 9, stroke = 2 } = {}) {
 const TONES = { accent: "accent-1", success: "success", danger: "danger" };
 export const parts = (tone = "accent") => [9, 11, 12, 5].map((step) => `bg-${TONES[tone] || "accent-1"}-${step}`);
 
+/**
+ * @typedef {{ label?: string, icon?: string, title?: string, current?: boolean, value?: number, low?: number, high?: number, parts?: number[] }} Datum
+ * @param {{ kind?: string, data?: Datum[], stack?: string[], tone?: string, reference?: number, referenceLabel?: string, min?: number, max?: number, prefix?: string, unit?: string, fit?: string, size?: string, stroke?: number }} [props]
+ */
 export function chart({ kind = "column", data = [], stack = [], tone = "accent", reference, referenceLabel, min, max, prefix, unit, fit = "ratio", size = "full", stroke = 2 } = {}) {
   const fmt = (v) => format(v, { prefix, unit });
   const range = kind === "range", curve = kind === "line" || kind === "area", stacked = kind === "stacked";
@@ -112,6 +117,13 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
   const xOf = (i) => r(curve ? (n === 1 ? 50 : (i / (n - 1)) * 100) : bars ? colX(i) + cw / 2 : (i + 0.5) * slot);
   const at = data.findIndex((d) => d.current === true);
   const from = at >= 0 ? at : 0;
+  /**
+   * @typedef {{ label?: string, icon?: string, heading?: string, current: boolean, cx: number, x: number, w: number, show: string, known: boolean, lean: string, nudge: string, text?: string }} Base
+   * @typedef {{ lo: number, span: number, now: number | null, marked: boolean, low: string, high: string }} Range
+   * @typedef {{ y: number, top: number, y0: number, h: number, neg: boolean, bar: boolean, stack: boolean, corner: string, segments: { h: number, paint: string, name: string, value: string }[] }} Value
+   * @typedef {{ hx: number, hw: number, tx: number, ty: number, dim: boolean, pill: string }} Placed  set once every point is known
+   * @type {(Base & Partial<Range & Value & Placed>)[]}
+   */
   const points = data.map((d, i) => {
     const k = Math.abs(i - from);
     const narrow = k % every === 0, wide = k % half === 0;
@@ -124,6 +136,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
       return { ...p, lo, span: r(hi - lo), now, marked: now !== null, low: fmt(Number(d.low)), high: fmt(Number(d.high)), text: `${fmt(Number(d.low))} to ${fmt(Number(d.high))}${now !== null ? `, now ${fmt(Number(d.value))}` : ""}` };
     }
     const v = valueOf(d), y = s.at(v);
+    /** @type {Base & Partial<Value>} */
     const q = { ...p, y, top: r(100 - y), y0: r(Math.min(y, zero)), h: r(Math.abs(y - zero)), neg: v < 0, text: fmt(v), bar: bars && !stacked, stack: stacked };
     q.corner = kind === "histogram" ? "rounded-ss-xs rounded-se-xs" : v < 0 ? "rounded-es-sm rounded-ee-sm" : "rounded-ss-sm rounded-se-sm";
     if (stacked) {
@@ -198,6 +211,7 @@ export function dots({ items = [], columns = "7", headers = [] } = {}) {
 
 // The derive functions a contract may name: each takes the props and returns one value the templates read.
 // A stepped slider over a list of named levels (a composer's thinking): the last step and the chosen level's step.
+/** @param {{ levels?: string[], level?: string }} [props] */
 export function steps({ levels = [], level } = {}) {
   return { max: Math.max(0, levels.length - 1), index: Math.max(0, levels.indexOf(level)) };
 }
@@ -250,6 +264,7 @@ export function tableBars({ columns = [], rows = [] } = {}) {
 
 // The chosen item of a list whose keyboard focus stays in a field (a command palette's results): its place, which the
 // field's aria-activedescendant names. Empty when nothing listed is chosen; a heading never is.
+/** @param {{ items?: Record<string, any>[], value?: string }} [props] */
 export function activeItem({ items = [], value } = {}) {
   if (!Array.isArray(items) || value === undefined || value === null || value === "") return {};
   const index = items.findIndex((it) => it && it.kind !== "heading" && String(it.label) === String(value));

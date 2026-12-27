@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": []
+  },
+  "files": ["packages/tools/src/find.mjs", "packages/tools/src/lint.mjs", "packages/tools/src/lint.browser.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/purge.browser.mjs"],
+  "include": ["tooling/checks/ambient.d.ts", "packages/*/src/**/*", "packages/components/lib/**/*"]
+}

@@ -38,6 +38,7 @@ export const LANE_FLOORS = [
   [/^packages\/tools\/src\//, "standard", "code the tools package ships"],
   [/^tooling\/build\/.*\.mjs$/, "standard", "a generator, which may write tokens, layers or the build's order"],
   [/^apps\/docs\/build\/templates\.mjs$/, "standard", "a generator"],
+  [/^(tsconfig\.json|tooling\/checks\/ambient\.d\.ts)$/, "standard", "what the type check takes as given"],
   [/^(tooling\/checks|packages\/[^/]+\/test)\/.*\.mjs$/, "standard", "a check"],
 ];
 
@@ -123,6 +124,7 @@ export const CASES = [
   ["the purge in a quick PR", PR("quick", "none", ["packages/tools/src/purge.mjs"]), ["code the tools package ships"]],
   ["the examples' generator in a quick PR", PR("quick", "none", ["apps/docs/build/templates.mjs"]), ["a generator"]],
   ["a check in a quick PR", PR("quick", "none", ["tooling/checks/repo.mjs"]), ["a check"]],
+  ["the type check's settings in a quick PR", PR("quick", "none", ["tsconfig.json"]), ["what the type check takes as given"]],
   ["a package's suite in a quick PR", PR("quick", "none", ["packages/core/test/check.mjs"]), ["a check"]],
   ["a docs snippet merges quick", PR("quick", "none", ["apps/docs/build/pattern_docs.mjs", "CHANGELOG.md"]), []],
   ["a hedged verdict", PR("standard", "pass/fail (fable) 4f2e08c", ["packages/tools/src/lint.mjs"]), ["waits for its review"]],

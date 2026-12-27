@@ -9,7 +9,7 @@ Review: pending
 <!-- The last line of each, run on the final commit (AGENTS.md, After a change). GitHub runs the whole self-test. -->
 - `npm run build`:
 - `node tooling/checks/check.mjs`:
-- `npm test -w <package>`, each package changed:
+- `npm test -w <package>`, each package changed, and each break changed in `tooling/checks/`:
 - `node tooling/checks/review.mjs all`: its result, or NOT RUN and why
 
 ## Follow-ups

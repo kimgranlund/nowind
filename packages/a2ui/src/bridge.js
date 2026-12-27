@@ -13,12 +13,18 @@ import { dataUpdateErrors } from "../../components/lib/render.mjs";
 
 const LOG = 200;  // the events subscribe keeps
 
+/**
+ * @typedef {import("./a2ui.js").Surface & { nodes: Map<string, any>, catalog: import("./a2ui.js").Catalog } & Required<import("./a2ui.js").SurfaceOptions>} Internals  what the bridge reads of a Surface past its public type
+ * @param {Internals} surface
+ * @param {import("./bridge.js").BridgeOptions} [options]
+ */
 export function bridge(surface, { context = globalThis.navigator?.modelContext ?? globalThis.document?.modelContext, prefix = "nowind_" } = {}) {
   if (!context?.registerTool) return { tools: [], events: () => [], dispose() {} };
   const log = [];
   let cursor = 0;
   const note = (kind, detail) => { log.push({ at: ++cursor, kind, ...detail }); if (log.length > LOG) log.shift(); };
 
+  /** @returns {{ content: { type: "text", text: string }[], structuredContent: any }} */
   const reply = (value) => ({ content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value });
   const components = () => [...surface.nodes.values()];
   const check = (message) => {
@@ -50,6 +56,7 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
     return [];
   };
 
+  /** @type {import("./bridge.js").BridgeTool[]} */
   const tools = [
     {
       name: `${prefix}snapshot`,
@@ -61,6 +68,7 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
       name: `${prefix}query`,
       description: "Find components on the surface by id or by component type (Button, TextField…), or read the data model at a JSON pointer path such as /contact/name.",
       inputSchema: { type: "object", properties: { id: { type: "string" }, component: { type: "string" }, path: { type: "string" } } },
+      /** @param {{ id?: string, component?: string, path?: string }} [input] */
       execute: async ({ id, component, path } = {}) => {
         if (path !== undefined) return reply({ path, value: surface.resolve({ path }) });
         return reply({ components: components().filter((n) => (id === undefined || n.id === id) && (component === undefined || n.component === component)) });
@@ -73,6 +81,7 @@ export function bridge(surface, { context = globalThis.navigator?.modelContext ?
         type: "object",
         properties: { messages: { type: "array", items: { type: "object" } }, press: { type: "string" }, dryRun: { type: "boolean" } },
       },
+      /** @param {{ messages?: import("./a2ui.js").Message[], press?: string, dryRun?: boolean }} [input] */
       execute: async ({ messages = [], press: id, dryRun = false } = {}) => {
         const results = messages.map((message) => ({ errors: check(message) }));
         const ok = results.every((r) => !r.errors.length);

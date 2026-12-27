@@ -56,7 +56,7 @@ function selfTest() {
   ok(names.length > 0 && !missing.length, `every class in the classes manifest is read from the stylesheet (${names.length}; missing ${missing.slice(0, 3).join(", ") || "none"})`);
   for (const f of readdirSync(dist).filter((f) => f.endsWith(".css"))) {
     const css = readFileSync(join(dist, f), "utf8");
-    ok(purge(css, { has: () => true }) === css, `${f}: kept whole when every class is used`);
+    ok(purge(css, /** @type {any} */ ({ has: () => true })) === css, `${f}: kept whole when every class is used`);
   }
   const page = '<div class="flex md:grid gap-4 hover:fg-accent-1-11 p-0.5 start-(--x)"><button class="h-8 px-4 rounded-sm">';
   const once = purge(core, contentCandidates(page)), twice = purge(once, contentCandidates(page));

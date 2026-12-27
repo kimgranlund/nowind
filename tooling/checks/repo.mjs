@@ -12,6 +12,7 @@ import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { changeErrors } from "../release/changes.mjs";
 import { NAMES, nameErrors } from "./names.mjs";
+import { typeErrors } from "./types.mjs";
 import { repo, CHECKERS, collect, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
 export function check(root, { twice = false, until } = {}) {
@@ -370,6 +371,11 @@ export function check(root, { twice = false, until } = {}) {
     for (const m of laneSrc.matchAll(/^import .* from "([^"]+)";$/gm)) if (!m[1].startsWith("node:")) errors.push(`tooling/checks/lane.mjs: imports ${m[1]}, so a change there, outside the deep lane, can stop the lane gate from deciding. Fix: node: modules only.`);
     const wf = join(root, ".github/workflows");
     const jobs = new Set(readdirSync(wf).filter((f) => f.endsWith(".yml")).map((f) => readFileSync(join(wf, f), "utf8")).filter((t) => /^ {2}pull_request(_target)?:/m.test(t)).flatMap((t) => [...(t.split(/^jobs:\n/m)[1] || "").matchAll(/^ {2}([\w-]+):/gm)].map((m) => m[1])));
+    // The check needs TypeScript, so a job that runs it installs first: a tag's publish job would fail with nothing published.
+    for (const f of readdirSync(wf).filter((f) => f.endsWith(".yml"))) for (const job of (readFileSync(join(wf, f), "utf8").split(/^jobs:.*\n/m)[1] || "").split(/^(?= {2}[\w-]+:)/m)) {
+      const at = job.search(/^\s*(?:- )?run:.*tooling\/checks\/check\.mjs/m);
+      if (at >= 0 && !/^\s*(?:- )?run: npm ci\b/m.test(job.slice(0, at))) errors.push(`.github/workflows/${f}: runs tooling/checks/check.mjs with no npm ci before it, so the type check has no TypeScript and the job fails. Fix: a run: npm ci step first.`);
+    }
     const rules = JSON.parse(readFileSync(join(root, ".github/rulesets/main.json"), "utf8")).rules || [];
     if (!/^ {2}pull_request_target:/m.test(readFileSync(join(wf, "lane.yml"), "utf8"))) errors.push(`.github/workflows/lane.yml: doesn't run on pull_request_target, so a PR runs its own copy of the lane gate and can loosen it. Fix: on: pull_request_target, with no checkout of the PR's head.`);
     // GitHub alone runs the whole self-test before a merge (AGENTS.md, After a change), so one job of ci.yml runs all three
@@ -385,6 +391,9 @@ export function check(root, { twice = false, until } = {}) {
     }
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
   }
+
+  // 3b. The shipped scripts hold their types (tooling/checks/types.mjs).
+  errors.push(...typeErrors(root));
 
   // 4. The build is deterministic and the tree is what it writes: the sources (sourceFiles) are copied into a fresh
   // folder and built (with twice, into a second one too, and the two compared byte for byte); every built file in root
@@ -520,6 +529,7 @@ export const BREAKS = [
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
   ["a lane gate that imports the repository", "tooling/checks/lane.mjs", (s) => s.replace('import { fileURLToPath } from "node:url";', 'import { fileURLToPath } from "node:url";\nimport { isMain } from "./breaks.mjs";'), "tooling/checks/lane.mjs: imports ./breaks.mjs"],
   ["a lane self-test that runs no cases", "tooling/checks/lane.mjs", (s) => s.replace("if (main) {", "if (false) {"), "--self-test ran no cases"],
+  ["a publish that checks without installing", ".github/workflows/publish.yml", (s) => s.replace("run: npm ci --ignore-scripts", "run: echo skipped"), ".github/workflows/publish.yml: runs tooling/checks/check.mjs with no npm ci before it"],
   ["a gates job that skips a gate", ".github/workflows/ci.yml", (s) => s.replace("run: node tooling/checks/check.mjs\n", "run: \"true\"\n"), ".github/workflows/ci.yml: no job runs all three gates"],
   ["a gates job that passes with a gate failing", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    continue-on-error: true\n"), "the job gates has continue-on-error:"],
   ["a gates job that waits for another", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    needs: lint\n"), "the job gates has needs:"],
@@ -532,6 +542,10 @@ export const BREAKS = [
   ["a stopped release that leaves its changes staged", "tooling/release/restore.mjs", (s) => s.replace('git("reset", "-q", "--hard");', 'git("checkout", "--", ".");'), "tooling/release/restore.mjs: restore leaves"],
   ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
+  ["a wrong name in a script beside its own types", "packages/a2ui/src/kernel.js", (s) => s.replace("this.undone.push(t);", "this.undoen.push(t);"), "Property 'undoen' does not exist"],
+  ["a wrong argument in a tools script", "packages/tools/src/lint.browser.mjs", (s) => s.replace("start(tag, attrs, rest === \"/>\");", "start(attrs, tag, rest === \"/>\");"), "types: packages/tools/src/lint.browser.mjs"],
+  ["a script the type check doesn't read", "tsconfig.json", (s) => s.replace('"packages/tools/src/find.mjs", ', ""), "packages/tools/src/find.mjs: the type check doesn't read it"],
+  ["a script that turns the type check off", "packages/core/src/lens.js", (s) => `// @TS-NoCheck\n${s}`, "packages/core/src/lens.js: turns the type check off"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 

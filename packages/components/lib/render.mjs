@@ -154,6 +154,7 @@ export const rootValue = (value) => Boolean(value) && typeof value === "object" 
 // Why an updateDataModel ({path, value}) can't apply, or nothing: the runtime's Surface and the WebMCP bridge both ask,
 // so the bridge never reports applied what the surface refuses. The catalog's Message schema already requires a path
 // that starts with /.
+/** @param {{ path?: string, value?: unknown }} [update] */
 export function dataUpdateErrors({ path, value } = {}) {
   if (!safePath(path)) return [`updateDataModel: the path ${path} names a prototype (__proto__, constructor or prototype), so nothing is set`];
   if (path === "/" && !rootValue(value)) return ["updateDataModel: the value at / is the whole data model, so it must be an object whose keys are neither empty nor __proto__, constructor or prototype; nothing is set"];
