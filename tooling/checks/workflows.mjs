@@ -18,7 +18,8 @@ export const WORKFLOWS = [".github/workflows/pages.yml", ".github/workflows/publ
 
 const indentOf = (l) => l.length - l.trimStart().length;
 
-// The steps of a workflow with an id and a run: script, in file order, read line by line: [{ id, run }].
+// The steps of a workflow with a run: script, in file order, read line by line: [{ id, run, soft }]. id is null without
+// one; soft says the step may be skipped or fail and the job still go on (if:, continue-on-error:).
 export function steps(text) {
   const lines = text.split("\n");
   const out = [];
@@ -34,13 +35,14 @@ export function steps(text) {
       body.push(lines[j]);
     }
     const key = at + 2;
-    let id = null, run = null;
+    let id = null, run = null, soft = false;
     for (let k = 0; k < body.length; k++) {
       const l = body[k];
       if (indentOf(l) !== key) continue;
       const kv = /^\s*([\w-]+):\s*(.*)$/.exec(l);
       if (!kv) continue;
       if (kv[1] === "id") id = kv[2].trim().replace(/^["']|["']$/g, "");
+      if (kv[1] === "if" || kv[1] === "continue-on-error") soft = true;
       if (kv[1] === "run") {
         if (/^[|>][-+]?\s*$/.test(kv[2])) {
           const block = [];
@@ -50,7 +52,7 @@ export function steps(text) {
         } else run = kv[2].trim() + "\n";
       }
     }
-    if (id && run) out.push({ id, run });
+    if (run) out.push({ id, run, soft });
     i = j - 1;
   }
   return out;
@@ -60,7 +62,7 @@ function main() {
   const version = JSON.parse(readFileSync(join(repo, "packages/core/package.json"), "utf8")).version;
   let ran = 0, failed = false;
   for (const file of WORKFLOWS) {
-    const build = steps(readFileSync(join(repo, file), "utf8")).filter((s) => s.id.startsWith("build"));
+    const build = steps(readFileSync(join(repo, file), "utf8")).filter((s) => s.id?.startsWith("build"));
     if (!build.length) { console.log(`workflows: ${file} has no step whose id starts with build`); failed = true; continue; }
     const tmp = realpathSync(mkdtempSync(join(tmpdir(), "nowind-workflow-")));
     const src = join(tmp, "src"), runner = join(tmp, "runner"), envFile = join(runner, "github_env");
