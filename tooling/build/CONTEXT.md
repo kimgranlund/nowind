@@ -37,6 +37,6 @@ node tooling/build/agents.mjs                # after runtime.mjs: the components
 node tooling/checks/check.mjs --lock-tokens  # after marking a new input or public token: adds it to packages/core/src/theme/tokens.lock.json; then run tokens.mjs and runtime.mjs again
 node tooling/checks/check.mjs --lock-names   # after adding a class, a variant, an export, a dist file or a command: adds it to packages/core/src/names.lock.json
 node tooling/checks/check.mjs                # before every commit
-npm test                                     # before landing: check.mjs and its self-test, every suite; npm test -w <package> for one package's own
-node tooling/checks/review.mjs all           # before a release (release.mjs runs it): every review domain in strict mode, then its self-test
+npm test                                     # check.mjs and its self-test, every suite (GitHub runs both before a merge); npm test -w <package> for one package's own
+node tooling/checks/review.mjs all           # before a PR that alters how something looks, and a release (release.mjs runs it): every review domain in strict mode, then its self-test
 ```

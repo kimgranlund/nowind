@@ -5,11 +5,11 @@ Review: pending
 
 ## What changed
 
-## Gates
-<!-- The last line of each, run on the final commit. -->
+## Checks
+<!-- The last line of each, run on the final commit (AGENTS.md, After a change). GitHub runs the whole self-test. -->
 - `npm run build`:
 - `node tooling/checks/check.mjs`:
-- `node tooling/checks/check.mjs --self-test --force --since main`:
-- `node tooling/checks/review.mjs`: NOT RUN, or its result
+- `npm test -w <package>`, each package changed:
+- `node tooling/checks/review.mjs all`: its result, or NOT RUN and why
 
 ## Follow-ups
