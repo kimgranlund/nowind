@@ -43,10 +43,15 @@ const CASES = {
   "code in an item": ["1. a\n\n   ```js\n   x\n\n     y\n   ```\n2. b", "<ol><li><p>a</p>[js|x\n\n  y]</li><li>b</li></ol>"],
   "code by fence": ["```c++\n<a> **b**\n```\n~~~\n```\n~~~\nc", "[c++|&lt;a&gt; **b**]" + "[code|```]" + "<p>c</p>"],
   "tabs in code": ["```make\nall:\n\techo\n```\n1. a\n\n\t```\n\t\tb\n\t```\n\n> ```\n> \tc\n> ```", "[make|all:\n\techo]<ol><li><p>a</p>[code|\tb]</li></ol><blockquote>[code|\tc]</blockquote>"],
-  "a tab after a mark": ["-\ta\n#\tb", "<ul><li>a</li></ul><h1>b</h1>"],
+  "a tab after a mark": ["-\ta\n#\tb\n>\t**c** d\n\n> \te\n\n>\t- f\n>\t- g\n\n1. \th", "<ul><li>a</li></ul><h1>b</h1><blockquote><p><strong>c</strong> d</p></blockquote><blockquote><p>e</p></blockquote><blockquote><ul><li>f</li><li>g</li></ul></blockquote><ol><li>h</li></ol>"],
+  "code by a tab": ["\ta\n\t\tb\n  \tc", "[code|a\n\tb\nc]"],
+  "a tab in code a list and a fence cut": ["- a\n  ```md\n      ```\n  \tx\n  ```\n-\t\ty", "<ul><li><p>a</p>[md|    ```\n\tx]</li><li>[code|  y]</li></ul>"],
+  "a table indented as code": ["    a | b\n    -|-", "[code|a | b\n-|-]"],
+  "a row short of cells": ["a|b|c\n-|-|-\n|1", "<div><table><thead><tr><th>a</th><th>b</th><th>c</th></tr></thead><tbody><tr><td>1</td><td colspan=\"2\"></td></tr></tbody></table></div>"],
+  "a link in brackets": ["(https://x.dev/a_(b)).", '<p>(<a href="https://x.dev/a_(b)">https://x.dev/a_(b)</a>).</p>'],
   "a longer fence": ["````md\n```js\nx\n```\n````", "[md|```js\nx\n```]"],
   "code by indent": ["a\n\n    b\n      c\n\nd", "<p>a</p>[code|b\n  c]<p>d</p>"],
-  "a table": ["Lead:\n| A | B | C |\n|---|:-:|--:|\n| `a\\|b` | **2** |\n| 1<br>2 | 3 | 4 | 5 |\nafter", '<p>Lead:</p><div><table><thead><tr><th>A</th><th style="text-align:center">B</th><th style="text-align:end">C</th></tr></thead><tbody><tr><td><code>a|b</code></td><td style="text-align:center"><strong>2</strong></td><td style="text-align:end"></td></tr><tr><td>1<br>2</td><td style="text-align:center">3</td><td style="text-align:end">4</td></tr></tbody></table></div><p>after</p>'],
+  "a table": ["Lead:\n| A | B | C |\n|---|:-:|--:|\n| `a\\|b` | **2** |\n| 1<br>2 | 3 | 4 | 5 |\nafter", '<p>Lead:</p><div><table><thead><tr><th>A</th><th style="text-align:center">B</th><th style="text-align:end">C</th></tr></thead><tbody><tr><td><code>a|b</code></td><td style="text-align:center"><strong>2</strong></td><td></td></tr><tr><td>1<br>2</td><td style="text-align:center">3</td><td style="text-align:end">4</td></tr></tbody></table></div><p>after</p>'],
   "a table without outer bars": ["A | B\n--- | ---\n1 | 2", "<div><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div>"],
   "bars that make no table": ["a | b\nc | d", "<p>a | b<br>c | d</p>"],
   "Windows line ends and tabs": ["- a\r\n\t- b\r\n", "<ul><li>a<ul><li>b</li></ul></li></ul>"],
@@ -79,8 +84,24 @@ test("text made of marks draws safely", () => {
     for (const [, url] of html.matchAll(/<a href="([^"]*)"/g)) assert.match(url, /^(https?:\/\/|mailto:)/, JSON.stringify(text));
   }
 });
+test("text of tabs, spaces and marks keeps every word", () => {
+  const bits = ["\t", "\t", " ", "  ", "    ", "- ", "-", "1. ", "1.", "> ", ">", "#", "# ", "```\n", "~~~\n", "\n", "\n", "\n\n", "w ", "w", "**w**"];
+  let seed = 11;
+  const pick = () => bits[(seed = (seed * 48271) % 2147483647) % bits.length], count = (s) => s.split("w").length;
+  for (let n = 0; n < 20000; n++) {
+    const text = Array.from({ length: 16 }, pick).join("");
+    if (/(```|~~~)[^\n]*w/.test(text)) continue;  // a fence's line names its language alone
+    const html = markdown(text).replace(/<[^>]*>/g, "");
+    assert.equal(count(html), count(text), JSON.stringify(text));
+    assert.doesNotMatch(html, /[\uFDD0\uFDD1]/, JSON.stringify(text));
+  }
+});
+test("a wide table with short rows stays near its text's length", () => {
+  const text = `${"a|".repeat(4000)}a\n${"-|".repeat(4000)}-\n${"|\n".repeat(8000)}`;
+  assert.ok(markdown(text).length < text.length * 20);
+});
 test("long and deep text draws in time", () => {
-  for (const t of ["> ", "- ", "1. ", "*a ", "a*b", "a**b*c", "*a _b ", "[", "[a", "[a](", "[a](<", "]", "`", "`a``b", "| a ", "https://x.dev/)", "\\", "<", "<a@", "&", "# ", ":-|", "a\n", "- a\n", "a|b\n-|-\n"].map((x) => x.repeat(65536 / x.length)).concat(["", "# a", "[a](", "[a](b", ":-|-", "a", "- a", "#"].map((x) => x + " ".repeat(65536) + "b"), "#".repeat(65536), "[".repeat(20000) + "a" + "](x)".repeat(20000))) {
+  for (const t of ["> ", "- ", "1. ", "*a ", "a*b", "a**b*c", "*a _b ", "[", "[a", "[a](", "[a](<", "]", "`", "`a``b", "| a ", "https://x.dev/)", `https://x.dev/${")".repeat(2086)} `, "\t", "\t|", ">\t", "-\t", "\\", "<", "<a@", "&", "# ", ":-|", "a\n", "- a\n", "a|b\n-|-\n"].map((x) => x.repeat(65536 / x.length)).concat(["", "# a", "[a](", "[a](b", ":-|-", "a", "- a", "#"].map((x) => x + " ".repeat(65536) + "b"), "#".repeat(65536), "[".repeat(20000) + "a" + "](x)".repeat(20000))) {
     const from = performance.now();
     assert.ok(balanced(markdown(t)));
     assert.ok(performance.now() - from < 1000, `${JSON.stringify(t.slice(0, 12))}… took ${Math.round(performance.now() - from)} ms`);

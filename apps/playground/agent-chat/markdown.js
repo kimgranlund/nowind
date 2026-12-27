@@ -4,8 +4,7 @@
 // trusted: HTML in it is text, a link goes to the web or an address or is text, and an image is a link, so drawing an
 // answer fetches nothing.
 // Departures from CommonMark, for a chat: each line break shows, a list nested by two spaces nests under a number too,
-// a table may follow its lead line, the entities are the common ones (ENTITY), a tab that indents is four spaces but in
-// a fenced code block, and there are no reference links or raw HTML (but <br>).
+// a table may follow its lead line, the entities are the common ones (ENTITY), and there are no reference links or raw HTML (but <br>).
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // Headings step down from a little over the text's size: a feed isn't a page.
@@ -93,12 +92,13 @@ function inline(s, linked = 0) {
     if (!linked && (c === "h" || c === "H") && !/[\p{L}\p{N}]/u.test(s[i - 1] || "")) {
       const m = /^https?:\/\/[^\s<`]+/i.exec(s.slice(i, i + 2100));
       if (m) {
-        let url = m[0];
-        for (;;) {
-          const last = url.at(-1);
-          if (/[?!.,:;*_~'"|\]]/.test(last) || (last === ")" && url.split(")").length > url.split("(").length)) url = url.slice(0, -1);
-          else break;
+        let end = m[0].length, extra = m[0].split(")").length - m[0].split("(").length;
+        for (; end; end--) {
+          const last = m[0][end - 1];
+          if (last === ")" && extra > 0) extra--;
+          else if (!/[?!.,:;*_~'"|\]]/.test(last)) break;
         }
+        const url = m[0].slice(0, end);
         if (/^https?:\/\/./i.test(url)) { add(anchor(url, esc(url))); i += url.length; continue; }
       }
     }
@@ -140,13 +140,15 @@ function inline(s, linked = 0) {
 
 // ---- Blocks -------------------------------------------------------------------------------------------------------
 
-// A line's indent in columns, and the line without up to n of them. A tab, which only code keeps, runs to the next fourth.
-const indent = (l) => { let n = 0; for (const c of l) { if (c === " ") n++; else if (c === "\t") n += 4 - (n % 4); else break; } return n; };
-const dedent = (l, n) => {
-  let at = 0, k = 0;
-  while (at < n && (l[k] === " " || l[k] === "\t")) at += l[k++] === " " ? 1 : 4 - (at % 4);
-  return " ".repeat(Math.max(0, at - n)) + l.slice(k);
-};
+// A tab reaches the next fourth column, and code keeps it. So each is drawn out before the blocks are read, as one FROM
+// and a MORE for each further column (noncharacters no text holds), and a line can be cut at any column: spaces() is
+// the line as the blocks read it, and code() has the tabs back, with what is left of a cut one as spaces.
+const FROM = "\uFDD0", MORE = "\uFDD1";
+const columns = (l) => { let grown = 0; return l.replace(/\t/g, (_, at) => { const n = 4 - ((at + grown) % 4); grown += n - 1; return FROM + MORE.repeat(n - 1); }); };
+const spaces = (l) => l.replace(/[\uFDD0\uFDD1]/g, " ");
+const code = (l) => l.replace(/\uFDD0\uFDD1*/g, "\t").replace(/\uFDD1/g, " ");
+const indent = (l) => /^ */.exec(l)[0].length;
+const dedent = (l, n) => l.slice(Math.min(n, indent(spaces(l))));
 const FENCE = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})\s*([^\s`]*)/;
 // A heading's level and words, without the hashes that may close it, or null.
 const heading = (l) => {
@@ -163,7 +165,7 @@ const ITEM = /^( *)([-*+]|\d{1,9}[.)])(?:( +)(.*)|)$/;
 
 // A table row's cells. \| is a bar in a cell, code or not.
 const cells = (line) => line.trim().replace(/^\|/, "").replace(/(^|[^\\])\|$/, "$1").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
-const tableAt = (lines, i) => lines[i].includes("|") && lines[i + 1]?.includes("-") && (lines[i + 1].includes("|") || lines[i + 1].includes(":")) && cells(lines[i + 1]).every((c) => /^:?-+:?$/.test(c)) && cells(lines[i]).length === cells(lines[i + 1]).length;
+const tableAt = (lines, i) => indent(lines[i]) < 4 && lines[i].includes("|") && lines[i + 1]?.includes("-") && (lines[i + 1].includes("|") || lines[i + 1].includes(":")) && cells(lines[i + 1]).every((c) => /^:?-+:?$/.test(c)) && cells(lines[i]).length === cells(lines[i + 1]).length;
 // Whether a line ends the paragraph above it. A number other than 1 doesn't ("born in\n1986. …"), nor does an empty item.
 const starts = (lines, i) => {
   const l = lines[i], item = ITEM.exec(l);
@@ -175,41 +177,42 @@ const figure = (lang, code) => `<figure class="flex flex-col rounded-md bg-neutr
 // Prose styles stop inside a classed element, so a heading's words are a prose box of their own.
 const title = (n, words) => `<h${n} class="${HEADINGS[n - 1]}"><span class="prose">${inline(words)}</span></h${n}>`;
 
+// A row short of cells ends in one as wide as the rest, so a table is never much longer than its text.
 function table(lines) {
   const ends = cells(lines[1]).map((c) => (/^:-+:$/.test(c) ? ' style="text-align:center"' : /-:$/.test(c) ? ' style="text-align:end"' : ""));
-  const row = (tag, line) => { const c = cells(line); return `<tr>${ends.map((e, k) => `<${tag}${e}>${inline(c[k] || "")}</${tag}>`).join("")}</tr>`; };
+  const row = (tag, line) => { const c = cells(line).slice(0, ends.length), rest = ends.length - c.length; return `<tr>${c.map((x, k) => `<${tag}${ends[k]}>${inline(x)}</${tag}>`).join("")}${rest ? `<${tag}${rest > 1 ? ` colspan="${rest}"` : ""}></${tag}>` : ""}</tr>`; };
   return `<div><table><thead>${row("th", lines[0])}</thead>${lines.length > 2 ? `<tbody>${lines.slice(2).map((l) => row("td", l)).join("")}</tbody>` : ""}</table></div>`;
 }
 
-// The list that starts at line i: [html, the line after it].
-function list(lines, i, depth) {
+// The list that starts at line i: [html, the line after it]. source is the lines with their tabs, as in blocks.
+function list(source, lines, i, depth) {
   const first = ITEM.exec(lines[i]), base = first[1].length, kind = first[2].at(-1), items = [];
   let loose = false;
   while (i < lines.length) {
     const m = ITEM.exec(lines[i]);
     if (!m || m[1].length >= base + 2 || m[2].at(-1) !== kind || RULE.test(lines[i])) break;
     const pad = m[3] && m[3].length <= 4 ? m[3].length : 1, inset = m[1].length + m[2].length + pad;
-    const own = [(m[3] || "").slice(pad) + (m[4] || "")];
-    let fence = FENCE.exec(own[0])?.[1];
+    const own = [source[i].slice(inset)];
+    let fence = FENCE.exec(spaces(own[0]))?.[1];
     for (i++; i < lines.length; i++) {
       const l = lines[i], item = ITEM.exec(l);
       if (l.trim()) {
         // Its own by its indent, a nested item by two spaces, or the next line of its paragraph.
         const inside = indent(l) >= inset || (!fence && item && item[1].length >= m[1].length + 2);
-        if (!inside && (fence || !own.at(-1).trim() || item || starts(lines, i))) break;
+        if (!inside && (fence || !spaces(own.at(-1)).trim() || item || starts(lines, i))) break;
       }
       const line = dedent(l, inset);
       if (fence) { if (new RegExp(`^ {0,3}\\${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null; } else fence = FENCE.exec(line)?.[1];
-      own.push(line);
+      own.push(dedent(source[i], inset));
     }
-    const blank = !own.at(-1).trim() && own.length > 1;
-    while (own.length > 1 && !own.at(-1).trim()) own.pop();
+    const blank = own.length > 1 && !spaces(own.at(-1)).trim();
+    while (own.length > 1 && !spaces(own.at(-1)).trim()) own.pop();
     const next = i < lines.length && ITEM.exec(lines[i]);
     if (blank && next && next[1].length < base + 2 && next[2].at(-1) === kind && !RULE.test(lines[i])) loose = true;
     items.push(own);
   }
   const html = items.map((own) => {
-    const task = /^\[([ xX])\](?:\s+|$)/.exec(own[0]);
+    const task = /^\[([ xX])\](?:\s+|$)/.exec(spaces(own[0]));
     if (task) own[0] = own[0].slice(task[0].length);
     // Its paragraphs are drawn bare, so its lines sit close, unless the list has gaps or the item holds more than one paragraph and lists.
     const parsed = blocks(own, depth + 1), bare = !loose && parsed.every((b) => b.p !== undefined || b.list) && parsed.filter((b) => b.p !== undefined).length < 2;
@@ -221,8 +224,9 @@ function list(lines, i, depth) {
 }
 
 // The blocks of some lines: { html }, with a paragraph's inside as p, since a tight list draws it bare, and a list marked.
-function blocks(lines, depth = 0) {
-  const out = [];
+// source is the lines with their tabs: what a code block or an inner block takes is cut from it.
+function blocks(source, depth = 0) {
+  const out = [], lines = source.map(spaces);
   const para = (ls) => { const p = inline(ls.map((l) => l.trimStart()).join("\n").trimEnd()); out.push({ html: `<p>${p}</p>`, p }); };
   if (depth > DEPTH) { if (lines.some((l) => l.trim())) para(lines); return out; }
   for (let i = 0; i < lines.length; ) {
@@ -230,10 +234,10 @@ function blocks(lines, depth = 0) {
     if (!l.trim()) { i++; continue; }
     const fence = FENCE.exec(l);
     if (fence) {
-      const close = new RegExp(`^ {0,3}\\${fence[1][0]}{${fence[1].length},}\\s*$`), off = indent(l), code = [];
-      for (i++; i < lines.length && !close.test(lines[i]); i++) code.push(dedent(lines[i], off));
+      const close = new RegExp(`^ {0,3}\\${fence[1][0]}{${fence[1].length},}\\s*$`), off = indent(l), own = [];
+      for (i++; i < lines.length && !close.test(lines[i]); i++) own.push(code(dedent(source[i], off)));
       i++;
-      out.push({ html: figure(fence[2], code.join("\n").replace(/\n+$/, "")) });
+      out.push({ html: figure(fence[2], own.join("\n").replace(/\n+$/, "")) });
       continue;
     }
     const h = heading(l);
@@ -246,14 +250,15 @@ function blocks(lines, depth = 0) {
     if (QUOTE.test(l)) {
       const own = [];
       for (; i < lines.length && lines[i].trim(); i++) {
-        if (QUOTE.test(lines[i])) own.push(lines[i].replace(QUOTE, ""));
-        else if (own.at(-1).trim() && !starts(lines, i)) own.push(lines[i]);
+        const mark = QUOTE.exec(lines[i]);
+        if (mark) own.push(source[i].slice(mark[0].length));
+        else if (spaces(own.at(-1)).trim() && !starts(lines, i)) own.push(source[i]);
         else break;
       }
       out.push({ html: `<blockquote>${blocks(own, depth + 1).map((b) => b.html).join("")}</blockquote>` });
       continue;
     }
-    if (ITEM.test(l)) { const [html, next] = list(lines, i, depth); out.push({ html, list: true }); i = next; continue; }
+    if (ITEM.test(l)) { const [html, next] = list(source, lines, i, depth); out.push({ html, list: true }); i = next; continue; }
     if (tableAt(lines, i)) {
       const from = i;
       for (i += 2; i < lines.length && lines[i].includes("|") && !FENCE.test(lines[i]) && !QUOTE.test(lines[i]); ) i++;
@@ -261,9 +266,9 @@ function blocks(lines, depth = 0) {
       continue;
     }
     if (indent(l) >= 4) {
-      const code = [];
-      for (; i < lines.length && (!lines[i].trim() || indent(lines[i]) >= 4); i++) code.push(lines[i].slice(4));
-      out.push({ html: figure("", code.join("\n").trimEnd()) });
+      const own = [];
+      for (; i < lines.length && (!lines[i].trim() || indent(lines[i]) >= 4); i++) own.push(code(source[i].slice(4)));
+      out.push({ html: figure("", own.join("\n").trimEnd()) });
       continue;
     }
     const from = i;
@@ -274,15 +279,4 @@ function blocks(lines, depth = 0) {
   return out;
 }
 
-// The text's lines, with each tab that indents one or follows a list's mark as spaces, but a fenced block's as they are.
-function linesOf(text) {
-  let fence = null;
-  return text.replace(/\r\n?/g, "\n").split("\n").map((l) => {
-    if (fence) { if (fence.test(l)) fence = null; return l; }
-    const open = /^[\s>]*(?:(?:[-*+]|\d{1,9}[.)])\s+)*(`{3,}(?=[^`]*$)|~{3,})/.exec(l)?.[1];
-    if (open) fence = new RegExp(`^[\\s>]*\\${open[0]}{${open.length},}\\s*$`);
-    return l.replace(/^\s+/, (x) => " ".repeat(indent(x))).replace(/^( *(?:[-*+]|\d{1,9}[.)]|#{1,6}))\t/, "$1 ");
-  });
-}
-
-export const markdown = (text) => blocks(linesOf(String(text))).map((b) => b.html).join("");
+export const markdown = (text) => blocks(String(text).replace(/[\uFDD0\uFDD1]/g, "").replace(/\r\n?/g, "\n").split("\n").map(columns)).map((b) => b.html).join("");
