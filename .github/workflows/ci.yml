@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The required check gates (.github/rulesets/main.json): the three gates of AGENTS.md, After a change, on the PR merged
+  # The required check gates (.github/rulesets/main.json): the build, the check and the whole self-test, on the PR merged
   # into main. The rendered review (tooling/checks/review.mjs) is not a gate here.
   gates:
     runs-on: ubuntu-latest
