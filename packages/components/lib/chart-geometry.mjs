@@ -275,8 +275,8 @@ export function activeItem({ items = [], value } = {}) {
 // into that one's submenu (one level deep; a name that matches nothing stays in the menu), at is its place in the list,
 // and check gives it a menu's checkable role and state. In a menu with a checkable item, one with no icon keeps an empty
 // cell where the check would be, so the labels line up.
-/** @param {{ options?: Record<string, any>[] }} [props] */
-export function menu({ options = [] } = {}) {
+/** @param {{ options?: Record<string, any>[], items?: Record<string, any>[] }} [props] */
+export function menu({ items = [], options = items } = {}) {
   if (!Array.isArray(options)) return [];
   /** @type {Record<string, any>[]} */
   const all = options.map((o, at) => ({ ...o, at }));
@@ -289,6 +289,12 @@ export function menu({ options = [] } = {}) {
     });
   };
   return draw(top);
+}
+
+// Where a range between two values starts and how much of its track it covers, as the custom properties a range slider reads.
+export function span({ low = 0, high = 0, min = 0, max = 100 } = {}) {
+  const at = (v) => (max > min ? +(Math.min(1, Math.max(0, (v - min) / (max - min))) * 100).toFixed(2) : 0);
+  return { style: `--lo: ${at(low)}%; --span: ${+Math.max(0, at(high) - at(low)).toFixed(2)}%` };
 }
 
 // A menubar's options as its menus, in the order they first appear, each with its entries (menu, above).
@@ -304,4 +310,4 @@ export function menubar({ options = [] } = {}) {
   });
 }
 
-export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar };
+export const DERIVE = { chart, dots, steps, trace, tableBars, activeItem, menu, menubar, span };

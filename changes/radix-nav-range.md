@@ -1,0 +1,3 @@
+- **Navigation menu, a new component.** A site's main links in a row, some opening a panel of further links with a line about each. It works outside a navbar and needs no script.
+- **Range slider, a new component.** Two native range inputs over one track, with the new class `range-pair`, for a lowest and a highest value. The A2UI runtime's `controls()` keeps the handles from crossing.
+- **Sliders stand up.** A range input with `aria-orientation="vertical"` is drawn upright, its lowest value at the foot.

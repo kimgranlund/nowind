@@ -29,13 +29,14 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
 }
 
 // Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
-// and toggles, a password's show key, menus (action menus, context menus and menubars), and a resizable split's handle
+// and toggles, a password's show key, menus (action menus, context menus and menubars), a range slider's two handles, and a resizable split's handle
 // (drag it, or Left, Right, Home and End on it).
 const WIRED = new WeakSet();
 export function controls(el) {
   if (WIRED.has(el)) return;
   WIRED.add(el);
   menus(el);
+  for (const t of ["input", "pointerover"]) el.addEventListener(t, (e) => { const pair = e.target.closest?.(".range-pair"); if (pair) between(pair, e.target); });
   el.addEventListener("click", (e) => {
     const b = e.target.closest?.("[role=toolbar] button[aria-pressed]");
     if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
@@ -193,6 +194,20 @@ function reveal(key, on) {
   if (!field) return;
   field.type = on ? "text" : "password";
   key.setAttribute("aria-pressed", String(on));
+}
+// A range slider's handles never cross: the one that moved stops at the other, and the fill and the printed values follow.
+// Where both sit past the middle the lower one lies on top, or at the end neither could be moved.
+function between(pair, moved) {
+  const [low, high] = pair.querySelectorAll("input[type=range]");
+  if (!low || !high) return;
+  if (moved === low && +low.value > +high.value) low.value = high.value;
+  if (moved === high && +high.value < +low.value) high.value = low.value;
+  const min = +(low.min || 0), max = +(low.max || 100), at = (v) => (max > min ? ((v - min) / (max - min)) * 100 : 0), lo = at(+low.value);
+  pair.style.setProperty("--lo", `${lo}%`);
+  pair.style.setProperty("--span", `${at(+high.value) - lo}%`);
+  low.style.zIndex = lo > 50 ? "3" : "";
+  const group = pair.closest("[role=group]"), unit = pair.dataset.unit ?? "";
+  for (const [key, input] of [["low", low], ["high", high]]) { const text = group?.querySelector(`[data-${key}]`); if (text) text.textContent = unit + input.value; }
 }
 function resize(h, to) {
   const min = +h.getAttribute("aria-valuemin") || 0, max = +(h.getAttribute("aria-valuemax") || 100);
