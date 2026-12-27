@@ -103,23 +103,24 @@ export function check(root, { until } = {}) {
     if (code !== 2 || /\n\s+at /.test(out)) errors.push(`packages/tools/src/lint.mjs: a path that doesn't exist exits ${code}${/\n\s+at /.test(out) ? " with a stack trace" : ""}, not 2 with one line. Fix: the missing-path check in main.`);
     // Paths that hold no file to check exit 2 and say so, in both modes: a stylesheet is no file the lint reads, and a TSX file no page.
     const empty = mkdtempSync(join(tmpdir(), "nowind-lint-"));
-    for (const args of [[empty], [join(root, "packages/core/examples/brand.css")], ["--page", join(root, "packages/tools/fixtures/lint/good.tsx")]]) {
-      const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...args], { cwd: root, encoding: "utf8" });
-      if (r.status !== 2 || !/nothing checked/.test(r.stdout)) errors.push(`packages/tools/src/lint.mjs${args.length > 1 ? " --page" : ""}: a path with no file to check exits ${r.status}, not 2 with "nothing checked". Fix: main in packages/tools/src/lint.mjs.`);
-    }
-    // One empty path of several is named on stderr, --json's output stays JSON, and the others decide the exit code.
-    for (const mode of [[], ["--page"]]) {
-      const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...mode, "--json", empty, join(root, "packages/tools/fixtures/lint/good.html")], { cwd: root, encoding: "utf8" });
-      let json = true;
-      try { JSON.parse(r.stdout); } catch { json = false; }
-      if (r.status === 2 || !json || !r.stderr.includes(`no file to check in ${empty};`)) errors.push(`packages/tools/src/lint.mjs${mode.length ? " --page" : ""}: an empty folder beside a full one isn't named on stderr (exit ${r.status}${json ? "" : ", its --json isn't JSON"}). Fix: main in packages/tools/src/lint.mjs.`);
-    }
-    // The purge too: content with no file to read exits 2 and writes nothing, and one empty path of several is named.
-    const purge = (...content) => spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/core/dist/nowind.min.css"), ...content], { cwd: root, encoding: "utf8" });
-    const none = purge(empty), some = purge(empty, join(root, "packages/tools/fixtures/lint/good.html"));
-    if (none.status !== 2 || none.stdout) errors.push(`packages/tools/src/purge.mjs: content with no file to read exits ${none.status}, not 2 with nothing written. Fix: the command in packages/tools/src/purge.mjs.`);
-    if (some.status !== 0 || !some.stdout || !some.stderr.includes(`no content file in ${empty};`)) errors.push(`packages/tools/src/purge.mjs: an empty folder beside a full one isn't named on stderr (exit ${some.status}). Fix: the command in packages/tools/src/purge.mjs.`);
-    rmSync(empty, { recursive: true, force: true });
+    try {
+      for (const args of [[empty], [join(root, "packages/core/examples/brand.css")], ["--page", join(root, "packages/tools/fixtures/lint/good.tsx")]]) {
+        const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...args], { cwd: root, encoding: "utf8" });
+        if (r.status !== 2 || !/nothing checked/.test(r.stdout)) errors.push(`packages/tools/src/lint.mjs${args.length > 1 ? " --page" : ""}: a path with no file to check exits ${r.status}, not 2 with "nothing checked". Fix: main in packages/tools/src/lint.mjs.`);
+      }
+      // One empty path of several is named on stderr, --json's output stays JSON, and the others decide the exit code.
+      for (const mode of [[], ["--page"]]) {
+        const r = spawnSync(process.execPath, [join(root, "packages/tools/src/lint.mjs"), ...mode, "--json", empty, join(root, "packages/tools/fixtures/lint/good.html")], { cwd: root, encoding: "utf8" });
+        let json = true;
+        try { JSON.parse(r.stdout); } catch { json = false; }
+        if (r.status === 2 || !json || !r.stderr.includes(`no file to check in ${empty};`)) errors.push(`packages/tools/src/lint.mjs${mode.length ? " --page" : ""}: an empty folder beside a full one isn't named on stderr (exit ${r.status}${json ? "" : ", its --json isn't JSON"}). Fix: main in packages/tools/src/lint.mjs.`);
+      }
+      // The purge too: content with no file to read exits 2 and writes nothing, and one empty path of several is named.
+      const purge = (...content) => spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/core/dist/nowind.min.css"), ...content], { cwd: root, encoding: "utf8" });
+      const none = purge(empty), some = purge(empty, join(root, "packages/tools/fixtures/lint/good.html"));
+      if (none.status !== 2 || none.stdout) errors.push(`packages/tools/src/purge.mjs: content with no file to read exits ${none.status}, not 2 with nothing written. Fix: the command in packages/tools/src/purge.mjs.`);
+      if (some.status !== 0 || !some.stdout || !some.stderr.includes(`no content file in ${empty};`)) errors.push(`packages/tools/src/purge.mjs: an empty folder beside a full one isn't named on stderr (exit ${some.status}). Fix: the command in packages/tools/src/purge.mjs.`);
+    } finally { rmSync(empty, { recursive: true, force: true }); }
     // The defaults layer's reading of a start tag: an input's type comes from its type attribute alone, and so does a
     // select's multiple. Each tag takes the field's stack (h-8) or doesn't.
     const TAGS = [['<input type="text" placeholder="e.g. type=image">', true], ['<input data-type="submit">', true], ["<input type=submit>", false], ["<input type=submit/>", true], ["<input TYPE = 'Checkbox'>", false], ["<input>", true],
