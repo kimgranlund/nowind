@@ -21,7 +21,7 @@ export const walk = (dir) => readdirSync(dir).flatMap((n) => {
 
 // The files the checks are made of: a change to any runs every break under --since.
 export const CHECKERS = ["tooling/checks/check.mjs", "tooling/checks/names.mjs", "tooling/build/build.mjs", "apps/docs/build/templates.mjs", "packages/tools/src/lint.mjs", "packages/tools/src/lint.browser.mjs", "tooling/checks/contracts.mjs", "packages/components/lib/schema.mjs", "packages/components/lib/render.mjs", "packages/components/lib/icons.mjs", "packages/tools/src/purge.mjs", "packages/tools/src/purge.browser.mjs", "packages/tools/src/find.mjs", "packages/tools/src/cli.mjs", "packages/tools/src/plugins.mjs",
-  "tooling/checks/breaks.mjs", "tooling/build/packages.mjs", "tooling/release/changes.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", "tooling/checks/lane.mjs", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
+  "tooling/checks/breaks.mjs", "tooling/build/packages.mjs", "tooling/release/changes.mjs", "tooling/checks/repo.mjs", "tooling/checks/apps.mjs", "tooling/checks/lane.mjs", "tooling/checks/types.mjs", "tooling/checks/ambient.d.ts", "tsconfig.json", ...["core", "components", "patterns", "tools", "a2ui", "nowind-ui"].map((d) => `packages/${d}/test/check.mjs`)];
 
 // The built files are ignored, so a fresh checkout has none until it builds.
 export const builtErrors = (root) => existsSync(join(root, "packages/core/dist/nowind.min.css")) ? [] : ["packages/core/dist/nowind.min.css: missing, so the tree isn't built. Fix: npm run build."];
@@ -85,9 +85,10 @@ export function verdict(suite, root, name, expect, options = {}) {
 export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
   try {
-    // The sources, the built files and the installed links: what else .gitignore ignores (the review's output) can be large.
+    // The sources, the built files and the installed links: what else .gitignore ignores (the review's output) can be large,
+    // and so is TypeScript, which the type check runs from this repository.
     for (const f of allFiles(repo)) cpSync(join(repo, f), join(tmp, f));
-    if (existsSync(join(repo, "node_modules"))) cpSync(join(repo, "node_modules"), join(tmp, "node_modules"), { recursive: true });
+    if (existsSync(join(repo, "node_modules"))) cpSync(join(repo, "node_modules"), join(tmp, "node_modules"), { recursive: true, filter: (f) => !/[\\/]@?typescript$/.test(f) });
     // A break may change several files: file is then a list of [file, change] pairs. A change that returns null
     // deletes the file, and applies only if the file was there; a new file's folder is made when the copy lacks it.
     for (const [f, change] of Array.isArray(file) ? file : [[file, mutate]]) {

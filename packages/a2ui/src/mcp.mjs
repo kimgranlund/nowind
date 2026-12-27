@@ -25,6 +25,10 @@ const transaction = (t) => (t ? { why: t.why ?? null, steps: t.steps.map(print) 
 
 // One JSON-RPC message in, its response out (null for a notification). caller is whose edits these are ("agent" by
 // default: an MCP client is a model, so a large change is a proposal); save(doc) runs after every change that applied.
+/**
+ * @param {import("./kernel.js").Session} session
+ * @param {{ caller?: import("./kernel.js").Caller, save?: (doc: import("./kernel.js").SurfaceDoc) => void, version?: string }} [options]
+ */
 export function handler(session, { caller = "agent", save = () => {}, version = "0.0.0" } = {}) {
   const tools = {
     surface_run: (a) => { const r = session.run(a.commands, { caller, why: a.why }); if (r.status === "applied") save(session.doc); return result(r); },

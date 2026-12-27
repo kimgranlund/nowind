@@ -109,8 +109,20 @@ function monthOf(ym) {
 const pad = (n) => String(n).padStart(2, "0");
 
 export class Surface {
+  /**
+   * @param {HTMLElement} el
+   * @param {import("./a2ui.js").Library} library
+   * @param {import("./a2ui.js").SurfaceOptions} [options]
+   */
   constructor(el, { catalog, contracts }, { onAction = () => {}, onError = () => {}, onData = () => {}, icons = null } = {}) {
-    Object.assign(this, { el, catalog, contracts, onAction, onError, onData, icons });  // icons: inline SVG for the font icons (inlineIcons)
+    this.el = el;
+    this.catalog = catalog;
+    /** @type {Record<string, any>} */
+    this.contracts = contracts;
+    this.onAction = onAction;
+    this.onError = onError;
+    this.onData = onData;
+    this.icons = icons;  // inline SVG for the font icons (inlineIcons)
     this.id = null;
     this.nodes = new Map();
     this.data = {};
@@ -185,7 +197,7 @@ export class Surface {
       const bind = this.contracts[node.component]?.a2ui?.bind || {};
       if (this.contracts[node.component]?.behaviour === "calendar") {
         const chosen = this.resolve(node.value), month = node._month || this.resolve(node.month);
-        for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-day]`)) b.setAttribute("aria-pressed", chosen === `${month}-${pad(b.dataset.day)}`);
+        for (const b of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] [data-day]`)) b.setAttribute("aria-pressed", String(chosen === `${month}-${pad(b.dataset.day)}`));
       }
       for (const [prop, dom] of Object.entries(bind)) {
         if (dom === "code" || dom === "day") continue;  // drawn from the value itself
@@ -196,7 +208,7 @@ export class Surface {
         }
         if (dom === "group") {  // a choice group: check the inputs whose value is chosen
           const chosen = [].concat(node[prop] === undefined ? [] : this.resolve(node[prop]) ?? []);
-          for (const input of this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`)) input.checked = chosen.includes(input.value);
+          for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (this.el.querySelectorAll(`[data-a2ui-node="${CSS.escape(id)}"] input`))) input.checked = chosen.includes(input.value);
           continue;
         }
         const field = this.#field(id, prop);

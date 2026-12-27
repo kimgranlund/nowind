@@ -59,7 +59,7 @@ const start = () => {
     const id = el.dataset.lensId || (el.dataset.lensId = `nowind-lens-${++n}`);
     let f = host.querySelector(`#${id}`);
     if (!f) { f = document.createElementNS(NS, "filter"); f.id = id; host.append(f); }
-    for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) f.setAttribute(k, v);
+    for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) f.setAttribute(k, String(v));
     const disp = (k, res) => `<feDisplacementMap in="SourceGraphic" in2="map" scale="${(2 * shift * k).toFixed(2)}" xChannelSelector="R" yChannelSelector="G" result="${res}"/>`;
     f.innerHTML = `<feImage href="${map(w, h, r, band, shift)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`
       + disp(1, "dr") + disp(1.06, "dg") + disp(1.12, "db")

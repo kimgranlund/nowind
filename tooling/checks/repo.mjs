@@ -12,6 +12,7 @@ import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { changeErrors } from "../release/changes.mjs";
 import { NAMES, nameErrors } from "./names.mjs";
+import { typeErrors } from "./types.mjs";
 import { repo, CHECKERS, collect, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
 export function check(root, { twice = false, until } = {}) {
@@ -395,6 +396,9 @@ export function check(root, { twice = false, until } = {}) {
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
   }
 
+  // 3b. The shipped scripts hold their types (tooling/checks/types.mjs).
+  errors.push(...typeErrors(root));
+
   // 4. The build is deterministic and the tree is what it writes: the sources (sourceFiles) are copied into a fresh
   // folder and built (with twice, into a second one too, and the two compared byte for byte); every built file in root
   // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
@@ -552,6 +556,10 @@ export const BREAKS = [
   ["a stopped release that says a failed restore worked", "tooling/release/restore.mjs", (s) => s.replace("catch { return false; }", "catch { return true; }"), "tooling/release/restore.mjs: restore leaves"],
   ["a PR template without the lane line", ".github/pull_request_template.md", (s) => s.replace("Lane: standard\n", ""), ".github/pull_request_template.md: no Lane: line"],
   ["a required check no workflow runs", ".github/rulesets/main.json", (s) => s.replace('"context": "lane"', '"context": "lint"'), "requires the check lint"],
+  ["a wrong name in a script beside its own types", "packages/a2ui/src/kernel.js", (s) => s.replace("this.undone.push(t);", "this.undoen.push(t);"), "Property 'undoen' does not exist"],
+  ["a wrong argument in a tools script", "packages/tools/src/lint.browser.mjs", (s) => s.replace("start(tag, attrs, rest === \"/>\");", "start(attrs, tag, rest === \"/>\");"), "types: packages/tools/src/lint.browser.mjs"],
+  ["a script the type check doesn't read", "tsconfig.json", (s) => s.replace('"packages/tools/src/find.mjs", ', ""), "packages/tools/src/find.mjs: the type check doesn't read it"],
+  ["a script that turns the type check off", "packages/core/src/lens.js", (s) => `// @ts-nocheck\n${s}`, "packages/core/src/lens.js: turns the type check off"],
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
