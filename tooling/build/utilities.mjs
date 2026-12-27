@@ -520,7 +520,7 @@ const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface
 // The raw steps that take hover and state variants: the steps a control or item moves between (surfaces 1–5 and solids
 // 9–10, text 11–12 and contrast, borders 6–8) in neutral, accent-1 and danger, plus neutral text 1 and 6 (text on an inverse
 // band, bg-neutral-12). The state class covers tints elsewhere.
-const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10|a[2-5])|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
+const STEP_STATES = /^(bg-neutral-1[12]|bg-(neutral|accent-1|danger)-([1-5]|9|10|a[2-5])|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
 const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|table-cell|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|reading-flow-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|(max-)?w-(1[2-9]|[2-9]\d)$|max-w-(none|full|screen|text|prose|form|container|measure)$|(start|end|inset)-(0|auto)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
@@ -541,13 +541,13 @@ const DEFAULT_TOKENS = [
   ["button-radius", "var(--radius-sm)", "Button corner"],
   ["button-border", "transparent", "Button border colour (the width is the border width)"],
   ["button-bg", "var(--neutral-a2)", "Button fill"],
-  ["button-bg-hover", "var(--accent-1-5)", "Button fill on hover"],
+  ["button-bg-hover", "var(--neutral-a3)", "Button fill on hover"],
   ["button-bg-active", "var(--neutral-a4)", "Button fill while pressed"],
   ["button-fg", "var(--fg)", "Button text"],
   ["button-weight", "var(--font-weight-medium)", "Button text weight"],
-  ["button-primary-bg", "var(--solid-accent-1)", "Submit button fill (type=submit)"],
-  ["button-primary-bg-hover", "var(--solid-accent-1-strong)", "Submit button fill on hover"],
-  ["button-primary-fg", "var(--on-solid-accent-1)", "Submit button text"],
+  ["button-primary-bg", "var(--bg-inverse)", "Submit button fill (type=submit)"],
+  ["button-primary-bg-hover", "var(--neutral-11)", "Submit button fill on hover"],
+  ["button-primary-fg", "var(--fg-inverse)", "Submit button text"],
   ["field-font", "var(--font-field)", "Text input face (the body face with a caret as tall as its line)"],
   ["field-height", "var(--control-height)", "Text input and select block size, for one whose classes set no height and that isn't drawn bare (p-0, border-0) in a field box"],
   ["field-width", "100%", "Text input, select and textarea inline size"],
@@ -556,10 +556,10 @@ const DEFAULT_TOKENS = [
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
   ["field-border", "transparent", "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"],
-  ["field-border-hover", "var(--accent-1-7)", "Field border colour on hover"],
+  ["field-border-hover", "var(--neutral-7)", "Field border colour on hover"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
-  ["check-accent", "var(--solid-accent-1)", "Checked fill of a checkbox or radio"],
+  ["check-accent", "var(--bg-inverse)", "Checked fill of a checkbox or radio"],
   ["link-color", "var(--fg-accent-1-weak)", "Link text"],
   ["link-color-hover", "var(--fg-accent-1)", "Link text on hover"],
   ["link-underline-offset", "0.15em", "Link underline offset"],
@@ -685,7 +685,7 @@ const DEFAULTS_CSS = [
   `:where([role="group"]:not([class]):has(> button[aria-pressed])) { display: inline-flex; align-items: center; min-block-size: var(--control-height); border: 2px solid transparent; border-radius: var(--radius-sm); background-color: ${DT["segment-bg"]}; }`,
   `:where([role="group"]:not([class])) > :where(button[aria-pressed]) { align-self: stretch; min-block-size: 0; padding-inline: var(--nested-padding); border: 0; border-radius: max(0px, calc(var(--radius-sm) - 2px)); background-color: transparent; color: var(--fg-weak); }`,
   `:where([role="group"]:not([class])) > :where(button[aria-pressed="true"]) { background-color: ${DT["segment-pressed-bg"]}; color: ${DT["segment-pressed-fg"]}; }`,
-  `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--accent-1-5); } }`,
+  `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--neutral-a3); } }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="danger"] { --_tone-solid: var(--danger-9); --_tone-solid-hover: var(--danger-10); --_tone-on: var(--danger-contrast); --_tone-soft: var(--danger-3); --_tone-border: var(--danger-6); }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="accent"] { --_tone-solid: var(--accent-1-9); --_tone-solid-hover: var(--accent-1-10); --_tone-on: var(--accent-1-contrast); --_tone-soft: var(--accent-1-3); --_tone-border: var(--accent-1-6); }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="success"] { --_tone-solid: var(--success-9); --_tone-solid-hover: var(--success-10); --_tone-on: var(--success-contrast); --_tone-soft: var(--success-3); --_tone-border: var(--success-6); }`,
@@ -718,7 +718,7 @@ const reset = `@layer nowind.reset {
     hanging-punctuation: first last;
     tab-size: 4;
     scrollbar-gutter: stable;
-    accent-color: var(--solid-accent-1);
+    accent-color: var(--bg-inverse);
     caret-color: var(--fg-accent-1-weak);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -780,10 +780,10 @@ const reset = `@layer nowind.reset {
   }
   :where(input[type="checkbox"]) { border-radius: calc(var(--mark-corner) * var(--_mark)); }
   :where(input[type="radio"]) { border-radius: 50%; }
-  :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--accent-1-9); }
+  :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--neutral-11); }
   :where(input[type="checkbox"], input[type="radio"])::before {
     content: "";
-    background: var(--on-solid-accent-1);
+    background: var(--fg-inverse);
     transform: scale(0);
     transition: transform var(--duration-snappy) var(--ease-snappy);
   }
@@ -794,7 +794,7 @@ const reset = `@layer nowind.reset {
   }
   :where(input[type="checkbox"]:indeterminate)::before { clip-path: inset(40% 10%); transform: scale(1); }
   :where(input[type="radio"])::before { inline-size: calc(var(--_mark) * 0.4); block-size: calc(var(--_mark) * 0.4); border-radius: 50%; }
-  :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--solid-accent-1); border-color: var(--solid-accent-1); }
+  :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--bg-inverse); border-color: var(--bg-inverse); }
   :where(input[type="checkbox"], input[type="radio"]):checked::before { transform: scale(1); }
 
   :where(input[type="checkbox"][role="switch"]) {
@@ -815,7 +815,7 @@ const reset = `@layer nowind.reset {
   }
   :where(input[type="checkbox"][role="switch"]):checked::before {
     transform: translateX(calc(var(--_mark) - 4 * var(--border-width)));
-    background: var(--on-solid-accent-1);
+    background: var(--fg-inverse);
   }
   :where(input[type="checkbox"], input[type="radio"], input[type="range"]):disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -832,21 +832,21 @@ const reset = `@layer nowind.reset {
   }
   :where(input[type="range"])::-webkit-slider-runnable-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
   :where(input[type="range"])::-moz-range-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
-  :where(input[type="range"])::-moz-range-progress { block-size: var(--_track); border-radius: 9999px; background: var(--solid-accent-1); }
+  :where(input[type="range"])::-moz-range-progress { block-size: var(--_track); border-radius: 9999px; background: var(--bg-inverse); }
   :where(input[type="range"])::-webkit-slider-thumb {
     appearance: none;
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
     border: 0;
-    border-image: linear-gradient(transparent calc(50% - var(--_track) / 2), var(--solid-accent-1) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 0 1 / 0 0 0 100vw / 0 0 0 100vw;
+    border-image: linear-gradient(transparent calc(50% - var(--_track) / 2), var(--bg-inverse) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 0 1 / 0 0 0 100vw / 0 0 0 100vw;
     border-radius: 50%;
     background: var(--bg);
     box-shadow: inset 0 0 0 var(--border-width) var(--border-strong), var(--shadow-xs);
   }
   :where(input[type="range"]:dir(rtl))::-webkit-slider-thumb { border-image-slice: 0 1 0 0; border-image-width: 0 100vw 0 0; border-image-outset: 0 100vw 0 0; }
   :where(input[type="range"][aria-orientation="vertical"]) { writing-mode: vertical-lr; direction: rtl; overflow: clip; }
-  :where(input[type="range"][aria-orientation="vertical"])::-webkit-slider-thumb { border-image: linear-gradient(90deg, transparent calc(50% - var(--_track) / 2), var(--solid-accent-1) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 1 0 / 0 0 100vh 0 / 0 0 100vh 0; }
+  :where(input[type="range"][aria-orientation="vertical"])::-webkit-slider-thumb { border-image: linear-gradient(90deg, transparent calc(50% - var(--_track) / 2), var(--bg-inverse) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 1 0 / 0 0 100vh 0 / 0 0 100vh 0; }
   :where(input[type="range"])::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: var(--_thumb);
@@ -867,9 +867,9 @@ const reset = `@layer nowind.reset {
   :where(progress, meter) { appearance: none; display: inline-block; inline-size: 100%; block-size: calc(var(--space-3xs) * 2); border: 0; border-radius: 9999px; background: var(--component-strong); overflow: hidden; vertical-align: middle; }
   :where(input)::-webkit-calendar-picker-indicator { box-sizing: border-box; inline-size: var(--icon-box); block-size: var(--icon-box); margin: 0; padding: calc((var(--icon-box) - var(--icon-md)) / 2); opacity: 0.7; cursor: pointer; }
   :where(progress)::-webkit-progress-bar { background: var(--component-strong); border-radius: 9999px; }
-  :where(progress)::-webkit-progress-value { background: var(--solid-accent-1); border-radius: 9999px; transition: inline-size var(--motion-duration) var(--motion-easing); }
-  :where(progress)::-moz-progress-bar { background: var(--solid-accent-1); border-radius: 9999px; }
-  :where(progress:indeterminate) { background: linear-gradient(var(--solid-accent-1) 0 0) 0 / 33% 100% no-repeat var(--component-strong); animation: nw-progress 1.5s var(--ease-standard) infinite alternate; }
+  :where(progress)::-webkit-progress-value { background: var(--bg-inverse); border-radius: 9999px; transition: inline-size var(--motion-duration) var(--motion-easing); }
+  :where(progress)::-moz-progress-bar { background: var(--bg-inverse); border-radius: 9999px; }
+  :where(progress:indeterminate) { background: linear-gradient(var(--bg-inverse) 0 0) 0 / 33% 100% no-repeat var(--component-strong); animation: nw-progress 1.5s var(--ease-standard) infinite alternate; }
   :where(progress:indeterminate)::-webkit-progress-bar { background: transparent; }
   :where(progress:indeterminate)::-moz-progress-bar { background: transparent; }
   @keyframes nw-progress { to { background-position-x: 100%; } }
@@ -1002,7 +1002,7 @@ out.push("  .select-base { min-inline-size: 0; }");
 out.push("  .range-pair { --_track: max(calc((var(--mark-md) - var(--range-track-cut)) / var(--range-track-parts)), var(--border-width)); }");
 out.push("  .range-pair::before, .range-pair::after, .range-pair > input { grid-area: 1 / 1; }");
 out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }");
-out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--solid-accent-1); }");
+out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--bg-inverse); }");
 out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:disabled)::after { opacity: 0.5; }");
 out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");
 out.push("  .range-pair > input:focus { z-index: 2; }");
@@ -1021,7 +1021,7 @@ out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
 out.push("  .select-base::picker-icon { color: var(--fg-weak); align-self: stretch; inline-size: auto; block-size: auto; aspect-ratio: 1; mask-size: calc(var(--spacing) * 4); margin-inline: auto 0; }");  // an icon cell as tall as the select inside its border, so the caret centres where a button's trailing cell does; the glyph is the small step, the text's size, at every control size
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");
 out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }");
-out.push("  .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }");
+out.push("  .select-base option:checked { background: var(--bg-inverse); color: var(--fg-inverse); }");
 {
   const md = BREAKPOINTS.find(([b]) => b === "md")[1];
   const P = ":is(td[data-primary], tr:not(:has(> [data-primary])) > td:first-child)";

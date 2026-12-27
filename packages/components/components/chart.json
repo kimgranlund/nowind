@@ -273,7 +273,7 @@
                     "class": "p-1 rounded-full",
                     "variants": {
                       "tone": {
-                        "accent": "bg-accent-1-9",
+                        "accent": "bg-neutral-12",
                         "success": "bg-success-9",
                         "danger": "bg-danger-9"
                       }
@@ -428,7 +428,7 @@
                     "class": "absolute start-(--x) bottom-(--y0) w-(--w) h-(--h) {item.corner} {?item.dim:opacity-40:}",
                     "variants": {
                       "tone": {
-                        "accent": "bg-accent-1-9",
+                        "accent": "bg-neutral-12",
                         "success": "bg-success-9",
                         "danger": "bg-danger-9"
                       }
@@ -493,7 +493,7 @@
                     "class": "absolute inset-0 clip-(--shape)",
                     "variants": {
                       "tone": {
-                        "accent": "bg-accent-1-9",
+                        "accent": "bg-neutral-12",
                         "success": "bg-success-9",
                         "danger": "bg-danger-9"
                       }
@@ -518,7 +518,7 @@
                         "class": "shrink-0 p-1 rounded-full",
                         "variants": {
                           "tone": {
-                            "accent": "bg-accent-1-9",
+                            "accent": "bg-neutral-12",
                             "success": "bg-success-9",
                             "danger": "bg-danger-9"
                           }
@@ -555,7 +555,7 @@
                             "class": "shrink-0 p-1 rounded-full border-2 border-neutral-1 opacity-0 group-hover:opacity-100 transition",
                             "variants": {
                               "tone": {
-                                "accent": "bg-accent-1-9",
+                                "accent": "bg-neutral-12",
                                 "success": "bg-success-9",
                                 "danger": "bg-danger-9"
                               }
@@ -738,7 +738,7 @@
               {
                 "part": "row-label",
                 "element": "span",
-                "class": "w-1/5 min-w-0 truncate {?item.current:fg-accent-1-12:}",
+                "class": "w-1/5 min-w-0 truncate {?item.current:fg-neutral-12:}",
                 "text": "{item.label}",
                 "attrs": {
                   "aria-current": "{?item.current:date:}"
@@ -770,7 +770,7 @@
                     "class": "absolute start-(--lo) w-(--span) h-full rounded-full",
                     "variants": {
                       "tone": {
-                        "accent": "bg-accent-1-9",
+                        "accent": "bg-neutral-12",
                         "success": "bg-success-9",
                         "danger": "bg-danger-9"
                       }
@@ -1274,7 +1274,7 @@
         "kind": "stacked",
         "frame": "card",
         "children": [
-          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
+          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
         ],
         "data": [
           {

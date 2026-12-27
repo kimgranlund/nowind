@@ -19,10 +19,10 @@
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
           class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
-        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
       </div>
       <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
@@ -51,7 +51,7 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1">
  <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>

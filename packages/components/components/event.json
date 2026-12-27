@@ -51,7 +51,7 @@
         "class": "shrink-0 w-mark rounded-full",
         "variants": {
           "tone": {
-            "accent": "bg-accent-1-9",
+            "accent": "bg-neutral-12",
             "neutral": "bg-neutral-9",
             "success": "bg-success-9",
             "warning": "bg-warning-9",

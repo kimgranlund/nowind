@@ -2,11 +2,11 @@
   "file": "theme.colors.css",
   "files": {
     "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css and all nine palettes; defines the companions (surface, indicator, track), the usage roles for every palette. Family-agnostic: never changes on rebrand.",
-    "colors-semantic/accent-1.css": "Imports blue; defines --accent-1-1..12, --accent-1-a1..a12 and the --accent-1-contrast values.",
+    "colors-semantic/accent-1.css": "Imports orange; defines --accent-1-1..12, --accent-1-a1..a12 and the --accent-1-contrast values.",
     "colors-semantic/accent-2.css": "Imports violet; defines --accent-2-1..12, --accent-2-a1..a12 and the --accent-2-contrast values.",
     "colors-semantic/accent-3.css": "Imports plum; defines --accent-3-1..12, --accent-3-a1..a12 and the --accent-3-contrast values.",
     "colors-semantic/accent-4.css": "Imports crimson; defines --accent-4-1..12, --accent-4-a1..a12 and the --accent-4-contrast values.",
-    "colors-semantic/neutral.css": "Imports slate; defines --neutral-1..12, --neutral-a1..a12 and the --neutral-contrast values.",
+    "colors-semantic/neutral.css": "Imports sand; defines --neutral-1..12, --neutral-a1..a12 and the --neutral-contrast values.",
     "colors-semantic/danger.css": "Imports red; defines --danger-1..12, --danger-a1..a12 and the --danger-contrast values.",
     "colors-semantic/warning.css": "Imports amber; defines --warning-1..12, --warning-a1..a12 and the --warning-contrast values.",
     "colors-semantic/success.css": "Imports green; defines --success-1..12, --success-a1..a12 and the --success-contrast values.",
@@ -42,7 +42,7 @@
       "file": "colors-semantic/accent-1.css",
       "family": "blue",
       "use": "Main brand accent: main actions, links, focus",
-      "steps": "--accent-1-1..12 → --colors-blue-1..12; --accent-1-a1..a12 → --colors-blue-a1..a12",
+      "steps": "--accent-1-1..12 → --colors-orange-1..12; --accent-1-a1..a12 → --colors-orange-a1..a12",
       "contrast": "var(--accent-1-contrast-white)",
       "contrastNote": "Light text in both modes by choice. The library's solidLabel for blue is light then dark."
     },
@@ -71,7 +71,7 @@
       "file": "colors-semantic/neutral.css",
       "family": "slate",
       "use": "Everything that isn't an accent or a status: page and surfaces, component fills, borders and text",
-      "steps": "--neutral-1..12 → --colors-slate-1..12; --neutral-a1..a12 → --colors-slate-a1..a12",
+      "steps": "--neutral-1..12 → --colors-sand-1..12; --neutral-a1..a12 → --colors-sand-a1..a12",
       "contrast": "light-dark(var(--neutral-contrast-white), var(--neutral-contrast-black))"
     },
     "danger": {

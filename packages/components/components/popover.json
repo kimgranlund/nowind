@@ -80,9 +80,9 @@
             "false": "h-8 pe-4 text-base font-medium"
           },
           "tone": {
-            "primary": "bg-accent-1-9 fg-accent-1-contrast",
-            "secondary": "bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11",
-            "ghost": "bg-transparent fg-neutral-11 hover:fg-accent-1-11"
+            "primary": "bg-neutral-12 fg-neutral-1",
+            "secondary": "bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12",
+            "ghost": "bg-transparent fg-neutral-11 hover:fg-neutral-12"
           },
           "shape": {
             "square": "rounded-sm",

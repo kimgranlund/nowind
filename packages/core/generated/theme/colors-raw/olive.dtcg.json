@@ -482,12 +482,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.1053,
-                0.1305,
-                0.0003
+                0.0006,
+                0.1481,
+                0.1397
               ],
-              "alpha": 0.18,
-              "hex": "#1b2100"
+              "alpha": 0.05,
+              "hex": "#002624"
             }
           },
           "a2": {
@@ -495,12 +495,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.8342,
-                0.9927,
-                0.2953
+                0.7507,
+                0.9866,
+                0.8466
               ],
-              "alpha": 0.045,
-              "hex": "#d5fd4b"
+              "alpha": 0.044,
+              "hex": "#bffcd8"
             }
           },
           "a3": {
@@ -508,12 +508,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9064,
-                0.9953,
-                0.673
+                0.8751,
+                0.9935,
+                0.8906
               ],
-              "alpha": 0.107,
-              "hex": "#e7feac"
+              "alpha": 0.106,
+              "hex": "#dffde3"
             }
           },
           "a4": {
@@ -521,12 +521,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9326,
-                0.9972,
-                0.7903
+                0.9155,
+                0.9966,
+                0.9137
               ],
-              "alpha": 0.175,
-              "hex": "#eefeca"
+              "alpha": 0.174,
+              "hex": "#e9fee9"
             }
           },
           "a5": {
@@ -534,12 +534,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9456,
-                0.9973,
-                0.8509
+                0.9351,
+                0.9972,
+                0.9298
               ],
-              "alpha": 0.25,
-              "hex": "#f1fed9"
+              "alpha": 0.249,
+              "hex": "#eefeed"
             }
           },
           "a6": {
@@ -547,12 +547,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9556,
-                1,
-                0.8888
+                0.9463,
+                0.9976,
+                0.9399
               ],
               "alpha": 0.33,
-              "hex": "#f4ffe3"
+              "hex": "#f1fef0"
             }
           },
           "a7": {
@@ -560,12 +560,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9608,
-                0.9995,
-                0.9129
+                0.9564,
+                1,
+                0.9503
               ],
-              "alpha": 0.416,
-              "hex": "#f5ffe9"
+              "alpha": 0.415,
+              "hex": "#f4fff2"
             }
           },
           "a8": {
@@ -573,12 +573,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9636,
-                0.9989,
-                0.9285
+                0.9608,
+                0.9995,
+                0.9548
               ],
-              "alpha": 0.506,
-              "hex": "#f6ffed"
+              "alpha": 0.505,
+              "hex": "#f5fff3"
             }
           },
           "a9": {
@@ -586,12 +586,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9679,
-                0.9999,
-                0.9418
+                0.9648,
+                0.9991,
+                0.9586
               ],
               "alpha": 0.599,
-              "hex": "#f7fff0"
+              "hex": "#f6fff4"
             }
           },
           "a10": {
@@ -599,12 +599,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9713,
-                1,
-                0.952
+                0.9694,
+                0.9995,
+                0.9626
               ],
               "alpha": 0.705,
-              "hex": "#f8fff3"
+              "hex": "#f7fff5"
             }
           },
           "a11": {
@@ -613,11 +613,11 @@
               "colorSpace": "srgb",
               "components": [
                 0.9729,
-                0.999,
-                0.9587
+                0.9998,
+                0.9658
               ],
-              "alpha": 0.806,
-              "hex": "#f8fff4"
+              "alpha": 0.805,
+              "hex": "#f8fff6"
             }
           },
           "a12": {
@@ -625,12 +625,12 @@
             "$value": {
               "colorSpace": "srgb",
               "components": [
-                0.9754,
-                0.9996,
-                0.9648
+                0.9749,
+                0.9995,
+                0.9675
               ],
               "alpha": 0.901,
-              "hex": "#f9fff6"
+              "hex": "#f9fff7"
             }
           }
         }

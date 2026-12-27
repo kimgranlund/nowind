@@ -137,8 +137,8 @@
             "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent text-base font-medium cursor-pointer",
             "variants": {
               "tone": {
-                "neutral": "bg-accent-1-9 fg-accent-1-contrast",
-                "warning": "bg-accent-1-9 fg-accent-1-contrast",
+                "neutral": "bg-neutral-12 fg-neutral-1",
+                "warning": "bg-neutral-12 fg-neutral-1",
                 "danger": "bg-danger-9 fg-danger-contrast"
               }
             },
@@ -157,7 +157,7 @@
           {
             "part": "deny",
             "element": "button",
-            "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer",
+            "class": "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer",
             "attrs": {
               "type": "button",
               "data-action": "deny"
@@ -173,7 +173,7 @@
           {
             "part": "always",
             "element": "button",
-            "class": "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base cursor-pointer",
+            "class": "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer",
             "when": "always",
             "attrs": {
               "type": "button",

@@ -47,7 +47,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-accent-1-12 font-medium underline cursor-pointer",
+        "class": "inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-neutral-12 font-medium underline cursor-pointer",
         "attrs": {
           "type": "button",
           "popovertarget": "{id}",

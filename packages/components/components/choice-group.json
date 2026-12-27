@@ -97,7 +97,7 @@
             "variants": {
               "display": {
                 "list": "inline-flex items-center gap-3 text-base cursor-pointer",
-                "chips": "inline-flex items-center h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-accent-1-8 bg-transparent has-checked:bg-accent-1-9 fg-neutral-12 has-checked:fg-accent-1-contrast text-sm font-medium cursor-pointer transition hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11",
+                "chips": "inline-flex items-center h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12",
                 "cards": "",
                 "joined": ""
               }
@@ -183,8 +183,8 @@
               "display": {
                 "list": "",
                 "chips": "",
-                "cards": "rounded-sm border border-neutral-5 hover:border-accent-1-7 has-checked:border-accent-1-8 has-checked:bg-accent-1-4",
-                "joined": "bg-neutral-1 hover:bg-accent-1-a3 active:bg-accent-1-a4 has-checked:bg-accent-1-4"
+                "cards": "rounded-sm border border-neutral-5 hover:border-neutral-7 has-checked:border-neutral-8 has-checked:bg-neutral-5",
+                "joined": "bg-neutral-1 hover:bg-neutral-a3 active:bg-neutral-a4 has-checked:bg-neutral-5"
               }
             }
           }

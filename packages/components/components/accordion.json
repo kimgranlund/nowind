@@ -41,7 +41,7 @@
       {
         "part": "summary",
         "element": "summary",
-        "class": "flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11",
+        "class": "flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-neutral-12",
         "text": "{title}",
         "children": [
           {

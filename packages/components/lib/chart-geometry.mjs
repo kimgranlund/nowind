@@ -198,7 +198,7 @@ export function chart({ kind = "column", data = [], stack = [], tone = "accent",
 // (done, past: the neutral solid, quieter than the text so the past doesn't shout), current (today, now) or empty (to come). A short last row keeps its cells, so the dots stay one size.
 // Every dot carries a border width (transparent on a fill): a flex-1 cell's border adds to its share, so a row mixing
 // bordered and borderless dots would draw its columns unevenly.
-const DOT = { filled: "border border-transparent bg-neutral-5 fg-neutral-11", current: "border border-transparent bg-accent-1-9 fg-accent-1-contrast", empty: "border border-neutral-6" };
+const DOT = { filled: "border border-transparent bg-neutral-5 fg-neutral-11", current: "border border-transparent bg-neutral-12 fg-neutral-1", empty: "border border-neutral-6" };
 export function dots({ items = [], columns = "7", headers = [] } = {}) {
   const n = Number(columns) || 7, rows = [];
   for (let i = 0; i < items.length; i += n) {
@@ -258,7 +258,7 @@ export function tableBars({ columns = [], rows = [] } = {}) {
   return rows.map((r) => r.map((cell, i) => {
     if (!bars.includes(i) || typeof cell !== "string") return cell;
     const v = cellValue(cell), w = v !== null && max[i] > 0 ? Math.max(0, Math.min(100, (v / max[i]) * 100)) : 0;
-    return { html: `<span class="flex items-center gap-3"><span class="block grow min-w-24 h-2 rounded-full bg-neutral-3 overflow-hidden" aria-hidden="true"><span class="block h-full w-(--w) rounded-full bg-accent-1-9" style="--w: ${+w.toFixed(1)}%"></span></span><span class="shrink-0 tabular-nums">${escText(cell)}</span></span>`, text: cell };
+    return { html: `<span class="flex items-center gap-3"><span class="block grow min-w-24 h-2 rounded-full bg-neutral-3 overflow-hidden" aria-hidden="true"><span class="block h-full w-(--w) rounded-full bg-neutral-12" style="--w: ${+w.toFixed(1)}%"></span></span><span class="shrink-0 tabular-nums">${escText(cell)}</span></span>`, text: cell };
   }));
 }
 

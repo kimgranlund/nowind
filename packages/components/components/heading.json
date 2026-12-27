@@ -76,7 +76,7 @@
         "variants": {
           "tone": {
             "plain": "fg-accent-1-11",
-            "accent": "fg-accent-1-contrast"
+            "accent": "fg-neutral-1"
           }
         },
         "text": "{kicker}"
@@ -95,7 +95,7 @@
           },
           "tone": {
             "plain": "",
-            "accent": "fg-accent-1-contrast"
+            "accent": "fg-neutral-1"
           }
         },
         "text": "{title}"
@@ -108,7 +108,7 @@
         "variants": {
           "tone": {
             "plain": "fg-neutral-11",
-            "accent": "fg-accent-1-contrast"
+            "accent": "fg-neutral-1"
           }
         },
         "text": "{lead}"

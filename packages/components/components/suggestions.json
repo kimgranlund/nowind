@@ -33,7 +33,7 @@
         "part": "chip",
         "element": "button",
         "each": "items",
-        "class": "inline-flex items-center min-w-0 max-w-full h-8 px-4 rounded-sm state border border-neutral-6 bg-transparent fg-neutral-12 hover:fg-accent-1-11 text-base cursor-pointer",
+        "class": "inline-flex items-center min-w-0 max-w-full h-8 px-4 rounded-sm state border border-neutral-6 bg-transparent fg-neutral-12 hover:fg-neutral-12 text-base cursor-pointer",
         "attrs": {
           "type": "button",
           "data-value": "{item}"

@@ -78,7 +78,7 @@
         "part": "row",
         "element": "a",
         "each": "items",
-        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state hover:fg-accent-1-11 current:bg-accent-1-4 current:fg-accent-1-12 text-base fg-neutral-12",
+        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state hover:fg-neutral-12 current:bg-neutral-5 current:fg-neutral-12 text-base fg-neutral-12",
         "attrs": {
           "href": "{item.href}",
           "data-value": "{item.label}",
@@ -122,7 +122,7 @@
           {
             "part": "count",
             "element": "span",
-            "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none",
+            "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-12 fg-neutral-1 text-xs font-medium tabular-nums leading-none",
             "when": "item.count",
             "attrs": {
               "aria-label": "{item.count} unread"

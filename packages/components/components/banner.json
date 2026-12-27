@@ -31,7 +31,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "flex flex-wrap items-center gap-1 py-3 ps-3 pe-4 rounded-md bg-accent-1-9 fg-accent-1-contrast",
+    "class": "flex flex-wrap items-center gap-1 py-3 ps-3 pe-4 rounded-md bg-neutral-12 fg-neutral-1",
     "attrs": {
       "role": "status"
     },
@@ -51,7 +51,7 @@
         "part": "link",
         "element": "a",
         "when": "linkLabel",
-        "class": "hover:opacity-70 text-base font-medium fg-accent-1-contrast",
+        "class": "hover:opacity-70 text-base font-medium fg-neutral-1",
         "attrs": {
           "href": "{href}"
         },

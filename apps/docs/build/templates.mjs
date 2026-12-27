@@ -181,7 +181,7 @@ export function site_map(path) {
   function link(page) {
     const [pp, label] = page;
     const on = pp === path;
-    return `<li class="flex"><a href="${rel(pp, path)}"${(on ? CUR_PAGE + " autofocus" : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
+    return `<li class="flex"><a href="${rel(pp, path)}"${(on ? CUR_PAGE + " autofocus" : "")} class="${row} no-underline ${(on ? "fg-accent-1-11 border-accent-1-7 font-semibold" : "fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-7 transition-colors")}">${label}</a></li>`.replaceAll((on ? "border-transparent" : "\u0000"), "");
   }
   function ul(pages) {
     return `<ul role="list" class="flex flex-col list-none p-0">${pages.map((x) => link(x)).join("")}</ul>`;
@@ -198,7 +198,7 @@ export function site_map(path) {
     }
     return [["", pages]];
   }
-  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? "" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-accent-1-7 bg-transparent fg-neutral-11 hover:fg-accent-1-11 hover:border-accent-1-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
+  const tabs = SECTIONS.map(([n, _]) => `<button type="button" role="tab" id="site-map-tab-${n.toLowerCase()}" aria-controls="site-map-${n.toLowerCase()}" aria-selected="${(n === cur ? "true" : "false")}"${(n === cur ? "" : TAB_OFF)} class="${row} justify-start shrink-0 min-h-0 px-0 rounded-none border-x-0 border-t-0 selected:border-neutral-7 bg-transparent fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-7 selected:fg-neutral-12 font-semibold cursor-pointer transition-colors">${n}</button>`).join("");
   function panel(n, pages) {
     let size, total, cols, at, run;
     const gs = groups(n, pages);
@@ -225,7 +225,7 @@ export function site_map(path) {
 <div class="flex flex-col h-full">
   <div class="flex items-center justify-between gap-4 px-6 py-2 border-b-2 border-neutral-8">
     <div class="tier-content"><h2 id="site-map-title" class="text-lg font-semibold">Site map</h2></div>
-    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-neutral-12 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
   <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-3 grow min-h-0 px-6">
     <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-6"><div class="tier-content flex sm:flex-col items-start gap-6 sm:gap-0" role="tablist" aria-label="Sections">${tabs}</div></div>
@@ -241,13 +241,13 @@ export function top(path) {
   let i, arrow, prev_a, next_a;
   const cur = section_of(path);
   const band_on = "inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium";
-  const band_off = "inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-accent-1-7 text-base font-medium transition-colors";
+  const band_off = "inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-neutral-7 text-base font-medium transition-colors";
   const secs = SECTIONS.map(([name, pages]) => `<a href="${rel(pages[0][0], path)}"${(name === cur ? CUR_SEC : "")} class="${(name === cur ? band_on : band_off)}">${name}</a>`).join("");
   const where = (cur ? `<span class="hidden sm:inline fg-neutral-11">${cur}</span><span class="hidden sm:inline fg-neutral-8">/</span><span class="truncate">${LABELS[path]}</span>` : "<span>Site map</span>");
   let step = "";
   if (cur) {
     i = ORDER.indexOf(path);
-    arrow = "inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors";
+    arrow = "inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 hover:fg-neutral-12 transition-colors";
     prev_a = (i > 0 ? `<a href="${rel(ORDER[i - 1], path)}" class="${arrow}" aria-label="Previous: ${(TITLES[ORDER[i - 1]] ?? LABELS[ORDER[i - 1]])}"><i class="icon ph ph-arrow-left"></i></a>` : "");
     next_a = (i < ORDER.length - 1 ? `<a href="${rel(ORDER[i + 1], path)}" class="${arrow}" aria-label="Next: ${(TITLES[ORDER[i + 1]] ?? LABELS[ORDER[i + 1]])}"><i class="icon ph ph-arrow-right"></i></a>` : "");
     step = `<span class="hidden sm:flex items-center gap-1">${prev_a}${next_a}</span>`;
@@ -265,26 +265,26 @@ export function top(path) {
   <div class="flex flex-col gap-4">
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Theme</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Theme"><button type="button" data-setting="theme" data-value="light" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><i class="icon ph ph-sun"></i><span>Light</span></button><button type="button" data-setting="theme" data-value="dark" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><i class="icon ph ph-moon"></i><span>Dark</span></button><button type="button" data-setting="theme" data-value="system" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><i class="icon ph ph-desktop"></i><span>System</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Theme"><button type="button" data-setting="theme" data-value="light" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-sun"></i><span>Light</span></button><button type="button" data-setting="theme" data-value="dark" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-moon"></i><span>Dark</span></button><button type="button" data-setting="theme" data-value="system" aria-pressed="false" class="grow inline-flex items-center justify-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><i class="icon ph ph-desktop"></i><span>System</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Base size</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>18</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Base size"><button type="button" data-setting="size" data-value="12" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>12</span></button><button type="button" data-setting="size" data-value="14" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>14</span></button><button type="button" data-setting="size" data-value="16" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>16</span></button><button type="button" data-setting="size" data-value="18" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>18</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Fluid scale</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Fluid scale"><button type="button" data-setting="fluid" data-value="on" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>On</span></button><button type="button" data-setting="fluid" data-value="off" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Off</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Fluid scale"><button type="button" data-setting="fluid" data-value="on" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>On</span></button><button type="button" data-setting="fluid" data-value="off" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Off</span></button></div>
   </div>
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Tier</span>
-    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast font-medium cursor-pointer"><span>Brand</span></button></div>
+    <div class="flex h-8 rounded-sm border-2 border-transparent bg-neutral-3" role="group" aria-label="Tier"><button type="button" data-setting="tier" data-value="product" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Product</span></button><button type="button" data-setting="tier" data-value="content" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Content</span></button><button type="button" data-setting="tier" data-value="brand" aria-pressed="false" class="grow inline-flex items-center justify-center h-full px-3.5 rounded-inner border-0 state bg-transparent hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 font-medium cursor-pointer"><span>Brand</span></button></div>
   </div>
   </div>
 </div>
 <div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">
-  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 text-base font-medium cursor-pointer transition-colors">${where}<span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
-  <button type="button" data-search-open aria-label="Search" class="inline-flex sm:hidden items-center justify-center ms-auto size-8 p-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-11 hover:fg-accent-1-11 cursor-pointer transition-colors"><i class="icon ph ph-magnifying-glass"></i></button>
-  <button type="button" data-search-open class="hidden sm:inline-flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="grow truncate text-start">Search pages, components and classes</span><kbd class="text-base font-medium">⌘+K</kbd></button>
+  <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base font-medium cursor-pointer transition-colors">${where}<span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
+  <button type="button" data-search-open aria-label="Search" class="inline-flex sm:hidden items-center justify-center ms-auto size-8 p-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-11 hover:fg-neutral-12 cursor-pointer transition-colors"><i class="icon ph ph-magnifying-glass"></i></button>
+  <button type="button" data-search-open class="hidden sm:inline-flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="grow truncate text-start">Search pages, components and classes</span><kbd class="text-base font-medium">⌘+K</kbd></button>
   ${step}
 </div>
 </div>
@@ -296,9 +296,9 @@ export function bottom(path) {
   return `<footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8">
   <span class="text-sm fg-neutral-11">Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
-    <a href="${rel("docs/changelog.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">Changelog</a>
-    <a href="${rel("docs/index.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">About these templates</a>
-    <a href="https://github.com/kimgranlund/nowind" class="text-sm no-underline fg-neutral-11 hover:fg-accent-1-11 transition-colors">GitHub</a>
+    <a href="${rel("docs/changelog.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors">Changelog</a>
+    <a href="${rel("docs/index.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors">About these templates</a>
+    <a href="https://github.com/kimgranlund/nowind" class="text-sm no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors">GitHub</a>
   </span>
 </footer>
 ${LENS_SVG}<script src="${rel("shared/site.js", path)}" defer></script>
@@ -311,7 +311,7 @@ export function prev_next(path) {
   const nxt = (i < ORDER.length - 1 ? ORDER[i + 1] : null);
   const cells = [];
   if (prev) {
-    cells.push(`          <a href="${rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 no-underline transition-colors">
+    cells.push(`          <a href="${rel(prev, path)}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-neutral-7 no-underline transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><i class="icon ph-bold ph-arrow-left p-0.5"></i><span>Previous</span></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">${(TITLES[prev] ?? LABELS[prev])}</span>
           </a>`);
@@ -319,7 +319,7 @@ export function prev_next(path) {
     cells.push("          <span></span>");
   }
   if (nxt) {
-    cells.push(`          <a href="${rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-accent-1-7 no-underline text-end transition-colors">
+    cells.push(`          <a href="${rel(nxt, path)}" class="flex flex-col items-end gap-1 min-w-0 p-6 rounded-md border border-neutral-3 hover:border-neutral-7 no-underline text-end transition-colors">
             <span class="inline-flex items-center gap-0.5 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11"><span>Next</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></span>
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">${(TITLES[nxt] ?? LABELS[nxt])}</span>
           </a>`);
@@ -649,7 +649,7 @@ export function changelog() {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`)));
   for (const [v, date, latest, intro, groups] of RELEASES) {
     badge = (latest ? `
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span>` : "");
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-neutral-12 fg-neutral-1 text-sm font-semibold"><span>Latest</span></span>` : "");
     body = intro.map((t) => p(t));
     for (const [g, entries] of groups) {
       if (g) {
@@ -684,7 +684,7 @@ export function docs_home() {
         ["patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."],
         ["blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."],
     ];
-  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
+  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph ${i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">${t}</span>
               <span class="text-base fg-neutral-11">${d}</span>
@@ -760,7 +760,7 @@ ${cols}
         ["reference.html", "Reference", "Tables of classes and declarations, with code."],
         ["changelog.html", "Changelog", "Releases as rows on a 1 + 3 grid, with a release index in place of the contents."],
     ];
-  const tpl_list = tpls.map(([h, t, d]) => `            <li><a href="${h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-3 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">${t}</span><span class="text-base fg-neutral-11 group-hover:fg-accent-1-11 transition-colors">${d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-accent-1-11 transition-colors"></i></a></li>`).join("\n");
+  const tpl_list = tpls.map(([h, t, d]) => `            <li><a href="${h}" class="group flex items-center justify-between gap-3 py-4 border-b border-neutral-3 no-underline fg-neutral-12 hover:fg-neutral-12 transition-colors"><span class="flex flex-col gap-1"><span class="text-base font-semibold">${t}</span><span class="text-base fg-neutral-11 group-hover:fg-neutral-12 transition-colors">${d}</span></span><i class="icon ph ph-arrow-right fg-neutral-11 group-hover:fg-neutral-12 transition-colors"></i></a></li>`).join("\n");
   const art = [
         page_head("Templates", "A documentation system for Nowind", "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.", "No style element, no style attribute, no script"),
         section("purpose", "Purpose", p("A documentation reader is looking for one thing and wants to find it fast. These templates keep every part in the same place on every page, so after one visit the reader stops looking at the frame and reads the content.")),
@@ -825,20 +825,20 @@ export const PREVIEW = {
 // A shell length drawn as a bar along its axis, clipped to the preview cell.
 function _length_preview(k) {
   if (k.match(/^(max-)?w-/)) {
-    return `<span class="block overflow-hidden"><span class="block h-2 rounded-xs bg-accent-1-9 ${k}"></span></span>`;
+    return `<span class="block overflow-hidden"><span class="block h-2 rounded-xs bg-neutral-12 ${k}"></span></span>`;
   }
   if (k.startsWith("top-")) {
-    return `<span class="relative block h-8 overflow-hidden"><span class="absolute start-0 ${k} size-2 p-0 rounded-xs bg-accent-1-9"></span></span>`;
+    return `<span class="relative block h-8 overflow-hidden"><span class="absolute start-0 ${k} size-2 p-0 rounded-xs bg-neutral-12"></span></span>`;
   }
-  return `<span class="block h-8 overflow-hidden"><span class="block w-2 rounded-xs bg-accent-1-9 ${k}"></span></span>`;
+  return `<span class="block h-8 overflow-hidden"><span class="block w-2 rounded-xs bg-neutral-12 ${k}"></span></span>`;
 }
 
 function _space_preview(k) {
   if (k.startsWith("gap")) {
-    return `<span class="flex ${k}"><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span></span>`;
+    return `<span class="flex ${k}"><span class="block size-4 p-0 rounded-xs bg-neutral-12"></span><span class="block size-4 p-0 rounded-xs bg-neutral-12"></span></span>`;
   }
   if (k.match(/^(?:(p|px|py|pt|pb)-)/)) {
-    return `<span class="inline-block rounded-xs bg-accent-1-4 ${k}"><span class="block size-4 p-0 rounded-xs bg-accent-1-9"></span></span>`;
+    return `<span class="inline-block rounded-xs bg-accent-1-4 ${k}"><span class="block size-4 p-0 rounded-xs bg-neutral-12"></span></span>`;
   }
   return _length_preview(k);
 }
@@ -852,7 +852,7 @@ export const ROLE_PREVIEW = {
     "Spacing": _space_preview,
     "Page grid and shell": _space_preview,
     "Controls and icons": (k) => `<input type="checkbox" checked aria-label="${k}" class="${k}">`,
-    "Motion, anchors and select": (k) => `<span class="block size-4 p-0 rounded-xs bg-accent-1-9 transition hover:bg-accent-1-11 ${k}"></span>`,
+    "Motion, anchors and select": (k) => `<span class="block size-4 p-0 rounded-xs bg-neutral-12 transition hover:bg-neutral-11 ${k}"></span>`,
 };
 
 export const CLASS_FILTER = `<script>
@@ -965,10 +965,10 @@ ${rows_html.join("\n")}
   }
   const head = page_head("Reference", title_, `${kicker_name} ${what} ${total} of them, with what each declares, read from <code>packages/core/generated/classes.md</code>. The rest are in <a href="${other}">${other_title}</a>. Colour, opacity and cursor classes also take <code>hover:</code> and the state variants; layout classes take <code>sm:</code> to <code>2xl:</code>. ` + (role ? "Every role class but the scopes (<code>tier-*</code>, <code>material-*</code>, <code>relief-*</code>, <code>text-chrome</code>, <code>caret</code>, <code>scope</code>, <code>light</code>, <code>dark</code>, <code>prose</code>) ships in its own file, <code>dist/nowind.roles.min.css</code>: link it after <code>nowind.min.css</code> to use them." : ""), "Nowind __VERSION__ · generated from packages/core/generated/classes.md");
   const search = `<div class="col-span-12 flex items-center gap-3 py-3 bg-neutral-1">
-          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base font-medium transition-colors">
+          <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
         </div>`;
-  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
+  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">${title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">${rows.length}</span>
             </a>`).join("\n");
   const groups = section("groups", "Groups", `<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1016,7 +1016,7 @@ export function colour_page() {
         section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes, each a radix-hct family of twelve steps (1–2 backgrounds, 3–5 component fills, 6–8 borders, 9–10 solids, 11–12 text) and twelve alpha steps for transparency.`), ...ramps),
         section("roles", "Roles", p("A role is a step chosen for a use. Moving a role moves every part that uses it, and nothing that names a step."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
         section("classes", "Class names", p(_plain(nm["categories"]["colors"]))),
-        section("solid", "Text on a solid", p("Text on a step-9 fill takes that palette's contrast colour: <code>fg-accent-1-contrast</code> in primitives, <code>fg-on-solid-accent-1</code> as a role. The accents and every status take light text in both modes; neutral is light, then dark."), code("solid.html", "HTML", `<button class="py-3 px-4 rounded-sm border border-transparent bg-accent-1-9 hover:bg-accent-1-10 fg-accent-1-contrast">Save</button>`)),
+        section("solid", "Text on a solid", p("Text on a step-9 fill takes that palette's contrast colour: <code>fg-neutral-1</code> in primitives, <code>fg-on-solid-accent-1</code> as a role. The accents and every status take light text in both modes; neutral is light, then dark."), code("solid.html", "HTML", `<button class="py-3 px-4 rounded-sm border border-transparent bg-neutral-12 hover:bg-neutral-11 fg-neutral-1">Save</button>`)),
         section("modes", "Light and dark", p("Colours follow the reader's system setting. <code>.light</code> and <code>.dark</code> (or <code>data-color-mode</code>) force a scheme on any subtree. The toggle in this site's band sets <code>data-color-mode</code> on the root and remembers it; a script in the head applies it before the page paints. There is no <code>dark:</code> variant.")),
     ].join("\n        ");
   return doc_page("colour.html", "Colour", art);
@@ -1128,8 +1128,8 @@ function _material_card(m) {
     </div>
     <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
     <div class="flex flex-wrap gap-3">
-      <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Invite</span></button>
-      <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
+      <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>Invite</span></button>
+      <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-neutral-12 fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
     </div>
   </div>`;
 }
@@ -1142,8 +1142,8 @@ export const MATERIAL_DEMOS = {
   <span class="block text-sm fg-neutral-11">relief-ground: the panel others sit on</span>
   <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-3">
-    <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-accent-1-9 state fg-accent-1-contrast text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
-    <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-accent-1-11 fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
+    <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
+    <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-neutral-12 fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
   </div>
   <div class="relief-recessed flex flex-wrap items-center gap-1 p-inset rounded-sm border border-transparent bg-neutral-2">
     <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>relief-recessed: a tray</span></span>
@@ -1155,7 +1155,7 @@ export const MATERIAL_DEMOS = {
     "glass": `<div data-glass-slider class="flex flex-col gap-4 p-12 rounded-md bg-neutral-3 fg-neutral-7 bg-dots bg-dots-md">
   <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Glass slider: drag it</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></div>
   <div class="relative py-16">
-    <div data-track class="relative py-2 rounded-full bg-neutral-6"><div data-fill class="absolute top-0 bottom-0 start-0 rounded-full bg-accent-1-9"></div></div>
+    <div data-track class="relative py-2 rounded-full bg-neutral-6"><div data-fill class="absolute top-0 bottom-0 start-0 rounded-full bg-neutral-12"></div></div>
     <div class="absolute inset-0 flex items-center pointer-events-none"><div data-thumb class="material-glass relief-raised lens px-16 py-8 rounded-full"></div></div>
     <input type="range" min="0" max="100" value="55" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Glass slider">
   </div>
@@ -1357,7 +1357,7 @@ export function states_page() {
   const grows = GROUP_DOCS.map(([v, when]) => [`<code>${v}</code>`, E(when), String(count(v))]);
   const toc = [["states", "State variants"], ["groups", "Group variants"], ["breakpoints", "Breakpoints"], ["containers", "Container queries"], ["layer", "State layer"], ["motion", "Transitions and focus"], ["indicators", "Indicators"]];
   const art = [
-        page_head("Docs", "States and variants", "A variant applies a class only in a state: <code>hover:bg-neutral-4</code>, <code>selected:border-accent-1-8</code>, <code>md:flex</code>. Each variant covers a fixed set of classes, mostly colours, so the stylesheet stays one file. The markup drives the look: set the ARIA attribute and the class follows."),
+        page_head("Docs", "States and variants", "A variant applies a class only in a state: <code>hover:bg-neutral-4</code>, <code>selected:border-neutral-8</code>, <code>md:flex</code>. Each variant covers a fixed set of classes, mostly colours, so the stylesheet stays one file. The markup drives the look: set the ARIA attribute and the class follows."),
         section("states", "State variants", table(["Variant", "Matches", "Applies to", "Classes"], rows)),
         section("selected", "Selected, pressed and current", p("Tabs read <code>aria-selected</code>, segments <code>aria-pressed</code>, the current page <code>aria-current</code>. Hover any of them: a chosen item never looks hovered."), ...live("selected.html", STATE_DEMOS["selected"])),
         section("native", "Checked, invalid and disabled", p("These follow the browser's own state: tick a box, flip the switch, or leave a field invalid and move on (<code>:user-invalid</code>)."), ...live("native.html", STATE_DEMOS["native"])),
@@ -1373,10 +1373,10 @@ export function states_page() {
 
 // ---------------------------------------------------------------- control layouts
 // Where a control's label goes. The same two fields are stacked, then side by side, so the two can be compared.
-const _FIELD = "flex items-center h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
+const _FIELD = "flex items-center h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
 const _INPUT = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12";
-const _SELECT = "select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base";
-const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer";
+const _SELECT = "select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base";
+const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer";
 const _ZONES = "<option>Europe/Helsinki</option><option>Europe/London</option><option>America/New_York</option>";
 export const LAYOUT_DEMOS = {
     "stacked": `<div class="flex flex-col gap-6 max-w-form">
@@ -1414,7 +1414,7 @@ export const LAYOUT_DEMOS = {
   </div>
 </div>`,
     "row": `<div class="flex flex-wrap items-center gap-4">
-  <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
+  <div class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition grow min-w-0"><i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><input class="${_INPUT}" type="search" aria-label="Search projects" placeholder="Search projects"></div>
   <select class="${_SELECT} w-fit" aria-label="Status"><option>Any status</option><option>Active</option><option>Archived</option></select>
   <button type="button" class="${_BUTTON}"><span>Export</span></button>
 </div>`,
@@ -1431,7 +1431,7 @@ export const LAYOUT_DEMOS = {
 };
 
 export function control_layouts_page() {
-  const link = (href, name) => `<a href="${href}" class="fg-accent-1-11 hover:fg-accent-1-12">${name}</a>`;
+  const link = (href, name) => `<a href="${href}" class="fg-accent-1-11 hover:fg-neutral-12">${name}</a>`;
   const rows = [
     [link("#stacked", "Label above"), "Most forms, and every phone", "<code>flex-col</code>"],
     [link("#beside", "Label beside"), "A wide page of short fields people scan and edit", "<code>sm:grid-cols-3</code>"],
@@ -1492,7 +1492,7 @@ export function component_page(c, prefix = "c") {
   const toc_items = [...[...[...[...[["example", "Example"], ["usage", "Usage"]], ...(cx["alternatives"].length ? [["instead", "Use instead"]] : [])], ...(cx["donts"].length ? [["donts", "Don't"]] : [])], ...(built.length ? [["built-from", "Built from"]] : [])], ...[["classes", "Classes"]]];
   const extras = (c["examples"] ?? []);
   const all_html = c["html"] + extras.map((x) => x["html"]).join("");
-  const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
+  const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-neutral-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
   function example(sid, label, html_, summary = null) {
     return section(sid, label, ...(summary ? [p(summary)] : []), `<div data-example class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1">
 ${html_}
@@ -1512,12 +1512,12 @@ ${use}
 ${avoid}
             </ul></div>
           </div>`),
-        ...(cx["alternatives"].length ? [section("instead", "Use instead", p("When one of these fits better, use it instead."), `<ul role="list" class="flex flex-col gap-3 max-w-text">` + cx["alternatives"].map((a) => `<li class="flex flex-col gap-1"><a href="${ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-accent-1-12 transition-colors"><span>${ALT_NAME(a["use"])}</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></a><span class="text-sm fg-neutral-11">When ${E(a["when"])}.${(a["why"] ? " " + E(a["why"]) : "")}</span></li>`).join("") + "</ul>")] : []),
+        ...(cx["alternatives"].length ? [section("instead", "Use instead", p("When one of these fits better, use it instead."), `<ul role="list" class="flex flex-col gap-3 max-w-text">` + cx["alternatives"].map((a) => `<li class="flex flex-col gap-1"><a href="${ALT_PAGE(a["use"])}" class="inline-flex items-center gap-0.5 w-fit text-base font-medium no-underline fg-accent-1-11 hover:fg-neutral-12 transition-colors"><span>${ALT_NAME(a["use"])}</span><i class="icon ph-bold ph-arrow-right p-0.5"></i></a><span class="text-sm fg-neutral-11">When ${E(a["when"])}.${(a["why"] ? " " + E(a["why"]) : "")}</span></li>`).join("") + "</ul>")] : []),
         ...(cx["donts"].length ? [section("donts", "Don't", p("Each is drawn as it would render, with why it's wrong and what to use instead."), cx["donts"].map((d) => `<div data-dont class="flex flex-col gap-3">
             <div class="tier-product p-6 rounded-md border border-dashed border-danger-6 bg-neutral-2">${d["html"]}</div>
             <div class="flex items-first-line gap-1 text-base"><i class="icon ph-bold ph-x-circle fg-danger-11"></i><div class="flex flex-col gap-1"><span class="text-base font-medium">${E(d["label"])}</span><span class="text-sm fg-neutral-11">${E(d["why"])}${(d["instead"] ? ` Use <a href="${ALT_PAGE(d["instead"])}">${ALT_NAME(d["instead"])}</a> instead.` : "")}</span></div></div>
           </div>`).join("\n"))] : []),
-        ...(built.length ? [section("built-from", "Built from", p(`The components${(c["patterns"]?.length ? " and patterns" : "")} this ${({"b": "block", "w": "widget"}[prefix] ?? "pattern")} puts together. Each page has the parts on their own, with what to use them for.`), `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
+        ...(built.length ? [section("built-from", "Built from", p(`The components${(c["patterns"]?.length ? " and patterns" : "")} this ${({"b": "block", "w": "widget"}[prefix] ?? "pattern")} puts together. Each page has the parts on their own, with what to use them for.`), `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-neutral-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-2 border border-neutral-6 hover:border-neutral-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
         section("classes", "Classes", p(`Every class in the examples, ${classes_of(all_html).length} in all. Each one links to its declarations in <a href="classes.html">Classes</a> or <a href="roles.html">Role classes</a>.`), `<div class="flex flex-wrap gap-2">${chips}</div>`),
     ].join("\n        ");
   return doc_page(name, c["name"], art, { toc_items: toc_items });
@@ -1537,7 +1537,7 @@ export function kind_index(items, prefix, name, intro) {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(items.map((x) => x["group"]))]) {
-    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
+    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${x["icon"]} fg-accent-1-11"></i><span>${x["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${x["summary"]}</span>
             </a>`).join("\n");
@@ -1567,7 +1567,7 @@ export function components_index() {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(COMPONENTS.map((c) => c["group"]))]) {
-    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-accent-1-7 hover:fg-accent-1-11 no-underline fg-neutral-12 transition-colors">
+    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${c["icon"]} fg-accent-1-11"></i><span>${c["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${c["summary"]}</span>
             </a>`).join("\n");

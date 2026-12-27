@@ -65,7 +65,7 @@
       {
         "part": "summary",
         "element": "summary",
-        "class": "flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-accent-1-11",
+        "class": "flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12",
         "children": [
           {
             "part": "caret",
@@ -97,7 +97,7 @@
             "part": "file",
             "element": "a",
             "each": "items",
-            "class": "flex items-center min-h-8 py-1 {?item.icon:ps-0:ps-4} pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
+            "class": "flex items-center min-h-8 py-1 {?item.icon:ps-0:ps-4} pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1",
             "attrs": {
               "href": "{item.href}",
               "data-value": "{item.label}",

@@ -58,7 +58,7 @@
             "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full",
             "variants": {
               "item.state": {
-                "done": "bg-accent-1-9 fg-accent-1-contrast",
+                "done": "bg-neutral-12 fg-neutral-1",
                 "current": "border border-accent-1-8 fg-accent-1-11 text-xs font-medium tabular-nums leading-none",
                 "upcoming": "border border-neutral-6 fg-neutral-11 text-xs font-medium tabular-nums leading-none"
               }

@@ -43,7 +43,7 @@
       {
         "part": "previous",
         "element": "a",
-        "class": "inline-flex items-center justify-center shrink-0 state border border-transparent fg-neutral-11 no-underline hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center shrink-0 state border border-transparent fg-neutral-11 no-underline hover:fg-neutral-12",
         "attrs": {
           "href": "#",
           "aria-label": "Previous",
@@ -73,7 +73,7 @@
         "part": "page",
         "element": "a",
         "each": "pages",
-        "class": "inline-flex items-center justify-center shrink-0 border border-transparent fg-neutral-11 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast no-underline text-base font-medium tabular-nums leading-none",
+        "class": "inline-flex items-center justify-center shrink-0 border border-transparent fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1 no-underline text-base font-medium tabular-nums leading-none",
         "attrs": {
           "href": "#",
           "data-value": "{item}",
@@ -90,7 +90,7 @@
       {
         "part": "next",
         "element": "a",
-        "class": "inline-flex items-center justify-center shrink-0 state border border-transparent fg-neutral-11 no-underline hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center shrink-0 state border border-transparent fg-neutral-11 no-underline hover:fg-neutral-12",
         "attrs": {
           "href": "#",
           "aria-label": "Next",

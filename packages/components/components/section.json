@@ -41,7 +41,7 @@
       "tone": {
         "plain": "",
         "subtle": "bg-neutral-2",
-        "accent": "bg-accent-1-9 fg-accent-1-contrast"
+        "accent": "bg-neutral-12 fg-neutral-1"
       }
     },
     "children": [
