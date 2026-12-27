@@ -166,7 +166,14 @@ test("a Surface's menu keeps a check in its options and sends it with the action
   m.item("Export").click(); m.item("Grid").click();
   same([options[0].checked, sent], [true, [{ value: "Grid", checked: true }]]);
 });
-test("a menu's option goes under the one it names, and one that names nothing stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined]]));
+test("a button that names a menu but opens none still sends its action", () => {
+  const sent = [], m = drawn("text-trigger", { label: "More", popup: "menu" });
+  const s = new R.Surface(m.doc, { catalog: {}, contracts: { TextTrigger: read("components/components/text-trigger.json") } }, { onAction: (a) => sent.push(a.name) });
+  s.nodes.set("root", { id: "root", component: "TextTrigger", action: { name: "did" } });
+  m.item("More").click();
+  same([m.item("More").attrs["aria-haspopup"], sent], ["menu", ["did"]]);
+});
+test("a menu's option goes under the one it names, and one that names nothing or a check stays", () => same(menu({ options: [{ label: "A" }, { label: "B", under: "A" }, { label: "C", under: "Z" }, { label: "D", check: "checkbox" }, { label: "E", under: "D" }] }).map((o) => [o.label, o.items?.map((i) => i.label)]), [["A", ["B"]], ["C", undefined], ["D", undefined], ["E", undefined]]));
 // A range slider's two inputs on stand-ins, and what each move leaves: the values, the fill and what is printed.
 function range(low, high, out = []) {
   const style = {}, on = {}, print = { low: {}, high: {} }, inputs = [low, high].map((v) => ({ value: String(v), min: "0", max: "200", style: {} }));

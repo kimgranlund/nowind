@@ -272,7 +272,7 @@ export function activeItem({ items = [], value } = {}) {
 }
 
 // A menu's options (a flat list, as an agent writes it) as its entries: an option whose under names another's label goes
-// into that one's submenu (one level deep; a name that matches nothing stays in the menu), at is its place in the list,
+// into that one's submenu (one level deep; one whose name matches nothing, or a checkable option, stays in the menu), at is its place in the list,
 // and check gives it a menu's checkable role and state. In a menu with a checkable item, one with no icon keeps an empty
 // cell where the check would be, so the labels line up.
 /** @param {{ options?: Record<string, any>[], items?: Record<string, any>[] }} [props] */
@@ -280,7 +280,7 @@ export function menu({ items = [], options = items } = {}) {
   if (!Array.isArray(options)) return [];
   /** @type {Record<string, any>[]} */
   const all = options.map((o, at) => ({ ...o, at }));
-  const top = all.filter((o) => !o.under || !all.some((t) => t !== o && !t.under && t.label === o.under));
+  const top = all.filter((o) => !o.under || !all.some((t) => t !== o && !t.under && !t.check && t.label === o.under));
   const draw = (list) => {
     const checks = list.some((o) => o.check);
     return list.map((o) => {

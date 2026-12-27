@@ -137,7 +137,7 @@ function menus(el) {
     const key = getComputedStyle(menu).direction === "rtl" ? ({ ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" })[e.key] ?? e.key : e.key;
     const to = (n) => items[(n + items.length) % items.length];
     let next;
-    if (key === "Escape" && !bar) { e.preventDefault(); return closeMenu(menu.closest("[popover]")); }  // one level at a time
+    if (key === "Escape" && !bar) { const popup = menu.closest("[popover]"); if (popup) { e.preventDefault(); closeMenu(popup); } return; }  // one level at a time
     if (key === "Home") next = items[0];
     else if (key === "End") next = items.at(-1);
     else if (bar && (key === "ArrowLeft" || key === "ArrowRight")) next = to(i + (key === "ArrowRight" ? 1 : -1));
@@ -616,7 +616,7 @@ export class Surface {
   #press(e) {
     const wrap = e.target.closest("[data-a2ui-node]");
     const node = wrap && this.nodes.get(wrap.dataset.a2uiNode);
-    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for], [aria-haspopup=menu]")) return;  // a filter chooses and a menu's button opens, neither acts  // a button's press, or a link that sends an action instead of going
+    if (!node?.action || !e.target.closest("button, a, [role=option]") || e.target.closest("[data-for]") || popupOf(e.target.closest("[aria-haspopup=menu]"))) return;  // a filter chooses and a button with a menu opens it, neither acts  // a button's press, or a link that sends an action instead of going
     if (this.contracts[node.component]?.behaviour === "composer" && !e.target.closest('[data-when="text"]')) return;  // a composer's action is its Send
     e.preventDefault();
     const context = Object.fromEntries(Object.entries(node.action.context || {}).map(([k, v]) => [k, this.resolve(v)]));
