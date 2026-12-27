@@ -122,7 +122,10 @@ if (new URLSearchParams(location.search).has("gallery")) {
     figure.innerHTML = `<figcaption class="text-sm fg-neutral-11">${esc(name)}</figcaption><div data-example="${id}" class="tier-product p-6 rounded-md border border-neutral-6 bg-neutral-1"></div>`;
     section.querySelector("[data-gallery-frames]").append(figure);
     const s = new Surface(figure.querySelector("[data-example]"), lib, { onError: (e) => failed.push(`${name}: ${e.join("; ")}`) });
-    for (const m of messages) s.apply(m);
+    for (const m of messages) {
+      for (const c of m.updateComponents?.components ?? []) if (c.component === "Toast") delete c.seconds;  // a gallery's toast stays
+      s.apply(m);
+    }
   }
   if (failed.length) { errorsBox.hidden = false; errorsBox.innerHTML = failed.map((p) => `<p class="text-sm fg-danger-12">${esc(p)}</p>`).join(""); }
   document.documentElement.dataset.gallery = "ready";
