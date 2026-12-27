@@ -136,7 +136,7 @@ export const LINK = "fg-accent-1-11 hover:fg-neutral-12";
 
 export function auth(fid, title, lead, body, { form = true } = {}) {
   const tag = (form ? "form" : "div");
-  return `<${tag} class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-6" aria-labelledby="${fid}-title">
+  return `<${tag} class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-6" aria-labelledby="${fid}-title">
   <div class="flex flex-col gap-1"><h3 id="${fid}-title" class="text-lg font-semibold">${title}</h3><span class="text-sm fg-neutral-11">${lead}</span></div>
 ${body}
 </${tag}>`;
@@ -323,7 +323,7 @@ ${setting("Language", "Used for emails and dates.", `<select class="select-base 
     </div>
   </div>
   <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
-  <div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
+  <div class="overflow-x-auto rounded-md bg-neutral-0 border border-transparent">
     <table class="w-full">
       <thead><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
       <tbody>
@@ -372,7 +372,7 @@ ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span
         "slug": "notification-list", "since": "0.20.0", "name": "Notification list", "icon": "ph-bell", "group": "Feedback",
         "components": ["card", "button"],
         "summary": "A panel of notifications, newest first: an unread one carries a dot at the end, labelled for screen readers, and one action marks them all read.",
-        "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-neutral-2" aria-labelledby="pat-notes">
+        "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-transparent" aria-labelledby="pat-notes">
   <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Mark all read</span></button></div>
   <ul class="flex flex-col list-none p-0">
 ${note(true, "ph-chat-circle", "Grace replied to your comment on Q3 report", "5 minutes ago")}
@@ -387,7 +387,7 @@ ${note(false, "ph-check-circle", "Export finished: invoices.csv", "Yesterday")}
         "slug": "confirm-delete", "since": "0.20.0", "name": "Confirm delete", "icon": "ph-warning", "group": "Feedback",
         "components": ["dialog", "text-field", "button"],
         "summary": "The body of a dialog for an action that can't be undone: what will go, a field that asks for the name, and the danger button last. Shown here in place of the dialog.",
-        "html": `<div class="flex flex-col gap-6 max-w-form p-8 rounded-lg bg-neutral-1 border border-neutral-2 shadow-xl" role="alertdialog" aria-labelledby="pat-del-title" aria-describedby="pat-del-text">
+        "html": `<div class="flex flex-col gap-6 max-w-form p-8 rounded-lg bg-neutral-1 border border-transparent shadow-xl" role="alertdialog" aria-labelledby="pat-del-title" aria-describedby="pat-del-text">
   <h3 id="pat-del-title" class="text-lg font-semibold">Delete Q3 report?</h3>
   <p id="pat-del-text" class="text-base fg-neutral-11">This deletes the report and its 14 comments for everyone. You can't undo this.</p>
 ${field("pat-confirm", "Type the report's name to confirm", "ph-pencil-simple", `autocomplete="off" placeholder="Q3 report"`)}
@@ -458,7 +458,7 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
         "slug": "bulk-actions", "since": "0.20.0", "name": "Bulk actions", "icon": "ph-check-square", "group": "Data",
         "components": ["table", "form-controls", "button"],
         "summary": "A table with a checkbox on each row. While rows are selected a bar across the top of the table says how many, and holds what can be done to all of them.",
-        "html": `<div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
+        "html": `<div class="overflow-x-auto rounded-md bg-neutral-0 border border-transparent">
   <div class="flex flex-wrap items-center gap-2 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
     <span class="grow text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
     <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
@@ -480,7 +480,7 @@ ${check_row("c", "Receipts", false, "311")}
         "slug": "data-table", "since": "0.21.0", "name": "Data table", "icon": "ph-table", "group": "Data",
         "components": ["text-field", "button", "sortable-table", "form-controls", "badge", "pagination"],
         "summary": "A table people work through: a search and a filter above it, sortable headers, a checkbox on each row, a status badge, and the count and pages below.",
-        "html": `<div class="flex flex-col rounded-md border border-neutral-2 bg-neutral-1">
+        "html": `<div class="flex flex-col rounded-md border border-transparent bg-neutral-1">
   <div class="flex items-center ps-5 pe-5 py-1 border-b border-neutral-2 has-focus:border-accent-1-8 transition">
     <i class="icon ph ph-magnifying-glass me-1 fg-neutral-11" aria-hidden="true"></i><input class="grow self-stretch min-w-0 p-0 border-0 outline-0 bg-transparent fg-neutral-12 text-base" type="search" placeholder="Search customers" aria-label="Search customers">
     <button class="inline-flex items-center gap-0.5 h-8 px-0 ms-4 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer" type="button" aria-haspopup="menu"><i class="icon ph ph-funnel" aria-hidden="true"></i><span class="font-medium">Filter</span></button>
@@ -533,7 +533,7 @@ ${check_row("c", "Receipts", false, "311")}
         "slug": "details-panel", "since": "0.20.0", "name": "Details panel", "icon": "ph-info", "group": "Data",
         "components": ["card", "description-list", "badge"],
         "summary": "One record's facts in a card: its name and status, then terms and values that stack on a phone and sit side by side from <code>sm</code> up.",
-        "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-6" aria-labelledby="pat-inv">
+        "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-6" aria-labelledby="pat-inv">
   <div class="flex flex-wrap items-center gap-4"><h3 id="pat-inv" class="grow text-lg font-semibold">Invoice 1042</h3><span class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full border text-sm font-medium bg-success-3 border-success-6 fg-success-11"><i class="icon ph-bold ph-check size-6 p-1.5 -ms-px"></i><span>Paid</span></span></div>
   <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3">
 ${detail("Client", "Northwind Traders")}
@@ -548,7 +548,7 @@ ${detail("Amount", `<span class="tabular-nums">€1,200.00</span>`)}
         "slug": "onboarding-checklist", "since": "0.20.0", "name": "Onboarding checklist", "icon": "ph-list-checks", "group": "Account",
         "components": ["card", "progress", "button"],
         "summary": "The first things to do, with how far along you are: done steps checked and struck through, the next one with its button.",
-        "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4" aria-labelledby="pat-start">
+        "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-4" aria-labelledby="pat-start">
   <div class="flex flex-col gap-2">
     <div class="flex items-baseline justify-between gap-4"><h3 id="pat-start" class="text-lg font-semibold">Get started</h3><span class="text-sm fg-neutral-11 tabular-nums">1 of 3 done</span></div>
     <progress value="1" max="3" aria-labelledby="pat-start">1 of 3</progress>
@@ -624,7 +624,7 @@ ${feature("ph-text-aa", "Fluid type", "Sizes grow with the screen, without a med
         "slug": "newsletter", "since": "0.20.0", "name": "Newsletter sign-up", "icon": "ph-envelope", "group": "Marketing",
         "components": ["text-field", "button"],
         "summary": "A title, what people get and how often, and an email field that holds its own Subscribe button, at the small size in the field's trailing slot.",
-        "html": `<form class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4">
+        "html": `<form class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>`,
@@ -635,7 +635,7 @@ ${feature("ph-text-aa", "Fluid type", "Sizes grow with the screen, without a med
         "slug": "agent-session", "since": "0.20.0", "name": "Agent session", "icon": "ph-chats-circle", "group": "Agent",
         "components": ["card", "segmented", "rich-text", "trace", "response-actions", "composer"],
         "summary": "A conversation with an agent in one card: a header with the thread choice, the messages (yours at the end edge on the accent, the agent's as rich text with its trace and actions), and the composer last.",
-        "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-6" aria-labelledby="pat-agent-title">
+        "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-6" aria-labelledby="pat-agent-title">
   <div class="flex flex-wrap items-center gap-4">
     <h3 id="pat-agent-title" class="grow text-lg font-semibold">Release review</h3>
     <div class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="group" aria-label="Threads">
@@ -665,7 +665,7 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
         "summary": "A round launcher that opens the chat as a popover over the page: a title bar with minimise and expand, the conversation, and the composer. The same draft stays when it closes.",
         "html": `<div class="flex justify-end">
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots size-8 p-1.5 -m-px"></i></button>
-  <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-xl">
+  <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-transparent shadow-xl">
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-1 cursor-grab touch-none select-none" role="toolbar" aria-label="Chat actions" data-drag="pat-float">
         <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-grab hover:fg-neutral-12 touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical size-8 p-1.5 -m-px"></i></button>
@@ -690,7 +690,7 @@ ${DRAG_SCRIPT}`,
         "slug": "connections", "since": "0.20.0", "name": "Connections", "icon": "ph-plugs-connected", "group": "Account",
         "components": ["card", "button", "icon-button"],
         "summary": "The services an account is linked to, one per row: the service's mark with a check on its corner once connected, its name and state, and one action, Use or Connect.",
-        "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-neutral-2" aria-labelledby="pat-conn">
+        "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-transparent" aria-labelledby="pat-conn">
   <div class="flex items-center gap-1 ps-6 pe-3 py-3">
     <h3 id="pat-conn" class="grow text-lg font-semibold">Your connectors</h3>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Browse connectors"><i class="icon ph ph-squares-four size-8 p-1.5 -m-px"></i></button>

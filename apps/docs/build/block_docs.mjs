@@ -5,7 +5,7 @@
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, GHOST_ICON, BOX, BARE } from "./component_docs.mjs";
 import { tier, HELP, BADGE, AVATAR } from "./pattern_docs.mjs";
 
-export const KICKER = "text-xs font-mono uppercase tracking-widest fg-accent-1-11";
+export const KICKER = "text-xs font-mono uppercase tracking-widest fg-neutral-11";
 export const HEADLINE = "text-3xl font-display font-extrabold tracking-tight";
 export const LINK = "fg-neutral-11 hover:fg-neutral-12 no-underline";
 export const NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1";
@@ -13,7 +13,7 @@ export const NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-tra
 export function stat(label, value, delta, { up = true, headline = false } = {}) {
   const [tone, icon] = (up ? ["fg-success-11", "ph-trend-up"] : ["fg-danger-11", "ph-trend-down"]);
   const size = (headline ? "text-4xl leading-tight" : "text-3xl");
-  const frame = (headline ? "ps-4 border-s-2 border-neutral-6" : "p-6 rounded-md bg-neutral-0 border border-neutral-2");
+  const frame = (headline ? "ps-4 border-s-2 border-neutral-6" : "p-6 rounded-md bg-neutral-0 border border-transparent");
   return `    <div class="${frame} space-y-1">
       <span class="block text-sm fg-neutral-11">${label}</span>
       <span class="block ${size} font-display font-extrabold tracking-tight tabular-nums">${value}</span>
@@ -36,7 +36,7 @@ export function footer_col(title, links) {
 }
 
 export function quote(text, initials, tone, name, role) {
-  return `  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-0 border border-neutral-2">
+  return `  <figure class="flex flex-col gap-6 p-6 rounded-md bg-neutral-0 border border-transparent">
     <blockquote><p class="text-base">“${text}”</p></blockquote>
     <figcaption class="flex items-center gap-4">
       <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full text-sm font-medium bg-${tone}-9 fg-${tone}-contrast">${initials}</span>
@@ -53,7 +53,7 @@ export const BLOCKS = [
         "html": `<section aria-labelledby="blk-hero-title">
 <div class="container py-20 space-y-6 text-center">
   <hgroup class="block max-w-text space-y-3 mx-auto">
-    <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">New in 0.20</p>
+    <p class="text-xs font-mono uppercase tracking-widest fg-neutral-11">New in 0.20</p>
     <h2 id="blk-hero-title" class="text-5xl font-display font-extrabold tracking-tight text-balance">Design tokens and utilities in one plain CSS file</h2>
     <p class="text-base fg-neutral-11">Link one stylesheet and every class already exists. No build step, in any HTML.</p>
   </hgroup>
@@ -73,7 +73,7 @@ export const BLOCKS = [
         "html": `<section aria-labelledby="blk-feat-title">
 <div class="container py-12 space-y-12">
   <hgroup class="block max-w-text space-y-3">
-    <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Why Nowind</p>
+    <p class="text-xs font-mono uppercase tracking-widest fg-neutral-11">Why Nowind</p>
     <h2 id="blk-feat-title" class="text-3xl font-bold tracking-tight">Everything a page needs, nothing to install</h2>
     <p class="text-base fg-neutral-11">The classes read tokens, so changing a token changes every page.</p>
   </hgroup>
@@ -135,7 +135,7 @@ ${quote("Our CMS pages finally look like the app.", "KJ", "accent-4", "Katherine
 </section>
 <section aria-label="Newsletter">
 <div class="container-form py-12">
-<form class="p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4">
+<form class="p-6 rounded-md bg-neutral-0 border border-transparent space-y-4">
   <div class="flex flex-col gap-1"><h3 class="text-lg font-semibold">Release notes by email</h3><span class="text-sm fg-neutral-11">One email when a version ships, about once a month.</span></div>
   <div class="flex items-center gap-1 h-8 ps-1 pe-0 rounded-sm border-2 border-transparent focus-within:border-accent-1-8 bg-neutral-3 text-base transition"><i class="icon ph ph-envelope-simple fg-neutral-11" aria-hidden="true"></i><input class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12" type="email" autocomplete="email" aria-label="Email" placeholder="ada@example.com"><button class="inline-flex items-center h-full px-3.5 shrink-0 rounded-inner state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" type="submit"><span>Subscribe</span></button></div>
 </form>
@@ -152,7 +152,7 @@ ${quote("Our CMS pages finally look like the app.", "KJ", "accent-4", "Katherine
         "html": `<section aria-labelledby="blk-price-title">
 <div class="container py-12 space-y-12">
   <hgroup class="block max-w-text space-y-3 mx-auto text-center">
-    <p class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Pricing</p>
+    <p class="text-xs font-mono uppercase tracking-widest fg-neutral-11">Pricing</p>
     <h2 id="blk-price-title" class="text-3xl font-bold tracking-tight">Pay per seat, cancel any time</h2>
     <p class="text-base fg-neutral-11">Every plan has every class. Plans differ in support and sign-in.</p>
   </hgroup>
@@ -261,7 +261,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <i class="icon ph-bold ph-dots-three-vertical size-8 p-1.5 -m-px">
 </i>
 </button>
-<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg" id="blk-shell-account" popover>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg" id="blk-shell-account" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
 <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Profile">
@@ -299,7 +299,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <i class="icon ph-bold ph-list size-8 p-1.5 -m-px">
 </i>
 </button>
-<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg" id="blk-shell-menu" popover>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg" id="blk-shell-menu" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
 <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Home">
@@ -461,7 +461,7 @@ ${stat("Overdue", "4", "2", { up: false })}
         </div>
       </div>
       <span class="text-sm fg-neutral-11" role="status">Showing 3 of 3 invoices</span>
-      <div class="overflow-x-auto rounded-md bg-neutral-0 border border-neutral-2">
+      <div class="overflow-x-auto rounded-md bg-neutral-0 border border-transparent">
         <table class="w-full">
           <thead><tr><th class="py-2 ps-5 pe-4 text-start text-sm font-medium fg-neutral-8">Invoice</th><th class="py-2 px-4 text-start text-sm font-medium fg-neutral-8">Client</th><th class="py-2 ps-4 pe-5 text-end text-sm font-medium fg-neutral-8">Amount</th></tr></thead>
           <tbody>

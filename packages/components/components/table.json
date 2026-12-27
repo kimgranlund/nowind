@@ -90,7 +90,7 @@
   "root": {
     "part": "root",
     "element": "div",
-    "class": "rounded-md bg-neutral-0 border border-neutral-2 overflow-x-auto",
+    "class": "rounded-md bg-neutral-0 border border-transparent overflow-x-auto",
     "children": [
       {
         "part": "table",

@@ -134,7 +134,7 @@
     ],
     "variants": {
       "frame": {
-        "card": "w-full max-w-form rounded-md border border-neutral-2",
+        "card": "w-full max-w-form rounded-md border border-transparent bg-neutral-0",
         "flush": "grow"
       }
     }

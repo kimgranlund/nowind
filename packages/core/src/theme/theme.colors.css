@@ -21,6 +21,7 @@
   --fg-inverse: var(--neutral-1);
   --fg-inverse-weak: var(--neutral-6);
 
+  --bg-page: light-dark(var(--neutral-3), oklch(0.178 0.003 106));
   --bg: var(--neutral-1);
   --bg-strong: var(--neutral-2);
 

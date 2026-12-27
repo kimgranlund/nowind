@@ -172,7 +172,7 @@ const starts = (lines, i) => {
   return FENCE.test(l) || heading(l)?.[1] || RULE.test(l) || QUOTE.test(l) || (item?.[4] && (!/\d/.test(item[2]) || parseInt(item[2]) === 1)) || tableAt(lines, i);
 };
 
-const figure = (lang, code) => `<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-2 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-2"><span class="text-sm font-mono fg-neutral-11">${esc(lang || "code")}</span><button type="button" data-copy class="${COPY}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(code)}</code></pre></figure>`;
+const figure = (lang, code) => `<figure class="flex flex-col rounded-md bg-neutral-2 border border-transparent overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-2"><span class="text-sm font-mono fg-neutral-11">${esc(lang || "code")}</span><button type="button" data-copy class="${COPY}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(code)}</code></pre></figure>`;
 
 // Prose styles stop inside a classed element, so a heading's words are a prose box of their own.
 const title = (n, words) => `<h${n} class="${HEADINGS[n - 1]}"><span class="prose">${inline(words)}</span></h${n}>`;

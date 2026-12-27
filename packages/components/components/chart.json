@@ -186,7 +186,7 @@
       },
       "frame": {
         "none": "",
-        "card": "rounded-md border border-neutral-2 bg-neutral-0 overflow-hidden",
+        "card": "rounded-md border border-transparent bg-neutral-0 overflow-hidden",
         "flush": ""
       }
     },

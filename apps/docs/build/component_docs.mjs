@@ -211,7 +211,7 @@ export function composer({ running = false, context = true, ident = "doc-compose
   // Standing context, sent with every message: one button with a count opens a switch for each source.
   const picker = (context ? `
     <button class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-full state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="${ident}-context" aria-haspopup="dialog" aria-label="Context: ${CONTEXT.filter((c) => c[3]).length} of ${CONTEXT.length} sources on" data-context><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count>${CONTEXT.filter((c) => c[3]).length}</span></button>
-    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
       <div class="px-4 pt-3 pb-1"><span class="text-lg font-semibold" id="${ident}-context-title">Context</span></div>${CONTEXT.map(([icon, label, what, on], k) => `
       <label class="flex flex-col gap-0.5 px-4 py-2 fg-neutral-12 hover:fg-neutral-12 cursor-pointer transition-colors">
         <span class="flex items-center gap-3"><i class="icon ph ${icon} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow text-sm font-medium">${label}</span><input type="checkbox" role="switch" aria-label="${label}" aria-describedby="${ident}-context-${k}"${on ? " checked" : ""}></span>
@@ -234,7 +234,7 @@ export function composer({ running = false, context = true, ident = "doc-compose
     <button class="${round_} bg-transparent fg-neutral-11 hover:fg-neutral-12" type="button" aria-label="Attach"><i class="icon ph ph-plus size-6"></i></button>${picker}
     <span class="grow"></span>
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="${ident}-models" aria-haspopup="listbox"${off}><span class="font-medium" data-chosen>Balanced model</span></button>
-    <div id="${ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+    <div id="${ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
       <span class="block ps-4 pe-4 pt-3 pb-1 text-sm fg-neutral-11" id="${ident}-models-head">Model</span>
       <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="${ident}-models-head">
         <button class="flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" type="button" role="option" data-value="Balanced model" aria-selected="true"><span>Balanced model</span><i class="icon ph ph-check size-8 p-1.5 -me-px" data-check aria-hidden="true"></i></button>
@@ -332,7 +332,7 @@ export const COMPONENTS = [
         "html": `<div class="flex flex-col items-start">
   <div class="group inline-block">
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="doc-text-trigger" aria-haspopup="listbox"><span class="font-medium">Last edited</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
       <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
         <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
         <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><span class="grow">Name</span></a>
@@ -777,9 +777,9 @@ ${drawn("password-field", "error")}
     {
         "slug": "card", "since": "0.6.0", "name": "Card", "icon": "ph-cards", "group": "Layout",
         "summary": "A surface that groups related content, padded at the surface level.",
-        "html": `<article class="p-6 rounded-md bg-neutral-0 border border-neutral-2 shadow-sm max-w-form space-y-4">
+        "html": `<article class="p-6 rounded-md bg-neutral-0 border border-transparent shadow-sm max-w-form space-y-4">
   <div class="space-y-1">
-    <span class="block text-xs font-mono uppercase tracking-widest fg-accent-1-11">Guide</span>
+    <span class="block text-xs font-mono uppercase tracking-widest fg-neutral-11">Guide</span>
     <h3 class="text-lg font-semibold">Designing with fluid type</h3>
     <p class="text-base fg-neutral-11">Sizes that grow with the screen, without a single media query.</p>
   </div>
@@ -839,7 +839,7 @@ ${drawn("password-field", "error")}
         "summary": "A menu that opens with <code>popovertarget</code> and sits against its button with <code>anchor-bottom</code>. No script.",
         "html": `<div class="group inline-block">
 <button class="inline-flex items-center justify-center h-8 ps-0 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer gap-1" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending size-8 p-1.5 -ms-px -me-1"></i><span>Sort</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></button>
-<div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+<div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
   <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
     <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><i class="icon ph ph-clock size-8 p-1.5 -ms-px"></i><span class="grow">Last edited</span></a>
     <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><i class="icon ph ph-text-aa size-8 p-1.5 -ms-px"></i><span class="grow">Name</span></a>
@@ -944,7 +944,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "table", "since": "0.6.0", "name": "Table", "icon": "ph-table", "group": "Data display",
         "summary": "Rows of records in a surface that scrolls sideways on narrow screens.",
-        "html": `<div class="rounded-md bg-neutral-0 border border-neutral-2 overflow-x-auto">
+        "html": `<div class="rounded-md bg-neutral-0 border border-transparent overflow-x-auto">
   <table class="w-full">
     <thead>
       <tr><th class="text-start py-2 ps-5 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Invoice</th><th class="text-start py-2 ps-4 pe-4 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Status</th><th class="text-end py-2 ps-4 pe-5 text-sm font-medium fg-neutral-8 border-b border-neutral-2">Amount</th></tr>
@@ -1032,7 +1032,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "sortable-table", "since": "0.8.0", "name": "Sortable table", "icon": "ph-sort-ascending", "group": "Data display",
         "summary": "Column headers hold buttons; <code>aria-sort</code> on the header says which column sorts the rows and in which order.",
-        "html": `<div class="rounded-md bg-neutral-0 border border-neutral-2 overflow-x-auto">
+        "html": `<div class="rounded-md bg-neutral-0 border border-transparent overflow-x-auto">
   <table class="w-full">
     <thead>
       <tr>
@@ -1067,7 +1067,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "media-card", "since": "0.8.0", "name": "Media card", "icon": "ph-image", "group": "Layout",
         "summary": "A card led by a 16:9 media area, then a title, a line of detail and its author.",
         "html": `<div class="@container">
-<article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden">
+<article class="flex flex-col @md:flex-row rounded-md bg-neutral-0 border border-transparent overflow-hidden">
   <div class="aspect-video @md:basis-1/3 shrink-0 flex items-center justify-center bg-accent-2-a4 fg-accent-2-11"><i class="icon ph-light ph-mountains size-6"></i></div>
   <div class="flex flex-col gap-2 p-6">
     <span class="text-xs font-mono uppercase tracking-widest fg-accent-2-11">Case study</span>
@@ -1171,7 +1171,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "sidebar-nav", "since": "0.20.0", "name": "Sidebar navigation", "icon": "ph-sidebar-simple", "group": "Navigation",
         "summary": `A column of links at the control height, each an icon and a label. <code>aria-current="page"</code> marks where you are, and <code>current:</code> paints it.`,
-        "html": `<nav aria-label="Workspace" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2">
+        "html": `<nav aria-label="Workspace" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
   <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
   <a href="#" aria-current="false" class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Inbox</span><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-12 fg-neutral-1 text-xs font-medium tabular-nums leading-none">3</span></a>
@@ -1183,7 +1183,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "examples": [
             {"id": "groups", "label": "Groups and dividers",
              "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-6</code>, spaced by the list's own gap) sets a last group apart without one.",
-             "html": `<nav aria-label="Workspace, grouped" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2">
+             "html": `<nav aria-label="Workspace, grouped" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
   <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
   <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Inbox</span></a>
@@ -1196,7 +1196,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </nav>`},
             {"id": "nested", "label": "Expanding groups",
              "summary": "A <code>&lt;details&gt;</code> per group: its summary is a row at the control height with a caret that turns when it opens, and its links sit under a start rule, one step in. Open the group that holds the current page.",
-             "html": `<nav aria-label="Workspace, nested" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2">
+             "html": `<nav aria-label="Workspace, nested" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
   <details class="group" open>
     <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 hover:fg-neutral-12 gap-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Projects</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
@@ -1217,7 +1217,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </nav>`},
             {"id": "rail", "label": "Rail",
              "summary": "Icons only, as <code>size-8</code> squares, for a collapsed sidebar. Each link keeps its name in <code>aria-label</code> and <code>title</code>.",
-             "html": `<nav aria-label="Workspace, rail" class="flex flex-col w-fit gap-1 p-inset rounded-md bg-neutral-1 border border-neutral-2">
+             "html": `<nav aria-label="Workspace, rail" class="flex flex-col w-fit gap-1 p-inset rounded-md bg-neutral-1 border border-transparent">
   <a href="#" aria-current="page" aria-label="Home" title="Home" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -m-px"></i></a>
   <a href="#" aria-current="false" aria-label="Inbox" title="Inbox" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -m-px"></i></a>
   <a href="#" aria-current="false" aria-label="Projects" title="Projects" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -m-px"></i></a>
@@ -1233,7 +1233,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 <header class="flex items-center gap-3 px-3 py-3 bg-neutral-1 border-b border-neutral-2">
   <div class="@lg:hidden">
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-neutral-12" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list size-8 p-1.5 -m-px"></i></button>
-    <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+    <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
       <nav aria-label="Main" class="flex flex-col">
         <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Projects</span></a>
         <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Reports</span></a>
@@ -1479,7 +1479,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "stat", "since": "0.20.0", "name": "Stat", "icon": "ph-chart-line-up", "group": "Data display",
         "summary": "One figure in a card: what it counts, the value in tabular figures, and how it moved.",
-        "html": `<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2 max-w-form space-y-1">
+        "html": `<div class="p-6 rounded-md bg-neutral-0 border border-transparent max-w-form space-y-1">
   <span class="block text-sm fg-neutral-11">Monthly revenue</span>
   <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">$48,210</span>
   <div class="flex flex-wrap items-baseline gap-x-1.5">
@@ -1534,7 +1534,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "code-block", "since": "0.20.0", "name": "Code block", "icon": "ph-code", "group": "Data display",
         "summary": "A <code>&lt;figure&gt;</code> with a caption naming the file and a copy button, over a <code>&lt;pre&gt;</code> that scrolls sideways rather than wrap.",
-        "html": `<figure class="flex flex-col rounded-md bg-neutral-0 border border-neutral-2 overflow-hidden max-w-form">
+        "html": `<figure class="flex flex-col rounded-md bg-neutral-0 border border-transparent overflow-hidden max-w-form">
   <figcaption class="flex items-center justify-between gap-4 ps-5 pe-3 py-1 border-b border-neutral-2">
     <span class="text-sm font-mono fg-neutral-11">index.html</span>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Copy code"><i class="icon ph ph-copy size-8 p-1.5 -m-px"></i></button>
@@ -1617,7 +1617,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "popover-card", "since": "0.20.0", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
         "summary": "A preview of a person or a thing, opened from its name with <code>popovertarget</code> and placed with <code>anchor-bottom</code>. It can open on hover too.",
         "html": `<p class="text-base max-w-text">Reviewed by <button class="inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-neutral-12 font-medium underline cursor-pointer" popovertarget="doc-person">Ada Lovelace</button> on Monday.</p>
-<div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg text-sm">
+<div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg text-sm">
   <div class="flex gap-4 p-3">
     <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium leading-none">AL</span>
     <div class="flex flex-col gap-1">
@@ -1638,7 +1638,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "tree", "since": "0.20.0", "name": "Tree", "icon": "ph-tree-structure", "group": "Navigation",
         "summary": `Folders as <code>&lt;details&gt;</code>, each a row at the control height whose caret turns when it opens, and its files indented one step. <code>aria-current="page"</code> marks the open file.`,
-        "html": `<nav aria-label="Files" class="flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2">
+        "html": `<nav aria-label="Files" class="flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <details open class="group">
     <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">theme</span></summary>
     <div class="flex flex-col ps-6">
@@ -1659,7 +1659,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "calendar", "since": "0.20.0", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
         "summary": `A month as a seven-column grid of day buttons. The chosen day is <code>aria-pressed</code>, today carries <code>aria-current="date"</code>, and days from the next month are quieter.`,
-        "html": `<div class="w-fit p-6 rounded-md bg-neutral-0 border border-neutral-2 space-y-4">
+        "html": `<div class="w-fit p-6 rounded-md bg-neutral-0 border border-transparent space-y-4">
   <div class="flex items-center justify-between gap-4">
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Previous month"><i class="icon ph-bold ph-caret-left size-8 p-2 -m-px"></i></button>
     <span class="text-lg font-semibold">March 2027</span>
@@ -1732,7 +1732,7 @@ ${CALENDAR_DAYS}
         "html": `<div class="inline-flex items-center gap-px" role="group" aria-label="Save options">
   <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span></button>
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-12 fg-neutral-1 cursor-pointer" popovertarget="doc-save-menu" aria-haspopup="menu" aria-label="More save options"><i class="icon ph-bold ph-caret-down size-8 p-2 -m-px"></i></button>
-  <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg">
+  <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
     <div class="flex flex-col gap-inset" role="menu" aria-label="More save options">
       <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save as copy</span></button>
       <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-file-arrow-down size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save and download</span></button>
@@ -1775,7 +1775,7 @@ ${CALENDAR_DAYS}
     {
         "slug": "color-picker", "since": "0.20.0", "name": "Colour picker", "icon": "ph-palette", "group": "Forms",
         "summary": "The platform colour input as the swatch, a row of presets that are pressed when chosen, and the hue and lightness as labelled sliders with their values printed.",
-        "html": `<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-0 border border-neutral-2" role="group" aria-labelledby="doc-colour-label">
+        "html": `<div class="flex flex-col gap-6 max-w-form p-6 rounded-md bg-neutral-0 border border-transparent" role="group" aria-labelledby="doc-colour-label">
   <div class="flex items-center gap-4">
     <input id="doc-colour" type="color" value="#3e63dd" class="size-8 p-0 shrink-0 rounded-sm border border-neutral-6 bg-neutral-1 cursor-pointer">
     <div class="flex flex-col gap-1"><label id="doc-colour-label" for="doc-colour" class="text-sm font-semibold">Accent colour</label><span class="text-sm fg-neutral-11 font-mono">#3e63dd</span></div>

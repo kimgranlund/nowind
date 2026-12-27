@@ -151,7 +151,7 @@ export const HEAD = `<!doctype html>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
 </head>
-<body class="bg-neutral-1 fg-neutral-12">
+<body class="bg-page fg-neutral-12">
 `;
 
 // The head script applies a saved light or dark choice before the page paints, and opts the site into cross-document
@@ -223,7 +223,7 @@ export function site_map(path) {
   }
   return `<dialog id="site-map" aria-labelledby="site-map-title" class="w-full h-dvh max-w-none max-h-none m-0 p-0 border-0 rounded-none bg-neutral-1 fg-neutral-12 overflow-hidden">
 <div class="flex flex-col h-full">
-  <div class="flex items-center justify-between gap-4 px-6 py-2 border-b-2 border-neutral-8">
+  <div class="flex items-center justify-between gap-4 px-6 py-2 border-b border-neutral-5">
     <div class="tier-content"><h2 id="site-map-title" class="text-lg font-semibold">Site map</h2></div>
     <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-neutral-12 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
@@ -240,8 +240,8 @@ export function site_map(path) {
 export function top(path) {
   let i, arrow, prev_a, next_a;
   const cur = section_of(path);
-  const band_on = "inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-1 text-base font-medium";
-  const band_off = "inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 hover:border-neutral-7 text-base font-medium transition-colors";
+  const band_on = "inline-flex items-center py-4 border-b-2 border-accent-1-7 no-underline fg-neutral-12 text-base font-medium";
+  const band_off = "inline-flex items-center py-4 border-b-2 border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 hover:border-neutral-6 text-base font-medium transition-colors";
   const secs = SECTIONS.map(([name, pages]) => `<a href="${rel(pages[0][0], path)}"${(name === cur ? CUR_SEC : "")} class="${(name === cur ? band_on : band_off)}">${name}</a>`).join("");
   const where = (cur ? `<span class="hidden sm:inline fg-neutral-11">${cur}</span><span class="hidden sm:inline fg-neutral-8">/</span><span class="truncate">${LABELS[path]}</span>` : "<span>Site map</span>");
   let step = "";
@@ -253,15 +253,15 @@ export function top(path) {
     step = `<span class="hidden sm:flex items-center gap-1">${prev_a}${next_a}</span>`;
   }
   return `<div class="sticky top-0 z-30">
-<header class="light bg-neutral-12 fg-neutral-1">
+<header class="bg-page fg-neutral-12">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-1 hover:fg-neutral-6 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-6">__VERSION__</span></a>
+    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-12 hover:fg-neutral-11 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">__VERSION__</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8">${secs}</nav>
-    <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-6 hover:fg-neutral-1 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
-    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-6 hover:fg-neutral-1 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
+    <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
+    <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-2 shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-transparent shadow-lg">
   <div class="flex flex-col gap-4">
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Theme</span>
@@ -281,7 +281,7 @@ export function top(path) {
   </div>
   </div>
 </div>
-<div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">
+<div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">
   <button type="button" commandfor="site-map" command="show-modal" aria-haspopup="dialog" class="inline-flex items-center gap-0.5 min-w-0 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base font-medium cursor-pointer transition-colors">${where}<span class="sr-only">, site map</span><i class="icon caret p-0.5" aria-hidden="true"></i></button>
   <button type="button" data-search-open aria-label="Search" class="inline-flex sm:hidden items-center justify-center ms-auto size-8 p-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-11 hover:fg-neutral-12 cursor-pointer transition-colors"><i class="icon ph ph-magnifying-glass"></i></button>
   <button type="button" data-search-open class="hidden sm:inline-flex items-center gap-1 grow min-w-0 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 fg-neutral-8 text-base font-medium cursor-text transition-colors"><i class="icon ph ph-magnifying-glass size-8 p-1.5 -ms-px -me-1"></i><span class="grow truncate text-start">Search pages, components and classes</span><kbd class="text-base font-medium">⌘+K</kbd></button>
@@ -293,7 +293,7 @@ ${site_map(path)}`;
 
 // The footer and the search script, for the page at site path.
 export function bottom(path) {
-  return `<footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t-2 border-neutral-8">
+  return `<footer class="flex flex-col md:flex-row md:items-center justify-between gap-1 px-6 py-6 border-t border-neutral-5">
   <span class="text-sm fg-neutral-11">Nowind __VERSION__. Every page here is built from Nowind utility classes only.</span>
   <span class="flex flex-wrap gap-3">
     <a href="${rel("docs/changelog.html", path)}" class="text-sm no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors">Changelog</a>
@@ -324,7 +324,7 @@ export function prev_next(path) {
             <span class="text-base font-semibold fg-accent-1-11 break-words max-w-full">${(TITLES[nxt] ?? LABELS[nxt])}</span>
           </a>`);
   }
-  return `<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3 py-8 border-t border-neutral-8">
+  return `<nav aria-label="Previous and next page" class="col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3 py-8 border-t border-neutral-5">
 ` + cells.join("\n") + "\n        </nav>\n";
 }
 
@@ -397,7 +397,7 @@ export function block(sid, label, ...parts) {
   const { attrs = "" } = typeof parts.at(-1) === "object" ? parts.pop() : {};
   const inner = parts.join("\n          ");
   const ident = (sid ? ` id="${sid}"` : "");
-  return `<section${ident}${attrs} class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+  return `<section${ident}${attrs} class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-5">
           <div class="col-span-12 md:col-span-3 flex flex-col gap-1">${label}</div>
           <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">
           ${inner}
@@ -458,7 +458,7 @@ export function guide() {
 <header class="light bg-neutral-12 fg-neutral-1">
   <div class="flex items-stretch gap-8 px-6">…wordmark, sections, search, each py-4…</div>
 </header>
-<div class="flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8 bg-neutral-1">…site map button, search, previous and next…</div>
+<div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">…site map button, search, previous and next…</div>
 </div>
 <div class="px-6">
 <main class="tier-product">
@@ -466,7 +466,7 @@ export function guide() {
 </main>
 </div>`), p("The band is as tall as its links: each is padded <code>py-4</code> around its text, so the band follows the base size and grows with the type from a phone to a wide screen. <code>scroll-pt-32</code> on <code>html</code> keeps a linked block clear of the band and the bar."), callout("note", "Keep one scroller: the page. Don't make <code>main</code> a scroll box; browsers paint very tall nested scrollers badly, and in-page links, find and the back button work against the window.")),
         section("grid", "The block", p("Every block hangs from a label column: its label in the first three of twelve columns, its content in the other nine. A component's example, a palette and a release in the changelog all have this one shape. Below 768px the label sits above the content."), code("block.html", "HTML", `
-<section class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-8">
+<section class="col-span-12 grid grid-cols-12 gap-x-3 gap-y-2 pt-4 pb-12 border-t border-neutral-5">
   <div class="col-span-12 md:col-span-3"><h2 class="text-xl font-bold font-display tracking-tight">Example</h2></div>
   <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">…</div>
 </section>`), table(["Width", "Sections", "Label"], [
@@ -510,10 +510,10 @@ export function radius_section() {
     }
   }
   const rows = find(gm).filter((x) => ((x["token"] ?? "").startsWith("--radius-") && x["token"].length <= 11)).map((x) => [`<code>rounded-${x["token"].slice(9)}</code>`, E(x["formula"]), E(x["use"])]);
-  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div popover class="rounded-md p-inset border border-neutral-2 …">
+  return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div popover class="rounded-md p-inset border border-transparent … bg-neutral-0">
   <a class="rounded-sm …">Rename</a>   <!-- concentric: md − inset − border = sm -->
 </div>
-<div class="rounded-lg p-4 border border-neutral-2">
+<div class="rounded-lg p-4 border border-transparent bg-neutral-0">
   <div class="rounded-inner …">…</div>   <!-- any other padding -->
 </div>`));
 }
@@ -723,7 +723,7 @@ ${cols}
           </div>`;
   const frame_diagram = `<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: an inverse band with the sections, a bar with the site map and search under a heavy rule, then blocks with a label column of three and content of nine">
             <div class="flex items-center px-4 py-3 bg-neutral-12 fg-neutral-1 text-sm font-semibold">band · sections · search</div>
-            <div class="px-4 py-3 border-b-2 border-neutral-8 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
+            <div class="px-4 py-3 border-b border-neutral-5 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
             <div class="grid grid-cols-12 border-b border-neutral-3">
               <div class="col-span-3 p-4 text-sm font-semibold">label · 3</div>
               <div class="col-span-9 p-4 text-sm font-semibold fg-neutral-11">content · 9</div>
@@ -744,10 +744,10 @@ ${cols}
         ["Section link", "<code>h-header border-b-2 fg-neutral-6 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-1</code>"],
         ["Site map", "A <code>popovertarget</code> button naming the section and page; the popover <code>anchor-bottom max-w-measure max-h-below-header overflow-y-auto</code>"],
         ["Search field", "A button that looks like a field: <code>grow max-w-form h-8 ps-1 pe-4 border bg-neutral-2 cursor-text</code> with <code>data-search-open</code>"],
-        ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b-2 border-neutral-8</code>; previous and next <code>size-8 p-0 border</code>"],
+        ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b border-neutral-5</code>; previous and next <code>size-8 p-0 border</code>"],
         ["Main grid", "<code>tier-product px-6</code>, inner <code>grid grid-cols-12 gap-x-3</code>"],
         ["Page head", "<code>col-span-12 flex flex-col gap-1 pt-8 pb-12</code>; title <code>text-4xl font-extrabold font-display tracking-tight</code>"],
-        ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-3 pt-4 pb-12 border-t border-neutral-8</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
+        ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-3 pt-4 pb-12 border-t border-neutral-5</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
         ["Callout", "<code>flex gap-1 p-6 border-s-4 border-info-7 bg-info-3</code>"],
         ["Code block", "<code>figure</code> with <code>border bg-neutral-2</code>; <code>pre</code> with <code>p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums</code>"],
         ["Table", "Box <code>border</code>, no scrolling; <code>th</code> <code>px-4 py-3 text-sm font-semibold</code>; <code>td</code> <code>px-4 py-3 border-b break-words</code>, code in cells <code>whitespace-normal break-all</code>"],
@@ -1097,7 +1097,7 @@ ${h}
 </div>`).join("\n") + "\n</div>";
 }
 
-const _STAT = `<div class="p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1">
+const _STAT = `<div class="p-6 rounded-md bg-neutral-1 border border-transparent space-y-1">
     <span class="block text-sm fg-neutral-11">{label}</span>
     <span class="block text-3xl font-display font-extrabold tracking-tight tabular-nums">{value}</span>
   </div>`;
@@ -1150,7 +1150,7 @@ export const MATERIAL_DEMOS = {
     <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>holds raised parts</span></span>
   </div>
   <span class="relief-etched flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-2 fg-neutral-12 text-base"><span>relief-etched: a value shown in review</span></span>
-  <div class="relief-overlay p-4 rounded-md border border-neutral-2 bg-neutral-1 fg-neutral-12 text-sm">relief-overlay: a menu, popover or dialog body, above the page</div>
+  <div class="relief-overlay p-4 rounded-md border border-transparent bg-neutral-1 fg-neutral-12 text-sm">relief-overlay: a menu, popover or dialog body, above the page</div>
 </div>`,
     "glass": `<div data-glass-slider class="flex flex-col gap-4 p-12 rounded-md bg-neutral-3 fg-neutral-7 bg-dots bg-dots-md">
   <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Glass slider: drag it</span><span data-lens-label class="text-sm fg-neutral-11">Lens</span></div>

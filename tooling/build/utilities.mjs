@@ -234,6 +234,7 @@ add("bg-repeat-x", "background-repeat: repeat-x");
 add("bg-repeat-y", "background-repeat: repeat-y");
 add("bg-no-repeat", "background-repeat: no-repeat");
 add("lens", "--_lens: 1");
+add("bg-page", "background-color: var(--bg-page)");
 add("bg-dots", "background-image: radial-gradient(circle, currentColor var(--_dot, 1.5px), transparent calc(var(--_dot, 1.5px) + 0.75px)); background-size: var(--_dots, var(--space-sm)) var(--_dots, var(--space-sm)); background-position: center")
 for (const [n, gap, dot] of [["xs", "--space-2xs", "0.75px"], ["sm", "--space-xs", "1px"], ["md", "--space-sm", "1.5px"], ["lg", "--space-md", "2px"]]) add(`bg-dots-${n}`, `--_dots: var(${gap}); --_dot: ${dot}`);
 for (const s of ["cover", "contain", "auto"]) add(`bg-${s}`, `background-size: ${s}`);
@@ -251,7 +252,7 @@ for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `borde
 // levels, so rounded-md p-inset holds rounded-sm items concentrically, and likewise one step down anywhere. Each
 // rounded-* class also hands its children the radius that runs parallel inside its own padding and border (--_nest),
 // which rounded-inner reads for any other pairing. The reset sets --_inset and --_bw to 0 on every element, so they never leak from an ancestor.
-const nest = (cls, r) => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--_inset) - var(--_bw)))`);
+const nest = (cls, r, more = "") => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--_inset) - var(--_bw)))${more}`);
 nest("rounded-none", "0px");
 nest("rounded-2xs", "var(--radius-2xs)");
 nest("rounded-xs", "var(--radius-xs)");
@@ -259,7 +260,7 @@ nest("rounded-sm", "var(--radius-sm)");
 nest("rounded-md", "var(--radius-md)");
 nest("rounded-lg", "var(--radius-lg)");
 nest("rounded-xl", "var(--radius-xl)");
-nest("rounded-full", "9999px");
+nest("rounded-full", "9999px", "; corner-shape: round");
 // Numeric corners: rounded-4 is the control corner (rounded-sm), and each step a quarter of it, so rounded-3.5 and rounded-4.5 are the sm and lg controls' corners and follow --radius-units.
 for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
@@ -698,7 +699,7 @@ const DEFAULTS_CSS = [
 ].map((r) => "  " + r).join("\n");
 
 const reset = `@layer nowind.reset {
-  :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; }
+  :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); --_inset: 0px; --_bw: 0px; corner-shape: var(--corner-shape); }
   :where(hr) { block-size: 0; border-block-start-width: var(--border-width); color: inherit; }
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]), textarea, select) { border-width: var(--border-width); border-color: var(--border-weak); }
   :where(button, select, input) { white-space: nowrap; }
@@ -734,7 +735,7 @@ const reset = `@layer nowind.reset {
 
   :where(body) {
     min-block-size: 100dvh;
-    background: var(--bg);
+    background: var(--bg-page);
     color: var(--fg);
     font-family: var(--font-body);
     font-feature-settings: var(--font-body--font-feature-settings);
@@ -779,7 +780,7 @@ const reset = `@layer nowind.reset {
     transition: background-color var(--motion-duration) var(--motion-easing), border-color var(--motion-duration) var(--motion-easing);
   }
   :where(input[type="checkbox"]) { border-radius: calc(var(--mark-corner) * var(--_mark)); }
-  :where(input[type="radio"]) { border-radius: 50%; }
+  :where(input[type="radio"]) { border-radius: 50%; corner-shape: round; }
   :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--neutral-11); }
   :where(input[type="checkbox"], input[type="radio"])::before {
     content: "";
@@ -793,13 +794,13 @@ const reset = `@layer nowind.reset {
     clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   }
   :where(input[type="checkbox"]:indeterminate)::before { clip-path: inset(40% 10%); transform: scale(1); }
-  :where(input[type="radio"])::before { inline-size: calc(var(--_mark) * 0.4); block-size: calc(var(--_mark) * 0.4); border-radius: 50%; }
+  :where(input[type="radio"])::before { inline-size: calc(var(--_mark) * 0.4); block-size: calc(var(--_mark) * 0.4); border-radius: 50%; corner-shape: round; }
   :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--bg-inverse); border-color: var(--bg-inverse); }
   :where(input[type="checkbox"], input[type="radio"]):checked::before { transform: scale(1); }
 
   :where(input[type="checkbox"][role="switch"]) {
     inline-size: calc(2 * var(--_mark) - 4 * var(--border-width));
-    border-radius: 9999px;
+    border-radius: 9999px; corner-shape: round;
     place-content: center start;
     background: var(--component-strong);
   }
@@ -807,7 +808,7 @@ const reset = `@layer nowind.reset {
     inline-size: calc(var(--_mark) - 4 * var(--border-width));
     block-size: calc(var(--_mark) - 4 * var(--border-width));
     margin-inline-start: var(--border-width);
-    border-radius: 50%;
+    border-radius: 50%; corner-shape: round;
     clip-path: none;
     background: var(--bg);
     box-shadow: var(--shadow-xs);
@@ -830,9 +831,9 @@ const reset = `@layer nowind.reset {
     overflow-x: clip;
     cursor: pointer;
   }
-  :where(input[type="range"])::-webkit-slider-runnable-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
-  :where(input[type="range"])::-moz-range-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
-  :where(input[type="range"])::-moz-range-progress { block-size: var(--_track); border-radius: 9999px; background: var(--bg-inverse); }
+  :where(input[type="range"])::-webkit-slider-runnable-track { block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--component-strong); }
+  :where(input[type="range"])::-moz-range-track { block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--component-strong); }
+  :where(input[type="range"])::-moz-range-progress { block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--bg-inverse); }
   :where(input[type="range"])::-webkit-slider-thumb {
     appearance: none;
     inline-size: var(--_thumb);
@@ -840,7 +841,7 @@ const reset = `@layer nowind.reset {
     margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
     border: 0;
     border-image: linear-gradient(transparent calc(50% - var(--_track) / 2), var(--bg-inverse) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 0 1 / 0 0 0 100vw / 0 0 0 100vw;
-    border-radius: 50%;
+    border-radius: 50%; corner-shape: round;
     background: var(--bg);
     box-shadow: inset 0 0 0 var(--border-width) var(--border-strong), var(--shadow-xs);
   }
@@ -852,7 +853,7 @@ const reset = `@layer nowind.reset {
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     border: var(--border-width) solid var(--border-strong);
-    border-radius: 50%;
+    border-radius: 50%; corner-shape: round;
     background: var(--bg);
     box-shadow: var(--shadow-xs);
   }
@@ -864,23 +865,23 @@ const reset = `@layer nowind.reset {
   :where(input[type="file"]) { max-inline-size: 100%; color: var(--fg-weak); }
   :where(input[type="file"])::file-selector-button { font: inherit; font-weight: var(--title-sm--font-weight); color: var(--fg); min-block-size: var(--control-height); padding-inline: var(--control-padding); margin-inline-end: var(--gutter); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--neutral-a2); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }
   :where(input[type="file"])::file-selector-button:hover { background: var(--neutral-a3); }
-  :where(progress, meter) { appearance: none; display: inline-block; inline-size: 100%; block-size: calc(var(--space-3xs) * 2); border: 0; border-radius: 9999px; background: var(--component-strong); overflow: hidden; vertical-align: middle; }
+  :where(progress, meter) { appearance: none; display: inline-block; inline-size: 100%; block-size: calc(var(--space-3xs) * 2); border: 0; border-radius: 9999px; corner-shape: round; background: var(--component-strong); overflow: hidden; vertical-align: middle; }
   :where(input)::-webkit-calendar-picker-indicator { box-sizing: border-box; inline-size: var(--icon-box); block-size: var(--icon-box); margin: 0; padding: calc((var(--icon-box) - var(--icon-md)) / 2); opacity: 0.7; cursor: pointer; }
-  :where(progress)::-webkit-progress-bar { background: var(--component-strong); border-radius: 9999px; }
-  :where(progress)::-webkit-progress-value { background: var(--bg-inverse); border-radius: 9999px; transition: inline-size var(--motion-duration) var(--motion-easing); }
-  :where(progress)::-moz-progress-bar { background: var(--bg-inverse); border-radius: 9999px; }
+  :where(progress)::-webkit-progress-bar { background: var(--component-strong); border-radius: 9999px; corner-shape: round; }
+  :where(progress)::-webkit-progress-value { background: var(--bg-inverse); border-radius: 9999px; corner-shape: round; transition: inline-size var(--motion-duration) var(--motion-easing); }
+  :where(progress)::-moz-progress-bar { background: var(--bg-inverse); border-radius: 9999px; corner-shape: round; }
   :where(progress:indeterminate) { background: linear-gradient(var(--bg-inverse) 0 0) 0 / 33% 100% no-repeat var(--component-strong); animation: nw-progress 1.5s var(--ease-standard) infinite alternate; }
   :where(progress:indeterminate)::-webkit-progress-bar { background: transparent; }
   :where(progress:indeterminate)::-moz-progress-bar { background: transparent; }
   @keyframes nw-progress { to { background-position-x: 100%; } }
   @supports selector(::-webkit-meter-bar) { :where(meter) { background: none; } }
-  :where(meter)::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: 9999px; background: var(--component-strong); }
-  :where(meter)::-webkit-meter-optimum-value { background: var(--solid-success); border-radius: 9999px; }
-  :where(meter)::-webkit-meter-suboptimum-value { background: var(--solid-warning); border-radius: 9999px; }
-  :where(meter)::-webkit-meter-even-less-good-value { background: var(--solid-danger); border-radius: 9999px; }
-  :where(meter:-moz-meter-optimum)::-moz-meter-bar { background: var(--solid-success); border-radius: 9999px; }
-  :where(meter:-moz-meter-sub-optimum)::-moz-meter-bar { background: var(--solid-warning); border-radius: 9999px; }
-  :where(meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar { background: var(--solid-danger); border-radius: 9999px; }
+  :where(meter)::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: 9999px; corner-shape: round; background: var(--component-strong); }
+  :where(meter)::-webkit-meter-optimum-value { background: var(--solid-success); border-radius: 9999px; corner-shape: round; }
+  :where(meter)::-webkit-meter-suboptimum-value { background: var(--solid-warning); border-radius: 9999px; corner-shape: round; }
+  :where(meter)::-webkit-meter-even-less-good-value { background: var(--solid-danger); border-radius: 9999px; corner-shape: round; }
+  :where(meter:-moz-meter-optimum)::-moz-meter-bar { background: var(--solid-success); border-radius: 9999px; corner-shape: round; }
+  :where(meter:-moz-meter-sub-optimum)::-moz-meter-bar { background: var(--solid-warning); border-radius: 9999px; corner-shape: round; }
+  :where(meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar { background: var(--solid-danger); border-radius: 9999px; corner-shape: round; }
   :where(button, [role="button"], label[for], select, summary) { cursor: pointer; }
   :where(:disabled) { cursor: not-allowed; }
 
@@ -1001,7 +1002,7 @@ out.push("  .select-base { min-inline-size: 0; }");
 // place, so the focus ring goes round the handle, not the input; nothing clips it at the track's ends.
 out.push("  .range-pair { --_track: max(calc((var(--mark-md) - var(--range-track-cut)) / var(--range-track-parts)), var(--border-width)); }");
 out.push("  .range-pair::before, .range-pair::after, .range-pair > input { grid-area: 1 / 1; }");
-out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }");
+out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--component-strong); }");
 out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--bg-inverse); }");
 out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:disabled)::after { opacity: 0.5; }");
 out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");

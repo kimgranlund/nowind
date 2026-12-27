@@ -23,7 +23,8 @@
   --tier-content-text: 2px;
   --tier-brand-text: 4px;
   --radius-units: 4;
-  --corner-factor: 1;
+  --corner-factor: 1.57;
+  --corner-shape: superellipse(1.75);
   --container-max: 1280px;
   --container-wide: 1600px;
   --max-w-text: 68ch;
@@ -137,4 +138,11 @@
   --shell-command-height: 600px;
   --shell-measure: calc(var(--shell-measure-factor) * var(--F));
   --shell-dock-width: calc(var(--shell-sidebar-width) + var(--shell-measure) + 2 * var(--page-margin));
+}
+
+@supports not (corner-shape: round) {
+  :root {
+    --radius-units: 1.75;
+    --corner-factor: 1;
+  }
 }

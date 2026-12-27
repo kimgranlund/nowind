@@ -131,7 +131,7 @@
     ],
     "variants": {
       "size": {
-        "md": "p-6 rounded-md bg-neutral-0 border border-neutral-2",
+        "md": "p-6 rounded-md bg-neutral-0 border border-transparent",
         "headline": "ps-4 border-s-2 border-neutral-6"
       }
     }

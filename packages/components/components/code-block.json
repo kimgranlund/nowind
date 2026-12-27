@@ -23,7 +23,7 @@
   "root": {
     "part": "root",
     "element": "figure",
-    "class": "flex flex-col rounded-md bg-neutral-1 border border-neutral-2 overflow-hidden max-w-form",
+    "class": "flex flex-col rounded-md bg-neutral-1 border border-transparent overflow-hidden max-w-form",
     "children": [
       {
         "part": "caption",

@@ -23,7 +23,7 @@
   "root": {
     "part": "root",
     "element": "nav",
-    "class": "flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2",
+    "class": "flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-transparent",
     "attrs": {
       "aria-label": "{label}"
     },
