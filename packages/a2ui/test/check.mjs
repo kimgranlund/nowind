@@ -18,6 +18,8 @@ export function check(root, { until } = {}) {
 
 // Each break: a name, the file it changes, the change, and the name of the test it fails.
 export const BREAKS = [
+  ["range handles that cross", "packages/a2ui/src/a2ui.js", (s) => s.replace("low.value = high.value;", ";"), "a range slider's handle stops at the other, and the fill and the values follow"],
+  ["range handles stuck at an end", "packages/a2ui/src/a2ui.js", (s) => s.replace("(lo > 50 ? low : high)", "low"), "a range slider's handles at one end can be parted: the one with room lies on top"],
   ["palette key that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('o === next);\n    this.#active(wrap);', "o === next);"), "a palette's field names the result Down moves to"],
   ["palette naming a result its filter hides", "packages/a2ui/src/a2ui.js", (s) => s.replace('find((o) => !o.hidden && o.getAttribute("aria-selected")', 'find((o) => o.getAttribute("aria-selected")'), "a palette's field names no result its filter hides, and names it again when it shows"],
   ["palette click that leaves the old active result named", "packages/a2ui/src/a2ui.js", (s) => s.replace('?.behaviour === "palette") this.#active(wrap);', '?.behaviour === "palette") ;'), "a palette's field names the result clicked"],
