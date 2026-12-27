@@ -898,18 +898,18 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "avatar", "since": "0.6.0", "name": "Avatar and group", "icon": "ph-user-circle", "group": "Data display",
         "summary": "Initials on an accent solid, one control height square; a group overlaps them.",
         "html": `<div class="flex items-center">
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none">AL</span>
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast text-sm font-medium -ms-2 leading-none">GH</span>
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast text-sm font-medium -ms-2 leading-none">KJ</span>
-  <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 text-sm font-medium -ms-2 leading-none">+5</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none">AL</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast text-sm font-medium -ms-2 leading-none">GH</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-3-9 fg-accent-3-contrast text-sm font-medium -ms-2 leading-none">KJ</span>
+  <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-4 fg-neutral-11 text-sm font-medium -ms-2 leading-none">+5</span>
 </div>`,
         "examples": [
             {"id": "picture", "label": "Picture",
-             "summary": `The picture sits over the initials, so they show while it loads and when it can't. Its <code>alt</code> is empty: the initials already say who it is.`,
+             "summary": `The picture sits over the initials, so they show while it loads. When it can't, the A2UI runtime's <code>controls()</code> takes the picture away (<code>data-fallback</code>), or some browsers would draw a broken image over them. Its <code>alt</code> is empty: the initials already say who it is.`,
              "html": `<div class="flex items-center gap-4">
   ${drawn("avatar", "picture")}
   ${drawn("avatar", "person")}
-</div>`},
+</div>` + "\n" + CONTROLS_SCRIPT},
         ],
         "use": ["A border in the page color separates overlapping avatars."],
         "avoid": ["More than five in a row; end with a count."],

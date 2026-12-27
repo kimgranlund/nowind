@@ -201,6 +201,13 @@ test("a toast's time stands still under the pointer, and a redraw doesn't start 
 test("a toast's close button closes it and sends nothing; its action sends and closes it", () => {
   const press = (i) => { const t = toast({ closable: true, actionLabel: "Undo", action: { name: "undo" } }); try { t.m.doc.querySelectorAll("[type=button]")[i].click(); return [t.there(), t.sent]; } finally { t.end(); } };
   same([press(1), press(0)], [[false, []], [false, ["undo"]]]);
+// Pictures over what they cover, on stand-ins: which are left once controls runs, and after one more fails.
+test("a picture that can't load is taken away, before controls ran or after", () => {
+  const on = {}, pics = [[true, 0], [true, 64], [false, 0]].map(([complete, naturalWidth]) => ({ complete, naturalWidth, there: true, matches: (s) => s === "img[data-fallback]", remove() { this.there = false; } }));
+  const left = () => pics.map((p) => p.there);
+  R.controls({ querySelectorAll: () => pics, addEventListener(t, f, capture) { if (t === "error" && capture) on.error = f; } });
+  const early = left(); on.error?.({ target: pics[2] });
+  same([early, left()], [[false, true, true], [false, true, false]]);
 });
 
 // ---- The WebMCP bridge ---------------------------------------------------------------------------------------------
