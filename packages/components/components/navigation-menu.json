@@ -157,8 +157,8 @@
                               },
                               {
                                 "part": "detail",
-                                "element": "p",
-                                "class": "text-sm fg-neutral-11",
+                                "element": "span",
+                                "class": "fg-neutral-11",
                                 "when": "item.detail",
                                 "text": "{item.detail}"
                               }
