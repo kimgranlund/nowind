@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.6 (2026-12-26)
+
+- **The playground's chats draw all of an answer's Markdown.** Tables, quotes, links, italics, struck text, rules, task lists, nested lists and all six headings had shown as typed or gone flat; code blocks in any language, and inside a list, draw too. Headings stay close to the text's size, an image is a link, and only web and mail addresses are links. The agent chat and the design studio share it.
+
 ## 1.6.5 (2026-12-24)
 
 - **Text field and Command palette tell a screen reader more.** A text field's help line is linked to its input, as its error already was, and a command palette's field names the active result as the arrow keys, the filter or a click move it (`aria-activedescendant`). In your own markup, give each result an id and name the active one.
