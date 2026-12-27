@@ -6,14 +6,14 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { checkContracts } from "../../../tooling/checks/contracts.mjs";
 
-export function check(root) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
-  if (existsSync(join(root, "packages", "components", "components"))) { try { errors.push(...checkContracts(root, { parts: ["trees"] })); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["trees"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
   return errors;
 }
 

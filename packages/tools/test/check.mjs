@@ -9,16 +9,13 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
-import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
-
-// QUICK leaves out the slow part, the nowind command's runs and its find module's (verdict in tooling/checks/breaks.mjs).
-export const QUICK = { commands: false };
+import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
 // What a child process that failed says: its error's line, not the command it ran.
 const thrown = (e) => /^\w*Error: .*/m.exec(String(e.stderr || ""))?.[0] || String(e.message).split("\n")[0];
 
-export function check(root, { commands = true } = {}) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   // The purge keeps every dist stylesheet whole when every class is used, and a page's purge keeps its rules.
   try {
     execFileSync("node", [join(root, "packages/tools/src/purge.mjs"), "--self-test"], { cwd: root, encoding: "utf8", stdio: "pipe" });
@@ -219,9 +216,31 @@ export function check(root, { commands = true } = {}) {
     const [src, copy] = [`packages/tools/src/${name}.mjs`, `packages/nowind-ui/dist/js/nowind.${name}.mjs`].map((f) => spawnSync(process.execPath, [join(root, f), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }));
     if (src.status !== copy.status || src.stdout !== copy.stdout) errors.push(`packages/nowind-ui/dist/js/nowind.${name}.mjs: doesn't print what packages/tools/src/${name}.mjs prints (${/^\w*Error: .*/m.exec(copy.stderr)?.[0] || `exit ${copy.status}, the source's ${src.status}`}). Fix: packages/tools/src/${name}.mjs or tooling/build/runtime.mjs, then npm run build.`);
   }
+  // A folder where the purge's stylesheet goes exits 2 with one line.
+  {
+    const r = spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/tools/src"), join(root, "packages/tools/fixtures/lint/good.html")], { encoding: "utf8" });
+    if (r.status !== 2 || r.stdout || !/^purge: .* is a folder, not a stylesheet.*\n$/.test(r.stderr)) errors.push(`packages/tools/src/purge.mjs: a folder named as the stylesheet exits ${r.status}, not 2 with one line. Fix: the command in packages/tools/src/purge.mjs.`);
+  }
+  // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
+  // package's files uses is kept.
+  {
+    const tmp = mkdtempSync(join(tmpdir(), "nowind-purge-"));
+    try {
+      const pkg = join(tmp, "node_modules", "pkg");
+      mkdirSync(pkg, { recursive: true });
+      writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "pkg", version: "1.0.0", main: "index.js" }));
+      writeFileSync(join(pkg, "index.js"), 'export const a = "block";\n');
+      writeFileSync(join(pkg, "page.html"), '<p class="truncate"></p>\n');
+      const out = join(tmp, "out.css");
+      execFileSync("node", [join(root, "packages", "tools", "src", "purge.mjs"), join(root, "packages", "core", "dist", "nowind.min.css"), "pkg", "--out", out], { cwd: tmp, encoding: "utf8", stdio: "pipe" });
+      if (!/\.truncate\b/.test(readFileSync(out, "utf8"))) errors.push("packages/tools/src/purge.mjs: a package named as content is read as its entry file alone, so a class its other files use is purged. Fix: resolve in purge.mjs, so a bare package name among the content is the package's folder.");
+    } catch (e) { errors.push(`packages/tools/src/purge.mjs: the purge couldn't read a package named as content (${e.message.split("\n")[0]}).`); }
+    finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
   // The nowind command, from its source and its shipped copy: lint and purge print and exit as the tools do, find says
-  // what each kind of name is, and a name nothing holds, a missing name and a missing command have their own exit codes.
-  if (commands) try {
+  // what each kind of name is, and a name nothing holds, a missing name and a missing command have their own exit codes. Last, since it is the slow part (collect
+  // in tooling/checks/breaks.mjs).
+  try {
     const run = (file, args) => spawnSync(process.execPath, [join(root, file), ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
     const same = (a, b) => a.status === b.status && a.stdout === b.stdout && a.stderr === b.stderr;
     for (const [cli, dir] of [["packages/tools/src/cli.mjs", "packages/tools/src/"], ["packages/nowind-ui/dist/js/nowind.cli.mjs", "packages/nowind-ui/dist/js/nowind."]]) {
@@ -281,29 +300,8 @@ export function check(root, { commands = true } = {}) {
       process.stdout.write(runInNewContext("(() => {" + text("purge.browser.mjs") + "\\nreturn (() => {" + text("find.mjs") + "\\nreturn find('btn', data).exact[0].is; })(); })()", { data }));`;
     const r = spawnSync(process.execPath, ["--input-type=module", "-e", bare], { cwd: root, encoding: "utf8" });
     if (r.stdout !== "recipe") errors.push(`packages/tools/src/find.mjs: doesn't run without Node (${/^\w*Error: .*/m.exec(r.stderr)?.[0] || `gives ${r.stdout}`}). Fix: packages/tools/src/find.mjs, which works on the data it is handed; reading files belongs in packages/tools/src/cli.mjs.`);
-  } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
+  } catch (e) {
     errors.push(`the nowind command couldn't be checked (${e.message.split("\n")[0]}). Fix: the file it reads: packages/core/src/names.lock.json, packages/core/generated/tokens.registry.json or packages/tools/src/.`);
-  }
-  // A folder where the purge's stylesheet goes exits 2 with one line.
-  {
-    const r = spawnSync(process.execPath, [join(root, "packages/tools/src/purge.mjs"), join(root, "packages/tools/src"), join(root, "packages/tools/fixtures/lint/good.html")], { encoding: "utf8" });
-    if (r.status !== 2 || r.stdout || !/^purge: .* is a folder, not a stylesheet.*\n$/.test(r.stderr)) errors.push(`packages/tools/src/purge.mjs: a folder named as the stylesheet exits ${r.status}, not 2 with one line. Fix: the command in packages/tools/src/purge.mjs.`);
-  }
-  // nowind-purge reads a package named as content as its folder, not its entry file alone: a class only another of the
-  // package's files uses is kept.
-  {
-    const tmp = mkdtempSync(join(tmpdir(), "nowind-purge-"));
-    try {
-      const pkg = join(tmp, "node_modules", "pkg");
-      mkdirSync(pkg, { recursive: true });
-      writeFileSync(join(pkg, "package.json"), JSON.stringify({ name: "pkg", version: "1.0.0", main: "index.js" }));
-      writeFileSync(join(pkg, "index.js"), 'export const a = "block";\n');
-      writeFileSync(join(pkg, "page.html"), '<p class="truncate"></p>\n');
-      const out = join(tmp, "out.css");
-      execFileSync("node", [join(root, "packages", "tools", "src", "purge.mjs"), join(root, "packages", "core", "dist", "nowind.min.css"), "pkg", "--out", out], { cwd: tmp, encoding: "utf8", stdio: "pipe" });
-      if (!/\.truncate\b/.test(readFileSync(out, "utf8"))) errors.push("packages/tools/src/purge.mjs: a package named as content is read as its entry file alone, so a class its other files use is purged. Fix: resolve in purge.mjs, so a bare package name among the content is the package's folder.");
-    } catch (e) { errors.push(`packages/tools/src/purge.mjs: the purge couldn't read a package named as content (${e.message.split("\n")[0]}).`); }
-    finally { rmSync(tmp, { recursive: true, force: true }); }
   }
   return errors;
 }
@@ -372,6 +370,6 @@ export const BREAKS = [
 ];
 
 export { CHECKERS };
-export const SUITE = { name: "tools", file: join(repo, "packages/tools/test/check.mjs"), check, BREAKS, CHECKERS, QUICK };
+export const SUITE = { name: "tools", file: join(repo, "packages/tools/test/check.mjs"), check, BREAKS, CHECKERS };
 
 if (isMain(import.meta.url)) await main(SUITE);

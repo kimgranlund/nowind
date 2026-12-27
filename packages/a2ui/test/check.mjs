@@ -8,10 +8,10 @@ import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
-export function check(root) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   {
     // A sortable table sorts its cells by what they say: durations by length, figures by size, so a queue sorted by
     // waiting time puts 2 h 40 min above 48 min.

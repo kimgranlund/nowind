@@ -1,13 +1,13 @@
 // The break harness every check suite shares (tooling/checks/repo.mjs, tooling/checks/apps.mjs and each
-// packages/<dir>/test/check.mjs). A suite exports check(root, options), which returns error strings, BREAKS, CHECKERS
-// and SUITE = { name, file, check, BREAKS, CHECKERS, QUICK? }, and calls main(SUITE) when it is run directly. A break is
+// packages/<dir>/test/check.mjs). A suite exports check(root, options), which returns error strings (collect), BREAKS, CHECKERS
+// and SUITE = { name, file, check, BREAKS, CHECKERS }, and calls main(SUITE) when it is run directly. A break is
 // [name, file | [[file, change], ...], change | null, expect, options?]: runBreak copies the repository, applies the
 // change, runs the suite's check on the copy, and passes when an error contains expect (a control, expect starting
 // with !, passes when none does).
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { dirname, join, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { tmpdir, availableParallelism } from "node:os";
 import { execFileSync, execFile } from "node:child_process";
 import { isOutput, allFiles } from "../build/build.mjs";
@@ -36,22 +36,34 @@ export const keyedFiles = (root) => allFiles(root);
 
 const targets = (b) => (Array.isArray(b[1]) ? b[1].map((e) => e[0]) : [b[1]]);
 
+// The list a suite's check adds its errors to. Under a break, until is the phrase the break expects: the check stops at
+// the first error that holds it, thrown as Found, since a break needs that one error and not the rest of the check. So a
+// check runs its slow part last. A catch that takes the Found for an error of its own stops at the error it adds.
+class Found extends Error {}
+export function collect(until) {
+  const errors = [];
+  if (!until) return errors;
+  let hit;
+  Object.defineProperty(errors, "push", { value: (...added) => {
+    Array.prototype.push.apply(errors, added);
+    hit ??= added.find((e) => e.includes(until));
+    if (hit) throw new Found(hit);
+    return errors.length;
+  } });
+  return errors;
+}
+
 // Whether a suite's check gives the error a break expects of the tree at root (or, for a control, doesn't), and the line
 // that says so.
 export function verdict(suite, root, name, expect, options = {}) {
   if (!expect) return { ok: false, line: `FAIL  self-test "${name}": it names no expected error, so any error would pass it` };
-  // The suite's slow part (QUICK turns it off) runs only when the rest didn't give the error: it only adds errors, and
-  // catches what it throws, so what is caught without it is caught with it. A control must be free of the error, so it runs everything.
-  if (suite.QUICK && !expect.startsWith("!")) {
-    const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));
-    if (hit) return { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` };
-  }
-  const errors = suite.check(root, options);
-  // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase.
+  // A control (expect starting with !) is a change the checks must accept: no error may contain the phrase, so all of it runs.
   if (expect.startsWith("!")) {
-    const hit = errors.find((e) => e.includes(expect.slice(1)));
+    const hit = suite.check(root, options).find((e) => e.includes(expect.slice(1)));
     return hit ? { ok: false, line: `FAIL  self-test control "${name}" was flagged: ${hit}` } : { ok: true, line: `PASS  self-test control "${name}" is accepted` };
   }
+  let errors;
+  try { errors = suite.check(root, { ...options, until: expect }); } catch (e) { if (!(e instanceof Found)) throw e; errors = [e.message]; }
   const hit = errors.find((e) => e.includes(expect));
   return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
 }
@@ -60,7 +72,9 @@ export function verdict(suite, root, name, expect, options = {}) {
 export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
   try {
-    cpSync(repo, tmp, { recursive: true, filter: (p) => p !== join(repo, ".git") && !p.startsWith(join(repo, ".git") + sep) });
+    // The sources, the built files and the installed links: what else .gitignore ignores (the review's output) can be large.
+    for (const f of allFiles(repo)) cpSync(join(repo, f), join(tmp, f));
+    if (existsSync(join(repo, "node_modules"))) cpSync(join(repo, "node_modules"), join(tmp, "node_modules"), { recursive: true });
     // A break may change several files: file is then a list of [file, change] pairs. A change that returns null
     // deletes the file, and applies only if the file was there; a new file's folder is made when the copy lacks it.
     for (const [f, change] of Array.isArray(file) ? file : [[file, mutate]]) {

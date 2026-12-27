@@ -7,14 +7,14 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { pageLint } from "../../tools/src/lint.mjs";
 import { join } from "node:path";
-import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
 
 // What @nowind-ui/a2ui (packages/a2ui/) ships from packages/a2ui/dist, and nowind-ui no longer does.
 const A2UI_FILES = [...["a2ui.js", "render.mjs", "chart-geometry.mjs", "schema.mjs", "icons.mjs", "bridge.js", "bridge.d.ts", "kernel.js", "kernel.d.ts", "nowind-surface.mjs", "a2ui.bundle.js", "a2ui.d.ts", "a2ui.bundle.d.ts"].map((n) => `js/${n}`),
   "nowind.catalog.json", "nowind.catalog.runtime.json", "manifests/components.manifest.json"];
 
-export function check(root) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   // nowind-ui (packages/nowind-ui), the easy install: its name, the exact repository URL provenance needs, every path it
   // exports, ships or runs, and none of the A2UI files; its version, folder and ranges are held with every package below.
   {

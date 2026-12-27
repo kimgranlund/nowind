@@ -12,16 +12,13 @@ import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { changeErrors } from "../release/changes.mjs";
 import { NAMES, nameErrors } from "./names.mjs";
-import { repo, CHECKERS, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
+import { repo, CHECKERS, collect, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
 
-// QUICK leaves out the slow part, the fresh build of section 4 (verdict in tooling/checks/breaks.mjs).
-export const QUICK = { fresh: false };
-
-export function check(root, { twice = false, fresh = true } = {}) {
+export function check(root, { twice = false, until } = {}) {
   // Every check reads the built files, so an unbuilt tree stops here.
   const built = builtErrors(root);
   if (built.length) return built;
-  const errors = [];
+  const errors = collect(until);
   // 0a. The stable names hold (README.md, Stability): no released class, variant, export, shipped file or command of the
   // stable packages disappears without a deprecation entry.
   errors.push(...nameErrors(root));
@@ -244,59 +241,6 @@ export function check(root, { twice = false, fresh = true } = {}) {
     }
   }
 
-  // 4. The build is deterministic and the tree is what it writes: the sources (sourceFiles) are copied into a fresh
-  // folder and built (with twice, into a second one too, and the two compared byte for byte); every built file in root
-  // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
-  // file the build writes matches an OUTPUTS pattern, and .gitignore lists every pattern.
-  {
-    const dirs = [];
-    const copy = () => {
-      const dir = mkdtempSync(join(tmpdir(), "nowind-check-"));
-      dirs.push(dir);
-      for (const f of sourceFiles(root)) cpSync(join(root, f), join(dir, f));
-      return dir;
-    };
-    try {
-      const built = [];
-      for (let k = 0; k < (!fresh ? 0 : twice ? 2 : 1); k++) {
-        const dir = copy();
-        try { build(dir); built.push(dir); } catch (e) { errors.push(`${e.message}. Fix: the script or the files it reads.`); break; }
-      }
-      if (fresh && built.length === dirs.length) {
-        const [a, b] = built;
-        const filesA = allFiles(a);
-        if (b) {
-          const filesB = new Set(allFiles(b));
-          for (const f of new Set([...filesA, ...filesB])) {
-            const same = filesA.includes(f) && filesB.has(f) && readFileSync(join(a, f)).equals(readFileSync(join(b, f)));
-            if (!same) errors.push(`${f}: is not deterministic: two fresh builds differ. Fix: make the script that writes it write the same bytes from the same sources (no time, randomness or file order).`);
-          }
-        }
-        const sources = new Set(sourceFiles(root));
-        for (const f of filesA) {
-          if (isOutput(f)) {
-            if (!existsSync(join(root, f))) errors.push(`${f}: missing. Fix: npm run build.`);
-            else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
-          } else if (!sources.has(f)) {
-            errors.push(`${f}: the build writes it, but no OUTPUTS pattern (tooling/build/build.mjs) covers it. Fix: add a pattern, and the line to .gitignore.`);
-          } else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) {
-            errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
-          }
-        }
-        const writes = new Set(filesA.filter(isOutput));
-        for (const f of allFiles(root).filter(isOutput)) if (!writes.has(f)) errors.push(`${f}: a built file the build no longer writes. Fix: delete it, then npm run build.`);
-      }
-    } catch (e) {   // an error like any other: thrown, it would hide what the rest found (QUICK)
-      errors.push(`the fresh build couldn't be compared with the tree (${e.message.split("\n")[0]}). Fix: npm run build, or the file it names.`);
-    } finally {
-      for (const d of dirs) {
-        try { rmSync(d, { recursive: true, force: true }); } catch (e) { errors.push(`a fresh build's folder can't be deleted (${e.message.split("\n")[0]}). Fix: the script that leaves a file or folder locked, then delete ${d}.`); }
-      }
-    }
-    const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
-    for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
-  }
-
   // The built files are blocked as well as detected: .claude/settings.json denies Claude Code an Edit of each OUTPUTS
   // pattern (a folder as its **), so an agent can't hand-edit one; a shell write is still caught by the build check (4).
   {
@@ -351,17 +295,15 @@ export function check(root, { twice = false, fresh = true } = {}) {
       if (missed.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key misses ${missed.length} file(s) (first: ${missed[0]}), so a change there can leave a stale pass. Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore, not a list of its own.`);
       if (extra.length) errors.push(`tooling/checks/breaks.mjs: the self-test's key holds ${extra.length} file(s) that are neither sources nor built files (first: ${extra[0]}). Fix: keyedFiles reads allFiles (tooling/build/build.mjs); what it skips goes in .gitignore.`);
     } catch (e) { errors.push(`tooling/checks/breaks.mjs: keyedFiles couldn't run (${e.message.split("\n")[0]}).`); }
-    // A break is tried without its suite's slow part, then with it (verdict), its own options kept in both, and a
-    // control with everything.
+    // A break's check stops at the error it expects (collect), a try around that error included, with the break's own
+    // options; an error it doesn't expect goes on, and a control runs everything.
     try {
-      const probe = `import { verdict } from ${JSON.stringify(join(root, "tooling/checks/breaks.mjs"))};
-        const runs = [], suite = { QUICK: { slow: false }, check: (root, { slow = true, own } = {}) => { runs.push([slow, own]); return slow ? ["quick", "slow"] : ["quick"]; } };
-        console.log(["quick", "slow", "none", "!slow", "!none"].map((want) => verdict(suite, "", "", want).ok).join(" "));
-        runs.length = 0; verdict(suite, "", "", "slow", { slow: true, own: 1 }); console.log(JSON.stringify(runs));`;
-      const [got, runs] = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim().split("\n");
-      if (runs !== "[[false,1],[true,1]]") errors.push(`tooling/checks/breaks.mjs: a break with options of its own runs its suite's check with ${runs}, not its options without the slow part, then with it. Fix: verdict.`);
-      if (got !== "true true false false true") errors.push(`tooling/checks/breaks.mjs: a break its suite's quick checks catch, one its slow part catches, one neither does, a control the slow part flags and a clean control pass as ${got}, not true true false false true. Fix: verdict.`);
-    } catch (e) { errors.push(`tooling/checks/breaks.mjs: verdict couldn't run (${e.message.split("\n")[0]}).`); }
+      const probe = `import { verdict, collect } from ${JSON.stringify(join(root, "tooling/checks/breaks.mjs"))};
+        let ran; const suite = { check: (root, { until, own } = {}) => { const errors = collect(until); ran = own || ""; ran += 1; errors.push("one"); ran += 2; try { errors.push("two"); } catch { errors.push("caught"); } ran += 3; return errors; } };
+        console.log(["one", "two", "none", "!two", "!none"].map((want) => verdict(suite, "", "", want, { own: "o" }).ok + ran).join(" "));`;
+      const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8", stdio: "pipe" }).trim();
+      if (got !== "trueo1 trueo12 falseo123 falseo123 trueo123") errors.push(`tooling/checks/breaks.mjs: a break its check's first error answers, one its second does inside a try, one none does, a control that is flagged and a clean one pass and run as ${got}, not trueo1 trueo12 falseo123 falseo123 trueo123. Fix: collect and verdict.`);
+    } catch (e) { errors.push(`tooling/checks/breaks.mjs: verdict couldn't run (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
     for (const { dir } of PACKAGES) for (const f of ["llms.txt", "agents.json"]) {
       const file = join(root, "packages", dir, f);
       if (existsSync(file) && /npx nowind\b/.test(readFileSync(file, "utf8"))) errors.push(`packages/${dir}/${f}: runs a command with a bare npx, which with nothing installed fetches whatever package has the command's name. Fix: npx -p <package>@<version> <command> in tooling/build/agents.mjs.`);
@@ -452,6 +394,60 @@ export function check(root, { twice = false, fresh = true } = {}) {
     }
     for (const { context } of rules.find((r) => r.type === "required_status_checks")?.parameters.required_status_checks || []) if (!jobs.has(context)) errors.push(`.github/rulesets/main.json: requires the check ${context}, which no workflow in .github/workflows runs on pull_request, so every PR waits for it forever. Fix: the job's id, or the ruleset.`);
   }
+
+  // 4. The build is deterministic and the tree is what it writes: the sources (sourceFiles) are copied into a fresh
+  // folder and built (with twice, into a second one too, and the two compared byte for byte); every built file in root
+  // matches the fresh build's, every source the build rewrites (a hand page's stamp) is already as it writes it, every
+  // file the build writes matches an OUTPUTS pattern, and .gitignore lists every pattern. Last, since it is the slow part (collect in
+  // tooling/checks/breaks.mjs).
+  {
+    const ignored = new Set((existsSync(join(root, ".gitignore")) ? readFileSync(join(root, ".gitignore"), "utf8") : "").split("\n").map((l) => l.trim()));
+    for (const p of OUTPUTS) if (!ignored.has(p)) errors.push(`${p}: an OUTPUTS pattern .gitignore doesn't list. Fix: add the line to .gitignore.`);
+    const dirs = [];
+    const copy = () => {
+      const dir = mkdtempSync(join(tmpdir(), "nowind-check-"));
+      dirs.push(dir);
+      for (const f of sourceFiles(root)) cpSync(join(root, f), join(dir, f));
+      return dir;
+    };
+    try {
+      const built = [];
+      for (let k = 0; k < (twice ? 2 : 1); k++) {
+        const dir = copy();
+        try { build(dir); built.push(dir); } catch (e) { errors.push(`${e.message}. Fix: the script or the files it reads.`); break; }
+      }
+      if (built.length === dirs.length) {
+        const [a, b] = built;
+        const filesA = allFiles(a);
+        if (b) {
+          const filesB = new Set(allFiles(b));
+          for (const f of new Set([...filesA, ...filesB])) {
+            const same = filesA.includes(f) && filesB.has(f) && readFileSync(join(a, f)).equals(readFileSync(join(b, f)));
+            if (!same) errors.push(`${f}: is not deterministic: two fresh builds differ. Fix: make the script that writes it write the same bytes from the same sources (no time, randomness or file order).`);
+          }
+        }
+        const sources = new Set(sourceFiles(root));
+        for (const f of filesA) {
+          if (isOutput(f)) {
+            if (!existsSync(join(root, f))) errors.push(`${f}: missing. Fix: npm run build.`);
+            else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
+          } else if (!sources.has(f)) {
+            errors.push(`${f}: the build writes it, but no OUTPUTS pattern (tooling/build/build.mjs) covers it. Fix: add a pattern, and the line to .gitignore.`);
+          } else if (!readFileSync(join(root, f)).equals(readFileSync(join(a, f)))) {
+            errors.push(`${f}: differs from what the build writes. Fix: edit its source or script, then npm run build.`);
+          }
+        }
+        const writes = new Set(filesA.filter(isOutput));
+        for (const f of allFiles(root).filter(isOutput)) if (!writes.has(f)) errors.push(`${f}: a built file the build no longer writes. Fix: delete it, then npm run build.`);
+      }
+    } catch (e) {
+      errors.push(`the fresh build couldn't be compared with the tree (${e.message.split("\n")[0]}). Fix: npm run build, or the file it names.`);
+    } finally {
+      for (const d of dirs) {
+        try { rmSync(d, { recursive: true, force: true }); } catch (e) { errors.push(`a fresh build's folder can't be deleted (${e.message.split("\n")[0]}). Fix: the script that leaves a file or folder locked, then delete ${d}.`); }
+      }
+    }
+  }
   return errors;
 }
 
@@ -529,7 +525,7 @@ export const BREAKS = [
   ["a lane gate that lets a token through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"deep", "a token or a manifest contract"', '"quick", "a token or a manifest contract"'), 'case "a token in a quick PR"'],
   ["a lane gate that reads a model's date as the sha", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+([0-9a-f]{7,40})$/", "/^pass\\b.*?\\b([0-9a-f]{7,40})\\b/"), 'case "a dated model, then the head\'s sha"'],
   ["a build check that can't read a built file", [["apps/docs/shared/search.json", () => null], ["apps/docs/shared/search.json/x", () => "x"]], null, "the fresh build couldn't be compared with the tree ("],
-  ["a self-test that drops a break's options", "tooling/checks/breaks.mjs", (s) => s.replace("{ ...options, ...suite.QUICK }", "suite.QUICK"), "a break with options of its own runs"],
+  ["a self-test that drops a break's options", "tooling/checks/breaks.mjs", (s) => s.replace("{ ...options, until: expect }", "{ until: expect }"), "a break its check's first error answers"],
   ["a lane gate that takes a hedged verdict", "tooling/checks/lane.mjs", (s) => s.replace("/^pass\\s+\\((?:claude-)?(?:fable|opus|sonnet|haiku)[\\w.-]*\\)\\s+(", "/^pass.*\\s("), 'case "a hedged verdict"'],
   ["a lane gate that lets a check through as quick", "tooling/checks/lane.mjs", (s) => s.replace('"standard", "a check"', '"quick", "a check"'), 'case "a check in a quick PR"'],
   ["a lane gate a PR can rewrite", ".github/workflows/lane.yml", (s) => s.replace("  pull_request_target:\n", "  pull_request:\n"), "doesn't run on pull_request_target"],
@@ -543,8 +539,8 @@ export const BREAKS = [
   ["a gates job that waits for another", ".github/workflows/ci.yml", (s) => s.replace("    timeout-minutes: 60\n", "    timeout-minutes: 60\n    needs: lint\n"), "the job gates has needs:"],
   ["another job before the gates", ".github/workflows/ci.yml", (s) => s.replace("jobs:\n", "jobs:\n\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n\n"), "!the required check"],
   ["a ruleset that stops requiring the gates", ".github/rulesets/main.json", (s) => { const j = JSON.parse(s), p = j.rules.find((r) => r.type === "required_status_checks").parameters; p.required_status_checks = p.required_status_checks.filter((c) => c.context !== "gates"); return JSON.stringify(j, null, 2) + "\n"; }, ".github/rulesets/main.json: doesn't require the check gates"],
-  ["a self-test that skips the slow part", "tooling/checks/breaks.mjs", (s) => s.replace("const errors = suite.check(root, options);", "const errors = suite.check(root, { ...options, ...suite.QUICK });"), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
-  ["a self-test that clears a control on the quick checks", "tooling/checks/breaks.mjs", (s) => s.replace('if (suite.QUICK && !expect.startsWith("!"))', "if (suite.QUICK)").replace("const hit = suite.check(root, { ...options, ...suite.QUICK }).find((e) => e.includes(expect));", 'const quick = suite.check(root, { ...options, ...suite.QUICK }), hit = expect.startsWith("!") ? !quick.some((e) => e.includes(expect.slice(1))) : quick.find((e) => e.includes(expect));'), "tooling/checks/breaks.mjs: a break its suite's quick checks catch"],
+  ["a self-test that runs a whole check for one error", "tooling/checks/breaks.mjs", (s) => s.replace("if (hit) throw new Found(hit);", ""), "a break its check's first error answers"],
+  ["a self-test that clears a flagged control", "tooling/checks/breaks.mjs", (s) => s.replace("e.includes(expect.slice(1))", "e.includes(expect)"), "a break its check's first error answers"],
   ["a changelog that collects entries again", "CHANGELOG.md", (s) => s.replace("\n## ", "\n## Unreleased\n\n- **New.** x\n\n## "), "CHANGELOG.md: has an Unreleased section"],
   ["a changelog entry that isn't a bullet", "changes/stray-entry.md", () => "## Added\n\nA thing.\n", "changes/stray-entry.md: line 1 isn't a changelog bullet"],
   ["an empty changelog entry", "changes/stray-entry.md", () => "\n", "changes/stray-entry.md: holds no entry"],
@@ -560,6 +556,6 @@ export const BREAKS = [
 ];
 
 export { CHECKERS };
-export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS, QUICK };
+export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS };
 
 if (isMain(import.meta.url)) await main(SUITE);

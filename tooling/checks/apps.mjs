@@ -9,10 +9,10 @@ import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import { validate } from "../../packages/components/lib/schema.mjs";
-import { repo, CHECKERS, isMain, main } from "./breaks.mjs";
+import { repo, CHECKERS, collect, isMain, main } from "./breaks.mjs";
 
-export function check(root) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   const rel = (p) => relative(root, p);
 
   // 0. A page's own stylesheet (data-page-css) names no Nowind class: its rules are unlayered, so they would beat the

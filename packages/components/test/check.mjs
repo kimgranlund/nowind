@@ -7,15 +7,15 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { repo, CHECKERS, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { checkContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
 
-export function check(root) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
-  if (existsSync(join(root, "packages", "components", "components"))) { try { errors.push(...checkContracts(root, { parts: ["contracts"] })); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
   // The inline icons (packages/components/icons/phosphor.json, from tooling/build/icons.mjs): an SVG for every icon the
   // contracts and trees can draw, and inlineIcons swapping a font icon for its SVG while keeping its size classes.
   {
