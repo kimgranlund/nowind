@@ -105,6 +105,7 @@ test("a password's key shows it, and hides it again", () => { const p = password
 test("a form being sent hides a password that shows", () => { const p = password(); p.press(); same(p.send(), ["password", "false"]); });
 // Menus, on stand-ins read from what the contracts draw: enough of an element for the roles, the popovers and the focus.
 function drawn(id, props) {
+  globalThis.CSS = { escape: String };
   const doc = { activeElement: null, on: {}, addEventListener(t, f) { (this.on[t] ||= []).push(f); } }, all = [];
   class El {
     constructor(tag, attrs, parent) { Object.assign(this, { tag, attrs, parentElement: parent, ownerDocument: doc, text: "", open: false }); all.push(this); }
@@ -206,6 +207,23 @@ test("a toast that closed shows again when it is sent again, the same message as
 test("a toast's close button closes it and sends nothing; its action sends and closes it", () => {
   const press = (i) => { const t = toast({ closable: true, actionLabel: "Undo", action: { name: "undo" } }); try { t.m.doc.querySelectorAll("[type=button]")[i].click(); return [t.there(), t.sent]; } finally { t.end(); } };
   same([press(1), press(0)], [[false, []], [false, ["undo"]]]);
+});
+test("a toast is closed before its action is sent, so a redraw or the toast sent again finds it so", () => {
+  const press = (handle) => { const t = toast({ actionLabel: "Undo", action: { name: "undo" } }); Object.assign(t.s, { catalog, onAction: () => handle(t.s) }); try { t.m.doc.querySelectorAll("[type=button]")[0].click(); return t.m.doc.innerHTML; } finally { t.end(); } };
+  const again = press((s) => s.apply({ updateComponents: { surfaceId: "s", components: [{ id: "root", component: "Toast", message: "Restored" }] } }));
+  same([press((s) => s.draw()), /Restored/.test(again)], ["", true]);
+});
+test("a toast with 0 seconds stays beside one that closes", () => {
+  const t = toast({ seconds: 0 }), all = t.m.doc.querySelectorAll, gone = [];
+  const other = { closest: () => ({ dataset: { a2uiNode: "b" } }), matches: () => false, remove() { gone.push("b"); } };
+  t.m.doc.querySelectorAll = (s) => [...all(s), ...(s === "[data-seconds]" && !gone.length ? [other] : [])];
+  t.s.nodes.set("b", { id: "b", component: "Toast", seconds: 5 });
+  try { t.s.draw(); t.after(6); same([t.there(), gone, t.s._clock], [true, ["b"], null]); } finally { t.end(); }
+});
+test("a deleted surface stops its toasts' clock", () => {
+  const t = toast({ seconds: 5 }), ran = Boolean(t.s._clock);
+  t.m.doc.querySelectorAll = () => (t.m.doc.innerHTML ? [t.box] : []);
+  try { t.s.catalog = catalog; t.s.apply({ deleteSurface: { surfaceId: "s" } }); same([ran, t.s._clock], [true, null]); } finally { t.end(); }
 });
 // A range slider's two inputs on stand-ins, and what each move leaves: the values, the fill and what is printed.
 function range(low, high, out = []) {

@@ -35,7 +35,7 @@
     },
     "seconds": {
       "type": "number",
-      "description": "How long it stays, in seconds (5 to 10). The time stops while the pointer or the focus is on it. Leave it out and it stays; an error should."
+      "description": "How long it stays, in seconds (5 to 10). The time stops while the pointer or the focus is on it or on another toast with a time. Leave it out, or 0, and it stays; an error should."
     },
     "closable": {
       "type": "boolean",

@@ -273,7 +273,7 @@ export class Surface {
     this._toasts = new Map();  // a toast's id: the seconds it has left, 0 once closed; beside the nodes, which the bridge hands out as they were sent
     this.data = {};
     controls(el);  // first, so a bound option's mark (#pick, below) has the last word over a toolbar toggle's flip
-    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#press(e); this.#shut(e); this.#sent(e); });
+    el.addEventListener("click", (e) => { this.#tab(e); this.#step(e); this.#untag(e); this.#day(e); this.#pick(e); this.#sort(e); this.#copy(e); this.#shut(e); this.#sent(e); });
     el.addEventListener("submit", (e) => e.preventDefault());  // a composer's form sends through its action, never a page load
     el.addEventListener("keydown", (e) => { this.#tabKey(e); this.#tag(e); this.#otpKey(e); this.#enter(e); this.#paletteKey(e); });
     el.addEventListener("input", (e) => this.#filter(e.target.closest?.("[data-a2ui-node]")));
@@ -289,7 +289,7 @@ export class Surface {
     validate(message, this.catalog.$defs.Message, "message", errors, "", this.catalog);
     if (errors.length) return this.onError(errors);
     if (message.createSurface) { this.id = message.createSurface.surfaceId; this.nodes.clear(); this._toasts.clear(); this.data = {}; }
-    else if (message.deleteSurface) { this.nodes.clear(); this._toasts.clear(); this.data = {}; this.el.innerHTML = ""; return; }
+    else if (message.deleteSurface) { this.nodes.clear(); this._toasts.clear(); this.data = {}; this.el.innerHTML = ""; this.#toasts(); return; }
     else if (message.updateComponents) {
       for (const node of message.updateComponents.components) {
         const schema = this.catalog.components[node.component];
@@ -336,7 +336,6 @@ export class Surface {
   }
 
   draw() {
-    this.#toasts();
     if (this.nodes.size && !this.nodes.has("root")) this.onError([`surface ${this.id}: no component has id root, so nothing is drawn`]);
     const html = this.#html("root");
     this.el.innerHTML = this.icons ? inlineIcons(html, this.icons) : html;
@@ -367,6 +366,7 @@ export class Surface {
       this.#compose(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
       this.#filter(this.el.querySelector(`[data-a2ui-node="${CSS.escape(id)}"]`));
     }
+    this.#toasts();
   }
 
   // Composer (behaviour: composer): Dictate shows while the box is empty, Send once something is typed.
@@ -606,28 +606,38 @@ export class Surface {
     this.#active(wrap);
     next.scrollIntoView({ block: "nearest" });
   }
-  // Toasts: one with seconds closes by itself, its time standing still while the pointer or the focus is on any of them or
-  // the page is hidden; its close button and its action close it at once. A redraw keeps the time; sending the toast again starts it over.
+  // Toasts: one with seconds (more than 0) closes by itself, its time standing still while the pointer or the focus is on any
+  // of them or the page is hidden; its close button and its action close it at once. A redraw keeps the time; sending the
+  // toast again starts it over. The clock runs only while a toast it would close is drawn.
   #toasts() {
-    const timed = [...this.nodes.values()].filter((n) => this._toasts.get(n.id) !== 0 && Number(this.resolve(n.seconds)) > 0 && this.contracts[n.component]?.id === "toast");
-    if (!timed.length) { clearInterval(this._clock); this._clock = null; return; }
+    if (!this.#timed().length) { clearInterval(this._clock); this._clock = null; return; }
     this._clock ||= setInterval(() => this.#tick(), 250);
   }
-  #tick() {
-    const drawn = [...this.el.querySelectorAll("[data-seconds]")];
-    if (this.el.ownerDocument.hidden || drawn.some((t) => t.matches(":hover, :focus-within"))) return;
-    for (const t of drawn) {
-      const node = this.nodes.get(t.closest("[data-a2ui-node]")?.dataset.a2uiNode);
-      if (!node) continue;
-      const left = Math.max(0, (this._toasts.get(node.id) ?? Number(t.dataset.seconds)) - 0.25);
-      this._toasts.set(node.id, left);
-      if (left === 0) this.#close(node, t);
-    }
+  #toast(el) {
+    const node = this.nodes.get(el?.closest("[data-a2ui-node]")?.dataset.a2uiNode);
+    return this.contracts[node?.component]?.id === "toast" ? node : undefined;
   }
-  #close(node, toast) { this._toasts.set(node.id, 0); toast.remove(); this.#toasts(); }
+  #timed() {
+    return [...this.el.querySelectorAll("[data-seconds]")].map((toast) => ({ toast, node: this.#toast(toast) }))
+      .filter(({ node }) => node && this._toasts.get(node.id) !== 0 && Number(this.resolve(node.seconds)) > 0);
+  }
+  #tick() {
+    const timed = this.#timed();
+    if (this.el.ownerDocument.hidden || timed.some(({ toast: t }) => t.matches(":hover, :focus-within"))) return;
+    for (const { toast, node } of timed) {
+      const left = Math.max(0, (this._toasts.get(node.id) ?? Number(this.resolve(node.seconds))) - 0.25);
+      this._toasts.set(node.id, left);
+      if (left === 0) toast.remove();
+    }
+    this.#toasts();
+  }
+  // A press on a toast's button: the toast is closed before its action is sent, so an app that redraws or sends the toast
+  // again while it handles the action finds it so; the element goes once the action is sent.
   #shut(e) {
-    const toast = e.target.closest?.("button") && e.target.closest("[role=status], [role=alert]"), node = toast && this.nodes.get(toast.closest("[data-a2ui-node]")?.dataset.a2uiNode);
-    if (this.contracts[node?.component]?.id === "toast") this.#close(node, toast);
+    const toast = e.target.closest?.("button") && e.target.closest("[role=status], [role=alert]"), node = this.#toast(toast);
+    if (node) this._toasts.set(node.id, 0);
+    this.#press(e);
+    if (node) { toast.remove(); this.#toasts(); }
   }
   // A menu's checkable items: what controls() just changed goes back to the options, so a redraw keeps it.
   #checked(e) {
