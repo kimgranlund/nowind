@@ -1,7 +1,7 @@
 // The break harness every check suite shares (tooling/checks/repo.mjs, tooling/checks/apps.mjs and each
 // packages/<dir>/test/check.mjs). A suite exports check(root, options), which returns error strings (collect), BREAKS, CHECKERS
 // and SUITE = { name, file, check, BREAKS, CHECKERS }, and calls main(SUITE) when it is run directly. A break is
-// [name, file | [[file, change], ...], change | null, expect, options?]: runBreak copies the repository, applies the
+// [name, file | [[file, change], ...], change | null, expect, options?]: runBreak copies the sources, the built files and node_modules, applies the
 // change, runs the suite's check on the copy, and passes when an error contains expect (a control, expect starting
 // with !, passes when none does).
 import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, realpathSync } from "node:fs";
@@ -81,7 +81,7 @@ export function verdict(suite, root, name, expect, options = {}) {
   return hit ? { ok: true, line: `PASS  self-test "${name}" is caught: ${hit}` } : { ok: false, line: `FAIL  self-test "${name}" was not caught by "${expect}"${errors.length ? `, only: ${errors[0].slice(0, 160)}` : ""}` };
 }
 
-// One break in a copy of the repository: whether the suite's check caught it, and the line that says so.
+// One break in a copy of the sources, the built files and node_modules: whether the suite's check caught it, and the line that says so.
 export function runBreak(suite, [name, file, mutate, expect, options = {}]) {
   const tmp = mkdtempSync(join(tmpdir(), "nowind-selftest-"));
   try {
