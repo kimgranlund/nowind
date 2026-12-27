@@ -441,7 +441,7 @@ export const COMPONENTS = [
 <template id="toast">
   <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
     <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
-    <span class="text-base fg-neutral-1"></span>
+    <span class="text-base fg-neutral-1">Link copied</span>
     <button type="button" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11" aria-label="Close"><i class="icon ph-bold ph-x p-0.5"></i></button>
   </li>
 </template>
