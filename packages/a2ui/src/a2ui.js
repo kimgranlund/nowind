@@ -196,7 +196,7 @@ function reveal(key, on) {
   key.setAttribute("aria-pressed", String(on));
 }
 // A range slider's handles never cross: the one that moved stops at the other, and the fill and the printed values follow.
-// Where both sit past the middle the lower one lies on top, or at the end neither could be moved.
+// Past the middle the lower one lies on top, before it the higher one, or where both sit at an end neither could be moved.
 function between(pair, moved) {
   const [low, high] = pair.querySelectorAll("input[type=range]");
   if (!low || !high) return;
@@ -205,7 +205,8 @@ function between(pair, moved) {
   const min = +(low.min || 0), max = +(low.max || 100), at = (v) => (max > min ? ((v - min) / (max - min)) * 100 : 0), lo = at(+low.value);
   pair.style.setProperty("--lo", `${lo}%`);
   pair.style.setProperty("--span", `${at(+high.value) - lo}%`);
-  low.style.zIndex = lo > 50 ? "3" : "";
+  (lo > 50 ? low : high).style.zIndex = "3";
+  (lo > 50 ? high : low).style.zIndex = "";
   const group = pair.closest("[role=group]"), unit = pair.dataset.unit ?? "";
   for (const [key, input] of [["low", low], ["high", high]]) { const text = group?.querySelector(`[data-${key}]`); if (text) text.textContent = unit + input.value; }
 }
