@@ -89,31 +89,16 @@
     else showJump(true);
   };
 
-  const md = (text) => {
-    const out = [];
-    const parts = text.split(/```(\w*)\n([\s\S]*?)(?:```|$)/);
-    for (let i = 0; i < parts.length; i += 3) {
-      const prose = parts[i];
-      for (const block of prose.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean)) {
-        const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code class="text-sm font-mono tabular-nums">$1</code>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-        // A block may hold a lead line and a list under it: each run of list lines is a list, the rest a paragraph.
-        const runs = [];
-        for (const line of block.split("\n")) {
-          const kind = /^\s*[-*] /.test(line) ? "ul" : /^\s*\d+\. /.test(line) ? "ol" : /^#{1,4} /.test(line) ? "h" : "p";
-          if (runs.at(-1)?.kind === kind && kind !== "h") runs.at(-1).lines.push(line); else runs.push({ kind, lines: [line] });
-        }
-        for (const { kind, lines } of runs) {
-          if (kind === "ul") out.push(`<ul class="flex flex-col gap-1 ps-6 list-disc text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`);
-          else if (kind === "ol") out.push(`<ol class="flex flex-col gap-1 ps-6 list-decimal text-base">${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\. /, ""))}</li>`).join("")}</ol>`);
-          else if (kind === "h") out.push(`<p class="text-base font-semibold">${inline(lines[0].replace(/^#+ /, ""))}</p>`);
-          else out.push(`<p class="text-base">${inline(lines.join("\n")).replace(/\n/g, "<br>")}</p>`);
-        }
-      }
-      if (parts[i + 2] !== undefined) {
-        out.push(`<figure class="flex flex-col rounded-md bg-neutral-2 border border-neutral-2 overflow-hidden"><figcaption class="flex items-center justify-between gap-4 ps-4 pe-3 py-1 border-b border-neutral-2"><span class="text-sm font-mono fg-neutral-11">${esc(parts[i + 1] || "code")}</span><button type="button" data-copy class="${GHOST}" aria-label="Copy code"><i class="icon ph ph-copy"></i></button></figcaption><pre class="px-4 py-3 overflow-x-auto"><code class="text-sm font-mono">${esc(parts[i + 2].replace(/\n$/, ""))}</code></pre></figure>`);
-      }
-    }
-    return out.join("");
+  // The agent's words are Markdown, drawn by markdown.js into a prose box whose blocks, headings and table cells sit closer than a page's.
+  let md;
+  const PROSE = 'class="prose text-base max-w-text" style="--flow-gap:var(--space-xs);--prose-heading-gap:var(--space-md);--cell-padding:var(--space-xs)"';
+  // The words of a text as a status line says them: no marks, and a code block by name.
+  const spoken = (text) => {
+    const { content } = Object.assign(document.createElement("template"), { innerHTML: md(text) });
+    content.querySelectorAll("figure").forEach((f) => f.replaceWith(" code "));
+    content.querySelectorAll("br").forEach((b) => b.replaceWith(" "));
+    content.querySelectorAll("p, h1, h2, h3, h4, h5, h6, ul, ol, li, th, td").forEach((b) => { b.prepend(" "); b.append(" "); });
+    return content.textContent.replace(/\s+/g, " ").trim();
   };
 
   const userBubble = (text, t = cur) => {
@@ -127,7 +112,7 @@
   const agentTurn = (t = cur) => {
     t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-4">
       ${session.presentation === "agent" ? '<div data-trace hidden></div>' : ""}
-      <div data-text class="flex flex-col gap-3 max-w-text"></div>
+      <div data-text ${PROSE}></div>
       <div data-notes class="flex flex-col gap-3 max-w-text" hidden></div>
       <div data-surfaces class="grid grid-cols-2 gap-4 w-full max-w-form" hidden></div>
       <div data-actions class="flex flex-wrap items-center gap-1" hidden>
@@ -409,7 +394,7 @@
       // One announcement per finished turn, for the thread on screen: its first words, or that it stopped. A failed
       // turn's alert speaks for itself.
       if (t === cur && !t.failed) {
-        const words = view.prose.trim().replace(/```[\s\S]*?(```|$)/g, " code ").replace(/[`*#]/g, "").replace(/\s+/g, " ");
+        const words = spoken(view.prose);
         announce(ctrl.signal.aborted ? `${session.labels.agent}: stopped.` : `${session.labels.agent}: ${words.length > 160 ? words.slice(0, 157) + "…" : words || "done."}`);
       }
       setStatus(t, t.failed ? "error" : "idle");
@@ -517,7 +502,7 @@
       if (m.role === "user") { userBubble(m.content.replace(/\n\n\[Canvas:[\s\S]*$/, ""), t); continue; }
       const blocks = m.content.split(/\n\n/), prose = blocks.filter((b) => !b.startsWith("[Drew surface")).join("\n\n");
       const drawn = document.querySelector("[data-canvas]") ? new Set(blocks.map((b) => b.match(/^\[Drew surface (.+)\]$/)?.[1]).filter(Boolean)) : [];
-      t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-3 max-w-text">${md(prose)}${[...drawn].map(drewLink).join("")}</div>`);
+      t.el.insertAdjacentHTML("beforeend", `<div role="article" aria-label="${esc(session.labels.agent)}" class="flex flex-col gap-3 max-w-text"><div ${PROSE}>${md(prose)}</div>${[...drawn].map(drewLink).join("")}</div>`);
     }
     if (!t.history.length) empty(t);
   };
@@ -553,6 +538,7 @@
   });
 
   (async () => {
+    ({ markdown: md } = await import(new URL("markdown.js", here)));
     session = await (await fetch(new URL(root.dataset.session, here))).json();
     contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
     attached = [...session.context.sources];
