@@ -91,6 +91,16 @@ function palette() {
 test("a palette's field names the result Down moves to", () => { const p = palette(); same([p.down(), p.down()], ["o0", "o1"]); });
 test("a palette's field names no result its filter hides, and names it again when it shows", () => { const p = palette(); p.down(); p.down(); same([p.type("one"), p.type("")], [null, "o1"]); });
 test("a palette's field names the result clicked", () => { const p = palette(); p.down(); p.down(); same(p.click(0), "o0"); });
+// A password's show key, on stand-ins: what a press and a form being sent leave the field's type and the key's state as.
+function password() {
+  const field = { type: "password" }, on = {}, attrs = { "aria-pressed": "false", "aria-controls": "p" };
+  const key = { ownerDocument: { getElementById: (id) => (id === "p" ? field : null) }, getAttribute: (k) => attrs[k] ?? null, setAttribute(k, v) { attrs[k] = v; }, closest: (s) => (s === "[data-reveal]" ? key : null) };
+  R.controls({ addEventListener(t, f) { (on[t] ||= []).push(f); } });
+  const fire = (t, target) => { for (const f of on[t]) f({ target }); return [field.type, attrs["aria-pressed"]]; };
+  return { press: () => fire("click", key), send: () => fire("submit", { querySelectorAll: () => [key] }) };
+}
+test("a password's key shows it, and hides it again", () => { const p = password(); same([p.press(), p.press()], [["text", "true"], ["password", "false"]]); });
+test("a form being sent hides a password that shows", () => { const p = password(); p.press(); same(p.send(), ["password", "false"]); });
 
 // ---- The WebMCP bridge ---------------------------------------------------------------------------------------------
 

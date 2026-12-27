@@ -1,0 +1,7 @@
+- **Password field, a new component.** A labelled password with a key that shows what was typed; the A2UI runtime's `controls()` runs the key and hides the password again when its form is sent.
+- **Sliders fill up to the thumb in Chrome, Edge and Safari**, as they already did in Firefox. A disabled slider fades.
+- **A progress bar with no value moves.** It showed an empty track; now part of it moves from end to end, still and faded with reduced motion.
+- **Avatar takes a picture**, over its initials, which show while it loads and when it can't.
+- **Accordions can open one at a time** (`group`), **a dialog can be an alert dialog** (`alert`), **a popover card can open on hover** (`hover`), and **a checkbox can show some of its choices are on** (`indeterminate`).
+- **`<mark>` and a select's option groups take the theme.** Marked text has the warning tint, and a group's name reads as a label.
+- **New examples:** tab links, grouped options, a Select all checkbox, a progress bar for an unknown time.

@@ -23,6 +23,10 @@
       "type": "children",
       "description": "What the open section shows.",
       "required": true
+    },
+    "group": {
+      "type": "string",
+      "description": "A name shared by accordions of which one is open at a time: opening one closes the others (the details' name)."
     }
   },
   "root": {
@@ -30,7 +34,8 @@
     "element": "details",
     "class": "group border-b border-neutral-2",
     "attrs": {
-      "open": "{open}"
+      "open": "{open}",
+      "name": "{group}"
     },
     "children": [
       {
@@ -71,7 +76,7 @@
   "a11y": {
     "role": "group (details)",
     "name": "Its title.",
-    "keyboard": "Enter or Space on the title opens and closes it."
+    "keyboard": "Enter or Space on the title opens and closes it. With a group, the open one of its others closes."
   },
   "alternatives": [
     {
@@ -87,6 +92,16 @@
         "open": true,
         "children": [
           "<p class=\"text-base fg-neutral-11\">No. Link one stylesheet; every class already exists.</p>"
+        ]
+      }
+    },
+    {
+      "id": "one-at-a-time",
+      "props": {
+        "title": "Does it work in a CMS?",
+        "group": "cx-faq",
+        "children": [
+          "<p class=\"text-base fg-neutral-11\">Yes. Any class works in any HTML.</p>"
         ]
       }
     }

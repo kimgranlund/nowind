@@ -8,7 +8,8 @@
   "a2ui": {
     "name": "CheckBox",
     "bind": {
-      "checked": "checked"
+      "checked": "checked",
+      "indeterminate": "indeterminate"
     }
   },
   "description": "A labelled on/off choice: a checkbox beside its label, or a switch at the end of a row. The reset draws both; the label wraps the input, so it needs no id.",
@@ -41,6 +42,11 @@
       "type": "boolean",
       "default": false,
       "description": "The label is for screen readers only (a checkbox in a table row, whose row says what it selects)."
+    },
+    "indeterminate": {
+      "type": "boolean",
+      "default": false,
+      "description": "Neither on nor off: some of the choices under it are on (a Select all). Only a checkbox shows it, and the first press clears it. HTML has no attribute for it, so the page sets the input's indeterminate property where data-indeterminate is; the A2UI runtime does it."
     }
   },
   "root": {
@@ -61,7 +67,8 @@
         "attrs": {
           "type": "checkbox",
           "checked": "{checked}",
-          "disabled": "{disabled}"
+          "disabled": "{disabled}",
+          "data-indeterminate": "{indeterminate}"
         }
       },
       {
@@ -99,6 +106,10 @@
     },
     "focus": {
       "trigger": ":focus-visible"
+    },
+    "mixed": {
+      "trigger": ":indeterminate",
+      "prop": "indeterminate"
     }
   },
   "events": {
@@ -123,6 +134,13 @@
         "label": "Email me about mentions",
         "kind": "switch",
         "checked": true
+      }
+    },
+    {
+      "id": "mixed",
+      "props": {
+        "label": "All notifications",
+        "indeterminate": true
       }
     }
   ],

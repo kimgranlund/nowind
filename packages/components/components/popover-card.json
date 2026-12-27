@@ -32,6 +32,11 @@
     "text": {
       "type": "string",
       "description": "A sentence about them."
+    },
+    "hover": {
+      "type": "boolean",
+      "default": false,
+      "description": "Also opens after a moment's hover or keyboard focus (interestfor), as a hover card. Where a browser lacks it, a press still opens it."
     }
   },
   "root": {
@@ -45,7 +50,8 @@
         "class": "inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-accent-1-12 font-medium underline cursor-pointer",
         "attrs": {
           "type": "button",
-          "popovertarget": "{id}"
+          "popovertarget": "{id}",
+          "interestfor": "{?hover:{id}:}"
         },
         "text": "{name}"
       },
@@ -111,7 +117,7 @@
   "a11y": {
     "role": "button and popover",
     "name": "The name.",
-    "keyboard": "Enter opens it; Escape closes it."
+    "keyboard": "Enter opens it, or focus with hover; Escape closes it."
   },
   "alternatives": [
     {
@@ -132,6 +138,17 @@
         "initials": "AL",
         "meta": "Analyst · London",
         "text": "Reviews the quarterly reports and owns the forecasting model."
+      }
+    },
+    {
+      "id": "hover",
+      "props": {
+        "id": "cx-person-hover",
+        "name": "Ada Lovelace",
+        "initials": "AL",
+        "meta": "Analyst · London",
+        "text": "Reviews the quarterly reports and owns the forecasting model.",
+        "hover": true
       }
     }
   ]

@@ -33,6 +33,11 @@
     "actions": {
       "type": "children",
       "description": "The dialog's actions (the Button that does the thing), drawn in its footer after a Cancel that closes it. Without them the footer holds one Close."
+    },
+    "alert": {
+      "type": "boolean",
+      "default": false,
+      "description": "It interrupts to confirm something that can't be undone (role alertdialog): screen readers read what it holds as it opens. Put Cancel first and name the action in its button."
     }
   },
   "root": {
@@ -63,7 +68,9 @@
         "class": "m-auto p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full",
         "attrs": {
           "id": "{id}",
-          "aria-labelledby": "{id}-title"
+          "aria-labelledby": "{id}-title",
+          "role": "{?alert:alertdialog:}",
+          "aria-describedby": "{?alert:{id}-content:}"
         },
         "children": [
           {
@@ -84,7 +91,10 @@
                 "part": "content",
                 "element": "div",
                 "class": "flex flex-col gap-4",
-                "slot": "children"
+                "slot": "children",
+                "attrs": {
+                  "id": "{id}-content"
+                }
               },
               {
                 "part": "actions",
@@ -130,7 +140,7 @@
   },
   "events": {},
   "a11y": {
-    "role": "dialog",
+    "role": "dialog, or alertdialog with alert",
     "name": "Its title (aria-labelledby).",
     "keyboard": "Escape closes it; focus moves in when it opens and back when it closes."
   },
@@ -157,6 +167,21 @@
         "actions": [
           "<button class=\"inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
         ]
+      }
+    },
+    {
+      "id": "alert",
+      "props": {
+        "id": "cx-dialog-alert",
+        "label": "Delete project…",
+        "title": "Delete project?",
+        "children": [
+          "<p class=\"text-base fg-neutral-11\">This removes the project for everyone.</p>"
+        ],
+        "actions": [
+          "<button class=\"inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer\" type=\"button\"><span>Delete</span></button>"
+        ],
+        "alert": true
       }
     }
   ],

@@ -812,7 +812,7 @@ const reset = `@layer nowind.reset {
     transform: translateX(calc(var(--_mark) - 4 * var(--border-width)));
     background: var(--on-solid-accent-1);
   }
-  :where(input[type="checkbox"], input[type="radio"]):disabled { opacity: 0.5; cursor: not-allowed; }
+  :where(input[type="checkbox"], input[type="radio"], input[type="range"]):disabled { opacity: 0.5; cursor: not-allowed; }
 
   :where(input[type="range"]) {
     --_mark: var(--mark-md);
@@ -822,6 +822,7 @@ const reset = `@layer nowind.reset {
     block-size: var(--_mark);
     margin: 0;
     background: transparent;
+    overflow-x: clip;
     cursor: pointer;
   }
   :where(input[type="range"])::-webkit-slider-runnable-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
@@ -832,11 +833,13 @@ const reset = `@layer nowind.reset {
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
-    border: var(--border-width) solid var(--border-strong);
+    border: 0;
+    border-image: linear-gradient(transparent calc(50% - var(--_track) / 2), var(--solid-accent-1) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 0 1 / 0 0 0 100vw / 0 0 0 100vw;
     border-radius: 50%;
     background: var(--bg);
-    box-shadow: var(--shadow-xs);
+    box-shadow: inset 0 0 0 var(--border-width) var(--border-strong), var(--shadow-xs);
   }
+  :where(input[type="range"]:dir(rtl))::-webkit-slider-thumb { border-image-slice: 0 1 0 0; border-image-width: 0 100vw 0 0; border-image-outset: 0 100vw 0 0; }
   :where(input[type="range"])::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: var(--_thumb);
@@ -859,6 +862,10 @@ const reset = `@layer nowind.reset {
   :where(progress)::-webkit-progress-bar { background: var(--component-strong); border-radius: 9999px; }
   :where(progress)::-webkit-progress-value { background: var(--solid-accent-1); border-radius: 9999px; transition: inline-size var(--motion-duration) var(--motion-easing); }
   :where(progress)::-moz-progress-bar { background: var(--solid-accent-1); border-radius: 9999px; }
+  :where(progress:indeterminate) { background: linear-gradient(var(--solid-accent-1) 0 0) 0 / 33% 100% no-repeat var(--component-strong); animation: nw-progress 1.5s var(--ease-standard) infinite alternate; }
+  :where(progress:indeterminate)::-webkit-progress-bar { background: transparent; }
+  :where(progress:indeterminate)::-moz-progress-bar { background: transparent; }
+  @keyframes nw-progress { to { background-position-x: 100%; } }
   @supports selector(::-webkit-meter-bar) { :where(meter) { background: none; } }
   :where(meter)::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: 9999px; background: var(--component-strong); }
   :where(meter)::-webkit-meter-optimum-value { background: var(--solid-success); border-radius: 9999px; }
@@ -895,6 +902,7 @@ const reset = `@layer nowind.reset {
 
   :where(dialog, [popover]) { color: inherit; font: inherit; }
   dialog::backdrop { background: var(--scrim); }
+  :where(mark) { background: var(--component-warning); color: inherit; }
   ::selection { background: var(--accent-1-a5); color: var(--fg); }
 
   @media (forced-colors: active) {
@@ -908,6 +916,7 @@ const reset = `@layer nowind.reset {
     :where(input[type="checkbox"][role="switch"]):checked::before { background: HighlightText; }
     :where(input[type="range"]) { forced-color-adjust: none; }
     :where(progress, meter) { forced-color-adjust: none; background: Canvas; outline: 1px solid CanvasText; }
+    :where(progress:indeterminate) { background: linear-gradient(Highlight 0 0) 0 / 33% 100% no-repeat Canvas; }
     :where(progress)::-webkit-progress-value { background: Highlight; }
     :where(progress)::-moz-progress-bar { background: Highlight; }
     :where(meter)::-webkit-meter-optimum-value, :where(meter)::-webkit-meter-suboptimum-value, :where(meter)::-webkit-meter-even-less-good-value { background: Highlight; }
@@ -915,11 +924,12 @@ const reset = `@layer nowind.reset {
     :where(input[type="file"])::file-selector-button { border-color: ButtonText; }
     :where(input[type="range"])::-webkit-slider-runnable-track { background: CanvasText; }
     :where(input[type="range"])::-moz-range-track { background: CanvasText; }
-    :where(input[type="range"])::-webkit-slider-thumb { background: Canvas; border-color: CanvasText; }
+    :where(input[type="range"])::-webkit-slider-thumb { background: Canvas; border: 1px solid CanvasText; border-image: none; box-shadow: none; }
     :where(input[type="range"])::-moz-range-thumb { background: Canvas; border-color: CanvasText; }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    :where(progress:indeterminate) { background-size: 100% 100%; opacity: 0.5; }
     :where(*, *::before, *::after) {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -972,6 +982,9 @@ out.push("  .select-base.h-7 { --_option-h: calc(var(--spacing) * 7); --_option-
 out.push("  .select-base.h-9 { --_option-h: calc(var(--spacing) * 9); --_option-r: calc(var(--radius-control) * 4.5 / 4); }");
 out.push("  .select-base:open::picker(select) { display: flex; flex-direction: column; gap: var(--inset); }");  // only while open: a display on the closed picker would show it
 out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); }");
+out.push("  .select-base optgroup { font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-medium); color: var(--fg-weak); }");
+out.push("  .select-base optgroup option { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-normal); }");
+out.push("  .select-base optgroup option:not(:disabled) { color: var(--fg); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
@@ -1362,7 +1375,7 @@ const manifest = {
     "No m-full / p-full: margin and padding percentages are of the width, not a full size.",
     "Margins and padding x/y use logical properties (margin-inline, padding-block).",
     "text-{size} also sets the matching line height, as Tailwind v4.",
-    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible; text fields (text-like inputs, textarea, select) get no ring and turn their border accent instead, with a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an accent bar on a component track, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
+    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible; text fields (text-like inputs, textarea, select) get no ring and turn their border accent instead, with a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an accent bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, kicker and type-role classes.",

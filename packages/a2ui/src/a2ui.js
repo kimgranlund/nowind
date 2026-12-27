@@ -29,7 +29,7 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
 }
 
 // Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
-// and toggles, and a resizable split's handle (drag it, or Left, Right, Home and End on it).
+// and toggles, a password's show key, and a resizable split's handle (drag it, or Left, Right, Home and End on it).
 const WIRED = new WeakSet();
 export function controls(el) {
   if (WIRED.has(el)) return;
@@ -37,7 +37,10 @@ export function controls(el) {
   el.addEventListener("click", (e) => {
     const b = e.target.closest?.("[role=toolbar] button[aria-pressed]");
     if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    const key = e.target.closest?.("[data-reveal]");
+    if (key) reveal(key, key.getAttribute("aria-pressed") !== "true");
   });
+  el.addEventListener("submit", (e) => { for (const key of e.target.querySelectorAll?.("[data-reveal]") ?? []) reveal(key, false); });
   el.addEventListener("keydown", (e) => {
     const bar = e.target.closest?.("[role=toolbar]");
     if (bar && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
@@ -68,6 +71,14 @@ export function controls(el) {
     h.addEventListener("pointerup", up);
     h.addEventListener("pointercancel", up);
   });
+}
+// A password's show key: pressed, its field (aria-controls) shows what was typed; a form being sent hides it again, so a
+// browser never saves the password as plain text.
+function reveal(key, on) {
+  const field = key.ownerDocument.getElementById(key.getAttribute("aria-controls"));
+  if (!field) return;
+  field.type = on ? "text" : "password";
+  key.setAttribute("aria-pressed", String(on));
 }
 function resize(h, to) {
   const min = +h.getAttribute("aria-valuemin") || 0, max = +(h.getAttribute("aria-valuemax") || 100);

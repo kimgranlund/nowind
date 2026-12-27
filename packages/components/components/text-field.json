@@ -337,6 +337,12 @@
     "name": "The label, by for and id.",
     "keyboard": "Typing edits; Tab moves on."
   },
+  "alternatives": [
+    {
+      "use": "password-field",
+      "when": "it is a password, so people can check what they typed"
+    }
+  ],
   "examples": [
     {
       "id": "name",
