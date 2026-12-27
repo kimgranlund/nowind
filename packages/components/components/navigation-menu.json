@@ -142,7 +142,7 @@
                           {
                             "part": "panel-link",
                             "element": "a",
-                            "class": "flex flex-col gap-2 px-4 py-3 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-3 current:fg-accent-1-11",
+                            "class": "flex flex-col gap-2 px-4 py-3 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-3 current:fg-accent-1-11",
                             "attrs": {
                               "href": "{item.href}",
                               "data-value": "{item.label}",
@@ -157,7 +157,7 @@
                               },
                               {
                                 "part": "detail",
-                                "element": "span",
+                                "element": "p",
                                 "class": "text-sm fg-neutral-11",
                                 "when": "item.detail",
                                 "text": "{item.detail}"
