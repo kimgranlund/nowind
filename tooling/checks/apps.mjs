@@ -206,6 +206,8 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   }
   // 10b. The chat feed's Markdown (apps/playground/agent-chat/markdown.js) draws each element as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
+  // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
+  errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
   // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
@@ -280,6 +282,9 @@ export const BREAKS = [
   ["update_ui data key sent back when empty", "apps/playground/playground-gateway.mjs", (s) => s.replace("if (!k || [", "if (["), "update_ui's shape check or merge is off"],
   ["update_ui data key merged as a path", "apps/playground/playground-gateway.mjs", (s) => s.replace("path: `/${escapeKey(k)}`", "path: `/${k}`"), "update_ui's shape check or merge"],
   ["update_ui remove that leaves the id in its parent", "apps/playground/playground-gateway.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
+  ["gateway that calls a broken-off answer complete", "apps/playground/playground-gateway.mjs", (s) => s.replace("message: broke }); failed = true; break; }", "message: broke }); }"), "an error partway through an answer is its only ending"],
+  ["gateway silent on a drawing cut at the length limit", "apps/playground/playground-gateway.mjs", (s) => s.replace('calls.length ? "The answer', 'false ? "The answer'), "a drawing cut off at the length limit says so"],
+  ["gateway silent on an answer that only thought", "apps/playground/playground-gateway.mjs", (s) => s.replace('words ? "" : "The answer', '"" && "The answer'), "an answer that only thought before the length limit says so"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
@@ -319,8 +324,8 @@ export const BREAKS = [
   ["hover tint in place of state", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bstate\b/, "$1hover:bg-neutral-4"), "tints its fill with hover:/active: bg variants"],
 ];
 
-// The chat's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/markdown.test.mjs"];
+// The chat's and the gateway's unit tests are this suite's alone.
+const OWN = [...CHECKERS, "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

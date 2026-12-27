@@ -17,10 +17,11 @@ import { applyStep, escapeKey, composition } from "../../packages/a2ui/src/kerne
 const ROUTE = /^\/api\/playground\/([a-z0-9-]+)\/(config|context|chat)$/;
 
 // Reads one streamed provider turn (Anthropic Messages SSE): forwards text as it comes, and returns the turn's content
-// blocks (thinking with its signature, text, tool calls with their parsed input) so a tool round can send them back.
-async function readTurn(body, onText, onError) {
+// blocks (thinking with its signature, text, tool calls with their parsed input) so a tool round can send them back. An
+// error the provider sends partway comes back as error, beside what came before it.
+async function readTurn(body, onText) {
   const blocks = [];
-  let buffer = "", tokens = 0, stop = null, usage = {};
+  let buffer = "", tokens = 0, stop = null, usage = {}, error = "";
   const decoder = new TextDecoder();
   for await (const chunk of body) {
     buffer += decoder.decode(chunk, { stream: true });
@@ -40,14 +41,14 @@ async function readTurn(body, onText, onError) {
         else if (d.type === "signature_delta") b.signature = (b.signature || "") + d.signature;
         else if (d.type === "input_json_delta") b._json += d.partial_json;
       } else if (ev.type === "message_delta") { if (ev.usage?.output_tokens) tokens = ev.usage.output_tokens; if (ev.delta?.stop_reason) stop = ev.delta.stop_reason; }
-      else if (ev.type === "error") onError(ev.error?.message || "provider error");
+      else if (ev.type === "error") error = ev.error?.message || "provider error";
     }
   }
   const content = blocks.filter(Boolean).map(({ _json, ...b }) => {
     if (b.type === "tool_use") { try { b.input = JSON.parse(_json || "{}"); } catch { b.input = {}; } }
     return b;
   });
-  return { content, tokens, stop, usage };
+  return { content, tokens, stop, usage, error };
 }
 
 const catalogs = new Map();
@@ -346,7 +347,7 @@ export function createPlaygroundGateway(root) {
             break;
           }
           let first = true;
-          const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; }, (m) => send({ type: "error", message: m }));
+          const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; });
           tokens += turn.tokens;
           const calls = turn.content.filter((b) => b.type === "tool_use");
           // The step is named by what the round produced: words, a surface to draw, or both.
@@ -355,14 +356,18 @@ export function createPlaygroundGateway(root) {
           const drew = calls.filter((c) => c.name === "render_ui" || c.name === "update_ui").map((c) => c.input?.surfaceId).filter(Boolean);
           const wrote = words ? (round > 0 && !lastFailed ? `Followed up in ${n(words, "word")}` : `Wrote ${n(words, "word")}`) : "";
           const planned = drew.length ? (lastFailed ? `revised ${drew.join(", ")}` : `planned ${drew.join(", ")}`) : "";
-          const did = [wrote, planned].filter(Boolean).join(", then ") || "Finished without text";
+          // A turn the provider broke off, or one that reached the length limit with nothing to show for it (a surface half
+          // drawn, or only thinking), failed: the page is told why, and no complete follows.
+          const broke = turn.error || (turn.stop !== "max_tokens" ? "" : calls.length ? "The answer reached its length limit before its drawing was finished, so the drawing isn't shown." : words ? "" : "The answer reached its length limit while it was still thinking.");
+          const did = [wrote, planned].filter(Boolean).join(", then ") || (broke ? "Stopped before it finished" : "Finished without text");
           const u = turn.usage || {}, cached = u.cache_read_input_tokens || 0, input = (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0);
-          send({ type: "step", id: `model-${round}`, label: did[0].toUpperCase() + did.slice(1), status: "done", time: secs(roundStarted), brief: wrote.toLowerCase(), detail: [
+          send({ type: "step", id: `model-${round}`, label: did[0].toUpperCase() + did.slice(1), status: broke ? "failed" : "done", time: secs(roundStarted), brief: broke ? "stopped early" : wrote.toLowerCase(), detail: [
             `${model.label}, thinking ${thinking.label.replace(/^Thinking:\s*/i, "").toLowerCase()}${thought ? `: thought ${n(thought, "word")} first` : ""}`,
             input ? `Read ${n(input, "token")} of input${cached ? `, ${Math.round((cached / input) * 100)}% from the cache` : ""}` : "",
             `Wrote ${n(turn.tokens, "token")}`,
-            { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: "Stopped at the token limit" }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
+            turn.error ? `Stopped by an error: ${turn.error}` : { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: "Stopped at the token limit" }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
           ].filter(Boolean).join("\n") });
+          if (broke) { send({ type: "error", message: broke }); failed = true; break; }
           pending = turn.stop === "tool_use" && calls.length > 0;
           if (!pending) break;
           const results = [];
