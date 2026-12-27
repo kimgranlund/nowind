@@ -80,7 +80,7 @@
       <section aria-labelledby="jig-inputs-title" class="lg:col-span-4 space-y-4 min-w-0 p-6 rounded-md border border-neutral-3 bg-neutral-1">
         <div class="flex items-center gap-3">
           <h2 id="jig-inputs-title" class="grow text-base font-semibold">Inputs</h2>
-          <button type="button" data-reset class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-counter-clockwise size-8 p-1.5 -ms-px"></i><span>Reset</span></button>
+          <button type="button" data-reset class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-counter-clockwise size-8 p-1.5 -ms-px"></i><span>Reset</span></button>
         </div>
           <div class="flex flex-col gap-1">
             <div class="flex items-baseline justify-between gap-3"><label for="jig-size" class="text-sm font-semibold">Base size</label><output for="jig-size" data-out="size" class="text-sm font-mono tabular-nums fg-neutral-11">16px</output></div>
@@ -114,7 +114,7 @@
           </div>
           <div class="flex flex-col gap-1">
             <label for="jig-tier" class="text-sm font-semibold">Tier</label>
-            <select id="jig-tier" data-tier class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full">
+            <select id="jig-tier" data-tier class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full">
               <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Product</selectedcontent></button>
               <option value="product">Product</option>
               <option value="content">Content</option>
@@ -124,7 +124,7 @@
           </div>
           <div class="flex flex-col gap-1">
             <label for="jig-shape" class="text-sm font-semibold">Corner shape</label>
-            <select id="jig-shape" data-shape class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full">
+            <select id="jig-shape" data-shape class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full">
               <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Round</selectedcontent></button>
               <option value="round">Round</option>
               <option value="squircle">Squircle</option>
@@ -146,11 +146,11 @@
               </div>
               <div class="flex flex-col gap-2">
                 <label for="jig-email" class="text-sm font-semibold">Email</label>
-                <input id="jig-email" type="email" value="ada@example.com" class="h-8 px-4 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full">
+                <input id="jig-email" type="email" value="ada@example.com" class="h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full">
               </div>
               <div class="flex flex-col gap-2">
                 <label for="jig-role" class="text-sm font-semibold">Role</label>
-                <select id="jig-role" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full">
+                <select id="jig-role" class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full">
                   <button type="button" class="grow min-w-0 p-0 border-0 bg-transparent text-start"><selectedcontent class="block truncate">Editor</selectedcontent></button>
                   <option>Viewer</option>
                   <option selected>Editor</option>
@@ -158,15 +158,15 @@
                 </select>
               </div>
               <div class="flex justify-end gap-2">
-                <button type="button" class="inline-flex items-center h-8 px-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium"><span>Cancel</span></button>
-                <button type="button" class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent state bg-accent-1-9 fg-accent-1-contrast text-base font-medium"><i class="icon ph ph-paper-plane-tilt size-8 p-1.5 -ms-px"></i><span>Send invite</span></button>
+                <button type="button" class="inline-flex items-center h-8 px-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-neutral-12 text-base font-medium"><span>Cancel</span></button>
+                <button type="button" class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent state bg-neutral-12 fg-neutral-1 text-base font-medium"><i class="icon ph ph-paper-plane-tilt size-8 p-1.5 -ms-px"></i><span>Send invite</span></button>
               </div>
             </div>
             <div class="flex flex-col gap-6">
               <div role="toolbar" aria-label="Text style" class="inline-flex items-center gap-1 w-fit p-inset rounded-sm border border-neutral-5 bg-neutral-1">
-                <button type="button" aria-label="Bold" aria-pressed="true" class="inline-flex items-center justify-center size-6 p-0 rounded-xs border border-transparent state bg-transparent pressed:bg-accent-1-9 pressed:fg-accent-1-contrast fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph-bold ph-text-b size-6 p-1 -m-px"></i></button>
-                <button type="button" aria-label="Italic" aria-pressed="false" class="inline-flex items-center justify-center size-6 p-0 rounded-xs border border-transparent state bg-transparent pressed:bg-accent-1-9 pressed:fg-accent-1-contrast fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-text-italic size-6 p-1 -m-px"></i></button>
-                <button type="button" aria-label="Underline" aria-pressed="false" class="inline-flex items-center justify-center size-6 p-0 rounded-xs border border-transparent state bg-transparent pressed:bg-accent-1-9 pressed:fg-accent-1-contrast fg-neutral-12 hover:fg-accent-1-11"><i class="icon ph ph-text-underline size-6 p-1 -m-px"></i></button>
+                <button type="button" aria-label="Bold" aria-pressed="true" class="inline-flex items-center justify-center size-6 p-0 rounded-xs border border-transparent state bg-transparent pressed:bg-neutral-12 pressed:fg-neutral-1 fg-neutral-12 hover:fg-neutral-12"><i class="icon ph-bold ph-text-b size-6 p-1 -m-px"></i></button>
+                <button type="button" aria-label="Italic" aria-pressed="false" class="inline-flex items-center justify-center size-6 p-0 rounded-xs border border-transparent state bg-transparent pressed:bg-neutral-12 pressed:fg-neutral-1 fg-neutral-12 hover:fg-neutral-12"><i class="icon ph ph-text-italic size-6 p-1 -m-px"></i></button>
+                <button type="button" aria-label="Underline" aria-pressed="false" class="inline-flex items-center justify-center size-6 p-0 rounded-xs border border-transparent state bg-transparent pressed:bg-neutral-12 pressed:fg-neutral-1 fg-neutral-12 hover:fg-neutral-12"><i class="icon ph ph-text-underline size-6 p-1 -m-px"></i></button>
               </div>
               <div role="dialog" aria-labelledby="jig-dialog-title" class="p-8 rounded-lg border border-neutral-2 bg-neutral-1 shadow-lg space-y-4">
                 <div class="space-y-1">
@@ -177,7 +177,7 @@
                   <span class="inline-flex items-center h-6 px-2 rounded-full border border-transparent bg-danger-3 fg-danger-11 text-sm font-medium"><span>Cannot be undone</span></span>
                 </div>
                 <div class="flex justify-end gap-2">
-                  <button type="button" class="inline-flex items-center h-8 px-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium"><span>Keep it</span></button>
+                  <button type="button" class="inline-flex items-center h-8 px-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-neutral-12 text-base font-medium"><span>Keep it</span></button>
                   <button type="button" class="inline-flex items-center h-8 px-4 rounded-sm border border-transparent state bg-danger-9 fg-danger-contrast text-base font-medium"><span>Delete</span></button>
                 </div>
               </div>
@@ -190,7 +190,7 @@
         <ul data-nesting role="list" class="flex flex-col list-none p-0 rounded-md border border-neutral-3 overflow-hidden"></ul>
         <div class="flex items-center gap-3 pt-3">
           <h2 class="grow text-base font-semibold">Tokens to copy</h2>
-          <button type="button" data-copy class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span data-copy-label>Copy</span></button>
+          <button type="button" data-copy class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm border border-neutral-6 state bg-neutral-1 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span data-copy-label>Copy</span></button>
         </div>
         <pre data-tokens class="px-5 py-3 rounded-md border border-neutral-3 bg-neutral-1 text-sm font-mono tabular-nums overflow-x-auto"></pre>
       </section>

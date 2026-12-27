@@ -196,7 +196,7 @@ function showChecks() {
   const label = none ? "Checks: select a drawn frame" : n ? `Checks: ${n} finding${n === 1 ? "" : "s"}` : "Checks: no findings";
   checksButton.setAttribute("aria-label", label);
   checksButton.title = label;
-  checksButton.className = `inline-flex items-center justify-center shrink-0 ${n ? "h-8 ps-0 pe-4" : "size-8 p-0"} rounded-sm border border-transparent bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 fg-neutral-11 hover:fg-accent-1-11 text-base font-medium tabular-nums cursor-pointer`;
+  checksButton.className = `inline-flex items-center justify-center shrink-0 ${n ? "h-8 ps-0 pe-4" : "size-8 p-0"} rounded-sm border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 fg-neutral-11 hover:fg-neutral-12 text-base font-medium tabular-nums cursor-pointer`;
   checksButton.innerHTML = n ? `<i class="icon ph ph-warning fg-warning-11 size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>${n}</span>` : `<i class="icon ph ph-check-circle ${none ? "" : "fg-success-11 "}size-8 p-1.5 -m-px" aria-hidden="true"></i>`;
   if (none) {
     summary.textContent = "";
@@ -209,7 +209,7 @@ function showChecks() {
   const rows = f.found.length ? f.found : [{ kind: "All clear", rule: "", detail: `${f.name} passes the catalog check and the type, geometry and layout audits at ${f.width}px.` }];
   const body = (x) => `<i class="icon ph ${f.found.length ? "ph-warning fg-warning-11" : "ph-check-circle fg-success-11"} shrink-0" aria-hidden="true"></i><span class="min-w-0 break-words"><span class="font-medium">${esc(x.kind)}${x.rule ? ` · ${esc(x.rule)}` : ""}</span> <span class="fg-neutral-11">${esc(x.detail)}</span></span>`;
   list.innerHTML = rows.map((x, i) => `<li class="${i ? "border-t border-neutral-3" : ""}">${x.node
-    ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line justify-start gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-accent-1-11 cursor-pointer">${body(x)}</button>`
+    ? `<button type="button" data-finding="${esc(x.node)}" class="flex items-first-line justify-start gap-2 w-full px-4 py-3 text-start text-base border-0 bg-transparent state hover:fg-neutral-12 cursor-pointer">${body(x)}</button>`
     : `<div class="flex items-first-line gap-2 px-4 py-3 text-base">${body(x)}</div>`}</li>`).join("");
 }
 
@@ -224,7 +224,7 @@ function paintTarget() {
   if (!f) { box.innerHTML = chip("squares-four", "Board: each drawing becomes a new frame"); return; }
   const kinds = f.pickedKinds || [];
   box.innerHTML = chip("frame-corners", `${f.name} · ${f.width}${current(f) ? "" : " · empty"}`, "bg-accent-1-3 fg-accent-1-11")
-    + f.picked.map((id, i) => `<span class="inline-flex items-center h-6 ps-0 pe-0 max-w-full rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium"><i class="icon size-6 p-1.5 ph ph-cursor-click" aria-hidden="true"></i><span class="truncate">${esc(kinds[i] ? `${kinds[i]} · ${id}` : id)}</span><button type="button" data-unpick="${esc(id)}" aria-label="Stop changing only ${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-accent-1-contrast cursor-pointer"><i class="icon size-6 p-1.5 ph ph-x" aria-hidden="true"></i></button></span>`).join("")
+    + f.picked.map((id, i) => `<span class="inline-flex items-center h-6 ps-0 pe-0 max-w-full rounded-full bg-neutral-12 fg-neutral-1 text-sm font-medium"><i class="icon size-6 p-1.5 ph ph-cursor-click" aria-hidden="true"></i><span class="truncate">${esc(kinds[i] ? `${kinds[i]} · ${id}` : id)}</span><button type="button" data-unpick="${esc(id)}" aria-label="Stop changing only ${esc(id)}" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full state border-0 bg-transparent fg-neutral-1 cursor-pointer"><i class="icon size-6 p-1.5 ph ph-x" aria-hidden="true"></i></button></span>`).join("")
     + (f.picked.length ? "" : `<span class="text-sm fg-neutral-11">${current(f) ? "Double-click the frame to pick parts of it." : "Your message draws into this frame."}</span>`);
 }
 function paintChatHead() {

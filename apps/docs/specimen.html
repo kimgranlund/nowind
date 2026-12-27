@@ -229,7 +229,7 @@ function section(id, kicker, title, intro) {
   s.append(el("span", { class: "kick" }, kicker), el("h2", {}, title));
   if (intro) s.append(el("p", {}, intro));
   main.append(s);
-  nav.append(el("a", { href: "#" + id, class: "shrink-0 py-3 whitespace-nowrap no-underline fg-neutral-11 hover:fg-accent-1-12 text-base font-medium transition-colors" }, title));
+  nav.append(el("a", { href: "#" + id, class: "shrink-0 py-3 whitespace-nowrap no-underline fg-neutral-11 hover:fg-neutral-12 text-base font-medium transition-colors" }, title));
   return s;
 }
 

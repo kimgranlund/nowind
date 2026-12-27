@@ -89,7 +89,7 @@ Always include the theme, or your own replacement for it: every other part reads
   <span class="text-xs font-mono uppercase tracking-widest fg-accent-1-11">Release</span>
   <h3 class="text-base font-semibold">Nowind 1.7</h3>
   <p class="fg-neutral-11">Fluid type, Radix palettes and one geometric system.</p>
-  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast font-medium">
+  <button class="inline-flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 font-medium">
     <i class="icon ph ph-arrow-right size-8 p-1.5 -ms-px"></i><span>Read more</span>
   </button>
 </article>
@@ -210,7 +210,7 @@ After Radix, each palette is twelve steps plus twelve alpha steps, regenerated i
 
 Palettes: `neutral` (slate), `accent-1` (blue), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
 
-- **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-accent-1-contrast` (text on step 9).
+- **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-neutral-1` (text on step 9).
 - **Roles** by contrast, for your own CSS and role classes: `--bg`, `--component-weak` / `--component` / `--component-strong` (rest, hover, pressed), `--border-weak` / `--border` / `--border-strong`, `--solid` / `--solid-strong`, `--fg-subtle` / `--fg-weak` / `--fg` / `--fg-strong`, each with a palette suffix (`--border-danger`, `--fg-accent-1-weak`). Every role is a token; classes exist for the roles of neutral, `accent-1` and the four statuses (`fg-danger`, `bg-component-accent-1`), while `accent-2` to `accent-4` use their raw steps (`bg-accent-2-4`, `fg-accent-3-11`).
 
 A page follows the OS setting; `data-color-mode="dark"` (or `light`) on any element forces a mode inside it.
@@ -312,7 +312,7 @@ Layout, spacing, sizing, type sizes, borders, radius, shadows and motion keep Ta
 
 | Tailwind | Nowind |
 |---|---|
-| `text-{color}-{50…950}`, `bg-{color}-{50…950}`, `border-{color}-{50…950}` (`text-gray-700`, `bg-blue-500`) | a 12-step palette under Nowind's names, with `fg-` for text: `fg-neutral-11`, `bg-accent-1-9`, `border-neutral-6` |
+| `text-{color}-{50…950}`, `bg-{color}-{50…950}`, `border-{color}-{50…950}` (`text-gray-700`, `bg-blue-500`) | a 12-step palette under Nowind's names, with `fg-` for text: `fg-neutral-11`, `bg-neutral-12`, `border-neutral-6` |
 | `text-white`, `text-black` | `fg-white`, `fg-black` (`text-*` is the size) |
 | `focus:*` (`focus:outline-none`) | `focus-visible:` colour variants; the focus ring is the reset's |
 | `place-*` | `items-center justify-items-center` (grid) or `items-center justify-center` (flex) |
@@ -379,7 +379,7 @@ Every class and its declarations: [the class list](https://kimgranlund.github.io
 |---|---|
 | Spacing | `p-4`, `px-6`, `mt-3`, `-mt-px`, `gap-2.5`, `space-y-4` (and the named `p-md`, `gap-sm`), `mx-auto`, `p-inset` |
 | Type | `text-xs` … `text-6xl`, `font-medium` … `font-extrabold`, `font-display`, `font-mono`, `tracking-tight`, `uppercase`, `tabular-nums`, `truncate` |
-| Color | `fg-neutral-11`, `bg-accent-1-9`, `fg-accent-1-contrast`, `border-neutral-6`, `bg-neutral-a4` |
+| Color | `fg-neutral-11`, `bg-neutral-12`, `fg-neutral-1`, `border-neutral-6`, `bg-neutral-a4` |
 | Borders and radius | `border`, `border-2`, `border-b`, `border-dashed`, `rounded-2xs` … `rounded-xl`, `rounded-full`, `rounded-inner` |
 | Shadow | `shadow-xs` … `shadow-xl`, `inset-shadow-xs`, `inset-shadow-sm` |
 | Controls and icons | `h-8 px-4` (squares `size-8 p-0`), small controls in an inset `h-6 px-2.5`; small and large `h-7 px-3.5 rounded-3.5` and `h-9 px-4.5 rounded-4.5` (28 and 36px at a 16px base; squares `size-7 p-0`, `size-9 p-0`; icon cells `size-7` and `size-9`, their padding a step less or more so a glyph keeps its size); `icon` (a square cell: `size-*` for the cell, a padding step for the glyph). |
@@ -399,7 +399,7 @@ Buttons and fields come three ways: a bare `<button>` or `<input>` takes the ele
   <i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span>
 </button>
 
-<div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
+<div class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
   <i class="icon ph ph-scales fg-neutral-11 size-8 p-1.5 -ms-px -me-1"></i>
   <input inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent" value="72.5">
   <span class="fg-neutral-11">kg</span>
@@ -433,11 +433,11 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Pattern | Classes |
 |---|---|
 | Card | `p-6 rounded-md border border-neutral-2 bg-neutral-0`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-2` |
-| Segmented control | Group `<div role="group">` with `inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
-| Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-sm font-medium leading-none` with the initials; `size-6` for a small one |
+| Segmented control | Group `<div role="group">` with `inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
+| Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-neutral-12 fg-neutral-1 text-sm font-medium leading-none` with the initials; `size-6` for a small one |
 | Badge | `inline-flex items-center w-fit h-6 shrink-0 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-medium whitespace-nowrap`; with an icon first, `ps-0 pe-2.5` and `icon size-6 p-1.5 -ms-px` |
 | Alert | One line: `flex items-center gap-xs p-xs rounded-md border border-info-6 bg-info-3`, icon `icon size-6 fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail a `p` in `text-base fg-info-11` |
-| Select | `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-accent-1-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">`; `select-base` opts in to the styled picker, with its caret and check |
+| Select | `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">`; `select-base` opts in to the styled picker, with its caret and check |
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |
 | Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
 | Dialog | `<dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full">`, title `text-lg font-semibold`, actions `flex justify-end gap-xs`. Open it with `commandfor` and `command="show-modal"`; a button with `commandfor` and `command="close"` closes it |
@@ -506,17 +506,17 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | Class | Is the stack |
 |---|---|
 | `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7 p-1` with `btn-sm`, `size-9 p-2` with `btn-lg`, so the glyph keeps its size) |
-| `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-accent-1-9 fg-accent-1-contrast`, …) |
+| `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-neutral-12 fg-neutral-1`, …) |
 | `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `h-9 px-4.5 rounded-4.5` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |
 | `icon-btn-sm`, `icon-btn-lg` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
-| `field` | `flex items-center gap-1 h-8 rounded-sm border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition`, with your padding (`px-4`, or `ps-0 pe-4` before an icon cell, `icon size-8 p-1.5 -ms-px -me-1`), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
+| `field` | `flex items-center gap-1 h-8 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition`, with your padding (`px-4`, or `ps-0 pe-4` before an icon cell, `icon size-8 p-1.5 -ms-px -me-1`), around a bare input (`grow min-w-0 h-full p-0 border-0 bg-transparent`) |
 | `field-sm`, `field-lg` | A size for `field`: `field field-lg` |
 | `badge`, `badge-{neutral, accent, success, warning, danger, info}` | A status pill and its tones |
 | `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-0` |
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 | `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
-| `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-accent-1-7 bg-neutral-a2 text-base w-full` |
+| `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full` |
 | `tab` | A tab in a tablist: an underline that turns accent when `aria-selected` |
 | `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
@@ -527,7 +527,7 @@ Each is generated from its utility stack and checked to render the same in every
 
 ```bash
 npx -p nowind-ui nowind find btn                 # a recipe: the classes it stands for and when to use it
-npx -p nowind-ui nowind find hover:bg-accent-1-9  # a class: what it declares, its variants and its docs
+npx -p nowind-ui nowind find hover:bg-neutral-12  # a class: what it declares, its variants and its docs
 npx -p nowind-ui nowind find --accent-1-9        # a token: its value and whether you may set it
 npx -p nowind-ui nowind find rounded             # anything else: the names that hold it
 ```
@@ -642,7 +642,7 @@ Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the p
 
 | Prefix | Covers | Example |
 |---|---|---|
-| `hover:` | Colour roles, the control steps of neutral, accent-1 and danger, opacity, cursor (only on devices that can hover). For hover and press tints use `state` with `hover:fg-accent-1-11`; `hover:underline` only for a link inside running text; keep `hover:bg-*` for an element whose pressed or selected state changes its fill | `hover:fg-accent-1-11` |
+| `hover:` | Colour roles, the control steps of neutral, accent-1 and danger, opacity, cursor (only on devices that can hover). For hover and press tints use `state` with `hover:fg-neutral-12`; `hover:underline` only for a link inside running text; keep `hover:bg-*` for an element whose pressed or selected state changes its fill | `hover:fg-neutral-12` |
 | `active:`, `focus-visible:`, `focus-within:`, `has-focus:` | Colors; borders for focus (`has-focus:` when a text input inside has focus, not a button) | `focus-within:border-accent-1-8` |
 | `selected:`, `current:`, `pressed:`, `expanded:`, `open:`, `has-checked:` | Colors, and `shadow-xs`/`-sm`/`-none` to lift a chosen item | `pressed:bg-white pressed:fg-black` |
 | `invalid:`, `has-invalid:`, `disabled:` | Colors; opacity and cursor for disabled | `has-invalid:border-danger-7` |
@@ -652,14 +652,14 @@ Both live in `dist/js/nowind.plugins.mjs` with only Node's own modules and the p
 
 ```html
 <button role="tab" aria-selected="true"
-        class="h-8 px-4 border-b-2 border-transparent selected:border-accent-1-8 fg-neutral-11 selected:fg-neutral-12">
+        class="h-8 px-4 border-b-2 border-transparent selected:border-neutral-8 fg-neutral-11 selected:fg-neutral-12">
   <span>Profile</span>
 </button>
 ```
 
 ## Customise
 
-Most changes are a token or two, set after the stylesheet in `:root`. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. On a region that is not a scope, only the raw steps (`bg-accent-1-9`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
+Most changes are a token or two, set after the stylesheet in `:root`. To change only part of the page, set them on a region that is a scope (`scope`, or a `tier-*` class): the colour roles (`bg-solid-accent-1`, `fg-accent-1`, …) and the element defaults (a submit button, a checked box) are worked out again on every scope, so a palette step changed there reaches them. On a region that is not a scope, only the raw steps (`bg-neutral-12`) change. A `scope` also sizes its lengths from its own font size (`--F: 1em`), the same as the root's unless the region changes its text size.
 
 ```css
 .partner { --accent-1-9: var(--colors-crimson-9); --accent-1-10: var(--colors-crimson-10); /* … */ }
