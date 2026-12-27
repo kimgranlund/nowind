@@ -29,7 +29,8 @@ export async function loadCatalog(url = new URL("../../catalogs/dist/a2ui.catalo
 }
 
 // Controls that work without the catalog, wired once per element (a surface, or a docs page): a toolbar's arrow keys
-// and toggles, a password's show key, menus (action menus, context menus and menubars), a range slider's two handles, and a resizable split's handle
+// and toggles, a password's show key, a picture that failed to load, menus (action menus, context menus and menubars), a
+// range slider's two handles, and a resizable split's handle
 // (drag it, or Left, Right, Home and End on it).
 const WIRED = new WeakSet();
 export function controls(el) {
