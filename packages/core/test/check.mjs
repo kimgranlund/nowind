@@ -6,7 +6,7 @@
 // tooling/checks/check.mjs runs every suite; tooling/checks/breaks.mjs is the harness they share.
 import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { repo, walk, CHECKERS, deprecating, isMain, main } from "../../../tooling/checks/breaks.mjs";
+import { repo, walk, CHECKERS, collect, deprecating, isMain, main } from "../../../tooling/checks/breaks.mjs";
 import { deprecationErrors } from "../../../tooling/checks/names.mjs";
 
 const DATA_PROPS = new Set(["--x", "--y", "--y0", "--w", "--h", "--lo", "--span", "--shape", "--anchor"]);
@@ -182,8 +182,8 @@ export function lockTokens(root) {
   return [];
 }
 
-export function check(root) {
-  const errors = [];
+export function check(root, { until } = {}) {
+  const errors = collect(until);
   const rel = (p) => relative(root, p);
 
   // The Inter Field face keeps Inter's baseline, and the online link check fails on a stylesheet that serves another file.

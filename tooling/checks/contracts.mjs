@@ -285,8 +285,7 @@ export function checkTrees(root, kind, byId, docsByslug, registry, fixtures, pat
   return errors;
 }
 
-export function checkContracts(root = defaultRoot, { parts: only = ["contracts", "trees"] } = {}) {
-  const errors = [];
+export function checkContracts(root = defaultRoot, { parts: only = ["contracts", "trees"], errors = [] } = {}) {
   const schemaDir = join(root, "packages", "components", "schema");
   const schema = JSON.parse(readFileSync(join(schemaDir, "component.schema.json"), "utf8"));
   // The schemas $ref each other by file name: the component and shared schemas in packages/components, the tree schemas in packages/patterns.
