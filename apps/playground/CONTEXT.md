@@ -15,4 +15,4 @@ The published studio (GitHub Pages) can hold no key, so its chat asks `connectio
 - **A page chooses only its words.** The model, thinking, length and first instruction are the server's (`LIMITS`). A new model needs its price in `PRICES`, or the bundle fails.
 - **It keeps no address and logs no words.** A visitor is a keyed hash, cleared when the day is over. Judgement.
 - **It goes live only by hand.** The owner starts `.github/workflows/studio-server.yml` on `main`; a merge deploys nothing. Deploy again after a change here, in `playground-agent.mjs`, the context files or the A2UI catalog, or the published page asks an older agent.
-- **Its key is its own**, in the environment `cloudflare` (`ANTHROPIC_API_KEY`, handed to the Worker as `NOWIND_ANTHROPIC_API_KEY`), set by the owner for this server alone. Give its workspace a spend limit too, which holds if a count here ever fails. Judgement.
+- **Its key is its own**, in the environment `cloudflare` (`ANTHROPIC_API_KEY`, handed to the Worker as `NOWIND_ANTHROPIC_API_KEY`), made by the owner for this server alone, with a spend limit of its own at Anthropic, which holds if a count here ever fails. Judgement.
