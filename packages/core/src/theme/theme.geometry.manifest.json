@@ -399,22 +399,22 @@
   "radius": [
     {
       "token": "--radius-control",
-      "formula": "radius units × spacing (2.5)",
+      "formula": "radius units (4) × spacing",
       "use": "A control's corner; class rounded-sm."
     },
     {
       "token": "--radius-nested",
-      "formula": "control − margin",
+      "formula": "control − corner-factor × margin",
       "use": "One level in; class rounded-xs."
     },
     {
       "token": "--radius-surface",
-      "formula": "control + margin",
+      "formula": "control + corner-factor × margin",
       "use": "A card, popover, toast; class rounded-md."
     },
     {
       "token": "--radius-dialog",
-      "formula": "control + 2 × margin",
+      "formula": "control + 2 × corner-factor × margin",
       "use": "A dialog; class rounded-lg."
     },
     {
@@ -424,7 +424,7 @@
     },
     {
       "token": "--radius-xs",
-      "formula": "radius-nested (control − margin)",
+      "formula": "radius-nested (control − corner-factor × margin)",
       "use": "A part inside a control or an item inside a popup; class rounded-xs."
     },
     {
@@ -434,17 +434,17 @@
     },
     {
       "token": "--radius-md",
-      "formula": "radius-surface (control + margin)",
+      "formula": "radius-surface (control + corner-factor × margin)",
       "use": "A card, popover or toast; class rounded-md."
     },
     {
       "token": "--radius-lg",
-      "formula": "radius-dialog (control + 2 × margin)",
+      "formula": "radius-dialog (control + 2 × corner-factor × margin)",
       "use": "A dialog; class rounded-lg."
     },
     {
       "token": "--radius-xl",
-      "formula": "control + 3 × margin",
+      "formula": "control + 3 × corner-factor × margin",
       "use": "A sheet or hero panel; class rounded-xl."
     }
   ],
@@ -754,7 +754,7 @@
         "height": "h-6, min-w-6",
         "padding": "px-1, so a single key is a square (min-w-6) and a combination (⌘+K) is one key that grows",
         "gap": "none",
-        "corner": "rounded-2xs, a rounded square, so a key reads as a key and not as a circled glyph; rounded-3 where it sits at the end of a field or row, so its corner is concentric with the box's (the box's corner less the key's offset)",
+        "corner": "rounded-2xs, a rounded square, so a key reads as a key and not as a circled glyph; rounded-3 where it sits at the end of a field or row, so its corner follows the box's",
         "status": "decided",
         "current": "12 at px-2"
       },

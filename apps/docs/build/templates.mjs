@@ -456,7 +456,7 @@ export function guide() {
 <html class="scroll-pt-32">
 <div class="sticky top-0 z-30">
 <header class="bg-page fg-neutral-12">
-  <div class="flex items-stretch gap-8 px-6">…wordmark, sections, search, each py-4…</div>
+  <div class="flex items-stretch gap-8 px-6">…wordmark, sections, settings, each py-4…</div>
 </header>
 <div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">…site map button, search, previous and next…</div>
 </div>
@@ -471,7 +471,8 @@ export function guide() {
   <div class="col-span-12 md:col-span-9 min-w-0 flex flex-col gap-4">…</div>
 </section>`), table(["Width", "Sections", "Label"], [
                 ["Under 768px", "In the site map", "Above the content"],
-                ["768px (<code>md:</code>) and up", "In the band", "Columns 1–3, content 4–12"],
+                ["768px (<code>md:</code>) and up", "In the site map", "Columns 1–3, content 4–12"],
+                ["1024px (<code>lg:</code>) and up", "In the band", "Columns 1–3, content 4–12"],
             ])),
         section("measure", "The reading column", p("Prose stops at <code>max-w-text</code>, 68 characters of its own font. The main region is <code>tier-product</code>, so the body text is the base size you choose; the display settings switch it to <code>tier-content</code> or <code>tier-brand</code>, and its spacing and measure grow with the tier's larger base size."), callout("tip", "Put the tier on <code>main</code> only. The band and the section row stay in the product tier, so they look the same on every page.")),
         section("type", "Four type sizes", p("A docs page needs four sizes and no more. Contrast between them is the hierarchy, so they sit far apart: a display size for the page title, a heading size for sections, the base size for reading and controls, and a small size for labels and code."), table(["Size", "Classes", "Used for"], [
@@ -559,9 +560,9 @@ export function reference() {
         radius_section(),
         lengths_section(),
         section("breakpoints", "Breakpoints", table(["Prefix", "Min width", "In these templates"], [
-                ["<code>sm:</code>", "640px", "Previous and next appear; the search field shows ⌘K"],
-                ["<code>md:</code>", "768px", "Sections appear in the band; block labels take three columns"],
-                ["<code>lg:</code>", "1024px", "Not used"],
+                ["<code>sm:</code>", "640px", "Previous and next appear; the search button becomes a field that shows ⌘K"],
+                ["<code>md:</code>", "768px", "Block labels take three columns"],
+                ["<code>lg:</code>", "1024px", "Sections appear in the band"],
                 ["<code>xl:</code>", "1280px", "Not used"],
                 ["<code>2xl:</code>", "1536px", "Not used"],
             ], ["left", "right", "left"])),
@@ -722,7 +723,7 @@ export function index() {
 ${cols}
           </div>`;
   const frame_diagram = `<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: a band with the sections, a bar with the site map and search over a thin rule, then blocks with a label column of three and content of nine">
-            <div class="flex items-center px-4 py-3 border-b border-neutral-3 bg-page fg-neutral-12 text-sm font-semibold">band · sections · search</div>
+            <div class="flex items-center px-4 py-3 bg-page fg-neutral-12 text-sm font-semibold">band · sections · settings</div>
             <div class="px-4 py-3 border-b border-neutral-5 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
             <div class="grid grid-cols-12 border-b border-neutral-3">
               <div class="col-span-3 p-4 text-sm font-semibold">label · 3</div>
@@ -745,14 +746,14 @@ ${cols}
         ["Site map", "A <code>commandfor</code> button naming the section and page; a full-screen <code>dialog</code>, <code>w-full h-dvh max-w-none max-h-none rounded-none</code>"],
         ["Search field", "A button that looks like a field: <code>grow min-w-0 h-8 ps-0 pe-4 border border-transparent bg-neutral-a2 cursor-text</code> with <code>data-search-open</code>"],
         ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b border-neutral-5</code>; previous and next <code>size-8 p-0 border border-transparent bg-neutral-4</code>"],
-        ["Main grid", "<code>tier-product px-6</code>, inner <code>grid grid-cols-12 gap-x-3</code>"],
+        ["Main grid", "<code>px-6</code> around a <code>tier-product</code> main, inner <code>grid grid-cols-12 gap-x-3</code>"],
         ["Page head", "<code>col-span-12 flex flex-col gap-1 pt-8 pb-12</code>; title <code>text-4xl font-extrabold font-display tracking-tight</code>"],
         ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-3 pt-4 pb-12 border-t border-neutral-5</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
         ["Callout", "<code>flex gap-1 px-2 md:px-4 py-3 border-s-4 border-info-7 bg-info-3</code>"],
         ["Code block", "<code>figure</code> with <code>rounded-md border border-neutral-3 bg-neutral-2</code>; <code>pre</code> with <code>px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums</code>"],
-        ["Table", "Box <code>border</code>, no scrolling; <code>th</code> <code>px-4 py-3 text-sm font-semibold</code>; <code>td</code> <code>px-4 py-3 border-b break-words</code>, code in cells <code>whitespace-normal break-all</code>"],
+        ["Table", "Box <code>rounded-md border border-neutral-3 overflow-x-auto</code>; <code>th</code> <code>px-4 py-3 border-b border-neutral-3 text-sm font-semibold</code>; <code>td</code> <code>px-4 py-3 border-b border-neutral-3 break-words</code>, <code>ps-5</code> and <code>pe-5</code> at the outer sides, code in cells <code>whitespace-normal break-all</code>"],
         ["Previous and next", "<code>grid grid-cols-1 sm:grid-cols-2 gap-3</code>; each <code>p-6 rounded-md border border-neutral-3 hover:border-neutral-7</code>"],
-        ["Footer", "<code>flex flex-col md:flex-row gap-1 px-6 py-6 border-t text-sm</code>"],
+        ["Footer", "<code>flex flex-col md:flex-row gap-1 px-6 py-6 border-t border-neutral-5</code>, its text <code>text-sm fg-neutral-11</code>"],
     ];
   const tpls = [
         ["docs-home.html", "Docs home", "A landing page: title, two actions, four entry points on the grid, an install snippet and the figures."],
@@ -764,7 +765,7 @@ ${cols}
   const art = [
         page_head("Templates", "A documentation system for Nowind", "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.", "No style element, no style attribute, no script"),
         section("purpose", "Purpose", p("A documentation reader is looking for one thing and wants to find it fast. These templates keep every part in the same place on every page, so after one visit the reader stops looking at the frame and reads the content.")),
-        section("frame", "The frame", frame_diagram, p("A band on the page's colour with the four sections, then a bar over a thin rule with the site map, search and the next page, then the page as a stack of blocks. The band and the bar stick together; the page scrolls under them. Below 768px the sections are reached through the site map.")),
+        section("frame", "The frame", frame_diagram, p("A band on the page's colour with the four sections, then a bar over a thin rule with the site map, search and the next page, then the page as a stack of blocks. The band and the bar stick together; the page scrolls under them. Below 1024px the sections are reached through the site map.")),
         section("grid", "The grid", grid_strip, p("Twelve columns, spaced by <code>gap-grid</code> and held off the edge by <code>px-grid</code>. Every block puts its label in three columns and its content in nine; below 768px the two stack. Prose inside a block stops at <code>max-w-text</code>.")),
         section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("Three faces carry everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
         section("colour", "Colour and form", ul([

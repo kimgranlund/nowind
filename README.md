@@ -253,7 +253,7 @@ Nowind's own systems act on that base:
 
 ### Radius and nesting
 
-One unit runs the radius scale: each step is one margin, times `--corner-factor`, from the next (`rounded-xs` control − M, `rounded-sm` the control, `rounded-md` + M for cards and popovers, `rounded-lg` + 2M for dialogs, `rounded-xl` + 3M; below them `rounded-2xs`, half of `rounded-xs`, for a corner that almost points, such as a message tail). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border, times the same factor. The factor (1.57) keeps the curves parallel in the shape `--corner-shape` draws; round corners take 1.
+One unit runs the radius scale: each step is one margin, times `--corner-factor`, from the next (`rounded-xs` one step under the control, `rounded-sm` the control, `rounded-md` one step over for cards and popovers, `rounded-lg` two for dialogs, `rounded-xl` three; below them `rounded-2xs`, half of `rounded-xs`, for a corner that almost points, such as a message tail). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border, times the same factor. The factor (1.57) keeps the curves parallel in the shape `--corner-shape` draws; round corners take 1.
 
 ```html
 <div popover class="p-inset rounded-md border">
@@ -607,7 +607,7 @@ Give it the stylesheet, then the files or folders your classes are in (HTML, JS 
 
 - **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
 - **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `@nowind-ui/a2ui` as content too.
-- **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 14 to 17 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
+- **Tokens too**: add `--tokens` to drop every theme token no kept rule reads (a token that reads another keeps it). A docs page then comes to 12 to 16 KiB gzipped. A token your own CSS reads stays only if that CSS is passed as content, so pass your stylesheets too, or keep tokens by pattern (`--keep '--brand-*'`).
 - **Packs and recipes** purge the same way: `node dist/js/nowind.purge.mjs dist/nowind.all.min.css src/`.
 
 It keeps a rule's text as it was, so a purged file is the same CSS with rules missing, in the same order and layers.

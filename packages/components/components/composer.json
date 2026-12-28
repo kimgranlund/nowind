@@ -49,7 +49,7 @@
         "flush"
       ],
       "default": "box",
-      "description": "box (a filled box, rounded-lg: its border width, two spacing units and half a control's height, so the round keys at its foot, held two units in, follow its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
+      "description": "box (a filled box, rounded-lg, so the round keys at its foot, held two units in, sit inside its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
     },
     "levels": {
       "type": "options",

@@ -81,7 +81,7 @@
       "use": "Errors, destructive actions, failed states",
       "steps": "--danger-1..12 → --colors-red-1..12; --danger-a1..a12 → --colors-red-a1..a12",
       "contrast": "var(--danger-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for red is light then dark, but light text reads better on Nowind's dark-mode danger solid."
+      "contrastNote": "Light text in both modes, as the library labels red."
     },
     "warning": {
       "file": "colors-semantic/warning.css",
@@ -97,7 +97,7 @@
       "use": "Completed, valid, healthy states",
       "steps": "--success-1..12 → --colors-green-1..12; --success-a1..a12 → --colors-green-a1..a12",
       "contrast": "var(--success-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for green is light then dark, but light text reads better on Nowind's dark-mode success solid."
+      "contrastNote": "Light text in both modes, as the library labels green."
     },
     "info": {
       "file": "colors-semantic/info.css",
@@ -134,7 +134,7 @@
       "--accent-4-contrast-white",
       "--accent-4-contrast-black"
     ],
-    "notes": "Every accent and every status takes light text on step 9 in both modes, so its -contrast is -contrast-white in light and dark: for red, green and amber by choice, whatever the library's solidLabel says. Neutral (sand) takes light text in light mode and dark text in dark mode."
+    "notes": "Every accent and every status takes light text on step 9 in both modes, so its -contrast is -contrast-white in light and dark: for amber by choice, against the library's solidLabel, which is dark. Neutral (sand) takes light text in light mode and dark text in dark mode."
   },
   "naming": {
     "pattern": "--{group}[-accent-1|-accent-2|-accent-3|-accent-4|-danger|-warning|-success|-info][-weak|-strong]",
