@@ -71,12 +71,15 @@ export function check(root, { until } = {}) {
   }
 
   // 5c. The docs' and the playground's own frames and rules (and the studio eval's report) take a border step the paint
-  // contract allows a container or a rule, never step 4 (a fill's).
+  // contract allows a container or a rule, never step 4 (a fill's). A frame with no fill of its own shows the page,
+  // which is step 3 in light mode, so it takes step 5: step 3 would not show there.
   const inDir = (dir, re) => readdirSync(join(root, dir), { recursive: true }).filter((n) => re.test(n)).map((n) => join(root, dir, n));
   for (const file of [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
     ...inDir("apps/playground", /\.(html|m?js)$/), ...inDir("evals", /\.mjs$/)]) {
     const off = readFileSync(file, "utf8").match(/\bborder(-[a-z])?-neutral-4\b/);
     if (off) errors.push(`${rel(file)}: ${off[0]} on the site's own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
+    for (const [cls] of readFileSync(file, "utf8").matchAll(/[^"`<>]*\brounded-md border border-neutral-3\b[^"`<>]*/g))
+      if (!/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
   }
 
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
@@ -261,7 +264,8 @@ export const BREAKS = [
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-3 bg-neutral-1", "rounded-md border border-neutral-4 bg-neutral-1"), "border-neutral-4 on the site's own frame or rule"],
-  ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-3", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
+  ["docs table's frame in the page's colour", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-5 overflow-x-auto", "rounded-md border border-neutral-3 overflow-x-auto"), "border-neutral-3 on a frame with no fill"],
+  ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-5", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
   ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],
   ["role class in an example", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
   ["control without a border", "apps/docs/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],

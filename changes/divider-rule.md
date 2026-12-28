@@ -1,0 +1,1 @@
+- **The horizontal rule in the Divider and Sidebar navigation examples shows.** Their `hr` carried `border-0`, which hid it; if you copied one, take `border-0` off.

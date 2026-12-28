@@ -92,7 +92,7 @@ function report(v) {
     const nests = i < 3;
     const mark = i === 0 ? (r1(outer) <= r1(drawn(field)) + 0.01 ? ["ph-check-circle", "fg-success-11", "Drawn as set"] : ["ph-warning", "fg-warning-11", `Set ${r1(outer)}px, drawn ${r1(drawn(field))}px`])
       : ok ? ["ph-check-circle", "fg-success-11", "Parallel"] : nests ? ["ph-warning", "fg-warning-11", `Off by ${Math.abs(off)}px`] : ["ph-info", "fg-info-11", `${Math.abs(off)}px apart, not nested`];
-    return `<li class="flex items-first-line gap-2 px-5 py-3 text-base ${i ? "border-t border-neutral-3" : ""}"><i class="icon ph ${mark[0]} ${mark[1]}"></i><div class="flex flex-col gap-0.5 grow min-w-0"><span class="font-medium">${what}</span><span class="text-sm fg-neutral-11">${how}</span></div><span class="max-w-24 shrink-0 text-end text-sm font-mono tabular-nums fg-neutral-11">${mark[2]}</span></li>`;
+    return `<li class="flex items-first-line gap-2 px-5 py-3 text-base ${i ? "border-t border-neutral-5" : ""}"><i class="icon ph ${mark[0]} ${mark[1]}"></i><div class="flex flex-col gap-0.5 grow min-w-0"><span class="font-medium">${what}</span><span class="text-sm fg-neutral-11">${how}</span></div><span class="max-w-24 shrink-0 text-end text-sm font-mono tabular-nums fg-neutral-11">${mark[2]}</span></li>`;
   }).join("");
   const changed = Object.entries(INPUTS).filter(([k, { base }]) => k !== "size" && v[k] !== base).map(([k, { prop, unit }]) => `  ${prop}: ${v[k]}${unit};`);
   const lines = v.shape === "default" ? changed : [...changed, `  --corner-shape: ${v.shape};`];
