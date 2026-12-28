@@ -49,7 +49,7 @@
         "flush"
       ],
       "default": "box",
-      "description": "box (a bordered box, rounded-lg: its border, two spacing units and half a control's height, so the round keys at its foot, held two units in, follow its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
+      "description": "box (a filled box, rounded-lg, so the round keys at its foot, held two units in, sit inside its corners) or flush (no box: a rule above it, for a composer at the foot of a panel that already frames it, such as a floating chat)."
     },
     "levels": {
       "type": "options",
@@ -63,7 +63,7 @@
   "root": {
     "part": "root",
     "element": "form",
-    "class": "flex flex-col border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8 bg-neutral-a2 transition",
+    "class": "flex flex-col border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 bg-neutral-a2 transition",
     "attrs": {
       "role": "group",
       "aria-label": "Message"
@@ -83,7 +83,7 @@
             "part": "chip",
             "element": "span",
             "each": "chips",
-            "class": "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-medium",
+            "class": "inline-flex items-center h-6 ps-0 pe-2.5 rounded-full bg-neutral-3 fg-neutral-12 text-sm font-mono font-medium",
             "children": [
               {
                 "part": "chip-icon",
@@ -123,7 +123,7 @@
           {
             "part": "attach",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-neutral-12",
             "attrs": {
               "type": "button",
               "aria-label": "Attach",
@@ -145,7 +145,7 @@
           {
             "part": "model",
             "element": "button",
-            "class": "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-accent-1-11 disabled:fg-neutral-11 text-base cursor-pointer",
+            "class": "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer",
             "when": "models",
             "attrs": {
               "type": "button",
@@ -197,7 +197,7 @@
           {
             "part": "models-popover",
             "element": "div",
-            "class": "anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+            "class": "anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg",
             "when": "models",
             "attrs": {
               "id": "{id}-models",
@@ -226,7 +226,7 @@
                     "part": "option",
                     "element": "button",
                     "each": "models",
-                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
+                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer selected:bg-neutral-12 selected:fg-neutral-1",
                     "attrs": {
                       "type": "button",
                       "role": "option",
@@ -315,7 +315,7 @@
           {
             "part": "dictate",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-transparent fg-neutral-11 hover:fg-neutral-12",
             "attrs": {
               "type": "button",
               "aria-label": "Dictate",
@@ -333,7 +333,7 @@
           {
             "part": "send",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-accent-1-9 fg-accent-1-contrast",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer bg-neutral-12 fg-neutral-1",
             "attrs": {
               "type": "submit",
               "aria-label": "Send",

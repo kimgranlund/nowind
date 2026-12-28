@@ -19,14 +19,14 @@ export const WIDGETS = [
     },
     {
         "slug": "calendar", "since": "0.24.0", "name": "Calendar", "icon": "ph-calendar-dots", "group": "Everyday",
-        "summary": "Today's date at a glance, today's events with their times, and the month as numbered dots, the days gone quiet and today in the accent.",
+        "summary": "Today's date at a glance, today's events with their times, and the month as numbered dots, the days gone quiet and today the strongest.",
         "components": [],
         "use": ["Give each event its calendar's tone, so work and personal read apart.", "Mark today as current in the month, so the eye lands on it."],
         "avoid": ["More events than fit a medium widget; say how many in the header (4 events) and show the next ones.", "Painting the days gone louder than the days to come; the past is the quiet part."],
     },
     {
         "slug": "year-progress", "since": "0.24.0", "name": "Year progress", "icon": "ph-circles-four", "group": "Everyday",
-        "summary": "How far through the year you are: the share as the figure over a dot for each week, the weeks gone filled and this one in the accent.",
+        "summary": "How far through the year you are: the share as the figure over a dot for each week, the weeks gone filled and this one the strongest.",
         "components": [],
         "use": ["Count something with a clear end: the weeks of a year, the days of a sprint, the steps of a plan.", "Print the share as well; the dots give the shape, the number the reading."],
         "avoid": ["More than about sixty dots in a small widget; they turn to specks."],

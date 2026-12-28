@@ -57,7 +57,7 @@
         "standalone": "inline-flex items-center gap-0.5 no-underline text-base font-medium"
       },
       "tone": {
-        "accent": "fg-accent-1-11 hover:fg-accent-1-12",
+        "accent": "fg-accent-1-11 hover:fg-neutral-12",
         "quiet": "fg-neutral-11 hover:fg-neutral-12"
       }
     },
@@ -84,7 +84,7 @@
   },
   "states": {
     "hover": {
-      "trigger": ":hover (a stronger accent)"
+      "trigger": ":hover (from the accent to neutral-12)"
     },
     "focus": {
       "trigger": ":focus-visible (the reset's ring)"

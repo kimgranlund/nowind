@@ -99,8 +99,8 @@
       "props": {
         "label": "Forecast",
         "children": [
-          "<article class=\"p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1\"><h3 class=\"text-lg font-semibold\">Thursday</h3><p class=\"text-base fg-neutral-11\">Cloudy, 18°</p></article>",
-          "<article class=\"p-6 rounded-md bg-neutral-1 border border-neutral-2 space-y-1\"><h3 class=\"text-lg font-semibold\">Friday</h3><p class=\"text-base fg-neutral-11\">Sun, 21°</p></article>"
+          "<article class=\"p-6 rounded-md bg-neutral-1 border border-transparent space-y-1\"><h3 class=\"text-lg font-semibold\">Thursday</h3><p class=\"text-base fg-neutral-11\">Cloudy, 18°</p></article>",
+          "<article class=\"p-6 rounded-md bg-neutral-1 border border-transparent space-y-1\"><h3 class=\"text-lg font-semibold\">Friday</h3><p class=\"text-base fg-neutral-11\">Sun, 21°</p></article>"
         ]
       }
     }
@@ -123,7 +123,7 @@
           "shrink-0",
           "border-transparent",
           "bg-neutral-a2",
-          "hover:fg-accent-1-11"
+          "hover:fg-neutral-12"
         ],
         "add": [
           "rounded-full",
@@ -133,7 +133,7 @@
         ]
       },
       "states": {
-        "hover": "bg-accent-1-4 fg-accent-1-11 border-accent-1-7",
+        "hover": "bg-neutral-4 fg-neutral-12 border-neutral-7",
         "disabled": "opacity-0"
       },
       "glyph": {
@@ -161,7 +161,7 @@
           "shrink-0",
           "border-transparent",
           "bg-neutral-a2",
-          "hover:fg-accent-1-11"
+          "hover:fg-neutral-12"
         ],
         "add": [
           "rounded-full",
@@ -171,7 +171,7 @@
         ]
       },
       "states": {
-        "hover": "bg-accent-1-4 fg-accent-1-11 border-accent-1-7",
+        "hover": "bg-neutral-4 fg-neutral-12 border-neutral-7",
         "disabled": "opacity-0"
       },
       "glyph": {
@@ -189,7 +189,7 @@
       "class": "rounded-full bg-neutral-6 cursor-pointer",
       "states": {
         "hover": "bg-neutral-11",
-        "current": "bg-accent-1-9"
+        "current": "bg-neutral-12"
       }
     }
   ]

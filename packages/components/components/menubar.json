@@ -98,7 +98,7 @@
           {
             "part": "trigger",
             "element": "button",
-            "class": "inline-flex items-center justify-center h-8 px-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center h-8 px-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer",
             "attrs": {
               "type": "button",
               "role": "menuitem",
@@ -117,7 +117,7 @@
           {
             "part": "popover",
             "element": "div",
-            "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+            "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg",
             "attrs": {
               "id": "{id}-{item.key}",
               "popover": true
@@ -163,9 +163,9 @@
                         "class": "flex items-center gap-1 h-8 {?item.lead:ps-0:ps-4} {?item.items:pe-0:pe-4} rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                         "variants": {
                           "item.tone": {
-                            "neutral": "fg-neutral-12 hover:fg-accent-1-11",
+                            "neutral": "fg-neutral-12",
                             "danger": "fg-danger-11 hover:fg-danger-12",
-                            "undefined": "fg-neutral-12 hover:fg-accent-1-11"
+                            "undefined": "fg-neutral-12"
                           }
                         },
                         "attrs": {
@@ -224,7 +224,7 @@
                       {
                         "part": "submenu",
                         "element": "div",
-                        "class": "anchor-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+                        "class": "anchor-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg",
                         "when": "item.items",
                         "attrs": {
                           "id": "{id}-{item.at}",
@@ -271,9 +271,9 @@
                                     "class": "flex items-center gap-1 h-8 {?item.lead:ps-0:ps-4} pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer",
                                     "variants": {
                                       "item.tone": {
-                                        "neutral": "fg-neutral-12 hover:fg-accent-1-11",
+                                        "neutral": "fg-neutral-12",
                                         "danger": "fg-danger-11 hover:fg-danger-12",
-                                        "undefined": "fg-neutral-12 hover:fg-accent-1-11"
+                                        "undefined": "fg-neutral-12"
                                       }
                                     },
                                     "attrs": {

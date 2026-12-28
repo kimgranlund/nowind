@@ -67,7 +67,7 @@
         "part": "action",
         "element": "button",
         "when": "actionLabel",
-        "class": "inline-flex items-center h-8 px-4 rounded-full state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11",
+        "class": "inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button"
         },
@@ -83,7 +83,7 @@
         "part": "close",
         "element": "button",
         "when": "closable",
-        "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-neutral-12",
         "attrs": {
           "type": "button",
           "aria-label": "Close",

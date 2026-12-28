@@ -55,7 +55,7 @@
             "part": "star",
             "element": "button",
             "each": "stars",
-            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent cursor-pointer fg-neutral-11 hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent cursor-pointer fg-neutral-11 hover:fg-neutral-12",
             "attrs": {
               "type": "button",
               "data-value": "{ordinal}",

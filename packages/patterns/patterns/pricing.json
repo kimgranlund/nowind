@@ -74,7 +74,7 @@
     {
       "id": "starter-choose",
       "component": "button",
-      "label": "Choose Starter",
+      "label": "Get Starter",
       "tone": "secondary",
       "action": {
         "name": "choose",
@@ -146,7 +146,7 @@
     {
       "id": "team-choose",
       "component": "button",
-      "label": "Choose Team",
+      "label": "Get Team",
       "tone": "primary",
       "action": {
         "name": "choose",
@@ -218,7 +218,7 @@
     {
       "id": "business-choose",
       "component": "button",
-      "label": "Choose Business",
+      "label": "Get Business",
       "tone": "secondary",
       "action": {
         "name": "choose",

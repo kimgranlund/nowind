@@ -111,6 +111,11 @@ function interfaceErrors(root) {
     if (gone.has(t)) continue;
     if (kind === "inputs" ? !inputs.has(t) : !inputs.has(t) && !pub.has(t)) errors.push(`${LOCK}: ${kind === "inputs" ? "input" : "public token"} ${t} disappeared from the interface without a deprecation entry. Fix: keep it (an alias is enough), or add {token, since, use, removeIn} to deprecated in ${LOCK}.`);
   }
+  // A scope that declares an input again puts the default back over a value set on :root. --F is each scope's own by
+  // design, and --section-gap follows the tier.
+  for (const f of ["packages/core/src/theme/theme.colors.css", "packages/core/src/theme/theme.geometry.css", "packages/core/src/theme/theme.type-roles.css", "packages/core/generated/theme/theme.typography.css"].filter((x) => existsSync(join(root, x))))
+    for (const m of readFileSync(join(root, f), "utf8").matchAll(/([^{};]*\.(?:scope|tier-)[^{};]*)\{([^{}]*)\}/g)) for (const d of m[2].matchAll(/(--[\w-]+)\s*:/g))
+      if (inputs.has(d[1]) && !["--F", "--section-gap"].includes(d[1])) errors.push(`${f}: ${d[1]} is an input, but ${m[1].trim()} declares it again, so a value set on :root stops at a scope. Fix: declare it on :root alone.`);
   const example = join(root, "packages/core/examples/brand.css");
   if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`packages/core/examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
   for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node tooling/checks/check.mjs --lock-tokens, which adds it (and never removes one).`);
@@ -126,7 +131,7 @@ function dtcgErrors(root) {
   const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
   const gone = new Set((lock.deprecated || []).map((d) => d.token));
   const kind = new Map([...lock.inputs.map((t) => [t, "input"]), ...lock.public.map((t) => [t, "public"])].filter(([t]) => !gone.has(t)));
-  const errors = [], seen = new Set();
+  const errors = [], seen = new Set(), values = new Map();
   const visit = (node, path) => {
     for (const [k, v] of Object.entries(node)) {
       if ((k.startsWith("$") && k !== "$root") || !v || typeof v !== "object") continue;
@@ -139,11 +144,18 @@ function dtcgErrors(root) {
       if (residue) errors.push(`${DTCG}: ${name}'s value isn't resolved: it keeps ${residue[0]}. Fix: resolve it in tooling/build/tokens.mjs.`);
       if (seen.has(name)) errors.push(`${DTCG}: holds ${name} twice.`);
       seen.add(name);
+      values.set(name, v.$value);
       if (!kind.has(name)) errors.push(`${DTCG}: holds ${name}, which isn't an input or public token in ${LOCK}. Fix: node tooling/build/tokens.mjs.`);
       else if (ext.interface !== kind.get(name)) errors.push(`${DTCG}: marks ${name} ${ext.interface}, but ${LOCK} has it ${kind.get(name)}. Fix: node tooling/build/tokens.mjs.`);
     }
   };
   visit(JSON.parse(readFileSync(join(root, DTCG), "utf8")), []);
+  // A browser without corner-shape gets its own values in @supports not; they aren't the tokens'.
+  const geometry = readFileSync(join(root, "packages/core/src/theme/theme.geometry.css"), "utf8"), [main, fallback = ""] = geometry.split(/@supports not/);
+  for (const [, name] of fallback.matchAll(/(--[\w-]+):/g)) {
+    const want = Number(new RegExp(`${name}:\\s*([\\d.]+);`).exec(main)?.[1]);
+    if (values.has(name) && Number(values.get(name)) !== want) errors.push(`${DTCG}: ${name} is ${values.get(name)}, the fallback's value, not ${want}. Fix: declarations() in tooling/build/tokens.mjs skips @supports not.`);
+  }
   for (const t of kind.keys()) if (!seen.has(t)) errors.push(`${DTCG}: lacks ${t}, which ${LOCK} has. Fix: node tooling/build/tokens.mjs.`);
   return errors;
 }
@@ -201,10 +213,10 @@ export function check(root, { until } = {}) {
     const localField = fieldFace(localCss);
     const strip = (face) => (face || "").replace(/url\("[^"]+"\)/, "url()").replace(/\s+/g, " ").trim();
     if (!localField || strip(localField) !== strip(fieldFace(themeCss))) errors.push("packages/core/generated/fonts.local.css: its Inter Field face isn't packages/core/src/fonts.css's. Fix: node tooling/build/fonts.mjs (online), then node tooling/build/bundle.mjs.");
-    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!existsSync(join(root, "packages/core/generated/fonts", f))) errors.push(`packages/core/generated/fonts.local.css: names fonts/${f}, which packages/core/generated/fonts/ doesn't hold. Fix: node tooling/build/fonts.mjs (online).`);
-    const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")));
+    for (const [, f] of localCss.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)) if (!["generated", "src"].some((d) => existsSync(join(root, "packages/core", d, "fonts", f)))) errors.push(`packages/core/generated/fonts.local.css: names fonts/${f}, which neither packages/core/generated/fonts/ nor packages/core/src/fonts/ holds. Fix: node tooling/build/fonts.mjs (online), or add the file.`);
+    const famsRemote = new Set([...decodeURIComponent((themeCss.match(/@import\s+url\("([^"]+)"\)/) || [, ""])[1]).matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, " ")).concat([...themeCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field")));
     const famsLocal = new Set([...localCss.matchAll(/font-family:\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Inter Field"));
-    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`packages/core/generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but packages/core/src/fonts.css imports ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
+    if ([...famsRemote].sort().join() !== [...famsLocal].sort().join()) errors.push(`packages/core/generated/fonts.local.css: holds ${[...famsLocal].join(", ") || "no faces"}, but packages/core/src/fonts.css loads ${[...famsRemote].join(", ")}. Fix: node tooling/build/fonts.mjs (online).`);
   }
 
   // 1. No comments in the CSS. 2. No color-mix().
@@ -212,6 +224,36 @@ export function check(root, { until } = {}) {
     const css = readFileSync(file, "utf8");
     if (/\/\*/.test(css)) errors.push(`${rel(file)}: has a comment. Fix: move the note into its manifest.`);
     if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
+  }
+
+  // The colours manifest names the family each palette file maps (the docs and the token descriptions print it).
+  for (const [name, p] of Object.entries(JSON.parse(readFileSync(join(root, "packages/core/src/theme/theme.colors.manifest.json"), "utf8")).palettes)) {
+    const maps = new RegExp(`--${name}-9:[^;]*--colors-([a-z]+)-9`).exec(readFileSync(join(root, "packages/core/src/theme", p.file), "utf8"))?.[1];
+    if (maps !== p.family) errors.push(`packages/core/src/theme/theme.colors.manifest.json: says ${name} is ${p.family}, but ${p.file} maps ${maps}. Fix: its family, use and contrastNote.`);
+  }
+
+  // 2d. Nowind's own corners take the theme's curve and only they do: a radius sets corner-shape: var(--corner-shape)
+  // beside it, a pill or a circle round, an inherited radius inherit; no rule on * sets it, so an author's circle stays
+  // round. What a person presses takes the control face.
+  for (const name of ["reset", "defaults", "nowind", "roles", "recipes"]) {
+    const rel = name === "recipes" ? "packages/core/dist/nowind.recipes.css" : `packages/core/generated/${name}.css`, file = join(root, rel);
+    if (!existsSync(file)) continue;
+    const css = readFileSync(file, "utf8");
+    for (const m of css.matchAll(/([^{};]+)\{([^{}]*radius:\s*(?:9999px|50%)[^{}]*)\}/g))
+      if (!/(^|[;\s])corner-shape:\s*round/.test(m[2]) && (m[2].match(/-shape:\s*round/g) ?? []).length < (m[2].match(/radius:/g) ?? []).length) errors.push(`${rel}: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
+    for (const m of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+      const body = m[2], radius = [...body.matchAll(/(?:^|[;\s])border-(?:[a-z-]+-)?radius:\s*([^;]+)/g)].map((x) => x[1].trim()).filter((v) => !/^0(px)?$/.test(v));
+      if (radius.length && !/corner-(?:[a-z-]+-)?shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets a radius without a corner-shape, so it draws a rounder corner than the rest. Fix: corner-shape: var(--corner-shape) beside it in tooling/build/utilities.mjs.`);
+      if (/(?:^|[,(])\s*\*/.test(m[1]) && /corner-shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets corner-shape on every element, so an author's own circle is squared. Fix: set it beside each radius.`);
+    }
+    // corner-shape doesn't inherit by itself, so a wash drawn over a control would be rounder than the control.
+    for (const m of css.matchAll(/([^{};]+)\{([^{}]*border-radius:\s*inherit[^{}]*)\}/g))
+      if (!/corner-shape:\s*inherit/.test(m[2])) errors.push(`${rel}: ${m[1].trim()} inherits its radius without corner-shape: inherit, so it draws another corner than the part it covers. Fix: add it in tooling/build/utilities.mjs.`);
+    // The chosen option's fill is inverse, so a rule that colours the options of a group must leave it out.
+    for (const m of css.matchAll(/([^{};]*optgroup option[^{};]*)\{[^{}]*(?:^|[;\s{])color:[^{}]*\}/g))
+      if (!/:not\([^)]*:checked/.test(m[1])) errors.push(`${rel}: ${m[1].trim()} colours the chosen option too, so its text disappears into its fill. Fix: :not(:checked) in tooling/build/utilities.mjs.`);
+    if (name === "defaults") for (const [sel, what] of [["button, select, textarea", "a control"], ["a:is(.h-6,", "a link at a control's height"], [".size-8,", "a square link at a control's height"]])
+      if (![...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].some((m) => m[1].includes(sel) && m[2].includes("font-family: var(--font-control)"))) errors.push(`packages/core/generated/defaults.css: ${what} doesn't take --font-control. Fix: NAMED and LINKED in tooling/build/utilities.mjs.`);
   }
 
   // 2c. Every colour outside the theme reads a token: no hex, colour function or named colour in a declaration of the
@@ -358,20 +400,29 @@ export const BREAKS = [
   ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
+  ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", "; corner-start-start-shape: var(--corner-shape)"), "without corner-shape: round"],
+  ["a corner without the theme's curve", "packages/core/generated/nowind.css", (s) => s.replace(/(\.rounded-md \{[^}]*); corner-shape: var\(--corner-shape\)/, "$1"), "without a corner-shape"],
+  ["a reset that squares every circle", "packages/core/generated/reset.css", (s) => s.replace("--_bw: 0px;", "--_bw: 0px; corner-shape: var(--corner-shape);"), "on every element"],
+  ["a chosen option in a group that loses its text", "packages/core/generated/nowind.css", (s) => s.replace("option:not(:disabled, :checked)", "option:not(:disabled)"), "colours the chosen option too"],
+  ["a square link in the reading face", "packages/core/generated/defaults.css", (s) => s.replace(/, \.size-\d(?=[,)])/g, ""), "a square link at a control's height doesn't take"],
+  ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
+  ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
+  ["an input a scope sets back to its default", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace(":root {\n  --font-control", ":root, .scope {\n  --font-control"), "a value set on :root stops at a scope"],
   ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["web font back in the theme", "packages/core/src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
-  ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&family=IBM+Plex+Mono:wght@400;500", "&family=IBM+Plex+Mono:wght@400;500&family=Roboto"), "but packages/core/src/fonts.css imports"],
+  ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&display=swap", "&family=Roboto&display=swap"), "but packages/core/src/fonts.css loads"],
+  ["Paper Mono without its file", "packages/core/generated/fonts.local.css", (s) => s.replace("fonts/paper-mono.woff2", "fonts/paper.woff2"), "names fonts/paper.woff2"],
   ["local Inter Field off src/fonts.css", "packages/core/generated/fonts.local.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "its Inter Field face isn't"],
   ["Inter Field off Inter's baseline", "packages/core/src/fonts.css", (s) => s.replace("descent-override: 38.59375%", "descent-override: 40%"), "isn't Inter's"],
   ["retired class missing from the README", "README.md", (s) => s.replace("| `control-sm` | `h-7 px-3.5` |\n", ""), "From the shorthands doesn't list control-sm"],
-  ["README recipe row off its recipe", "README.md", (s) => s.replace("| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-0` |", "| `card` | `p-6 rounded-md border border-neutral-2 bg-neutral-1` |"), "row doesn't give the card recipe's stack"],
+  ["README recipe row off its recipe", "README.md", (s) => s.replace("| `card` | `p-6 rounded-md border bg-neutral-0 border-transparent` |", "| `card` | `p-6 rounded-md border bg-neutral-1 border-transparent` |"), "row doesn't give the card recipe's stack"],
   ["README badge row off its recipe", "README.md", (s) => s.replace("h-6 shrink-0 px-2 rounded-full", "h-6 px-2 rounded-full"), "the Badge row doesn't give the badge badge-success recipe's stack"],
   ["README segment off its recipe", "README.md", (s) => s.replace("text-base font-medium cursor-pointer`", "font-medium`"), "the Segmented control row doesn't give the segment recipe's stack"],
-  ["README field example off its recipe", "README.md", (s) => s.replace("ps-0 pe-4 rounded-sm border border-transparent hover:border-accent-1-7", "ps-0 pe-4 rounded-sm border bg-neutral-1 hover:border-accent-1-7"), "lacks the field recipe's border-transparent"],
+  ["README field example off its recipe", "README.md", (s) => s.replace("ps-0 pe-4 rounded-sm border border-transparent hover:border-neutral-7", "ps-0 pe-4 rounded-sm border bg-neutral-1 hover:border-neutral-7"), "lacks the field recipe's border-transparent"],
   ["README pattern row off its recipe", "README.md", (s) => s.replace('<select class="select-base h-8 ps-4 pe-0', '<select class="select-base h-8 px-4'), "the Select row doesn't give the select recipe's stack"],
   ["retired class whose replacement doesn't ship", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"h-7 px-3.5"', '"h-7 px-33"'), "the core ships no px-33"],
   ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
@@ -382,6 +433,8 @@ export const BREAKS = [
   ["deprecated token removed before its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.46.0", use: "--max-w-text", removeIn: "999.0.0" })]], null, "--max-w-form is deprecated until 999.0.0, but"],
   ["control: deprecated token removed in its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.1.0", use: "--max-w-text", removeIn: "9.0.0" })], ["packages/core/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "9.0.0"')],
     ...["packages/core/generated/nowind.tokens.json", "packages/core/dist/nowind.tokens.json"].map((f) => [f, (s) => { const j = JSON.parse(s); delete j["max-w"].form; return JSON.stringify(j, null, 2) + "\n"; }])], null, "!--max-w-form"],
+  ["DTCG token with the fallback's value", "packages/core/generated/nowind.tokens.json", (s) => s.replace(/("\$value": )1\.57\b/, "$11"), "the fallback's value"],
+  ["a palette whose manifest names another family", "packages/core/src/theme/theme.colors.manifest.json", (s) => s.replace('"family": "orange"', '"family": "blue"'), "says accent-1 is blue"],
   ["DTCG token left unresolved", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
   ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],

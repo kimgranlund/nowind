@@ -1,31 +1,31 @@
-@import "../../../generated/theme/colors-raw/blue.css";
+@import "../../../generated/theme/colors-raw/orange.css";
 
 :root {
-  --accent-1-1: var(--colors-blue-1);
-  --accent-1-2: var(--colors-blue-2);
-  --accent-1-3: var(--colors-blue-3);
-  --accent-1-4: var(--colors-blue-4);
-  --accent-1-5: var(--colors-blue-5);
-  --accent-1-6: var(--colors-blue-6);
-  --accent-1-7: var(--colors-blue-7);
-  --accent-1-8: var(--colors-blue-8);
-  --accent-1-9: var(--colors-blue-9);
-  --accent-1-10: var(--colors-blue-10);
-  --accent-1-11: var(--colors-blue-11);
-  --accent-1-12: var(--colors-blue-12);
+  --accent-1-1: var(--colors-orange-1);
+  --accent-1-2: var(--colors-orange-2);
+  --accent-1-3: var(--colors-orange-3);
+  --accent-1-4: var(--colors-orange-4);
+  --accent-1-5: var(--colors-orange-5);
+  --accent-1-6: var(--colors-orange-6);
+  --accent-1-7: var(--colors-orange-7);
+  --accent-1-8: var(--colors-orange-8);
+  --accent-1-9: var(--colors-orange-9);
+  --accent-1-10: var(--colors-orange-10);
+  --accent-1-11: var(--colors-orange-11);
+  --accent-1-12: var(--colors-orange-12);
 
-  --accent-1-a1: var(--colors-blue-a1);
-  --accent-1-a2: var(--colors-blue-a2);
-  --accent-1-a3: var(--colors-blue-a3);
-  --accent-1-a4: var(--colors-blue-a4);
-  --accent-1-a5: var(--colors-blue-a5);
-  --accent-1-a6: var(--colors-blue-a6);
-  --accent-1-a7: var(--colors-blue-a7);
-  --accent-1-a8: var(--colors-blue-a8);
-  --accent-1-a9: var(--colors-blue-a9);
-  --accent-1-a10: var(--colors-blue-a10);
-  --accent-1-a11: var(--colors-blue-a11);
-  --accent-1-a12: var(--colors-blue-a12);
+  --accent-1-a1: var(--colors-orange-a1);
+  --accent-1-a2: var(--colors-orange-a2);
+  --accent-1-a3: var(--colors-orange-a3);
+  --accent-1-a4: var(--colors-orange-a4);
+  --accent-1-a5: var(--colors-orange-a5);
+  --accent-1-a6: var(--colors-orange-a6);
+  --accent-1-a7: var(--colors-orange-a7);
+  --accent-1-a8: var(--colors-orange-a8);
+  --accent-1-a9: var(--colors-orange-a9);
+  --accent-1-a10: var(--colors-orange-a10);
+  --accent-1-a11: var(--colors-orange-a11);
+  --accent-1-a12: var(--colors-orange-a12);
 
   --accent-1-contrast-white: oklch(0.9397 0 202.2);
   --accent-1-contrast-black: oklch(0.1806 0 30.32);

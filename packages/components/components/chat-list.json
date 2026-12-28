@@ -10,7 +10,7 @@
       "value": "current"
     }
   },
-  "description": "A titled column of conversations, newest first: each row its title and when it last moved on one line, the last message cut to one line under it, and a count of unread answers; the open one is washed with the accent.",
+  "description": "A titled column of conversations, newest first: each row its title and when it last moved on one line, the last message cut to one line under it, and a count of unread answers; the open one takes a neutral fill.",
   "props": {
     "label": {
       "type": "string",
@@ -57,7 +57,7 @@
         "flush"
       ],
       "default": "card",
-      "description": "card (a boxed panel) or flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar)."
+      "description": "card (a filled panel) or flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar)."
     }
   },
   "root": {
@@ -78,7 +78,7 @@
         "part": "row",
         "element": "a",
         "each": "items",
-        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state hover:fg-accent-1-11 current:bg-accent-1-4 current:fg-accent-1-12 text-base fg-neutral-12",
+        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state current:bg-neutral-5 current:fg-neutral-12 text-base fg-neutral-12",
         "attrs": {
           "href": "{item.href}",
           "data-value": "{item.label}",
@@ -134,7 +134,7 @@
     ],
     "variants": {
       "frame": {
-        "card": "w-full max-w-form rounded-md border border-neutral-2",
+        "card": "w-full max-w-form rounded-md border border-transparent",
         "flush": "grow"
       }
     }

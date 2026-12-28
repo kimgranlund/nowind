@@ -88,7 +88,7 @@ writeFileSync(join(dist, "nowind.fonts.css"), stripComments(readFileSync(join(ro
 // The self-hosted fonts (tooling/build/fonts.mjs): the same faces read from dist/fonts/, so a page makes no request to Google.
 writeFileSync(join(dist, "nowind.fonts.local.css"), readFileSync(join(root, "packages/core/generated/fonts.local.css"), "utf8"));
 rmSync(join(dist, "fonts"), { recursive: true, force: true });
-cpSync(join(root, "packages/core/generated/fonts"), join(dist, "fonts"), { recursive: true });
+for (const from of ["packages/core/generated/fonts", "packages/core/src/fonts"]) cpSync(join(root, from), join(dist, "fonts"), { recursive: true });
 // The roles pack, its own file, so a page that writes only utilities doesn't link it.
 const packs = { roles: layerFile("packages/core/generated/roles.css") };
 for (const [name, x] of Object.entries(packs)) {

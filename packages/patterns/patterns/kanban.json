@@ -79,7 +79,7 @@
       "component": "avatar",
       "initials": "AL",
       "name": "Ada Lovelace",
-      "tone": "accent-1"
+      "tone": "strong"
     },
     {
       "id": "todo-1",
@@ -235,7 +235,7 @@
       "component": "avatar",
       "initials": "AL",
       "name": "Ada Lovelace",
-      "tone": "accent-1"
+      "tone": "strong"
     },
     {
       "id": "done-1",

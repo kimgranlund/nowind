@@ -64,7 +64,7 @@ const frame = (el, id, kind) => {
   const r = box(el), d = document.createElement("div");
   d.className = `absolute border-2 ${kind === "hover" ? "border-accent-1-7" : "border-accent-1-9"}`;
   Object.assign(d.style, { left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width * zoom}px`, height: `${r.height * zoom}px`, transform: `scale(${1 / zoom})`, transformOrigin: "0 0" });
-  if (kind === "pick") d.innerHTML = `<span class="absolute bottom-full start-0 px-1 bg-accent-1-9 fg-accent-1-contrast text-xs font-medium whitespace-nowrap">${label(id).replace(/[&<>]/g, "")}</span>`;
+  if (kind === "pick") d.innerHTML = `<span class="absolute bottom-full start-0 px-1 bg-neutral-12 fg-neutral-1 text-xs font-medium whitespace-nowrap">${label(id).replace(/[&<>]/g, "")}</span>`;
   layer.append(d);
   // The label sits above the box from its left edge; inside it with no room there, and slid back where it would
   // pass the page's edge. One the page can't hold at this zoom is left out.

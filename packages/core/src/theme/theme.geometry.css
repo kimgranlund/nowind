@@ -23,7 +23,8 @@
   --tier-content-text: 2px;
   --tier-brand-text: 4px;
   --radius-units: 4;
-  --corner-factor: 1;
+  --corner-factor: 1.57;
+  --corner-shape: superellipse(1.75);
   --container-max: 1280px;
   --container-wide: 1600px;
   --max-w-text: 68ch;
@@ -113,7 +114,7 @@
   --page-margin: calc(var(--tier) * var(--page-factor) * var(--control-height));
 
   --radius-control: calc(var(--radius-units) * var(--spacing));
-  --radius-nested: max(0px, calc(var(--radius-control) - var(--margin)));
+  --radius-nested: max(0px, calc(var(--radius-control) - var(--corner-factor) * var(--margin)));
   --radius-surface: calc(var(--radius-control) + var(--corner-factor) * var(--margin));
   --radius-dialog: calc(var(--radius-control) + 2 * var(--corner-factor) * var(--margin));
   --radius-2xs: calc(var(--radius-nested) / 2);
@@ -137,4 +138,11 @@
   --shell-command-height: 600px;
   --shell-measure: calc(var(--shell-measure-factor) * var(--F));
   --shell-dock-width: calc(var(--shell-sidebar-width) + var(--shell-measure) + 2 * var(--page-margin));
+}
+
+@supports not (corner-shape: round) {
+  :root {
+    --radius-units: 1.75;
+    --corner-factor: 1;
+  }
 }

@@ -10,7 +10,7 @@
       "value": "current"
     }
   },
-  "description": "A titled column of links at the control height, each an icon and a label; the current one is painted with the accent.",
+  "description": "A titled column of links at the control height, each an icon and a label; the current one is filled charcoal, off-white in dark.",
   "props": {
     "label": {
       "type": "string",
@@ -54,7 +54,7 @@
         "flush"
       ],
       "default": "card",
-      "description": "card (a boxed panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height). flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar with its brand above and its user below)."
+      "description": "card (a filled panel, w-fit) or rail (the side of an app shell: a rule on its end side and the full height). flush: no frame of its own, grown to fill a column that draws the rules (an app shell's sidebar with its brand above and its user below)."
     },
     "collapse": {
       "type": "boolean",
@@ -80,7 +80,7 @@
         "part": "link",
         "element": "a",
         "each": "items",
-        "class": "flex items-center gap-1 min-h-8 py-1 {?item.icon:ps-0:ps-4} {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 current:bg-accent-1-9 current:fg-accent-1-contrast",
+        "class": "flex items-center gap-1 min-h-8 py-1 {?item.icon:ps-0:ps-4} {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1",
         "attrs": {
           "href": "{item.href}",
           "data-value": "{item.label}",
@@ -111,7 +111,7 @@
     ],
     "variants": {
       "frame": {
-        "card": "w-fit rounded-md border border-neutral-2",
+        "card": "w-fit rounded-md border border-transparent",
         "rail": "shrink-0 border-e border-neutral-2",
         "flush": "grow"
       },

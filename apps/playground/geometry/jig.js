@@ -1,17 +1,22 @@
 // Geometry jig: sets Nowind's geometry inputs on the stage (a tier scope, so its own --F and every token derived from
 // it), measures what the browser draws, and checks that each container's corner nests around the one inside it.
 const stage = document.querySelector("[data-stage]");
+// A browser without corner-shape draws round corners, for which the theme has its own radius and factor.
+const SHAPED = CSS.supports("corner-shape", "round");
 const INPUTS = {
   size: { prop: "font-size", unit: "px", base: 16 },
-  radius: { prop: "--radius-units", unit: "", base: 4 },
+  radius: { prop: "--radius-units", unit: "", base: SHAPED ? 4 : 1.75 },
   margin: { prop: "--margin-units", unit: "", base: 1 },
   border: { prop: "--border-width", unit: "px", base: 1 },
   slot: { prop: "--slot-units", unit: "", base: 6 },
-  corner: { prop: "--corner-factor", unit: "", base: 1 },
+  corner: { prop: "--corner-factor", unit: "", base: SHAPED ? 1.57 : 1 },
 };
 const TIERS = ["product", "content", "brand"];
-const SHAPES = ["round", "squircle", "bevel", "scoop", "notch"];
-const KEY = "nowind-geometry-jig";
+// Each shape as the exponent of its superellipse (|x|^n + |y|^n = 1); default is the theme's --corner-shape.
+const SHAPES = { default: 2 ** 1.75, round: 2, squircle: 4, bevel: 1, scoop: 0.5, notch: 0 };
+// How much a corner grows per pixel of gap for its curve to stay parallel to the one inside it, at the diagonal.
+const parallel = (shape) => { const n = SHAPED ? SHAPES[shape] : 2; return (Math.SQRT2 - 1) / (Math.SQRT2 * (1 - (n ? 2 ** (-1 / n) : 0))); };
+const KEY = "nowind-geometry-jig-2";
 
 // A probe inside the stage resolves any token to pixels.
 const probe = document.createElement("div");
@@ -30,10 +35,10 @@ const LENGTHS = [
   ["--surface-padding", "Card padding", "slot × tier"],
   ["--dialog-padding", "Dialog padding", "control × tier"],
   ["--icon-box", "Icon box", "5 units"],
-  ["--radius-xs", "rounded-xs", "sm − margin"],
+  ["--radius-xs", "rounded-xs", "sm − factor × margin"],
   ["--radius-sm", "rounded-sm", "radius units × unit"],
-  ["--radius-md", "rounded-md", "sm + margin"],
-  ["--radius-lg", "rounded-lg", "sm + 2 margins"],
+  ["--radius-md", "rounded-md", "sm + factor × margin"],
+  ["--radius-lg", "rounded-lg", "sm + 2 × factor × margin"],
 ];
 
 function read() {
@@ -51,10 +56,7 @@ function apply(v) {
   }
   stage.classList.remove(...TIERS.map((t) => `tier-${t}`));
   stage.classList.add(`tier-${v.tier}`);
-  for (const el of stage.querySelectorAll("*")) {
-    el.classList.remove(...SHAPES.map((s) => `corner-${s}`));
-    if (v.shape !== "round" && [...el.classList].some((c) => c.startsWith("rounded-"))) el.classList.add(`corner-${v.shape}`);
-  }
+  if (v.shape === "default") stage.style.removeProperty("--corner-shape"); else stage.style.setProperty("--corner-shape", v.shape);
   try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {}
   requestAnimationFrame(() => report(v));
 }
@@ -76,39 +78,41 @@ function report(v) {
   const q = (sel) => stage.querySelector(sel);
   const card = q(".rounded-md.p-6"), field = q("#jig-email"), bar = q('[role="toolbar"]'), tool = bar.querySelector("button"), dialog = q(".rounded-lg"), danger = dialog.querySelector(".bg-danger-9");
   const pickerR = px("var(--radius-md)"), pickerGap = px("var(--inset)") + bw;
+  const k = parallel(v.shape);
   const rows = [
-    ["A control is a pill, not a clamped corner", px("var(--radius-sm)"), drawn(field), null, "rounded-sm against half the control's height"],
-    ["A select's picker around its options", pickerR, drawn(field) + pickerGap, pickerR, "rounded-md = option corner + inset + border"],
-    ["A toolbar around its small buttons", drawn(bar), drawn(tool) + (tool.getBoundingClientRect().left - bar.getBoundingClientRect().left), null, "rounded-sm = rounded-xs + inset + border"],
-    ["A dialog around its buttons", drawn(dialog), drawn(danger) + px("var(--dialog-padding)"), null, "rounded-lg against rounded-sm + dialog padding: padding wider than a margin can't nest, so it takes rounded-inner"],
-    ["A card around its fields", drawn(card), drawn(field) + px("var(--surface-padding)"), null, "rounded-md against rounded-sm + card padding: the same, by design"],
+    ["A control's corner is drawn as set, not clamped", px("var(--radius-sm)"), drawn(field), null, "rounded-sm against half the control's height"],
+    ["A select's picker around its options", pickerR, drawn(field) + k * pickerGap, pickerR, "rounded-md = option corner + factor × (inset + border)"],
+    ["A toolbar around its small buttons", drawn(bar), drawn(tool) + k * (tool.getBoundingClientRect().left - bar.getBoundingClientRect().left), null, "rounded-sm = rounded-xs + factor × (inset + border)"],
+    ["A dialog around its buttons", drawn(dialog), drawn(danger) + k * px("var(--dialog-padding)"), null, "rounded-lg against rounded-sm + dialog padding: padding wider than a margin can't nest, so it takes rounded-inner"],
+    ["A card around its fields", drawn(card), drawn(field) + k * px("var(--surface-padding)"), null, "rounded-md against rounded-sm + card padding: the same, by design"],
   ];
   document.querySelector("[data-nesting]").innerHTML = rows.map(([what, outer, inner, , how], i) => {
     const off = r1(outer - inner);
     const ok = Math.abs(off) < 0.5;
     const nests = i < 3;
     const mark = i === 0 ? (r1(outer) <= r1(drawn(field)) + 0.01 ? ["ph-check-circle", "fg-success-11", "Drawn as set"] : ["ph-warning", "fg-warning-11", `Set ${r1(outer)}px, drawn ${r1(drawn(field))}px`])
-      : ok ? ["ph-check-circle", "fg-success-11", "Concentric"] : nests ? ["ph-warning", "fg-warning-11", `Off by ${Math.abs(off)}px`] : ["ph-info", "fg-info-11", `${Math.abs(off)}px apart, not nested`];
-    return `<li class="flex items-first-line gap-2 px-5 py-3 text-base ${i ? "border-t border-neutral-3" : ""}"><i class="icon ph ${mark[0]} ${mark[1]}"></i><div class="flex flex-col gap-0.5 grow min-w-0"><span class="font-medium">${what}</span><span class="text-sm fg-neutral-11">${how}</span></div><span class="text-sm font-mono tabular-nums fg-neutral-11 whitespace-nowrap">${mark[2]}</span></li>`;
+      : ok ? ["ph-check-circle", "fg-success-11", "Parallel"] : nests ? ["ph-warning", "fg-warning-11", `Off by ${Math.abs(off)}px`] : ["ph-info", "fg-info-11", `${Math.abs(off)}px apart, not nested`];
+    return `<li class="flex items-first-line gap-2 px-5 py-3 text-base ${i ? "border-t border-neutral-5" : ""}"><i class="icon ph ${mark[0]} ${mark[1]}"></i><div class="flex flex-col gap-0.5 grow min-w-0"><span class="font-medium">${what}</span><span class="text-sm fg-neutral-11">${how}</span></div><span class="max-w-24 shrink-0 text-end text-sm font-mono tabular-nums fg-neutral-11">${mark[2]}</span></li>`;
   }).join("");
   const changed = Object.entries(INPUTS).filter(([k, { base }]) => k !== "size" && v[k] !== base).map(([k, { prop, unit }]) => `  ${prop}: ${v[k]}${unit};`);
-  const lines = [...changed];
+  const lines = v.shape === "default" ? changed : [...changed, `  --corner-shape: ${v.shape};`];
   document.querySelector("[data-tokens]").textContent = lines.length ? `:root {\n${lines.join("\n")}\n}` : "/* Nowind's defaults: nothing to override. */";
 }
 
+for (const [k, { base }] of Object.entries(INPUTS)) document.querySelector(`[data-input="${k}"]`).value = base;
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
 if (saved) {
   for (const k of Object.keys(INPUTS)) if (k in saved) document.querySelector(`[data-input="${k}"]`).value = saved[k];
   if (TIERS.includes(saved.tier)) document.querySelector("[data-tier]").value = saved.tier;
-  if (SHAPES.includes(saved.shape)) document.querySelector("[data-shape]").value = saved.shape;
+  if (saved.shape in SHAPES) document.querySelector("[data-shape]").value = saved.shape;
 }
 document.addEventListener("input", (e) => { if (e.target.closest("[data-input], [data-tier], [data-shape]")) apply(read()); });
 document.addEventListener("change", (e) => { if (e.target.closest("[data-tier], [data-shape]")) apply(read()); });
 document.querySelector("[data-reset]").addEventListener("click", () => {
   for (const [k, { base }] of Object.entries(INPUTS)) document.querySelector(`[data-input="${k}"]`).value = base;
   document.querySelector("[data-tier]").value = "product";
-  document.querySelector("[data-shape]").value = "round";
+  document.querySelector("[data-shape]").value = "default";
   apply(read());
 });
 document.querySelector("[data-copy]").addEventListener("click", async () => {

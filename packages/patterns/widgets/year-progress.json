@@ -4,7 +4,7 @@
   "id": "year-progress",
   "name": "Year progress",
   "since": "0.24.0",
-  "description": "How far through the year (or any run of periods) you are: the share as the widget's figure over a dot for each week, the weeks gone filled and this one in the accent.",
+  "description": "How far through the year (or any run of periods) you are: the share as the widget's figure over a dot for each week, the weeks gone filled and this one the strongest.",
   "sizes": {
     "small": {
       "tree": [

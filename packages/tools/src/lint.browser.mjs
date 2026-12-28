@@ -623,6 +623,11 @@ function sameProperty(html, out) {
       if (t.includes(":") || MODIFIERS.has(t)) continue;
       for (const pr of props.get(t) || []) {
         if (pr === "line-height" && seen.has(pr) && (t.startsWith("leading-") || seen.get(pr).startsWith("leading-"))) continue;
+        // A corner-* class picks the curve of the radius class beside it, and comes after it in the stylesheet.
+        if (pr === "corner-shape" && seen.has(pr) && t.startsWith("corner-") !== seen.get(pr).startsWith("corner-")) {
+          if (t.startsWith("corner-")) seen.set(pr, t);  // so a second corner-* class is still caught
+          continue;
+        }
         if (seen.has(pr) && seen.get(pr) !== t) out.push({ line, rule: "same-property", message: `${seen.get(pr)} and ${t} both set ${pr}; which wins depends on stylesheet order. Fix: keep one.` });
         seen.set(pr, t);
       }
@@ -689,7 +694,7 @@ function paintRules(nodes) {
     const icon = n.tag === "i" || n.toks.includes("icon");
     const surface = chain.map(baseBg).find(Boolean) || null;
     const plain = surface && surface[0] !== "wb" && !surface[1].startsWith("a");
-    const turns = [...ancestors(n)].find((a) => a.toks.some((x) => /^(selected|current|pressed):bg-[a-z]+(-\d)?-9$/.test(x)));
+    const turns = [...ancestors(n)].find((a) => a.toks.some((x) => /^(selected|current|pressed):bg-[a-z]+(-\d)?-(9|12)$/.test(x)));
     if (turns && !chain.slice(0, chain.indexOf(turns)).some(baseBg)) {
       const own = n.toks.filter((x) => /^fg-(neutral|accent-\d)-\d+$/.test(x));
       if (own.length) out.push({ n, rule: "on-state", problem: `${own[0]} inside an element that turns solid when chosen (use opacity-70, which follows its colour)` });
@@ -706,7 +711,9 @@ function paintRules(nodes) {
       const k = num(st), alpha = st.startsWith("a");
       if (prop === "bg") {
         let ok = alpha ? k <= 5 : k <= 5 || k === 9 || k === 10;
-        if (!ok && k >= 11 && !alpha) ok = n.toks.some((x) => INVERSE_TEXT.test(x)) || !alltext(n).trim();
+        // An inverse fill a state brings takes its text from the same state (pressed:bg-neutral-12 pressed:fg-neutral-1).
+        // One that already is that surface keeps its own text when a state moves the fill (bg-neutral-12 fg-neutral-1 hover:bg-neutral-11).
+        if (!ok && k >= 11 && !alpha) ok = (variant && n.toks.some((x) => /^bg-[a-z0-9-]+-1[12]$/.test(x)) && n.toks.some((x) => INVERSE_TEXT.test(x)) && !n.toks.some((x) => x.startsWith(`${variant}:fg-`))) || n.toks.some((x) => variant ? x.startsWith(`${variant}:`) && INVERSE_TEXT.test(x.slice(variant.length + 1)) : INVERSE_TEXT.test(x)) || !alltext(n).trim();
         if (!ok) out.push({ n, rule: "step-by-job", problem: `fill ${t} (fills take 1–5, 9–10, a1–a5; 11–12 only as an inverse surface with fg 1–2)` });
       } else if (prop === "border") {
         const frame = n.toks.some((x) => /^(?:rounded-(md|lg|xl)|border-[btyse])$/.test(x));
@@ -804,7 +811,7 @@ export function markupRules(html, where, { examples = false } = {}) {
     const tight = ["space-y-1", "space-y-2"].filter((t) => n.toks.includes(t));
     if (tight.length && n.kids.some(holds) && n.kids.some((k) => !holds(k)))
       out.push(`${where}: <${n.tag} class="${n.toks.join(" ").slice(0, 80)}"> spaces its text and its controls at one text step (${tight.join(" ")}), so the controls read as part of the text. Fix: space-y-1 within the text group, space-y-4 between it and the controls (nest the text in its own space-y-1). [rule: rhythm]`);
-    const primaries = n.kids.filter((k) => k.tag === "button" && k.toks.includes("bg-accent-1-9"));
+    const primaries = n.kids.filter((k) => k.tag === "button" && (k.toks.includes("bg-neutral-12") || k.toks.includes("bg-accent-1-9")));
     if (primaries.length > 1 && !primaries.some((k) => "aria-haspopup" in k.attrs || "popovertarget" in k.attrs))
       out.push(`${where}: ${primaries.length} primary buttons side by side, so nothing says which one matters. Fix: one primary; make the others secondary or ghost. [rule: one-primary]`);
   }
@@ -840,9 +847,9 @@ export function markupRules(html, where, { examples = false } = {}) {
     if (toks.some((t) => t === "px-4" || t === "px-2") && /^\s*<(?:i|span)\b[^>]*class="[^"]*\bicon\b/.test(rest))
       out.push(`${where}: <${t0}> pads its icon edge like a text edge. Fix: at an icon edge pad nothing and make the icon a cell as tall as the control (ps-0 and icon size-8 p-1.5 -ms-px in an h-8 control).`);
     if (t0 !== "select" && any(/^(hover|active):bg-.+$/) && !any(/^(pressed|selected|current|open|expanded|has-checked):bg-.+$/))
-      out.push(`${where}: <${t0}> tints its fill with hover:/active: bg variants. Fix: use state (keep bg variants only where a state changes the surface, such as current:bg-accent-1-9).`);
-    if (["button", "a", "summary"].includes(t0) && toks.includes("state") && !toks.some((t) => t.startsWith("hover:fg-") || t.startsWith("group-hover:fg-")) && !any(/^fg-(?:[a-z0-9-]+-contrast|black|white|neutral-1)$/))
-      out.push(`${where}: <${t0}> washes its fill on hover but keeps its text colour. Fix: hover lifts the text too: hover:fg-{p}-12 on text at step 11 of {p} (hover:fg-danger-12 on fg-danger-11), hover:fg-accent-1-11 on neutral text.`);
+      out.push(`${where}: <${t0}> tints its fill with hover:/active: bg variants. Fix: use state (keep bg variants only where a state changes the surface, such as current:bg-neutral-12).`);
+    if (["button", "a", "summary"].includes(t0) && toks.includes("state") && !toks.some((t) => t.startsWith("hover:fg-") || t.startsWith("group-hover:fg-")) && !any(/^fg-(?:[a-z0-9-]+-contrast|black|white|neutral-1|[a-z0-9-]+-12)$/))
+      out.push(`${where}: <${t0}> washes its fill on hover but keeps its text colour. Fix: hover lifts the text too: hover:fg-{p}-12 on text at step 11 of {p} (hover:fg-neutral-12 on fg-neutral-11, hover:fg-danger-12 on fg-danger-11), or hover:fg-neutral-12 on the accent.`);
     if (["a", "button", "summary", "input", "select", "textarea", "label"].includes(t0) || (role && ["button", "tab", "option", "menuitem", "switch"].includes(role[1]))) continue;
     const physical = toks.filter((t) => /^(?:[a-z0-9@-]+:)?(?:-?[pm][lr]-.+|left-.+|right-.+|text-(?:left|right)|border-[lr](?:-\d)?)$/.test(t));
     if (physical.length && examples)
@@ -1027,7 +1034,7 @@ export function geometryAudit(sources) {
     if ("popover" in n.attrs || (toks.has("absolute") && toks.has("rounded-md"))) return toks.has("bg-neutral-12") ? "tooltip" : "popover";
     if (t === "dialog" || role === "dialog") return "dialog";
     if (["status", "alert"].includes(role)) {
-      if (toks.has("bg-neutral-12")) return "toast";
+      if (toks.has("bg-neutral-12") && [...toks].some((x) => x.startsWith("shadow-"))) return "toast";
       return [...toks].some((x) => /^bg-[a-z]+-3$/.test(x)) ? "alert" : null;
     }
     if (t === "label" && toks.has("rounded-sm") && toks.has("border")) return "option card";

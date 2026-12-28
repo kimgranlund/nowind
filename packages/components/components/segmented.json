@@ -10,7 +10,7 @@
       "value": "pressed"
     }
   },
-  "description": "A few options side by side in one inset box; the chosen one is pressed and lifts white.",
+  "description": "A few options side by side in one inset box; the chosen one is pressed and filled charcoal, off-white in dark.",
   "props": {
     "label": {
       "type": "string",
@@ -40,7 +40,7 @@
         "part": "segment",
         "element": "button",
         "each": "options",
-        "class": "inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer",
+        "class": "inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button",
           "data-value": "{item}",
@@ -71,7 +71,7 @@
       "from": [
         "base"
       ],
-      "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
+      "use": "One segment in a segmented group: charcoal when pressed (aria-pressed=true), off-white in dark."
     }
   ],
   "states": {

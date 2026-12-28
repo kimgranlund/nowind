@@ -234,6 +234,7 @@ add("bg-repeat-x", "background-repeat: repeat-x");
 add("bg-repeat-y", "background-repeat: repeat-y");
 add("bg-no-repeat", "background-repeat: no-repeat");
 add("lens", "--_lens: 1");
+add("bg-page", "background-color: var(--bg-page)");
 add("bg-dots", "background-image: radial-gradient(circle, currentColor var(--_dot, 1.5px), transparent calc(var(--_dot, 1.5px) + 0.75px)); background-size: var(--_dots, var(--space-sm)) var(--_dots, var(--space-sm)); background-position: center")
 for (const [n, gap, dot] of [["xs", "--space-2xs", "0.75px"], ["sm", "--space-xs", "1px"], ["md", "--space-sm", "1.5px"], ["lg", "--space-md", "2px"]]) add(`bg-dots-${n}`, `--_dots: var(${gap}); --_dot: ${dot}`);
 for (const s of ["cover", "contain", "auto"]) add(`bg-${s}`, `background-size: ${s}`);
@@ -247,11 +248,15 @@ for (const [suf, w] of [["", "var(--border-width)"], ["-0", "0"], ["-2", "2px"],
   for (const [s, p] of [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"], ["x", "inline"], ["y", "block"], ["s", "inline-start"], ["e", "inline-end"]]) add(`border-${s}${suf}`, `border-${p}-width: ${w}`);
 }
 for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `border-style: ${s}`);
-// Radii nest (after Affine UI): each step is one margin from the next and the inset (margin − border) pads between
+// Radii nest (after Affine UI): each step is one margin, times --corner-factor, from the next and the inset (margin − border) pads between
 // levels, so rounded-md p-inset holds rounded-sm items concentrically, and likewise one step down anywhere. Each
 // rounded-* class also hands its children the radius that runs parallel inside its own padding and border (--_nest),
 // which rounded-inner reads for any other pairing. The reset sets --_inset and --_bw to 0 on every element, so they never leak from an ancestor.
-const nest = (cls, r) => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--_inset) - var(--_bw)))`);
+// Nowind's own corners take the theme's curve where they set a radius, never through the reset: a circle or a pill in
+// an author's own CSS stays round, unless it sits on an element a default already rounds (a button, a field).
+const SHAPE = "corner-shape: var(--corner-shape)";
+const shaped = (n, corners) => corners.map((c) => `; corner-${c}-shape: ${n === "full" ? "round" : "var(--corner-shape)"}`).join("");
+const nest = (cls, r, more = `; ${SHAPE}`) => add(cls, `border-radius: ${r}; --_nest: max(0px, calc(${r} - var(--corner-factor) * (var(--_inset) + var(--_bw))))${more}`);
 nest("rounded-none", "0px");
 nest("rounded-2xs", "var(--radius-2xs)");
 nest("rounded-xs", "var(--radius-xs)");
@@ -259,17 +264,17 @@ nest("rounded-sm", "var(--radius-sm)");
 nest("rounded-md", "var(--radius-md)");
 nest("rounded-lg", "var(--radius-lg)");
 nest("rounded-xl", "var(--radius-xl)");
-nest("rounded-full", "9999px");
+nest("rounded-full", "9999px", "; corner-shape: round");
 // Numeric corners: rounded-4 is the control corner (rounded-sm), and each step a quarter of it, so rounded-3.5 and rounded-4.5 are the sm and lg controls' corners and follow --radius-units.
 for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
-add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
+add("rounded-inner", `border-radius: var(--_nest, var(--radius-sm)); ${SHAPE}`);
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
-  add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
-  add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}`);
+  add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}${shaped(n, ["start-start", "end-start"])}`);
+  add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}${shaped(n, ["start-end", "end-end"])}`);
 }
 // One logical corner each (Tailwind v4's names), after the sides so a corner beside rounded-* or rounded-s/e-* wins.
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
-  for (const [c, prop] of [["ss", "start-start"], ["se", "start-end"], ["es", "end-start"], ["ee", "end-end"]]) add(`rounded-${c}-${n}`, `border-${prop}-radius: ${r}`);
+  for (const [c, prop] of [["ss", "start-start"], ["se", "start-end"], ["es", "end-start"], ["ee", "end-end"]]) add(`rounded-${c}-${n}`, `border-${prop}-radius: ${r}${shaped(n, [prop])}`);
 // Rounded clipping without hiding overflow: a box with an aspect-ratio that clips this way still grows to fit its content.
 for (const n of ["sm", "md", "lg"]) add(`clip-rounded-${n}`, `clip-path: inset(0 round var(--radius-${n}))`);
 add("outline", "outline-width: var(--border-width); outline-style: solid");
@@ -520,7 +525,7 @@ const ROLE_COLORS = colorProps.filter((p) => !/^--shadow/.test(p) && !/-(surface
 // The raw steps that take hover and state variants: the steps a control or item moves between (surfaces 1–5 and solids
 // 9–10, text 11–12 and contrast, borders 6–8) in neutral, accent-1 and danger, plus neutral text 1 and 6 (text on an inverse
 // band, bg-neutral-12). The state class covers tints elsewhere.
-const STEP_STATES = /^(bg-(neutral|accent-1|danger)-([1-5]|9|10|a[2-5])|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
+const STEP_STATES = /^(bg-neutral-1[12]|bg-(neutral|accent-1|danger)-([1-5]|9|10|a[2-5])|fg-(neutral|accent-1|danger)-(11|12|contrast)|fg-neutral-[16]|border-(neutral|accent-1|danger)-[6-8]|(bg|fg)-(white|black))$/;
 const HOVER = [...D.keys()].filter((c) => ROLE_CLASSES.has(c) || STEP_STATES.test(c) || /^(fg|bg)-(inherit|current|transparent)$/.test(c) || /^opacity-|^cursor-/.test(c));
 const LAYOUT = [...D.keys()].filter((c) => c !== "items-first-line" && /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|table-cell|hidden|flex-(row|col)(-reverse)?|flex-wrap|flex-nowrap|justify-|items-|self-|text-(left|center|right|justify|start|end)$|col-(span|start|end)-|reading-flow-|w-(\d\/\d|full|auto|fit|sidebar|rail)$|(max-)?w-(1[2-9]|[2-9]\d)$|max-w-(none|full|screen|text|prose|form|container|measure)$|(start|end|inset)-(0|auto)$|basis-|gap-|p[xy]?-|grow$|shrink(-0)?$|m[se]-(0|auto)$)/.test(c));
 // Container queries cover the classes that change a component's own layout; breakpoints cover the page's (LAYOUT).
@@ -541,14 +546,14 @@ const DEFAULT_TOKENS = [
   ["button-radius", "var(--radius-sm)", "Button corner"],
   ["button-border", "transparent", "Button border colour (the width is the border width)"],
   ["button-bg", "var(--neutral-a2)", "Button fill"],
-  ["button-bg-hover", "var(--accent-1-5)", "Button fill on hover"],
-  ["button-bg-active", "var(--neutral-a4)", "Button fill while pressed"],
+  ["button-bg-hover", "var(--neutral-a5)", "Button fill on hover"],
+  ["button-bg-active", "var(--neutral-a6)", "Button fill while pressed"],
   ["button-fg", "var(--fg)", "Button text"],
   ["button-weight", "var(--font-weight-medium)", "Button text weight"],
-  ["button-primary-bg", "var(--solid-accent-1)", "Submit button fill (type=submit)"],
-  ["button-primary-bg-hover", "var(--solid-accent-1-strong)", "Submit button fill on hover"],
-  ["button-primary-fg", "var(--on-solid-accent-1)", "Submit button text"],
-  ["field-font", "var(--font-field)", "Text input face (the body face with a caret as tall as its line)"],
+  ["button-primary-bg", "var(--bg-inverse)", "Submit button fill (type=submit)"],
+  ["button-primary-bg-hover", "var(--neutral-11)", "Submit button fill on hover"],
+  ["button-primary-fg", "var(--fg-inverse)", "Submit button text"],
+  ["field-font", "var(--font-field)", "Text input face (the control face with a caret as tall as its line)"],
   ["field-height", "var(--control-height)", "Text input and select block size, for one whose classes set no height and that isn't drawn bare (p-0, border-0) in a field box"],
   ["field-width", "100%", "Text input, select and textarea inline size"],
   ["field-padding", "var(--control-padding)", "Field inline padding"],
@@ -556,10 +561,10 @@ const DEFAULT_TOKENS = [
   ["field-radius", "var(--radius-sm)", "Field corner"],
   ["field-bg", "var(--neutral-a2)", "Field fill: a translucent wash, a step darker than whatever it sits on, so a field reads by its fill"],
   ["field-border", "transparent", "Field border colour: none at rest (the border keeps its width, so the size never moves); hover and an invalid value colour it"],
-  ["field-border-hover", "var(--accent-1-7)", "Field border colour on hover"],
+  ["field-border-hover", "var(--neutral-7)", "Field border colour on hover"],
   ["field-border-invalid", "var(--border-danger)", "Field border colour once the user leaves it invalid"],
   ["check-size", "var(--mark-md)", "Checkbox, radio, switch and slider size"],
-  ["check-accent", "var(--solid-accent-1)", "Checked fill of a checkbox or radio"],
+  ["check-accent", "var(--bg-inverse)", "Checked fill of a checkbox or radio"],
   ["link-color", "var(--fg-accent-1-weak)", "Link text"],
   ["link-color-hover", "var(--fg-accent-1)", "Link text on hover"],
   ["link-underline-offset", "0.15em", "Link underline offset"],
@@ -613,8 +618,12 @@ const BUTTONS = 'button:not(select > button), input[type="button"], input[type="
 // outgrows its own; nor does an input drawn bare inside a field box (p-0 or border-0). Any other control keeps one.
 const HAS_HEIGHT = ['[class^="h-"]', '[class*=" h-"]', '[class*="min-h-"]', '[class*="size-"]', '[class*="btn"]', '[class*="segment"]', '[class*="field"]', '[class~="tab"]', '[class~="menu-item"]', '[class~="select"]', '[class~="select-sm"]', '[class~="select-lg"]'].join(", ");
 const BARE_INPUT = ['[class~="p-0"]', '[class~="border-0"]'].join(", ");
+// What a person presses, sets or reads as a name takes the control face; a paragraph inside one keeps the body's.
+// A link at a control's height is a button to look at, so it takes the control face too; a link in text keeps the text's.
+const LINKED = ["6", "7", "8", "9"].flatMap((n) => [`.h-${n}`, `.min-h-${n}`, `.size-${n}`]).join(", ");
+const NAMED = 'button, select, textarea, input, label, legend, summary, th, [role="button"], [role="tab"], [role="option"], [role^="menuitem"]';
 const DEFAULTS_CSS = [
-  `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
+  `:where(${BUTTONS}) { display: inline-flex; align-items: center; justify-content: center; gap: ${DT["button-gap"]}; padding-inline: ${DT["button-padding"]}; border: var(--border-width) solid ${DT["button-border"]}; border-radius: ${DT["button-radius"]}; corner-shape: var(--corner-shape); background-color: ${DT["button-bg"]}; color: ${DT["button-fg"]}; font-weight: ${DT["button-weight"]}; }`,
   `:where(${BUTTONS}):where(:not(${HAS_HEIGHT})) { min-block-size: ${DT["button-height"]}; }`,
   `:where(${BUTTONS}):where(:has(> .icon)) { gap: 0; }`,
   `@media (hover: hover) { :where(${BUTTONS}):where(:not(:disabled)):hover { background-color: ${DT["button-bg-hover"]}; } }`,
@@ -623,11 +632,14 @@ const DEFAULTS_CSS = [
   `@media (hover: hover) { :where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):hover { background-color: ${DT["button-primary-bg-hover"]}; } }`,
   `:where(button[type="submit"], input[type="submit"]):where(:not(:disabled)):active { background-color: ${DT["button-primary-bg-hover"]}; }`,
   `:where(${BUTTONS}):disabled { opacity: 0.5; cursor: not-allowed; }`,
+  `:where(${NAMED}) { font-family: var(--font-control); }`,
+  `:where(a:is(${LINKED})) { font-family: var(--font-control); }`,
+  `:where(${NAMED}) :where(p) { font-family: var(--font-body); }`,
   `:where(${TEXT_INPUT}) { font-family: ${DT["field-font"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])) { padding-inline: ${DT["field-padding"]}; }`,
   `:where(${TEXT_INPUT}, select:not([multiple], [size])):where(:not(${HAS_HEIGHT}, ${BARE_INPUT})) { min-block-size: ${DT["field-height"]}; }`,
   `:where(textarea) { padding: ${DT["field-padding-block"]} ${DT["field-padding"]}; }`,
-  `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
+  `:where(${TEXT_INPUT}, select, textarea) { inline-size: ${DT["field-width"]}; border-radius: ${DT["field-radius"]}; corner-shape: var(--corner-shape); border-color: ${DT["field-border"]}; background-color: ${DT["field-bg"]}; }`,
   `:where(.cursor-text) > :where(${TEXT_INPUT}, textarea) { border-radius: 0; }`,
   `@media (hover: hover) { :where(${TEXT_INPUT}, select, textarea):where(:not(:disabled)):hover { border-color: ${DT["field-border-hover"]}; } }`,
   `:where(${TEXT_INPUT}, select, textarea):user-invalid { border-color: ${DT["field-border-invalid"]}; }`,
@@ -653,12 +665,12 @@ const DEFAULTS_CSS = [
   `  :where(li + li, li > :is(ul, ol)) { margin-block-start: ${DT["list-gap"]}; }`,
   `  :where(img, video):where(:not([class])) { max-inline-size: 100%; block-size: auto; }`,
   `  :where(blockquote:not([class])) { padding-inline-start: ${DT["quote-padding"]}; border-inline-start: calc(var(--border-width) * 2) solid ${DT["quote-border"]}; color: ${DT["quote-color"]}; }`,
-  `  :where(pre:not([class])) { padding: ${DT["pre-padding"]}; border-radius: ${DT["pre-radius"]}; background-color: ${DT["pre-bg"]}; font-size: var(--text-sm); overflow-x: auto; }`,
-  `  :where(:not(pre) > code:not([class])) { padding-inline: 0.25em; border-radius: var(--radius-xs); background-color: ${DT["code-bg"]}; font-size: 0.9em; }`,
+  `  :where(pre:not([class])) { padding: ${DT["pre-padding"]}; border-radius: ${DT["pre-radius"]}; corner-shape: var(--corner-shape); background-color: ${DT["pre-bg"]}; font-size: var(--text-sm); overflow-x: auto; }`,
+  `  :where(:not(pre) > code:not([class])) { padding-inline: 0.25em; border-radius: var(--radius-xs); corner-shape: var(--corner-shape); background-color: ${DT["code-bg"]}; font-size: 0.9em; }`,
   `  :where(figcaption:not([class])) { margin-block-start: var(--space-2xs); font-size: var(--text-sm); color: ${DT["caption-color"]}; }`,
   `}`,
   `:where(main, article, section, dialog):where(:not([class])) > :where(blockquote:not([class])) { padding-inline-start: ${DT["quote-padding"]}; border-inline-start: calc(var(--border-width) * 2) solid ${DT["quote-border"]}; color: ${DT["quote-color"]}; }`,
-  `:where(main, article, section, dialog):where(:not([class])) > :where(pre:not([class])) { padding: ${DT["pre-padding"]}; border-radius: ${DT["pre-radius"]}; background-color: ${DT["pre-bg"]}; font-size: var(--text-sm); overflow-x: auto; }`,
+  `:where(main, article, section, dialog):where(:not([class])) > :where(pre:not([class])) { padding: ${DT["pre-padding"]}; border-radius: ${DT["pre-radius"]}; corner-shape: var(--corner-shape); background-color: ${DT["pre-bg"]}; font-size: var(--text-sm); overflow-x: auto; }`,
   `:where(body, main):where(:not([class])) > :where(header:not([class])) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: ${DT["header-gap"]}; }`,
   `:where(table:not([class])) { inline-size: ${DT["table-width"]}; }`,
   `:where(div:not([class]):has(> table:only-child)) { overflow-x: auto; }`,
@@ -671,17 +683,17 @@ const DEFAULTS_CSS = [
   `:where(div:not([class], [role]):has(> :is(button, input[type="submit"], input[type="button"])):not(:has(> :not(button, input[type="submit"], input[type="button"], input[type="reset"], a)))) { display: flex; flex-wrap: wrap; gap: ${DT["button-row-gap"]}; }`,
   `:where(dialog) :where(div:not([class], [role]):has(> :is(button, input[type="submit"])):not(:has(> :not(button, input[type="submit"], input[type="button"], input[type="reset"], a)))) { justify-content: flex-end; }`,
   `:where(dialog) { margin: auto; }`,
-  `:where(dialog:not([class])) { padding: ${DT["modal-padding"]}; inline-size: calc(100% - 2 * var(--space-md)); max-inline-size: ${DT["modal-width"]}; border: 0; border-radius: ${DT["modal-radius"]}; background-color: ${DT["modal-bg"]}; color: var(--fg); box-shadow: ${DT["modal-shadow"]}; }`,
+  `:where(dialog:not([class])) { padding: ${DT["modal-padding"]}; inline-size: calc(100% - 2 * var(--space-md)); max-inline-size: ${DT["modal-width"]}; border: 0; border-radius: ${DT["modal-radius"]}; corner-shape: var(--corner-shape); background-color: ${DT["modal-bg"]}; color: var(--fg); box-shadow: ${DT["modal-shadow"]}; }`,
   `:where(dialog:not([class])) > :where(h1, h2, h3, h4) { font-size: var(--text-lg); line-height: var(--text-lg--line-height); font-weight: var(--font-weight-semibold); }`,
-  `:where([role="alert"], [role="status"], [role="note"]):where(:not([class])) { padding: ${DT["alert-padding"]}; border: var(--border-width) solid var(--_tone-border, var(--info-6)); border-radius: ${DT["alert-radius"]}; background-color: var(--_tone-soft, var(--info-3)); }`,
+  `:where([role="alert"], [role="status"], [role="note"]):where(:not([class])) { padding: ${DT["alert-padding"]}; border: var(--border-width) solid var(--_tone-border, var(--info-6)); border-radius: ${DT["alert-radius"]}; corner-shape: var(--corner-shape); background-color: var(--_tone-soft, var(--info-3)); }`,
   `:where([role="alert"]:not([class])) { --_tone-soft: var(--danger-3); --_tone-border: var(--danger-6); }`,
   `:where([role="note"]:not([class])) { --_tone-soft: var(--neutral-2); --_tone-border: var(--neutral-6); }`,
   `:where(small:not([class])) { font-size: ${DT["help-size"]}; line-height: var(--text-sm--line-height); color: ${DT["help-color"]}; }`,
   `:where(div:not([class])) > :where(input, select, textarea) + :where(small:not([class])) { display: block; margin-block-start: var(--space-3xs); }`,
-  `:where([role="group"]:not([class]):has(> button[aria-pressed])) { display: inline-flex; align-items: center; min-block-size: var(--control-height); border: 2px solid transparent; border-radius: var(--radius-sm); background-color: ${DT["segment-bg"]}; }`,
-  `:where([role="group"]:not([class])) > :where(button[aria-pressed]) { align-self: stretch; min-block-size: 0; padding-inline: var(--nested-padding); border: 0; border-radius: max(0px, calc(var(--radius-sm) - 2px)); background-color: transparent; color: var(--fg-weak); }`,
+  `:where([role="group"]:not([class]):has(> button[aria-pressed])) { display: inline-flex; align-items: center; min-block-size: var(--control-height); border: 2px solid transparent; border-radius: var(--radius-sm); corner-shape: var(--corner-shape); background-color: ${DT["segment-bg"]}; }`,
+  `:where([role="group"]:not([class])) > :where(button[aria-pressed]) { align-self: stretch; min-block-size: 0; padding-inline: var(--nested-padding); border: 0; border-radius: max(0px, calc(var(--radius-sm) - var(--corner-factor) * 2px)); corner-shape: var(--corner-shape); background-color: transparent; color: var(--fg-weak); }`,
   `:where([role="group"]:not([class])) > :where(button[aria-pressed="true"]) { background-color: ${DT["segment-pressed-bg"]}; color: ${DT["segment-pressed-fg"]}; }`,
-  `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--accent-1-5); } }`,
+  `@media (hover: hover) { :where([role="group"]:not([class])) > :where(button[aria-pressed="false"]):hover { background-color: var(--neutral-a5); } }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="danger"] { --_tone-solid: var(--danger-9); --_tone-solid-hover: var(--danger-10); --_tone-on: var(--danger-contrast); --_tone-soft: var(--danger-3); --_tone-border: var(--danger-6); }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="accent"] { --_tone-solid: var(--accent-1-9); --_tone-solid-hover: var(--accent-1-10); --_tone-on: var(--accent-1-contrast); --_tone-soft: var(--accent-1-3); --_tone-border: var(--accent-1-6); }`,
   `:where(button, [role="alert"], [role="status"], [role="note"])[data-tone="success"] { --_tone-solid: var(--success-9); --_tone-solid-hover: var(--success-10); --_tone-on: var(--success-contrast); --_tone-soft: var(--success-3); --_tone-border: var(--success-6); }`,
@@ -714,7 +726,7 @@ const reset = `@layer nowind.reset {
     hanging-punctuation: first last;
     tab-size: 4;
     scrollbar-gutter: stable;
-    accent-color: var(--solid-accent-1);
+    accent-color: var(--bg-inverse);
     caret-color: var(--fg-accent-1-weak);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -730,7 +742,7 @@ const reset = `@layer nowind.reset {
 
   :where(body) {
     min-block-size: 100dvh;
-    background: var(--bg);
+    background: var(--bg-page);
     color: var(--fg);
     font-family: var(--font-body);
     font-feature-settings: var(--font-body--font-feature-settings);
@@ -774,12 +786,12 @@ const reset = `@layer nowind.reset {
     cursor: pointer;
     transition: background-color var(--motion-duration) var(--motion-easing), border-color var(--motion-duration) var(--motion-easing);
   }
-  :where(input[type="checkbox"]) { border-radius: calc(var(--mark-corner) * var(--_mark)); }
-  :where(input[type="radio"]) { border-radius: 50%; }
-  :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--accent-1-9); }
+  :where(input[type="checkbox"]) { border-radius: calc(var(--mark-corner) * var(--_mark)); corner-shape: var(--corner-shape); }
+  :where(input[type="radio"]) { border-radius: 50%; corner-shape: round; }
+  :where(input[type="checkbox"], input[type="radio"]):where(:not(:disabled)):hover { border-color: var(--neutral-11); }
   :where(input[type="checkbox"], input[type="radio"])::before {
     content: "";
-    background: var(--on-solid-accent-1);
+    background: var(--fg-inverse);
     transform: scale(0);
     transition: transform var(--duration-snappy) var(--ease-snappy);
   }
@@ -789,13 +801,13 @@ const reset = `@layer nowind.reset {
     clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   }
   :where(input[type="checkbox"]:indeterminate)::before { clip-path: inset(40% 10%); transform: scale(1); }
-  :where(input[type="radio"])::before { inline-size: calc(var(--_mark) * 0.4); block-size: calc(var(--_mark) * 0.4); border-radius: 50%; }
-  :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--solid-accent-1); border-color: var(--solid-accent-1); }
+  :where(input[type="radio"])::before { inline-size: calc(var(--_mark) * 0.4); block-size: calc(var(--_mark) * 0.4); border-radius: 50%; corner-shape: round; }
+  :where(input[type="checkbox"]:indeterminate, input[type="checkbox"]:checked, input[type="radio"]:checked) { background: var(--bg-inverse); border-color: var(--bg-inverse); }
   :where(input[type="checkbox"], input[type="radio"]):checked::before { transform: scale(1); }
 
   :where(input[type="checkbox"][role="switch"]) {
     inline-size: calc(2 * var(--_mark) - 4 * var(--border-width));
-    border-radius: 9999px;
+    border-radius: 9999px; corner-shape: round;
     place-content: center start;
     background: var(--component-strong);
   }
@@ -803,7 +815,7 @@ const reset = `@layer nowind.reset {
     inline-size: calc(var(--_mark) - 4 * var(--border-width));
     block-size: calc(var(--_mark) - 4 * var(--border-width));
     margin-inline-start: var(--border-width);
-    border-radius: 50%;
+    border-radius: 50%; corner-shape: round;
     clip-path: none;
     background: var(--bg);
     box-shadow: var(--shadow-xs);
@@ -811,7 +823,7 @@ const reset = `@layer nowind.reset {
   }
   :where(input[type="checkbox"][role="switch"]):checked::before {
     transform: translateX(calc(var(--_mark) - 4 * var(--border-width)));
-    background: var(--on-solid-accent-1);
+    background: var(--fg-inverse);
   }
   :where(input[type="checkbox"], input[type="radio"], input[type="range"]):disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -826,57 +838,57 @@ const reset = `@layer nowind.reset {
     overflow-x: clip;
     cursor: pointer;
   }
-  :where(input[type="range"])::-webkit-slider-runnable-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
-  :where(input[type="range"])::-moz-range-track { block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }
-  :where(input[type="range"])::-moz-range-progress { block-size: var(--_track); border-radius: 9999px; background: var(--solid-accent-1); }
+  :where(input[type="range"])::-webkit-slider-runnable-track { block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--component-strong); }
+  :where(input[type="range"])::-moz-range-track { block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--component-strong); }
+  :where(input[type="range"])::-moz-range-progress { block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--bg-inverse); }
   :where(input[type="range"])::-webkit-slider-thumb {
     appearance: none;
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     margin-block-start: calc((var(--_track) - var(--_thumb)) / 2);
     border: 0;
-    border-image: linear-gradient(transparent calc(50% - var(--_track) / 2), var(--solid-accent-1) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 0 1 / 0 0 0 100vw / 0 0 0 100vw;
-    border-radius: 50%;
+    border-image: linear-gradient(transparent calc(50% - var(--_track) / 2), var(--bg-inverse) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 0 1 / 0 0 0 100vw / 0 0 0 100vw;
+    border-radius: 50%; corner-shape: round;
     background: var(--bg);
     box-shadow: inset 0 0 0 var(--border-width) var(--border-strong), var(--shadow-xs);
   }
   :where(input[type="range"]:dir(rtl))::-webkit-slider-thumb { border-image-slice: 0 1 0 0; border-image-width: 0 100vw 0 0; border-image-outset: 0 100vw 0 0; }
   :where(input[type="range"][aria-orientation="vertical"]) { writing-mode: vertical-lr; direction: rtl; overflow: clip; }
-  :where(input[type="range"][aria-orientation="vertical"])::-webkit-slider-thumb { border-image: linear-gradient(90deg, transparent calc(50% - var(--_track) / 2), var(--solid-accent-1) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 1 0 / 0 0 100vh 0 / 0 0 100vh 0; }
+  :where(input[type="range"][aria-orientation="vertical"])::-webkit-slider-thumb { border-image: linear-gradient(90deg, transparent calc(50% - var(--_track) / 2), var(--bg-inverse) 0 calc(50% + var(--_track) / 2), transparent 0) 0 0 1 0 / 0 0 100vh 0 / 0 0 100vh 0; }
   :where(input[type="range"])::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: var(--_thumb);
     block-size: var(--_thumb);
     border: var(--border-width) solid var(--border-strong);
-    border-radius: 50%;
+    border-radius: 50%; corner-shape: round;
     background: var(--bg);
     box-shadow: var(--shadow-xs);
   }
   :where(textarea) { field-sizing: content; resize: vertical; }
   :where(textarea:not([rows])) { min-block-size: 6lh; }
-  :where(input[type="color"])::-webkit-color-swatch-wrapper { padding: 0; border-radius: inherit; }
-  :where(input[type="color"])::-webkit-color-swatch { border: 0; border-radius: inherit; }
-  :where(input[type="color"])::-moz-color-swatch { border: 0; border-radius: inherit; }
+  :where(input[type="color"])::-webkit-color-swatch-wrapper { padding: 0; border-radius: inherit; corner-shape: inherit; }
+  :where(input[type="color"])::-webkit-color-swatch { border: 0; border-radius: inherit; corner-shape: inherit; }
+  :where(input[type="color"])::-moz-color-swatch { border: 0; border-radius: inherit; corner-shape: inherit; }
   :where(input[type="file"]) { max-inline-size: 100%; color: var(--fg-weak); }
-  :where(input[type="file"])::file-selector-button { font: inherit; font-weight: var(--title-sm--font-weight); color: var(--fg); min-block-size: var(--control-height); padding-inline: var(--control-padding); margin-inline-end: var(--gutter); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--neutral-a2); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }
+  :where(input[type="file"])::file-selector-button { font: inherit; font-weight: var(--title-sm--font-weight); color: var(--fg); min-block-size: var(--control-height); padding-inline: var(--control-padding); margin-inline-end: var(--gutter); border: var(--border-width) solid transparent; border-radius: var(--radius-control); corner-shape: var(--corner-shape); background: var(--neutral-a2); cursor: pointer; transition: background-color var(--motion-duration) var(--motion-easing); }
   :where(input[type="file"])::file-selector-button:hover { background: var(--neutral-a3); }
-  :where(progress, meter) { appearance: none; display: inline-block; inline-size: 100%; block-size: calc(var(--space-3xs) * 2); border: 0; border-radius: 9999px; background: var(--component-strong); overflow: hidden; vertical-align: middle; }
+  :where(progress, meter) { appearance: none; display: inline-block; inline-size: 100%; block-size: calc(var(--space-3xs) * 2); border: 0; border-radius: 9999px; corner-shape: round; background: var(--component-strong); overflow: hidden; vertical-align: middle; }
   :where(input)::-webkit-calendar-picker-indicator { box-sizing: border-box; inline-size: var(--icon-box); block-size: var(--icon-box); margin: 0; padding: calc((var(--icon-box) - var(--icon-md)) / 2); opacity: 0.7; cursor: pointer; }
-  :where(progress)::-webkit-progress-bar { background: var(--component-strong); border-radius: 9999px; }
-  :where(progress)::-webkit-progress-value { background: var(--solid-accent-1); border-radius: 9999px; transition: inline-size var(--motion-duration) var(--motion-easing); }
-  :where(progress)::-moz-progress-bar { background: var(--solid-accent-1); border-radius: 9999px; }
-  :where(progress:indeterminate) { background: linear-gradient(var(--solid-accent-1) 0 0) 0 / 33% 100% no-repeat var(--component-strong); animation: nw-progress 1.5s var(--ease-standard) infinite alternate; }
+  :where(progress)::-webkit-progress-bar { background: var(--component-strong); border-radius: 9999px; corner-shape: round; }
+  :where(progress)::-webkit-progress-value { background: var(--bg-inverse); border-radius: 9999px; corner-shape: round; transition: inline-size var(--motion-duration) var(--motion-easing); }
+  :where(progress)::-moz-progress-bar { background: var(--bg-inverse); border-radius: 9999px; corner-shape: round; }
+  :where(progress:indeterminate) { background: linear-gradient(var(--bg-inverse) 0 0) 0 / 33% 100% no-repeat var(--component-strong); animation: nw-progress 1.5s var(--ease-standard) infinite alternate; }
   :where(progress:indeterminate)::-webkit-progress-bar { background: transparent; }
   :where(progress:indeterminate)::-moz-progress-bar { background: transparent; }
   @keyframes nw-progress { to { background-position-x: 100%; } }
   @supports selector(::-webkit-meter-bar) { :where(meter) { background: none; } }
-  :where(meter)::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: 9999px; background: var(--component-strong); }
-  :where(meter)::-webkit-meter-optimum-value { background: var(--solid-success); border-radius: 9999px; }
-  :where(meter)::-webkit-meter-suboptimum-value { background: var(--solid-warning); border-radius: 9999px; }
-  :where(meter)::-webkit-meter-even-less-good-value { background: var(--solid-danger); border-radius: 9999px; }
-  :where(meter:-moz-meter-optimum)::-moz-meter-bar { background: var(--solid-success); border-radius: 9999px; }
-  :where(meter:-moz-meter-sub-optimum)::-moz-meter-bar { background: var(--solid-warning); border-radius: 9999px; }
-  :where(meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar { background: var(--solid-danger); border-radius: 9999px; }
+  :where(meter)::-webkit-meter-bar { block-size: 100%; border: 0; border-radius: 9999px; corner-shape: round; background: var(--component-strong); }
+  :where(meter)::-webkit-meter-optimum-value { background: var(--solid-success); border-radius: 9999px; corner-shape: round; }
+  :where(meter)::-webkit-meter-suboptimum-value { background: var(--solid-warning); border-radius: 9999px; corner-shape: round; }
+  :where(meter)::-webkit-meter-even-less-good-value { background: var(--solid-danger); border-radius: 9999px; corner-shape: round; }
+  :where(meter:-moz-meter-optimum)::-moz-meter-bar { background: var(--solid-success); border-radius: 9999px; corner-shape: round; }
+  :where(meter:-moz-meter-sub-optimum)::-moz-meter-bar { background: var(--solid-warning); border-radius: 9999px; corner-shape: round; }
+  :where(meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar { background: var(--solid-danger); border-radius: 9999px; corner-shape: round; }
   :where(button, [role="button"], label[for], select, summary) { cursor: pointer; }
   :where(:disabled) { cursor: not-allowed; }
 
@@ -887,7 +899,7 @@ const reset = `@layer nowind.reset {
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), textarea, select):focus-visible { outline-offset: -1px; }
   :where(.cursor-text:focus-within) { outline: 2px solid var(--border-accent-1-strong); outline-offset: -1px; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible) { outline: none; position: relative; }
-  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
+  :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible)::before { content: ""; position: absolute; inset: 0 calc(-1.5 * var(--spacing)); border-radius: var(--radius-sm); corner-shape: var(--corner-shape); outline: 2px solid var(--border-accent-1-strong); pointer-events: none; }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:first-child))::before { inset-inline-start: calc(-1.5 * var(--spacing)); }
   :where(:is(button, a).px-0.border-0.bg-transparent:focus-visible:has(> .icon:last-child))::before { inset-inline-end: calc(-1 * var(--spacing)); }
   :where(.cursor-text) :where(input, select, textarea):focus-visible { outline: none; }
@@ -962,7 +974,7 @@ for (const [c, d] of D) out.push(rule(c, d));
 // --state-* opacity for each state, so one class gives any element, in any palette, hover, focus, selected and
 // pressed states. position: relative sits in :where() so a position class still wins.
 out.push(`  :where(.state) { position: relative; }`);
-out.push(`  .state::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; ${T}; }`);
+out.push(`  .state::after { content: ""; position: absolute; inset: calc(-1 * var(--_bw, 0px)); z-index: -1; border-radius: inherit; corner-shape: inherit; --_wash: inherit; --_bw: inherit; background-color: var(--_wash, currentColor); opacity: 0; pointer-events: none; transition-property: opacity; ${T}; }`);
 out.push(`  @media (hover: hover) { .state:hover::after { opacity: var(--state-hover); } }`);
 out.push(`  .state:focus-visible::after { opacity: var(--state-focus); }`);
 out.push(`  .state:is([aria-selected="true"], [aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), :has(:checked))::after { opacity: var(--state-selected); }`);
@@ -978,16 +990,16 @@ out.push("  @keyframes nw-spin { to { rotate: 360deg; } }");
 out.push("  @keyframes nw-pulse { 50% { opacity: 0.5; } }");
 out.push("  .cursor-text:has(> .select-base) { anchor-name: --nw-field; anchor-scope: --nw-field; }");
 out.push("  .cursor-text > .select-base::picker(select) { position-anchor: --nw-field; }");
-out.push("  .select-base::picker(select) { appearance: base-select; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: calc(var(--_option-r, var(--radius-sm)) + var(--inset) + var(--border-width)); background: var(--bg); box-shadow: var(--shadow-lg); }");
+out.push("  .select-base::picker(select) { appearance: base-select; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; position-try-order: most-block-size; inset: auto; margin: 0; margin-block: var(--space-3xs); min-inline-size: anchor-size(width); padding: var(--inset); border: var(--border-width) solid var(--border-weak); border-radius: calc(var(--_option-r, var(--radius-sm)) + var(--corner-factor) * (var(--inset) + var(--border-width))); corner-shape: var(--corner-shape); background: var(--bg); box-shadow: var(--shadow-lg); }");
 // The picker's options follow the select's size on the control ladder (h-7, h-9; h-8 is the default), and the picker's
 // corner nests theirs: an option's corner plus the picker's padding and border.
 out.push("  .select-base.h-7 { --_option-h: calc(var(--spacing) * 7); --_option-r: calc(var(--radius-control) * 3.5 / 4); }");
 out.push("  .select-base.h-9 { --_option-h: calc(var(--spacing) * 9); --_option-r: calc(var(--radius-control) * 4.5 / 4); }");
 out.push("  .select-base:open::picker(select) { display: flex; flex-direction: column; gap: var(--inset); }");  // only while open: a display on the closed picker would show it
-out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); }");
+out.push("  .select-base option { display: flex; align-items: center; gap: var(--gutter); min-block-size: var(--_option-h, var(--control-height)); padding-inline: max(0px, calc(var(--control-icon-padding) - var(--inset) - var(--border-width))) var(--control-padding); border: var(--border-width) solid transparent; border-radius: var(--_option-r, var(--radius-sm)); corner-shape: var(--corner-shape); }");
 out.push("  .select-base optgroup { font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: var(--font-weight-medium); color: var(--fg-weak); }");
 out.push("  .select-base optgroup option { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: var(--font-weight-normal); }");
-out.push("  .select-base optgroup option:not(:disabled) { color: var(--fg); }");
+out.push("  .select-base optgroup option:not(:disabled, :checked) { color: var(--fg); }");
 out.push("  .select-base option::checkmark { content: \"\"; flex: none; inline-size: var(--icon-box); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-check) center / var(--icon-sm) no-repeat; }");
 out.push("  .select-base option:hover, .select-base option:focus-visible { background: var(--component-weak); outline: none; }");
 out.push("  .caret::before, .select-base::picker-icon { content: \"\"; flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); background: currentColor; mask: var(--glyph-caret) center / contain no-repeat; transition: rotate var(--motion-duration) var(--motion-easing); }");
@@ -997,8 +1009,8 @@ out.push("  .select-base { min-inline-size: 0; }");
 // place, so the focus ring goes round the handle, not the input; nothing clips it at the track's ends.
 out.push("  .range-pair { --_track: max(calc((var(--mark-md) - var(--range-track-cut)) / var(--range-track-parts)), var(--border-width)); }");
 out.push("  .range-pair::before, .range-pair::after, .range-pair > input { grid-area: 1 / 1; }");
-out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; background: var(--component-strong); }");
-out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--solid-accent-1); }");
+out.push("  .range-pair::before, .range-pair::after { content: \"\"; block-size: var(--_track); border-radius: 9999px; corner-shape: round; background: var(--component-strong); }");
+out.push("  .range-pair::after { margin-inline-start: var(--lo, 0%); inline-size: var(--span, 100%); background: var(--bg-inverse); }");
 out.push("  .range-pair:has(> input:disabled)::before, .range-pair:has(> input:disabled)::after { opacity: 0.5; }");
 out.push("  .range-pair > input { z-index: 1; min-inline-size: 0; overflow: visible; pointer-events: none; }");
 out.push("  .range-pair > input:focus { z-index: 2; }");
@@ -1017,7 +1029,7 @@ out.push("  .select-base { gap: calc(var(--gutter) / 2); }");
 out.push("  .select-base::picker-icon { color: var(--fg-weak); align-self: stretch; inline-size: auto; block-size: auto; aspect-ratio: 1; mask-size: calc(var(--spacing) * 4); margin-inline: auto 0; }");  // an icon cell as tall as the select inside its border, so the caret centres where a button's trailing cell does; the glyph is the small step, the text's size, at every control size
 out.push("  :is([open] > summary, [aria-expanded=\"true\"]) .caret::before, .select-base:open::picker-icon { rotate: 180deg; }");
 out.push("  :root[data-lens=\"on\"] .lens { -webkit-backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); backdrop-filter: var(--_lens-filter, url(#nowind-lens)) saturate(1.8) brightness(1.05); }");
-out.push("  .select-base option:checked { background: var(--component-accent-1-weak); color: var(--fg-accent-1-weak); }");
+out.push("  .select-base option:checked { background: var(--bg-inverse); color: var(--fg-inverse); }");
 {
   const md = BREAKPOINTS.find(([b]) => b === "md")[1];
   const P = ":is(td[data-primary], tr:not(:has(> [data-primary])) > td:first-child)";
@@ -1252,7 +1264,7 @@ const ROLE_WORDS = /-(surface|dialog|region|page|field|row|group|section|control
 const NAMED_SPACE = new RegExp(`^(-?(p|m)[trblxyse]?|space-y|gap|gap-x|gap-y|scroll-mt|scroll-pt)-(${SPACE.join("|")})$`);
 const groupOf = (c) => GROUPS.find(([, f]) => f(c, D.get(c) || ""))[0];
 function isRoleClass(c) {
-  if (/^icon(-|$)/.test(c) || NAMED_SPACE.test(c) || c === "gap-px") return false;
+  if (/^icon(-|$)/.test(c) || NAMED_SPACE.test(c) || c === "gap-px" || c === "bg-page") return false;
   const g = groupOf(c);
   if (ROLE_GROUPS.has(g) || (g !== "Layout and misc" && ROLE_WORDS.test(c))) return true;
   if (["Text color", "Background color", "Border color"].includes(g)) return !/(accent-\d|neutral|danger|warning|success|info)-(a?\d+|contrast)$|-(inherit|current|transparent|white|black)$/.test(c);
@@ -1366,11 +1378,11 @@ const manifest = {
     smoothing: "antialiased (the body default), subpixel-antialiased",
     leading: "leading-none, tight, snug, normal, relaxed. Beside a text-{size} class on the same element a leading-* class wins whatever the order, as in Tailwind v4: it sets --_leading (registered not to inherit), which the size reads before its own line height.",
     tracking: "tracking-tight, normal, wide, widest",
-    radius: "rounded-none, rounded-xs (control − margin), rounded-sm (control), rounded-md (control + margin: cards, popovers), rounded-lg (+2 margins: dialogs), rounded-xl (+3), rounded-full; rounded-1 to rounded-6 in quarters of the control corner (rounded-3.5 and rounded-4.5 are the h-7 and h-9 controls' corners). One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
+    radius: "rounded-none, rounded-xs (a step under the control), rounded-sm (control), rounded-md (a step over it: cards, popovers), rounded-lg (two steps: dialogs), rounded-xl (three), rounded-full; rounded-1 to rounded-6 in quarters of the control corner (rounded-3.5 and rounded-4.5 are the h-7 and h-9 controls' corners). One name per value. rounded-s-* and rounded-e-* round one inline side, and rounded-ss-*, -se-*, -es-*, -ee-* one corner (logical, Tailwind v4 names), each winning over rounded-* on the same element. After Affine, one margin times --corner-factor per step and p-inset (margin − border) between levels, so rounded-md p-inset border holds rounded-sm items concentrically. rounded-inner gives any item its parent's radius minus --corner-factor times the parent's padding and border. clip-rounded-sm, -md, -lg clip a box to that radius with clip-path, so a box with an aspect-ratio (a widget) still grows to fit its content where overflow-hidden would cut it off.",
     shadows: "shadow-xs, shadow-sm (and bare shadow), shadow-md, shadow-lg, shadow-xl, shadow-none; inset-shadow-xs, inset-shadow-sm, inset-shadow-none. Compound shadows after Massimo (theme.shadows.css); a cast and a recess on one element compose, as in Tailwind v4.",
     borders: "border, border-0, -2, -4, with sides t r b l x y; border-solid/dashed/dotted/none",
     layout: "container (and container-text, -form, -wide, -full: the page model's containers, centred at a width with the page gutter), display, grid-cols-1…12, col-span-1…12 and -full, col-start-1…13 and col-end-1…13 (and -auto), flex, basis-0, basis fractions, position, inset, z-; reading-flow-normal, -flex-visual, -flex-flow, -grid-rows, -grid-columns, -grid-order and -source-order (with the breakpoint variants), so Tab and a screen reader follow a grid or flex container in the order it is drawn, not its source order, once col-start-* or order moves its items. The breakpoint variants (sm: to 2xl:) also cover w-12 to w-96 and max-w-12 to max-w-96, the named max-w-* (none, full, screen, text, prose, form, container, measure) and start-, end- and inset-0 and -auto (start-auto and end-auto release a side): a panel that spans a phone (fixed start-4 end-4) and is a fixed width from md up (md:end-auto md:w-96)",
-    corners: "corner-round, corner-squircle, corner-bevel, corner-scoop, corner-notch, corner-square: corner-shape, the curve drawn at each rounded-* radius (squircle: a superellipse, smoother into the straight side). A browser without corner-shape draws the round corner. clip-rounded-* clips with clip-path and stays round, and rounded-inner's nesting assumes round arcs: a squircle inside a squircle at one margin reads concentric but is not exact.",
+    corners: "corner-round, corner-squircle, corner-bevel, corner-scoop, corner-notch, corner-square: corner-shape, the curve drawn at each rounded-* radius (squircle: a superellipse, smoother into the straight side). A browser without corner-shape draws the round corner. Every rounded-* class draws --corner-shape unless one of these is beside it (rounded-full draws round, and takes one of these too). clip-rounded-* clips with clip-path and stays round, and rounded-inner's nesting is parallel for --corner-shape at --corner-factor: another curve reads concentric but is not exact.",
     stagger: "stagger: each sibling waits its sibling-index() less one times --duration-stagger (40ms) before its transition or animation starts, so a list fades in one after another. Put it on each item. A browser without sibling-index() starts them together; prefers-reduced-motion cuts the delay.",
     scrollState: "scroll-state on a sticky bar or a snap target makes it a scroll-state container (container-type: scroll-state); stuck: and snapped: on a child apply shadow-xs, -sm, -md and -none, opacity-*, bg-neutral-1 to -3, bg-accent-1-9, border-neutral-2 to -8, border-transparent and fg-neutral-11, -12, fg-accent-1-11 and -contrast when the container is stuck to the start of its scroller (stuck: block-start) or is the snapped item (snapped: inline). A container can't query itself, so the class goes on a child: a sticky header's inner bar takes stuck:shadow-sm. scroll-state can't share an element with @container (one container-type); the examples lint fails a stuck: or snapped: class with no scroll-state ancestor.",
     data: "start-(--x), start-(--lo), bottom-(--y), top-(--y), bottom-(--y0), w-(--w), w-(--span), h-(--h), clip-(--shape), anchor-name-(--anchor), position-anchor-(--anchor): Tailwind v4's names for a length read from a custom property the markup carries (style=\"--x: 20%\"), so a chart's marks sit where their data puts them in any container. style may hold only these properties (the examples lint). h-mark: the thickness of a thin mark (a range bar, a track), the 2xs space; w-mark the width of an upright one (an agenda entry's bar), the 3xs space. mask-fade: fades an element to transparent towards its bottom (an area chart's fill). bg-dash: dashes in the text colour along the inline axis (a chart's bridge over missing data). interest-delay-0: an interest invoker (interestfor) shows its target at once, as a chart's tooltip does.",
@@ -1382,9 +1394,9 @@ const manifest = {
     tiers: "tier-product (1×), tier-content (font +2px, spacing 1.5×), tier-brand (font +4px, spacing 2×). Each is a scope: it sets its font size to the base plus its own step (var(--text-base)), never to what it inherits, so a tier inside another tier replaces it rather than adding to it; --F and everything derived recompute inside it.",
     animation: "animate-spin, animate-pulse, animate-none (cut by the reset under reduced motion).",
     anchor: "anchor-below (the whole area under the invoker: the full viewport width and down to its bottom, for a menu that covers the page under a bar; size it with w-full h-full), anchor-bottom, -bottom-end (below, aligned to the invoker's end edge), -top, -start, -end, -center: each starts flush with its invoker's edge, is at least the invoker's width (or height, beside it), sits a 3xs gap away; anchor-top-center centres a popover above its anchor (a point, not a box) an xs gap away, as a chart's tooltip. They place a popover against its invoker (or the anchor position-anchor-(--anchor) names) with CSS anchor positioning, flipping at the screen edge.",
-    select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's, so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
+    select: "select-base: the customizable select (appearance: base-select), its picker and options in the theme: the picker is padded by the inset, its corner an option's plus --corner-factor times that inset and its border, opens below the field flush with its edge and at least its width (inside a field box, cursor-text, it anchors to the box, not the bare select), so its options (the select's own height and corner on the control ladder, h-7, h-8 or h-9, with rounded-sm at h-8; a small h-6 select inside a field opens full-size ones; a Phosphor check on the selected one) nest concentrically; an option's start padding is the field's icon padding less the picker's inset and border, and its gap the field's, so its check sits on the field's leading icon and its label on the field's value, and the picker icon is Phosphor's caret. The value is centred in the field and never wraps; a <button> holding <selectedcontent class=\"block truncate\"> lets a long value end in an ellipsis before the caret, which is drawn small and sits at the end. The highlighted option shows by its background, not a focus ring.",
     motion: "transition, transition-colors, -opacity, -shadow, -transform, -none (state-change length and easing by default); duration-fade, -snappy, -smooth, -bouncy; ease-smooth, -snappy, -bouncy (Massimo springs as linear()), ease-standard, -out, -in. transition-all; duration-75 to duration-1000 (Tailwind's fixed lengths in ms), ease-linear, ease-in-out (the standard curve).",
-    marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with accent-1 when checked; mark-sm and mark-lg pick another size.",
+    marks: "The reset draws checkboxes, radios, switches (<input type=checkbox role=switch>) and sliders at Affine's mark size (between F and the slot), filled with the inverse surface when checked; mark-sm and mark-lg pick another size.",
     state: "state: a state layer. An ::after wash under the content, at --state-hover (0.3), --state-focus (0.3), --state-selected (0.2, also pressed, expanded, current and a checked child) and --state-active (0.46); its colour follows the text class (a palette's step 9 under its step 11, black under a contrast colour, else currentColor); none when disabled. One class covers every state in any palette, in place of a hover: and active: class per step; the element keeps its own radius.",
     icons: "items-first-line: a row whose icons sit on its text's first line, like bullets. It aligns to the start and makes each .icon child as tall as the row's own line (1lh, carried as a registered length so the icon's own font size doesn't change it), so the glyph centres on the first line's capitals however the text wraps. Give the row the text size of that first line (text-base on the row, not only on its span). icon (a slot-square box, glyph --icon-md), icon-sm, icon-md, icon-lg, icon-xl (the box and glyph at three times, for a feature mark in size-24), and icon-line (in an items-first-line row, a square box and glyph as tall as the row's line, so a status icon matches its heading's line height; outside one, icon-lg): lengths from the base size, so they count as regular classes and examples use them. Every Phosphor glyph sits in an icon box (<i class=\"icon ph ph-floppy-disk\">); carets are icon icon-sm. Or an inline <svg> inside .icon.",
     sizing: "w-, h-, min-/max- with 0, full, screen (100vw/100vh), fit; w-1/2, 1/3, 2/3, 1/4, 3/4 and fifths; h-dvh, h-svh, h-lvh and min-/max- versions; max-w-text (alias max-w-prose), max-w-form, max-w-container, max-w-xs to max-w-7xl (Tailwind's widths, from --container-*)",
@@ -1395,7 +1407,7 @@ const manifest = {
     "No m-full / p-full: margin and padding percentages are of the width, not a full size.",
     "Margins and padding x/y use logical properties (margin-inline, padding-block).",
     "text-{size} also sets the matching line height, as Tailwind v4.",
-    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible; text fields (text-like inputs, textarea, select) get no ring and turn their border accent instead, with a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an accent bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
+    "The reset keeps link underlines, zeroes button padding as Tailwind's preflight does, before the defaults layer gives bare buttons control padding (p-0 zeroes it again beside size-8, for an icon-only button), and adds a 2026 baseline: :where() selectors (no specificity), interpolate-size, text-size-adjust, font-synthesis none, headings set from the type roles (h1 heading-xl … h6 title-sm) unless a text-{size} class sizes them, in which case they read as text at that size (body face, normal tracking; add font-heading or a weight to change it), text-wrap balance/pretty, field-sizing content, accent and caret colours, :focus-visible ring, :target scroll margin, [hidden] enforced, role=list, tabular table figures, ::backdrop and ::selection from tokens, and reduced-motion handling, and a forced-colors (Windows High Contrast) block: controls and overlays keep an outline, selected, pressed and current items a Highlight outline, and checkboxes, radios, switches and sliders are redrawn in system colors. Focus: buttons, links and checkable controls get a 2px accent ring on :focus-visible, 2px out; text fields (text-like inputs, textarea, select) draw the same ring over their own border, a Highlight outline in forced colours. Native controls without a base appearance are themed in the reset: the file input's button looks like a secondary button, progress is an inverse-surface bar on a component track (with no value, a third of it moves from end to end), a range fills its track up to the thumb, mark takes the warning tint, and meter turns success, warning or danger from its low, high and optimum attributes; each gets system colours in forced colours. field-sizing-content and field-sizing-fixed size a field to its content or not (textareas grow by default). Controls share one recipe in utilities, enforced by tooling/checks/check.mjs: h-8 px-4 (or size-8 p-0), a border width (border-transparent on solid fills, never border-0), rounded-sm and a control type role. caret, on an icon box (icon caret), is the one disclosure chevron; select-base draws the same chevron as its picker icon, and both turn over when open. bg-dots paints a dot grid in currentColor (set the colour with fg-*), spaced by bg-dots-xs, -sm, -md or -lg. lens refracts the backdrop through an SVG displacement filter (id nowind-lens, a bend along the rim with an R/G/B fringe) when the page sets data-lens=\"on\" on the root; only Chromium applies an SVG filter in backdrop-filter, so the page sets it after checking the engine, and without it the material's own blur applies. Every interactive element (links, buttons, summaries, fields, labels and the button, tab, option, menuitem and switch roles) transitions its colours, opacity, shadow and transforms by default, at the motion duration and easing; prefers-reduced-motion cuts it to nothing. Indicators turn with state: rotate-* classes and group-open:rotate-180 on a caret inside a .group. Single-line controls (buttons, selects, inputs) never wrap their text; in select-base, a <button> holding <selectedcontent> (grow min-w-0 with a truncate child) lets a long value end in an ellipsis before the caret. Carets are always the small icon size, in caret, the select picker and the examples. Borders start at zero width and a solid style on every element, as Tailwind's preflight does, so border width classes set only the width; text fields, textareas and selects keep a default one-border-width border, and hr draws its top border.",
     "No outline-{colour} classes, no text-/border- classes for alpha steps, and no class that pairs a role with another property (no bg-fg-*, text-bg-*, bg-border-*). Text-color roles are named by their token alone: fg, fg-weak, fg-accent-1-weak.",
     "Tailwind v4 names where v4 renamed v3 ones: rounded-xs/sm, shadow-xs/sm, backdrop-blur-xs/sm; h-screen is 100vh with h-dvh/svh/lvh separate; a 2xl breakpoint; aliases max-w-prose and font-sans.",
     "Added: grid display, text-start/end, justify-evenly, items-baseline, tabular-nums, text-balance/pretty, w-fit, kicker and type-role classes.",

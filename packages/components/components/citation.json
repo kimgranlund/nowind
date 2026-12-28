@@ -28,7 +28,7 @@
   "root": {
     "part": "root",
     "element": "a",
-    "class": "inline-flex items-center justify-center h-5 min-w-5 px-1 rounded-xs bg-neutral-a3 state fg-neutral-11 hover:fg-accent-1-11 font-medium tabular-nums no-underline align-text-top",
+    "class": "inline-flex items-center justify-center h-5 min-w-5 px-1 rounded-xs bg-neutral-a3 state fg-neutral-11 hover:fg-neutral-12 font-medium tabular-nums no-underline align-text-top",
     "attrs": {
       "href": "{url}",
       "aria-label": "Source {index}: {label}"

@@ -44,7 +44,7 @@ function env() {
 const vars = env();
 if (!vars.ANTHROPIC_API_KEY) { console.error("studio-judge: no ANTHROPIC_API_KEY. Fix: set it, or put it in .env at the repository root."); process.exit(2); }
 
-const RUBRIC = `You judge drawings made by the Nowind design studio's agent. Nowind is a plain-CSS design system: neutral greys, a blue accent, Inter type, concentric rounded corners, a 4px spacing unit. The agent was given a short brief and drew a screen or a page; you see it at 1280px wide (in tiles, top to bottom) and at 375px wide (a phone).
+const RUBRIC = `You judge drawings made by the Nowind design studio's agent. Nowind is a plain-CSS design system: warm sand greys, charcoal main buttons, an orange accent for focus, links and live states, Paper Mono on controls with Inter to read, squarish corners that nest, a 4px spacing unit. The agent was given a short brief and drew a screen or a page; you see it at 1280px wide (in tiles, top to bottom) and at 375px wide (a phone).
 
 Automated checks have already passed this drawing: nothing overflows, sizes and spacings sit on the scale, text keeps a gutter. Your job is what they cannot see: whether a senior product designer would ship it. Be strict. A drawing that is merely tidy is a 3, not a 4.
 

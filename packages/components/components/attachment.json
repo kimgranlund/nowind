@@ -137,7 +137,7 @@
       {
         "part": "remove",
         "element": "button",
-        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-accent-1-11 cursor-pointer",
+        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer",
         "when": "removable",
         "attrs": {
           "type": "button",

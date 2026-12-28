@@ -1,12 +1,12 @@
 {
   "file": "theme.colors.css",
   "files": {
-    "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css and all nine palettes; defines the companions (surface, indicator, track), the usage roles for every palette. Family-agnostic: never changes on rebrand.",
-    "colors-semantic/accent-1.css": "Imports blue; defines --accent-1-1..12, --accent-1-a1..a12 and the --accent-1-contrast values.",
+    "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css, all nine palettes, and the blue and slate families for authors who bring the look before 1.8.0 back; defines the companions (surface, indicator, track), the usage roles for every palette. Family-agnostic: never changes on rebrand.",
+    "colors-semantic/accent-1.css": "Imports orange; defines --accent-1-1..12, --accent-1-a1..a12 and the --accent-1-contrast values.",
     "colors-semantic/accent-2.css": "Imports violet; defines --accent-2-1..12, --accent-2-a1..a12 and the --accent-2-contrast values.",
     "colors-semantic/accent-3.css": "Imports plum; defines --accent-3-1..12, --accent-3-a1..a12 and the --accent-3-contrast values.",
     "colors-semantic/accent-4.css": "Imports crimson; defines --accent-4-1..12, --accent-4-a1..a12 and the --accent-4-contrast values.",
-    "colors-semantic/neutral.css": "Imports slate; defines --neutral-1..12, --neutral-a1..a12 and the --neutral-contrast values.",
+    "colors-semantic/neutral.css": "Imports sand; defines --neutral-1..12, --neutral-a1..a12 and the --neutral-contrast values.",
     "colors-semantic/danger.css": "Imports red; defines --danger-1..12, --danger-a1..a12 and the --danger-contrast values.",
     "colors-semantic/warning.css": "Imports amber; defines --warning-1..12, --warning-a1..a12 and the --warning-contrast values.",
     "colors-semantic/success.css": "Imports green; defines --success-1..12, --success-a1..a12 and the --success-contrast values.",
@@ -19,12 +19,13 @@
       "--{palette}-{1..12}",
       "--{palette}-a{1..12}",
       "--{palette}-contrast",
-      "--state-{hover,focus,selected,active}"
+      "--state-{hover,focus,selected,active}",
+      "--neutral-0",
+      "--bg-page"
     ],
     "public": [
       "--colors-{name}-{1..12}",
       "--colors-{name}-a{1..12}",
-      "--neutral-0",
       "--{palette}-contrast-{white,black}",
       "--{palette}-{surface,indicator,track}",
       "--{bg,component,border,solid,fg}",
@@ -40,11 +41,11 @@
   "palettes": {
     "accent-1": {
       "file": "colors-semantic/accent-1.css",
-      "family": "blue",
-      "use": "Main brand accent: main actions, links, focus",
-      "steps": "--accent-1-1..12 → --colors-blue-1..12; --accent-1-a1..a12 → --colors-blue-a1..a12",
+      "family": "orange",
+      "use": "Main brand accent: focus, links, live states and the accent tone (main actions and chosen items are neutral-12)",
+      "steps": "--accent-1-1..12 → --colors-orange-1..12; --accent-1-a1..a12 → --colors-orange-a1..a12",
       "contrast": "var(--accent-1-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for blue is light then dark."
+      "contrastNote": "Light text in both modes, as the library labels orange."
     },
     "accent-2": {
       "file": "colors-semantic/accent-2.css",
@@ -69,9 +70,9 @@
     },
     "neutral": {
       "file": "colors-semantic/neutral.css",
-      "family": "slate",
+      "family": "sand",
       "use": "Everything that isn't an accent or a status: page and surfaces, component fills, borders and text",
-      "steps": "--neutral-1..12 → --colors-slate-1..12; --neutral-a1..a12 → --colors-slate-a1..a12",
+      "steps": "--neutral-1..12 → --colors-sand-1..12; --neutral-a1..a12 → --colors-sand-a1..a12",
       "contrast": "light-dark(var(--neutral-contrast-white), var(--neutral-contrast-black))"
     },
     "danger": {
@@ -80,7 +81,7 @@
       "use": "Errors, destructive actions, failed states",
       "steps": "--danger-1..12 → --colors-red-1..12; --danger-a1..a12 → --colors-red-a1..a12",
       "contrast": "var(--danger-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for red is light then dark, but light text reads better on Nowind's dark-mode danger solid."
+      "contrastNote": "Light text in both modes, as the library labels red."
     },
     "warning": {
       "file": "colors-semantic/warning.css",
@@ -96,7 +97,7 @@
       "use": "Completed, valid, healthy states",
       "steps": "--success-1..12 → --colors-green-1..12; --success-a1..a12 → --colors-green-a1..a12",
       "contrast": "var(--success-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for green is light then dark, but light text reads better on Nowind's dark-mode success solid."
+      "contrastNote": "Light text in both modes, as the library labels green."
     },
     "info": {
       "file": "colors-semantic/info.css",
@@ -133,7 +134,7 @@
       "--accent-4-contrast-white",
       "--accent-4-contrast-black"
     ],
-    "notes": "Indigo, violet, plum and crimson take light text on step 9 in both modes, so their -contrast is -contrast-white in light and dark. Slate, red, green and blue take light text in light mode and dark text in dark mode. Amber takes dark text in both."
+    "notes": "Every accent and every status takes light text on step 9 in both modes, so its -contrast is -contrast-white in light and dark: for amber by choice, against the library's solidLabel, which is dark. Neutral (sand) takes light text in light mode and dark text in dark mode."
   },
   "naming": {
     "pattern": "--{group}[-accent-1|-accent-2|-accent-3|-accent-4|-danger|-warning|-success|-info][-weak|-strong]",
@@ -345,7 +346,7 @@
       "info"
     ],
     "rule": "Each status has the full accent role set with the status name in place of 'accent-N': --bg-danger, --component-danger-weak, --border-danger, --solid-danger, --on-solid-danger, --fg-danger-weak, plus --danger-surface, --danger-indicator and --danger-track.",
-    "info": "Info uses indigo (swapped with accent-1, which uses blue).",
+    "info": "Info uses indigo.",
     "warning": "Warning takes light text on its solid in both modes by choice, overriding the library's dark label for amber.",
     "pattern": "--{group}-{status}[-weak|-strong]"
   },
@@ -356,15 +357,15 @@
       "accent-3",
       "accent-4"
     ],
-    "rule": "Four brand accents replace the old primary. accent-1 is the main one: the reset uses it for links, the focus ring, accent-color, caret and ::selection. Each accent has the full role set: --bg-accent-N, --component-accent-N-weak, --border-accent-N, --solid-accent-N, --on-solid-accent-N, --fg-accent-N-weak, --accent-N-surface …",
+    "rule": "Four brand accents replace the old primary. accent-1 is the main one: the reset uses it for links, the focus ring, the caret and ::selection. Main buttons, checked marks and chosen items take the inverse surface (--bg-inverse, neutral 12) instead, so the accent marks only what is live. Each accent has the full role set: --bg-accent-N, --component-accent-N-weak, --border-accent-N, --solid-accent-N, --on-solid-accent-N, --fg-accent-N-weak, --accent-N-surface …",
     "steps": "Palette steps read --accent-N-{1..12} and --accent-N-a{1..12}.",
-    "neutral": "Neutral stays slate, the library's pairing for blue and indigo."
+    "neutral": "Neutral is sand, a warm grey, and neutral 0 is its step 1. The page (--bg-page) is darker than the panels on it: neutral 3 in light, a value below step 1 in dark. It is declared on :root alone, so a value you set there holds in every scope and tier; a region with greys of its own sets it too."
   },
   "library": {
     "name": "radix-hct-colors",
     "copiedFrom": "radix-hct-colors/tokens/colors (Radix 12-step scales regenerated in HCT, sRGB)",
     "copiedTo": "colors-raw/",
-    "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark page, slate step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (neutral-1, darker than white) a light alpha step lands a little darker than its solid; over a white card it matches. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
+    "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark panel, sand step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (--bg-page) and a panel (neutral-0, sand step 1), both darker than white, a light alpha step lands darker than its solid; only over white does it match. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
     "note": "The library's own manifest.json is not copied; the one fact from it Nowind needs, each family's solidLabel, is recorded below.",
     "solidLabel": {
       "meaning": "The text colour on step 9 of each family, per mode: light = --{palette}-contrast-white, dark = --{palette}-contrast-black.",
@@ -507,7 +508,7 @@
       "--fg-inverse": "neutral 1",
       "--fg-inverse-weak": "neutral 6"
     },
-    "use": "Toasts, tooltips and a single selected item: the page's text colour as a fill, with the page colour as its text. Classes bg-inverse, fg-inverse, fg-inverse-weak."
+    "use": "Main buttons, checks, a chosen or current item, toasts and tooltips: the text colour (neutral 12) as a fill, with neutral 1 as its text. Classes bg-inverse, fg-inverse, fg-inverse-weak."
   },
   "stateLayer": {
     "tokens": {
@@ -520,18 +521,18 @@
     "derivation": "After Material's state layers, then raised well past them (hover 30%, press 46%) so every hover and press is unmistakable. The wash is black on a solid and a palette's step 9 under its step 11 text."
   },
   "paintContract": {
-    "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds (and neutral 0, the raised surface a card stands on: near white in light, neutral 2's value in dark, so a card stands apart from the page in both modes and the fills inside it start at step 3), 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node tooling/checks/review.mjs paint runs the rendered pass over every page in light and dark.",
+    "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds (and neutral 0, the panel a card is: step 1's value. The page, bg-page, is darker, so a card stands apart from it in both modes with no border), 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node tooling/checks/review.mjs paint runs the rendered pass over every page in light and dark.",
     "jobs": [
       {
         "job": "fill",
         "classes": "bg-{palette}-N",
         "steps": "1–5, 9–10, a1–a5, white, black",
-        "exception": "11–12 as an inverse surface whose text is fg 1–2, contrast, white or black"
+        "exception": "11–12 as an inverse surface whose text is fg 1–2, contrast, white or black: a primary button or a chosen item (pressed:bg-neutral-12 pressed:fg-neutral-1), a toast, a tooltip"
       },
       {
         "job": "border",
         "classes": "border-{palette}-N",
-        "steps": "5–8, a5–a8; 2 on a container (a card, panel, table or region) or a rule between its parts, the lighter frame; 3 on a container or a rule that sits, or may sit, on a subtle band (step 2), so it shows there too",
+        "steps": "5–8, a5–a8; 2 on a container (a card, panel, table or region) or a rule between its parts, the lighter frame; 3 on a container or a rule that sits, or may sit, on a subtle band (step 2), so it shows there too; 5 on one that sits, or may sit, straight on the page, which is step 3 in light mode",
         "exception": "1–2 as a cut-out ring the colour of the surface (rounded-full, border-2)"
       },
       {

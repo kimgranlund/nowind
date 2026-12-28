@@ -61,7 +61,7 @@
           "component": "avatar",
           "initials": "AK",
           "name": "Anna Kowalski",
-          "tone": "accent-1"
+          "tone": "strong"
         },
         {
           "id": "m0-from",
@@ -198,7 +198,7 @@
           "component": "avatar",
           "initials": "AK",
           "name": "Anna Kowalski",
-          "tone": "accent-1"
+          "tone": "strong"
         },
         {
           "id": "m0-from",

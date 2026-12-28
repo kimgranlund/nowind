@@ -19,10 +19,10 @@
         <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list"
           placeholder="Search pages, components and classes" aria-label="Search"
           class="grow min-w-0 p-0 border-0 bg-transparent fg-neutral-12 text-base outline-0">
-        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+        <button type="button" aria-label="Close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
       </div>
       <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
-        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
+        ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
       <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
@@ -51,7 +51,7 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-accent-1-4 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
  <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
@@ -305,7 +305,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 
 // Geometry audit (open any page with ?audit=geometry): measures the rendered examples against the geometry contract's
 // rules (geometryContract.rules in packages/core/src/theme/theme.geometry.manifest.json) and logs what breaks them; window.nowindGeometryAudit
-// holds the list. Nesting: a part tucked into a rounded container's corner has that radius less its offset. Insets: a
+// holds the list. Nesting: a part tucked into a rounded container's corner has that radius less its offset times --corner-factor. Insets: a
 // part at a container's end sits the same distance from each edge it faces. Edges: no text within 2px of a painted box's
 // edge. Heights: controls side by side share a height. Shape: squares and circles are square. Clipping: no clipping box
 // hides its content. Picker: a select's options are as tall as the select and nest in its picker.
@@ -336,7 +336,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           for (const [dy, dx] of corners) {
             const clipped = dy < 1.5 && /hidden|clip/.test(cs(a).overflow);  // flush in a clipping container: its corner is the container's
             if (Math.abs(dy - dx) < 1 && dy < ra && dy >= 0 && !clipped) {
-              const want = Math.max(0, ra - dy), have = radius(e);
+              const want = Math.max(0, ra - (px(getComputedStyle(document.documentElement).getPropertyValue("--corner-factor")) || 1) * dy), have = radius(e);
               if (Math.abs(have - want) > 1.5) out.push({ rule: "nesting", where: where(e), detail: `radius ${have.toFixed(1)}px in a ${ra.toFixed(1)}px corner ${dy.toFixed(1)}px in (want ${want.toFixed(1)}px)` });
               break;
             }
@@ -384,7 +384,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
     }
     // picker: a customizable select on the control ladder (h-7, h-8, h-9) opens options as tall as itself, nested
-    // concentrically in the picker (its corner is an option's plus the picker's padding and border). A small select
+    // concentrically in the picker (its corner is an option's plus --corner-factor times the picker's padding and border). A small select
     // inside a field (h-6) opens full-size options, as any menu does. A closed picker is checked by its options'
     // declared size (min-block-size); an open one by the options as drawn, so padding or line-height the browser adds
     // counts. The review opens each picker in turn (nowindPickers, nowindPickerAudit) and checks it open.
@@ -393,7 +393,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if (!o) return [];
       const open = sel.matches(":open"), p = getComputedStyle(sel, "::picker(select)"), h = R(sel).height, orad = px(cs(o).borderTopLeftRadius);
       const oh = open ? Math.max(...[...sel.querySelectorAll("option")].map((x) => R(x).height)) : px(cs(o).minBlockSize);
-      const want = orad + px(p.paddingTop) + px(p.borderTopWidth);
+      const want = orad + (px(cs(sel).getPropertyValue("--corner-factor")) || 1) * (px(p.paddingTop) + px(p.borderTopWidth));
       if (Math.abs(oh - h) > 1) return [{ rule: "picker", where: where(sel), detail: `options ${oh.toFixed(1)}px tall${open ? " as drawn" : ""} under a ${h.toFixed(1)}px select` }];
       if (Math.abs(px(p.borderTopLeftRadius) - want) > 1) return [{ rule: "picker", where: where(sel), detail: `picker corner ${px(p.borderTopLeftRadius).toFixed(1)}px around ${orad.toFixed(1)}px options (want ${want.toFixed(1)}px)` }];
       return [];

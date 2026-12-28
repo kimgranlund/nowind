@@ -52,11 +52,11 @@ export function check(root, { until } = {}) {
   }
 
   // 5b. The site's own chrome uses raw utilities too: no role class outside the scopes (tier-*, material-*, relief-*,
-  // text-chrome, caret, scope, light, dark, prose), except on the role class list, which shows each one; and no class a release removed, which would do nothing.
+  // text-chrome, caret, scope, light, dark, prose, bg-page), except on the role class list, which shows each one; and no class a release removed, which would do nothing.
   {
     const roleSet = new Set(JSON.parse(readFileSync(join(root, "packages/core/generated/classes.manifest.json"), "utf8")).classes.filter((c) => c.role).map((c) => c.class));
     const retired = JSON.parse(readFileSync(join(root, "packages/core/generated/nowind.manifest.json"), "utf8")).retired.classes;
-    const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || ["text-chrome", "caret", "scope", "light", "dark", "prose"].includes(c);
+    const scopeClass = (c) => /^(tier|material|relief)-/.test(c) || ["text-chrome", "caret", "scope", "light", "dark", "prose", "bg-page"].includes(c);
     const chrome = [...pages, ...["agent-chat", "a2ui", "bridge", "geometry", "studio", ""].map((d) => join(root, "apps", "playground", d, "index.html")),
       ...["apps/docs/shared/site.js", "apps/playground/a2ui/demo.js", "apps/playground/bridge/demo.js", "apps/playground/agent-chat/chat.js", "apps/playground/agent-chat/markdown.js", "apps/playground/geometry/jig.js", "apps/playground/studio/studio.js"].map((f) => join(root, f))]
       .filter((f) => existsSync(f) && !f.endsWith(join("docs", "roles.html")));
@@ -71,12 +71,15 @@ export function check(root, { until } = {}) {
   }
 
   // 5c. The docs' and the playground's own frames and rules (and the studio eval's report) take a border step the paint
-  // contract allows a container or a rule, never step 4 (a fill's).
+  // contract allows a container or a rule, never step 4 (a fill's). A frame with no fill of its own shows the page,
+  // which is step 3 in light mode, so it takes step 5: step 3 would not show there.
   const inDir = (dir, re) => readdirSync(join(root, dir), { recursive: true }).filter((n) => re.test(n)).map((n) => join(root, dir, n));
   for (const file of [...readdirSync(join(root, "apps", "docs")).filter((n) => n.endsWith(".html")).map((n) => join(root, "apps", "docs", n)), join(root, "apps", "docs", "build", "templates.mjs"),
     ...inDir("apps/playground", /\.(html|m?js)$/), ...inDir("evals", /\.mjs$/)]) {
     const off = readFileSync(file, "utf8").match(/\bborder(-[a-z])?-neutral-4\b/);
     if (off) errors.push(`${rel(file)}: ${off[0]} on the site's own frame or rule. Fix: border-neutral-3, or border-neutral-5 on a step 3 fill (paintContract in packages/core/src/theme/theme.colors.manifest.json).`);
+    for (const [cls] of readFileSync(file, "utf8").matchAll(/[^"`<>]*\brounded-md border border-neutral-3\b[^"`<>]*/g))
+      if (!/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
   }
 
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
@@ -250,7 +253,7 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
 
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
-  ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-accent-1-7", "text-lg hover:bg-accent-1-4 hover:border-accent-1-7"), "the page lint finds: <a> tints its fill"],
+  ["home page that breaks a rule of the page lint", "apps/docs/index.html", (s) => s.replace("text-lg state hover:border-neutral-7", "text-lg hover:bg-accent-1-4 hover:border-neutral-7"), "the page lint finds: <a> tints its fill"],
   ["site map's current link that breaks a rule of the page lint", "apps/docs/components.html", (s) => s.replace(/(<a [^>]*aria-current="page"[^>]*class=")inline-flex/, "$1hover:bg-accent-1-4 inline-flex"), "components.html's chrome: the page lint finds: <a> tints its fill"],
   ["second home page code block, which a listed choice would hide", "apps/docs/index.html", (s) => s.replace('<code class="block p-6', '<code class="block mb-2 text-sm">x</code><code class="block p-6'), "the page lint finds again: <code"],
   ["home page choice that no longer applies", "apps/docs/index.html", (s) => s.replace('<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 text-sm ', '<code class="block p-6 rounded-md border border-neutral-3 bg-neutral-2 '), 'the page lint no longer finds "sets text-sm but has no kind"'],
@@ -260,8 +263,9 @@ export const BREAKS = [
   ["changelog page that hangs on a bold that never closes", "apps/docs/build/templates.mjs", (s) => s.replaceAll("|[^*`]|`(?![^`]*`))+", "|[^*])+"), "read_releases couldn't run (stopped after 20 seconds"],
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
-  ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("border border-neutral-3 hover:border-accent-1-7", "border border-neutral-4 hover:border-accent-1-7"), "border-neutral-4 on the site's own frame or rule"],
-  ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-3", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
+  ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-3 bg-neutral-1", "rounded-md border border-neutral-4 bg-neutral-1"), "border-neutral-4 on the site's own frame or rule"],
+  ["docs table's frame in the page's colour", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-5 overflow-x-auto", "rounded-md border border-neutral-3 overflow-x-auto"), "border-neutral-3 on a frame with no fill"],
+  ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-5", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
   ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],
   ["role class in an example", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?)\bp-6\b/, "$1p-surface"), "p-surface is a role class"],
   ["control without a border", "apps/docs/components.html", (s) => s.replace(/(<button[^>]*class="[^"]*\bh-8\b[^"]*?)(?<=\s)border(?=[\s"])/, "$1border-0"), "lacks a border width"],
@@ -298,11 +302,13 @@ export const BREAKS = [
   ["lint that reads a tab link as a plain control", "packages/tools/src/lint.browser.mjs", (s) => s.replace(' || toks.has("border-b-4")', ""), "no border width"],
   ["control with no border width", "apps/docs/components.html", (s) => s.replace("h-7 rounded-3.5 state border border-transparent", "h-7 rounded-3.5 state"), "no border width"],
   ["badge off the geometry contract", "apps/docs/components.html", (s) => s.replace(/(class="inline-flex items-center w-fit h-6 )px-2( rounded-full border)/, "$1px-4$2"), "badge: padding px-4"],
-  ["card off the geometry contract", "apps/docs/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-0 border border-neutral-2', '<div class="p-6 rounded-sm bg-neutral-0 border border-neutral-2'), "card: corner rounded-sm"],
-  ["class that doesn't exist", "apps/docs/components.html", (s) => s.replace("pressed:bg-accent-1-9", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
+  ["two main buttons side by side", "apps/docs/build/component_docs.mjs", (s) => s.replace('border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>See the plans', 'border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>See the plans'), "2 primary buttons side by side"],
+  ["toast off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace("gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg", "gap-3 p-4 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg"), "toast: "],
+  ["card off the geometry contract", "apps/docs/components.html", (s) => s.replace('<div class="p-6 rounded-md bg-neutral-0 border border-transparent', '<div class="p-6 rounded-sm bg-neutral-0 border border-transparent'), "card: corner rounded-sm"],
+  ["class that doesn't exist", "apps/docs/components.html", (s) => s.replace("pressed:bg-neutral-12", "pressed:bg-neutral-13"), "class pressed:bg-neutral-13 is not in the bundle"],
   ["state variant without its attribute", "apps/docs/components.html", (s) => s.replace('<button aria-pressed="false" class="inline-flex items-center h-full px-3.5', '<button class="inline-flex items-center h-full px-3.5'), "pressed: variants without aria-pressed"],
   ["palette step off its job", "apps/docs/components.html", (s) => s.replace('<span class="text-sm fg-neutral-11">6 min read</span>', '<span class="text-sm fg-neutral-5">6 min read</span>'), "fg-neutral-5"],
-  ["text on a solid off its contrast token", "apps/docs/components.html", (s) => s.replace("bg-accent-1-9 fg-accent-1-contrast", "bg-accent-1-9 fg-neutral-12"), "on-solid: fg-neutral-12"],
+  ["text on a solid off its contrast token", "apps/docs/components.html", (s) => s.replace("bg-danger-9 fg-danger-contrast", "bg-danger-9 fg-neutral-12"), "on-solid: fg-neutral-12"],
   ["table header off the size contract", "apps/docs/components.html", (s) => s.replace('<th class="text-start py-2 px-4 text-sm font-medium', '<th class="text-start py-2 px-4 font-medium'), "header text is text-base"],
   ["text off the size contract", "apps/docs/components.html", (s) => s.replace('<li class="flex items-center gap-3 text-base">', '<li class="flex items-center gap-3 text-sm">'), "body text is text-sm"],
   ["field box sized by padding", "apps/docs/components.html", (s) => s.replace(/<div class="flex items-center gap-1 h-8 ps-0 pe-[14] rounded-sm border[^"]*">(\s*<i class="icon ph ph-magnifying-glass)/, '<div class="flex items-center py-3 ps-3 pe-4 gap-1 rounded-sm border bg-neutral-1">$1'), "a field box is sized by padding"],
@@ -310,12 +316,12 @@ export const BREAKS = [
   ["oval round marker", "apps/docs/components.html", (s) => s.replace(/size-6 p-0 shrink-0 rounded-full border-2/, "p-1 shrink-0 rounded-full border-2"), "so it is an oval"],
   ["control gap from the space scale", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?class="[^"]*?h-8 px-4 )/, "$1gap-xs "), "control: gap gap-xs"],
   ["control sized by padding", "apps/docs/components.html", (s) => s.replace(/(md:col-span-9 min-w-0 flex flex-col gap-4">[\s\S]*?<button class="[^"]*?)\bh-8 px-4\b/, "$1py-3 px-4"), "<button> is sized by padding"],
-  ["text padding at an icon edge", "apps/docs/build/component_docs.mjs", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-accent-1-9", "py-3 px-4 rounded-md bg-accent-1-9"), "pads its icon edge like a text edge"],
+  ["text padding at an icon edge", "apps/docs/build/component_docs.mjs", (s) => s.replace("py-3 ps-3 pe-4 rounded-md bg-neutral-12", "py-3 px-4 rounded-md bg-neutral-12"), "pads its icon edge like a text edge"],
   ["page CSS reusing a Nowind class", "apps/docs/specimen.html", (s) => s.replace(".spec-grid {", ".grid {"), "redefines .grid"],
   ["text trigger off the geometry contract", "apps/docs/build/component_docs.mjs", (s) => s.replace('<button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent', '<button class="inline-flex items-center gap-4 h-8 px-0 rounded-xs border-0 bg-transparent'), "text trigger: gap gap-4"],
   ["site text trigger without its corner", "apps/docs/specimen.html", (s) => s.replace("h-8 px-0 rounded-xs border-0", "h-8 px-0 rounded-sm border-0"), "lacks rounded-xs"],
-  ["class that doesn't exist in a role demo", "apps/docs/components.html", (s) => s.replace('relief-ground bg-neutral-1 border border-neutral-2 space-y-4">', 'relief-ground bg-neutral-1 border border-neutral-2 space-y-nope">'), "class space-y-nope is not in the bundle"],
-  ["frame border step on a control", "apps/docs/components.html", (s) => s.replace("border border-transparent hover:border-accent-1-7 focus-within:border-accent-1-8", "border border-neutral-2 hover:border-accent-1-7 focus-within:border-accent-1-8"), "border border-neutral-2 (borders take"],
+  ["class that doesn't exist in a role demo", "apps/docs/components.html", (s) => s.replace('relief-ground bg-neutral-1 border border-transparent space-y-4">', 'relief-ground bg-neutral-1 border border-transparent space-y-nope">'), "class space-y-nope is not in the bundle"],
+  ["frame border step on a control", "apps/docs/components.html", (s) => s.replace("border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8", "border border-neutral-2 hover:border-neutral-7 focus-within:border-accent-1-8"), "border border-neutral-2 (borders take"],
   ["quiet text inside a chosen row", "apps/docs/components.html", (s) => s.replace('<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document', '<i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow fg-neutral-11">New document'), "inside an element that turns solid when chosen"],
   ["icon row with no alignment", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex gap-1'), "an icon leads a row of text with no alignment"],
   ["scroll-state variant with no container", "apps/docs/build/component_docs.mjs", (s) => s.replace('<aside class="flex items-first-line gap-1', '<aside class="flex items-first-line gap-1 stuck:shadow-sm'), "has no scroll-state container above it"],

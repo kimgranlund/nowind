@@ -75,7 +75,7 @@
           {
             "part": "tool",
             "element": "button",
-            "class": "inline-flex items-center ps-1 pe-3.5 gap-0.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-accent-1-11",
+            "class": "inline-flex items-center ps-1 pe-3.5 gap-0.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer",
             "when": "item.kind!=divider&!item.iconOnly&item.icon",
             "attrs": {
               "type": "button",
@@ -100,7 +100,7 @@
             "variants": {
               "item.kind": {
                 "action": "",
-                "toggle": "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast",
+                "toggle": "pressed:bg-neutral-12 pressed:fg-neutral-1",
                 "divider": "",
                 "undefined": ""
               }
@@ -109,7 +109,7 @@
           {
             "part": "text-tool",
             "element": "button",
-            "class": "inline-flex items-center px-3.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-accent-1-11",
+            "class": "inline-flex items-center px-3.5 fg-neutral-12 text-base font-medium h-full rounded-inner state border-0 bg-transparent cursor-pointer",
             "when": "item.kind!=divider&!item.icon",
             "attrs": {
               "type": "button",
@@ -126,7 +126,7 @@
             "variants": {
               "item.kind": {
                 "action": "",
-                "toggle": "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast",
+                "toggle": "pressed:bg-neutral-12 pressed:fg-neutral-1",
                 "divider": "",
                 "undefined": ""
               }
@@ -135,7 +135,7 @@
           {
             "part": "icon-tool",
             "element": "button",
-            "class": "inline-flex items-center justify-center aspect-square p-0 fg-neutral-11 h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-accent-1-11",
+            "class": "inline-flex items-center justify-center aspect-square p-0 fg-neutral-11 h-full rounded-inner state border-0 bg-transparent cursor-pointer hover:fg-neutral-12",
             "when": "item.kind!=divider&item.iconOnly&item.icon",
             "attrs": {
               "type": "button",
@@ -156,7 +156,7 @@
             "variants": {
               "item.kind": {
                 "action": "",
-                "toggle": "pressed:bg-accent-1-9 pressed:fg-accent-1-contrast",
+                "toggle": "pressed:bg-neutral-12 pressed:fg-neutral-1",
                 "divider": "",
                 "undefined": ""
               }

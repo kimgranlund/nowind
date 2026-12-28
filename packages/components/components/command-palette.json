@@ -105,7 +105,7 @@
           {
             "part": "close",
             "element": "button",
-            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-accent-1-11 cursor-pointer",
+            "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent bg-transparent state fg-neutral-11 hover:fg-neutral-12 cursor-pointer",
             "attrs": {
               "type": "button",
               "aria-label": "Close"
@@ -139,7 +139,7 @@
                 "part": "filter",
                 "element": "button",
                 "each": "filters",
-                "class": "inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-accent-1-9 fg-neutral-11 hover:fg-accent-1-11 pressed:fg-accent-1-contrast text-base font-medium whitespace-nowrap cursor-pointer",
+                "class": "inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer",
                 "attrs": {
                   "type": "button",
                   "data-value": "{item}",
@@ -175,8 +175,8 @@
             "variants": {
               "item.kind": {
                 "heading": "px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11",
-                "option": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition",
-                "undefined": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast cursor-pointer transition"
+                "option": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition",
+                "undefined": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"
               }
             },
             "attrs": {

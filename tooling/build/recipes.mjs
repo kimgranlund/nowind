@@ -22,7 +22,7 @@ const contract = (name) => { const r = fromContracts[name]; if (!r) throw new Er
 
 export const RECIPES = [
   contract("btn"),
-  ...["primary", "secondary", "soft", "ghost", "danger"].map((t) => contract(`btn-${t}`)),
+  ...["primary", "accent", "secondary", "soft", "ghost", "danger"].map((t) => contract(`btn-${t}`)),
   ...["sm", "lg"].map((s) => contract(`btn-${s}`)),
   contract("icon-btn"),
   ...["sm", "lg"].map((s) => contract(`icon-btn-${s}`)),
@@ -41,6 +41,9 @@ export const RECIPES = [
   contract("alert"),
   ...["info", "success", "warning", "danger"].map((t) => contract(`alert-${t}`)),
 ];
+
+// A contract that lists a recipe nobody builds promises a class that does nothing.
+for (const name of Object.keys(fromContracts)) if (!RECIPES.some((r) => r.name === name)) throw new Error(`a contract lists the recipe ${name}, which RECIPES in tooling/build/recipes.mjs doesn't build`);
 
 // A small CSS reader: rules and at-rules with their children. Nowind's CSS has no comments and no braces in strings.
 function parse(css) {

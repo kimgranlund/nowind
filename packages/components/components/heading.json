@@ -75,7 +75,7 @@
         "class": "text-xs font-mono uppercase tracking-widest",
         "variants": {
           "tone": {
-            "plain": "fg-accent-1-11",
+            "plain": "fg-neutral-11",
             "accent": "fg-accent-1-contrast"
           }
         },

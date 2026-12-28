@@ -8,7 +8,7 @@
   "a2ui": {
     "name": "Message"
   },
-  "description": "One turn of a conversation: yours as a bubble at the end edge on the accent, with its sender corner sharper; the agent's as plain text.",
+  "description": "One turn of a conversation: yours as a charcoal bubble (off-white in dark) at the end edge, with its sender corner sharper; the agent's as plain text.",
   "props": {
     "text": {
       "type": "string",
@@ -34,7 +34,7 @@
     },
     "variants": {
       "from": {
-        "user": "self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-accent-1-9 fg-accent-1-contrast",
+        "user": "self-end max-w-text px-3 py-2 rounded-md rounded-ee-2xs bg-neutral-12 fg-neutral-1",
         "agent": ""
       }
     },
@@ -45,7 +45,7 @@
         "class": "text-base",
         "variants": {
           "from": {
-            "user": "wrap-anywhere fg-accent-1-contrast",
+            "user": "wrap-anywhere fg-neutral-1",
             "agent": ""
           }
         },

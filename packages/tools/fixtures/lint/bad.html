@@ -7,6 +7,7 @@
   <div class="p-surface md:p-surface">Roles pack not linked</div> <!-- expect: undefined-class --> <!-- expect: undefined-class -->
   <div class="gap-gutter md:px-control hover:h-control">Removed classes</div> <!-- expect: undefined-class --> <!-- expect: undefined-class --> <!-- expect: undefined-class -->
   <div class="flex grid">Same property</div> <!-- expect: same-property -->
+  <div class="rounded-md corner-round corner-squircle">Two curves on one corner</div> <!-- expect: same-property -->
   <div class="p-4 px-2">Padding on one side twice</div> <!-- expect: same-property -->
   <span class="transition pressed:fg-accent-1-12">Pressed with no aria-pressed</span> <!-- expect: variant-attribute -->
   <div class="bg-neutral-7 p-4"></div> <!-- expect: step-by-job -->
@@ -21,6 +22,13 @@
       <span class="text-sm fg-neutral-11">Quiet text in a row that turns solid</span> <!-- expect: on-state -->
     </li>
   </ul>
+  <ul class="space-y-1">
+    <li aria-selected="true" class="transition selected:bg-neutral-12 selected:fg-neutral-1">
+      <span class="text-sm fg-neutral-11">Quiet text in a row that turns inverse</span> <!-- expect: on-state -->
+    </li>
+  </ul>
+  <button type="button" aria-pressed="true" class="btn btn-ghost pressed:bg-neutral-12">Inverse when pressed, its text left behind</button> <!-- expect: step-by-job -->
+  <a href="#go" class="transition-colors bg-neutral-3 hover:bg-neutral-11">Turns inverse on hover, its text left behind</a> <!-- expect: step-by-job -->
   <label for="bad-name" class="block text-sm font-medium">Name</label>
   <input id="bad-name" type="text" class="bg-neutral-a2 border-transparent"> <!-- expect: defaults -->
 </main>

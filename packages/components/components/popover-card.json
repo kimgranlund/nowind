@@ -47,7 +47,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-accent-1-12 font-medium underline cursor-pointer",
+        "class": "inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-neutral-12 font-medium underline cursor-pointer",
         "attrs": {
           "type": "button",
           "popovertarget": "{id}",
@@ -58,7 +58,7 @@
       {
         "part": "popover",
         "element": "div",
-        "class": "anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg text-sm",
+        "class": "anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg text-sm",
         "attrs": {
           "id": "{id}",
           "popover": true

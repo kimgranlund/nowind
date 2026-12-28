@@ -56,7 +56,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center h-8 {?icon:ps-0:ps-4} pe-0 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-accent-1-11",
+        "class": "inline-flex items-center justify-center h-8 {?icon:ps-0:ps-4} pe-0 gap-1 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer",
         "attrs": {
           "type": "button",
           "popovertarget": "{id}"
@@ -86,7 +86,7 @@
       {
         "part": "popover",
         "element": "div",
-        "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-2 shadow-lg",
+        "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg",
         "attrs": {
           "id": "{id}",
           "popover": true
@@ -105,7 +105,7 @@
                 "part": "option",
                 "element": "a",
                 "each": "options",
-                "class": "flex items-center h-8 {?item.icon:ps-0:ps-4} pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast",
+                "class": "flex items-center h-8 {?item.icon:ps-0:ps-4} pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1",
                 "attrs": {
                   "href": "#",
                   "role": "option",
@@ -188,7 +188,7 @@
       "name": "menu-item",
       "part": "option",
       "from": [
-        "flex items-center h-8 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 selected:bg-accent-1-9 selected:fg-accent-1-contrast"
+        "flex items-center h-8 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1"
       ],
       "use": "A row in a menu or popover list: control height, the end cap, hover and press washes, solid when selected. Add ps-4, or ps-0 before a leading icon cell (icon size-8 p-1.5 -ms-px)."
     }

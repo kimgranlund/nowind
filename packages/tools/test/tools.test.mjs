@@ -124,6 +124,9 @@ for (const [what, file, text, mode] of [["that isn't JSON", "manifests/classes.m
 // ---- The page lint ---------------------------------------------------------------------------------------------------
 
 test("the page lint runs the geometry audit", () => assert.match(lintCli("--page", `${FX}/page.html`).stdout, /geometryContract/));
+// A toast floats: an inverse status band that casts no shadow isn't held to the toast's padding and corner.
+for (const [what, cls, want] of [["an inverse status band", "", false], ["a toast, its shadow the difference,", " shadow-lg", true]])
+  test(`the page lint ${want ? "holds" : "leaves"} ${what} ${want ? "to" : "out of"} the toast's geometry`, () => same(pageLint([{ file: "p.html", text: `<main><div role="status" class="p-6 bg-neutral-12 fg-neutral-1${cls}">Saved</div></main>` }]).problems.some((p) => /toast/.test(p)), want));
 // Each field of fields.html is a page of its own, and gives the one finding its line expects, or none.
 const FIELDS = fixture("fields.html").split("\n").filter((l) => l.includes("<input")).map((l) => [l.replace(/\s*<!--.*-->/, "").trim(), /expect: (.*?) -->/.exec(l)?.[1]]);
 test("fields.html holds fields that pass and fields that don't", () => same([FIELDS.some(([, want]) => want), FIELDS.some(([, want]) => !want)], [true, true]));

@@ -94,7 +94,7 @@
         },
         "current": {
           "type": "boolean",
-          "description": "This datum is now: today in a forecast, this week in a run of weeks. A range row sits on a band with its label in the accent; a column stays solid while the others step back, and its x label takes the accent; the label is marked aria-current=\"date\"."
+          "description": "This datum is now: today in a forecast, this week in a run of weeks. A range row sits on a band with its label at neutral-12; a column stays solid while the others step back, and its x label takes the accent; the label is marked aria-current=\"date\"."
         },
         "parts": {
           "type": "numbers",
@@ -162,7 +162,7 @@
         "flush"
       ],
       "default": "none",
-      "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges)."
+      "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a panel of its own, whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges)."
     },
     "children": {
       "type": "children",
@@ -186,7 +186,7 @@
       },
       "frame": {
         "none": "",
-        "card": "rounded-md border border-neutral-2 bg-neutral-0 overflow-hidden",
+        "card": "rounded-md border border-transparent bg-neutral-0 overflow-hidden",
         "flush": ""
       }
     },
@@ -738,7 +738,7 @@
               {
                 "part": "row-label",
                 "element": "span",
-                "class": "w-1/5 min-w-0 truncate {?item.current:fg-accent-1-12:}",
+                "class": "w-1/5 min-w-0 truncate {?item.current:fg-neutral-12:}",
                 "text": "{item.label}",
                 "attrs": {
                   "aria-current": "{?item.current:date:}"
@@ -1274,7 +1274,7 @@
         "kind": "stacked",
         "frame": "card",
         "children": [
-          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-accent-1-4 active:bg-accent-1-5 hover:fg-accent-1-11 pressed:bg-accent-1-9 fg-neutral-11 pressed:fg-accent-1-contrast text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
+          "<div class=\"inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2\" role=\"group\" aria-label=\"Period\"><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Current\" aria-pressed=\"true\"><span>Current</span></button><button class=\"inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer\" type=\"button\" data-value=\"Previous\" aria-pressed=\"false\"><span>Previous</span></button></div>"
         ],
         "data": [
           {

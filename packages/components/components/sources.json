@@ -53,7 +53,7 @@
           {
             "part": "link",
             "element": "a",
-            "class": "flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent no-underline fg-neutral-12 hover:fg-accent-1-11",
+            "class": "flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent no-underline fg-neutral-12",
             "attrs": {
               "href": "{item.url}"
             },

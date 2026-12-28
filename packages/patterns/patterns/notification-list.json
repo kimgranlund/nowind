@@ -28,7 +28,7 @@
     {
       "id": "read-all",
       "component": "button",
-      "label": "Mark all read",
+      "label": "Mark read",
       "tone": "ghost",
       "action": {
         "name": "read-all"
