@@ -157,7 +157,7 @@ for (const s of ${JSON.stringify(session.context?.sources ?? [])}) await h({ met
 console.log(cut.join(" "));`;
         try {
           const cut = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-          for (const s of cut ? cut.split(" ") : []) errors.push(`${where}: context source ${s} is longer than its maxChars, so the agent never sees its end. Fix: raise maxChars in ${session.connection.context} or shorten its projection in apps/playground/playground-gateway.mjs.`);
+          for (const s of cut ? cut.split(" ") : []) errors.push(`${where}: context source ${s} is longer than its maxChars, so the agent never sees its end. Fix: raise maxChars in ${session.connection.context} or shorten its projection in apps/playground/playground-agent.mjs.`);
         } catch (e) { errors.push(`${where}: the gateway couldn't project the context (${e.message.split("\n")[0]}).`); }
       }
       const replay = join(dir, session.connection?.replay ?? "replay.jsonl");
@@ -179,11 +179,11 @@ console.log(cut.join(" "));`;
       });
     }
   }
-  // 9. The playground gateway's update_ui (apps/playground/playground-gateway.mjs): updateShape sends back a data key
+  // 9. The playground gateway's update_ui (apps/playground/playground-agent.mjs): updateShape sends back a data key
   // that is empty or names an object's prototype; mergeSurface escapes every other key into one path segment (a / or ~
   // in it included), takes a removed component out of its parent's children and sets each data key.
   {
-    const probe = `import { updateShape, mergeSurface } from ${JSON.stringify(join(root, "apps", "playground", "playground-gateway.mjs"))};
+    const probe = `import { updateShape, mergeSurface } from ${JSON.stringify(join(root, "apps", "playground", "playground-agent.mjs"))};
 const base = { surfaceId: "s", components: [{ id: "root", component: "Column", children: ["a"] }, { id: "a", component: "Text", text: "A" }], data: { x: 1 } };
 const bad = ['{"__proto__":{"polluted":1}}', '{"constructor":1}', '{"":1}'].map((d) => updateShape({ surfaceId: "s", data: JSON.parse(d) }).length);
 const good = { surfaceId: "s", remove: ["a"], data: { y: 2, "a/b": 3, "__proto__/polluted": 4, "c~1": 5 } };
@@ -192,8 +192,8 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
     const want = JSON.stringify([[1, 1, 1], ["root:"], { x: 1, y: 2, "a/b": 3, "__proto__/polluted": 4, "c~1": 5 }, true]);
     try {
       const got = execFileSync("node", ["--input-type=module", "-e", probe], { encoding: "utf8" }).trim();
-      if (got !== want) errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge is off (${got}, not ${want}). Fix: updateShape, so a data key that is empty or names a prototype (__proto__, constructor, prototype) goes back to the model as a problem, and mergeSurface, so each other key is escaped into one path segment (escapeKey in packages/a2ui/src/kernel.js), a removed component leaves its parent's children and each data key is set.`);
-    } catch (e) { errors.push(`apps/playground/playground-gateway.mjs: update_ui's shape check or merge couldn't run (${e.message.split("\n")[0]}).`); }
+      if (got !== want) errors.push(`apps/playground/playground-agent.mjs: update_ui's shape check or merge is off (${got}, not ${want}). Fix: updateShape, so a data key that is empty or names a prototype (__proto__, constructor, prototype) goes back to the model as a problem, and mergeSurface, so each other key is escaped into one path segment (escapeKey in packages/a2ui/src/kernel.js), a removed component leaves its parent's children and each data key is set.`);
+    } catch (e) { errors.push(`apps/playground/playground-agent.mjs: update_ui's shape check or merge couldn't run (${e.message.split("\n")[0]}).`); }
   }
   // 10. The changelog page's reader (read_releases, apps/docs/build/templates.mjs): an indented line goes on with the
   // bullet above it, an indented bullet nests under it, and a bullet's bold name is escaped and shows code as code,
@@ -211,6 +211,10 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   errors.push(...unitErrors(root, "tooling/checks/markdown.test.mjs", until));
   // 10c. The playground gateway (apps/playground/playground-gateway.mjs) ends each chat answer as its unit tests say.
   errors.push(...unitErrors(root, "tooling/checks/gateway.test.mjs", until));
+  // 10d. The studio's public server (apps/playground/server/) holds its limits as its unit tests say, and its bundle gathers.
+  errors.push(...unitErrors(root, "tooling/checks/studio-server.test.mjs", until));
+  try { execFileSync(process.execPath, [join(root, "apps/playground/server/bundle.mjs"), "/dev/null"], { encoding: "utf8", stdio: "pipe" }); }
+  catch (e) { errors.push(`apps/playground/server/bundle.mjs: couldn't gather what the public server needs (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
   // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
@@ -283,12 +287,17 @@ export const BREAKS = [
   ["playground context source cut at its maxChars", "apps/playground/agent-chat/context.json", (s) => s.replace('"maxChars": 180000', '"maxChars": 90000'), "longer than its maxChars"],
   ["full-size control inside a table's frame", "apps/docs/build/pattern_docs.mjs", (s) => s.replace('class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9', 'class="inline-flex items-center justify-center h-8 ps-1 pe-4 gap-1 rounded-sm state border border-transparent bg-danger-9'), "full-size control inside a table"],
   ["card spacing its text and controls at one text step", "apps/docs/build/component_docs.mjs", (s) => s.replace('shadow-sm max-w-form space-y-4">', 'shadow-sm max-w-form space-y-1">'), "at one text step"],
-  ["update_ui data key sent back when empty", "apps/playground/playground-gateway.mjs", (s) => s.replace("if (!k || [", "if (["), "update_ui's shape check or merge is off"],
-  ["update_ui data key merged as a path", "apps/playground/playground-gateway.mjs", (s) => s.replace("path: `/${escapeKey(k)}`", "path: `/${k}`"), "update_ui's shape check or merge"],
-  ["update_ui remove that leaves the id in its parent", "apps/playground/playground-gateway.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
-  ["gateway that calls a broken-off answer complete", "apps/playground/playground-gateway.mjs", (s) => s.replace("message: broke }); failed = true; break; }", "message: broke }); }"), "an error partway through an answer is its only ending"],
-  ["gateway silent on a drawing cut at the length limit", "apps/playground/playground-gateway.mjs", (s) => s.replace('calls.length ? "The answer', 'false ? "The answer'), "a drawing cut off at the length limit says so"],
-  ["gateway silent on an answer that only thought", "apps/playground/playground-gateway.mjs", (s) => s.replace('words ? "" : "The answer', '"" && "The answer'), "an answer that only thought before the length limit says so"],
+  ["update_ui data key sent back when empty", "apps/playground/playground-agent.mjs", (s) => s.replace("if (!k || [", "if (["), "update_ui's shape check or merge is off"],
+  ["update_ui data key merged as a path", "apps/playground/playground-agent.mjs", (s) => s.replace("path: `/${escapeKey(k)}`", "path: `/${k}`"), "update_ui's shape check or merge"],
+  ["update_ui remove that leaves the id in its parent", "apps/playground/playground-agent.mjs", (s) => s.replace('.map((id) => ({ op: "remove", args: { id } }))', '.map((id) => ({ op: "move", args: { id, parent: null } })).slice(0, 0)'), "update_ui's shape check or merge is off"],
+  ["gateway that calls a broken-off answer complete", "apps/playground/playground-agent.mjs", (s) => s.replace("message: broke }); failed = true; break; }", "message: broke }); }"), "an error partway through an answer is its only ending"],
+  ["gateway silent on a drawing cut at the length limit", "apps/playground/playground-agent.mjs", (s) => s.replace('calls.length ? "The answer', 'false ? "The answer'), "a drawing cut off at the length limit says so"],
+  ["gateway silent on an answer that only thought", "apps/playground/playground-agent.mjs", (s) => s.replace('words ? "" : "The answer', '"" && "The answer'), "an answer that only thought before the length limit says so"],
+  ["public server that counts no visitor", "apps/playground/server/server.mjs", (s) => s.replace("had.asked >= each) return", "false) return"), "a visitor's answers stop at the limit, and another's don't"],
+  ["public server that counts a call only after it", "apps/playground/server/server.mjs", (s) => s.replace('await store.put("spent", spent + most);', ""), "answers at once can't pass the day's dollars together"],
+  ["public server open to any page", "apps/playground/server/server.mjs", (s) => s.replace("!origin || !allowed.includes(origin)", "false"), "another origin, or none, is refused before anything is counted"],
+  ["public server that passes on the provider's words", "apps/playground/playground-agent.mjs", (s) => s.replace("if (budget && turn.error) turn.error = budget.excuse;", ""), "a call that broke off keeps its worst cost, and one refused costs nothing"],
+  ["public server on a model with no price", "apps/playground/server/server.mjs", (s) => s.replace('model: "sonnet-5.5"', 'model: "haiku-5.5"'), "bundle.mjs: couldn't gather"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],

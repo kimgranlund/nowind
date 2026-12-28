@@ -1,6 +1,7 @@
 // Agent chat: renders the session (session.json) with Nowind's composer, trace and response-action markup, and talks to
-// the local playground gateway (node apps/playground/serve.mjs) at /api/playground/{id}/*. Where no gateway answers (a static
-// host) or it has no key, it plays the recorded conversation in replay.jsonl through the same UI. A page may hold several
+// the local playground gateway (node apps/playground/serve.mjs) at /api/playground/{id}/*, or, where none answers (a static
+// host), to the public server the session names (connection.server). With neither, no key, or the day's public answers
+// used, it plays the recorded conversation in replay.jsonl through the same UI. A page may hold several
 // threads, each its own conversation with its own history and turn, run in parallel (the studio gives each frame one):
 // root.chat.use(id) shows a thread in the panel, and each thread reports its state as a nowind:thread event on the root.
 (() => {
@@ -19,7 +20,8 @@
   const GHOST = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
 
-  let session, contextFile, config = null, mode = null, replay = [], turn = 0;
+  let session, contextFile, config = null, server = "", mode = null, replay = [], turn = 0;
+  const api = (path) => `${server}/api/playground/${session.id}/${path}`;
   let attached = [];
   // Threads: each holds its feed, history, running turn, a repair waiting for that turn, and its state (idle, busy, error).
   // At most MAX_BUSY turns run at once, so parallel threads (and their repair rounds) can't spend without bound.
@@ -330,7 +332,7 @@
     panel.addEventListener("toggle", async (e) => {
       if (e.newState !== "open" || !config) return;
       await Promise.all(contextFile.sources.filter((s) => !sizes[s.id]).map(async (s) => {
-        try { const r = await fetch(`/api/playground/${session.id}/context?source=${encodeURIComponent(s.id)}`); if (r.ok) ({ characters: sizes[s.id], cut: cut[s.id] } = await r.json()); } catch {}
+        try { const r = await fetch(api(`context?source=${encodeURIComponent(s.id)}`)); if (r.ok) ({ characters: sizes[s.id], cut: cut[s.id] } = await r.json()); } catch {}
       }));
       paint();
     });
@@ -354,7 +356,7 @@
   // turn, once the current one ends, so it redraws. Returns false in the replay, which has no agent to ask.
   function repair(t, text, shown) {
     if (mode !== "live") return false;
-    if (t.busy || running() >= MAX_BUSY) t.pending = [text, shown]; else ask(text, shown, t);
+    if (t.busy || running() >= MAX_BUSY) t.pending = [text, shown]; else ask(text, shown, t, true);
     return true;
   }
 
@@ -368,7 +370,7 @@
     ask(sent, shown, t);
   }
 
-  async function ask(text, shown = text, t = cur) {
+  async function ask(text, shown = text, t = cur, fix = false) {
     userBubble(shown, t);
     const view = agentTurn(t);
     view.el.setAttribute("aria-busy", "true");
@@ -383,7 +385,7 @@
       // A page with a canvas may say what the thread's turn is about (the studio's frame, and what is picked in it), so
       // the agent knows what a message means; it goes to the agent with the message, not into the feed.
       const context = document.querySelector("[data-canvas]")?.canvasContext?.(t.id);
-      if (mode === "live") await live(context ? `${text}\n\n${context}` : text, view, ctrl, t);
+      if (mode === "live") await live(context ? `${text}\n\n${context}` : text, view, ctrl, t, fix);
       else await play(view, ctrl);
     } catch (e) {
       if (ctrl.signal.aborted) view.halt(); else view.error(String(e.message || e));
@@ -403,25 +405,32 @@
       // A turn is counted from when it is scheduled, so the cap holds however many repairs wait.
       let free = MAX_BUSY - running();
       for (const x of new Set([t, ...threads.values()])) {
-        if (free > 0 && x.pending && !x.busy) { const p = x.pending; x.pending = null; free--; setTimeout(() => ask(...p, x)); }
+        if (free > 0 && x.pending && !x.busy) { const p = x.pending; x.pending = null; free--; setTimeout(() => ask(...p, x, true)); }
       }
     }
   }
 
-  async function live(text, view, ctrl, t) {
+  async function live(text, view, ctrl, t, fix) {
     const history = t.history;
     history.push({ role: "user", content: text });
     const form = slot.querySelector("[data-form]");
-    const res = await fetch(`/api/playground/${session.id}/chat`, {
+    const res = await fetch(api("chat"), {
       method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
       // The page's context rides on the newest message only: an older one's is stale, and would be paid for again.
       body: JSON.stringify({ model: form.chosen?.model, thinking: form.chosen?.thinking, context: { sources: attached },
         messages: history.map((m, i) => (m.role === "user" && i < history.length - 1 ? { ...m, content: m.content.replace(/\n\n\[Canvas:[\s\S]*$/, "") } : m)),
-        surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id) }),
+        surfaces: document.querySelector("[data-canvas]")?.canvasSurfaces?.(t.id), ...(fix ? { repair: true } : {}) }),
     });
-    if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); throw new Error(j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
+    if (!res.ok) { const j = await res.json().catch(() => ({})); history.pop(); if (j.code === "limit") await spent(j.error); throw new Error(j.code === "no-key" ? session.labels.noKey : j.error || `Gateway answered ${res.status}`); }
     await stream(res.body, view, ctrl);
     if (view.text) history.push({ role: "assistant", content: view.text }); else history.pop();
+  }
+
+  // The public server has no answers left today: the page goes over to its sample, which the next message plays.
+  async function spent(message) {
+    await loadReplay();
+    for (const t of threads.values()) t.pending = null;
+    setMode("replay", message);
   }
 
   async function stream(body, view) {
@@ -445,7 +454,7 @@
     else if (e.type === "delta") view.delta(e.text);
     else if (e.type === "ui") view.ui(e);
     else if (e.type === "complete") view.finish(e.duration), view.done([e.duration && `${e.duration.toFixed(1)} s`, e.tokens && `${e.tokens.toLocaleString("en")} tokens`].filter(Boolean).join(" · "));
-    else if (e.type === "error") view.error(e.message);
+    else if (e.type === "error") { view.error(e.message); if (e.code === "limit") spent(e.message); }
   };
 
   async function play(view, ctrl) {
@@ -537,22 +546,26 @@
     try { await navigator.clipboard.writeText(text); b.setAttribute("aria-label", "Copied"); setTimeout(() => b.setAttribute("aria-label", b.hasAttribute("data-copy") ? "Copy code" : "Copy answer"), 1500); } catch {}
   });
 
+  async function loadReplay() {
+    if (replay.length) return;
+    const at = new URL(root.dataset.session, here);
+    replay = (await (await fetch(new URL(session.connection.replay, at))).text()).split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  }
+
   (async () => {
     ({ markdown: md } = await import(new URL("markdown.js", here)));
     session = await (await fetch(new URL(root.dataset.session, here))).json();
     contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
     attached = [...session.context.sources];
-    try {
-      const r = await fetch(`/api/playground/${session.id}/config`);
-      if (!r.ok) throw new Error();
-      config = await r.json();
-      if (config.hasKey) setMode("live");
-      else setMode("replay", "", session.labels.noKey);
-    } catch { setMode("replay", session.labels.replayNote); }
-    if (mode === "replay") {
-      const text = await (await fetch(new URL(session.connection.replay, new URL(root.dataset.session, here)))).text();
-      replay = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    // This machine's gateway first, then the public server, which answers only the published site.
+    for (const base of ["", session.connection.server].filter((b) => b !== undefined)) {
+      server = base;
+      try { const r = await fetch(api("config")); if (r.ok) { config = await r.json(); break; } } catch {}
     }
+    if (config?.hasKey) setMode("live", config.note);
+    else if (config) setMode("replay", config.note || "", config.note || session.labels.noKey);
+    else setMode("replay", session.labels.replayNote);
+    if (mode === "replay") await loadReplay();
     for (const t of threads.values()) if (!t.el.children.length) empty(t);
     composer();
     ready();

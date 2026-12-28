@@ -88,7 +88,7 @@ async function agent(base, messages) {
   if (++turns > maxTurns) throw new Error(`stopped at --max-turns ${maxTurns}`);
   const started = Date.now();
   const res = await fetch(`${base}/api/playground/studio/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model, thinking, messages, context: { sources: session.context.sources } }) });
-  if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.code === "no-key" ? "the gateway has no key: set ANTHROPIC_API_KEY, or use --replay" : j.error || `gateway answered ${res.status}`); }
+  if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.code === "no-key" ? "the gateway has no key: set NOWIND_ANTHROPIC_API_KEY, or use --replay" : j.error || `gateway answered ${res.status}`); }
   let text = "", ui = null, tokens = 0, error = null, buf = "", catalogFails = 0, catalogDetail = "";
   for await (const chunk of res.body) {
     buf += Buffer.from(chunk).toString("utf8");

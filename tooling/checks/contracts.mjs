@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validate } from "../../packages/components/lib/schema.mjs";
 import { render, renderTree, parts, holds, childIds } from "../../packages/components/lib/render.mjs";
-import { checkSurface } from "../../apps/playground/playground-gateway.mjs";
+import { checkSurface } from "../../apps/playground/playground-agent.mjs";
 import { DERIVE } from "../../packages/components/lib/chart-geometry.mjs";
 import { names as iconNames } from "../../packages/components/lib/icons.mjs";
 

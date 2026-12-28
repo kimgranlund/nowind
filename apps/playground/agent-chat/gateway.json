@@ -16,7 +16,7 @@
       "id": "anthropic",
       "adapter": "anthropic-messages",
       "endpoint": "https://api.anthropic.com/v1/messages",
-      "keyVariable": "ANTHROPIC_API_KEY",
+      "keyVariable": "NOWIND_ANTHROPIC_API_KEY",
       "headers": {
         "anthropic-version": "2023-06-01"
       },
