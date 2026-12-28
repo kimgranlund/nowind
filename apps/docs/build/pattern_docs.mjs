@@ -208,10 +208,13 @@ document.querySelectorAll("[data-drag]:not([data-drag-ready])").forEach((handle)
 });
 </script>`;
 
+const accountForm = { "components": ["card", "button", "text-field"] };
+const providerComponents = [...accountForm.components, "divider"];
+
 export const PATTERNS = [
     {
         "slug": "sign-in", "since": "0.20.0", "name": "Sign in", "icon": "ph-sign-in", "group": "Account",
-        "components": ["card", "divider", "button", "text-field"],
+        "components": providerComponents,
         "summary": `The first step of signing in: a "Continue with" rule over the providers in a 2×2 grid, then an email field and Continue. A link to create an account sits in the lead, single sign-on at the foot.`,
         "html": auth("pat-in", "Sign in", `Welcome back. Don’t <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?`, providers(true) + `
 ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email" autocomplete="email" placeholder="ada@example.com"`, { visible: false })}
@@ -244,7 +247,7 @@ ${field("pat-in-email", "Email", "ph-envelope-simple", `type="email" name="email
     },
     {
         "slug": "sign-up", "since": "0.20.0", "name": "Create account", "icon": "ph-user-circle-plus", "group": "Account",
-        "components": ["card", "divider", "button", "text-field"],
+        "components": providerComponents,
         "summary": "The first step of signing up, built like sign-in: what the plan costs in the lead, the providers, then the work email and Continue.",
         "html": auth("pat-up", "Create your account", `Free for teams of up to three. No card needed. Already <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">have an account</a>?`, providers() + `
 ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="email" autocomplete="email" placeholder="Your work email"`, { visible: false })}
@@ -254,7 +257,7 @@ ${field("pat-up-email", "Work email", "ph-envelope-simple", `type="email" name="
     },
     {
         "slug": "account-details", "since": "0.20.0", "name": "Account details", "icon": "ph-identification-badge", "group": "Account",
-        "components": ["card", "text-field", "progress", "button"],
+        "components": [...accountForm.components, "progress"],
         "summary": "The second step of signing up: name and a new password, with a strength meter as the password's help line, and a way to skip the password.",
         "html": auth("pat-det", "Set up your account", `For ada@example.com. <a href="#" class="fg-neutral-11 hover:fg-neutral-12 no-underline">Not you?</a>`, `${field("pat-det-name", "Full name", "ph-user", `name="name" autocomplete="name" placeholder="Your full name"`, { visible: false })}
   <div class="flex flex-col gap-2">
