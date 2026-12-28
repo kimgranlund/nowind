@@ -359,7 +359,7 @@
     ],
     "rule": "Four brand accents replace the old primary. accent-1 is the main one: the reset uses it for links, the focus ring, the caret and ::selection. Main buttons, checked marks and chosen items take the inverse surface (--bg-inverse, neutral 12) instead, so the accent marks only what is live. Each accent has the full role set: --bg-accent-N, --component-accent-N-weak, --border-accent-N, --solid-accent-N, --on-solid-accent-N, --fg-accent-N-weak, --accent-N-surface …",
     "steps": "Palette steps read --accent-N-{1..12} and --accent-N-a{1..12}.",
-    "neutral": "Neutral is sand, a warm grey, and neutral 0 is its step 1. The page (--bg-page) is one step darker than the panels on it: neutral 3 in light, a value below step 1 in dark."
+    "neutral": "Neutral is sand, a warm grey, and neutral 0 is its step 1. The page (--bg-page) is darker than the panels on it: neutral 3 in light, a value below step 1 in dark. It is declared on :root alone, so a value you set there holds in every scope and tier; a region with greys of its own sets it too."
   },
   "library": {
     "name": "radix-hct-colors",

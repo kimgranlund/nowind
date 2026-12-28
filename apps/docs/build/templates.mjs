@@ -769,7 +769,7 @@ ${cols}
         section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("One family carries everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
         section("colour", "Colour and form", ul([
                 "Neutral roles for everything: <code>bg</code>, <code>bg-strong</code>, <code>fg</code>, <code>fg-weak</code>, <code>border-weak</code>.",
-                "One accent, <code>accent-1</code>, for links, the current page, the primary button, entry icons and the Latest release badge.",
+                "One accent, <code>accent-1</code>, for links, the current page, entry icons and the Latest release badge.",
                 "Status colours only in callouts, each paired with its word: Note, Tip, Warning.",
                 "Square corners and no shadows. Rules and white space do the separating.",
                 "Every colour is a role class, so the pages follow light and dark mode by themselves.",

@@ -111,6 +111,11 @@ function interfaceErrors(root) {
     if (gone.has(t)) continue;
     if (kind === "inputs" ? !inputs.has(t) : !inputs.has(t) && !pub.has(t)) errors.push(`${LOCK}: ${kind === "inputs" ? "input" : "public token"} ${t} disappeared from the interface without a deprecation entry. Fix: keep it (an alias is enough), or add {token, since, use, removeIn} to deprecated in ${LOCK}.`);
   }
+  // A scope that declares an input again puts the default back over a value set on :root. --F is each scope's own by
+  // design, and --section-gap follows the tier.
+  for (const f of ["packages/core/src/theme/theme.colors.css", "packages/core/src/theme/theme.geometry.css", "packages/core/src/theme/theme.type-roles.css", "packages/core/generated/theme/theme.typography.css"].filter((x) => existsSync(join(root, x))))
+    for (const m of readFileSync(join(root, f), "utf8").matchAll(/([^{};]*\.(?:scope|tier-)[^{};]*)\{([^{}]*)\}/g)) for (const d of m[2].matchAll(/(--[\w-]+)\s*:/g))
+      if (inputs.has(d[1]) && !["--F", "--section-gap"].includes(d[1])) errors.push(`${f}: ${d[1]} is an input, but ${m[1].trim()} declares it again, so a value set on :root stops at a scope. Fix: declare it on :root alone.`);
   const example = join(root, "packages/core/examples/brand.css");
   if (existsSync(example)) for (const m of readFileSync(example, "utf8").matchAll(/(--[\w-]+)\s*:/g)) if (!inputs.has(m[1])) errors.push(`packages/core/examples/brand.css: sets ${m[1]}, which is not an input. Fix: set only the inputs the manifests mark (interface.inputs), or mark it.`);
   for (const t of [...inputs, ...pub]) if (!lock.inputs.includes(t) && !lock.public.includes(t)) errors.push(`${LOCK}: ${t} is marked ${inputs.has(t) ? "an input" : "public"} but is not in the lock. Fix: node tooling/checks/check.mjs --lock-tokens, which adds it (and never removes one).`);
@@ -239,7 +244,7 @@ export function check(root, { until } = {}) {
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
       const body = m[2], radius = [...body.matchAll(/(?:^|[;\s])border-(?:[a-z-]+-)?radius:\s*([^;]+)/g)].map((x) => x[1].trim()).filter((v) => !/^0(px)?$/.test(v));
       if (radius.length && !/corner-(?:[a-z-]+-)?shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets a radius without a corner-shape, so it draws a rounder corner than the rest. Fix: corner-shape: var(--corner-shape) beside it in tooling/build/utilities.mjs.`);
-      if (/^\s*:where\(\*/.test(m[1]) && /corner-shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets corner-shape on every element, so an author's own circle is squared. Fix: set it beside each radius.`);
+      if (/(?:^|[,(])\s*\*/.test(m[1]) && /corner-shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets corner-shape on every element, so an author's own circle is squared. Fix: set it beside each radius.`);
     }
     // corner-shape doesn't inherit by itself, so a wash drawn over a control would be rounder than the control.
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*border-radius:\s*inherit[^{}]*)\}/g))
@@ -406,6 +411,7 @@ export const BREAKS = [
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
   ["manifest names an undefined token", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace('"--slot"', '"--slot-missing"'), "names --slot-missing"],
+  ["an input a scope sets back to its default", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace(":root {\n  --font-control", ":root, .scope {\n  --font-control"), "a value set on :root stops at a scope"],
   ["roles declared on the root alone", "packages/core/src/theme/theme.colors.css", (s) => s.replace(":root, .scope, .tier-product, .tier-content, .tier-brand {\n  --neutral-surface", ":root {\n  --neutral-surface"), "the role block is declared on"],
   ["web font back in the theme", "packages/core/src/theme.css", (s) => '@import url("https://fonts.googleapis.com/css2?family=Inter");\n' + s, "from another host"],
   ["local fonts behind the import", "packages/core/src/fonts.css", (s) => s.replace("&display=swap", "&family=Roboto&display=swap"), "but packages/core/src/fonts.css loads"],

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Re-solves the alpha steps (a1..a12) of every family in packages/core/generated/theme/colors-raw/ with Radix's method (getAlphaColor in
 // radix-ui/website's generateRadixColors): the least alpha whose colour, composited over the backdrop, gives the solid
-// step. Light is solved over white, as Radix does; dark over the dark page, neutral step 1 (sand-1 dark). The library
+// step. Light is solved over white, as Radix does; dark over the dark panel, neutral step 1 (sand-1 dark). The library
 // solves both over a grey, which leaves light a1..a4 of the chromatic families opaque. Rewrites the alpha entries of
 // each {family}.json, {family}.dtcg.json and {family}.css; the solid steps are untouched.
 // Usage: node tooling/build/alpha.mjs

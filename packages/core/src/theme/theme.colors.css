@@ -11,6 +11,10 @@
 @import "./colors-semantic/success.css";
 @import "./colors-semantic/info.css";
 
+:root {
+  --bg-page: light-dark(var(--neutral-3), oklch(0.178 0.003 106));
+}
+
 :root, .scope, .tier-product, .tier-content, .tier-brand {
   --neutral-surface: var(--neutral-a2);
 
@@ -21,7 +25,6 @@
   --fg-inverse: var(--neutral-1);
   --fg-inverse-weak: var(--neutral-6);
 
-  --bg-page: light-dark(var(--neutral-3), oklch(0.178 0.003 106));
   --bg: var(--neutral-1);
   --bg-strong: var(--neutral-2);
 

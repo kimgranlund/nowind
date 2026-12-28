@@ -1,6 +1,8 @@
-:root, .scope, .tier-product, .tier-content, .tier-brand {
+:root {
   --font-control: var(--font-mono);
+}
 
+:root, .scope, .tier-product, .tier-content, .tier-brand {
   --display-lg: var(--text-6xl);
   --display-lg--line-height: calc(var(--display-lg) * 1.25 - 1.5px);
   --display-lg--font-weight: 800;
