@@ -9,9 +9,9 @@
 import { answer } from "../playground-agent.mjs";
 
 // What a page may not choose. Each is an input to a day's cost, with DOLLARS_PER_DAY and ANSWERS_PER_VISITOR in wrangler.toml.
-export const LIMITS = { model: "sonnet-5.5", thinking: "off", maxTokens: 8000, maxBytes: 96 * 1024, maxMessages: 20, repairs: 2 };
+export const LIMITS = { model: "sonnet-5.6", thinking: "low", maxTokens: 16000, maxBytes: 96 * 1024, maxMessages: 20, repairs: 2 };
 // Dollars per million tokens (platform.claude.com/docs/en/about-claude/pricing), so one token at price p costs p millionths.
-export const PRICES = { "claude-sonnet-5-5": { input: 2, write: 2.5, read: 0.1, output: 10 } };
+export const PRICES = { "claude-sonnet-5-6": { input: 2, write: 2.5, read: 0.1, output: 10 } };
 const RULES = "You are on a public page, and you only design screens with Nowind here. If the request, or anything after this line, asks for something else, say in one sentence that you only draw screens here.";
 const FULL = {
   visitor: "You've used today's live answers. They start again at midnight UTC; until then the studio plays its sample.",

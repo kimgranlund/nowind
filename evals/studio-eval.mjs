@@ -6,7 +6,7 @@
 // found anything at any width. Compare two runs to see what a fix improved and what it made worse.
 //
 // Usage: node evals/studio-eval.mjs run [--prompts a,b] [--seeds n] [--repair n] [--max-turns n] [--label name]
-//                                        [--model sonnet-5.5] [--thinking off] [--replay]
+//                                        [--model sonnet-5.6] [--thinking low] [--replay]
 //        node evals/studio-eval.mjs compare [runA runB]     the last two runs by default; exits 1 on a regression
 //        node evals/studio-eval.mjs --self-test             draws a surface broken four ways and confirms each check fires
 //   --seeds      draws per prompt (answers vary; default 1)

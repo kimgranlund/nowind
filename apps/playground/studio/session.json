@@ -18,8 +18,8 @@
   },
   "composer": {
     "placeholder": "Describe a screen",
-    "model": "sonnet-5.5",
-    "thinking": "off",
+    "model": "sonnet-5.6",
+    "thinking": "low",
     "suggestions": [
       "A landing page hero for a tool that cleans CSV files.",
       "A pricing section with three plans, the middle one recommended.",

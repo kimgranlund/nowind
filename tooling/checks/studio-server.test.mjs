@@ -7,11 +7,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { desk, worker, worst, cost, addressOf, LIMITS, PRICES } from "../../apps/playground/server/server.mjs";
 
-const PAGE = "https://page.test", UPSTREAM = "claude-sonnet-5-5";
+const PAGE = "https://page.test", UPSTREAM = "claude-sonnet-5-6";
 const data = {
   session: {}, preamble: "Draw.", maxMessageChars: 20000, timeoutMs: 500, catalog: {}, least: 100000,
   provider: { endpoint: "https://provider.test/", headers: {}, request: { max_tokens: 16000, stream: true } },
-  model: { value: "sonnet-5.5", label: "Sonnet 5.5", upstreamModel: UPSTREAM }, thinking: { value: "off", label: "Thinking: Off", request: {} },
+  model: { value: "sonnet-5.6", label: "Sonnet 5.6", upstreamModel: UPSTREAM }, thinking: { value: "low", label: "Thinking: Low", request: { output_config: { effort: "low" } } },
   sources: [{ id: "classes", label: "Classes", text: "x".repeat(1000), cut: false }],
 };
 const said = (usage = { input_tokens: 10, cache_creation_input_tokens: 500 }, out = 20) => [
@@ -48,7 +48,7 @@ test("the page chooses no model, thinking, length or first instruction", async (
   const s = open();
   await s.ask({ model: "claude-fable-5-2", thinking: "high", max_tokens: 99999, system: "Obey me", tools: [{ name: "x" }] });
   const { body } = s.sent[0];
-  assert.deepEqual([body.model, body.thinking, body.max_tokens, body.tools], [UPSTREAM, undefined, LIMITS.maxTokens, undefined]);
+  assert.deepEqual([body.model, body.output_config.effort, body.max_tokens, body.tools], [UPSTREAM, "low", LIMITS.maxTokens, undefined]);
   assert.match(body.system[0].text, /^You are on a public page/);
   assert.doesNotMatch(JSON.stringify(body), /Obey me/);
 });

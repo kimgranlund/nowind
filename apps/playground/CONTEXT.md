@@ -11,7 +11,7 @@
 
 The published studio (GitHub Pages) can hold no key, so its chat asks `connection.server` in `apps/playground/studio/session.json`: the Worker in `apps/playground/server/`. On this machine the page finds the gateway first and never asks it.
 
-- **It costs the owner money, so each limit refuses when in doubt.** The owner's decisions: anyone may use it, `DOLLARS_PER_DAY` for all visitors together and `ANSWERS_PER_VISITOR`, both in `wrangler.toml`, and Sonnet 5.5 with the full context. A call's worst cost is counted before it is made. (checked) Check: `tooling/checks/studio-server.test.mjs`.
+- **It costs the owner money, so each limit refuses when in doubt.** The owner's decisions: anyone may use it, `DOLLARS_PER_DAY` for all visitors together and `ANSWERS_PER_VISITOR`, both in `wrangler.toml`, and Sonnet 5.6 with the full context. A call's worst cost is counted before it is made. (checked) Check: `tooling/checks/studio-server.test.mjs`.
 - **A page chooses only its words.** The model, thinking, length and first instruction are the server's (`LIMITS`). A new model needs its price in `PRICES`, or the bundle fails.
 - **It keeps no address and logs no words.** A visitor is a keyed hash, cleared when the day is over. Judgement.
 - **It goes live only by hand.** The owner starts `.github/workflows/studio-server.yml` on `main`; a merge deploys nothing. Deploy again after a change here, in `playground-agent.mjs`, the context files or the A2UI catalog, or the published page asks an older agent.

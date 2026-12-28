@@ -290,9 +290,14 @@
       e.preventDefault();
       if (e.target.type === "checkbox" && !e.repeat) e.target.click();
     });
-    form.addEventListener("submit", (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
+    form.addEventListener("submit", async (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || cur.busy) return;
       if (running() >= MAX_BUSY) { capped(); return; }
+      if (mode === "replay" && text !== replay[turn]?.prompt && !(await reach())) return;
+      if (cur.busy || input.value.trim() !== text) return;
       input.value = ""; toEnd(); ask(text, text, cur).finally(sync); sync(); input.focus(); });
+    // One press on the sample's prompt selects it, so typing replaces it; an empty box left alone gets it back.
+    input.addEventListener("focus", () => { if (mode === "replay" && input.value && input.value === input.dataset.sample) setTimeout(() => input.select()); });
+    input.addEventListener("blur", () => { if (mode === "replay" && !cur.busy && !input.value.trim()) { setMode("replay", config?.note); prefill(); } });
     // A press on Stop leaves the focus where it was until the click: the answer may end in between, and take Stop away.
     form.querySelector("[data-stop]").addEventListener("mousedown", (e) => e.preventDefault());
     form.querySelector("[data-stop]").addEventListener("click", () => { cur.busy?.abort(); input.focus(); });
@@ -301,6 +306,18 @@
     sync();
     return { sync };
   };
+
+  // The reader's own words, sent while the sample plays, need an agent: look for one again (a key may have been set, or a
+  // new day begun). Without one the words stay in the box and the note says why.
+  let reaching = false;
+  async function reach() {
+    if (reaching) return false;
+    reaching = true;
+    try { await connect(); } finally { reaching = false; }
+    if (config?.hasKey) { setMode("live", config.note); return true; }
+    setMode("replay", `${config ? config.note || session.labels.noKey : "No live agent answered."} Your message is still in the box. Clear it to play the sample.`);
+    return false;
+  }
 
   // What the agent reads with every message: a standing setting, so one button with a count stands for it, and its
   // popover lists every source with a switch, what it holds and how long it is.
@@ -339,12 +356,11 @@
     paint();
   };
 
+  // The sample's next prompt waits in the box, where the reader's own words replace it; words already there stay.
   const prefill = () => {
     const input = slot.querySelector("[data-input]");
-    const next = replay[turn];
-    input.readOnly = true;
-    input.value = next ? next.prompt : "";
-    input.placeholder = next ? input.placeholder : "End of the recorded conversation.";
+    if (input.value.trim() && input.value !== input.dataset.sample) return;
+    input.value = input.dataset.sample = replay[turn]?.prompt || "";
     input.dispatchEvent(new Event("input"));
   };
 
@@ -375,7 +391,7 @@
     const view = agentTurn(t);
     view.el.setAttribute("aria-busy", "true");
     follow(t);
-    const ctrl = new AbortController();
+    const ctrl = new AbortController(), began = mode;
     t.busy = ctrl;
     t.failed = false;
     if (note.dataset.cap) { note.hidden = true; note.textContent = ""; delete note.dataset.cap; }
@@ -400,7 +416,13 @@
         announce(ctrl.signal.aborted ? `${session.labels.agent}: stopped.` : `${session.labels.agent}: ${words.length > 160 ? words.slice(0, 157) + "…" : words || "done."}`);
       }
       setStatus(t, t.failed ? "error" : "idle");
-      if (mode === "replay") prefill();
+      // A message the day's limit turned away goes back in the box.
+      if (mode === "replay") {
+        const input = slot.querySelector("[data-input]");
+        if (began === "live" && t === cur && !fix && !input.value.trim()) input.value = shown;
+        prefill();
+        syncComposer();
+      }
       // A repair that waited, this thread's first, then any other thread's, as turns free up.
       // A turn is counted from when it is scheduled, so the cap holds however many repairs wait.
       let free = MAX_BUSY - running();
@@ -546,6 +568,15 @@
     try { await navigator.clipboard.writeText(text); b.setAttribute("aria-label", "Copied"); setTimeout(() => b.setAttribute("aria-label", b.hasAttribute("data-copy") ? "Copy code" : "Copy answer"), 1500); } catch {}
   });
 
+  // This machine's gateway first, then the public server, which answers only the published site.
+  async function connect() {
+    config = null;
+    for (const base of ["", session.connection.server].filter((b) => b !== undefined)) {
+      server = base;
+      try { const r = await fetch(api("config")); if (r.ok) { config = await r.json(); return; } } catch {}
+    }
+  }
+
   async function loadReplay() {
     if (replay.length) return;
     const at = new URL(root.dataset.session, here);
@@ -557,11 +588,7 @@
     session = await (await fetch(new URL(root.dataset.session, here))).json();
     contextFile = await (await fetch(new URL(session.connection.context, new URL(root.dataset.session, here)))).json();
     attached = [...session.context.sources];
-    // This machine's gateway first, then the public server, which answers only the published site.
-    for (const base of ["", session.connection.server].filter((b) => b !== undefined)) {
-      server = base;
-      try { const r = await fetch(api("config")); if (r.ok) { config = await r.json(); break; } } catch {}
-    }
+    await connect();
     if (config?.hasKey) setMode("live", config.note);
     else if (config) setMode("replay", config.note || "", config.note || session.labels.noKey);
     else setMode("replay", session.labels.replayNote);

@@ -2,14 +2,14 @@
   "$schema": "../schemas/gateway.schema.json",
   "schemaVersion": 1,
   "defaults": {
-    "model": "sonnet-5.5",
-    "thinking": "off"
+    "model": "sonnet-5.6",
+    "thinking": "low"
   },
   "limits": {
     "maxRequestBytes": 262144,
     "maxMessages": 100,
     "maxMessageChars": 20000,
-    "timeoutMs": 120000
+    "timeoutMs": 240000
   },
   "providers": [
     {
@@ -21,7 +21,7 @@
         "anthropic-version": "2023-06-01"
       },
       "request": {
-        "max_tokens": 8192,
+        "max_tokens": 16000,
         "stream": true
       },
       "environmentHeaders": {
@@ -31,16 +31,11 @@
   ],
   "models": [
     {
-      "value": "sonnet-5.5",
-      "label": "Sonnet 5.5",
+      "value": "sonnet-5.6",
+      "label": "Sonnet 5.6",
       "provider": "anthropic",
-      "upstreamModel": "claude-sonnet-5-5",
+      "upstreamModel": "claude-sonnet-5-6",
       "thinkingOptions": [
-        {
-          "value": "off",
-          "label": "Thinking: Off",
-          "request": {}
-        },
         {
           "value": "low",
           "label": "Thinking: Low",
@@ -88,7 +83,11 @@
         {
           "value": "off",
           "label": "Thinking: Off",
-          "request": {}
+          "request": {
+            "thinking": {
+              "type": "disabled"
+            }
+          }
         }
       ]
     }

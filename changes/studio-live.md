@@ -1,2 +1,4 @@
 - **The design studio's chat can answer on the public site.** Where it had only its sample to play, it now asks a small server that holds the key: three answers a day for each visitor, within a daily budget for everyone. At the limit, or before the server is up, it says so and plays the sample as before.
 - **The playground reads its key from `NOWIND_ANTHROPIC_API_KEY`.** Rename `ANTHROPIC_API_KEY` in your `.env` to keep the local chats live.
+- **The studio and the agent chat draw with Claude Sonnet 5.6.** It always thinks first, so its thinking menu starts at Low and has no Off.
+- **You can type in the playground chats at any time.** While the sample plays, its next prompt waits in the box and your own words replace it. Sending them looks for a live agent again, and keeps them in the box when none answers.

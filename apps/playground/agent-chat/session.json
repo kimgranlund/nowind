@@ -18,8 +18,8 @@
   },
   "composer": {
     "placeholder": "Ask about Nowind",
-    "model": "sonnet-5.5",
-    "thinking": "off",
+    "model": "sonnet-5.6",
+    "thinking": "low",
     "suggestions": [
       "Build a settings row with a label, help text and a switch.",
       "Which classes make a button the control height?",
