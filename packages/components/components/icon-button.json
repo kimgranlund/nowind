@@ -29,7 +29,7 @@
         "danger"
       ],
       "default": "secondary",
-      "description": "As Button's tones."
+      "description": "As Button's tones, without accent."
     },
     "shape": {
       "type": "enum",

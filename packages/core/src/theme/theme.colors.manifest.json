@@ -134,7 +134,7 @@
       "--accent-4-contrast-white",
       "--accent-4-contrast-black"
     ],
-    "notes": "Orange, indigo, violet, plum and crimson take light text on step 9 in both modes, so their -contrast is -contrast-white in light and dark. Sand, red and green take light text in light mode and dark text in dark mode. Amber takes dark text in both."
+    "notes": "Every accent and every status takes light text on step 9 in both modes, so its -contrast is -contrast-white in light and dark: for red, green and amber by choice, whatever the library's solidLabel says. Neutral (sand) takes light text in light mode and dark text in dark mode."
   },
   "naming": {
     "pattern": "--{group}[-accent-1|-accent-2|-accent-3|-accent-4|-danger|-warning|-success|-info][-weak|-strong]",
@@ -508,7 +508,7 @@
       "--fg-inverse": "neutral 1",
       "--fg-inverse-weak": "neutral 6"
     },
-    "use": "Toasts, tooltips and a single selected item: the page's text colour as a fill, with the page colour as its text. Classes bg-inverse, fg-inverse, fg-inverse-weak."
+    "use": "Main buttons, checks, a chosen or current item, toasts and tooltips: the text colour (neutral 12) as a fill, with neutral 1 as its text. Classes bg-inverse, fg-inverse, fg-inverse-weak."
   },
   "stateLayer": {
     "tokens": {

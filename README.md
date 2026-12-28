@@ -56,11 +56,11 @@ That is the core: the theme, reset, element defaults, every utility and the scop
 
 | File | Link it for | Size (gzip) |
 |---|---|---|
-| `dist/nowind.min.css` | The core, always | 68 KiB |
-| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 21 KiB |
+| `dist/nowind.min.css` | The core, always | 71 KiB |
+| `dist/nowind.classless.min.css` | Plain HTML with no classes: the theme, reset and element defaults, without the utilities, in place of `nowind.min.css` | 24 KiB |
 | `dist/nowind.roles.min.css` | Role classes: colour roles (`bg-component-accent-1`, `fg-weak`), type roles (`text-heading-md`), container levels (`p-surface`, `gap-row`), the shell (`w-sidebar`, `h-header`) | 6.2 KiB |
-| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.1 KiB |
-| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 77 KiB |
+| `dist/nowind.recipes.min.css` | One class per repeated stack (`btn btn-primary`, `field`, `select`, `menu-item`, `alert alert-info`); [Recipes](#recipes) | 3.4 KiB |
+| `dist/nowind.all.min.css` | The core, the role classes and the recipes in one file, for a demo or a CodePen | 81 KiB |
 
 Link the packs after the core, in any order among themselves: every file declares the same layers and sublayers, so they cascade as one file would.
 
@@ -71,7 +71,7 @@ The links pin release `v1.7.1`. Or copy `dist/nowind.min.css` (and `dist/nowind.
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
 ```html
-<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 21 KiB gzipped) -->
+<!-- Classless: plain HTML looks finished (theme, reset, element defaults in one file; about 24 KiB gzipped) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.7.1/dist/nowind.fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@1.7.1/dist/nowind.classless.min.css">
 
@@ -154,7 +154,7 @@ Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.font
 
 ### The included reset
 
-The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons and links a focus ring and text fields an accent border, themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
+The reset (`packages/core/generated/reset.css`, the `nowind.reset` layer, every selector in `:where()`) sets `box-sizing`, zero-width solid borders in `--border` (neutral step 7), so `border` sets only a width, sizes unsized headings from the type roles, keeps link underlines, gives buttons, links and text fields a focus ring (a field's lies over its border), themes native form controls, transitions every interactive element and turns motion off for people who ask for less.
 
 ## For coding agents
 
@@ -195,7 +195,7 @@ Rules that keep generated markup on the system:
 
 - Use Tailwind's numeric spacing steps (`p-4`, `gap-2.5`); every length scales with the base size.
 - A control is `h-8` with `px-4` and `rounded-sm text-base`, plus a border width (`border`, or `border border-transparent` on a fill). A leading icon makes it `ps-0 pe-4`, and the icon a cell as tall as the control (`icon size-8 p-1.5 -ms-px`: the cell is its own space, so there is no gap); an icon-only control is `size-8 p-0` holding an `icon size-8 p-1.5 -m-px`. Wrap a label in a `<span>`.
-- A card is `p-6 rounded-md border`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
+- A card is `p-6 rounded-md border border-transparent bg-neutral-0`; a table's or code block's text sits one step in from that (`ps-5`, `pe-5` on the outer cells, `px-4` between columns).
 - Colour by palette step: fills 1–5 (9 for a solid, with `fg-{palette}-contrast` on it), borders 5–8 (2 for a card's or a rule's quiet edge, 3 where it sits on a step 2 band), text 11–12 (on a dark bar, `bg-neutral-12`, 1–2, and 6 when quiet). There is no `dark:`; every colour already switches with the mode.
 - State comes from attributes: set `aria-pressed`, `aria-selected`, `aria-current`, `aria-expanded`, `open` or `aria-invalid`, and the matching variant (`pressed:`, `selected:`…) applies. A hover tint is the `state` class.
 - Recipes (`btn`, `field`, `card`…) are optional shorthands from [`nowind.recipes.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.7.1/dist/manifests/nowind.recipes.manifest.json), in their own file; the utility stacks are the source.
@@ -440,7 +440,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 | Alert | One line: `flex items-center gap-xs p-xs rounded-md border border-info-6 bg-info-3`, icon `icon size-6 fg-info-11`, text `fg-info-12`. With a title: `flex flex-col gap-3xs p-xs`, the detail a `p` in `text-base fg-info-11` |
 | Select | `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full">`; `select-base` opts in to the styled picker, with its caret and check |
 | Switch | `<input type="checkbox" role="switch">`; the reset draws it |
-| Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` already looks like this, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
+| Form field | A stack `flex flex-col gap-2xs`: label `text-sm font-medium` (a bare `<label>` has the same size in semibold, and adds its own small bottom margin only when it has no class), the field, then help or error text as `<span class="text-sm fg-neutral-11">`. A checkbox, radio or switch sits inside its label: `<label class="inline-flex items-center gap-xs text-base"><input type="checkbox"> Label</label>`; fields stack `gap-md` apart |
 | Dialog | `<dialog class="m-auto p-lg rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full">`, title `text-lg font-semibold`, actions `flex justify-end gap-xs`. Open it with `commandfor` and `command="show-modal"`; a button with `commandfor` and `command="close"` closes it |
 | Table | Wrapper `rounded-md border border-transparent overflow-x-auto bg-neutral-0`; cells `py-2 px-4`, the first and last `ps-5` and `pe-5` at the table's edge, headers add `text-sm font-medium fg-neutral-8`; controls in a table, its toolbar or footer on the small ladder (`h-7 px-3.5 rounded-3.5`), rows `border-b border-neutral-2`, numbers `text-end tabular-nums` |
 
@@ -518,7 +518,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 | `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
 | `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full` |
-| `tab` | A tab in a tablist: an underline that darkens when `aria-selected` |
+| `tab` | A tab in a tablist: an underline that shows when `aria-selected` |
 | `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
 
@@ -595,7 +595,7 @@ It covers HTML files and base classes; type a variant's prefix (`hover:`, `md:`)
 
 ## Purge
 
-The core is 68 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:
+The core is 71 KiB gzipped because it holds every class. A site uses a few hundred, so cut the stylesheet to them before you ship:
 
 ```bash
 node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
@@ -603,7 +603,7 @@ node dist/js/nowind.purge.mjs dist/nowind.min.css src/ --out public/nowind.css
 
 With the npm package installed, the same command is `npx nowind-purge nowind-ui/core.css src/ --out public/nowind.css`: a stylesheet or a content folder may be named as a package path, resolved as an import would be.
 
-Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 25 to 30 KiB gzipped, the theme's 16 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
+Give it the stylesheet, then the files or folders your classes are in (HTML, JS and TS, JSX, Vue, Svelte, Astro, templates, Markdown, JSON). It reads every file whole, so a class written in a script string counts, and a class a template fills in (`fg-{tone}-12`, `` `bg-${tone}-9` ``) keeps every class it could make. A Nowind docs page comes to 25 to 30 KiB gzipped, the theme's 18 KiB of it. The theme, the reset and the element defaults stay whole; a rule goes only when a class it needs is nowhere in your files.
 
 - **Names put together at run time** that no file spells out: keep them by pattern, `--keep 'tier-*,material-*,relief-*'`.
 - **Pages drawn by the A2UI runtime** take their classes from the catalog and the runtime: pass `@nowind-ui/a2ui` as content too.

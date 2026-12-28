@@ -452,10 +452,10 @@ export function guide() {
   const toc_items = [];
   const art = [
         page_head("Guide", "Page layout", "Build a documentation page from Nowind's space scale, its 12-column grid and four type sizes, in raw utilities only. Every part on this page is the template you can copy.", "Applies to Nowind __VERSION__"),
-        section("frame", "The frame", p("Every page on the site has the same three parts, after Vignelli's Unigrid: an inverse band with the four sections, a bar under a heavy rule with where you are, search and the next page, and the page itself, a stack of blocks. The band and the bar stick to the top together; the page scrolls under them."), code("frame.html", "HTML", `
+        section("frame", "The frame", p("Every page on the site has the same three parts, after Vignelli's Unigrid: a band on the page's colour with the four sections, a bar over a thin rule with where you are, search and the next page, and the page itself, a stack of blocks. The band and the bar stick to the top together; the page scrolls under them."), code("frame.html", "HTML", `
 <html class="scroll-pt-32">
 <div class="sticky top-0 z-30">
-<header class="light bg-neutral-12 fg-neutral-1">
+<header class="bg-page fg-neutral-12">
   <div class="flex items-stretch gap-8 px-6">…wordmark, sections, search, each py-4…</div>
 </header>
 <div class="flex items-center gap-3 px-6 py-2 border-b border-neutral-5 bg-page">…site map button, search, previous and next…</div>
@@ -511,7 +511,7 @@ export function radius_section() {
   }
   const rows = find(gm).filter((x) => ((x["token"] ?? "").startsWith("--radius-") && x["token"].length <= 11)).map((x) => [`<code>rounded-${x["token"].slice(9)}</code>`, E(x["formula"]), E(x["use"])]);
   return section("radius", "Radius and nesting", p(E(gm["nesting"])), table(["Class", "Value", "Use"], rows), code("nest.html", "HTML", `<div popover class="rounded-md p-inset border border-transparent … bg-neutral-0">
-  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − inset − border = sm -->
+  <a class="rounded-sm …">Rename</a>   <!-- concentric: md − corner-factor × (inset + border) = sm -->
 </div>
 <div class="rounded-lg p-4 border border-transparent bg-neutral-0">
   <div class="rounded-inner …">…</div>   <!-- any other padding -->
@@ -721,8 +721,8 @@ export function index() {
   const grid_strip = `<div class="grid grid-cols-4 md:grid-cols-12 gap-3" aria-hidden="true">
 ${cols}
           </div>`;
-  const frame_diagram = `<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: an inverse band with the sections, a bar with the site map and search under a heavy rule, then blocks with a label column of three and content of nine">
-            <div class="flex items-center px-4 py-3 bg-neutral-12 fg-neutral-1 text-sm font-semibold">band · sections · search</div>
+  const frame_diagram = `<div class="flex flex-col border" role="img" aria-label="Diagram of the frame: a band with the sections, a bar with the site map and search over a thin rule, then blocks with a label column of three and content of nine">
+            <div class="flex items-center px-4 py-3 border-b border-neutral-3 bg-page fg-neutral-12 text-sm font-semibold">band · sections · search</div>
             <div class="px-4 py-3 border-b border-neutral-5 text-sm font-semibold fg-neutral-11">site map · search · previous, next</div>
             <div class="grid grid-cols-12 border-b border-neutral-3">
               <div class="col-span-3 p-4 text-sm font-semibold">label · 3</div>
@@ -740,18 +740,18 @@ ${cols}
         [`<span class="text-sm">Aa</span>`, "Small", "<code>text-caption</code> · <code>text-label</code> · <code>text-kicker</code> · <code>text-mono-sm</code>", "<code>--text-sm</code>", "Metadata, labels, code"],
     ];
   const parts = [
-        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>light bg-neutral-12 fg-neutral-1</code> (dark in both modes); inner <code>flex items-center gap-8 h-header px-6</code>"],
-        ["Section link", "<code>h-header border-b-2 fg-neutral-6 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-1</code>"],
-        ["Site map", "A <code>popovertarget</code> button naming the section and page; the popover <code>anchor-bottom max-w-measure max-h-below-header overflow-y-auto</code>"],
-        ["Search field", "A button that looks like a field: <code>grow max-w-form h-8 ps-1 pe-4 border bg-neutral-2 cursor-text</code> with <code>data-search-open</code>"],
-        ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b border-neutral-5</code>; previous and next <code>size-8 p-0 border</code>"],
+        ["Band", "Inside a <code>sticky top-0 z-30</code> wrapper with the bar: <code>bg-page fg-neutral-12</code>; inner <code>flex items-stretch gap-8 px-6</code>"],
+        ["Section link", "<code>py-4 border-b-2 border-transparent fg-neutral-11 text-base font-medium</code>; current: <code>border-accent-1-7 fg-neutral-12</code>"],
+        ["Site map", "A <code>commandfor</code> button naming the section and page; a full-screen <code>dialog</code>, <code>w-full h-dvh max-w-none max-h-none rounded-none</code>"],
+        ["Search field", "A button that looks like a field: <code>grow min-w-0 h-8 ps-0 pe-4 border border-transparent bg-neutral-a2 cursor-text</code> with <code>data-search-open</code>"],
+        ["Bar", "<code>flex items-center gap-3 px-6 py-2 border-b border-neutral-5</code>; previous and next <code>size-8 p-0 border border-transparent bg-neutral-4</code>"],
         ["Main grid", "<code>tier-product px-6</code>, inner <code>grid grid-cols-12 gap-x-3</code>"],
         ["Page head", "<code>col-span-12 flex flex-col gap-1 pt-8 pb-12</code>; title <code>text-4xl font-extrabold font-display tracking-tight</code>"],
         ["Block", "<code>col-span-12 grid grid-cols-12 gap-x-3 pt-4 pb-12 border-t border-neutral-5</code>; label <code>md:col-span-3</code>, content <code>md:col-span-9</code>"],
-        ["Callout", "<code>flex gap-1 p-6 border-s-4 border-info-7 bg-info-3</code>"],
-        ["Code block", "<code>figure</code> with <code>border bg-neutral-2</code>; <code>pre</code> with <code>p-6 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums</code>"],
+        ["Callout", "<code>flex gap-1 px-2 md:px-4 py-3 border-s-4 border-info-7 bg-info-3</code>"],
+        ["Code block", "<code>figure</code> with <code>rounded-md border border-neutral-3 bg-neutral-2</code>; <code>pre</code> with <code>px-5 py-3 overflow-x-auto whitespace-pre text-sm font-mono tabular-nums</code>"],
         ["Table", "Box <code>border</code>, no scrolling; <code>th</code> <code>px-4 py-3 text-sm font-semibold</code>; <code>td</code> <code>px-4 py-3 border-b break-words</code>, code in cells <code>whitespace-normal break-all</code>"],
-        ["Previous and next", "<code>grid grid-cols-1 md:grid-cols-2 gap-3</code>; each <code>p-6 border hover:border-neutral-8</code>"],
+        ["Previous and next", "<code>grid grid-cols-1 sm:grid-cols-2 gap-3</code>; each <code>p-6 rounded-md border border-neutral-3 hover:border-neutral-7</code>"],
         ["Footer", "<code>flex flex-col md:flex-row gap-1 px-6 py-6 border-t text-sm</code>"],
     ];
   const tpls = [
@@ -764,14 +764,14 @@ ${cols}
   const art = [
         page_head("Templates", "A documentation system for Nowind", "Four page templates for a docs site, built only from Nowind's utility classes. One frame, one grid, four type sizes, one accent. Copy a page and replace the words.", "No style element, no style attribute, no script"),
         section("purpose", "Purpose", p("A documentation reader is looking for one thing and wants to find it fast. These templates keep every part in the same place on every page, so after one visit the reader stops looking at the frame and reads the content.")),
-        section("frame", "The frame", frame_diagram, p("An inverse band with the four sections, then a bar under a heavy rule with the site map, search and the next page, then the page as a stack of blocks. The band and the bar stick together; the page scrolls under them. Below 768px the sections are reached through the site map.")),
+        section("frame", "The frame", frame_diagram, p("A band on the page's colour with the four sections, then a bar over a thin rule with the site map, search and the next page, then the page as a stack of blocks. The band and the bar stick together; the page scrolls under them. Below 768px the sections are reached through the site map.")),
         section("grid", "The grid", grid_strip, p("Twelve columns, spaced by <code>gap-grid</code> and held off the edge by <code>px-grid</code>. Every block puts its label in three columns and its content in nine; below 768px the two stack. Prose inside a block stops at <code>max-w-text</code>.")),
-        section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("One family carries everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
+        section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("Three faces carry everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
         section("colour", "Colour and form", ul([
                 "Neutral roles for everything: <code>bg</code>, <code>bg-strong</code>, <code>fg</code>, <code>fg-weak</code>, <code>border-weak</code>.",
                 "One accent, <code>accent-1</code>, for links, the current page, entry icons and the Latest release badge.",
                 "Status colours only in callouts, each paired with its word: Note, Tip, Warning.",
-                "Square corners and no shadows. Rules and white space do the separating.",
+                "Squarish corners, and no shadows on the page itself. Rules and white space do the separating.",
                 "Every colour is a role class, so the pages follow light and dark mode by themselves.",
             ])),
         section("parts", "Which classes make which part", table(["Part", "Classes"], parts)),
@@ -1016,7 +1016,8 @@ export function colour_page() {
         section("palettes", "Palettes", p(`${Object.keys(cm["palettes"]).length} palettes, each a radix-hct family of twelve steps (1–2 backgrounds, 3–5 component fills, 6–8 borders, 9–10 solids, 11–12 text) and twelve alpha steps for transparency.`), ...ramps),
         section("roles", "Roles", p("A role is a step chosen for a use. Moving a role moves every part that uses it, and nothing that names a step."), table(["Neutral", "Per palette", "Step", "Use"], rows)),
         section("classes", "Class names", p(_plain(nm["categories"]["colors"]))),
-        section("solid", "Text on a solid", p("Text on a step-9 fill takes that palette's contrast colour: <code>fg-neutral-1</code> in primitives, <code>fg-on-solid-accent-1</code> as a role. The accents and every status take light text in both modes; neutral is light, then dark."), code("solid.html", "HTML", `<button class="py-3 px-4 rounded-sm border border-transparent bg-neutral-12 hover:bg-neutral-11 fg-neutral-1">Save</button>`)),
+        section("solid", "Text on a solid", p("Text on a step-9 fill takes that palette's contrast colour: <code>fg-accent-1-contrast</code> in primitives, <code>fg-on-solid-accent-1</code> as a role. A main button's charcoal is step 12, whose text is <code>fg-neutral-1</code>. The accents and every status take light text in both modes; neutral is light, then dark."), code("solid.html", "HTML", `<button class="py-3 px-4 rounded-sm border border-transparent bg-accent-1-9 hover:bg-accent-1-10 fg-accent-1-contrast">Sign up</button>
+<button class="py-3 px-4 rounded-sm border border-transparent bg-neutral-12 hover:bg-neutral-11 fg-neutral-1">Save</button>`)),
         section("modes", "Light and dark", p("Colours follow the reader's system setting. <code>.light</code> and <code>.dark</code> (or <code>data-color-mode</code>) force a scheme on any subtree. The toggle in this site's band sets <code>data-color-mode</code> on the root and remembers it; a script in the head applies it before the page paints. There is no <code>dark:</code> variant.")),
     ].join("\n        ");
   return doc_page("colour.html", "Colour", art);

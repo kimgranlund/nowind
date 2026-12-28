@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Tree"
   },
-  "description": "Folders that open and close, each a Tree folder, in a bordered column.",
+  "description": "Folders that open and close, each a Tree folder, in a padded panel.",
   "props": {
     "label": {
       "type": "string",

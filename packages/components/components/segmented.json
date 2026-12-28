@@ -10,7 +10,7 @@
       "value": "pressed"
     }
   },
-  "description": "A few options side by side in one inset box; the chosen one is pressed and lifts white.",
+  "description": "A few options side by side in one inset box; the chosen one is pressed and filled charcoal, off-white in dark.",
   "props": {
     "label": {
       "type": "string",
@@ -71,7 +71,7 @@
       "from": [
         "base"
       ],
-      "use": "One segment in a segmented group: white when pressed (aria-pressed=true) in both modes."
+      "use": "One segment in a segmented group: charcoal when pressed (aria-pressed=true), off-white in dark."
     }
   ],
   "states": {

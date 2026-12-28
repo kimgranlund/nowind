@@ -84,7 +84,7 @@
   },
   "states": {
     "hover": {
-      "trigger": ":hover (a stronger accent)"
+      "trigger": ":hover (from the accent to neutral-12)"
     },
     "focus": {
       "trigger": ":focus-visible (the reset's ring)"

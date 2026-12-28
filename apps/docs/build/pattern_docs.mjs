@@ -634,7 +634,7 @@ ${feature("ph-text-aa", "Fluid type", "Sizes grow with the screen, without a med
     {
         "slug": "agent-session", "since": "0.20.0", "name": "Agent session", "icon": "ph-chats-circle", "group": "Agent",
         "components": ["card", "segmented", "rich-text", "trace", "response-actions", "composer"],
-        "summary": "A conversation with an agent in one card: a header with the thread choice, the messages (yours at the end edge on the accent, the agent's as rich text with its trace and actions), and the composer last.",
+        "summary": "A conversation with an agent in one card: a header with the thread choice, the messages (yours in a charcoal bubble at the end edge, the agent's as rich text with its trace and actions), and the composer last.",
         "html": `<section class="max-w-form p-6 rounded-md bg-neutral-0 border border-transparent space-y-6" aria-labelledby="pat-agent-title">
   <div class="flex flex-wrap items-center gap-4">
     <h3 id="pat-agent-title" class="grow text-lg font-semibold">Release review</h3>

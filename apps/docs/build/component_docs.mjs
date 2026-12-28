@@ -376,7 +376,7 @@ export const COMPONENTS = [
   <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 cursor-pointer" aria-label="Align end" aria-pressed="false"><i class="icon ph ph-text-align-right"></i></button>
 </div>`},
         ],
-        "use": ["Two to five short options that change a view in place.", "The box is <code>h-8 rounded-sm border-2 border-transparent</code>: the transparent border is its only padding (2px), and the segments are <code>h-full rounded-inner</code>, so their corners follow the box exactly.", "Segments touch; the pressed one lifts with <code>pressed:bg-white</code>."],
+        "use": ["Two to five short options that change a view in place.", "The box is <code>h-8 rounded-sm border-2 border-transparent</code>: the transparent border is its only padding (2px), and the segments are <code>h-full rounded-inner</code>, so their corners follow the box exactly.", "Segments touch; the pressed one is filled with <code>pressed:bg-neutral-12 pressed:fg-neutral-1</code>."],
         "avoid": ["Options that navigate to another page; use tabs."],
     },
     {
@@ -409,13 +409,13 @@ export const COMPONENTS = [
 </div>`,
         "examples": [
             {"id": "single-line", "label": "One line",
-             "summary": "One sentence, no title: the alert takes a field's height and padding (py-3, ps-3 at the icon edge) and the titled alert's corner (rounded-md) and the base icon size, so it lines up with the controls around it.",
+             "summary": "One sentence, no title: the alert takes a field's height and padding (py-3, ps-3 at the icon edge) and the titled alert's corner (rounded-md) and the large icon size, so it lines up with the controls around it.",
              "html": `<div class="flex items-center gap-3 p-3 rounded-md border border-success-6 bg-success-3 max-w-form" role="status">
   <i class="icon ph ph-check-circle fg-success-11 size-6"></i>
   <span class="text-base fg-success-12">Payment received.</span>
 </div>`},
             {"id": "titled", "label": "Title, detail and actions",
-             "summary": "A title, a line of detail and actions: a large icon (<code>icon size-6</code>) sits on the title row, centred on it; the detail starts where the title does (<code>ps-9</code>: the icon's <code>size-6</code> plus the row's <code>gap-3</code>) and the actions sit at the end (<code>justify-end</code>). <code>p-3</code> in <code>rounded-md</code>, the toast's padding, and its actions are full-size pills (<code>h-8 rounded-full</code>).",
+             "summary": "A title, a line of detail and actions: a large icon (<code>icon size-6</code>) sits on the title row, centred on it; the detail starts where the title does (<code>ps-9</code>: the icon's <code>size-6</code> plus the row's <code>gap-3</code>) and the actions sit at the end (<code>justify-end</code>). <code>p-3</code> in <code>rounded-md</code>, the toast's padding, and its actions are full-size buttons (<code>h-8 rounded-sm</code>).",
              "html": `<div class="flex flex-col gap-1 p-3 rounded-md border border-danger-6 bg-danger-3 max-w-form" role="alert">
   <div class="flex items-center gap-3">
     <i class="icon ph ph-warning-octagon fg-danger-11 size-6"></i>
@@ -429,7 +429,7 @@ export const COMPONENTS = [
 </div>`},
         ],
         "use": ["One line for a single sentence; a title row with a large icon (<code>icon size-6</code>) when there is detail or an action.", `<code>role="status"</code> for information, <code>role="alert"</code> only for errors that need attention now.`],
-        "avoid": ["Stacking several alerts; merge them into one.", "A large icon on a one-line alert, or the base icon beside a title."],
+        "avoid": ["Stacking several alerts; merge them into one.", "A base icon in an alert, one line or titled; both take <code>size-6</code>."],
     },
     {
         "slug": "toast", "since": "0.6.0", "name": "Toast", "icon": "ph-bell-ringing", "group": "Status",
@@ -917,7 +917,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   ${drawn("avatar", "person")}
 </div>` + "\n" + CONTROLS_SCRIPT},
         ],
-        "use": ["A border in the page color separates overlapping avatars."],
+        "use": ["A border in the panel's colour separates overlapping avatars."],
         "avoid": ["More than five in a row; end with a count."],
     },
     {
@@ -1188,7 +1188,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "avoid": ["More than about eight links without a heading between groups."],
         "examples": [
             {"id": "groups", "label": "Groups and dividers",
-             "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-6</code>, spaced by the list's own gap) sets a last group apart without one.",
+             "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-2</code>, spaced by the list's own gap) sets a last group apart without one.",
              "html": `<nav aria-label="Workspace, grouped" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
   <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
@@ -2019,7 +2019,7 @@ COMPONENTS.push(...[
     },
     {
         "slug": "chat-list", "since": "0.44.0", "name": "Chat list", "icon": "ph-chats", "group": "Agent",
-        "summary": `A column of conversations, newest first: each row its title and when it last moved, the last message cut to one line, and a count of answers not yet read. <code>aria-current="page"</code> marks the open one, and <code>current:</code> washes it with the accent.`,
+        "summary": `A column of conversations, newest first: each row its title and when it last moved, the last message cut to one line, and a count of answers not yet read. <code>aria-current="page"</code> marks the open one, and <code>current:</code> gives it a neutral fill.`,
         "html": drawn("chat-list", "recent"),
         "use": ["Put a working conversation's state where its time goes (Working), so the list says which are still answering.", "Cut the title and the preview to one line each (<code>truncate</code>); the row keeps one height.", "In an app shell's sidebar, <code>frame</code> flush fills the column."],
         "avoid": ["Timestamps to the second; the hour, or the day once it is past.", "A preview of the agent's tool calls; show what was said."],

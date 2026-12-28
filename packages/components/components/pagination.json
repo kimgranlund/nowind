@@ -10,7 +10,7 @@
       "value": "current"
     }
   },
-  "description": "Previous and next keys around the page numbers; the current page is filled with the accent.",
+  "description": "Previous and next keys around the page numbers; the current page is filled charcoal, off-white in dark.",
   "props": {
     "pages": {
       "type": "options",

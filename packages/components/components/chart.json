@@ -94,7 +94,7 @@
         },
         "current": {
           "type": "boolean",
-          "description": "This datum is now: today in a forecast, this week in a run of weeks. A range row sits on a band with its label in the accent; a column stays solid while the others step back, and its x label takes the accent; the label is marked aria-current=\"date\"."
+          "description": "This datum is now: today in a forecast, this week in a run of weeks. A range row sits on a band with its label at neutral-12; a column stays solid while the others step back, and its x label takes the accent; the label is marked aria-current=\"date\"."
         },
         "parts": {
           "type": "numbers",
@@ -162,7 +162,7 @@
         "flush"
       ],
       "default": "none",
-      "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a bordered surface whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges)."
+      "description": "none (the chart runs to its box's edges: inside a Card, whose padding is its inset), card (a panel of its own, whose padding the plot keeps, so it lines up with the title), or flush (a card's insets with no surface of its own: the body of a Widget with body bleed, which runs to the widget's edges)."
     },
     "children": {
       "type": "children",

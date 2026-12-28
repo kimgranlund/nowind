@@ -177,7 +177,7 @@
         "p-6 rounded-md border",
         "tone.plain"
       ],
-      "use": "A card: surface padding and radius, border and fill."
+      "use": "A card: surface padding and radius, a fill, and a border kept transparent."
     }
   ],
   "states": {},
@@ -216,7 +216,7 @@
           "body": "Owner, dates and budget."
         }
       ],
-      "why": "A border inside a border adds a level the content doesn't have. Inside a card, group with a heading and a divider, or a description list."
+      "why": "A panel inside a panel adds a level the content doesn't have. Inside a card, group with a heading and a divider, or a description list."
     }
   ]
 }

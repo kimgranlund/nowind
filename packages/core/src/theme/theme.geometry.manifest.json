@@ -656,7 +656,7 @@
     "use": "Masks for the drawn indicators: the caret class, the select's picker icon and the selected option's checkmark. Each is painted in currentColor at --icon-sm."
   },
   "geometryContract": {
-    "description": "Which height, padding, gap and corner each kind of part in an example takes, so every part of one kind is built the same way. The rows read the Affine geometry above: control height 8 spacing units (2n), margin M, inset M − border, radii one M apart. A lint and a rendered pass (?audit=geometry) will check the examples against it. Every row is written in regular (primitive) classes, the ones examples use: control lengths, space steps, radius steps and rounded-inner.",
+    "description": "Which height, padding, gap and corner each kind of part in an example takes, so every part of one kind is built the same way. The rows read the Affine geometry above: control height 8 spacing units (2n), margin M, inset M − border, radii one M × --corner-factor apart. A lint and a rendered pass (?audit=geometry) will check the examples against it. Every row is written in regular (primitive) classes, the ones examples use: control lengths, space steps, radius steps and rounded-inner.",
     "kinds": [
       {
         "kind": "control",
