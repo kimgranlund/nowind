@@ -1,1 +1,0 @@
-- **A border on one side wins over a border on all sides.** `border-0 border-t` draws the top border and `border-2 border-b-0` leaves the bottom one out, however you order the classes, as in Tailwind. Before, a width for all four sides could win: `border-0 border-t` drew nothing. A page changes only where one element carries both.

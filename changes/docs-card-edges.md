@@ -1,1 +1,0 @@
-- **Cards show their edges in the docs.** An example that holds a card or a table's box is drawn on the page's grey, since its frame had the card's own grey and hid it.
