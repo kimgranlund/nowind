@@ -2,3 +2,4 @@
 - **The playground reads its key from `NOWIND_ANTHROPIC_API_KEY`.** Rename `ANTHROPIC_API_KEY` in your `.env` to keep the local chats live.
 - **The studio and the agent chat draw with Claude Sonnet 5.6.** It always thinks first, so its thinking menu starts at Low and has no Off.
 - **You can type in the playground chats at any time.** While the sample plays, its next prompt waits in the box and your own words replace it. Sending them looks for a live agent again, and keeps them in the box when none answers.
+- **The chat's opening text starts at the edge,** like the messages after it, instead of being centred.
