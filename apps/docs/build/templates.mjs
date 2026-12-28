@@ -1073,10 +1073,19 @@ function _snip(slug, ex = null) {
   return (ex == null ? c["html"] : ((c["examples"] ?? []).filter((x) => x["id"] === ex).map((x) => x["html"])[0] ?? undefined));
 }
 
+// The ground an example is drawn on. A panel (a card, a table's box, the card recipe) is the same grey as the frame's usual fill, so an
+// example that holds one sits straight on the page, where the panel shows as it does in use. A popover or a dialog is
+// closed until it is opened, and then has a shadow, so it doesn't count.
+export function ground(html_) {
+  const panel = [...html_.matchAll(/<([a-z]+)([^>]*?)\sclass="([^"]*)"([^>]*)>/g)].some(([, tag, before, cls, after]) =>
+    tag !== "dialog" && !/\spopover\b/.test(`${before} ${after}`) && (/(?:^|\s)card(?:\s|$)/.test(cls) || /(?:^|\s)rounded-(?:md|lg|xl)(?:\s|$)/.test(cls) && /(?:^|\s)bg-neutral-[01](?:\s|$)/.test(cls)));
+  return panel ? "tier-product p-6 rounded-md border border-neutral-5" : "tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1";
+}
+
 // A rendered example and its code. role_demo marks a demo built on role classes (materials), which the examples
 // lint leaves alone; frame adds classes to the example's frame (relative overflow-hidden for a full-bleed backdrop).
 export function live(name, html_, { role_demo = false, frame = "" } = {}) {
-  return [`<div data-example${(role_demo ? " data-role-demo" : "")} class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1${(frame ? " " + frame : "")}">
+  return [`<div data-example${(role_demo ? " data-role-demo" : "")} class="${ground(html_)}${(frame ? " " + frame : "")}">
 ${html_}
           </div>`, code(name, "HTML", html_)];
 }
@@ -1333,7 +1342,7 @@ export function resets_page() {
 export function recipes_page() {
   const m = _m("packages/core/generated/nowind.recipes.manifest.json");
   const rows = m["classes"].map((c) => [`<code>${E(c["class"])}</code>`, `<code>${E(c["recipe"])}</code>`, E(c["use"])]);
-  const demos = RECIPE_DEMOS.map(([sid, label, intro, html_]) => section(sid, label, p(intro), `<div data-example class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1">
+  const demos = RECIPE_DEMOS.map(([sid, label, intro, html_]) => section(sid, label, p(intro), `<div data-example class="${ground(html_)}">
 ${html_}
           </div>`, code(`${sid}.html`, "HTML", html_)));
   const art = [
@@ -1496,7 +1505,7 @@ export function component_page(c, prefix = "c") {
   const all_html = c["html"] + extras.map((x) => x["html"]).join("");
   const chips = classes_of(all_html).map((k) => `<a href="${class_page_of(k.split(":").at(-1))}#${class_id(k.split(":").at(-1))}" class="inline-flex items-center w-fit h-6 px-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm font-mono tabular-nums whitespace-nowrap transition-colors">${E(k)}</a>`).join(" ");
   function example(sid, label, html_, summary = null) {
-    return section(sid, label, ...(summary ? [p(summary)] : []), `<div data-example class="tier-product p-6 rounded-md border border-neutral-3 bg-neutral-1">
+    return section(sid, label, ...(summary ? [p(summary)] : []), `<div data-example class="${ground(html_)}">
 ${html_}
           </div>`, code((sid !== "example" ? `${c["slug"]}-${sid}.html` : `${c["slug"]}.html`), "HTML", html_));
   }
