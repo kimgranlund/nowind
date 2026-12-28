@@ -208,7 +208,7 @@ Every file above is plain text on GitHub: read it from `https://raw.githubuserco
 
 After Radix, each palette is twelve steps plus twelve alpha steps, regenerated in HCT so the steps are even in perceived lightness, and each step switches for dark mode by itself through `light-dark()`. There is no `dark:` variant.
 
-Palettes: `neutral` (sand, a warm grey), `accent-1` (orange, for focus, links and live states; main buttons and chosen items are `neutral-12`), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
+Palettes: `neutral` (sand, a warm grey), `accent-1` (orange, for focus, links, live states and the `accent` tone; main buttons and chosen items are `neutral-12`), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
 
 - **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-neutral-1` (text on step 9).
 - **Roles** by contrast, for your own CSS and role classes: `--bg`, `--component-weak` / `--component` / `--component-strong` (rest, hover, pressed), `--border-weak` / `--border` / `--border-strong`, `--solid` / `--solid-strong`, `--fg-subtle` / `--fg-weak` / `--fg` / `--fg-strong`, each with a palette suffix (`--border-danger`, `--fg-accent-1-weak`). Every role is a token; classes exist for the roles of neutral, `accent-1` and the four statuses (`fg-danger`, `bg-component-accent-1`), while `accent-2` to `accent-4` use their raw steps (`bg-accent-2-4`, `fg-accent-3-11`).

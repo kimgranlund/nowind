@@ -214,6 +214,17 @@ export function check(root, { until } = {}) {
     if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
   }
 
+  // 2d. A pill or a circle keeps a round corner under --corner-shape, and what a person presses takes the control face.
+  for (const name of ["reset", "defaults", "nowind"]) {
+    const file = join(root, "packages/core/generated", `${name}.css`);
+    if (!existsSync(file)) continue;
+    const css = readFileSync(file, "utf8");
+    for (const m of css.matchAll(/([^{};]+)\{([^{}]*radius:\s*(?:9999px|50%)[^{}]*)\}/g))
+      if (!/corner-[\w-]*shape:\s*round/.test(m[2])) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
+    if (name === "defaults") for (const [sel, what] of [["button, select, textarea", "a control"], ["a:is(.h-6", "a link at a control's height"]])
+      if (![...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].some((m) => m[1].includes(sel) && m[2].includes("font-family: var(--font-control)"))) errors.push(`packages/core/generated/defaults.css: ${what} doesn't take --font-control. Fix: NAMED and LINKED in tooling/build/utilities.mjs.`);
+  }
+
   // 2c. Every colour outside the theme reads a token: no hex, colour function or named colour in a declaration of the
   // reset, the defaults, the utilities or the packs once its var() reads are set aside. Allowed: transparent,
   // currentColor, Tailwind's empty shadow #0000, a mask (its colours are alpha, not paint) and the .debug class's red
@@ -358,6 +369,8 @@ export const BREAKS = [
   ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
+  ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", ""), "without corner-shape: round"],
+  ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6", "a:is(.h-60"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],

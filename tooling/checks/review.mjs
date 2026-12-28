@@ -98,6 +98,8 @@ const SELF_TEST = `(async () => {
     "centering": () => { const st = document.createElement("style"); st.textContent = ".h-8{padding-top:8px!important}"; document.head.append(st); return () => st.remove(); },
     "measure": () => add('<p style="width:1200px">' + "Long running text. ".repeat(20) + "</p>"),
     "double-edge": () => add('<div class="border rounded-md"><div class="border-b border-neutral-6 p-4">Footer</div></div>'),
+    // Its corner is the frame's less the offset alone, so the audit catches it only by reading --corner-factor.
+    "nesting": () => add('<div class="p-3 rounded-md bg-neutral-3"><div class="p-4 bg-neutral-1" style="border-radius:calc(var(--radius-md) - var(--spacing) * 3)">Off its corner</div></div>'),
     "margin-gap": () => add('<div class="flex flex-col gap-3"><p class="mb-3">One</p><p>Two</p></div>'),
     "stretch": () => add('<div class="flex flex-col"><span class="inline-flex items-center h-6 px-2 rounded-full border bg-neutral-3 border-neutral-6 text-sm">Stretched</span></div>'),
     "proximity": () => add('<div class="flex flex-col gap-4"><span class="block text-lg font-semibold">€12</span><span class="block text-sm fg-neutral-11">per seat a month</span></div>'),
@@ -119,7 +121,7 @@ const PAINT_SELF_TEST = `(async () => {
   const host = document.querySelector("#data .p-6.rounded-md");
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; host.append(d); return () => d.remove(); };
   const breaks = {
-    "parity": () => add('<span class="block p-4 bg-neutral-3">gone in light</span>'),
+    "parity": () => add('<span class="block p-4" style="background:light-dark(var(--neutral-0),var(--neutral-4))">gone in light</span>'),
     "relief": () => add('<div class="relief-raised p-4">no material</div>'),
   };
   const out = {};

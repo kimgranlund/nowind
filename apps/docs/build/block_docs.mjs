@@ -235,7 +235,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1">
 </i>
 <span class="grow">Inbox</span>
-<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-neutral-12 fg-neutral-1 text-xs font-medium tabular-nums leading-none">3</span>
+<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span>
 </a>
 <a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Projects" aria-current="page">
 <i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px">

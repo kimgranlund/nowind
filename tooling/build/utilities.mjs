@@ -265,12 +265,12 @@ nest("rounded-full", "9999px", "; corner-shape: round");
 for (const n of ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5", "6"]) nest(`rounded-${n}`, `calc(var(--radius-control) * ${n} / 4)`);  // n quarters of the control corner: n spacing units at the default --radius-units, and every one follows the radius dial
 add("rounded-inner", "border-radius: var(--_nest, var(--radius-sm))");
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]]) {
-  add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}`);
-  add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}`);
+  add(`rounded-s-${n}`, `border-start-start-radius: ${r}; border-end-start-radius: ${r}${n === "full" ? "; corner-start-start-shape: round; corner-end-start-shape: round" : ""}`);
+  add(`rounded-e-${n}`, `border-start-end-radius: ${r}; border-end-end-radius: ${r}${n === "full" ? "; corner-start-end-shape: round; corner-end-end-shape: round" : ""}`);
 }
 // One logical corner each (Tailwind v4's names), after the sides so a corner beside rounded-* or rounded-s/e-* wins.
 for (const [n, r] of [["none", "0px"], ["2xs", "var(--radius-2xs)"], ["xs", "var(--radius-xs)"], ["sm", "var(--radius-sm)"], ["md", "var(--radius-md)"], ["lg", "var(--radius-lg)"], ["xl", "var(--radius-xl)"], ["full", "9999px"]])
-  for (const [c, prop] of [["ss", "start-start"], ["se", "start-end"], ["es", "end-start"], ["ee", "end-end"]]) add(`rounded-${c}-${n}`, `border-${prop}-radius: ${r}`);
+  for (const [c, prop] of [["ss", "start-start"], ["se", "start-end"], ["es", "end-start"], ["ee", "end-end"]]) add(`rounded-${c}-${n}`, `border-${prop}-radius: ${r}${n === "full" ? `; corner-${prop}-shape: round` : ""}`);
 // Rounded clipping without hiding overflow: a box with an aspect-ratio that clips this way still grows to fit its content.
 for (const n of ["sm", "md", "lg"]) add(`clip-rounded-${n}`, `clip-path: inset(0 round var(--radius-${n}))`);
 add("outline", "outline-width: var(--border-width); outline-style: solid");

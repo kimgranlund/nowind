@@ -649,7 +649,7 @@ export function changelog() {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nowind-ui@__VERSION__/dist/nowind.min.css">`)));
   for (const [v, date, latest, intro, groups] of RELEASES) {
     badge = (latest ? `
- <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-neutral-12 fg-neutral-1 text-sm font-semibold"><span>Latest</span></span>` : "");
+ <span class="inline-flex items-center w-fit h-6 px-2 rounded-full border border-transparent bg-accent-1-9 fg-accent-1-contrast text-sm font-semibold"><span>Latest</span></span>` : "");
     body = intro.map((t) => p(t));
     for (const [g, entries] of groups) {
       if (g) {
@@ -995,11 +995,11 @@ export function colour_page() {
   const nm = _m("packages/core/generated/nowind.manifest.json");
   const ramps = [];
   for (const [name, pal] of Object.entries(cm["palettes"])) {
-    sw = range(1, 13).map((n) => `<span class="block aspect-square ${(n === 9 ? "rounded-full" : "rounded-sm")} border border-neutral-6 bg-${name}-${n}" title="--${name}-${n}"></span>`).join("");
+    sw = range(1, 13).map((n) => `<span class="block aspect-square ${(n === 9 ? "rounded-full" : "rounded-sm")} bg-${name}-${n}" title="--${name}-${n}"></span>`).join("");
     light = (pal["contrast"].includes("contrast-white") && !pal["contrast"].includes("light-dark"));
     ramps.push(`<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>${name}</code> · ${E(pal["family"])}</span><span class="text-sm fg-neutral-11">${E(pal["use"])}</span></div>
-            <div class="grid grid-cols-12 gap-1" aria-hidden="true">${sw}</div>
+            <div class="grid grid-cols-12 gap-1 p-2 rounded-md bg-neutral-0" aria-hidden="true">${sw}</div>
             <span class="text-sm fg-neutral-11">Text on its solid: ${(light ? "light in both modes" : "light, then dark")} (<code>fg-${name}-contrast</code>)</span>
           </div>`);
   }

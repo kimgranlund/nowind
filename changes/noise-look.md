@@ -1,5 +1,5 @@
 - **Nowind has a new default look.** Pages change when they take this version: warm greys, squarer corners, charcoal main buttons and a typewriter face on controls. No class, token or file goes away. [README, Theming](README.md#theming) says how to keep the old look.
-- **Greys are warm, and the accent is orange.** `neutral` is sand and `accent-1` is orange. Orange now marks focus, links and live states only.
+- **Greys are warm, and the accent is orange.** `neutral` is sand and `accent-1` is orange. Orange marks focus, links, live states and whatever has the `accent` tone, such as badges and charts.
 - **Main buttons and chosen items are charcoal, off-white in dark.** That covers submit buttons, `btn-primary`, checked boxes, sliders, progress and selected options. `btn-accent` is new, for the main action in the brand colour.
 - **Controls, labels and code are in Paper Mono.** It ships in `dist/fonts/`, so copy that folder along with `nowind.fonts.css`. IBM Plex Mono is no longer loaded. Text to read stays in Inter.
 - **The page is darker than the panels on it.** Cards no longer need an outline. `--bg-page` and `bg-page` are new. In light mode the page is `neutral-3`, so a fill that sits right on it starts at `bg-neutral-4` or an alpha step.

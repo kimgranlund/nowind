@@ -21,6 +21,12 @@ export default function Bad(): JSX.Element { return (
       <span className="text-sm fg-neutral-11">Quiet text in a row that turns solid</span> {/* expect: on-state */}
     </li>
   </ul>
+  <ul className="space-y-1">
+    <li aria-selected={true} className="transition selected:bg-neutral-12 selected:fg-neutral-1">
+      <span className="text-sm fg-neutral-11">Quiet text in a row that turns inverse</span> {/* expect: on-state */}
+    </li>
+  </ul>
+  <button type="button" aria-pressed="true" className="btn btn-ghost pressed:bg-neutral-12">Inverse when pressed, its text left behind</button> {/* expect: step-by-job */}
   <label htmlFor="bad-name" className="block text-sm font-medium">Name</label>
   <input id="bad-name" type="text" className="bg-neutral-a2 border-transparent" /> {/* expect: defaults */}
 </main>
