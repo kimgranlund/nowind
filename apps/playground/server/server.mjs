@@ -139,6 +139,8 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
       await store.put(v, ask.repair ? { ...had, repaired: had.repaired + 1 } : { ...had, asked: had.asked + 1 });
       return "";
     });
+    // A repair too many ends only the repairs: the visitor may still have answers, so the page stays live.
+    if (full === "visitor" && ask.repair) return say(429, { error: "The canvas can't ask for more fixes for now. What it found stays on the frame.", code: "repairs" });
     if (full) return say(429, { error: FULL[full], code: "limit" });
 
     let held = 0, heldOn = "";
@@ -151,7 +153,13 @@ export const desk = (data, { fetch: up, now = Date.now } = {}) => class Desk {
         held = most; heldOn = today;
         return "";
       }),
-      // A call with no usage was refused, and costs nothing. One that broke off never comes here, and keeps its worst cost.
+      // Once the provider has read the request, its input is known, and only the longest output is still held.
+      started: async (usage) => this.count(async (store, today) => {
+        const most = cost(model.upstreamModel, { ...usage, output_tokens: LIMITS.maxTokens });
+        if (today === heldOn) await store.put("spent", Math.max(0, ((await store.get("spent")) || 0) - held + most));
+        held = most;
+      }),
+      // A call with no usage was refused, and costs nothing. One that broke off never comes here, and keeps what is held.
       after: async (usage) => this.count(async (store, today) => {
         if (today === heldOn) await store.put("spent", Math.max(0, ((await store.get("spent")) || 0) - held + (usage ? cost(model.upstreamModel, usage) : 0)));
         held = 0;

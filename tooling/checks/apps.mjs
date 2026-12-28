@@ -229,6 +229,13 @@ console.log(JSON.stringify([bad, merged?.components.map((c) => c.id + ":" + (c.c
   errors.push(...unitErrors(root, "tooling/checks/studio-server.test.mjs", until));
   try { execFileSync(process.execPath, [join(root, "apps/playground/server/bundle.mjs"), "/dev/null"], { encoding: "utf8", stdio: "pipe" }); }
   catch (e) { errors.push(`apps/playground/server/bundle.mjs: couldn't gather what the public server needs (${(e.stderr || e.message).split("\n").find((l) => /Error/.test(l)) || e.message.split("\n")[0]}).`); }
+  // Its deploy is paid for, so it starts by hand and on main alone.
+  {
+    const file = ".github/workflows/studio-server.yml", yml = readFileSync(join(root, file), "utf8");
+    const on = yml.match(/^on:[^\n]*\n((?:[ \t]+[^\n]*\n|\n)*)/m);
+    if (on?.[0].replace(/\s+/g, " ").trim() !== "on: workflow_dispatch:") errors.push(`${file}: starts by something besides a person (workflow_dispatch alone); its answers are paid for.`);
+    if (!/^    if: github\.ref == 'refs\/heads\/main'$/m.test(yml) || !/^    environment: cloudflare$/m.test(yml)) errors.push(`${file}: its job runs off main or outside the environment cloudflare.`);
+  }
   // 11. The home page, and the chrome every page has (the band, bar, site map and footer) as a page in the site map
   // has it, its own link marked, pass the page lint but for the choices below, each made on purpose and found once on
   // a page: any other finding fails, and so does a line here that no longer names one.
@@ -313,6 +320,8 @@ export const BREAKS = [
   ["public server open to any page", "apps/playground/server/server.mjs", (s) => s.replace("!origin || !allowed.includes(origin)", "false"), "another origin, or none, is refused before anything is counted"],
   ["public server that passes on the provider's words", "apps/playground/playground-agent.mjs", (s) => s.replace("if (budget && turn.error) turn.error = budget.excuse;", ""), "a call that broke off keeps its worst cost, and one refused costs nothing"],
   ["public server on a model with no price", "apps/playground/server/server.mjs", (s) => s.replace('model: "sonnet-5.6", thinking: "low"', 'model: "haiku-5.5", thinking: "off"'), "no price for"],
+  ["public server deployed by a push", ".github/workflows/studio-server.yml", (s) => s.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "starts by something besides a person"],
+  ["public server that ends the day over a repair", "apps/playground/server/server.mjs", (s) => s.replace('if (full === "visitor" && ask.repair) return', "if (false) return"), "a repair is counted beside the answers"],
   ["playground gateway off its schema", "apps/playground/agent-chat/gateway.json", (s) => s.replace('"adapter": "anthropic-messages"', '"adapter": "openai"'), "must be"],
   ["example style setting a property that isn't data", "apps/docs/build/component_docs.mjs", (s) => s.replace('<table class="w-full">', '<table class="w-full" style="left: 2px; --w: 1%">'), "style sets left"],
   ["small control beside full-size ones", "apps/docs/components.html", (s) => s.replace(/(<button [^>]*aria-label="Settings">.*?<\/button>)/, '$1<button class="size-6 p-0" aria-label="X"><i class="icon p-0.5 ph ph-x"></i></button>'), "sits beside larger controls"],
@@ -355,7 +364,7 @@ export const BREAKS = [
 ];
 
 // The chat's and the gateway's unit tests are this suite's alone.
-const OWN = [...CHECKERS, "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs"];
+const OWN = [...CHECKERS, "tooling/checks/markdown.test.mjs", "tooling/checks/gateway.test.mjs", "tooling/checks/studio-server.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "apps", file: join(repo, "tooling/checks/apps.mjs"), check, BREAKS, CHECKERS: OWN };
 

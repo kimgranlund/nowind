@@ -8,7 +8,7 @@ import { applyStep, escapeKey, composition } from "../../packages/a2ui/src/kerne
 // Reads one streamed provider turn (Anthropic Messages SSE): forwards text as it comes, and returns the turn's content
 // blocks (thinking with its signature, text, tool calls with their parsed input) so a tool round can send them back. An
 // error the provider sends partway comes back as error, beside what came before it.
-async function readTurn(body, onText) {
+async function readTurn(body, onText, onStart = async () => {}) {
   const blocks = [];
   let buffer = "", tokens = 0, stop = null, usage = {}, error = "";
   const decoder = new TextDecoder();
@@ -21,7 +21,7 @@ async function readTurn(body, onText) {
       if (!line.startsWith("data:")) continue;
       let ev;
       try { ev = JSON.parse(line.slice(5)); } catch { continue; }
-      if (ev.type === "message_start") usage = ev.message?.usage || {};
+      if (ev.type === "message_start") { usage = ev.message?.usage || {}; await onStart(usage); }
       else if (ev.type === "content_block_start") blocks[ev.index] = { ...ev.content_block, _json: "" };
       else if (ev.type === "content_block_delta") {
         const b = blocks[ev.index], d = ev.delta;
@@ -199,7 +199,8 @@ export function projectSource(source, texts) {
 // page shows; each drawing is checked against the catalog, and problems go back to the model, up to the session's maxRounds.
 //   readSource(source) → { text, cut }     a context source as text (projectSource)
 //   readCatalog()      → the A2UI catalog
-//   budget             the public server's: before(request) → "" or why no call is made, after(usage | null), and
+//   budget             the public server's: before(request) → "" or why no call is made, started(usage) once the
+//                      provider has read it, after(usage | null) once it ended, and
 //                      excuse, what a visitor reads in place of the provider's own words
 export async function answer({ session, preamble, provider, model, thinking, messages, sources, shown, key, headers = {}, signal, send, readSource, readCatalog, budget = null, fetch = globalThis.fetch }) {
   const started = Date.now();
@@ -258,8 +259,8 @@ export async function answer({ session, preamble, provider, model, thinking, mes
       break;
     }
     let first = true;
-    const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; });
-    if (budget && !turn.error) await budget.after({ ...turn.usage, output_tokens: turn.tokens });
+    const turn = await readTurn(upstream.body, (t) => { send({ type: "delta", text: (first && spoke ? "\n\n" : "") + t }); first = false; spoke = true; }, budget?.started);
+    if (budget && turn.stop && !turn.error) await budget.after({ ...turn.usage, output_tokens: turn.tokens });
     if (budget && turn.error) turn.error = budget.excuse;
     tokens += turn.tokens;
     const calls = turn.content.filter((b) => b.type === "tool_use");
@@ -271,7 +272,7 @@ export async function answer({ session, preamble, provider, model, thinking, mes
     const planned = drew.length ? (lastFailed ? `revised ${drew.join(", ")}` : `planned ${drew.join(", ")}`) : "";
     // A turn the provider broke off, or one that reached the length limit with nothing to show for it (a surface half
     // drawn, or only thinking), failed: the page is told why, and no complete follows.
-    const broke = turn.error || (turn.stop !== "max_tokens" ? "" : calls.length ? "The answer reached its length limit before its drawing was finished, so the drawing isn't shown." : words ? "" : "The answer reached its length limit while it was still thinking.");
+    const broke = turn.error || (!turn.stop ? "The answer broke off before it was finished." : turn.stop === "refusal" ? "The model declined to answer this." : turn.stop !== "max_tokens" ? "" : calls.length ? "The answer reached its length limit before its drawing was finished, so the drawing isn't shown." : words ? "" : "The answer reached its length limit while it was still thinking.");
     const did = [wrote, planned].filter(Boolean).join(", then ") || (broke ? "Stopped before it finished" : "Finished without text");
     const u = turn.usage || {}, cached = u.cache_read_input_tokens || 0, input = (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0);
     send({ type: "step", id: `model-${round}`, label: did[0].toUpperCase() + did.slice(1), status: broke ? "failed" : "done", time: secs(roundStarted), brief: broke ? "stopped early" : wrote.toLowerCase(), detail: [

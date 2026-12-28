@@ -73,8 +73,10 @@ test("a repair is counted beside the answers, two for each", async () => {
   assert.equal((await s.ask({ repair: true })).status, 429);
   await s.ask();
   const got = [];
-  for (let i = 0; i < 3; i++) got.push((await s.ask({ repair: true })).status);
-  assert.deepEqual(got, [200, 200, 429]);
+  for (let i = 0; i < 3; i++) got.push(await s.ask({ repair: true }));
+  assert.deepEqual(got.map((x) => x.status), [200, 200, 429]);
+  // The page takes "limit" for the end of the day; a repair too many isn't, while the visitor has answers left.
+  assert.deepEqual([got[2].json.code, (await (await s.call("config")).json()).hasKey], ["repairs", true]);
 });
 
 test("the day's dollars stop everyone, before the call that could pass them", async () => {
@@ -104,6 +106,19 @@ test("a call that broke off keeps its worst cost, and one refused costs nothing"
   const no = await refused.ask();
   assert.equal(refused.kept.get("spent"), 0);
   assert.doesNotMatch(JSON.stringify(no.events), /secret detail/);
+});
+
+test("a call stopped partway holds its input as read and its longest output, not its worst cost", async () => {
+  const usage = { input_tokens: 10, cache_creation_input_tokens: 500, output_tokens: 1 };
+  const cut = open({ up: () => reply(said(usage).slice(0, 3)) }), got = await cut.ask();
+  assert.equal(cut.kept.get("spent"), cost(UPSTREAM, { ...usage, output_tokens: LIMITS.maxTokens }));
+  assert.match(got.events.at(-1).message, /broke off/);
+});
+
+test("a declined request says so", async () => {
+  const s = open({ up: () => reply([said()[0], { type: "message_delta", delta: { stop_reason: "refusal" }, usage: { output_tokens: 5 } }]) }), got = await s.ask();
+  assert.deepEqual([got.events.at(-1).type, got.events.at(-1).message], ["error", "The model declined to answer this."]);
+  assert.equal(s.kept.get("spent"), 10 * 2 + 500 * 2.5 + 5 * 10);
 });
 
 test("a new day starts the counts again", async () => {
