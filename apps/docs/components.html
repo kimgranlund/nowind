@@ -31,7 +31,7 @@
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
   </div>
 </header>
-<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-transparent shadow-lg">
+<div id="site-settings" popover class="anchor-bottom-end scope text-chrome w-max p-6 rounded-md bg-neutral-1 fg-neutral-12 border border-neutral-3 shadow-lg">
   <div class="flex flex-col gap-4">
   <div class="flex flex-col gap-1">
     <span class="fg-neutral-11">Theme</span>
@@ -656,7 +656,7 @@
           <h3 class="text-lg font-semibold mb-4">Dropdown menu</h3>
           <details class="group relative inline-block">
             <summary class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer list-none hover:fg-neutral-12"><span>Options</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px" aria-hidden="true"></i></summary>
-            <div class="absolute z-20 mt-1 flex flex-col p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg w-fit">
+            <div class="absolute z-20 mt-1 flex flex-col p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg w-fit">
               <a href="#" class="flex items-center gap-1 h-8 ps-0 pe-1 state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-neutral-12"><i class="icon ph ph-pencil-simple size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Rename</span><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-3 border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">R</kbd></a>
               <a href="#" class="flex items-center gap-1 h-8 ps-0 pe-1 state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-neutral-12"><i class="icon ph ph-copy size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Duplicate</span><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-3 border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono">D</kbd></a>
               <a href="#" class="flex items-center h-8 ps-0 pe-4 state border border-transparent rounded-sm no-underline fg-neutral-12 hover:fg-neutral-12"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span class="grow">Share</span></a>
@@ -842,7 +842,7 @@
         <h3 class="text-lg font-semibold">Popover menu and info</h3>
         <div class="group flex flex-wrap items-center gap-4">
           <button class="inline-flex items-center justify-center h-8 ps-0 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12 gap-1" popovertarget="sort-menu"><i class="icon ph ph-sort-ascending size-8 p-1.5 -ms-px -me-1"></i><span>Sort</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></button>
-          <div id="sort-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg"><div class="flex flex-col" role="listbox" aria-label="Sort by">
+          <div id="sort-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg"><div class="flex flex-col" role="listbox" aria-label="Sort by">
             <a href="#" class="flex items-center h-8 ps-0 pe-0 border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 gap-1" role="option" aria-selected="true"><i class="icon ph ph-clock size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Last edited</span><i class="icon ph-bold ph-check size-8 p-1.5 -me-px -ms-1"></i></a>
             <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><i class="icon ph ph-text-aa size-8 p-1.5 -ms-px"></i><span class="grow">Name</span></a>
             <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><i class="icon ph ph-calendar-blank size-8 p-1.5 -ms-px"></i><span class="grow">Created</span></a>
@@ -923,7 +923,7 @@
           <span class="self-stretch my-2 border-s border-neutral-2" aria-hidden="true"></span>
           <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Undo"><i class="icon ph ph-arrow-counter-clockwise size-8 p-1.5 -m-px"></i></button>
           <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-neutral-12" popovertarget="sc-toolbar-more" aria-haspopup="menu" aria-label="More formatting"><i class="icon ph-bold ph-dots-three size-8 p-1.5 -m-px"></i></button>
-          <div id="sc-toolbar-more" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+          <div id="sc-toolbar-more" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
             <div class="flex flex-col gap-inset" role="menu" aria-label="More formatting">
               <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-text-strikethrough size-8 p-1.5 -ms-px"></i><span class="grow text-start">Strikethrough</span></button>
               <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-quotes size-8 p-1.5 -ms-px"></i><span class="grow text-start">Quote</span></button>
@@ -959,7 +959,7 @@
         </ul>
       </div>
 
-      <div class="flex flex-col p-inset rounded-md bg-neutral-1 border border-transparent shadow-xl" role="dialog" aria-label="Command palette">
+      <div class="flex flex-col p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-xl" role="dialog" aria-label="Command palette">
         <div class="flex items-center gap-1 h-8 ps-0 pe-1 border border-transparent">
           <i class="icon ph ph-magnifying-glass fg-neutral-11 size-8 p-1.5 -ms-px -me-1"></i>
           <input class="grow min-w-0 h-full p-0 border-0 bg-transparent text-base" placeholder="Type a command or search…" value="new" aria-label="Search commands">

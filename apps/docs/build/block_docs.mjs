@@ -261,7 +261,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <i class="icon ph-bold ph-dots-three-vertical size-8 p-1.5 -m-px">
 </i>
 </button>
-<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg" id="blk-shell-account" popover>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg" id="blk-shell-account" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
 <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Profile">
@@ -299,7 +299,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <i class="icon ph-bold ph-list size-8 p-1.5 -m-px">
 </i>
 </button>
-<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg" id="blk-shell-menu" popover>
+<div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg" id="blk-shell-menu" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
 <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Home">

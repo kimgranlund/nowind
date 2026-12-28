@@ -211,7 +211,7 @@ export function composer({ running = false, context = true, ident = "doc-compose
   // Standing context, sent with every message: one button with a count opens a switch for each source.
   const picker = (context ? `
     <button class="inline-flex items-center h-8 ps-0 pe-4 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer" type="button" popovertarget="${ident}-context" aria-haspopup="dialog" aria-label="Context: ${CONTEXT.filter((c) => c[3]).length} of ${CONTEXT.length} sources on" data-context><i class="icon ph ph-stack size-8 p-1.5 -ms-px" aria-hidden="true"></i><span class="font-medium tabular-nums" data-context-count>${CONTEXT.filter((c) => c[3]).length}</span></button>
-    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+    <div id="${ident}-context" popover role="dialog" aria-labelledby="${ident}-context-title" class="anchor-bottom w-80 p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <div class="px-4 pt-3 pb-1"><span class="text-lg font-semibold" id="${ident}-context-title">Context</span></div>${CONTEXT.map(([icon, label, what, on], k) => `
       <label class="flex flex-col gap-0.5 px-4 py-2 fg-neutral-12 hover:fg-accent-1-11 cursor-pointer transition-colors">
         <span class="flex items-center gap-3"><i class="icon ph ${icon} size-6 p-0.5 fg-neutral-11" aria-hidden="true"></i><span class="grow text-sm font-medium">${label}</span><input type="checkbox" role="switch" aria-label="${label}" aria-describedby="${ident}-context-${k}"${on ? " checked" : ""}></span>
@@ -234,7 +234,7 @@ export function composer({ running = false, context = true, ident = "doc-compose
     <button class="${round_} bg-transparent fg-neutral-11 hover:fg-neutral-12" type="button" aria-label="Attach"><i class="icon ph ph-plus size-6"></i></button>${picker}
     <span class="grow"></span>
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="${ident}-models" aria-haspopup="listbox"${off}><span class="font-medium" data-chosen>Balanced model</span></button>
-    <div id="${ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+    <div id="${ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <span class="block ps-4 pe-4 pt-3 pb-1 text-sm fg-neutral-11" id="${ident}-models-head">Model</span>
       <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="${ident}-models-head">
         <button class="flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" type="button" role="option" data-value="Balanced model" aria-selected="true"><span>Balanced model</span><i class="icon ph ph-check size-8 p-1.5 -me-px" data-check aria-hidden="true"></i></button>
@@ -338,7 +338,7 @@ export const COMPONENTS = [
         "html": `<div class="flex flex-col items-start">
   <div class="group inline-block">
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="doc-text-trigger" aria-haspopup="listbox"><span class="font-medium">Last edited</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
-    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+    <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
         <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
         <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><span class="grow">Name</span></a>
@@ -845,7 +845,7 @@ ${drawn("password-field", "error")}
         "summary": "A menu that opens with <code>popovertarget</code> and sits against its button with <code>anchor-bottom</code>. No script.",
         "html": `<div class="group inline-block">
 <button class="inline-flex items-center justify-center h-8 ps-0 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer gap-1" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending size-8 p-1.5 -ms-px -me-1"></i><span>Sort</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></button>
-<div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+<div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
   <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
     <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><i class="icon ph ph-clock size-8 p-1.5 -ms-px"></i><span class="grow">Last edited</span></a>
     <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><i class="icon ph ph-text-aa size-8 p-1.5 -ms-px"></i><span class="grow">Name</span></a>
@@ -1239,7 +1239,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 <header class="flex items-center gap-3 px-3 py-3 bg-neutral-1 border-b border-neutral-2">
   <div class="@lg:hidden">
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-neutral-12" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list size-8 p-1.5 -m-px"></i></button>
-    <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+    <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <nav aria-label="Main" class="flex flex-col">
         <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Projects</span></a>
         <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Reports</span></a>
@@ -1623,7 +1623,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "popover-card", "since": "0.20.0", "name": "Popover card", "icon": "ph-identification-card", "group": "Overlays",
         "summary": "A preview of a person or a thing, opened from its name with <code>popovertarget</code> and placed with <code>anchor-bottom</code>. It can open on hover too.",
         "html": `<p class="text-base max-w-text">Reviewed by <button class="inline p-0 border-0 bg-transparent fg-accent-1-11 hover:fg-neutral-12 font-medium underline cursor-pointer" popovertarget="doc-person">Ada Lovelace</button> on Monday.</p>
-<div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg text-sm">
+<div id="doc-person" popover class="anchor-bottom w-fit max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg text-sm">
   <div class="flex gap-4 p-3">
     <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 self-start rounded-full bg-accent-2-9 fg-accent-2-contrast text-sm font-medium leading-none">AL</span>
     <div class="flex flex-col gap-1">
@@ -1738,7 +1738,7 @@ ${CALENDAR_DAYS}
         "html": `<div class="inline-flex items-center gap-px" role="group" aria-label="Save options">
   <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-floppy-disk size-8 p-1.5 -ms-px"></i><span>Save</span></button>
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-12 fg-neutral-1 cursor-pointer" popovertarget="doc-save-menu" aria-haspopup="menu" aria-label="More save options"><i class="icon ph-bold ph-caret-down size-8 p-2 -m-px"></i></button>
-  <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg">
+  <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
     <div class="flex flex-col gap-inset" role="menu" aria-label="More save options">
       <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save as copy</span></button>
       <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-file-arrow-down size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save and download</span></button>

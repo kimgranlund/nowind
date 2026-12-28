@@ -117,7 +117,7 @@
           {
             "part": "popover",
             "element": "div",
-            "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg",
+            "class": "anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg",
             "attrs": {
               "id": "{id}-{item.key}",
               "popover": true
@@ -224,7 +224,7 @@
                       {
                         "part": "submenu",
                         "element": "div",
-                        "class": "anchor-end w-fit p-inset rounded-md bg-neutral-1 border border-transparent shadow-lg",
+                        "class": "anchor-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg",
                         "when": "item.items",
                         "attrs": {
                           "id": "{id}-{item.at}",

@@ -387,7 +387,7 @@ ${note(false, "ph-check-circle", "Export finished: invoices.csv", "Yesterday")}
         "slug": "confirm-delete", "since": "0.20.0", "name": "Confirm delete", "icon": "ph-warning", "group": "Feedback",
         "components": ["dialog", "text-field", "button"],
         "summary": "The body of a dialog for an action that can't be undone: what will go, a field that asks for the name, and the danger button last. Shown here in place of the dialog.",
-        "html": `<div class="flex flex-col gap-6 max-w-form p-8 rounded-lg bg-neutral-1 border border-transparent shadow-xl" role="alertdialog" aria-labelledby="pat-del-title" aria-describedby="pat-del-text">
+        "html": `<div class="flex flex-col gap-6 max-w-form p-8 rounded-lg bg-neutral-1 border border-neutral-3 shadow-xl" role="alertdialog" aria-labelledby="pat-del-title" aria-describedby="pat-del-text">
   <h3 id="pat-del-title" class="text-lg font-semibold">Delete Q3 report?</h3>
   <p id="pat-del-text" class="text-base fg-neutral-11">This deletes the report and its 14 comments for everyone. You can't undo this.</p>
 ${field("pat-confirm", "Type the report's name to confirm", "ph-pencil-simple", `autocomplete="off" placeholder="Q3 report"`)}
@@ -665,7 +665,7 @@ ${trace_rolled("Read the changelog, wrote 24 words", "2.1 s", [trace_step("done"
         "summary": "A round launcher that opens the chat as a popover over the page: a title bar with minimise and expand, the conversation, and the composer. The same draft stays when it closes.",
         "html": `<div class="flex justify-end">
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 shadow-lg cursor-pointer" popovertarget="pat-float" aria-label="Open chat"><i class="icon ph ph-chat-circle-dots size-8 p-1.5 -m-px"></i></button>
-  <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-transparent shadow-xl">
+  <div id="pat-float" popover class="anchor-bottom-end w-full max-w-form p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-xl">
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-1 cursor-grab touch-none select-none" role="toolbar" aria-label="Chat actions" data-drag="pat-float">
         <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-grab hover:fg-neutral-12 touch-none" data-drag-key aria-label="Move chat" aria-describedby="pat-float-move-help"><i class="icon ph ph-dots-six-vertical size-8 p-1.5 -m-px"></i></button>
