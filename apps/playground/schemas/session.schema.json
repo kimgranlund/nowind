@@ -134,7 +134,7 @@
         },
         "server": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^https://[^/]+$",
           "description": "The public server the published page asks where no gateway answers (apps/playground/server/), with no path."
         }
       }

@@ -168,7 +168,7 @@ export function print(step) {
 
 // The composition rules the studio holds a surface to, past the catalog's schemas: what reads well on a phone and keeps
 // the page model. Each problem is a sentence saying what to change. run() applies them with lint: true, refusing a
-// transaction that adds one; the playground gateway's checkSurface applies them to every surface the studio draws.
+// transaction that adds one; the playground agent's checkSurface applies them to every surface the studio draws.
 export function composition(input) {
   return findings(input).map((f) => f.text);
 }
