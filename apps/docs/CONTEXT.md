@@ -14,7 +14,13 @@ Contents: [Builder](#builder)
 
 Human check: the page on the dev server (`node apps/playground/serve.mjs`, port 8765), with `?audit=form` and `?audit=paint`.
 
+## Pages output
+
+The [homepage template](build/home.html) holds the public Google verification tag for the Nowind URL prefix. Keep it on the root when changing the layout. The published root reuses the settings, menu, destinations and footer from the hand page. Edit product copy and the recorded example in [the home record](build/home.json). The accent demo changes one fill. The starter preview and both theme.css downloads add the same font, base size and radius inputs from the home record. Fonts are optional. The same N supplies header and browser artwork. For the public layout use the [Pages stage](../../tooling/build/CONTEXT.md) and run the staged link check. The normal dev mounts keep the hand page for local docs work.
+
 ## Builder
+
+For a generated page, edit the browser description and any title override in [page metadata](build/page-metadata.json). Use the output filename and omit the product suffix from the title. Without a record the builder uses the introduction. Keep the menu and on-page heading independent. The three hand pages own their head tags directly.
 
 `apps/docs/build/` holds the docs builder and its data, which no URL serves (`UNSERVED` in `apps/mounts.mjs`). Each builder reads the repository root three folders up; `site_file` in `templates.mjs` maps a site path to its file the way the two /site/ mounts do. The examples rules in [`apps/docs/INSTRUCTIONS.md`](INSTRUCTIONS.md) hold for every snippet here.
 

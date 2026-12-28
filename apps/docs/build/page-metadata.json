@@ -1,0 +1,473 @@
+{
+  "b-app-shell.html": {
+    "description": "Build a three-column workspace with sidebar navigation, a main page and a panel for chat or other tools."
+  },
+  "b-call-to-action.html": {
+    "description": "End a landing page with one main action and an email sign-up form."
+  },
+  "b-feature-section.html": {
+    "description": "Introduce a group of features with a heading and a short lead above a grid."
+  },
+  "b-hero.html": {
+    "description": "Open a landing page with a headline, one sentence about the product and two ways to continue."
+  },
+  "b-pricing-section.html": {
+    "description": "Place plans under a shared heading and answer common questions below the prices."
+  },
+  "b-site-footer.html": {
+    "description": "Arrange the wordmark, navigation and legal links in a footer that stacks on a phone."
+  },
+  "b-stats-band.html": {
+    "description": "Show three or four key figures side by side, each with a label and a change over time."
+  },
+  "b-testimonials.html": {
+    "description": "Pair each quote with its author in cards that sit side by side on wider screens."
+  },
+  "blocks-index.html": {
+    "description": "Copy the HTML for a full page section, from an opening headline to a pricing section or footer."
+  },
+  "c-accordion.html": {
+    "description": "Group questions in sections that expand and collapse with the HTML <details> element."
+  },
+  "c-action-menu.html": {
+    "description": "Put actions for one item behind an icon button. Group related commands and put destructive ones last."
+  },
+  "c-alert.html": {
+    "description": "Compare a single line of status text with a longer alert that has a title and icon."
+  },
+  "c-approval.html": {
+    "description": "Show the exact change an agent proposes and why it needs permission before offering Allow and Deny."
+  },
+  "c-attachment.html": {
+    "description": "Show a file’s name, size and upload status beside a thumbnail or file icon."
+  },
+  "c-audio-player.html": {
+    "description": "Fit an audio player to its column with built-in browser controls and an accessible name."
+  },
+  "c-avatar.html": {
+    "title": "Avatars",
+    "description": "Use initials for one person or overlap avatars to show a group."
+  },
+  "c-badge.html": {
+    "description": "Give a status or category a short label that fits inside another control."
+  },
+  "c-banner.html": {
+    "description": "Put a message and one link across the top of a page or section."
+  },
+  "c-breadcrumbs.html": {
+    "description": "Show a page’s position in the site and link back to its parent sections."
+  },
+  "c-button-group.html": {
+    "description": "Join related buttons in a row with a thin gap between actions and rounded outer corners."
+  },
+  "c-button.html": {
+    "description": "Compare button sizes and see when to use a neutral primary action or the product’s accent color."
+  },
+  "c-callout.html": {
+    "description": "Set a note apart from the surrounding text with a title, a tinted background and a line along one edge."
+  },
+  "c-card.html": {
+    "description": "Group related content on a single surface with consistent padding."
+  },
+  "c-carousel.html": {
+    "description": "Scroll through slides that snap into place. Supporting browsers also show previous and next buttons."
+  },
+  "c-chart.html": {
+    "description": "Plot values with columns, stacked columns, lines, areas and ranges using HTML and CSS."
+  },
+  "c-chat-list.html": {
+    "description": "List conversations newest first with the last message, time and unread count."
+  },
+  "c-choice-group.html": {
+    "description": "Compare radio buttons, checkboxes, chips and rows for questions with one or several possible answers."
+  },
+  "c-citation.html": {
+    "description": "Link a numbered citation directly to its source and repeat the number in the source list."
+  },
+  "c-code-block.html": {
+    "description": "Label a code sample with its file name, add a copy button and let long lines scroll horizontally."
+  },
+  "c-color-picker.html": {
+    "title": "Color picker",
+    "description": "Arrange a native color picker, named presets and labeled hue and lightness sliders in one panel."
+  },
+  "c-combobox.html": {
+    "description": "Offer suggestions as someone types by pairing a text field with a native datalist."
+  },
+  "c-command-palette.html": {
+    "description": "Lay out a command palette with search, filters and grouped results. Mark the selected command with an Enter key."
+  },
+  "c-composer.html": {
+    "description": "Let a message field grow as the writer types. Keep attachments and context controls within reach."
+  },
+  "c-context-menu.html": {
+    "description": "Open a context menu with a right-click or press Shift+F10 when the area has focus."
+  },
+  "c-date-range.html": {
+    "description": "Group two date fields under one heading and label the start and end dates separately."
+  },
+  "c-date-time-field.html": {
+    "description": "Use the browser’s picker for a date, a time or both in one labeled field."
+  },
+  "c-description-list.html": {
+    "description": "Match each term with its value. Stack them on a phone and align them side by side on wider screens."
+  },
+  "c-dialog.html": {
+    "description": "Open a native modal dialog with an HTML command and dim the page behind it."
+  },
+  "c-divider.html": {
+    "description": "Separate groups with a horizontal rule or divide items in a row with a vertical line."
+  },
+  "c-drawer.html": {
+    "description": "Open filters or settings in a panel along the edge of the current page."
+  },
+  "c-empty-state.html": {
+    "description": "Explain what belongs in an empty view and give people a way to add the first item."
+  },
+  "c-file-upload.html": {
+    "description": "Make the entire drop zone a target for opening the file picker."
+  },
+  "c-form-controls.html": {
+    "title": "Checkboxes, radio buttons and switches",
+    "description": "Compare native checkboxes and radio buttons. See how role=\"switch\" identifies a checkbox as a switch."
+  },
+  "c-icon-button.html": {
+    "description": "Size a square icon button to line up with the text buttons beside it."
+  },
+  "c-icon.html": {
+    "description": "Compare three sizes of Phosphor icons that inherit the surrounding text color."
+  },
+  "c-image.html": {
+    "description": "Fit a picture inside a frame or crop it to fill the space. Include alt text with the image."
+  },
+  "c-kbd.html": {
+    "description": "Set keyboard shortcuts in monospace keycaps that sit inside a line of text."
+  },
+  "c-link.html": {
+    "description": "Compare an underlined link in a sentence with an accent link that stands on its own."
+  },
+  "c-list.html": {
+    "description": "Arrange list items in a row or column with optional lines between them."
+  },
+  "c-loading.html": {
+    "description": "Use a spinner for a brief wait or show the shapes of the content that’s loading."
+  },
+  "c-media-card.html": {
+    "description": "Place a photo or video above the title and byline in a narrow card. On wider cards the media sits beside the text."
+  },
+  "c-menu.html": {
+    "description": "Open a native popover menu below its button without writing a script."
+  },
+  "c-menubar.html": {
+    "description": "Group app commands in a row of menus and move between them with the arrow keys."
+  },
+  "c-meter.html": {
+    "description": "Show a value within a known range and change the fill color as it crosses each threshold."
+  },
+  "c-navbar.html": {
+    "description": "Keep the wordmark and actions in view as the main links move into a menu on a narrow bar."
+  },
+  "c-navigation-menu.html": {
+    "description": "Open panels of related links from the main navigation using native popovers."
+  },
+  "c-number-field.html": {
+    "description": "Place a decrease button and an increase button on either side of a number input."
+  },
+  "c-otp.html": {
+    "description": "Split six digits into two groups of three and fill the cells from a pasted or autofilled code."
+  },
+  "c-pagination.html": {
+    "description": "Arrange links to pages of results and mark the current page with aria-current."
+  },
+  "c-password-field.html": {
+    "description": "Add a button to show or hide a password as someone types."
+  },
+  "c-popover-card.html": {
+    "description": "Preview a person or item in a small card anchored to its name."
+  },
+  "c-progress.html": {
+    "description": "Compare native progress and meter elements with a custom track and fill."
+  },
+  "c-range-slider.html": {
+    "description": "Set lower and upper limits with two handles on the same track."
+  },
+  "c-rating.html": {
+    "description": "Let people choose a star rating and give each score a name, from Poor to Excellent."
+  },
+  "c-response-actions.html": {
+    "description": "Put copy, feedback, retry and version controls under a generated answer."
+  },
+  "c-rich-text.html": {
+    "description": "Format an answer or rendered Markdown with headings, lists, quotes and code in a single column."
+  },
+  "c-segmented.html": {
+    "description": "Show one active option at a time and mark the selected segment with aria-pressed."
+  },
+  "c-select.html": {
+    "description": "Style a native select, group related options and show an ellipsis when the selected value is too long."
+  },
+  "c-sidebar-nav.html": {
+    "description": "Pair icons and labels in a vertical list of links and highlight the current page."
+  },
+  "c-slider.html": {
+    "description": "Place the value beside a slider’s label or mark the minimum and maximum at either end of the track."
+  },
+  "c-sortable-table.html": {
+    "description": "Make column headings into sort buttons and use aria-sort to expose the current order."
+  },
+  "c-sources.html": {
+    "description": "List each source below an answer with its citation number, title and website."
+  },
+  "c-split-button.html": {
+    "description": "Join a common action to a button that opens a menu of alternatives."
+  },
+  "c-split.html": {
+    "description": "Resize two panes by dragging the divider or using the arrow keys. Home and End move to the limits."
+  },
+  "c-stat.html": {
+    "description": "Present one figure in a card with its label and the change since the previous period."
+  },
+  "c-steps.html": {
+    "description": "Show completed steps, the current step and what comes next in a numbered sequence."
+  },
+  "c-suggestions.html": {
+    "description": "Offer follow-up prompts below an answer or above an empty message field."
+  },
+  "c-table.html": {
+    "description": "Show records in rows and allow horizontal scrolling on narrow screens."
+  },
+  "c-tabs.html": {
+    "description": "Use tabs for separate panels and mark the selected tab with aria-selected."
+  },
+  "c-tag-input.html": {
+    "description": "Place tags and their remove buttons inside a field, followed by an input for the next tag."
+  },
+  "c-tag.html": {
+    "description": "Compare neutral, tinted, solid and draft tags, with an optional remove button."
+  },
+  "c-text-field.html": {
+    "description": "Combine an input with a leading icon, a prefix, a suffix or an action inside the same field."
+  },
+  "c-text-trigger.html": {
+    "description": "Open a control from a plain text label that lines up with the text around it."
+  },
+  "c-textarea.html": {
+    "description": "Set a multiline field’s height with rows and connect its character limit hint with aria-describedby."
+  },
+  "c-timeline.html": {
+    "description": "List events from newest to oldest with a marker, title and timestamp for each one."
+  },
+  "c-toast.html": {
+    "description": "Show a brief confirmation with an optional action, or add a title and detail for a longer message."
+  },
+  "c-tool-call.html": {
+    "description": "Show which tool an agent used, what it acted on and how to inspect the input and result."
+  },
+  "c-toolbar.html": {
+    "description": "Group buttons and toggles in a toolbar and use the arrow keys to move between them."
+  },
+  "c-tooltip.html": {
+    "description": "Show a short hint when the pointer hovers over a control or the keyboard focus reaches it."
+  },
+  "c-trace.html": {
+    "description": "Show the status of each step an agent takes, with elapsed time and expandable details when available."
+  },
+  "c-tree.html": {
+    "description": "Open folders to reveal nested files and mark the current file with aria-current."
+  },
+  "c-video.html": {
+    "description": "A video with the browser's controls, a poster frame and a 16:9 box, so the layout doesn't jump when it loads."
+  },
+  "changelog.html": {
+    "description": "Browse release notes from newest to oldest and see how to pin a version in your CDN link."
+  },
+  "classes.html": {
+    "title": "Utility classes",
+    "description": "Filter utility classes by name or CSS declaration to find the rule you need."
+  },
+  "colour.html": {
+    "title": "Color",
+    "description": "Choose colors by palette step or by the role they play on a page, from background fills to error text."
+  },
+  "components-index.html": {
+    "title": "Component reference",
+    "description": "Browse live HTML components, copy their markup and check when to use each one."
+  },
+  "control-layouts.html": {
+    "description": "Position a control beside its label or group it with other controls using flex and grid utilities."
+  },
+  "docs-home.html": {
+    "title": "Documentation",
+    "description": "Link one stylesheet to an HTML page, then find guides to tokens, utility classes and components."
+  },
+  "guide.html": {
+    "description": "Build a documentation page with a 12-column grid, four type sizes and the Nowind spacing scale."
+  },
+  "index.html": {
+    "title": "Documentation templates",
+    "description": "Start from one of four documentation templates and replace the sample content with your own."
+  },
+  "materials.html": {
+    "description": "Compare flat, lit, frosted, glass and outlined surfaces while keeping the layout fixed."
+  },
+  "p-account-details.html": {
+    "description": "Pair a name and password field with a strength meter and offer an email sign-in link to anyone who skips the password."
+  },
+  "p-agent-session.html": {
+    "description": "Put a thread picker, conversation history and message field in one card for a chat with an agent."
+  },
+  "p-bulk-actions.html": {
+    "description": "Show the number of selected rows above a table and offer actions that apply to the whole selection."
+  },
+  "p-comment-thread.html": {
+    "description": "List comments in the order people wrote them and place the reply box after the last comment."
+  },
+  "p-confirm-delete.html": {
+    "description": "Ask someone to type an item’s name before confirming a deletion they can’t undo."
+  },
+  "p-connections.html": {
+    "description": "List services with a Connect button for new connections and a Use button for linked accounts."
+  },
+  "p-data-table.html": {
+    "description": "Lay out a data table with search and filter controls, sort buttons, row checkboxes and pagination."
+  },
+  "p-details-panel.html": {
+    "description": "Show a record’s name, status and details in a card that stacks labels above values on narrow screens."
+  },
+  "p-editable-grid.html": {
+    "description": "Edit cells in place and give each input an accessible name that identifies its row and column."
+  },
+  "p-faq.html": {
+    "description": "Build an FAQ with the first answer open and a link for questions the list doesn’t cover."
+  },
+  "p-feature-grid.html": {
+    "description": "Pair each feature with an icon, heading and one sentence in a grid that expands to three columns."
+  },
+  "p-filter-bar.html": {
+    "description": "Put a search field, a view selector and the result count above a list."
+  },
+  "p-floating-agent-session.html": {
+    "description": "Open a floating chat panel and move it by dragging the title bar or using the arrow keys."
+  },
+  "p-invite-form.html": {
+    "description": "Pair an email field with a role selector and explain what the new member can do."
+  },
+  "p-joined-workspace.html": {
+    "description": "Show a new member the team, workspace and assigned role before they enter."
+  },
+  "p-kanban.html": {
+    "description": "Group tasks by stage, count the cards in each column and show who owns each task."
+  },
+  "p-member-list.html": {
+    "description": "Give each member a row with an avatar, name, role and a button for member actions."
+  },
+  "p-newsletter.html": {
+    "description": "Explain what subscribers will receive and how often. Put Subscribe inside the email field."
+  },
+  "p-no-results.html": {
+    "description": "Keep the search terms visible when a query returns no matches and help people try again."
+  },
+  "p-notification-list.html": {
+    "description": "Show the latest notifications first, identify unread items and offer one action to mark them all read."
+  },
+  "p-onboarding-checklist.html": {
+    "description": "Show progress through setup, cross off completed tasks and put the next action beside its step."
+  },
+  "p-page-header.html": {
+    "description": "Place breadcrumbs above the page title and let the actions wrap below it on phones."
+  },
+  "p-pricing.html": {
+    "description": "Compare plans by price and features, with a distinct border around the recommended plan."
+  },
+  "p-settings-section.html": {
+    "description": "Group related settings under one heading and move controls below their labels on a phone."
+  },
+  "p-sign-in-code.html": {
+    "description": "Show the email address that received a six-digit code and offer a way to send another."
+  },
+  "p-sign-in-password.html": {
+    "description": "Show the account being used, a password field with a visibility toggle and other ways to sign in."
+  },
+  "p-sign-in.html": {
+    "description": "Offer a choice of sign-in providers or let people continue with an email address."
+  },
+  "p-sign-up.html": {
+    "description": "Show the price of a plan before asking people to choose a provider or enter their work email."
+  },
+  "p-text-editor.html": {
+    "title": "Markdown editor",
+    "description": "Place a formatting toolbar above a Markdown field for headings, lists, links and inline styles."
+  },
+  "p-upload-list.html": {
+    "description": "Show progress for each file, a Cancel button during upload and a Retry button beside an error message."
+  },
+  "p-verify-email.html": {
+    "description": "Ask for a six-digit email verification code. Show when it expires and where to correct the address."
+  },
+  "patterns-index.html": {
+    "description": "Copy HTML that combines Nowind components for common tasks such as signing in or filtering a list."
+  },
+  "recipes.html": {
+    "description": "Learn which utility classes a recipe combines and how to load the optional recipe stylesheet."
+  },
+  "reference.html": {
+    "description": "Lay out a page with a grid, header and sidebar. Look up spacing and column widths for each part."
+  },
+  "resets.html": {
+    "description": "See how the reset and element defaults affect plain buttons, form fields and tables."
+  },
+  "roles.html": {
+    "description": "Choose classes by their purpose in the design, from spacing around a field to the color of supporting text."
+  },
+  "states.html": {
+    "description": "Apply utility classes on hover, on selection or at a breakpoint. Check which classes each variant supports."
+  },
+  "type-space.html": {
+    "description": "See how type sizes and spacing grow with the viewport and how each step relates to the base size."
+  },
+  "w-choice.html": {
+    "description": "Compare a short list of answers, a row of chips and a larger poll with a Vote button."
+  },
+  "w-clock.html": {
+    "description": "Show local time beside other time zones and compare their offsets."
+  },
+  "w-compare.html": {
+    "description": "Compare monthly and yearly plans in three sizes, from a compact switch to a breakdown of prices and commitments."
+  },
+  "w-gallery.html": {
+    "description": "Show an album as a swipeable carousel, a row of photos or a grid with a link to the rest."
+  },
+  "w-inbox.html": {
+    "description": "Show the unread count and recent messages with sender, subject and time."
+  },
+  "w-metric.html": {
+    "description": "Track a measure over time with a column for each period and a highlight for the current one."
+  },
+  "w-news.html": {
+    "description": "Pair a lead story and photo with more headlines, their sources and how recently they appeared."
+  },
+  "w-now-playing.html": {
+    "description": "Display cover art, track and artist with playback progress and controls."
+  },
+  "w-product.html": {
+    "description": "Show a product photo, name and price, then add details and an Add to bag button as space allows."
+  },
+  "w-stay.html": {
+    "description": "Show a property’s nightly rate, location and rating. Add dates, amenities and a Reserve button in the larger card."
+  },
+  "w-stocks.html": {
+    "description": "Plot a stock’s price over the trading day and mark the opening price, high and low."
+  },
+  "w-todo.html": {
+    "description": "Compare checklist layouts with a completion count and an Add a task button in the largest size."
+  },
+  "w-weather.html": {
+    "description": "Show current conditions in a small widget, an hourly forecast in a medium one and the week ahead in a large one."
+  },
+  "w-year-progress.html": {
+    "description": "Show how much of the year has passed with a dot for each week and a highlight for this week."
+  },
+  "widgets-index.html": {
+    "description": "Compare small, medium and large versions of Nowind widgets for weather, events, messages and other updates."
+  }
+}

@@ -8,12 +8,16 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MOUNTS, UNSERVED } from "../../apps/mounts.mjs";
 
+import { stageDiscovery } from "./discovery.mjs";
+import { stageHome } from "./site-home.mjs";
+
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SKIP_DIRS = new Set(["node_modules", "__pycache__"]);
 
 export function stage(out, root = repo) {
   let n = 0;
   const copy = (disk, url) => {
+    if (disk === "packages/tools/fixtures") return;
     const from = join(root, disk);
     if (statSync(from).isDirectory()) {
       for (const name of readdirSync(from)) {
@@ -28,7 +32,8 @@ export function stage(out, root = repo) {
     n++;
   };
   for (const [url, disk] of MOUNTS) copy(disk.replace(/\/$/, ""), url.replace(/\/$/, ""));
-  return n;
+  n += stageHome(out, root);
+  return n + stageDiscovery(out, root);
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

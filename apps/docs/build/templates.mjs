@@ -52,6 +52,7 @@ const isLower = (c) => c !== c.toUpperCase() && c === c.toLowerCase();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, "..", "..", "..");
+const pageMetadata = JSON.parse(readFileSync(join(HERE, "page-metadata.json"), "utf8"));
 
 export const OUT = process.argv.length > 2 && !process.argv[2].startsWith("--") ? process.argv[2] : join(HERE, "..", "docs");
 export const E = escape;
@@ -70,7 +71,7 @@ export const SECTIONS = [
     ["Blocks", [...[...[...[["docs/blocks-index.html", "All blocks"]], ...BLOCKS.map((x) => [`docs/b-${x["slug"]}.html`, x["name"]])], ...[["docs/widgets-index.html", "All widgets"]]], ...WIDGETS.map((x) => [`docs/w-${x["slug"]}.html`, x["name"]])]],
     ["Specimen", [["specimen.html", "Tokens"], ["utilities.html", "Utilities demo"]]],
     ["Classes", [["docs/classes.html", "Regular"], ["docs/roles.html", "Roles"]]],
-    ["Playground", [["playground/index.html", "All demos"], ["playground/agent-chat/index.html", "Agent chat"], ["playground/a2ui/index.html", "A2UI surface"], ["playground/bridge/index.html", "WebMCP bridge"], ["playground/geometry/index.html", "Geometry jig"], ["playground/studio/index.html", "Design studio"]]],
+    ["Playground", [["playground/index.html", "All demos"], ["playground/agent-chat/index.html", "Agent chat"], ["playground/a2ui/index.html", "A2UI surface"], ["playground/bridge/index.html", "WebMCP bridge"], ["playground/geometry/index.html", "Geometry jig"], ["playground/studio/index.html", "NOWIND Studio"]]],
 ];
 export const HAND_PAGES = ["index.html", "components.html", "specimen.html", "utilities.html", "playground/index.html", "playground/agent-chat/index.html", "playground/a2ui/index.html", "playground/bridge/index.html", "playground/geometry/index.html", "playground/studio/index.html"];
 // A site path (as the URLs under /site/ name it) to its file on disk: the two /site/ mounts of apps/mounts.mjs.
@@ -94,6 +95,8 @@ Object.assign(TITLES, Object.fromEntries(BLOCKS.map((x) => [`docs/b-${x["slug"]}
 TITLES["docs/blocks-index.html"] = "Blocks";
 Object.assign(TITLES, Object.fromEntries(WIDGETS.map((x) => [`docs/w-${x["slug"]}.html`, x["name"]])));
 TITLES["docs/widgets-index.html"] = "Widgets";
+TITLES["docs/c-calendar.html"] = "Choose a date";
+TITLES["docs/w-calendar.html"] = "Calendar widget";
 // Each contract's alternatives and rendered don'ts, by docs slug (tooling/checks/contracts.mjs renders them).
 let _EXTRAS = null;
 
@@ -428,13 +431,19 @@ ${lis}
 export function doc_page(current, title, article_html, { toc_items = null, wide = false, sidebar_on = true, head_extra = "", packs = "" } = {}) {
   // Every generated page: band and section row, the twelve-column grid of blocks, previous and next, footer.
   const path = "docs/" + current;
-  const first = article_html.match(/<p\b[^>]*>(.*?)<\/p>/s);
-  let desc = (first ? unescape(first[1].replace(/<[^>]+>/g, "")).trim() : "");
-  desc = (desc.replace(/\s+/g, " ") || `${unescape(title)}: part of Nowind, a plain-CSS design system.`);
-  if (desc.length > 160) {
-    desc = desc.slice(0, 157).slice(0, desc.slice(0, 157).lastIndexOf(" ")) + "…";
+  // Reviewed search copy is independent of the article and navigation labels.
+  // Pages without an entry keep the introductory paragraph as their default.
+  const meta = pageMetadata[current];
+  let desc = meta?.description;
+  if (desc === undefined) {
+    const first = article_html.match(/<p\b[^>]*>(.*?)<\/p>/s);
+    desc = (first ? unescape(first[1].replace(/<[^>]+>/g, "")).trim() : "");
+    desc = (desc.replace(/\s+/g, " ") || `${unescape(title)}: part of Nowind, a plain-CSS design system.`);
+    if (desc.length > 160) {
+      desc = desc.slice(0, 157).slice(0, desc.slice(0, 157).lastIndexOf(" ")) + "…";
+    }
   }
-  return format(HEAD, { title: E(title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs: packs }) + top(path) + `<div class="px-6">
+  return format(HEAD, { title: E(meta?.title ?? title), description: E(desc), head_extra: HEAD_EXTRA + head_extra, packs: packs }) + top(path) + `<div class="px-6">
 <main id="content" class="tier-product">
   <div class="grid grid-cols-12 gap-x-3">
         ${article_html}
@@ -1513,7 +1522,7 @@ ${html_}
   const avoid = c["avoid"].map((t) => `            <li class="flex items-first-line gap-1"><i class="icon ph ph-x fg-danger-11"></i><span>${t}</span></li>`).join("\n");
   const art = [
         page_head(c["group"], c["name"], c["summary"]),
-        example("example", "Example", c["html"]),
+        example("example", "Example", c["html"], c.exampleNote),
         ...extras.map((x) => example(x["id"], x["label"], x["html"], x["summary"])),
         section("usage", "Usage", `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="flex flex-col gap-1"><span class="text-sm font-semibold fg-success-11">Use</span><ul role="list" class="flex flex-col gap-3 text-base max-w-text">
@@ -1531,7 +1540,7 @@ ${avoid}
         ...(built.length ? [section("built-from", "Built from", p(`The components${(c["patterns"]?.length ? " and patterns" : "")} this ${({"b": "block", "w": "widget"}[prefix] ?? "pattern")} puts together. Each page has the parts on their own, with what to use them for.`), `<div class="flex flex-wrap gap-2">` + (c["components"] ?? []).flatMap((s) => COMPONENTS.filter((cc) => cc["slug"] === s).map((cc) => `<a href="c-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${cc["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${cc["name"]}</span></a>`)).join(" ") + (c["patterns"] ?? []).flatMap((s) => PATTERNS.filter((pp) => pp["slug"] === s).map((pp) => `<a href="p-${s}.html" class="inline-flex items-center w-fit h-6 ps-0 pe-2.5 rounded-full bg-neutral-0 border border-neutral-6 hover:border-accent-1-7 no-underline fg-neutral-12 text-sm whitespace-nowrap transition-colors"><i class="icon ph ${pp["icon"]} fg-accent-1-11 size-6 p-1.5 -ms-px"></i><span>${pp["name"]}</span></a>`)).join(" ") + "</div>")] : []),
         section("classes", "Classes", p(`Every class in the examples, ${classes_of(all_html).length} in all. Each one links to its declarations in <a href="classes.html">Classes</a> or <a href="roles.html">Role classes</a>.`), `<div class="flex flex-wrap gap-2">${chips}</div>`),
     ].join("\n        ");
-  return doc_page(name, c["name"], art, { toc_items: toc_items });
+  return doc_page(name, TITLES["docs/" + name] ?? c.name, art, { toc_items: toc_items });
 }
 
 // What a registry entry records beyond its prose: the release it shipped in, whether its examples carry a script,

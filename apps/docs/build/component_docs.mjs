@@ -84,7 +84,7 @@ export function drawn(cid, eid = null) {
 }
 
 // A contract drawn with a docs page's own props, where its examples say something else.
-const drawnWith = (cid, props) => render(JSON.parse(readFileSync(join(ROOT, `packages/components/components/${cid}.json`), "utf8")), props);
+export const drawnWith = (cid, props) => render(JSON.parse(readFileSync(join(ROOT, `packages/components/components/${cid}.json`), "utf8")), props);
 const ACCORDION = (title, body, open = false) => drawnWith("accordion", { title, open, group: "doc-faq", children: [`<p class="text-base fg-neutral-11">${body}</p>`] });
 
 export function response_actions({ meta = "Just now · 340 tokens", versions = true } = {}) {
@@ -1090,7 +1090,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "textarea", "since": "0.20.0", "name": "Textarea", "icon": "ph-text-align-left", "group": "Forms",
-        "summary": "A field for more than one line. It pads like a text field and grows with <code>rows</code>; the help line under it counts down.",
+        "summary": "Set the height of a multiline field with <code>rows</code>. The hint below the field shows the character limit.",
         "html": `<div class="flex flex-col gap-2 max-w-form">
   <label for="doc-bio" class="text-sm font-semibold">Bio</label>
   <textarea id="doc-bio" rows="4" class="px-4 py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full" aria-describedby="doc-bio-help" placeholder="A few words about you"></textarea>
@@ -1664,7 +1664,8 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "calendar", "since": "0.20.0", "name": "Calendar", "icon": "ph-calendar", "group": "Forms",
-        "summary": `A month as a seven-column grid of day buttons. The chosen day is <code>aria-pressed</code>, today carries <code>aria-current="date"</code>, and days from the next month are quieter.`,
+        "summary": `See how a calendar marks today with <code>aria-current</code> and the selected day with <code>aria-pressed</code>.`,
+        "exampleNote": "This example is static. March 3 marks today and March 5 is selected. The buttons do not change the date.",
         "html": `<div class="w-fit p-6 rounded-md bg-neutral-0 border border-transparent space-y-4">
   <div class="flex items-center justify-between gap-4">
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Previous month"><i class="icon ph-bold ph-caret-left size-8 p-2 -m-px"></i></button>

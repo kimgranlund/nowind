@@ -1,0 +1,27 @@
+<!doctype html><html lang="en" data-color-mode="light"><meta charset="utf-8"><style>{{css}}{{fonts}}
+:root{font-size:30px;--font-control:Paper;--font-body:Inter}
+body{width:1200px;height:630px;box-sizing:border-box;background:var(--bg-page);color:var(--neutral-12);padding:40px 48px;display:grid;gap:14px;align-content:space-between}
+header,footer,.pair,article{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header strong{font:800 40px/1 Tight;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}
+svg{width:40px;height:40px}
+header span,footer{font:500 32px/1.2 Paper}
+article small{font:500 36px/1.2 Paper}
+h1{font:720 84px/1.04 Tight;letter-spacing:-.025em;margin:0;text-align:center}
+.token{display:flex;justify-content:center;align-items:center;gap:22px;margin:0 270px;font:600 48px/1.15 Paper}
+.token::before,.token::after{content:"";flex:1;height:46px;margin-bottom:-18px;align-self:end;border-block-start:4px solid var(--neutral-11)}
+.token::before{border-inline-start:4px solid var(--neutral-11);border-start-start-radius:16px;corner-shape:var(--corner-shape)}
+.token::after{border-inline-end:4px solid var(--neutral-11);border-start-end-radius:16px;corner-shape:var(--corner-shape)}
+article{flex:1;padding:22px 24px;background:var(--neutral-0);border-radius:22px;corner-shape:var(--corner-shape)}
+article button{height:68px;padding-inline:32px;margin-block:0;font:500 38px/1 Paper;white-space:nowrap}
+#client{--accent-1-9:var(--colors-crimson-9)}
+footer{font-size:36px;color:var(--neutral-11);justify-content:center}
+</style><body>
+<header><strong>{{logo}}{{name}}</strong><span>Runtime CSS</span></header>
+<h1>{{headlineBreak}}</h1>
+<div class="token">--accent-1-9</div>
+<div class="pair">
+<article><small>Orange</small>{{button}}</article>
+<article id="client"><small>Crimson</small>{{button}}</article>
+</div>
+<footer>{{support}}</footer>
+</body></html>

@@ -1,0 +1,84 @@
+// The root product page and the card use one record and the same sample button.
+// Source chrome stays on the hand page. Relocate only the fragments the root reuses.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const attr = (s) => escape(s).replaceAll('"', "&quot;");
+const block = (html, start, end) => {
+  const i = html.indexOf(start), j = html.indexOf(end, i);
+  if (i < 0 || j < 0) throw Error("Missing product page fragment: " + start);
+  return html.slice(i, j).trimEnd();
+};
+
+export function homeSources(root) {
+  const text = (name) => readFileSync(join(root, name), "utf8");
+  const source = (name) => text("apps/docs/build/" + name);
+  const { home, share, identity, example, accents, starter } = JSON.parse(source("home.json"));
+  const version = JSON.parse(text("packages/nowind-ui/package.json")).version;
+  const { icons } = JSON.parse(text("packages/components/icons/phosphor.json"));
+  const logo = source("nowind.svg").trim();
+  const mark = logo.replace('role="img" aria-label="Nowind"', 'aria-hidden="true" class="size-5"');
+  const icon = (key, size = "size-5") => icons[key].replace("<svg ", `<svg aria-hidden="true" class="${size} shrink-0" `);
+  const aliases = { wind: "squares-four", moon: "cloud-sun", desktop: "squares-four", palette: "squares-four" };
+  const page = text("apps/docs/index.html")
+    .replace(/((?:href|src)=)"([^"]*)"/g, (full, a, ref) => {
+      if (/^(?:#|\/|\w+:)/.test(ref)) return full;
+      const target = new URL(ref, home.url + "site/").href;
+      if (!target.startsWith(home.url)) throw Error("Home link outside the project: " + ref);
+      const path = target.slice(home.url.length);
+      return a + '"' + (path === "site/index.html" ? "./" : path) + '"';
+    })
+    .replace(/<i class="icon ph(?:-bold)? ph-([a-z-]+)[^"]*"><\/i>/g, (_, key) =>
+      icon(aliases[key] || (icons[key] ? key : key + "-bold")));
+  const inputs = Object.entries(starter).map(([key, value]) => `  ${key}: ${value};`).join("\n");
+  const themes = Object.fromEntries(accents.map((hue) => [hue, `:root {
+${inputs}
+  --accent-1-9: var(--colors-${hue}-9);
+}`]));
+  const accent = "var(--colors-" + accents[0] + "-9)";
+  const values = {
+    title: attr(home.title), name: attr(identity.home), url: attr(home.url), intro: escape(home.intro),
+    description: attr(home.description), heading: escape(home.title.split(" · ").at(-1)),
+    headline: attr(share.headline), headlineBreak: escape(share.headline).replace(". ", ".<br>"),
+    support: escape(share.support), alt: attr(share.alt), version, mark, logo, accent,
+    button: example.html, prompt: escape(example.prompt),
+    markup: escape(example.html).replace("bg-accent-1-9", "<mark>bg-accent-1-9</mark>"),
+    theme: escape(themes.orange).replace(accent, "<span>" + accent + "</span>"),
+    themeMarkup: `:root {\n  --accent-1-9: <mark>${accent}</mark>;\n}`,
+    settingsScript: block(page, "<!--nowind:head-->", '<link rel="stylesheet"'),
+    settings: block(page, '<div id="site-settings"', '<div class="flex items-center gap-3 px-6 py-2 border-b'),
+    siteMap: block(page, '<dialog id="site-map"', "<!--/nowind:top-->"),
+    destinations: block(page, '<section id="go"', "</main>")
+      .replaceAll('class="flex items-first-line gap-3 p-6 rounded-md', 'class="flex h-full items-first-line gap-3 p-3 rounded-lg')
+      .replaceAll("state hover:border-neutral-7", "hover:bg-neutral-2")
+      .replaceAll("size-10 p-0 shrink-0 rounded-sm", "size-10 p-0 shrink-0 rounded-inner"),
+    footer: block(page, "<!--nowind:bottom-->", "</body>").replace('<footer class="flex', '<footer class="wrap flex')
+      .replace("gap-1 px-6 py-6 border-t", "gap-1 py-6 border-t").replace(" Every page here is built from Nowind utility classes only.", ""),
+  };
+  const fill = (template) => source(template).replace(/\{\{([^{}]+)\}\}/g, (_, key) => {
+    if (key.startsWith("icon:")) return icon(...key.split(":").slice(1));
+    if (!Object.hasOwn(values, key)) throw Error("Unknown homepage field " + key);
+    return values[key];
+  });
+  const files = {
+    "index.html": fill("home.html"),
+    "site/index.html": `<!doctype html><html lang="en"><meta charset="utf-8"><title>${values.name}</title>
+<link rel="canonical" href="${values.url}"><script>location.replace("../" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=../"></noscript><a href="../">${values.name}</a></html>\n`,
+    "home.css": source("home.css") + "\n" + themes.orange.replace(":root", "#starter-preview") + "\n", "home.js": source("home.js"),
+    "theme.css": themes.orange + "\n", "theme-crimson.css": themes.crimson + "\n",
+    "nowind.svg": logo.replace('fill="currentColor"', 'fill="currentColor" style="color-scheme:light dark;color:CanvasText"'),
+  };
+  function card() {
+    const dist = "packages/nowind-ui/dist/";
+    values.css = text(dist + "nowind.min.css");
+    values.fonts = [["Inter", "inter-latin-normal-400-700", "400 700"], ["Tight", "inter-tight-latin-normal-500-800", "500 800"], ["Paper", "paper-mono", "400 600"]]
+      .map(([family, name, weight]) => {
+        const data = readFileSync(join(root, dist, "fonts", name + ".woff2")).toString("base64");
+        return `@font-face{font-family:${family};font-weight:${weight};src:url(data:font/woff2;base64,${data}) format("woff2")}`;
+      }).join("");
+    return fill("share.html");
+  }
+  return { files, card, mark, name: values.name };
+}
