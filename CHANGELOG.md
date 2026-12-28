@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 (2026-12-28)
+
+- **A border on one side wins over a border on all sides.** `border-0 border-t` draws the top border and `border-2 border-b-0` leaves the bottom one out, however you order the classes, as in Tailwind. Before, a width for all four sides could win: `border-0 border-t` drew nothing. A page changes only where one element carries both.
+- **Cards show their edges in the docs.** An example that holds a card or a table's box is drawn on the page's grey, since its frame had the card's own grey and hid it.
+
 ## 1.8.0 (2026-12-28)
 
 - **The horizontal rule in the Divider and Sidebar navigation examples shows.** Their `hr` carried `border-0`, which hid it; if you copied one, take `border-0` off.
