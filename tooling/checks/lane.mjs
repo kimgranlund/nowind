@@ -21,6 +21,7 @@ export const QUICK_FILES = 4;
 export const LANE_FLOORS = [
   [/^\.github\//, "deep", "CI, merge rules and workflows"],
   [/^\.claude\//, "deep", "Claude Code's permissions and agents"],
+  [/^\.codex\//, "deep", "Codex's settings and agents"],
   [/(^|\/)package\.json$/, "deep", "what a package ships"],
   [/^package-lock\.json$/, "deep", "the lockfile"],
   [/^tooling\/release\//, "deep", "the release"],
@@ -106,6 +107,7 @@ export const CASES = [
   ["a workflow change in a quick PR", PR("quick", "none", [".github/workflows/ci.yml"]), ["CI, merge rules and workflows"]],
   ["a workflow change, deep and reviewed, merges", PR("deep", "pass (fable) 4f2e08c", [".github/workflows/ci.yml"]), []],
   ["the reviewer agent in a standard PR", PR("standard", "pass (fable) 4f2e08c", [".claude/agents/reviewer.md"]), ["Claude Code's permissions and agents"]],
+  ["Codex's reviewer agent in a standard PR", PR("standard", "pass (fable) 4f2e08c", [".codex/agents/reviewer.toml"]), ["Codex's settings and agents"]],
   ["the ruleset in a standard PR", PR("standard", "pass (fable) 4f2e08c", [".github/rulesets/main.json"]), ["CI, merge rules and workflows"]],
   ["the lockfile in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["package-lock.json"]), ["the lockfile"]],
   ["the root's package.json in a standard PR", PR("standard", "pass (fable) 4f2e08c", ["package.json"]), ["what a package ships"]],

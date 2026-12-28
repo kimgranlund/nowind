@@ -256,6 +256,16 @@ export function check(root, { until } = {}) {
       if (![...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].some((m) => m[1].includes(sel) && m[2].includes("font-family: var(--font-control)"))) errors.push(`packages/core/generated/defaults.css: ${what} doesn't take --font-control. Fix: NAMED and LINKED in tooling/build/utilities.mjs.`);
   }
 
+  // 2e. The border widths are written widest reach first (all sides, an axis, one side), so border-0 border-t and
+  // border-2 border-b-0 do what they say.
+  {
+    const rel = "packages/core/generated/nowind.css", file = join(root, rel);
+    const at = existsSync(file) ? [...readFileSync(file, "utf8").matchAll(/^  \.border(?:-([trblsexy]))?(?:-[024])? \{/gm)].map((m) => [m[0].trim().slice(0, -2), !m[1] ? 0 : /[xy]/.test(m[1]) ? 1 : 2]) : [];
+    if (at.length !== 36) errors.push(`${rel}: ${at.length} border width classes, not 36, so their order isn't checked. Fix: this check, or the widths in tooling/build/utilities.mjs.`);
+    const late = at.find(([, reach], i) => i && reach < at[i - 1][1]);
+    if (late) errors.push(`${rel}: ${late[0]} is written after a class for fewer sides, so it overrides it (border-0 border-t draws nothing). Fix: all sides, then an axis, then one side in tooling/build/utilities.mjs.`);
+  }
+
   // 2c. Every colour outside the theme reads a token: no hex, colour function or named colour in a declaration of the
   // reset, the defaults, the utilities or the packs once its var() reads are set aside. Allowed: transparent,
   // currentColor, Tailwind's empty shadow #0000, a mask (its colours are alpha, not paint) and the .debug class's red
@@ -426,6 +436,7 @@ export const BREAKS = [
   ["README pattern row off its recipe", "README.md", (s) => s.replace('<select class="select-base h-8 ps-4 pe-0', '<select class="select-base h-8 px-4'), "the Select row doesn't give the select recipe's stack"],
   ["retired class whose replacement doesn't ship", "packages/core/generated/nowind.manifest.json", (s) => s.replace('"h-7 px-3.5"', '"h-7 px-33"'), "the core ships no px-33"],
   ["retired class that still ships", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-control"'), "retired names h-control, which still ships"],
+  ["border width of all sides written after one side", "packages/core/generated/nowind.css", (s) => { const rule = /^  \.border-0 \{.*\n/m.exec(s)[0]; return s.replace(rule, "").replace(/^  \.border-t \{.*\n/m, (m) => m + rule); }, ".border-0 is written after a class for fewer sides"],
   ["bare layer outside nowind", "packages/core/generated/roles.css", (s) => s + "@layer styles {\n  .x-test { color: red; }\n}\n", "packages/core/generated/roles.css: declares a bare @layer styles"],
   ["layer order not nested", "packages/core/dist/nowind.roles.min.css", (s) => s.replace("nowind.utilities.base,", "nowind.base,"), "packages/core/dist/nowind.roles.min.css: doesn't open with Nowind's nested layer order"],
   ["public token removed without a deprecation", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, ""), "public token --max-w-form disappeared from the interface without a deprecation entry"],

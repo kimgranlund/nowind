@@ -82,6 +82,20 @@ export function check(root, { until } = {}) {
       if (!/(?<![\w:-])bg-/.test(cls)) errors.push(`${rel(file)}: border-neutral-3 on a frame with no fill, which is the page's own colour in light mode. Fix: border-neutral-5, or give the frame a fill.`);
   }
 
+  // 5d. A docs example that holds a panel (step 0 or 1, a radius, no visible border or shadow) sits on the page, not on
+  // a step 1 frame, where the panel would have no edge (ground in templates.mjs).
+  {
+    const dir = join(root, "apps", "docs", "docs");
+    for (const n of existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith(".html")) : [])
+      for (const part of readFileSync(join(dir, n), "utf8").split("<div data-example").slice(1)) {
+        const html = part.split("<pre")[0], frame = /class="([^"]*)"/.exec(html);
+        if (!/(?:^|\s)bg-neutral-1(?:\s|$)/.test(frame[1])) continue;
+        const lost = [...html.slice(frame.index + frame[0].length).matchAll(/<(?!dialog\b)[a-z]+(?![^>]*\spopover\b)[^>]*?\sclass="([^"]*)"/g)].map((m) => m[1])
+          .find((c) => /(?:^|\s)rounded-(?:md|lg|xl)(?:\s|$)/.test(c) && /(?:^|\s)bg-neutral-[01](?:\s|$)/.test(c) && /(?:^|\s)border-transparent(?:\s|$)/.test(c) && !/(?:^|\s)shadow-/.test(c));
+        if (lost) errors.push(`apps/docs/docs/${n}: a panel (class="${lost.slice(0, 60)}") on an example frame of its own grey, so it has no edge. Fix: ground() in apps/docs/build/templates.mjs gives such an example the page's ground.`);
+      }
+  }
+
   // 6. Examples (component snippets, showcase blocks) use regular classes only; apps/docs/build/templates.mjs --lint lists any role class.
   try {
     execFileSync(process.execPath, [join(root, "apps", "docs", "build", "templates.mjs"), "--lint"], { cwd: root, encoding: "utf8" });
@@ -268,6 +282,7 @@ export const BREAKS = [
   ["changelog page that misplaces a wrapped bullet", "apps/docs/build/templates.mjs", (s) => s.replace("item.push(`${item.pop()} ${line.trim()}`);", "cur[3].push(inline_md(line.trim()));"), "read_releases reads a wrapped"],
   ["page lint that crashes on a missing page", "apps/docs/build/templates.mjs", (s) => s.replace("const off = paths.filter((p) => !existsSync(p) || !statSync(p).isFile());", "const off = [];"), "--lint-file no-such-page.html: exits 1"],
   ["docs frame on a fill's step", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-3 bg-neutral-1", "rounded-md border border-neutral-4 bg-neutral-1"), "border-neutral-4 on the site's own frame or rule"],
+  ["docs example frame in its panel's grey", "apps/docs/docs/c-stat.html", (s) => s.replace("rounded-md border border-neutral-5", "rounded-md border border-neutral-3 bg-neutral-1"), "c-stat.html: a panel"],
   ["docs table's frame in the page's colour", "apps/docs/build/templates.mjs", (s) => s.replace("rounded-md border border-neutral-5 overflow-x-auto", "rounded-md border border-neutral-3 overflow-x-auto"), "border-neutral-3 on a frame with no fill"],
   ["playground script's frame on a fill's step", "apps/playground/geometry/jig.js", (s) => s.replace("border-t border-neutral-5", "border-t border-neutral-4"), "jig.js: border-neutral-4 on the site's own frame or rule"],
   ["studio eval report's frame on a fill's step", "evals/studio-judge.mjs", (s) => s.replace("border border-neutral-3", "border border-neutral-4"), "studio-judge.mjs: border-neutral-4 on the site's own frame or rule"],
