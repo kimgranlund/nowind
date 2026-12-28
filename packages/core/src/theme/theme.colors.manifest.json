@@ -45,7 +45,7 @@
       "use": "Main brand accent: focus, links, live states and the accent tone (main actions and chosen items are neutral-12)",
       "steps": "--accent-1-1..12 → --colors-orange-1..12; --accent-1-a1..a12 → --colors-orange-a1..a12",
       "contrast": "var(--accent-1-contrast-white)",
-      "contrastNote": "Light text in both modes by choice, whatever the library's solidLabel for orange says."
+      "contrastNote": "Light text in both modes, as the library labels orange."
     },
     "accent-2": {
       "file": "colors-semantic/accent-2.css",
