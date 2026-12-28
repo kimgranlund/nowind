@@ -999,7 +999,7 @@ export function colour_page() {
     light = (pal["contrast"].includes("contrast-white") && !pal["contrast"].includes("light-dark"));
     ramps.push(`<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>${name}</code> · ${E(pal["family"])}</span><span class="text-sm fg-neutral-11">${E(pal["use"])}</span></div>
-            <div class="grid grid-cols-12 gap-1 p-2 rounded-md bg-neutral-0" aria-hidden="true">${sw}</div>
+            <div class="grid grid-cols-12 gap-1 p-inset rounded-md bg-neutral-0" aria-hidden="true">${sw}</div>
             <span class="text-sm fg-neutral-11">Text on its solid: ${(light ? "light in both modes" : "light, then dark")} (<code>fg-${name}-contrast</code>)</span>
           </div>`);
   }

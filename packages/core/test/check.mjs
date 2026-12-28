@@ -220,8 +220,8 @@ export function check(root, { until } = {}) {
     if (!existsSync(file)) continue;
     const css = readFileSync(file, "utf8");
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*radius:\s*(?:9999px|50%)[^{}]*)\}/g))
-      if (!/corner-[\w-]*shape:\s*round/.test(m[2])) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
-    if (name === "defaults") for (const [sel, what] of [["button, select, textarea", "a control"], ["a:is(.h-6", "a link at a control's height"]])
+      if (!/(^|[;\s])corner-shape:\s*round/.test(m[2]) && (m[2].match(/-shape:\s*round/g) ?? []).length < (m[2].match(/radius:/g) ?? []).length) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
+    if (name === "defaults") for (const [sel, what] of [["button, select, textarea", "a control"], ["a:is(.h-6,", "a link at a control's height"]])
       if (![...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].some((m) => m[1].includes(sel) && m[2].includes("font-family: var(--font-control)"))) errors.push(`packages/core/generated/defaults.css: ${what} doesn't take --font-control. Fix: NAMED and LINKED in tooling/build/utilities.mjs.`);
   }
 
@@ -370,7 +370,7 @@ export const BREAKS = [
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
   ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", ""), "without corner-shape: round"],
-  ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6", "a:is(.h-60"), "a link at a control's height doesn't take --font-control"],
+  ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
   ["token no manifest names", "packages/core/src/theme/theme.geometry.css", (s) => s.replace(":root", ":root {\n  --undocumented-length: 1px;\n}\n:root"), "which no manifest names"],
   ["manifest naming a missing token inside var()", "packages/core/src/theme/theme.geometry.manifest.json", (s) => s.replace("var(--text-base)", "var(--text-basex)"), "--text-basex, which no CSS file defines"],
