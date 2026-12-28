@@ -195,7 +195,7 @@ export function check(root, { twice = false, until } = {}) {
     const real = (p) => sources.has(p) || (isOutput(p) && existsSync(join(root, p)));
     const realDir = (p) => existsSync(join(root, p)) && (isOutput(p) || [...sources].some((f) => f.startsWith(p)) || readdirSync(join(root, p), { recursive: true }).some((n) => isOutput(`${p}${n}`.split(sep).join("/"))));
     for (const d of docs) for (const r of d.refs) {
-      if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py|yml)|\/)$/.test(r.split(/[#:]/)[0])) continue;
+      if (!r.includes("/") || /^(https?:|\.\.?\/|@|--)/.test(r) || /[{}]/.test(r) || !/(\.(css|json|md|html|js|mjs|py|toml|yml)|\/)$/.test(r.split(/[#:]/)[0])) continue;
       const path = r.split(/[#:]/)[0].replace(/^\//, "");
       const matches = path.includes("*") ? (existsSync(join(root, dirname(path))) ? readdirSync(join(root, dirname(path))).map((n) => `${dirname(path)}/${n}`).filter((f) => glob(path).test(f)) : []) : null;
       const on = matches ? matches.length > 0 : existsSync(join(root, path));
