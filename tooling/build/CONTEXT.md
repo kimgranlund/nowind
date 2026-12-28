@@ -16,6 +16,8 @@ Each package's index has a row for every file the scripts write into it, naming 
 
 ## After a change
 
+For generated agent files, run `node tooling/checks/repo.mjs` after the build. It checks the load instructions and registry paths, the catalog nodes and their reachable children, each example’s icon flag and the package descriptions and agent pointers. Run `npm test -w nowind-ui` for the standalone example pages.
+
 `npm run build` runs every generator below in order and is the one build: a fresh checkout has no built file until it runs. The built files are ignored and never committed. For a partial run, run the scripts in this order, as far down as the change reaches:
 
 ```bash
@@ -30,7 +32,7 @@ node tooling/build/icons.mjs                 # online, only after a contract or 
 node tooling/build/bundle.mjs                # always last
 node tooling/build/recipes.mjs               # after bundle.mjs: the recipes follow the utilities
 node tooling/build/a2ui.mjs                  # after a contract changes: the A2UI catalogs follow the contracts
-node tooling/build/tokens.mjs                # after any token, manifest or lock change: the DTCG tokens and the token registry follow the theme
+node tooling/build/tokens.mjs                # after any token, manifest or lock change: the DTCG tokens and registry follow the theme, including the page and panel alias from the color manifest
 node apps/docs/build/templates.mjs           # after a release (it reads CHANGELOG.md), a class change (it reads packages/core/generated/classes.md) or a change to the templates
 node tooling/build/runtime.mjs               # after templates.mjs: dist/js, dist/manifests and packages/a2ui/dist (the runtime and its catalogs) follow their sources
 node tooling/build/agents.mjs                # after runtime.mjs: the components index, the chooser, the types, the icon modules, the example pages and every package's llms.txt and agents.json

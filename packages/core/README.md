@@ -1,6 +1,6 @@
 # @nowind-ui/core
 
-[Nowind](https://kimgranlund.github.io/nowind/)'s CSS: theme tokens and utility classes with Tailwind v4 names where they overlap, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step, no dependencies.
+[Nowind](https://nowind.nonoun.io/)'s CSS: theme tokens and utility classes with Tailwind v4 names where they overlap, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step, no dependencies.
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/core@1.8.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/core@1.8.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 

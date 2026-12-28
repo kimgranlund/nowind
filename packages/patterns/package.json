@@ -1,14 +1,14 @@
 {
   "name": "@nowind-ui/patterns",
   "version": "1.8.1",
-  "description": "Nowind's pattern, block and widget contracts: component trees built from @nowind-ui/components, with their schemas. Agents: start at llms.txt in the package root.",
+  "description": "Reuse Nowind patterns, blocks and widgets as JSON component trees with matching schemas. Agents can start with llms.txt.",
   "keywords": [
     "design-system",
     "patterns",
     "contracts",
     "nowind"
   ],
-  "homepage": "https://kimgranlund.github.io/nowind/",
+  "homepage": "https://nowind.nonoun.io/",
   "bugs": {
     "url": "https://github.com/kimgranlund/nowind/issues"
   },

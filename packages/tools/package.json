@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/tools",
   "version": "1.8.1",
-  "description": "Nowind's tools: the purge (nowind-purge), the lint for HTML, JSX and TSX (nowind-lint), one command for both with a lookup of any class, recipe or token (nowind), and the Vite and PostCSS plugins that purge Nowind's stylesheet in a build. Agents: start at llms.txt in the package root.",
+  "description": "Look up classes and tokens or lint HTML, JSX and TSX with the CLI. Remove unused Nowind CSS with the CLI, Vite or PostCSS. Agents can start with llms.txt.",
   "keywords": [
     "css",
     "purge",
@@ -10,7 +10,7 @@
     "postcss-plugin",
     "nowind"
   ],
-  "homepage": "https://kimgranlund.github.io/nowind/",
+  "homepage": "https://nowind.nonoun.io/",
   "bugs": {
     "url": "https://github.com/kimgranlund/nowind/issues"
   },

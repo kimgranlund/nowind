@@ -1,14 +1,14 @@
 {
   "name": "@nowind-ui/components",
   "version": "1.8.1",
-  "description": "Nowind's component contracts as data, their schemas, and the modules that render them: render, chart geometry and the JSON Schema validator. No dependencies. Agents: start at llms.txt in the package root.",
+  "description": "Render Nowind components as HTML and validate their JSON contracts against the included schemas. Agents can start with llms.txt.",
   "keywords": [
     "design-system",
     "components",
     "contracts",
     "nowind"
   ],
-  "homepage": "https://kimgranlund.github.io/nowind/",
+  "homepage": "https://nowind.nonoun.io/",
   "bugs": {
     "url": "https://github.com/kimgranlund/nowind/issues"
   },

@@ -1,0 +1,4 @@
+- **Component examples work as A2UI data.** Use the root node in `example` with its `exampleChildren` in one components array. The index reports Phosphor use across components, patterns, blocks and widget sizes.
+- **Agent setup distinguishes core utilities from optional packs.** Follow a class to its theme input through the registries. The lookup explains how the page and panel differ, and the Dashboard and Report examples describe the controls they show.
+- **Package listings and examples.** Each package explains what it includes and where agents can start. The sign-up, settings and app frame examples have descriptive tab titles and page summaries.
+- **Nowind has a new home.** Package links, editor hints and CLI results now point to [nowind.nonoun.io](https://nowind.nonoun.io/).

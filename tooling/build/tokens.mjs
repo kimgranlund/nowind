@@ -319,6 +319,8 @@ function describer() {
     Object.values(o).forEach(walk);
   };
   for (const f of files) walk(json(f));
+  // These two inputs share the page/panel relationship in the manifest. Neutral 0 is an alias, not a library step.
+  for (const t of ["--neutral-0", "--bg-page"]) add(t, colors.accents.neutral);
   for (const [t, step] of Object.entries(colors.inverse?.tokens || {})) add(t, `${colors.inverse.use} (${step})`);
   const roles = new Map(json("packages/core/src/theme/theme.type-roles.manifest.json").roles.map((r) => [r.role, r.use]));
   return (token) => {
