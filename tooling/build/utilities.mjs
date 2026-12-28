@@ -248,7 +248,7 @@ for (const [suf, w] of [["", "var(--border-width)"], ["-0", "0"], ["-2", "2px"],
   for (const [s, p] of [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"], ["x", "inline"], ["y", "block"], ["s", "inline-start"], ["e", "inline-end"]]) add(`border-${s}${suf}`, `border-${p}-width: ${w}`);
 }
 for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `border-style: ${s}`);
-// Radii nest (after Affine UI): each step is one margin from the next and the inset (margin − border) pads between
+// Radii nest (after Affine UI): each step is one margin, times --corner-factor, from the next and the inset (margin − border) pads between
 // levels, so rounded-md p-inset holds rounded-sm items concentrically, and likewise one step down anywhere. Each
 // rounded-* class also hands its children the radius that runs parallel inside its own padding and border (--_nest),
 // which rounded-inner reads for any other pairing. The reset sets --_inset and --_bw to 0 on every element, so they never leak from an ancestor.
