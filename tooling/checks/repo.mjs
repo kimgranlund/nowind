@@ -8,6 +8,8 @@ import { readFileSync, readdirSync, statSync, cpSync, mkdtempSync, mkdirSync, rm
 import { dirname, join, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
+import { validate } from "../../packages/components/lib/schema.mjs";
+import { childIds, render, renderTree } from "../../packages/components/lib/render.mjs";
 import { PACKAGES } from "../build/packages.mjs";
 import { OUTPUTS, isOutput, ignoreRules, isIgnored, sourceFiles, allFiles, build } from "../build/build.mjs";
 import { changeErrors } from "../release/changes.mjs";
@@ -15,6 +17,55 @@ import { NAMES, nameErrors } from "./names.mjs";
 import { typeErrors } from "./types.mjs";
 import { steps } from "./workflows.mjs";
 import { repo, CHECKERS, collect, builtErrors, deprecating, isMain, main } from "./breaks.mjs";
+
+// Read the index as shipped. A valid root alone isn't enough: every child in the flat list must be
+// legal, reachable and resolvable (also in named slots such as Modal.actions and Split.end).
+function checkAgentExamples(index, catalog, errors) {
+  const missing = new Set(Object.keys(catalog.components));
+  for (const item of index.items) {
+    const at = `components.index.json: ${item.kind} ${item.id}`;
+    let examples;
+    if (item.kind === "component") {
+      const contract = catalog.contracts[item.a2ui];
+      if (!contract || contract.id !== item.id || item.schema !== `#/components/${item.a2ui}` || item.example?.component !== item.a2ui || item.example?.id !== "root") {
+        errors.push(`${at}: needs a root example matching its catalog schema.`);
+        continue;
+      }
+      missing.delete(item.a2ui);
+      const nodes = [item.example, ...(item.exampleChildren || [])];
+      const edges = new Map();
+      for (const n of nodes) {
+        const schema = catalog.components[n.component];
+        if (!schema) { errors.push(`${at}: unknown example node ${n.component}.`); continue; }
+        validate(n, schema, at, errors, "", catalog);
+        if (edges.has(n.id)) errors.push(`${at}: duplicate example id ${n.id}.`);
+        const slots = Object.entries(schema.properties).flatMap(([k, p]) => p.items?.$ref === "#/$defs/ComponentId" ? n[k] || [] : []);
+        edges.set(n.id, [...slots, ...childIds({ ...n, children: [] })]);
+      }
+      const seen = new Set(), stack = new Set();
+      const walk = (id) => {
+        if (!edges.has(id)) return errors.push(`${at}: missing example child ${id}.`);
+        if (stack.has(id)) return errors.push(`${at}: cycle at example child ${id}.`);
+        if (seen.has(id)) return;
+        seen.add(id);
+        stack.add(id);
+        edges.get(id).forEach(walk);
+        stack.delete(id);
+      };
+      walk("root");
+      for (const id of edges.keys()) if (!seen.has(id)) errors.push(`${at}: unreachable example child ${id}.`);
+      examples = contract.examples.map((x) => render(contract, x.props || {}));
+    } else {
+      const surface = catalog[item.kind + "s"]?.[item.id];
+      if (!surface) { errors.push(`${at}: missing catalog surface.`); continue; }
+      examples = (surface.sizes ? Object.values(surface.sizes) : [surface]).map(({ components }) =>
+        renderTree(components, catalog.contracts, { data: surface.data }));
+    }
+    const icons = examples.some((html) => /class="[^"]*\bph(?:-|\s|")/.test(html));
+    if (icons !== !!item.icons) errors.push(`${at}: rendered examples require icons=${icons}. Fix: detect Phosphor before filtering utility classes.`);
+  }
+  for (const name of missing) errors.push(`components.index.json: missing example for ${name}.`);
+}
 
 export function check(root, { twice = false, until } = {}) {
   // Every check reads the built files, so an unbuilt tree stops here.
@@ -118,18 +169,35 @@ export function check(root, { twice = false, until } = {}) {
     for (const { dir, name } of PACKAGES) {
       const pkgFile = join(root, "packages", dir, "package.json");
       if (!existsSync(pkgFile)) continue;
-      const files = JSON.parse(readFileSync(pkgFile, "utf8")).files || [];
+      const { files = [], description } = JSON.parse(readFileSync(pkgFile, "utf8"));
+      if (!description?.trim() || description.length > 160 || !description.includes("llms.txt"))
+        errors.push(`packages/${dir}/package.json: describe the package and point agents to llms.txt in at most 160 characters.`);
       for (const f of ["llms.txt", "agents.json"]) {
         if (!existsSync(join(root, "packages", dir, f))) errors.push(`packages/${dir}/${f}: missing. Fix: node tooling/build/agents.mjs.`);
         if (!files.includes(f)) errors.push(`packages/${dir}/package.json: doesn't ship ${f}, the agent entry file. Fix: add it to files and exports.`);
       }
-      try { const a = JSON.parse(readFileSync(join(root, "packages", dir, "agents.json"), "utf8")); if (a.package !== name) errors.push(`packages/${dir}/agents.json: names ${a.package}, not ${name}. Fix: tooling/build/agents.mjs.`); } catch {}
+      const file = `packages/${dir}/agents.json`;
+      if (!existsSync(join(root, file)) || !existsSync(join(root, "packages", dir, "llms.txt"))) continue;
+      const a = JSON.parse(readFileSync(join(root, file), "utf8"));
+      const llms = readFileSync(join(root, "packages", dir, "llms.txt"), "utf8");
+      if (a.package !== name) errors.push(`${file}: names ${a.package}, not ${name}. Fix: tooling/build/agents.mjs.`);
+      const base = `https://cdn.jsdelivr.net/npm/nowind-ui@${a.version}/dist/`;
+      for (const n of ["classes.manifest.json", "tokens.registry.json"]) {
+        const url = base + "manifests/" + n;
+        if (a.registries?.find((r) => r.name === n)?.url !== url || !llms.includes(url)) errors.push(`${file}: missing lookup registry ${n}.`);
+      }
+      if (a.load?.css !== base + "nowind.min.css" || ["roles", "recipes"].some((p) => a.load.packs?.[p] !== base + `nowind.${p}.min.css`) ||
+          a.load.a2ui !== `https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@${a.version}/dist/js/a2ui.bundle.js` || !a.load.model?.includes("Roles and recipes are optional packs") ||
+          !a.load.model.includes("separate A2UI runtime") || !llms.includes(a.load.model) || /every class exists|holds every class|core includes recipes/i.test(a.description + llms))
+        errors.push(`${file}: distinguish core utilities, optional packs and the separate runtime.`);
+      if (!a.lookup?.includes("bg-accent-1-9") || !a.lookup.includes("--accent-1-9") || !llms.includes(a.lookup)) errors.push(`${file}: missing class and token lookup example.`);
     }
     const file = "packages/catalogs/dist/components.index.json";
     if (existsSync(join(root, file))) {
       const text = readFileSync(join(root, file), "utf8"), budget = 96 * 1024;  // about 24k tokens
-      if (text.length > budget) errors.push(`${file}: ${text.length} bytes, over its budget of ${budget}, so it no longer fits a prompt. Fix: shorten its records in tooling/build/agents.mjs.`);
+      if (Buffer.byteLength(text) > budget) errors.push(`${file}: ${Buffer.byteLength(text)} bytes, over its budget of ${budget}, so it no longer fits a prompt. Fix: shorten its records in tooling/build/agents.mjs.`);
       const index = JSON.parse(text);
+      checkAgentExamples(index, JSON.parse(readFileSync(join(root, "packages/catalogs/dist/nowind.catalog.json"), "utf8")), errors);
       for (const x of index.items || []) {
         const dir = x.kind === "component" ? "components" : "patterns";
         if (!existsSync(join(root, "packages", dir, x.contract || ""))) errors.push(`${file}: ${x.kind} ${x.id} points at ${x.contract}, which @nowind-ui/${dir} doesn't ship. Fix: tooling/build/agents.mjs.`);
@@ -476,6 +544,13 @@ export function check(root, { twice = false, until } = {}) {
   return errors;
 }
 
+const editExample = (id, change) => (s) => {
+  const index = JSON.parse(s);
+  change(index.items.find((row) => row.kind === "component" && row.id === id));
+  return JSON.stringify(index);
+};
+const agentIndex = "packages/catalogs/dist/components.index.json";
+
 // Each break: a name, the file it changes, the change, and a phrase the error it should cause contains.
 export const BREAKS = [
   ["a class gone without a deprecation", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"'), "class h-7 (core) disappeared without a deprecation entry"],
@@ -503,6 +578,17 @@ export const BREAKS = [
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
   ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
   ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],
+  ["agent example missing a child", agentIndex, editExample("accordion", (x) => { x.example.children = ["gone"]; }), "accordion: missing example child gone"],
+  ["agent example has a renderer-only prop", agentIndex, editExample("calendar", (x) => { x.example.days = []; }), "calendar: days isn't in the schema"],
+  ["agent example child invalid", agentIndex, editExample("dialog", (x) => { delete x.exampleChildren[1].label; }), "dialog: needs label"],
+  ["agent example missing root id", agentIndex, editExample("button", (x) => { delete x.example.id; }), "button: needs a root example"],
+  ["agent calendar missing icons", agentIndex, editExample("calendar", (x) => { delete x.icons; }), "calendar: rendered examples require icons=true"],
+  ["agent text with spurious icons", agentIndex, editExample("text", (x) => { x.icons = true; }), "text: rendered examples require icons=false"],
+  ["agent lookup missing token registry", "packages/core/agents.json", (s) => s.replace('"name": "tokens.registry.json"', '"name": "missing"'), "missing lookup registry tokens.registry.json"],
+  ["agent guide bundles recipes in core", "packages/core/llms.txt", (s) => s.replace("Roles and recipes are optional packs", "Core includes recipes"), "distinguish core utilities"],
+  ["agent lookup omits the utility", "packages/core/agents.json", (s) => s.replace("bg-accent-1-9", "bg-other"), "missing class and token lookup example"],
+  ["package summary over the limit", "packages/core/package.json", (s) => s.replace('"description": "', '"description": "' + "x".repeat(161)), "describe the package and point agents to llms.txt"],
+  ["package summary missing its agent pointer", "packages/catalogs/package.json", (s) => s.replace("Agents can start with llms.txt.", ""), "describe the package and point agents to llms.txt"],
   ["agent index over its budget", "packages/catalogs/dist/components.index.json", (s) => s.replace('"version":', `"pad": "${"x".repeat(100000)}",\n  "version":`), "over its budget"],
   ["a README link to a built file", "README.md", (s) => s.replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/nowind-ui@[^/]+\/dist\/manifests\/nowind\.manifest\.json/, "packages/core/generated/nowind.manifest.json"), "a built file that isn't committed"],
   ["a README link to a missing file", "packages/core/README.md", (s) => s + "\nSee [the guide](docs/guide.md).\n", "links docs/guide.md, which doesn't exist"],

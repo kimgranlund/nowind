@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PACKAGES } from "./packages.mjs";
 import { loadContracts, loadPatterns, expandBlock } from "../checks/contracts.mjs";
+import { names as iconNames } from "../../packages/components/lib/icons.mjs";
 import { renderTree, render } from "../../packages/components/lib/render.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -27,7 +28,7 @@ const writeJson = (p, data) => write(p, JSON.stringify(data, null, 2) + "\n");
 const VERSION = json("packages/core/package.json").version;
 const NAMES = Object.fromEntries(PACKAGES.map((p) => [p.dir, p.name]));
 export const cdn = (dir, path = "") => `https://cdn.jsdelivr.net/npm/${NAMES[dir]}@${VERSION}/${path}`;
-const SITE = "https://kimgranlund.github.io/nowind/";
+const SITE = "https://nowind.nonoun.io/";
 const PHOSPHOR = "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src";
 
 
@@ -54,25 +55,65 @@ function needs(classList, { scripted = false, icons = false } = {}) {
   if (scripted) load.push("a2ui");
   return { ...(load.length ? { load } : {}), ...(icons ? { icons: true } : {}) };
 }
-const usesIcons = (classList, contract) => classList.some((c) => c === "ph" || /^ph-/.test(c)) || Object.values(contract?.props || {}).some((p) => p.type === "icon");
+// The docs class list excludes Phosphor. Read the actual HTML before its utility filter.
+const hasIcons = (html) => iconNames(html).length > 0;
+const surfaceIcons = (kind, t) => {
+  const surface = catalog[kind][t.id];
+  return (surface.sizes ? Object.values(surface.sizes) : [surface]).some(({ components }) =>
+    hasIcons(renderTree(components, catalog.contracts, { data: surface.data })));
+};
 
 // A contract's props, short: name, * when required, then its type or its values.
 const propLine = (contract) => Object.entries(contract.props || {}).filter(([, p]) => p.a2ui !== "omit").map(([k, p]) => `${k}${p.required ? "*" : ""}: ${p.type === "enum" ? p.values.join("|") : p.type}`).join("; ");
-const exampleNode = (contract) => {
-  const x = contract.examples?.[0];
-  return x ? { component: contract.a2ui?.name || contract.id, ...x.props } : null;
+// The HTML renderer takes strings of markup in its slots. A2UI takes IDs instead.
+// Author the small slot contents in catalog terms, independently of that markup.
+const slots = {
+  accordion: { children: ["No. Link the core stylesheet to use the utilities."] },
+  carousel: { children: ["One", "Two"] },
+  column: { children: ["One", "Two"] },
+  container: { children: ["Heading", "Body"] },
+  dialog: { children: ["This removes the project for everyone."], actions: [{ component: "Button", label: "Delete", tone: "danger" }] },
+  drawer: { children: [{ component: "CheckBox", label: "Assigned to me", checked: true }] },
+  grid: { children: ["One", "Two"] },
+  list: { children: ["Contoso", "Fabrikam"] },
+  popover: { children: ["How can I help?"] },
+  region: { children: ["Place", "Actions"] },
+  row: { children: ["One", "Two"] },
+  section: { children: ["Figures"] },
+  split: { start: ["Files"], end: ["Preview"] },
+  tabs: { children: ["Profile settings.", "Billing settings.", "Members."] },
+  widget: { children: ["22°"] },
 };
+function exampleNodes(contract) {
+  const component = contract.a2ui?.name;
+  if (!component) return { example: null };
+  const schema = catalog.components[component];
+  const example = { id: "root", component }, exampleChildren = [];
+  for (const [key, value] of Object.entries(contract.examples[0].props || {})) {
+    if (key === "id" || !Object.hasOwn(schema.properties, key)) continue;
+    if (contract.props[key].type !== "children") { example[key] = value; continue; }
+    const children = slots[contract.id]?.[key];
+    if (value.length && !children) throw new Error(`${contract.id} needs A2UI examples for ${key}`);
+    example[key] = (children || []).map((item, i) => {
+      const id = key + (i + 1);
+      exampleChildren.push({ id, ...(typeof item === "string" ? { component: "Text", text: item } : item) });
+      return id;
+    });
+  }
+  return { example, ...(exampleChildren.length ? { exampleChildren } : {}) };
+}
 
 // ---- The components index (#6, #9) ----
 const docs = new Map(["components", "patterns", "blocks", "widgets"].flatMap((k) => manifest[k].map((x) => [`${k}:${x.slug}`, x])));
 const items = [];
 for (const c of Object.values(contracts)) {
   const d = docs.get(`components:${c.id}`);
-  const cls = d?.classes || [...new Set(render(c, c.examples?.[0]?.props || {}).match(/class="([^"]*)"/g)?.flatMap((m) => m.slice(7, -1).split(/\s+/)) || [])];
+  const rendered = c.examples.map((x) => render(c, x.props || {}));
+  const cls = d?.classes || [...new Set(rendered[0].match(/class="([^"]*)"/g)?.flatMap((m) => m.slice(7, -1).split(/\s+/)) || [])];
   items.push({
     id: c.id, kind: "component", name: c.name, group: d?.group || "Layout", purpose: sentence(d?.summary || c.description), status: status(c.since),
-    a2ui: c.a2ui?.name || null, props: propLine(c), example: exampleNode(c), avoid: d?.avoid?.[0] || c.donts?.[0]?.label || null,
-    ...needs(cls, { scripted: Boolean(d?.scripted), icons: usesIcons(cls, c) }),
+    a2ui: c.a2ui?.name || null, props: propLine(c), ...exampleNodes(c), avoid: d?.avoid?.[0] || c.donts?.[0]?.label || null,
+    ...needs(cls, { scripted: Boolean(d?.scripted), icons: rendered.some(hasIcons) }),
     contract: `components/${c.id}.json`, ...(c.a2ui?.name ? { schema: `#/components/${c.a2ui.name}` } : {}),
     ...(d ? { docs: d.page } : {}),
   });
@@ -84,14 +125,14 @@ for (const [kind, trees, dir] of [["pattern", patterns, "patterns"], ["block", b
     items.push({
       id: t.id, kind, name: t.name || d?.name || t.id, group: d?.group || null, purpose: sentence(d?.summary || t.description), status: status(t.since || d?.since),
       uses: d?.components || [], avoid: d?.avoid?.[0] || null,
-      ...needs(cls, { scripted: Boolean(d?.scripted), icons: cls.some((c) => c === "ph" || /^ph-/.test(c)) }),
+      ...needs(cls, { scripted: Boolean(d?.scripted), icons: surfaceIcons(dir, t) }),
       contract: `${dir}/${t.id}.json`, surface: `#/${dir}/${t.id}`,
       ...(d ? { docs: d.page } : {}),
     });
   }
 }
 const index = {
-  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is an A2UI node; status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means it draws Phosphor icons (requires.icons). contract is a path under roots.contract[kind]; schema and surface are fragments of roots.schema; docs a path under roots.docs. The full records: components.manifest.json beside this file, and each contract.`,
+  description: `Nowind ${VERSION}: every component, pattern, block and widget, one short record each, for an agent picking a part. props is name: type (* when required, a|b for its values); example is the root A2UI node. Include exampleChildren, when present, in the same flat components array. The status is stable, new (this release) or unreleased. Every part needs load.css; load lists anything more (keys of load below), and icons: true means at least one example draws Phosphor icons (requires.icons). contract is a path under roots.contract[kind]; schema and surface are fragments of roots.schema; docs a path under roots.docs. The full records: components.manifest.json beside this file, and each contract.`,
   version: VERSION,
   roots: {
     contract: { component: cdn("components"), pattern: cdn("patterns"), block: cdn("patterns"), widget: cdn("patterns") },
@@ -200,11 +241,11 @@ writeJson("packages/patterns/dist/index.json", {
 
 // ---- Example pages (#8): whole pages from the trees, linking the CDN only ----
 const EXAMPLES = [
-  { kind: "form", title: "Sign up", trees: [["patterns", "sign-up"]], frame: "max-w-sm" },
-  { kind: "settings", title: "Settings", trees: [["patterns", "settings-section"], ["patterns", "account-details"]], frame: "max-w-3xl" },
-  { kind: "dashboard", title: "Dashboard", trees: [["blocks", "dashboard"]], frame: "" },
-  { kind: "report", title: "Report", trees: [["blocks", "stats-band"], ["patterns", "data-table"]], frame: "" },
-  { kind: "app-frame", title: "App frame", trees: [["blocks", "app-shell"]], frame: "" },
+  { kind: "form", title: "Sign up · Nowind example", description: "See a sign-up layout with buttons for Google, Apple, GitHub and Microsoft and a work email field.", trees: [["patterns", "sign-up"]], frame: "max-w-sm" },
+  { kind: "settings", title: "Settings and account setup · Nowind example", description: "See notification checkboxes and a language picker above an account setup card with a password strength meter.", trees: [["patterns", "settings-section"], ["patterns", "account-details"]], frame: "max-w-3xl" },
+  { kind: "dashboard", description: "Review sample revenue figures and an invoice table with status controls.", title: `Dashboard: a Nowind ${VERSION} example`, trees: [["blocks", "dashboard"]], frame: "" },
+  { kind: "report", description: "See team activity and page performance figures above a customer table with a search field.", title: `Report: a Nowind ${VERSION} example`, trees: [["blocks", "stats-band"], ["patterns", "data-table"]], frame: "" },
+  { kind: "app-frame", title: "App frame · Nowind example", description: "See project navigation, an account menu and a chat panel around a sample release notes page.", trees: [["blocks", "app-shell"]], frame: "" },
 ];
 const drawTree = (dir, id) => {
   const t = dir === "patterns" ? patterns[id] : blocks[id];
@@ -221,7 +262,8 @@ for (const e of EXAMPLES) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${e.title}: a Nowind ${VERSION} example</title>
+<title>${e.title}</title>
+<meta name="description" content="${e.description}">
 <link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.fonts.css")}">
 <link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.min.css")}">
 <link rel="stylesheet" href="${PHOSPHOR}/regular/style.css">
@@ -260,15 +302,16 @@ const registries = [
   ["manifests", cdn("nowind-ui", "dist/manifests/index.json"), "Every theme manifest: colours, geometry, type roles, behaviour, motion"],
 ];
 const examples = EXAMPLES.map((e) => [e.kind, cdn("nowind-ui", `examples/${e.kind}.html`)]);
+const description = "Nowind is a plain CSS design system with theme tokens and utility classes. Link the core stylesheet and write HTML. New elements use the active theme without a build step.";
+const loadModel = "nowind.min.css contains every utility. Roles and recipes are optional packs, each with its own stylesheet. Fonts and Phosphor icons are optional. Load the lens script for .lens. Use the separate A2UI runtime to draw structured surfaces or wire scripted controls.";
+const lookup = "Find bg-accent-1-9 in classes.manifest.json. Its pack is core and its declaration reads --accent-1-9. Look up that input in tokens.registry.json. Set it in your theme and keep the utility class in the HTML.";
 const pageRecipe = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page</title>
-<link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.fonts.css")}">
 <link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.min.css")}">
-<link rel="stylesheet" href="${PHOSPHOR}/regular/style.css">
 </head>
 <body>
 <main class="flex flex-col gap-6 p-6 max-w-3xl mx-auto">
@@ -278,7 +321,8 @@ const pageRecipe = `<!DOCTYPE html>
 </html>`;
 const agents = (dir) => ({
   name: "Nowind", version: VERSION, package: NAMES[dir],
-  description: "A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. Link one stylesheet and every class exists; write markup with classes, never CSS or style=\"\". Every component, pattern and token is described as data, listed below.",
+  description,
+  lookup,
   start: cdn(dir, "llms.txt"),
   cdn: Object.fromEntries(PACKAGES.map((p) => [p.name, cdn(p.dir)])),
   load: {
@@ -291,7 +335,7 @@ const agents = (dir) => ({
     a2ui: cdn("a2ui", "dist/js/a2ui.bundle.js"),
     webmcp: cdn("a2ui", "dist/js/bridge.js"),
     kernel: cdn("a2ui", "dist/js/kernel.js"),
-    model: "One stylesheet holds every class, so there is no loader: link nowind.min.css; add a pack only when the lint names a class from it (undefined-class: \"is in the roles pack\"); add the lens script only for .lens; import the A2UI runtime only to draw A2UI surfaces or to wire scripted parts (controls).",
+    model: loadModel,
   },
   requires: [
     { host: "cdn.jsdelivr.net", for: "the stylesheets, Phosphor's icon font and the modules" },
@@ -308,25 +352,32 @@ const agents = (dir) => ({
 });
 const llms = (dir) => `# Nowind ${VERSION}
 
-> A plain-CSS design system: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours. Link one stylesheet and every class exists. Write markup with classes only: no CSS, no style="".
+> ${description}
 
 You are reading ${NAMES[dir]}. The same file is at the root of every Nowind package; agents.json beside it holds everything below as data: ${cdn(dir, "agents.json")}
 
 ## Load (pinned, no install)
 
+${loadModel}
+
 \`\`\`html
-<link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.fonts.css")}">
 <link rel="stylesheet" href="${cdn("nowind-ui", "dist/nowind.min.css")}">
-<link rel="stylesheet" href="${PHOSPHOR}/regular/style.css">
 \`\`\`
 
+- For the default fonts, add ${cdn("nowind-ui", "dist/nowind.fonts.css")}
+- For role classes, add ${cdn("nowind-ui", "dist/nowind.roles.min.css")}
+- For recipe classes, add ${cdn("nowind-ui", "dist/nowind.recipes.min.css")}
+- For regular Phosphor icons, add ${PHOSPHOR}/regular/style.css
 - Icons are \`<i class="icon ph ph-{name}"></i>\` (Phosphor). Where fonts or fetch are blocked, draw them as inline SVG: \`import { icons } from "${cdn("components", "dist/icons/index.js")}"\` and \`inlineIcons(html, icons)\` from the A2UI bundle.
-- Packs (roles, recipes) only when the lint names a class from one. The lens script only for \`.lens\`.
 - A2UI surfaces: \`import { loadCatalog, Surface } from "${cdn("a2ui", "dist/js/a2ui.bundle.js")}"\`. To let a browser agent read and change a surface through WebMCP: \`import { bridge } from "${cdn("a2ui", "dist/js/bridge.js")}"\` and \`bridge(surface)\`.
 - Edit a surface file with one-line commands, checked against the catalog, all or nothing: \`npx -p @nowind-ui/a2ui@${VERSION} nowind-surface surface.json 'add Button #send in #root label="Send"' --plan\` (\`@nowind-ui/a2ui\`; \`import { Session } from "${cdn("a2ui", "dist/js/kernel.js")}"\` in a page).
 - Hosts: cdn.jsdelivr.net; fonts.googleapis.com and fonts.gstatic.com for the fonts (link nowind.fonts.local.css to avoid them).
 
 ## Find a part
+
+${lookup}
+
+For an A2UI component, put example and all its exampleChildren (if present) in one components array.
 
 ${registries.map(([name, url, what]) => `- [${name}](${url}): ${what}`).join("\n")}
 
@@ -351,4 +402,4 @@ for (const { dir } of PACKAGES) {
   write(`packages/${dir}/llms.txt`, llms(dir));
 }
 
-console.log(`components.index.json: ${items.length} items, ${indexText.length} bytes; chooser.json; packages/components/dist (index.json, types.d.ts, icons/); packages/patterns/dist/index.json; packages/nowind-ui/examples: ${EXAMPLES.length} pages; llms.txt and agents.json in ${PACKAGES.length} packages`);
+console.log(`components.index.json: ${items.length} items, ${Buffer.byteLength(indexText)} bytes; chooser.json; packages/components/dist (index.json, types.d.ts, icons/); packages/patterns/dist/index.json; packages/nowind-ui/examples: ${EXAMPLES.length} pages; llms.txt and agents.json in ${PACKAGES.length} packages`);
