@@ -7,7 +7,7 @@
   "a2ui": {
     "name": "Banner"
   },
-  "description": "A message across the top of a page or region, on the accent's solid with its contrast text, and one link.",
+  "description": "A message across the top of a page or region, on the inverse surface (charcoal, off-white in dark), and one link.",
   "props": {
     "message": {
       "type": "string",

@@ -80,7 +80,7 @@ export function check_row(id_, label, done, files) {
 export function task(done, title, detail, action = null) {
   const mark = (done ? `<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-success-9 fg-success-contrast"><i class="icon ph-bold ph-check p-0.5"></i></span>` : `<span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border border-neutral-7" aria-hidden="true"></span>`);
   const act = (action ? `
-      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>${action}</span></button>` : "");
+      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>${action}</span></button>` : "");
   return `    <li class="flex flex-wrap items-center gap-4 py-4 border-t border-neutral-2">
       ${mark}
       <div class="grow min-w-0 flex flex-col gap-1"><span class="text-base${(done ? " line-through" : "")}">${title}</span><span class="text-sm fg-neutral-11">${detail}</span></div>${act}
@@ -145,9 +145,9 @@ ${body}
 export function providers(passkey = false) {
   const rows = [["ph-google-logo", "Google"], ["ph-apple-logo", "Apple"], ["ph-github-logo", "GitHub"], ["ph-windows-logo", "Microsoft"]];
   const rule = (t) => `<div class="flex items-center gap-4 text-sm fg-neutral-11"><span class="grow border-t border-neutral-2" aria-hidden="true"></span><span>${t}</span><span class="grow border-t border-neutral-2" aria-hidden="true"></span></div>`;
-  const btns = rows.map(([i, n]) => `    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button" aria-label="Continue with ${n}"><i class="icon ph ${i} size-8 p-1.5 -ms-px"></i><span>${n}</span></button>`).join("\n");
+  const btns = rows.map(([i, n]) => `    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button" aria-label="Continue with ${n}"><i class="icon ph ${i} size-8 p-1.5 -ms-px"></i><span>${n}</span></button>`).join("\n");
   const key = (passkey ? `
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button"><i class="icon ph ph-fingerprint size-8 p-1.5 -ms-px"></i><span>Use a passkey</span></button>` : "");
+  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button"><i class="icon ph ph-fingerprint size-8 p-1.5 -ms-px"></i><span>Use a passkey</span></button>` : "");
   return `  ${rule("Continue with")}
   <div class="grid grid-cols-2 gap-3">
 ${btns}
@@ -162,7 +162,7 @@ export function code_field(fid, label) {
 export function connection(icon, tone, name, connected) {
   const badge = (connected ? `<span class="absolute bottom-0 end-0 inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-success-9 fg-success-contrast" aria-hidden="true"><i class="icon ph-bold ph-check p-0.5"></i></span>` : "");
   const state = (connected ? `<span class="text-sm fg-success-11">Connected</span>` : `<span class="text-sm fg-neutral-11">Not connected</span>`);
-  const btn = (connected ? `<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Use</span></button>` : `<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Connect</span></button>`);
+  const btn = (connected ? `<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Use</span></button>` : `<button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Connect</span></button>`);
   return `    <li class="flex flex-wrap items-center gap-4 px-6 py-4 border-t border-neutral-2">
       <span class="relative inline-block shrink-0 pe-2 pb-2"><span class="inline-flex items-center justify-center size-8 p-0 rounded-sm ${tone}"><i class="icon ph-bold ${icon}"></i></span>${badge}</span>
       <div class="grow min-w-32 flex flex-col gap-1"><span class="text-base">${name}</span>${state}</div>
@@ -302,7 +302,7 @@ ${setting("Mentions", "When someone mentions you in a comment.", `<input type="c
 ${setting("Weekly summary", "A digest of the week's changes, on Monday mornings.", `<input type="checkbox" aria-label="Weekly summary">`)}
 ${setting("Language", "Used for emails and dates.", `<select class="select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full sm:w-fit" aria-label="Language"><option>English (UK)</option><option>Deutsch</option><option>Suomi</option></select>`)}
   <div class="flex justify-end gap-3 pt-6 border-t border-neutral-2">
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save</span></button>
   </div>
 </section>`,
@@ -362,7 +362,7 @@ ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span
     <span class="inline-flex items-center justify-center p-4 shrink-0 rounded-full bg-neutral-3 fg-neutral-11"><i class="icon ph ph-magnifying-glass-minus size-6"></i></span>
     <h3 class="text-lg font-semibold">No projects match “quarterly forcast”</h3>
     <p class="text-base fg-neutral-11 max-w-text">Check the spelling, or search all workspaces.</p>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Search all workspaces</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Search all workspaces</span></button>
   </div>
 </div>`,
         "use": ["Repeat the query in the message, so people see what they typed."],
@@ -373,7 +373,7 @@ ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span
         "components": ["card", "button"],
         "summary": "A panel of notifications, newest first: an unread one carries a dot at the end, labelled for screen readers, and one action marks them all read.",
         "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-transparent" aria-labelledby="pat-notes">
-  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Mark read</span></button></div>
+  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Mark read</span></button></div>
   <ul class="flex flex-col list-none p-0">
 ${note(true, "ph-chat-circle", "Grace replied to your comment on Q3 report", "5 minutes ago")}
 ${note(true, "ph-user-plus", "Katherine accepted your invite", "1 hour ago")}
@@ -392,7 +392,7 @@ ${note(false, "ph-check-circle", "Export finished: invoices.csv", "Yesterday")}
   <p id="pat-del-text" class="text-base fg-neutral-11">This deletes the report and its 14 comments for everyone. You can't undo this.</p>
 ${field("pat-confirm", "Type the report's name to confirm", "ph-pencil-simple", `autocomplete="off" placeholder="Q3 report"`)}
   <div class="flex justify-end gap-3">
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
     <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete report</span></button>
   </div>
 </div>`,
@@ -445,9 +445,9 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
   <div class="flex flex-wrap items-center gap-4">
     <div class="grow min-w-0 flex flex-col gap-1"><h1 class="text-2xl font-semibold tracking-tight">Q3 report</h1><span class="text-sm fg-neutral-11">Edited 2 hours ago by Ada Lovelace</span></div>
     <div class="flex items-center gap-3">
-      <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
+      <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
       <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Publish</span></button>
-      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="More actions for Q3 report"><i class="icon ph-bold ph-dots-three size-8 p-1.5 -m-px"></i></button>
+      <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="More actions for Q3 report"><i class="icon ph-bold ph-dots-three size-8 p-1.5 -m-px"></i></button>
     </div>
   </div>
 </header>`,
@@ -461,7 +461,7 @@ ${comment("AL", "accent-2", "Ada Lovelace", "Monday, 10:40", "After returns. I'v
         "html": `<div class="overflow-x-auto rounded-md bg-neutral-0 border border-transparent">
   <div class="flex flex-wrap items-center gap-2 ps-5 pe-5 py-1.5 bg-accent-1-3 border-b border-neutral-2" role="region" aria-label="Selection">
     <span class="grow text-base fg-accent-1-12 tabular-nums" role="status">2 folders selected</span>
-    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
+    <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-archive size-7 p-1 -ms-px"></i><span>Archive</span></button>
     <button class="inline-flex items-center justify-center h-7 rounded-3.5 state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer ps-0 pe-3.5"><i class="icon ph ph-trash size-7 p-1 -ms-px"></i><span>Delete</span></button>
   </div>
   <table class="w-full">

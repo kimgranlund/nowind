@@ -126,7 +126,7 @@ function dtcgErrors(root) {
   const lock = JSON.parse(readFileSync(join(root, LOCK), "utf8"));
   const gone = new Set((lock.deprecated || []).map((d) => d.token));
   const kind = new Map([...lock.inputs.map((t) => [t, "input"]), ...lock.public.map((t) => [t, "public"])].filter(([t]) => !gone.has(t)));
-  const errors = [], seen = new Set();
+  const errors = [], seen = new Set(), values = new Map();
   const visit = (node, path) => {
     for (const [k, v] of Object.entries(node)) {
       if ((k.startsWith("$") && k !== "$root") || !v || typeof v !== "object") continue;
@@ -139,11 +139,18 @@ function dtcgErrors(root) {
       if (residue) errors.push(`${DTCG}: ${name}'s value isn't resolved: it keeps ${residue[0]}. Fix: resolve it in tooling/build/tokens.mjs.`);
       if (seen.has(name)) errors.push(`${DTCG}: holds ${name} twice.`);
       seen.add(name);
+      values.set(name, v.$value);
       if (!kind.has(name)) errors.push(`${DTCG}: holds ${name}, which isn't an input or public token in ${LOCK}. Fix: node tooling/build/tokens.mjs.`);
       else if (ext.interface !== kind.get(name)) errors.push(`${DTCG}: marks ${name} ${ext.interface}, but ${LOCK} has it ${kind.get(name)}. Fix: node tooling/build/tokens.mjs.`);
     }
   };
   visit(JSON.parse(readFileSync(join(root, DTCG), "utf8")), []);
+  // A browser without corner-shape gets its own values in @supports not; they aren't the tokens'.
+  const geometry = readFileSync(join(root, "packages/core/src/theme/theme.geometry.css"), "utf8"), [main, fallback = ""] = geometry.split(/@supports not/);
+  for (const [, name] of fallback.matchAll(/(--[\w-]+):/g)) {
+    const want = Number(new RegExp(`${name}:\\s*([\\d.]+);`).exec(main)?.[1]);
+    if (values.has(name) && Number(values.get(name)) !== want) errors.push(`${DTCG}: ${name} is ${values.get(name)}, the fallback's value, not ${want}. Fix: declarations() in tooling/build/tokens.mjs skips @supports not.`);
+  }
   for (const t of kind.keys()) if (!seen.has(t)) errors.push(`${DTCG}: lacks ${t}, which ${LOCK} has. Fix: node tooling/build/tokens.mjs.`);
   return errors;
 }
@@ -214,13 +221,26 @@ export function check(root, { until } = {}) {
     if (/color-mix\(/.test(css)) errors.push(`${rel(file)}: uses color-mix(). Fix: use an alpha step (--{palette}-a1..a12).`);
   }
 
-  // 2d. A pill or a circle keeps a round corner under --corner-shape, and what a person presses takes the control face.
+  // The colours manifest names the family each palette file maps (the docs and the token descriptions print it).
+  for (const [name, p] of Object.entries(JSON.parse(readFileSync(join(root, "packages/core/src/theme/theme.colors.manifest.json"), "utf8")).palettes)) {
+    const maps = new RegExp(`--${name}-9:[^;]*--colors-([a-z]+)-9`).exec(readFileSync(join(root, "packages/core/src/theme", p.file), "utf8"))?.[1];
+    if (maps !== p.family) errors.push(`packages/core/src/theme/theme.colors.manifest.json: says ${name} is ${p.family}, but ${p.file} maps ${maps}. Fix: its family, use and contrastNote.`);
+  }
+
+  // 2d. Nowind's own corners take the theme's curve and only they do: a radius sets corner-shape: var(--corner-shape)
+  // beside it, a pill or a circle round, an inherited radius inherit; no rule on * sets it, so an author's circle stays
+  // round. What a person presses takes the control face.
   for (const name of ["reset", "defaults", "nowind"]) {
     const file = join(root, "packages/core/generated", `${name}.css`);
     if (!existsSync(file)) continue;
     const css = readFileSync(file, "utf8");
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*radius:\s*(?:9999px|50%)[^{}]*)\}/g))
       if (!/(^|[;\s])corner-shape:\s*round/.test(m[2]) && (m[2].match(/-shape:\s*round/g) ?? []).length < (m[2].match(/radius:/g) ?? []).length) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
+    for (const m of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+      const body = m[2], radius = [...body.matchAll(/(?:^|[;\s])border-(?:[a-z-]+-)?radius:\s*([^;]+)/g)].map((x) => x[1].trim()).filter((v) => !/^0(px)?$/.test(v));
+      if (radius.length && !/corner-(?:[a-z-]+-)?shape:/.test(body)) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} sets a radius without a corner-shape, so it draws a rounder corner than the rest. Fix: corner-shape: var(--corner-shape) beside it in tooling/build/utilities.mjs.`);
+      if (/^\s*:where\(\*/.test(m[1]) && /corner-shape:/.test(body)) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} sets corner-shape on every element, so an author's own circle is squared. Fix: set it beside each radius.`);
+    }
     // corner-shape doesn't inherit by itself, so a wash drawn over a control would be rounder than the control.
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*border-radius:\s*inherit[^{}]*)\}/g))
       if (!/corner-shape:\s*inherit/.test(m[2])) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} inherits its radius without corner-shape: inherit, so it draws another corner than the part it covers. Fix: add it in tooling/build/utilities.mjs.`);
@@ -372,7 +392,9 @@ export const BREAKS = [
   ["a token deprecated in the release that removes it", "packages/core/src/theme/tokens.lock.json", deprecating({ token: "--F", since: "2.0.0", use: "--G", removeIn: "2.0.0" }), "so no release warns of it"],
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
-  ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", ""), "without corner-shape: round"],
+  ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", "; corner-start-start-shape: var(--corner-shape)"), "without corner-shape: round"],
+  ["a corner without the theme's curve", "packages/core/generated/nowind.css", (s) => s.replace(/(\.rounded-md \{[^}]*); corner-shape: var\(--corner-shape\)/, "$1"), "without a corner-shape"],
+  ["a reset that squares every circle", "packages/core/generated/reset.css", (s) => s.replace("--_bw: 0px;", "--_bw: 0px; corner-shape: var(--corner-shape);"), "on every element"],
   ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
   ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],
@@ -400,6 +422,8 @@ export const BREAKS = [
   ["deprecated token removed before its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.46.0", use: "--max-w-text", removeIn: "999.0.0" })]], null, "--max-w-form is deprecated until 999.0.0, but"],
   ["control: deprecated token removed in its release", [["packages/core/src/theme/theme.geometry.css", (s) => s.replace(/\n\s*--max-w-form:[^;]*;/, "")], ["packages/core/src/theme/tokens.lock.json", deprecating({ token: "--max-w-form", since: "0.1.0", use: "--max-w-text", removeIn: "9.0.0" })], ["packages/core/package.json", (s) => s.replace(/"version": "[^"]+"/, '"version": "9.0.0"')],
     ...["packages/core/generated/nowind.tokens.json", "packages/core/dist/nowind.tokens.json"].map((f) => [f, (s) => { const j = JSON.parse(s); delete j["max-w"].form; return JSON.stringify(j, null, 2) + "\n"; }])], null, "!--max-w-form"],
+  ["DTCG token with the fallback's value", "packages/core/generated/nowind.tokens.json", (s) => s.replace(/("\$value": )1\.57\b/, "$11"), "the fallback's value"],
+  ["a palette whose manifest names another family", "packages/core/src/theme/theme.colors.manifest.json", (s) => s.replace('"family": "orange"', '"family": "blue"'), "says accent-1 is blue"],
   ["DTCG token left unresolved", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); j.spacing.$value = "calc(0.25 * var(--F))"; return JSON.stringify(j, null, 2) + "\n"; }, "--spacing's value isn't resolved"],
   ["DTCG tokens missing a lock token", "packages/core/generated/nowind.tokens.json", (s) => { const j = JSON.parse(s); delete j.spacing; return JSON.stringify(j, null, 2) + "\n"; }, "lacks --spacing, which packages/core/src/theme/tokens.lock.json has"],
   ["token registry missing a lock token", "packages/core/generated/tokens.registry.json", (s) => s.replace(/\n    \{"token":"--spacing",[^\n]*/, ""), "tokens.registry.json: lacks --spacing"],

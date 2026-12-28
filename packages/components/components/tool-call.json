@@ -62,7 +62,7 @@
       {
         "part": "summary",
         "element": "summary",
-        "class": "flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12",
+        "class": "flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer",
         "attrs": {
           "aria-label": "{name} {target}, {state}"
         },

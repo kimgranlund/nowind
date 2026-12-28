@@ -225,7 +225,7 @@ export function site_map(path) {
 <div class="flex flex-col h-full">
   <div class="flex items-center justify-between gap-4 px-6 py-2 border-b border-neutral-5">
     <div class="tier-content"><h2 id="site-map-title" class="text-lg font-semibold">Site map</h2></div>
-    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 hover:fg-neutral-12 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
+    <button type="button" commandfor="site-map" command="close" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent state bg-transparent fg-neutral-12 cursor-pointer transition-colors" aria-label="Close site map"><i class="icon ph ph-x size-8 p-1.5 -m-px"></i></button>
   </div>
   <div class="flex flex-col sm:grid sm:grid-cols-12 sm:gap-x-3 grow min-h-0 px-6">
     <div class="sm:col-span-3 min-w-0 shrink-0 overflow-x-auto scrollbar-none pt-6"><div class="tier-content flex sm:flex-col items-start gap-6 sm:gap-0" role="tablist" aria-label="Sections">${tabs}</div></div>
@@ -247,7 +247,7 @@ export function top(path) {
   let step = "";
   if (cur) {
     i = ORDER.indexOf(path);
-    arrow = "inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 hover:fg-neutral-12 transition-colors";
+    arrow = "inline-flex items-center justify-center size-8 p-0 rounded-sm state border border-transparent bg-neutral-4 no-underline fg-neutral-12 transition-colors";
     prev_a = (i > 0 ? `<a href="${rel(ORDER[i - 1], path)}" class="${arrow}" aria-label="Previous: ${(TITLES[ORDER[i - 1]] ?? LABELS[ORDER[i - 1]])}"><i class="icon ph ph-arrow-left"></i></a>` : "");
     next_a = (i < ORDER.length - 1 ? `<a href="${rel(ORDER[i + 1], path)}" class="${arrow}" aria-label="Next: ${(TITLES[ORDER[i + 1]] ?? LABELS[ORDER[i + 1]])}"><i class="icon ph ph-arrow-right"></i></a>` : "");
     step = `<span class="hidden sm:flex items-center gap-1">${prev_a}${next_a}</span>`;
@@ -684,7 +684,7 @@ export function docs_home() {
         ["patterns-index.html", "ph-stack", "Patterns", "Tasks put together from the components: sign in, settings, filtering, confirming."],
         ["blocks-index.html", "ph-layout", "Blocks", "Whole sections of a page: heroes, headers, footers, app shells and dashboards."],
     ];
-  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
+  const cards = entries.map(([h, i, t, d]) => `            <a href="${h}" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
               <i class="icon ph ${i} fg-accent-1-11"></i>
               <span class="text-base font-semibold">${t}</span>
               <span class="text-base fg-neutral-11">${d}</span>
@@ -766,7 +766,7 @@ ${cols}
         section("purpose", "Purpose", p("A documentation reader is looking for one thing and wants to find it fast. These templates keep every part in the same place on every page, so after one visit the reader stops looking at the frame and reads the content.")),
         section("frame", "The frame", frame_diagram, p("An inverse band with the four sections, then a bar under a heavy rule with the site map, search and the next page, then the page as a stack of blocks. The band and the bar stick together; the page scrolls under them. Below 768px the sections are reached through the site map.")),
         section("grid", "The grid", grid_strip, p("Twelve columns, spaced by <code>gap-grid</code> and held off the edge by <code>px-grid</code>. Every block puts its label in three columns and its content in nine; below 768px the two stack. Prose inside a block stops at <code>max-w-text</code>.")),
-        section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("One family carries everything: Inter for text, Inter Tight for display and headings, IBM Plex Mono for code and kickers. Nowind has no serif, so these pages have none.")),
+        section("type", "Type scale", p("Four sizes, far apart. Weight separates roles that share a size."), table(["Sample", "Size and use", "Classes"], type_rows.map(([smp, size, cls, tok, use]) => [smp, `${size}<br><span class="text-sm fg-neutral-11">${use}, ${tok}</span>`, cls])), p("One family carries everything: Inter for text, Inter Tight for display and headings, Paper Mono for controls, code and kickers. Nowind has no serif, so these pages have none.")),
         section("colour", "Colour and form", ul([
                 "Neutral roles for everything: <code>bg</code>, <code>bg-strong</code>, <code>fg</code>, <code>fg-weak</code>, <code>border-weak</code>.",
                 "One accent, <code>accent-1</code>, for links, the current page, the primary button, entry icons and the Latest release badge.",
@@ -968,7 +968,7 @@ ${rows_html.join("\n")}
           <input id="class-filter" type="search" placeholder="Filter by class or declaration" aria-label="Filter classes" class="grow min-w-0 h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base font-medium transition-colors">
           <span id="class-count" data-all="${total} classes" aria-live="polite" class="text-sm fg-neutral-11 whitespace-nowrap">${total} classes</span>
         </div>`;
-  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
+  const cards = toc_items.map((x, i) => [x, cats[i]]).map(([[sid, title], [_, rows]]) => `            <a href="#${sid}" class="flex items-baseline justify-between gap-3 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
               <span class="text-base font-semibold">${title}</span><span class="text-sm fg-neutral-11 whitespace-nowrap">${rows.length}</span>
             </a>`).join("\n");
   const groups = section("groups", "Groups", `<nav aria-label="Class groups" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1129,7 +1129,7 @@ function _material_card(m) {
     <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="name@example.com" aria-label="Email">
     <div class="flex flex-wrap gap-3">
       <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>Invite</span></button>
-      <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-neutral-12 fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
+      <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state fg-neutral-12 text-base font-medium cursor-pointer"><span>Later</span></button>
     </div>
   </div>`;
 }
@@ -1143,7 +1143,7 @@ export const MATERIAL_DEMOS = {
   <input class="relief-field h-8 px-4 rounded-sm border bg-neutral-1 text-base font-medium w-full" placeholder="relief-field: cut into the ground" aria-label="Field">
   <div class="flex flex-wrap gap-3">
     <button class="relief-raised-solid inline-flex items-center h-8 px-4 rounded-sm border border-transparent bg-neutral-12 state fg-neutral-1 text-base font-medium cursor-pointer"><span>relief-raised-solid</span></button>
-    <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state hover:fg-neutral-12 fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
+    <button class="relief-raised inline-flex items-center h-8 px-4 rounded-sm border bg-neutral-3 state fg-neutral-12 text-base font-medium cursor-pointer"><span>relief-raised</span></button>
   </div>
   <div class="relief-recessed flex flex-wrap items-center gap-1 p-inset rounded-sm border border-transparent bg-neutral-2">
     <span class="relief-raised inline-flex items-center h-6 px-2.5 rounded-xs border bg-neutral-1 fg-neutral-12 text-sm"><span>relief-recessed: a tray</span></span>
@@ -1376,7 +1376,7 @@ export function states_page() {
 const _FIELD = "flex items-center h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
 const _INPUT = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12";
 const _SELECT = "select-base h-8 ps-4 pe-0 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base";
-const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer";
+const _BUTTON = "inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer";
 const _ZONES = "<option>Europe/Helsinki</option><option>Europe/London</option><option>America/New_York</option>";
 export const LAYOUT_DEMOS = {
     "stacked": `<div class="flex flex-col gap-6 max-w-form">
@@ -1537,7 +1537,7 @@ export function kind_index(items, prefix, name, intro) {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(items.map((x) => x["group"]))]) {
-    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
+    cards = items.filter((x) => x["group"] === g).map((x) => `            <a href="${prefix}-${x["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${x["icon"]} fg-accent-1-11"></i><span>${x["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${x["summary"]}</span>
             </a>`).join("\n");
@@ -1567,7 +1567,7 @@ export function components_index() {
   let cards, sid;
   const groups = [];
   for (const g of [...new Set(COMPONENTS.map((c) => c["group"]))]) {
-    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 hover:fg-neutral-12 no-underline fg-neutral-12 transition-colors">
+    cards = COMPONENTS.filter((c) => c["group"] === g).map((c) => `            <a href="c-${c["slug"]}.html" class="flex flex-col gap-1 min-w-0 p-6 rounded-md border border-neutral-3 state hover:border-neutral-7 no-underline fg-neutral-12 transition-colors">
               <span class="inline-flex items-center gap-1 text-base font-semibold"><i class="icon ph ${c["icon"]} fg-accent-1-11"></i><span>${c["name"]}</span></span>
               <span class="text-sm fg-neutral-11 break-words">${c["summary"]}</span>
             </a>`).join("\n");

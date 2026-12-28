@@ -16,47 +16,47 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 export const BTN = "inline-flex items-center justify-center h-8 px-4 rounded-sm";
 export const BTN_PRIMARY = `${BTN} state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer`;
 export const TEXT_TRIGGER = "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer";
-export const BTN_SECONDARY = `${BTN} state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer`;
+export const BTN_SECONDARY = `${BTN} state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer`;
 export const FIELD = "h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 invalid:border-danger-7 bg-neutral-a2 text-base w-full";
 export const BOX = "flex items-center gap-1 h-8 px-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition";
 export const BARE = "grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12";
 export const KBD = "inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 bg-neutral-2 fg-neutral-11 text-sm font-mono";
-export const NESTED_SELECT = "select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 fg-neutral-12 text-base cursor-pointer";
+export const NESTED_SELECT = "select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 fg-neutral-12 text-base cursor-pointer";
 export const NESTED_ICON = "inline-flex items-center justify-center size-6 p-0 rounded-xs state border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer";
 export const CARD = "p-6 rounded-md bg-neutral-1 border border-neutral-6";
-export const MENU_ITEM = "flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1";
+export const MENU_ITEM = "flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1";
 
-export const CALENDAR_DAYS = `    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="1 March 2027"><span>1</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="2 March 2027"><span>2</span></button>
+export const CALENDAR_DAYS = `    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="1 March 2027"><span>1</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="2 March 2027"><span>2</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-accent-1-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer font-semibold" aria-pressed="false" aria-current="date" aria-label="3 March 2027"><span>3</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="4 March 2027"><span>4</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="true" aria-label="5 March 2027"><span>5</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="6 March 2027"><span>6</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="7 March 2027"><span>7</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="8 March 2027"><span>8</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="9 March 2027"><span>9</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="10 March 2027"><span>10</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="11 March 2027"><span>11</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="12 March 2027"><span>12</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="13 March 2027"><span>13</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="14 March 2027"><span>14</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="15 March 2027"><span>15</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="16 March 2027"><span>16</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="17 March 2027"><span>17</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="18 March 2027"><span>18</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="19 March 2027"><span>19</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="20 March 2027"><span>20</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="21 March 2027"><span>21</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="22 March 2027"><span>22</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="23 March 2027"><span>23</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="24 March 2027"><span>24</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="25 March 2027"><span>25</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="26 March 2027"><span>26</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="27 March 2027"><span>27</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="28 March 2027"><span>28</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="29 March 2027"><span>29</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="30 March 2027"><span>30</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="31 March 2027"><span>31</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="4 March 2027"><span>4</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="true" aria-label="5 March 2027"><span>5</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="6 March 2027"><span>6</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="7 March 2027"><span>7</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="8 March 2027"><span>8</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="9 March 2027"><span>9</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="10 March 2027"><span>10</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="11 March 2027"><span>11</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="12 March 2027"><span>12</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="13 March 2027"><span>13</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="14 March 2027"><span>14</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="15 March 2027"><span>15</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="16 March 2027"><span>16</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="17 March 2027"><span>17</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="18 March 2027"><span>18</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="19 March 2027"><span>19</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="20 March 2027"><span>20</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="21 March 2027"><span>21</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="22 March 2027"><span>22</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="23 March 2027"><span>23</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="24 March 2027"><span>24</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="25 March 2027"><span>25</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="26 March 2027"><span>26</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="27 March 2027"><span>27</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="28 March 2027"><span>28</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="29 March 2027"><span>29</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="30 March 2027"><span>30</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-12 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer" aria-pressed="false" aria-label="31 March 2027"><span>31</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="1 April 2027"><span>1</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="2 April 2027"><span>2</span></button>
     <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent pressed:bg-neutral-12 fg-neutral-8 pressed:fg-neutral-1 text-base tabular-nums cursor-pointer hover:fg-neutral-12" aria-pressed="false" aria-label="3 April 2027"><span>3</span></button>
@@ -121,7 +121,7 @@ export function trace_step(status, label, { note = "", detail = "", open_ = fals
   return `  <li class="relative">
     <div class="absolute top-0 bottom-0 start-0 min-w-8 flex flex-col items-center" aria-hidden="true"><span class="flex flex-col items-center h-8">${seg(!first, rule(prev))}<span class="size-6 p-0 shrink-0"></span>${seg(!last, after)}</span>${seg(!last, after)}</div>
     <details class="group"${(open_ ? " open" : "")}>
-      <summary class="relative flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="${label}, ${(words[status] || "done")}"><span class="icon size-8 p-1.5 -ms-px -me-1" aria-hidden="true"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full ${tone}"><i class="icon ph-bold ${icon}${spin} p-0.5"></i></span></span><span class="grow min-w-0">${label}</span><span class="text-sm ${ink} tabular-nums whitespace-nowrap">${words[status]}</span><i class="icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>${body}
+      <summary class="relative flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="${label}, ${(words[status] || "done")}"><span class="icon size-8 p-1.5 -ms-px -me-1" aria-hidden="true"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full ${tone}"><i class="icon ph-bold ${icon}${spin} p-0.5"></i></span></span><span class="grow min-w-0">${label}</span><span class="text-sm ${ink} tabular-nums whitespace-nowrap">${words[status]}</span><i class="icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>${body}
     </details>
   </li>`;
 }
@@ -143,7 +143,7 @@ export function trace_rolled(summary, time, steps, open_ = false) {
   return [
         `<div class="flex flex-col">`,
         `<details class="group"${(open_ ? " open" : "")}>`,
-        `  <summary class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="${summary}, ${time}"><span class="icon size-8 p-1.5 -ms-px -me-1" aria-hidden="true"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-success-3 fg-success-11"><i class="icon ph-bold ph-check p-0.5"></i></span></span><span class="grow min-w-0 truncate">${summary}</span><span class="text-sm tabular-nums whitespace-nowrap fg-neutral-11">${time}</span><i class="icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>`,
+        `  <summary class="flex items-center gap-1 h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer" aria-label="${summary}, ${time}"><span class="icon size-8 p-1.5 -ms-px -me-1" aria-hidden="true"><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-success-3 fg-success-11"><i class="icon ph-bold ph-check p-0.5"></i></span></span><span class="grow min-w-0 truncate">${summary}</span><span class="text-sm tabular-nums whitespace-nowrap fg-neutral-11">${time}</span><i class="icon ph-bold ph-caret-right fg-neutral-11 transition group-open:rotate-90 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>`,
         `<ol class="flex flex-col list-none ps-0 pe-0 pb-0 pt-1" role="list" aria-label="Agent trace">`,
         ...steps,
         "</ol>",
@@ -237,8 +237,8 @@ export function composer({ running = false, context = true, ident = "doc-compose
     <div id="${ident}-models" popover class="anchor-bottom-end w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <span class="block ps-4 pe-4 pt-3 pb-1 text-sm fg-neutral-11" id="${ident}-models-head">Model</span>
       <div class="flex flex-col gap-inset" role="listbox" aria-labelledby="${ident}-models-head">
-        <button class="flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" type="button" role="option" data-value="Balanced model" aria-selected="true"><span>Balanced model</span><i class="icon ph ph-check size-8 p-1.5 -me-px" data-check aria-hidden="true"></i></button>
-        <button class="flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" type="button" role="option" data-value="Fast model" aria-selected="false"><span>Fast model</span><i class="icon ph ph-check invisible size-8 p-1.5 -me-px" data-check aria-hidden="true"></i></button>
+        <button class="flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer selected:bg-neutral-12 selected:fg-neutral-1" type="button" role="option" data-value="Balanced model" aria-selected="true"><span>Balanced model</span><i class="icon ph ph-check size-8 p-1.5 -me-px" data-check aria-hidden="true"></i></button>
+        <button class="flex items-center justify-between h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer selected:bg-neutral-12 selected:fg-neutral-1" type="button" role="option" data-value="Fast model" aria-selected="false"><span>Fast model</span><i class="icon ph ph-check invisible size-8 p-1.5 -me-px" data-check aria-hidden="true"></i></button>
       </div>
     </div>
     ${end}
@@ -297,8 +297,8 @@ export const COMPONENTS = [
         "summary": "Starts an action. One control height tall by default, with a small and a large size beside it. Plain numeric classes set the default: <code>h-8 px-4 rounded-sm</code>. An icon is a square cell as tall as the button (<code>size-8</code>), so the side it sits on has no padding (<code>ps-0</code>) and there is no gap: its padding step picks the glyph (<code>p-1.5</code>, 20px at a 16px base).",
         "html": `<div class="flex flex-wrap items-center gap-4">
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Save changes</span></button>
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Cancel</span></button>
+  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
   <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete</span></button>
 </div>`,
         "examples": [
@@ -306,7 +306,7 @@ export const COMPONENTS = [
              "summary": "<code>tone: accent</code> (the recipe <code>btn-accent</code>) is the main action in the accent's solid, in place of the charcoal primary. Use it where the page has one thing to do, such as signing up; one per view, like the primary.",
              "html": `<div class="flex flex-wrap items-center gap-4">
   <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-accent-1-9 fg-accent-1-contrast text-base font-medium cursor-pointer"><span>Start free</span></button>
-  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>See the plans</span></button>
+  <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><span>See the plans</span></button>
 </div>`},
         ],
         "use": ["One primary button per view, for the action most people take.", "Wrap the label in a <code>&lt;span&gt;</code>, and put the icon in its own <code>&lt;i&gt;</code> beside it."],
@@ -316,15 +316,15 @@ export const COMPONENTS = [
         "slug": "icon-button", "since": "0.6.0", "name": "Icon button", "icon": "ph-plus-circle", "group": "Actions",
         "summary": "A button with only an icon. <code>size-8 p-0</code> makes it square and the same height as a text button; <code>size-7 p-0 rounded-3.5</code> and <code>size-9 p-0 rounded-4.5</code> are the small and large sizes (28 and 36px at a 16px base), and <code>size-6</code> is the small size for inside a toolbar or field.",
         "html": `<div class="flex items-center gap-4">
-  <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px"></i></button>
+  <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Settings"><i class="icon ph ph-gear size-8 p-1.5 -m-px"></i></button>
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent bg-neutral-12 fg-neutral-1 cursor-pointer" aria-label="Add"><i class="icon ph-bold ph-plus size-8 p-1.5 -m-px"></i></button>
 </div>`,
         "examples": [
             {"id": "toolbar", "label": "In a toolbar",
              "summary": "The toolbar is built like the segmented control: <code>h-8 rounded-sm border-2 border-transparent</code>, a 2px inset, with <code>h-full rounded-inner</code> items (<code>aspect-square</code> for an icon) that touch, and a divider between groups. On its own, beside full-size buttons, it looks undersized and square.",
              "html": `<div class="inline-flex h-8 rounded-sm border-2 border-transparent bg-neutral-a2" role="toolbar" aria-label="Table tools">
-  <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><i class="icon ph-bold ph-funnel p-0.5"></i><span>Filter</span></button>
-  <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><i class="icon ph-bold ph-sort-ascending p-0.5"></i><span>Sort</span></button>
+  <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph-bold ph-funnel p-0.5"></i><span>Filter</span></button>
+  <button class="inline-flex items-center h-full ps-1 pe-3.5 gap-0.5 rounded-inner state border-0 bg-transparent fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph-bold ph-sort-ascending p-0.5"></i><span>Sort</span></button>
   <span class="mx-1 my-2 border-s border-neutral-2" aria-hidden="true"></span>
   <button class="inline-flex items-center justify-center h-full aspect-square p-0 rounded-inner state border-0 bg-transparent fg-neutral-11 cursor-pointer hover:fg-neutral-12" aria-label="Close"><i class="icon ph-bold ph-x p-0.5"></i></button>
 </div>`},
@@ -340,8 +340,8 @@ export const COMPONENTS = [
     <button class="inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 disabled:fg-neutral-11 text-base cursor-pointer" type="button" popovertarget="doc-text-trigger" aria-haspopup="listbox"><span class="font-medium">Last edited</span><i class="icon ph ph-caret-down transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></button>
     <div id="doc-text-trigger" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
-        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
-        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><span class="grow">Name</span></a>
+        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><span class="grow">Last edited</span></a>
+        <a href="#" class="flex items-center h-8 px-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><span class="grow">Name</span></a>
       </div>
     </div>
   </div>
@@ -437,12 +437,12 @@ export const COMPONENTS = [
         "html": `<div class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
   <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
   <span class="text-base fg-neutral-1">Changes saved</span>
-  <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button>
+  <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer"><span>Undo</span></button>
 </div>`,
         "examples": [
             {"id": "timed", "label": "One that closes by itself",
              "summary": "Toasts gather in a corner, newest at the bottom, each with a close button. This script gives each its time (6 seconds) and stops the clock while the pointer or the focus is on any of them; Escape closes the newest. In a surface the A2UI runtime keeps the time of a toast with <code>seconds</code> the same way; the corner and Escape are the page's.",
-             "html": `<button type="button" id="copy-link" class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Copy link</span></button>
+             "html": `<button type="button" id="copy-link" class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Copy link</span></button>
 <ol id="toasts" role="list" aria-label="Notifications" class="fixed bottom-4 end-4 z-50 flex flex-col items-end gap-2 m-0 p-0 list-none"></ol>
 <template id="toast">
   <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
@@ -473,7 +473,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="alert">
       <i class="icon ph ph-x-circle fg-danger-9 size-6"></i>
       <span class="text-base fg-neutral-1">Upload failed</span>
-      <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Retry</span></button>
+      <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer"><span>Retry</span></button>
     </li>
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
       <i class="icon ph ph-info fg-info-9 size-6"></i>
@@ -482,7 +482,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <li class="flex items-center gap-3 p-3 w-fit rounded-md bg-neutral-12 fg-neutral-1 shadow-lg" role="status">
       <i class="icon ph ph-check-circle fg-success-9 size-6"></i>
       <span class="text-base fg-neutral-1">Changes saved</span>
-      <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button>
+      <button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer"><span>Undo</span></button>
     </li>
 </ol>`},
             {"id": "detail", "label": "Title, detail and action",
@@ -493,7 +493,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <div class="grow min-w-0 flex flex-col gap-1">
       <span class="text-lg font-medium fg-neutral-1">Invite sent</span>
       <span class="text-sm fg-neutral-8">grace@example.com can now join the workspace.</span>
-      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Undo</span></button></div>
+      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer"><span>Undo</span></button></div>
     </div>
     <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-neutral-12" aria-label="Dismiss"><i class="icon ph-bold ph-x p-0.5"></i></button>
   </div>
@@ -502,7 +502,7 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <div class="grow min-w-0 flex flex-col gap-1">
       <span class="text-lg font-medium fg-neutral-1">Upload failed</span>
       <span class="text-sm fg-neutral-8">report.pdf is over the 10 MB limit.</span>
-      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Retry</span></button></div>
+      <div class="flex gap-1 pt-1"><button class="inline-flex items-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 text-base font-medium cursor-pointer"><span>Retry</span></button></div>
     </div>
     <button class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-inner state border-0 bg-transparent fg-neutral-8 cursor-pointer hover:fg-neutral-12" aria-label="Dismiss"><i class="icon ph-bold ph-x p-0.5"></i></button>
   </div>
@@ -569,13 +569,13 @@ document.getElementById("copy-link").onclick = () => toast("Link copied");
     <div class="flex items-center gap-1 h-8 ps-4 pe-1 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
       <span class="fg-neutral-8" aria-hidden="true">$</span>
       <input id="doc-amount" type="text" inputmode="decimal" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" placeholder="0.00">
-      <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 fg-neutral-12 text-base cursor-pointer" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
+      <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 fg-neutral-12 text-base cursor-pointer" aria-label="Currency"><option>USD</option><option>EUR</option><option>GBP</option></select>
     </div>
   </div>
   <div class="flex flex-col gap-2">
     <label for="doc-phone" class="text-sm font-semibold">Phone <span class="fg-neutral-11">· leading select</span></label>
     <div class="flex items-center gap-1 h-8 ps-1 pe-4 rounded-sm border border-transparent hover:border-neutral-7 focus-within:border-accent-1-8 has-invalid:border-danger-7 bg-neutral-a2 text-base cursor-text transition">
-      <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 fg-neutral-12 text-base cursor-pointer" aria-label="Country code"><option>US +1</option><option>FI +358</option><option>GB +44</option></select>
+      <select class="select-base w-fit shrink-0 h-6 ps-2.5 pe-0 rounded-xs border border-transparent bg-transparent hover:bg-neutral-4 active:bg-neutral-5 fg-neutral-12 text-base cursor-pointer" aria-label="Country code"><option>US +1</option><option>FI +358</option><option>GB +44</option></select>
       <input id="doc-phone" type="tel" class="grow min-w-0 h-full p-0 border-0 bg-transparent fg-neutral-12 tabular-nums" autocomplete="tel-national" placeholder="Phone number">
     </div>
   </div>
@@ -789,7 +789,7 @@ ${drawn("password-field", "error")}
     <h3 class="text-lg font-semibold">Designing with fluid type</h3>
     <p class="text-base fg-neutral-11">Sizes that grow with the screen, without a single media query.</p>
   </div>
-  <div class="flex gap-4"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Read</span></button></div>
+  <div class="flex gap-4"><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Read</span></button></div>
 </article>`,
         "use": ["<code>p-6</code> for padding, the same on every card.", "Space by relation: <code>space-y-1</code> between the lines of one text group (kicker, title, body), <code>space-y-4</code> between groups (the text and the actions)."],
         "avoid": ["Cards inside cards; use a divider or a subtle background instead."],
@@ -844,11 +844,11 @@ ${drawn("password-field", "error")}
         "slug": "menu", "since": "0.6.0", "name": "Popover menu", "icon": "ph-list", "group": "Overlays",
         "summary": "A menu that opens with <code>popovertarget</code> and sits against its button with <code>anchor-bottom</code>. No script.",
         "html": `<div class="group inline-block">
-<button class="inline-flex items-center justify-center h-8 ps-0 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer gap-1" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending size-8 p-1.5 -ms-px -me-1"></i><span>Sort</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></button>
+<button class="inline-flex items-center justify-center h-8 ps-0 pe-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer gap-1" popovertarget="doc-sort"><i class="icon ph ph-sort-ascending size-8 p-1.5 -ms-px -me-1"></i><span>Sort</span><i class="icon ph ph-caret-down transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></button>
 <div id="doc-sort" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
   <div class="flex flex-col gap-inset" role="listbox" aria-label="Sort by">
-    <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><i class="icon ph ph-clock size-8 p-1.5 -ms-px"></i><span class="grow">Last edited</span></a>
-    <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><i class="icon ph ph-text-aa size-8 p-1.5 -ms-px"></i><span class="grow">Name</span></a>
+    <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="true"><i class="icon ph ph-clock size-8 p-1.5 -ms-px"></i><span class="grow">Last edited</span></a>
+    <a href="#" class="flex items-center h-8 ps-0 pe-4 border border-transparent rounded-sm no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1" role="option" aria-selected="false"><i class="icon ph ph-text-aa size-8 p-1.5 -ms-px"></i><span class="grow">Name</span></a>
   </div>
 </div>
 </div>`,
@@ -858,13 +858,13 @@ ${drawn("password-field", "error")}
     {
         "slug": "dialog", "since": "0.6.0", "name": "Dialog", "icon": "ph-app-window", "group": "Overlays",
         "summary": "A modal <code>&lt;dialog&gt;</code> opened with the <code>command</code> attribute; the reset dims the page behind it.",
-        "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-dialog" command="show-modal"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete project…</span></button>
+        "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-dialog" command="show-modal"><i class="icon ph ph-trash size-8 p-1.5 -ms-px"></i><span>Delete project…</span></button>
 <dialog id="doc-dialog" class="m-auto p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-dialog-title">
   <div class="flex flex-col gap-6">
     <h3 id="doc-dialog-title" class="text-lg font-semibold">Delete project?</h3>
     <p class="text-base fg-neutral-11">This removes the project for everyone. You can't undo this.</p>
     <div class="flex justify-end gap-3">
-      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-dialog" command="close"><span>Cancel</span></button>
+      <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-dialog" command="close"><span>Cancel</span></button>
       <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-danger-9 fg-danger-contrast text-base font-medium cursor-pointer" commandfor="doc-dialog" command="close"><span>Delete</span></button>
     </div>
   </div>
@@ -902,7 +902,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "avatar", "since": "0.6.0", "name": "Avatar and group", "icon": "ph-user-circle", "group": "Data display",
-        "summary": "Initials on an accent solid, one control height square; a group overlaps them.",
+        "summary": "Initials on a solid, charcoal or an accent, one control height square; a group overlaps them.",
         "html": `<div class="flex items-center">
   <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-neutral-12 fg-neutral-1 text-sm font-medium leading-none">AL</span>
   <span class="relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 bg-accent-2-9 fg-accent-2-contrast text-sm font-medium -ms-2 leading-none">GH</span>
@@ -994,7 +994,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "slug": "tooltip", "since": "0.8.0", "name": "Tooltip", "icon": "ph-chat-centered-text", "group": "Overlays",
         "summary": "A hint that shows when its trigger is hovered or focused. The wrapper is a <code>group</code>; the hint uses <code>group-hover:</code> and <code>group-focus-within:</code>. No script.",
         "html": `<span class="group relative inline-block">
-  <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Copy link" aria-describedby="doc-tip"><i class="icon ph ph-link size-8 p-1.5 -m-px"></i></button>
+  <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Copy link" aria-describedby="doc-tip"><i class="icon ph ph-link size-8 p-1.5 -m-px"></i></button>
   <span id="doc-tip" role="tooltip" class="absolute top-full start-0 z-20 mt-1 px-3 py-1 rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">Copy link</span>
 </span>`,
         "examples": [
@@ -1002,19 +1002,19 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
              "summary": "Above, below, start and end. The wrapper is a flex box that centres its children, and the tip is absolute on one axis only (<code>bottom-full</code>, <code>top-full</code>, <code>end-full</code>, <code>start-full</code>), so on the other axis it keeps its centred static position: centred on its trigger without a script.",
              "html": `<div class="flex flex-wrap items-center justify-center gap-24 py-12">
   <span class="group relative inline-flex items-center justify-center">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Above" aria-describedby="doc-tip-top"><i class="icon ph ph-arrow-up size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Above" aria-describedby="doc-tip-top"><i class="icon ph ph-arrow-up size-8 p-1.5 -m-px"></i></button>
     <span id="doc-tip-top" role="tooltip" class="absolute bottom-full mb-1 z-20 px-3 py-1 rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">Above</span>
   </span>
   <span class="group relative inline-flex items-center justify-center">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Below" aria-describedby="doc-tip-bottom"><i class="icon ph ph-arrow-down size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Below" aria-describedby="doc-tip-bottom"><i class="icon ph ph-arrow-down size-8 p-1.5 -m-px"></i></button>
     <span id="doc-tip-bottom" role="tooltip" class="absolute top-full mt-1 z-20 px-3 py-1 rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">Below</span>
   </span>
   <span class="group relative inline-flex items-center justify-center">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Start" aria-describedby="doc-tip-start"><i class="icon ph ph-arrow-left size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Start" aria-describedby="doc-tip-start"><i class="icon ph ph-arrow-left size-8 p-1.5 -m-px"></i></button>
     <span id="doc-tip-start" role="tooltip" class="absolute end-full me-1 z-20 px-3 py-1 rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">Start</span>
   </span>
   <span class="group relative inline-flex items-center justify-center">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="End" aria-describedby="doc-tip-end"><i class="icon ph ph-arrow-right size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="End" aria-describedby="doc-tip-end"><i class="icon ph ph-arrow-right size-8 p-1.5 -m-px"></i></button>
     <span id="doc-tip-end" role="tooltip" class="absolute start-full ms-1 z-20 px-3 py-1 rounded-xs bg-neutral-12 fg-neutral-1 text-sm whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity">End</span>
   </span>
 </div>`},
@@ -1101,7 +1101,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "slider", "since": "0.20.0", "name": "Slider", "icon": "ph-sliders-horizontal", "group": "Forms",
-        "summary": "A native range input, themed by the reset: track, fill and thumb in the accent. Its value prints beside the label in tabular figures.",
+        "summary": "A native range input, themed by the reset: a grey track, with the fill and thumb in charcoal (off-white in dark). Its value prints beside the label in tabular figures.",
         "html": `<div class="flex flex-col gap-6 max-w-form">
   <div class="flex flex-col gap-2">
     <div class="flex justify-between text-sm font-medium"><label for="doc-volume">Volume</label><span class="fg-neutral-11 tabular-nums">60%</span></div>
@@ -1179,10 +1179,10 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "summary": `A column of links at the control height, each an icon and a label. <code>aria-current="page"</code> marks where you are, and <code>current:</code> paints it.`,
         "html": `<nav aria-label="Workspace" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-  <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
-  <a href="#" aria-current="false" class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Inbox</span><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
+  <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
+  <a href="#" aria-current="false" class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Inbox</span><span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
 </nav>`,
         "use": ["In an app shell, <code>w-sidebar</code> gives it the shell's sidebar width.", "A count sits at the end of its row, in a small round marker."],
         "avoid": ["More than about eight links without a heading between groups."],
@@ -1191,44 +1191,44 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
              "summary": "A heading names each group, and an <code>&lt;hr&gt;</code> (<code>border-t border-neutral-6</code>, spaced by the list's own gap) sets a last group apart without one.",
              "html": `<nav aria-label="Workspace, grouped" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-  <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Inbox</span></a>
+  <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Inbox</span></a>
   <hr class="border-0 border-t border-neutral-2">
   <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Library</span>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-text size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Documents</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Projects</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-text size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Documents</span></a>
   <hr class="border-0 border-t border-neutral-2">
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
 </nav>`},
             {"id": "nested", "label": "Expanding groups",
              "summary": "A <code>&lt;details&gt;</code> per group: its summary is a row at the control height with a caret that turns when it opens, and its links sit under a start rule, one step in. Open the group that holds the current page.",
              "html": `<nav aria-label="Workspace, nested" class="flex flex-col gap-1 w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Home</span></a>
   <details class="group" open>
-    <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 hover:fg-neutral-12 gap-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Projects</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
+    <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 gap-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Projects</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
     <div class="flex flex-col gap-1 mt-1 ms-6 ps-1 border-s border-neutral-2">
-      <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Nowind</span></a>
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Massimo</span></a>
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Archive</span></a>
+      <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Nowind</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Massimo</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Archive</span></a>
     </div>
   </details>
   <details class="group">
-    <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 hover:fg-neutral-12 gap-1"><i class="icon ph ph-users size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Team</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
+    <summary class="flex items-center h-8 ps-0 pe-0 rounded-sm state border border-transparent list-none cursor-pointer text-base fg-neutral-12 gap-1"><i class="icon ph ph-users size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Team</span><i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 size-8 p-2 -me-px -ms-1" aria-hidden="true"></i></summary>
     <div class="flex flex-col gap-1 mt-1 ms-6 ps-1 border-s border-neutral-2">
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Members</span></a>
-      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Roles</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Members</span></a>
+      <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span class="grow">Roles</span></a>
     </div>
   </details>
-  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
+  <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">Settings</span></a>
 </nav>`},
             {"id": "rail", "label": "Rail",
              "summary": "Icons only, as <code>size-8</code> squares, for a collapsed sidebar. Each link keeps its name in <code>aria-label</code> and <code>title</code>.",
              "html": `<nav aria-label="Workspace, rail" class="flex flex-col w-fit gap-1 p-inset rounded-md bg-neutral-1 border border-transparent">
-  <a href="#" aria-current="page" aria-label="Home" title="Home" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -m-px"></i></a>
-  <a href="#" aria-current="false" aria-label="Inbox" title="Inbox" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -m-px"></i></a>
-  <a href="#" aria-current="false" aria-label="Projects" title="Projects" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -m-px"></i></a>
+  <a href="#" aria-current="page" aria-label="Home" title="Home" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-house size-8 p-1.5 -m-px"></i></a>
+  <a href="#" aria-current="false" aria-label="Inbox" title="Inbox" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-tray size-8 p-1.5 -m-px"></i></a>
+  <a href="#" aria-current="false" aria-label="Projects" title="Projects" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-folder-simple size-8 p-1.5 -m-px"></i></a>
   <hr class="border-0 border-t border-neutral-2">
-  <a href="#" aria-current="false" aria-label="Settings" title="Settings" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -m-px"></i></a>
+  <a href="#" aria-current="false" aria-label="Settings" title="Settings" class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-gear-six size-8 p-1.5 -m-px"></i></a>
 </nav>`},
         ],
     },
@@ -1238,12 +1238,12 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "html": `<div class="@container">
 <header class="flex items-center gap-3 px-3 py-3 bg-neutral-1 border-b border-neutral-2">
   <div class="@lg:hidden">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-neutral-12" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer" popovertarget="doc-nav-menu" aria-label="Menu"><i class="icon ph ph-list size-8 p-1.5 -m-px"></i></button>
     <div id="doc-nav-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
       <nav aria-label="Main" class="flex flex-col">
-        <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Projects</span></a>
-        <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Reports</span></a>
-        <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><span>Team</span></a>
+        <a href="#" aria-current="page" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span>Projects</span></a>
+        <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span>Reports</span></a>
+        <a href="#" aria-current="false" class="flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><span>Team</span></a>
       </nav>
     </div>
   </div>
@@ -1277,7 +1277,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "drawer", "since": "0.20.0", "name": "Drawer", "icon": "ph-sidebar", "group": "Overlays",
         "summary": "A modal <code>&lt;dialog&gt;</code> that sits against the end edge, opened with <code>command</code>. For filters and settings that work on the page behind it.",
-        "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="show-modal"><i class="icon ph ph-funnel size-8 p-1.5 -ms-px"></i><span>Filters</span></button>
+        "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="show-modal"><i class="icon ph ph-funnel size-8 p-1.5 -ms-px"></i><span>Filters</span></button>
 <dialog id="doc-drawer" class="ms-auto me-3 my-3 p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-auto" aria-labelledby="doc-drawer-title">
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
@@ -1288,7 +1288,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
       <label class="flex items-center gap-3 text-base"><input type="checkbox" checked><span>Assigned to me</span></label>
       <label class="flex items-center gap-3 text-base"><input type="checkbox"><span>Has attachments</span></label>
       <div class="flex justify-end gap-3">
-        <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Reset</span></button>
+        <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Reset</span></button>
         <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer" commandfor="doc-drawer" command="close"><span>Apply</span></button>
       </div>
     </div>
@@ -1297,7 +1297,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "examples": [
             {"id": "start", "label": "From the start edge",
              "summary": "<code>me-auto ms-3</code> instead of <code>ms-auto me-3</code>: navigation and outlines open from the side they belong to.",
-             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-start" command="show-modal"><i class="icon ph ph-list size-8 p-1.5 -ms-px"></i><span>Navigation</span></button>
+             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-start" command="show-modal"><i class="icon ph ph-list size-8 p-1.5 -ms-px"></i><span>Navigation</span></button>
 <dialog id="doc-drawer-start" class="me-auto ms-3 my-3 p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-auto" aria-labelledby="doc-drawer-start-title">
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
@@ -1312,7 +1312,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </dialog>`},
             {"id": "sheet", "label": "Bottom sheet",
              "summary": "<code>mt-auto mb-3 mx-auto</code> sets it on the bottom edge, centred: the phone's sheet, for a few choices close to the thumb.",
-             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-sheet" command="show-modal"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
+             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-sheet" command="show-modal"><i class="icon ph ph-share-network size-8 p-1.5 -ms-px"></i><span>Share</span></button>
 <dialog id="doc-drawer-sheet" class="mt-auto mb-3 mx-auto p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-sheet-title">
   <div class="flex flex-col gap-6">
     <div class="flex items-center justify-between gap-4">
@@ -1327,7 +1327,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </dialog>`},
             {"id": "full", "label": "Full height",
              "summary": "<code>h-dvh max-h-dvh my-0 me-0</code> runs it the height of the window against the end edge, and <code>justify-between</code> keeps its actions at the foot: for long settings.",
-             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-full" command="show-modal"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px"></i><span>Settings</span></button>
+             "html": `<button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer" commandfor="doc-drawer-full" command="show-modal"><i class="icon ph ph-gear-six size-8 p-1.5 -ms-px"></i><span>Settings</span></button>
 <dialog id="doc-drawer-full" class="ms-auto me-0 my-0 h-dvh max-h-dvh p-8 rounded-lg bg-neutral-1 border-0 shadow-xl max-w-form w-full" aria-labelledby="doc-drawer-full-title">
   <div class="flex flex-col gap-6 h-full justify-between">
     <div class="flex items-center justify-between gap-4">
@@ -1449,9 +1449,9 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
   <fieldset class="flex flex-col gap-2 border-0 p-0">
     <legend class="text-sm font-semibold pb-2">Topics</legend>
     <div class="flex flex-wrap gap-2">
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Design" checked><span>Design</span></label>
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Tokens"><span>Tokens</span></label>
-      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12"><input type="checkbox" class="sr-only" value="Motion"><span>Motion</span></label>
+      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5"><input type="checkbox" class="sr-only" value="Design" checked><span>Design</span></label>
+      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5"><input type="checkbox" class="sr-only" value="Tokens"><span>Tokens</span></label>
+      <label class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border border-neutral-6 has-checked:border-neutral-8 bg-transparent has-checked:bg-neutral-12 fg-neutral-12 has-checked:fg-neutral-1 text-sm font-mono font-medium cursor-pointer transition hover:bg-neutral-4 active:bg-neutral-5"><input type="checkbox" class="sr-only" value="Motion"><span>Motion</span></label>
     </div>
   </fieldset>
 </div>`,
@@ -1559,7 +1559,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     },
     {
         "slug": "banner", "since": "0.20.0", "name": "Banner", "icon": "ph-megaphone", "group": "Feedback",
-        "summary": "A message across the top of a page or region, on the accent's solid with its contrast text, and one link.",
+        "summary": "A message across the top of a page or region, on the inverse surface (charcoal, off-white in dark), and one link.",
         "html": `<div role="status" class="flex flex-wrap items-center gap-1 py-3 ps-3 pe-4 rounded-md bg-neutral-12 fg-neutral-1">
   <i class="icon ph ph-megaphone"></i>
   <span class="grow text-base">Element defaults and a new command palette are out.</span>
@@ -1646,16 +1646,16 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
         "summary": `Folders as <code>&lt;details&gt;</code>, each a row at the control height whose caret turns when it opens, and its files indented one step. <code>aria-current="page"</code> marks the open file.`,
         "html": `<nav aria-label="Files" class="flex flex-col w-fit p-inset rounded-md bg-neutral-1 border border-transparent">
   <details open class="group">
-    <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">theme</span></summary>
+    <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">theme</span></summary>
     <div class="flex flex-col ps-6">
-      <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-css size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">colors.css</span></a>
-      <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-css size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">geometry.css</span></a>
+      <a href="#" aria-current="page" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-css size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">colors.css</span></a>
+      <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-css size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">geometry.css</span></a>
     </div>
   </details>
   <details class="group">
-    <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer hover:fg-neutral-12"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">scripts</span></summary>
+    <summary class="flex items-center gap-1 h-8 ps-0 pe-4 rounded-sm state border border-transparent list-none text-base fg-neutral-12 cursor-pointer"><i class="icon ph-bold ph-caret-right transition group-open:rotate-90 size-8 p-2 -ms-px -me-1" aria-hidden="true"></i><i class="icon ph ph-folder-simple"></i><span class="grow">scripts</span></summary>
     <div class="flex flex-col ps-6">
-      <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-js size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">bundle.mjs</span></a>
+      <a href="#" aria-current="false" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ph-file-js size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">bundle.mjs</span></a>
     </div>
   </details>
 </nav>`,
@@ -1692,10 +1692,10 @@ ${CALENDAR_DAYS}
   </div></div>
   <ul id="doc-cmd-results" role="listbox" class="flex flex-col px-3 py-inset list-none">
     <li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Create</li>
-    <li id="doc-cmd-option-1" role="option" aria-selected="true" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document</span><i class="icon ph ph-arrow-elbow-down-left size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
-    <li id="doc-cmd-option-2" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-folder-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New folder</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
+    <li id="doc-cmd-option-1" role="option" aria-selected="true" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-file-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New document</span><i class="icon ph ph-arrow-elbow-down-left size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
+    <li id="doc-cmd-option-2" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-folder-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">New folder</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
     <li role="presentation" class="px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">Team</li>
-    <li id="doc-cmd-option-3" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Invite a new member</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
+    <li id="doc-cmd-option-3" role="option" aria-selected="false" class="flex items-center h-8 ps-0 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px -me-1"></i><span class="grow">Invite a new member</span><i class="icon ph ph-arrow-elbow-down-left invisible size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i></li>
   </ul>
   <div class="flex flex-wrap items-center gap-6 px-6 py-3 border-t border-neutral-6 text-sm fg-neutral-11">
     <span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↑</kbd><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↓</kbd><span>Navigate</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">↵</kbd><span>Open</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">Tab</kbd><span>Filter</span></span><span class="inline-flex items-center gap-1"><kbd class="inline-flex items-center justify-center h-6 min-w-6 px-1 rounded-2xs border border-neutral-6 text-sm font-mono tabular-nums">Esc</kbd><span>Close</span></span>
@@ -1720,13 +1720,13 @@ ${CALENDAR_DAYS}
         "summary": "Related buttons in one run, a hairline (<code>gap-px</code>) apart. The outer ends keep the control corner; the corners that face each other drop to the small one, so the run reads as one object.",
         "html": `<div class="flex flex-wrap items-center gap-6">
   <div class="inline-flex items-center gap-px" role="group" aria-label="History">
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><i class="icon ph ph-arrow-counter-clockwise size-8 p-1.5 -ms-px"></i><span>Undo</span></button>
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><i class="icon ph ph-arrow-clockwise size-8 p-1.5 -ms-px"></i><span>Redo</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-counter-clockwise size-8 p-1.5 -ms-px"></i><span>Undo</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-arrow-clockwise size-8 p-1.5 -ms-px"></i><span>Redo</span></button>
   </div>
   <div class="inline-flex items-center gap-px" role="group" aria-label="Zoom">
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Zoom out"><i class="icon ph ph-minus size-8 p-1.5 -m-px"></i></button>
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer hover:fg-neutral-12"><span>100%</span></button>
-    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" aria-label="Zoom in"><i class="icon ph ph-plus size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-sm rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom out"><i class="icon ph ph-minus size-8 p-1.5 -m-px"></i></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-s-xs rounded-e-xs state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium tabular-nums cursor-pointer"><span>100%</span></button>
+    <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" aria-label="Zoom in"><i class="icon ph ph-plus size-8 p-1.5 -m-px"></i></button>
   </div>
 </div>`,
         "use": ["Two to four actions that belong together, such as Undo and Redo.", "<code>rounded-s-sm rounded-e-xs</code> on the first, <code>rounded-xs</code> between, <code>rounded-s-xs rounded-e-sm</code> on the last; logical sides, so the run mirrors in right-to-left text."],
@@ -1740,8 +1740,8 @@ ${CALENDAR_DAYS}
   <button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-s-xs rounded-e-sm state border border-transparent bg-neutral-12 fg-neutral-1 cursor-pointer" popovertarget="doc-save-menu" aria-haspopup="menu" aria-label="More save options"><i class="icon ph-bold ph-caret-down size-8 p-2 -m-px"></i></button>
   <div id="doc-save-menu" popover class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg">
     <div class="flex flex-col gap-inset" role="menu" aria-label="More save options">
-      <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save as copy</span></button>
-      <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer hover:fg-neutral-12" role="menuitem"><i class="icon ph ph-file-arrow-down size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save and download</span></button>
+      <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-copy size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save as copy</span></button>
+      <button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer" role="menuitem"><i class="icon ph ph-file-arrow-down size-8 p-1.5 -ms-px"></i><span class="grow text-start">Save and download</span></button>
     </div>
   </div>
 </div>`,
@@ -1802,7 +1802,7 @@ ${CALENDAR_DAYS}
     <input id="doc-light" type="range" min="0" max="100" value="65" class="w-full">
   </div>
   <div class="flex justify-end gap-3">
-    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
+    <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><span>Cancel</span></button>
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Apply</span></button>
   </div>
 </div>`,
@@ -2084,7 +2084,7 @@ document.querySelectorAll("[data-rating]:not([data-rating-ready])").forEach((r) 
 });
 </script>`;
 
-const _SPLIT_FILES = [["file-css", "theme.css"], ["file-css", "reset.css"], ["file-js", "site.js"], ["file-text", "README.md"]].map(([i, n]) => `<li><a href="#" class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent no-underline text-base fg-neutral-12 hover:fg-neutral-12"><i class="icon ph ph-${i} size-8 p-1.5 -ms-px"></i><span class="truncate">${n}</span></a></li>`).join("\n");
+const _SPLIT_FILES = [["file-css", "theme.css"], ["file-css", "reset.css"], ["file-js", "site.js"], ["file-text", "README.md"]].map(([i, n]) => `<li><a href="#" class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent no-underline text-base fg-neutral-12"><i class="icon ph ph-${i} size-8 p-1.5 -ms-px"></i><span class="truncate">${n}</span></a></li>`).join("\n");
 
 function _split() {
   let html = drawn("split", "panes");

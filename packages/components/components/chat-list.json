@@ -78,7 +78,7 @@
         "part": "row",
         "element": "a",
         "each": "items",
-        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state hover:fg-neutral-12 current:bg-neutral-5 current:fg-neutral-12 text-base fg-neutral-12",
+        "class": "flex items-center gap-1 py-2 ps-4 {?item.count:pe-1:pe-4} rounded-sm border border-transparent no-underline state current:bg-neutral-5 current:fg-neutral-12 text-base fg-neutral-12",
         "attrs": {
           "href": "{item.href}",
           "data-value": "{item.label}",

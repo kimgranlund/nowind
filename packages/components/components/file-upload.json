@@ -72,7 +72,7 @@
   },
   "states": {
     "hover": {
-      "trigger": ":hover (the accent border)"
+      "trigger": ":hover (a stronger border)"
     },
     "focus": {
       "trigger": ":focus-within"

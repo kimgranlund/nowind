@@ -8,7 +8,7 @@ import { tier, HELP, BADGE, AVATAR } from "./pattern_docs.mjs";
 export const KICKER = "text-xs font-mono uppercase tracking-widest fg-neutral-11";
 export const HEADLINE = "text-3xl font-display font-extrabold tracking-tight";
 export const LINK = "fg-neutral-11 hover:fg-neutral-12 no-underline";
-export const NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1";
+export const NAV_LINK = "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1";
 
 export function stat(label, value, delta, { up = true, headline = false } = {}) {
   const [tone, icon] = (up ? ["fg-success-11", "ph-trend-up"] : ["fg-danger-11", "ph-trend-down"]);
@@ -24,7 +24,7 @@ export function stat(label, value, delta, { up = true, headline = false } = {}) 
 }
 
 export function nav_item(icon, label, current = false) {
-  return `<a href="#" aria-current="${(current ? "page" : "false")}" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ${icon} size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">${label}</span></a>`;
+  return `<a href="#" aria-current="${(current ? "page" : "false")}" class="flex items-center min-h-8 py-1 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1"><i class="icon ph ${icon} size-8 p-1.5 -ms-px -my-1.5"></i><span class="grow">${label}</span></a>`;
 }
 
 export function footer_col(title, links) {
@@ -59,7 +59,7 @@ export const BLOCKS = [
   </hgroup>
   <div class="flex flex-wrap justify-center gap-3">
     <button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><span>Get started</span></button>
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-book-open size-8 p-1.5 -ms-px"></i><span>Read the docs</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-book-open size-8 p-1.5 -ms-px"></i><span>Read the docs</span></button>
   </div>
 </div>
 </section>`,
@@ -218,7 +218,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <div class="flex items-stretch flex-nowrap min-w-0">
 <div class="flex-col border-e border-neutral-2 shrink-0 hidden @lg:flex">
 <div class="flex-row items-center gap-3 px-3 py-3 border-b border-neutral-2 flex">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-neutral-12" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
 <i class="icon ph ph-wind size-8 p-1.5 -ms-px">
 </i>
 <span>Acme</span>
@@ -226,28 +226,28 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 <nav class="flex-col gap-1 p-inset bg-neutral-1 grow flex" aria-label="Workspace">
 <span class="ps-1.5 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11">Workspace</span>
-<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Home" aria-current="false">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Home" aria-current="false">
 <i class="icon ph ph-house size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Home</span>
 </a>
-<a class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Inbox" aria-current="false">
+<a class="flex items-center gap-1 h-8 ps-0 pe-1 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Inbox" aria-current="false">
 <i class="icon ph ph-tray size-8 p-1.5 -ms-px -me-1">
 </i>
 <span class="grow">Inbox</span>
 <span class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-full bg-accent-1-9 fg-accent-1-contrast text-xs font-medium tabular-nums leading-none">3</span>
 </a>
-<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Projects" aria-current="page">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Projects" aria-current="page">
 <i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Projects</span>
 </a>
-<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Team" aria-current="false">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Team" aria-current="false">
 <i class="icon ph ph-users size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Team</span>
 </a>
-<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Settings" aria-current="false">
+<a class="flex items-center h-8 ps-0 pe-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1" href="#" data-value="Settings" aria-current="false">
 <i class="icon ph ph-gear-six size-8 p-1.5 -ms-px">
 </i>
 <span class="grow">Settings</span>
@@ -257,21 +257,21 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <span class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium bg-accent-2-9 fg-accent-2-contrast leading-none" title="Ada Lovelace">AL</span>
 <span class="block text-base">Ada Lovelace</span>
 <div class="inline-block">
-<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" type="button" popovertarget="blk-shell-account" aria-label="Account">
+<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-account" aria-label="Account">
 <i class="icon ph-bold ph-dots-three-vertical size-8 p-1.5 -m-px">
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg" id="blk-shell-account" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Account">
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Profile">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Profile">
 <i class="icon ph ph-user size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Profile</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Settings">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Settings">
 <i class="icon ph ph-gear-six size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Settings</span>
@@ -279,7 +279,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 <div class="contents" role="none">
 <div class="py-1" role="separator"><div class="border-t border-neutral-2"></div></div>
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Sign out">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Sign out">
 <i class="icon ph ph-sign-out size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Sign out</span>
@@ -295,42 +295,42 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 <div class="flex gap-3 items-center flex-nowrap min-w-0 grow basis-0 min-h-0">
 <div class="flex-row items-center flex @lg:hidden">
 <div class="inline-block">
-<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12" type="button" popovertarget="blk-shell-menu" aria-label="Menu">
+<button class="inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer" type="button" popovertarget="blk-shell-menu" aria-label="Menu">
 <i class="icon ph-bold ph-list size-8 p-1.5 -m-px">
 </i>
 </button>
 <div class="anchor-bottom w-fit p-inset rounded-md bg-neutral-1 border border-neutral-3 shadow-lg" id="blk-shell-menu" popover>
 <div class="flex flex-col gap-inset" role="menu" aria-label="Menu">
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Home">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Home">
 <i class="icon ph ph-house size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Home</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Inbox">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Inbox">
 <i class="icon ph ph-tray size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Inbox</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Projects">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Projects">
 <i class="icon ph ph-folder-simple size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Projects</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Team">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Team">
 <i class="icon ph ph-users size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Team</span>
 </button>
 </div>
 <div class="contents" role="none">
-<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12 hover:fg-neutral-12" type="button" role="menuitem" data-action="Settings">
+<button class="flex items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent text-base cursor-pointer fg-neutral-12" type="button" role="menuitem" data-action="Settings">
 <i class="icon ph ph-gear-six size-8 p-1.5 -ms-px">
 </i>
 <span class="grow text-start">Settings</span>
@@ -352,12 +352,12 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </nav>
 </div>
 <div class="flex gap-3 items-center flex-nowrap min-w-0">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base hover:fg-neutral-12" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-neutral-a2 fg-neutral-12 text-base" type="button">
 <i class="icon ph ph-share-network size-8 p-1.5 -ms-px">
 </i>
 <span>Share</span>
 </button>
-<button class="inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12 hover:fg-neutral-12" type="button" aria-label="Notifications">
+<button class="inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12" type="button" aria-label="Notifications">
 <i class="icon ph ph-bell size-8 p-1.5 -m-px">
 </i>
 </button>
@@ -381,7 +381,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 <div class="flex-row items-center gap-3 justify-between px-3 py-3 border-t border-neutral-2 flex">
 <span class="block text-sm fg-neutral-11">© 2027 Acme</span>
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-neutral-12" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
 <i class="icon ph ph-question size-8 p-1.5 -ms-px">
 </i>
 <span>Help</span>
@@ -390,12 +390,12 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
 </div>
 <div class="flex-col border-s border-neutral-2 w-1/3 shrink-0 min-w-0 hidden @2xl:flex">
 <div class="flex-row items-center gap-3 justify-between px-3 py-3 border-b border-neutral-2 flex">
-<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base hover:fg-neutral-12" type="button">
+<button class="inline-flex items-center justify-center state border cursor-pointer h-8 ps-0 pe-4 rounded-sm font-medium border-transparent bg-transparent fg-neutral-12 text-base" type="button">
 <i class="icon ph ph-sparkle size-8 p-1.5 -ms-px">
 </i>
 <span>Copilot</span>
 </button>
-<button class="inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12 hover:fg-neutral-12" type="button" aria-label="Close copilot">
+<button class="inline-flex items-center justify-center state border cursor-pointer size-8 p-0 shrink-0 rounded-sm border-transparent bg-transparent fg-neutral-12" type="button" aria-label="Close copilot">
 <i class="icon ph ph-x size-8 p-1.5 -m-px">
 </i>
 </button>
@@ -442,7 +442,7 @@ ${footer_col("Help", ["Support", "Status", "Contact"])}
         "html": `<div class="flex flex-col gap-8">
   <div class="flex flex-wrap items-center gap-4">
     <div class="grow min-w-0 flex flex-col gap-1"><h2 class="text-lg font-semibold">Overview</h2><span class="text-sm fg-neutral-11">March 2027</span></div>
-    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
+    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 text-base font-medium cursor-pointer"><i class="icon ph ph-download-simple size-8 p-1.5 -ms-px"></i><span>Export</span></button>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
 ${stat("Revenue", "€48k", "12%")}

@@ -81,7 +81,7 @@
           },
           "tone": {
             "primary": "bg-neutral-12 fg-neutral-1",
-            "secondary": "bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12",
+            "secondary": "bg-neutral-a2 fg-neutral-12",
             "ghost": "bg-transparent fg-neutral-11 hover:fg-neutral-12"
           },
           "shape": {

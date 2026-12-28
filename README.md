@@ -210,7 +210,7 @@ After Radix, each palette is twelve steps plus twelve alpha steps, regenerated i
 
 Palettes: `neutral` (sand, a warm grey), `accent-1` (orange, for focus, links, live states and the `accent` tone; main buttons and chosen items are `neutral-12`), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
 
-- **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-neutral-1` (text on step 9).
+- **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-neutral-1` (text on `bg-neutral-12`).
 - **Roles** by contrast, for your own CSS and role classes: `--bg`, `--component-weak` / `--component` / `--component-strong` (rest, hover, pressed), `--border-weak` / `--border` / `--border-strong`, `--solid` / `--solid-strong`, `--fg-subtle` / `--fg-weak` / `--fg` / `--fg-strong`, each with a palette suffix (`--border-danger`, `--fg-accent-1-weak`). Every role is a token; classes exist for the roles of neutral, `accent-1` and the four statuses (`fg-danger`, `bg-component-accent-1`), while `accent-2` to `accent-4` use their raw steps (`bg-accent-2-4`, `fg-accent-3-11`).
 
 A page follows the OS setting; `data-color-mode="dark"` (or `light`) on any element forces a mode inside it.
@@ -224,6 +224,7 @@ A page follows the OS setting; `data-color-mode="dark"` (or `light`) on any elem
     background: var(--component-accent-1-weak);
     border: var(--border-width) solid var(--border-accent-1-weak);
     border-radius: var(--radius-md);
+    corner-shape: var(--corner-shape);
     color: var(--fg-accent-1);
   }
 }
@@ -252,7 +253,7 @@ Nowind's own systems act on that base:
 
 ### Radius and nesting
 
-One unit runs the radius scale: each step is one margin from the next (`rounded-xs` control − M, `rounded-sm` the control, `rounded-md` + M for cards and popovers, `rounded-lg` + 2M for dialogs, `rounded-xl` + 3M; below them `rounded-2xs`, half of `rounded-xs`, for a corner that almost points, such as a message tail). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border.
+One unit runs the radius scale: each step is one margin, times `--corner-factor`, from the next (`rounded-xs` control − M, `rounded-sm` the control, `rounded-md` + M for cards and popovers, `rounded-lg` + 2M for dialogs, `rounded-xl` + 3M; below them `rounded-2xs`, half of `rounded-xs`, for a corner that almost points, such as a message tail). The padding between two levels is the inset, `p-inset`, so a container holds the next step down with parallel curves; for any other padding, `rounded-inner` takes the parent's radius minus its padding and border, times the same factor. The factor (1.57) keeps the curves parallel in the shape `--corner-shape` draws; round corners take 1.
 
 ```html
 <div popover class="p-inset rounded-md border">
@@ -432,7 +433,7 @@ Each pattern is a stack of utility classes. Where the element defaults already g
 
 | Pattern | Classes |
 |---|---|
-| Card | `p-6 rounded-md border bg-neutral-0 border-transparent`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-neutral-2` |
+| Card | `p-6 rounded-md border bg-neutral-0 border-transparent`; children with corners take `rounded-inner`. One card that stands out from its row (a recommended plan) takes an accent border, `border-accent-1-8`, in place of `border-transparent` |
 | Segmented control | Group `<div role="group">` with `inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2`; each `<button aria-pressed>` is `inline-flex items-center h-full px-3.5 rounded-inner border-0 bg-transparent hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 pressed:bg-neutral-12 fg-neutral-11 pressed:fg-neutral-1 text-base font-medium cursor-pointer`. Small controls (`h-6`, `px-2.5`, `size-6`) sit only inside an inset group like this one, never beside full-size controls; badges and avatars are not controls and use them anywhere |
 | Avatar | No padding (the size sets it): `inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full bg-neutral-12 fg-neutral-1 text-sm font-medium leading-none` with the initials; `size-6` for a small one |
 | Badge | `inline-flex items-center w-fit h-6 shrink-0 px-2 rounded-full border bg-success-3 border-success-6 fg-success-11 text-sm font-mono font-medium whitespace-nowrap`; with an icon first, `ps-0 pe-2.5` and `icon size-6 p-1.5 -ms-px` |
@@ -517,7 +518,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | `segmented`, `segment` | A segmented control and its items (`aria-pressed`) |
 | `select`, `select-sm`, `select-lg` | A customizable select's box (`select-base`, its caret the end cell), and its sizes |
 | `textarea` | A multi-line field: `px-4 py-3 rounded-sm border border-transparent hover:border-neutral-7 bg-neutral-a2 text-base w-full` |
-| `tab` | A tab in a tablist: an underline that turns accent when `aria-selected` |
+| `tab` | A tab in a tablist: an underline that darkens when `aria-selected` |
 | `menu-item` | A row in a menu or popover list, solid when selected; add `ps-4`, or `ps-0` before a leading icon cell |
 | `alert`, `alert-{info, success, warning, danger}` | An alert's box (`p-3 rounded-md border`) and its tones; lay out the content with `flex items-center gap-3` or `flex flex-col gap-1` |
 
@@ -677,7 +678,7 @@ At the root:
   --radius-units: 5;             /* rounder corners everywhere (4 spacing units by default, drawn as --corner-shape; 2.5 squarer) */
   --border-width: 1.5px;         /* every border and ring */
   --fluid: 0;                    /* a fixed scale at the root size instead of the fluid one; every length follows */
-  --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
+  --button-radius: 8px;          /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
   --state-hover: 0.3;            /* how strongly hover tints (also --state-active, --state-selected) */
   --motion-duration: 120ms;      /* how fast states change */
 }
@@ -694,7 +695,8 @@ At the root:
 | Motion | `--motion-duration`, `--motion-easing` |
 | Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries orange, sand, blue, violet, plum, crimson, slate, red, amber, green and indigo |
 | Brand-coloured main buttons | main buttons are the inverse surface: set `--button-primary-bg: var(--accent-1-9)` and `--button-primary-fg: var(--accent-1-contrast)` for the plain `<button type="submit">`, and write `btn-accent`, `data-tone="accent"` or `bg-accent-1-9 fg-accent-1-contrast` in place of `bg-neutral-12 fg-neutral-1` |
-| The look before 1.8.0 | the old greys, blue and pill corners: point `--neutral-*` at `--colors-slate-*` and `--accent-1-*` at `--colors-blue-*` as above, and set `--corner-shape: round; --corner-factor: 1; --font-control: var(--font-body)` |
+| Pill buttons | `--button-radius: 9999px` with `--corner-shape: round; --corner-factor: 1`, since the default curve squares a pill's ends |
+| The look before 1.8.0 | the old greys, blue and pill corners: point `--neutral-*` at `--colors-slate-*` and `--accent-1-*` at `--colors-blue-*` as above (each with its alpha steps), and set `--corner-shape: round; --corner-factor: 1; --radius-units: 4; --font-control: var(--font-body); --font-field: var(--font-body); --bg-page: var(--neutral-1)`. For blue main buttons and checks, set `--button-primary-bg: var(--accent-1-9); --button-primary-bg-hover: var(--accent-1-10); --button-primary-fg: var(--accent-1-contrast); --check-accent: var(--accent-1-9)`. A class in your markup (`bg-neutral-12`) stays what it says |
 
 ### The token interface
 
@@ -778,7 +780,7 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 
 ## Browser support
 
-Nowind uses `light-dark()`, `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size` and the glass lens (Chromium only).
+Nowind uses `light-dark()`, `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (Chromium only for now; elsewhere corners are small and round) and the glass lens (Chromium only).
 
 ## Credits
 

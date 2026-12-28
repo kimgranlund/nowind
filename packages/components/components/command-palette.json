@@ -175,8 +175,8 @@
             "variants": {
               "item.kind": {
                 "heading": "px-4 pt-3 pb-1 text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11",
-                "option": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition",
-                "undefined": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"
+                "option": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition",
+                "undefined": "flex items-center h-8 pe-0 gap-1 rounded-sm border border-transparent text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 selected:bg-neutral-12 selected:fg-neutral-1 cursor-pointer transition"
               }
             },
             "attrs": {

@@ -20,14 +20,15 @@
     },
     "tone": {
       "type": "enum",
-      "description": "The fill: an accent for a person, neutral for a count.",
+      "description": "The fill: strong (charcoal, off-white in dark) or an accent for a person, neutral for a count.",
       "values": [
+        "strong",
         "accent-1",
         "accent-2",
         "accent-3",
         "neutral"
       ],
-      "default": "accent-1"
+      "default": "strong"
     },
     "overlap": {
       "type": "boolean",
@@ -45,7 +46,8 @@
     "class": "relative inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full border-2 border-neutral-1 text-sm font-medium leading-none",
     "variants": {
       "tone": {
-        "accent-1": "bg-neutral-12 fg-neutral-1",
+        "strong": "bg-neutral-12 fg-neutral-1",
+        "accent-1": "bg-accent-1-9 fg-accent-1-contrast",
         "accent-2": "bg-accent-2-9 fg-accent-2-contrast",
         "accent-3": "bg-accent-3-9 fg-accent-3-contrast",
         "neutral": "bg-neutral-4 fg-neutral-11"

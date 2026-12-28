@@ -1,7 +1,7 @@
 {
   "file": "theme.colors.css",
   "files": {
-    "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css and all nine palettes; defines the companions (surface, indicator, track), the usage roles for every palette. Family-agnostic: never changes on rebrand.",
+    "theme.colors.css": "Imported by ../theme.css. Imports colors-raw/globals.css, all nine palettes, and the blue and slate families for authors who bring the look before 1.8.0 back; defines the companions (surface, indicator, track), the usage roles for every palette. Family-agnostic: never changes on rebrand.",
     "colors-semantic/accent-1.css": "Imports orange; defines --accent-1-1..12, --accent-1-a1..a12 and the --accent-1-contrast values.",
     "colors-semantic/accent-2.css": "Imports violet; defines --accent-2-1..12, --accent-2-a1..a12 and the --accent-2-contrast values.",
     "colors-semantic/accent-3.css": "Imports plum; defines --accent-3-1..12, --accent-3-a1..a12 and the --accent-3-contrast values.",
@@ -41,11 +41,11 @@
   "palettes": {
     "accent-1": {
       "file": "colors-semantic/accent-1.css",
-      "family": "blue",
-      "use": "Main brand accent: main actions, links, focus",
+      "family": "orange",
+      "use": "Main brand accent: focus, links, live states and the accent tone (main actions and chosen items are neutral-12)",
       "steps": "--accent-1-1..12 → --colors-orange-1..12; --accent-1-a1..a12 → --colors-orange-a1..a12",
       "contrast": "var(--accent-1-contrast-white)",
-      "contrastNote": "Light text in both modes by choice. The library's solidLabel for blue is light then dark."
+      "contrastNote": "Light text in both modes by choice, whatever the library's solidLabel for orange says."
     },
     "accent-2": {
       "file": "colors-semantic/accent-2.css",
@@ -365,7 +365,7 @@
     "name": "radix-hct-colors",
     "copiedFrom": "radix-hct-colors/tokens/colors (Radix 12-step scales regenerated in HCT, sRGB)",
     "copiedTo": "colors-raw/",
-    "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark panel, sand step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (neutral-1, darker than white) a light alpha step lands a little darker than its solid; over a white card it matches. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
+    "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark panel, sand step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (--bg-page, darker than white) a light alpha step lands darker than its solid; over a white card (neutral-0) it matches. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
     "note": "The library's own manifest.json is not copied; the one fact from it Nowind needs, each family's solidLabel, is recorded below.",
     "solidLabel": {
       "meaning": "The text colour on step 9 of each family, per mode: light = --{palette}-contrast-white, dark = --{palette}-contrast-black.",

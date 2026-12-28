@@ -226,7 +226,7 @@
                     "part": "option",
                     "element": "button",
                     "each": "models",
-                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1",
+                    "class": "flex items-center justify-between gap-1 h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base text-start cursor-pointer selected:bg-neutral-12 selected:fg-neutral-1",
                     "attrs": {
                       "type": "button",
                       "role": "option",

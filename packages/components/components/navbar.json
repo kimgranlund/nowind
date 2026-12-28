@@ -80,7 +80,7 @@
               {
                 "part": "menu-button",
                 "element": "button",
-                "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer hover:fg-neutral-12",
+                "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-12 cursor-pointer",
                 "attrs": {
                   "type": "button",
                   "popovertarget": "{id}",
@@ -115,7 +115,7 @@
                         "part": "menu-link",
                         "element": "a",
                         "each": "items",
-                        "class": "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1",
+                        "class": "flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-12 hover:bg-neutral-4 active:bg-neutral-5 current:bg-neutral-12 current:fg-neutral-1",
                         "attrs": {
                           "href": "{item.href}",
                           "data-value": "{item.label}",

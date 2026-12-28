@@ -126,7 +126,7 @@
     {
       "token": "--corner-shape",
       "value": "superellipse(1.75)",
-      "use": "The curve every rounded-* corner is drawn with, squarer than a circle: the reset puts it on every element. rounded-full and the round marks (a radio, a slider thumb, a track) stay round, and a corner-* class picks another. A browser without corner-shape draws round corners at --radius-units 1.75, about 7px, which look the same size."
+      "use": "The curve every rounded-* corner is drawn with, squarer than a circle: every rounded-* class and every default with a corner sets it beside the radius, so an author's own border-radius stays round until it sets corner-shape: var(--corner-shape) too. rounded-full and the round marks (a radio, a slider thumb, a track) are always round, and a corner-* class picks another. A browser without corner-shape draws round corners at --radius-units 1.75, about 7px, which look the same size."
     },
     {
       "token": "--container-max",
@@ -836,7 +836,7 @@
       "Side by side, controls share a height; a box holding controls is a control tall.",
       "Markers with aspect-square, size-* and rounded-full render as true squares and circles.",
       "A clipping box (overflow-hidden) never hides its content at any width.",
-      "Picker: a select on the control ladder (h-7, h-8, h-9) opens options as tall as itself with its corner, and the picker's corner is an option's plus the picker's padding and border; a small select inside a field (h-6) opens full-size options, as a menu does. The review opens each picker and measures its options as drawn; the page audit checks a closed one by their declared size."
+      "Picker: a select on the control ladder (h-7, h-8, h-9) opens options as tall as itself with its corner, and the picker's corner is an option's plus --corner-factor times the picker's padding and border; a small select inside a field (h-6) opens full-size options, as a menu does. The review opens each picker and measures its options as drawn; the page audit checks a closed one by their declared size."
     ]
   },
   "layoutContract": {

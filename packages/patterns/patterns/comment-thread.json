@@ -93,7 +93,7 @@
       "id": "c2-avatar",
       "component": "avatar",
       "initials": "AL",
-      "tone": "accent-1",
+      "tone": "strong",
       "name": "Ada Lovelace"
     },
     {

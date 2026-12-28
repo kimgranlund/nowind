@@ -133,7 +133,7 @@
         ]
       },
       "states": {
-        "hover": "bg-accent-1-4 fg-accent-1-11 border-accent-1-7",
+        "hover": "bg-neutral-4 fg-neutral-12 border-neutral-7",
         "disabled": "opacity-0"
       },
       "glyph": {
@@ -171,7 +171,7 @@
         ]
       },
       "states": {
-        "hover": "bg-accent-1-4 fg-accent-1-11 border-accent-1-7",
+        "hover": "bg-neutral-4 fg-neutral-12 border-neutral-7",
         "disabled": "opacity-0"
       },
       "glyph": {

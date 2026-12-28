@@ -152,7 +152,7 @@
       "from": [
         "base"
       ],
-      "use": "A tab in a tablist: control height, an underline that turns accent when the tab is selected (aria-selected), muted text that lifts on hover."
+      "use": "A tab in a tablist: control height, an underline that darkens when the tab is selected (aria-selected), muted text that lifts on hover."
     }
   ]
 }

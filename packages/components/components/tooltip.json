@@ -34,7 +34,7 @@
       {
         "part": "trigger",
         "element": "button",
-        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer hover:fg-neutral-12",
+        "class": "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 cursor-pointer",
         "attrs": {
           "type": "button",
           "aria-label": "{label}",

@@ -51,7 +51,7 @@
   }
 
   const row = (r, i, sub) => `<li role="option" id="search-${i}" aria-selected="${i === active}">
-      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1">
+      <a href="${new URL(r[1], base)}" tabindex="-1" aria-selected="${i === active}" class="flex items-center gap-1 h-8 ps-4 pe-0 rounded-sm border border-transparent no-underline fg-neutral-12 hover:bg-neutral-4 selected:bg-neutral-12 selected:fg-neutral-1">
  <span class="grow shrink-0 max-w-full truncate font-medium ${r[2] === "Class" ? "font-mono text-sm" : "text-base"}">${esc(r[0])}</span>
         ${sub ? `<span class="min-w-0 truncate text-sm opacity-70">${esc(sub)}</span>` : ""}
         <i class="icon ph ph-arrow-elbow-down-left ${i === active ? "" : "invisible"} size-8 p-1.5 -me-px -ms-1" aria-hidden="true"></i>
@@ -384,7 +384,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       }
     }
     // picker: a customizable select on the control ladder (h-7, h-8, h-9) opens options as tall as itself, nested
-    // concentrically in the picker (its corner is an option's plus the picker's padding and border). A small select
+    // concentrically in the picker (its corner is an option's plus --corner-factor times the picker's padding and border). A small select
     // inside a field (h-6) opens full-size options, as any menu does. A closed picker is checked by its options'
     // declared size (min-block-size); an open one by the options as drawn, so padding or line-height the browser adds
     // counts. The review opens each picker in turn (nowindPickers, nowindPickerAudit) and checks it open.
@@ -393,7 +393,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
       if (!o) return [];
       const open = sel.matches(":open"), p = getComputedStyle(sel, "::picker(select)"), h = R(sel).height, orad = px(cs(o).borderTopLeftRadius);
       const oh = open ? Math.max(...[...sel.querySelectorAll("option")].map((x) => R(x).height)) : px(cs(o).minBlockSize);
-      const want = orad + px(p.paddingTop) + px(p.borderTopWidth);
+      const want = orad + (px(cs(sel).getPropertyValue("--corner-factor")) || 1) * (px(p.paddingTop) + px(p.borderTopWidth));
       if (Math.abs(oh - h) > 1) return [{ rule: "picker", where: where(sel), detail: `options ${oh.toFixed(1)}px tall${open ? " as drawn" : ""} under a ${h.toFixed(1)}px select` }];
       if (Math.abs(px(p.borderTopLeftRadius) - want) > 1) return [{ rule: "picker", where: where(sel), detail: `picker corner ${px(p.borderTopLeftRadius).toFixed(1)}px around ${orad.toFixed(1)}px options (want ${want.toFixed(1)}px)` }];
       return [];

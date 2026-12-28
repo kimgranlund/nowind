@@ -27,6 +27,7 @@ export default function Bad(): JSX.Element { return (
     </li>
   </ul>
   <button type="button" aria-pressed="true" className="btn btn-ghost pressed:bg-neutral-12">Inverse when pressed, its text left behind</button> {/* expect: step-by-job */}
+  <a href="#go" className="transition-colors bg-neutral-3 hover:bg-neutral-11">Turns inverse on hover, its text left behind</a> {/* expect: step-by-job */}
   <label htmlFor="bad-name" className="block text-sm font-medium">Name</label>
   <input id="bad-name" type="text" className="bg-neutral-a2 border-transparent" /> {/* expect: defaults */}
 </main>

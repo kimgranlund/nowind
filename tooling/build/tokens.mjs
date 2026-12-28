@@ -43,6 +43,7 @@ function scan(s, i, stop) {
 }
 
 // Every custom property declared on :root (in source order, so the last wins), descending into @supports and @media.
+// An @supports not block is the fallback for a browser without a feature, so its values aren't the tokens'.
 function declarations(css, into = new Map()) {
   let i = 0;
   while (i < css.length) {
@@ -51,6 +52,7 @@ function declarations(css, into = new Map()) {
     if (end >= css.length || css[end] === ";") { i = end + 1; continue; }
     const close = scan(css, end + 1, "");
     const body = css.slice(end + 1, close);
+    if (/^@supports\s+not\b/.test(prelude)) { i = close + 1; continue; }
     if (/^@(supports|media|layer)\b/.test(prelude)) declarations(body, into);
     else if (!prelude.startsWith("@") && prelude.split(",").map((x) => x.trim()).includes(":root")) {
       let j = 0;

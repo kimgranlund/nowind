@@ -14,7 +14,7 @@
 
   const ROUND = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-full state border border-transparent cursor-pointer";
   const TRIGGER = "inline-flex items-center gap-0.5 h-8 px-0 rounded-xs border-0 bg-transparent fg-neutral-11 hover:fg-neutral-12 text-base cursor-pointer transition-colors";
-  const OPTION = "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 hover:fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 text-base text-start cursor-pointer";
+  const OPTION = "flex items-center justify-between gap-1 h-8 ps-4 pe-1 rounded-sm state border border-transparent bg-transparent fg-neutral-12 selected:bg-neutral-12 selected:fg-neutral-1 text-base text-start cursor-pointer";
   const HEAD = "block ps-4 pe-4 pt-3 pb-1 text-xs font-mono uppercase tracking-widest fg-neutral-11";
   const GHOST = "inline-flex items-center justify-center size-8 p-0 shrink-0 rounded-sm state border border-transparent bg-transparent fg-neutral-11 cursor-pointer";
   const ICON = { database: "ph-database", document: "ph-file-text", file: "ph-file", folder: "ph-folder-simple", code: "ph-code" };
@@ -32,7 +32,7 @@
   const jump = document.createElement("button");
   jump.type = "button";
   jump.hidden = true;
-  jump.className = "sticky bottom-0 self-center shrink-0 inline-flex items-center h-8 ps-0 pe-4 rounded-full border border-neutral-6 bg-neutral-1 shadow-sm state fg-neutral-12 hover:fg-neutral-12 text-base cursor-pointer";
+  jump.className = "sticky bottom-0 self-center shrink-0 inline-flex items-center h-8 ps-0 pe-4 rounded-full border border-neutral-6 bg-neutral-1 shadow-sm state fg-neutral-12 text-base cursor-pointer";
   jump.innerHTML = '<i class="icon size-8 p-1.5 -ms-px ph ph-arrow-down"></i><span data-jump-label>Jump to latest</span>';
   scroller.append(jump);
   scroller.setAttribute("aria-live", "off");
@@ -483,7 +483,7 @@
     t.el.innerHTML = `<div data-empty class="m-auto flex flex-col items-center gap-4 text-center w-full max-w-text">
       <span class="inline-flex items-center justify-center size-24 shrink-0 rounded-full bg-accent-1-3 fg-accent-1-11"><i class="icon icon-xl ph ph-chat-circle-dots"></i></span>
       <p class="text-base fg-neutral-11">${esc(session.labels.empty)}</p>
-      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2 w-full">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-6 px-2.5 max-w-full rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer hover:fg-neutral-12"><span class="truncate">${esc(s)}</span></button>`).join("")}</div>` : ""}
+      ${mode === "live" && session.composer.suggestions?.length ? `<div class="flex flex-wrap justify-center gap-2 w-full">${session.composer.suggestions.map((s) => `<button type="button" data-suggest class="inline-flex items-center h-6 px-2.5 max-w-full rounded-full state border border-neutral-6 bg-transparent fg-neutral-12 text-sm cursor-pointer"><span class="truncate">${esc(s)}</span></button>`).join("")}</div>` : ""}
     </div>`;
     t.el.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", () => { const i = slot.querySelector("[data-input]"); i.value = b.textContent.trim(); i.dispatchEvent(new Event("input")); i.focus(); }));
   };
