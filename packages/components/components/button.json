@@ -32,13 +32,14 @@
       "type": "enum",
       "values": [
         "primary",
+        "accent",
         "secondary",
         "soft",
         "ghost",
         "danger"
       ],
       "default": "secondary",
-      "description": "primary for the one main action, secondary for the rest, soft for a tinted one, ghost in toolbars and rows, danger for destructive actions."
+      "description": "primary for the one main action (charcoal, off-white in dark), accent for that action in the brand colour, secondary for the rest, soft for a tinted one, ghost in toolbars and rows, danger for destructive actions."
     },
     "size": {
       "type": "enum",
@@ -103,6 +104,7 @@
       },
       "tone": {
         "primary": "border-transparent bg-neutral-12 fg-neutral-1",
+        "accent": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
         "secondary": "border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12",
         "soft": "border-transparent bg-accent-1-3 fg-accent-1-11 hover:fg-neutral-12",
         "ghost": "border-transparent bg-transparent fg-neutral-12 hover:fg-neutral-12",
@@ -173,6 +175,14 @@
         "tone.primary"
       ],
       "use": "The primary tone for btn."
+    },
+    {
+      "name": "btn-accent",
+      "part": "root",
+      "from": [
+        "tone.accent"
+      ],
+      "use": "The accent tone for btn: the main action in the brand colour, in place of btn-primary."
     },
     {
       "name": "btn-secondary",

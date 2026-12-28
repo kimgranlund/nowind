@@ -51,7 +51,7 @@
     {
       "token": "--radius-units",
       "value": "4",
-      "use": "A control's corner (rounded-sm) in spacing units: half the control height (8 units), 16px at a 16px base, so a control is a pill with no clamped corner; the other radius steps are a margin apart (xs one in, md one out), so each nests concentrically around the one inside it as drawn, not as the browser clamps it. A corner over half its box's height is clamped to it and breaks the nesting: at 4.5 a 32px control drew 16px while the picker around its options drew 22px, 2px rounder than concentric. The small controls follow (rounded-3.5 14px on h-7's 28px, rounded-4.5 18px on h-9's 36px, rounded-xs 12px on h-6's 24px)."
+      "use": "A control's corner (rounded-sm) in spacing units: half the control height (8 units), 16px at a 16px base, drawn as --corner-shape, so a control's end is squarer than a pill; the other radius steps are --corner-factor margins apart (xs one in, md one out), so each nests concentrically around the one inside it as drawn, not as the browser clamps it. A corner over half its box's height is clamped to it and breaks the nesting: at 4.5 a 32px control drew 16px while the picker around its options drew 22px, 2px rounder than concentric. The small controls follow (rounded-3.5 14px on h-7's 28px, rounded-4.5 18px on h-9's 36px, rounded-xs 9.7px on h-6's 24px)."
     },
     {
       "token": "--icon-box-units",
@@ -616,7 +616,7 @@
       }
     ]
   },
-  "nesting": "After Affine UI, one unit runs the whole scale: each radius step is one margin (M) from the next (xs = control − M, sm = control, md = control + M, lg = control + 2M, xl = control + 3M), and the padding between levels is the inset (I = M − border). So a bordered container padded p-inset holds items one radius step down, concentrically: (r + M) − (M − B) − B = r. Pairs: rounded-md p-inset holds rounded-sm; rounded-lg p-inset holds rounded-md; rounded-sm p-inset holds rounded-xs. Any other padding uses rounded-inner (the parent's radius minus its padding and border). A circle or pill (rounded-full) is its own shape and never nests concentrically.",
+  "nesting": "After Affine UI, one unit runs the whole scale: each radius step is one margin (M) times --corner-factor (k) from the next (xs = control − kM, sm = control, md = control + kM, lg = control + 2kM, xl = control + 3kM), and the padding between levels is the inset (I = M − border). So a bordered container padded p-inset holds items one radius step down, concentrically: (r + kM) − k((M − B) + B) = r. k is 1 for round corners and 1.57 for --corner-shape's superellipse, whose curve reaches further along each side, so parallel corners need a larger step. Pairs: rounded-md p-inset holds rounded-sm; rounded-lg p-inset holds rounded-md; rounded-sm p-inset holds rounded-xs. Any other padding uses rounded-inner (the parent's radius minus k times its padding and border). A circle or pill (rounded-full) is its own shape and never nests concentrically.",
   "containers": {
     "tokens": [
       "--container-sm",
@@ -722,7 +722,7 @@
         "kind": "control box",
         "identify": "segmented control, toolbar",
         "height": "h-8",
-        "padding": "border-2 border-transparent (a 2px inset), no padding; an item pads half its height on a text side (px-3.5, or ps-1 pe-3.5 with a leading icon at the icon padding), so the label clears the pill end",
+        "padding": "border-2 border-transparent (a 2px inset), no padding; an item pads half its height on a text side (px-3.5, or ps-1 pe-3.5 with a leading icon at the icon padding), so the label clears the corner",
         "gap": "none: items touch; a divider between groups",
         "corner": "rounded-sm; items h-full rounded-inner (icon items aspect-square)",
         "status": "decided",

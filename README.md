@@ -66,7 +66,7 @@ Link the packs after the core, in any order among themselves: every file declare
 
 There is no loader, and none is needed: one stylesheet holds every class, so a page links `nowind.min.css` and is done. Add a pack only when the lint names a class from it (`class p-surface is in the roles pack, which this page doesn't link`), the lens script only for `.lens`, and the A2UI runtime only to draw surfaces or wire scripted parts. Each part's record in the components index names what it needs beyond the core (`load`).
 
-The links pin release `v1.7.1`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter, Inter Tight and IBM Plex Mono from Google Fonts and declares Inter Field, the text fields' face. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
+The links pin release `v1.7.1`. Or copy `dist/nowind.min.css` (and `dist/nowind.fonts.css`) into your project, from the npm package or, in a clone of this repository, after `npm run build` (the built files aren't committed, so a clone has no `dist/` until it builds). The fonts file is the only one that reaches another host: it imports Inter and Inter Tight from Google Fonts, and declares Inter Field on Google's file and Paper Mono, the face of controls, labels and code, on its own file in `dist/fonts/`, so copy that folder with it. To keep every request on your own host, link `dist/nowind.fonts.local.css` in its place: the same faces (latin and latin-ext) read from the `dist/fonts/` folder beside it, with their licences, so copy the folder with it or link both from the CDN. Leave both out to use other fonts (set `--font-body`, `--font-heading`, `--font-display`, `--font-mono` and `--font-field`); without them every face falls back to the system stack. Releases are in [CHANGELOG.md](CHANGELOG.md). Browse the [component docs](https://kimgranlund.github.io/nowind/site/docs/components-index.html), the [showcase](https://kimgranlund.github.io/nowind/site/components.html), the [specimen](https://kimgranlund.github.io/nowind/site/specimen.html) and the [class list](https://kimgranlund.github.io/nowind/site/docs/classes.html) on GitHub Pages.
 
 Most pages want those two links. Nowind also ships each layer on its own, for pages that need only some:
 
@@ -150,7 +150,7 @@ The A2UI runtime, its catalogs, the component contracts and the patterns are exp
 
 `packages/core/src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `packages/core/src/theme/` (written by hand) and `packages/core/generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in `@layer nowind.styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
 
-Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) and IBM Plex Mono (`--font-mono`) from Google Fonts, and Inter Field (`--font-field`), each with a system fallback. Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
+Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) from Google Fonts, and Paper Mono (`--font-mono`, and `--font-control` for buttons, fields' labels and other controls; `--font-field` is the same face with a caret as tall as the line) from the package's own `dist/fonts/`, each with a system fallback. For controls in the reading face, set `--font-control` and `--font-field` to `var(--font-body)`. Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
 
 ### The included reset
 
@@ -208,7 +208,7 @@ Every file above is plain text on GitHub: read it from `https://raw.githubuserco
 
 After Radix, each palette is twelve steps plus twelve alpha steps, regenerated in HCT so the steps are even in perceived lightness, and each step switches for dark mode by itself through `light-dark()`. There is no `dark:` variant.
 
-Palettes: `neutral` (slate), `accent-1` (blue), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
+Palettes: `neutral` (sand, a warm grey), `accent-1` (orange, for focus, links and live states; main buttons and chosen items are `neutral-12`), `accent-2` (violet), `accent-3` (plum), `accent-4` (crimson), `danger`, `warning`, `success`, `info`.
 
 - **Steps** for direct use: `bg-neutral-3`, `fg-accent-1-11`, `border-danger-7`, `bg-neutral-a4`, `fg-neutral-1` (text on step 9).
 - **Roles** by contrast, for your own CSS and role classes: `--bg`, `--component-weak` / `--component` / `--component-strong` (rest, hover, pressed), `--border-weak` / `--border` / `--border-strong`, `--solid` / `--solid-strong`, `--fg-subtle` / `--fg-weak` / `--fg` / `--fg-strong`, each with a palette suffix (`--border-danger`, `--fg-accent-1-weak`). Every role is a token; classes exist for the roles of neutral, `accent-1` and the four statuses (`fg-danger`, `bg-component-accent-1`), while `accent-2` to `accent-4` use their raw steps (`bg-accent-2-4`, `fg-accent-3-11`).
@@ -506,7 +506,7 @@ The most repeated stacks in the examples also come as single classes, in an opti
 | Class | Is the stack |
 |---|---|
 | `btn` | `inline-flex items-center justify-center h-8 px-4 rounded-sm border state font-medium text-base cursor-pointer`; with a leading icon add `ps-0` and make the icon a cell (`icon size-8 p-1.5 -ms-px`; `size-7 p-1` with `btn-sm`, `size-9 p-2` with `btn-lg`, so the glyph keeps its size) |
-| `btn-primary`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-neutral-12 fg-neutral-1`, …) |
+| `btn-primary`, `btn-accent`, `btn-secondary`, `btn-soft`, `btn-ghost`, `btn-danger` | A tone for `btn` or `icon-btn` (`border-transparent bg-neutral-12 fg-neutral-1`, …) |
 | `btn-sm`, `btn-lg` | A size for `btn`, written with it: `btn btn-lg` is `h-9 px-4.5 rounded-4.5` in place of `h-8 px-4 rounded-sm` |
 | `icon-btn` | A square, one-icon button |
 | `icon-btn-sm`, `icon-btn-lg` | A size for `icon-btn`: `icon-btn icon-btn-lg btn-secondary` |
@@ -674,7 +674,7 @@ At the root:
 ```css
 :root {
   --font-body: "Söhne", system-ui, sans-serif;  /* also --font-heading, --font-display, --font-mono; load the font yourself */
-  --radius-units: 5;             /* rounder corners everywhere (4 spacing units by default, half a control: a pill; 2.5 squarer) */
+  --radius-units: 5;             /* rounder corners everywhere (4 spacing units by default, drawn as --corner-shape; 2.5 squarer) */
   --border-width: 1.5px;         /* every border and ring */
   --fluid: 0;                    /* a fixed scale at the root size instead of the fluid one; every length follows */
   --button-radius: 9999px;       /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
@@ -692,7 +692,9 @@ At the root:
 | Element defaults | any token in [`nowind.defaults.manifest.json`](https://cdn.jsdelivr.net/npm/nowind-ui@1.7.1/dist/manifests/nowind.defaults.manifest.json) |
 | Hover and press strength | `--state-hover`, `--state-active`, `--state-selected` |
 | Motion | `--motion-duration`, `--motion-easing` |
-| Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries blue, violet, plum, crimson, slate, red, amber, green and indigo |
+| Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries orange, sand, blue, violet, plum, crimson, slate, red, amber, green and indigo |
+| Brand-coloured main buttons | main buttons are the inverse surface: set `--button-primary-bg: var(--accent-1-9)` and `--button-primary-fg: var(--accent-1-contrast)` for the plain `<button type="submit">`, and write `btn-accent`, `data-tone="accent"` or `bg-accent-1-9 fg-accent-1-contrast` in place of `bg-neutral-12 fg-neutral-1` |
+| The look before 1.8.0 | the old greys, blue and pill corners: point `--neutral-*` at `--colors-slate-*` and `--accent-1-*` at `--colors-blue-*` as above, and set `--corner-shape: round; --corner-factor: 1; --font-control: var(--font-body)` |
 
 ### The token interface
 

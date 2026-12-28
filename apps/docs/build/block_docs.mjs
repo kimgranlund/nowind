@@ -130,7 +130,7 @@ ${quote("Our CMS pages finally look like the app.", "KJ", "accent-4", "Katherine
     <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-neutral-1">Start with one stylesheet</h2>
     <p class="text-base fg-neutral-1">Free and open source. Link it from the CDN and start writing classes.</p>
   </hgroup>
-  <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
+  <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
 </div>
 </section>
 <section aria-label="Newsletter">
@@ -166,15 +166,15 @@ ${tier("Business", "€24", "For companies with many teams.", ["Everything in Te
   <h3 id="blk-price-faq" class="text-lg font-semibold">Questions</h3>
   <div class="flex flex-col">
   <details class="group border-b border-neutral-2" open>
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-neutral-12">Do I need a build step?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Do I need a build step?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">No. Link one stylesheet and every class already exists.</p>
   </details>
   <details class="group border-b border-neutral-2">
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-neutral-12">Does it work in a CMS?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Does it work in a CMS?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">Yes. Any class works in any HTML, including what an editor writes.</p>
   </details>
   <details class="group border-b border-neutral-2">
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-neutral-12">Can I change the colours?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">Can I change the colours?<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">Set the palette tokens in your own stylesheet; every class follows.</p>
   </details>
   </div>
@@ -193,7 +193,7 @@ ${tier("Business", "€24", "For companies with many teams.", ["Everything in Te
 <div class="container pt-12 space-y-12">
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
     <div class="flex flex-col gap-3">
-      <a href="#" class="inline-flex items-center gap-1 no-underline fg-neutral-12 hover:fg-neutral-12 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Nowind</span></a>
+      <a href="#" class="inline-flex items-center gap-1 no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold"><i class="icon ph-bold ph-wind fg-accent-1-9"></i><span>Nowind</span></a>
       <p class="text-base fg-neutral-11">Tokens and utilities in plain CSS.</p>
     </div>
 ${footer_col("Product", ["Docs", "Components", "Changelog"])}

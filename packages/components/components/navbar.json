@@ -139,7 +139,7 @@
           {
             "part": "brand",
             "element": "a",
-            "class": "inline-flex items-center gap-1 px-3 shrink-0 whitespace-nowrap no-underline fg-neutral-12 hover:fg-neutral-12 text-lg font-semibold",
+            "class": "inline-flex items-center gap-1 px-3 shrink-0 whitespace-nowrap no-underline fg-neutral-12 hover:fg-accent-1-11 text-lg font-semibold",
             "attrs": {
               "href": "#"
             },
@@ -168,7 +168,7 @@
                 "part": "link",
                 "element": "a",
                 "each": "items",
-                "class": "inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-4 current:fg-neutral-12",
+                "class": "inline-flex items-center h-8 px-4 rounded-sm border border-transparent no-underline text-base fg-neutral-11 hover:bg-neutral-4 active:bg-neutral-5 hover:fg-neutral-12 current:bg-neutral-12 current:fg-neutral-1",
                 "attrs": {
                   "href": "{item.href}",
                   "data-value": "{item.label}",

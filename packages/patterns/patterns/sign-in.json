@@ -114,7 +114,7 @@
     {
       "id": "passkey",
       "component": "button",
-      "label": "Sign in with a passkey",
+      "label": "Use a passkey",
       "icon": "fingerprint",
       "action": {
         "name": "passkey"

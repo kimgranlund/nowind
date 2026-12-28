@@ -55,7 +55,7 @@ export function tier(name, price, blurb, feats, primary) {
     <div class="flex flex-col gap-1"><span class="text-lg font-semibold">${name}</span><span class="text-sm fg-neutral-11">${blurb}</span></div>
     <div class="flex items-baseline gap-1"><span class="text-3xl font-display font-extrabold tracking-tight tabular-nums">${price}</span><span class="text-sm fg-neutral-11">per seat a month</span></div>
     <ul class="flex flex-col gap-3 list-none p-0 text-base">${lis}</ul>
-    <button class="${btn} w-full"><span>Choose ${name}</span></button>
+    <button class="${btn} w-full"><span>Get ${name}</span></button>
   </div>`;
 }
 
@@ -114,7 +114,7 @@ export function upload(name, size, pct, state) {
 
 export function faq(q, a, open_ = false) {
   return `  <details class="group border-b border-neutral-2"${(open_ ? " open" : "")}>
-    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-neutral-12">${q}<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
+    <summary class="flex items-center justify-between gap-4 py-4 list-none cursor-pointer text-base font-semibold hover:fg-accent-1-11">${q}<i class="icon ph-bold ph-caret-down fg-neutral-11 transition group-open:rotate-180 p-0.5" aria-hidden="true"></i></summary>
     <p class="text-base fg-neutral-11 pb-4">${a}</p>
   </details>`;
 }
@@ -147,7 +147,7 @@ export function providers(passkey = false) {
   const rule = (t) => `<div class="flex items-center gap-4 text-sm fg-neutral-11"><span class="grow border-t border-neutral-2" aria-hidden="true"></span><span>${t}</span><span class="grow border-t border-neutral-2" aria-hidden="true"></span></div>`;
   const btns = rows.map(([i, n]) => `    <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button" aria-label="Continue with ${n}"><i class="icon ph ${i} size-8 p-1.5 -ms-px"></i><span>${n}</span></button>`).join("\n");
   const key = (passkey ? `
-  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button"><i class="icon ph ph-fingerprint size-8 p-1.5 -ms-px"></i><span>Sign in with a passkey</span></button>` : "");
+  <button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-a2 fg-neutral-12 hover:fg-neutral-12 text-base font-medium cursor-pointer w-full" type="button"><i class="icon ph ph-fingerprint size-8 p-1.5 -ms-px"></i><span>Use a passkey</span></button>` : "");
   return `  ${rule("Continue with")}
   <div class="grid grid-cols-2 gap-3">
 ${btns}
@@ -345,7 +345,7 @@ ${setting("Language", "Used for emails and dates.", `<select class="select-base 
   <div class="flex items-center justify-between gap-4"><h3 id="pat-members" class="text-lg font-semibold">Members</h3><button class="inline-flex items-center justify-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-neutral-12 fg-neutral-1 text-base font-medium cursor-pointer"><i class="icon ph ph-user-plus size-8 p-1.5 -ms-px"></i><span>Invite</span></button></div>
   <ul class="flex flex-col list-none p-0">
 ${person_row("AL", "accent-2", "Ada Lovelace", "ada@example.com", `<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-mono font-medium bg-accent-1-3 border-accent-1-6 fg-accent-1-11"><span>Owner</span></span>`)}
-${person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", `<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-mono font-medium bg-neutral-3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>`)}
+${person_row("GH", "accent-3", "Grace Hopper", "grace@example.com", `<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-mono font-medium bg-neutral-a3 border-neutral-6 fg-neutral-11"><span>Editor</span></span>`)}
 ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span class="inline-flex items-center w-fit h-6 px-2.5 rounded-full border text-sm font-mono font-medium bg-warning-3 border-warning-6 fg-warning-11"><span>Pending</span></span>`)}
   </ul>
 </section>`,
@@ -373,7 +373,7 @@ ${person_row("KJ", "accent-4", "Katherine Johnson", "Invited 2 days ago", `<span
         "components": ["card", "button"],
         "summary": "A panel of notifications, newest first: an unread one carries a dot at the end, labelled for screen readers, and one action marks them all read.",
         "html": `<section class="flex flex-col max-w-form rounded-md bg-neutral-1 border border-transparent" aria-labelledby="pat-notes">
-  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Mark all read</span></button></div>
+  <div class="flex items-center justify-between gap-4 ps-6 pe-3 py-3"><h3 id="pat-notes" class="text-lg font-semibold">Notifications</h3><button class="inline-flex items-center justify-center h-8 px-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base font-medium cursor-pointer hover:fg-neutral-12"><span>Mark read</span></button></div>
   <ul class="flex flex-col list-none p-0">
 ${note(true, "ph-chat-circle", "Grace replied to your comment on Q3 report", "5 minutes ago")}
 ${note(true, "ph-user-plus", "Katherine accepted your invite", "1 hour ago")}

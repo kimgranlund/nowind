@@ -70,7 +70,7 @@
     },
     "neutral": {
       "file": "colors-semantic/neutral.css",
-      "family": "slate",
+      "family": "sand",
       "use": "Everything that isn't an accent or a status: page and surfaces, component fills, borders and text",
       "steps": "--neutral-1..12 → --colors-sand-1..12; --neutral-a1..a12 → --colors-sand-a1..a12",
       "contrast": "light-dark(var(--neutral-contrast-white), var(--neutral-contrast-black))"
@@ -134,7 +134,7 @@
       "--accent-4-contrast-white",
       "--accent-4-contrast-black"
     ],
-    "notes": "Indigo, violet, plum and crimson take light text on step 9 in both modes, so their -contrast is -contrast-white in light and dark. Slate, red, green and blue take light text in light mode and dark text in dark mode. Amber takes dark text in both."
+    "notes": "Orange, indigo, violet, plum and crimson take light text on step 9 in both modes, so their -contrast is -contrast-white in light and dark. Sand, red and green take light text in light mode and dark text in dark mode. Amber takes dark text in both."
   },
   "naming": {
     "pattern": "--{group}[-accent-1|-accent-2|-accent-3|-accent-4|-danger|-warning|-success|-info][-weak|-strong]",
@@ -346,7 +346,7 @@
       "info"
     ],
     "rule": "Each status has the full accent role set with the status name in place of 'accent-N': --bg-danger, --component-danger-weak, --border-danger, --solid-danger, --on-solid-danger, --fg-danger-weak, plus --danger-surface, --danger-indicator and --danger-track.",
-    "info": "Info uses indigo (swapped with accent-1, which uses blue).",
+    "info": "Info uses indigo.",
     "warning": "Warning takes light text on its solid in both modes by choice, overriding the library's dark label for amber.",
     "pattern": "--{group}-{status}[-weak|-strong]"
   },
@@ -357,15 +357,15 @@
       "accent-3",
       "accent-4"
     ],
-    "rule": "Four brand accents replace the old primary. accent-1 is the main one: the reset uses it for links, the focus ring, accent-color, caret and ::selection. Each accent has the full role set: --bg-accent-N, --component-accent-N-weak, --border-accent-N, --solid-accent-N, --on-solid-accent-N, --fg-accent-N-weak, --accent-N-surface …",
+    "rule": "Four brand accents replace the old primary. accent-1 is the main one: the reset uses it for links, the focus ring, the caret and ::selection. Main buttons, checked marks and chosen items take the inverse surface (--bg-inverse, neutral 12) instead, so the accent marks only what is live. Each accent has the full role set: --bg-accent-N, --component-accent-N-weak, --border-accent-N, --solid-accent-N, --on-solid-accent-N, --fg-accent-N-weak, --accent-N-surface …",
     "steps": "Palette steps read --accent-N-{1..12} and --accent-N-a{1..12}.",
-    "neutral": "Neutral stays slate, the library's pairing for blue and indigo."
+    "neutral": "Neutral is sand, a warm grey, and neutral 0 is its step 1. The page (--bg-page) is one step darker than the panels on it: neutral 3 in light, a value below step 1 in dark."
   },
   "library": {
     "name": "radix-hct-colors",
     "copiedFrom": "radix-hct-colors/tokens/colors (Radix 12-step scales regenerated in HCT, sRGB)",
     "copiedTo": "colors-raw/",
-    "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark page, slate step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (neutral-1, darker than white) a light alpha step lands a little darker than its solid; over a white card it matches. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
+    "alpha": "Nowind re-solves the library's alpha steps with tooling/build/alpha.mjs, Radix's method: the least alpha whose colour, composited over the backdrop, gives the solid step. Light is solved over white, as Radix does; dark over the dark panel, sand step 1. The library solves both over an achromatic grey (0.921 light, 0.116 dark), which left light a1-a4 of blue, violet, crimson, red and indigo opaque. Over the light page (neutral-1, darker than white) a light alpha step lands a little darker than its solid; over a white card it matches. Steps 9-12 stay opaque where a solid's channel is 0 or 1, as in Radix. Rerun the script after copying the library in.",
     "note": "The library's own manifest.json is not copied; the one fact from it Nowind needs, each family's solidLabel, is recorded below.",
     "solidLabel": {
       "meaning": "The text colour on step 9 of each family, per mode: light = --{palette}-contrast-white, dark = --{palette}-contrast-black.",
@@ -521,7 +521,7 @@
     "derivation": "After Material's state layers, then raised well past them (hover 30%, press 46%) so every hover and press is unmistakable. The wash is black on a solid and a palette's step 9 under its step 11 text."
   },
   "paintContract": {
-    "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds (and neutral 0, the raised surface a card stands on: near white in light, neutral 2's value in dark, so a card stands apart from the page in both modes and the fills inside it start at step 3), 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node tooling/checks/review.mjs paint runs the rendered pass over every page in light and dark.",
+    "description": "Which palette step each job takes. Steps are Radix's: 1–2 backgrounds (and neutral 0, the panel a card is: step 1's value. The page, bg-page, is darker, so a card stands apart from it in both modes with no border), 3–5 component fills (rest, hover, pressed), 6–8 borders (subtle, default, strong), 9–10 solids, 11–12 text. The examples lint checks the classes (the templates script's paint report); ?audit=paint checks that parts stay distinct from their surface in both modes, by step, not by contrast ratio (contrast is out of scope). node tooling/checks/review.mjs paint runs the rendered pass over every page in light and dark.",
     "jobs": [
       {
         "job": "fill",

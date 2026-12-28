@@ -305,7 +305,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
 
 // Geometry audit (open any page with ?audit=geometry): measures the rendered examples against the geometry contract's
 // rules (geometryContract.rules in packages/core/src/theme/theme.geometry.manifest.json) and logs what breaks them; window.nowindGeometryAudit
-// holds the list. Nesting: a part tucked into a rounded container's corner has that radius less its offset. Insets: a
+// holds the list. Nesting: a part tucked into a rounded container's corner has that radius less its offset times --corner-factor. Insets: a
 // part at a container's end sits the same distance from each edge it faces. Edges: no text within 2px of a painted box's
 // edge. Heights: controls side by side share a height. Shape: squares and circles are square. Clipping: no clipping box
 // hides its content. Picker: a select's options are as tall as the select and nest in its picker.
@@ -336,7 +336,7 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
           for (const [dy, dx] of corners) {
             const clipped = dy < 1.5 && /hidden|clip/.test(cs(a).overflow);  // flush in a clipping container: its corner is the container's
             if (Math.abs(dy - dx) < 1 && dy < ra && dy >= 0 && !clipped) {
-              const want = Math.max(0, ra - dy), have = radius(e);
+              const want = Math.max(0, ra - (px(getComputedStyle(document.documentElement).getPropertyValue("--corner-factor")) || 1) * dy), have = radius(e);
               if (Math.abs(have - want) > 1.5) out.push({ rule: "nesting", where: where(e), detail: `radius ${have.toFixed(1)}px in a ${ra.toFixed(1)}px corner ${dy.toFixed(1)}px in (want ${want.toFixed(1)}px)` });
               break;
             }
