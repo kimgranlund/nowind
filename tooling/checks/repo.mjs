@@ -22,8 +22,8 @@ export function check(root, { twice = false, until } = {}) {
   if (built.length) return built;
   const errors = collect(until);
   // The Pages artifact combines the docs, playground and package output.
-  errors.push(...unitErrors(root, "tooling/checks/home.test.mjs", until));
-  errors.push(...unitErrors(root, "tooling/checks/surfaces.test.mjs", until));
+  errors.push(...unitErrors(root, "tooling/build/home.test.mjs", until));
+  errors.push(...unitErrors(root, "tooling/build/surfaces.test.mjs", until));
   // 0a. The stable names hold (README.md, Stability): no released class, variant, export, shipped file or command of the
   // stable packages disappears without a deprecation entry.
   errors.push(...nameErrors(root));
@@ -600,7 +600,7 @@ export const BREAKS = [
   ["an unbuilt tree", "packages/core/dist/nowind.min.css", () => null, "packages/core/dist/nowind.min.css: missing, so the tree isn't built"],
 ];
 
-const OWN = [...CHECKERS, "tooling/build/discovery.mjs", "tooling/checks/links.mjs", "tooling/checks/home.test.mjs", "apps/docs/build/home.mjs", "tooling/checks/surfaces.test.mjs"];
+const OWN = [...CHECKERS, "tooling/build/discovery.mjs", "tooling/checks/links.mjs", "tooling/build/home.test.mjs", "apps/docs/build/home.mjs", "tooling/build/surfaces.test.mjs"];
 export { OWN as CHECKERS };
 export const SUITE = { name: "repo", file: join(repo, "tooling/checks/repo.mjs"), check, BREAKS, CHECKERS: OWN };
 

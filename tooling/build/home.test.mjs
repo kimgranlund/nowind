@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { discoveryPlan, metadata, pageLinks } from "../build/discovery.mjs";
+import { discoveryPlan, metadata, pageLinks } from "./discovery.mjs";
 import { homeSources } from "../../apps/docs/build/home.mjs";
 import { render } from "../../packages/components/lib/render.mjs";
 

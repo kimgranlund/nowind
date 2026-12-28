@@ -1,12 +1,12 @@
 // The approved examples and their discovery copy, as served by the Pages stage.
-// Run with node tooling/checks/surfaces.test.mjs after npm run build.
+// Run with node tooling/build/surfaces.test.mjs after npm run build.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { stage } from "../build/pages.mjs";
-import { loadContracts } from "./contracts.mjs";
+import { stage } from "./pages.mjs";
+import { loadContracts } from "../checks/contracts.mjs";
 import { render, renderTree } from "../../packages/components/lib/render.mjs";
 
 let out;
