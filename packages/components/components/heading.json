@@ -54,7 +54,7 @@
         "accent"
       ],
       "default": "plain",
-      "description": "plain, or accent (on an accent Section, the inverse surface: its text in the page's colour)."
+      "description": "plain, or accent (on an accent Section: its text in the solid's contrast colour)."
     }
   },
   "root": {
@@ -76,7 +76,7 @@
         "variants": {
           "tone": {
             "plain": "fg-neutral-11",
-            "accent": "fg-neutral-1"
+            "accent": "fg-accent-1-contrast"
           }
         },
         "text": "{kicker}"
@@ -95,7 +95,7 @@
           },
           "tone": {
             "plain": "",
-            "accent": "fg-neutral-1"
+            "accent": "fg-accent-1-contrast"
           }
         },
         "text": "{title}"
@@ -108,7 +108,7 @@
         "variants": {
           "tone": {
             "plain": "fg-neutral-11",
-            "accent": "fg-neutral-1"
+            "accent": "fg-accent-1-contrast"
           }
         },
         "text": "{lead}"

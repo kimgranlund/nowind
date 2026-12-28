@@ -124,13 +124,13 @@ ${quote("Our CMS pages finally look like the app.", "KJ", "accent-4", "Katherine
         "components": ["button"], "patterns": ["newsletter"],
         "summary": "The last section of a landing page, on the accent's solid: one line of what to do, one sentence of why, and the action, then a quieter way to keep in touch by email.",
         "html": `<div>
-<section class="bg-neutral-12 fg-neutral-1" aria-labelledby="blk-cta-title">
+<section class="bg-accent-1-9 fg-accent-1-contrast" aria-labelledby="blk-cta-title">
 <div class="container py-12 flex flex-col md:flex-row md:items-end gap-6">
   <hgroup class="grow space-y-3">
-    <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-neutral-1">Start with one stylesheet</h2>
-    <p class="text-base fg-neutral-1">Free and open source. Link it from the CDN and start writing classes.</p>
+    <h2 id="blk-cta-title" class="text-3xl font-bold tracking-tight fg-accent-1-contrast">Start with one stylesheet</h2>
+    <p class="text-base fg-accent-1-contrast">Free and open source. Link it from the CDN and start writing classes.</p>
   </hgroup>
-  <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-neutral-1 fg-neutral-12 hover:fg-accent-1-11 text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
+  <button class="inline-flex items-center justify-center h-8 ps-4 pe-0 rounded-sm state border border-transparent bg-white fg-black text-base font-medium cursor-pointer"><span>Get started</span><i class="icon ph ph-arrow-right size-8 p-1.5 -me-px"></i></button>
 </div>
 </section>
 <section aria-label="Newsletter">

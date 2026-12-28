@@ -64,7 +64,7 @@
       },
       "tone|style=solid": {
         "neutral": "border-transparent bg-neutral-12 fg-neutral-1",
-        "accent": "border-transparent bg-neutral-12 fg-neutral-1",
+        "accent": "border-transparent bg-accent-1-9 fg-accent-1-contrast",
         "success": "border-transparent bg-success-9 fg-success-contrast",
         "warning": "border-transparent bg-warning-9 fg-warning-contrast",
         "danger": "border-transparent bg-danger-9 fg-danger-contrast",

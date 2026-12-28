@@ -392,7 +392,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
       if (all.length > 5000) errors.push(`${file}: ${all.length} combinations of its enum and boolean props, more than the 5,000 the check renders. Fix: fewer variant props, or split the component.`);
       // A hero figure belongs in a widget (the size contract allows text-5xl only there), so its fixture sits in a widget's frame.
       // An accent heading belongs on an accent section, so its fixture sits on that surface.
-      const frame = (combo, html) => (contract.id === "heading" && combo.tone === "accent" ? `<section class="bg-neutral-12 fg-neutral-1">${html}</section>` : contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
+      const frame = (combo, html) => (contract.id === "heading" && combo.tone === "accent" ? `<section class="bg-accent-1-9 fg-accent-1-contrast">${html}</section>` : contract.id === "text" && combo.variant === "hero" ? `<section class="@container overflow-clip">${html}</section>` : html);
       for (const combo of all.slice(0, 5000)) fixtures.push(`<div data-contract="${contract.id}">${frame(combo, render(contract, { ...sample(contract), ...combo }))}</div>`);
       for (const ex of contract.examples) fixtures.push(`<div data-contract="${contract.id}" data-example="${ex.id}">${render(contract, ex.props)}</div>`);
       // Links between parts (linkProblems), in each example, each combination, the sample with each optional string and

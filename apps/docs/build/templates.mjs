@@ -995,7 +995,7 @@ export function colour_page() {
   const nm = _m("packages/core/generated/nowind.manifest.json");
   const ramps = [];
   for (const [name, pal] of Object.entries(cm["palettes"])) {
-    sw = range(1, 13).map((n) => `<span class="block aspect-square ${(n === 9 ? "rounded-full" : "rounded-sm")} bg-${name}-${n}" title="--${name}-${n}"></span>`).join("");
+    sw = range(1, 13).map((n) => `<span class="block aspect-square ${(n === 9 ? "rounded-full" : "rounded-sm")} border border-neutral-6 bg-${name}-${n}" title="--${name}-${n}"></span>`).join("");
     light = (pal["contrast"].includes("contrast-white") && !pal["contrast"].includes("light-dark"));
     ramps.push(`<div class="flex flex-col gap-1">
             <div class="flex flex-wrap items-baseline justify-between gap-3"><span class="text-base font-semibold"><code>${name}</code> · ${E(pal["family"])}</span><span class="text-sm fg-neutral-11">${E(pal["use"])}</span></div>
