@@ -16,6 +16,8 @@ Each package's index has a row for every file the scripts write into it, naming 
 
 ## After a change
 
+For generated agent files, run `node tooling/checks/repo.mjs` after the build. It checks the load instructions and registry paths, the catalog nodes and their reachable children, each example’s icon flag and the package descriptions and agent pointers. Run `npm test -w nowind-ui` for the standalone example pages.
+
 `npm run build` runs every generator below in order and is the one build: a fresh checkout has no built file until it runs. The built files are ignored and never committed. For a partial run, run the scripts in this order, as far down as the change reaches:
 
 ```bash

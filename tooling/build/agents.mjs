@@ -93,7 +93,7 @@ function exampleNodes(contract) {
     if (key === "id" || !Object.hasOwn(schema.properties, key)) continue;
     if (contract.props[key].type !== "children") { example[key] = value; continue; }
     const children = slots[contract.id]?.[key];
-    if (value.length && !children) throw new Error(`${contract.id} needs A2UI examples for ${key}`);
+    if (value.length && !children) throw new Error(`${contract.id} needs A2UI examples for ${key}. Fix: add slots[${JSON.stringify(contract.id)}][${JSON.stringify(key)}] in tooling/build/agents.mjs.`);
     example[key] = (children || []).map((item, i) => {
       const id = key + (i + 1);
       exampleChildren.push({ id, ...(typeof item === "string" ? { component: "Text", text: item } : item) });

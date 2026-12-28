@@ -26,6 +26,8 @@ function checkAgentExamples(index, catalog, errors) {
     const at = `components.index.json: ${item.kind} ${item.id}`;
     let examples;
     if (item.kind === "component") {
+      // Only catalog components have A2UI nodes. A missing catalog item still fails the coverage check below.
+      if (item.a2ui === null && item.example === null && !item.schema && !item.exampleChildren) continue;
       const contract = catalog.contracts[item.a2ui];
       if (!contract || contract.id !== item.id || item.schema !== `#/components/${item.a2ui}` || item.example?.component !== item.a2ui || item.example?.id !== "root") {
         errors.push(`${at}: needs a root example matching its catalog schema.`);
@@ -578,6 +580,21 @@ export const BREAKS = [
   ["agent entry file missing", "packages/tools/agents.json", () => null, "packages/tools/agents.json: missing"],
   ["agent index linking a file no package ships", "packages/catalogs/dist/components.index.json", (s) => s.replace('"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@', '"schema": "https://cdn.jsdelivr.net/npm/@nowind-ui/catalogs@0.0.0/dist/nowind.catalogue.json", "x": "'), "links dist/nowind.catalogue.json on the CDN"],
   ["chooser missing a part", "packages/catalogs/dist/chooser.json", (s) => s.replace(/,\s*\{\s*"job": "[^"]*",\s*"use": "button",[\s\S]*?\n {8}\}/, ""), "no job picks the component button"],
+  ["agent component without an A2UI mapping", agentIndex, (s) => {
+    const index = JSON.parse(s);
+    index.items.push({ kind: "component", id: "html-only", a2ui: null, example: null });
+    return JSON.stringify(index);
+  }, "!component html-only:"],
+  ["agent example missing catalog coverage", agentIndex, editExample("button", (x) => { x.a2ui = null; x.example = null; delete x.schema; delete x.exampleChildren; }), "missing example for Button"],
+  ["agent example duplicate node", agentIndex, editExample("accordion", (x) => { x.exampleChildren.push(x.exampleChildren[0]); }), "duplicate example id children1"],
+  ["agent example cycle", agentIndex, editExample("accordion", (x) => { x.example.children = ["root"]; }), "cycle at example child root"],
+  ["agent example unreachable child", agentIndex, editExample("accordion", (x) => { x.example.children = []; }), "unreachable example child children1"],
+  ["agent example unknown node", agentIndex, editExample("accordion", (x) => { x.exampleChildren[0].component = "Nonexistent"; }), "unknown example node Nonexistent"],
+  ["agent example missing surface", agentIndex, (s) => {
+    const index = JSON.parse(s);
+    index.items.find((row) => row.kind === "widget").id = "missing";
+    return JSON.stringify(index);
+  }, "widget missing: missing catalog surface"],
   ["agent example missing a child", agentIndex, editExample("accordion", (x) => { x.example.children = ["gone"]; }), "accordion: missing example child gone"],
   ["agent example has a renderer-only prop", agentIndex, editExample("calendar", (x) => { x.example.days = []; }), "calendar: days isn't in the schema"],
   ["agent example child invalid", agentIndex, editExample("dialog", (x) => { delete x.exampleChildren[1].label; }), "dialog: needs label"],
