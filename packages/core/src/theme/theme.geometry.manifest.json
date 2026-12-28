@@ -126,7 +126,7 @@
     {
       "token": "--corner-shape",
       "value": "superellipse(1.75)",
-      "use": "The curve every rounded-* corner is drawn with, squarer than a circle: every rounded-* class and every default with a corner sets it beside the radius, so an author's own border-radius stays round until it sets corner-shape: var(--corner-shape) too. rounded-full and the round marks (a radio, a slider thumb, a track) are always round, and a corner-* class picks another. A browser without corner-shape draws round corners at --radius-units 1.75, about 7px, which look the same size."
+      "use": "The curve every rounded-* corner is drawn with, squarer than a circle: every rounded-* class and every default with a corner (a button, a field, a check box, a dialog, code) sets it beside the radius. An author's own border-radius is round on an element with no default corner, and keeps this curve on one that has it, so a round button in an author's own CSS adds corner-shape: round. rounded-full and the round marks (a radio, a slider thumb, a track) draw round, and a corner-* class picks another. A browser without corner-shape draws round corners at --radius-units 1.75, about 7px, which look the same size."
     },
     {
       "token": "--container-max",
@@ -810,7 +810,7 @@
       },
       {
         "kind": "toast",
-        "identify": "inverse status surface",
+        "identify": "inverse status surface that casts a shadow (shadow-*)",
         "height": "one line: content; detailed: content",
         "padding": "p-3, one line or detailed, as the alert",
         "gap": "gap-3 between icon, text and action; detailed: gap-1 between lines",

@@ -230,21 +230,24 @@ export function check(root, { until } = {}) {
   // 2d. Nowind's own corners take the theme's curve and only they do: a radius sets corner-shape: var(--corner-shape)
   // beside it, a pill or a circle round, an inherited radius inherit; no rule on * sets it, so an author's circle stays
   // round. What a person presses takes the control face.
-  for (const name of ["reset", "defaults", "nowind"]) {
-    const file = join(root, "packages/core/generated", `${name}.css`);
+  for (const name of ["reset", "defaults", "nowind", "roles", "recipes"]) {
+    const rel = name === "recipes" ? "packages/core/dist/nowind.recipes.css" : `packages/core/generated/${name}.css`, file = join(root, rel);
     if (!existsSync(file)) continue;
     const css = readFileSync(file, "utf8");
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*radius:\s*(?:9999px|50%)[^{}]*)\}/g))
-      if (!/(^|[;\s])corner-shape:\s*round/.test(m[2]) && (m[2].match(/-shape:\s*round/g) ?? []).length < (m[2].match(/radius:/g) ?? []).length) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
+      if (!/(^|[;\s])corner-shape:\s*round/.test(m[2]) && (m[2].match(/-shape:\s*round/g) ?? []).length < (m[2].match(/radius:/g) ?? []).length) errors.push(`${rel}: ${m[1].trim()} is a pill or a circle without corner-shape: round, so --corner-shape squares it. Fix: add it in tooling/build/utilities.mjs.`);
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
       const body = m[2], radius = [...body.matchAll(/(?:^|[;\s])border-(?:[a-z-]+-)?radius:\s*([^;]+)/g)].map((x) => x[1].trim()).filter((v) => !/^0(px)?$/.test(v));
-      if (radius.length && !/corner-(?:[a-z-]+-)?shape:/.test(body)) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} sets a radius without a corner-shape, so it draws a rounder corner than the rest. Fix: corner-shape: var(--corner-shape) beside it in tooling/build/utilities.mjs.`);
-      if (/^\s*:where\(\*/.test(m[1]) && /corner-shape:/.test(body)) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} sets corner-shape on every element, so an author's own circle is squared. Fix: set it beside each radius.`);
+      if (radius.length && !/corner-(?:[a-z-]+-)?shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets a radius without a corner-shape, so it draws a rounder corner than the rest. Fix: corner-shape: var(--corner-shape) beside it in tooling/build/utilities.mjs.`);
+      if (/^\s*:where\(\*/.test(m[1]) && /corner-shape:/.test(body)) errors.push(`${rel}: ${m[1].trim()} sets corner-shape on every element, so an author's own circle is squared. Fix: set it beside each radius.`);
     }
     // corner-shape doesn't inherit by itself, so a wash drawn over a control would be rounder than the control.
     for (const m of css.matchAll(/([^{};]+)\{([^{}]*border-radius:\s*inherit[^{}]*)\}/g))
-      if (!/corner-shape:\s*inherit/.test(m[2])) errors.push(`packages/core/generated/${name}.css: ${m[1].trim()} inherits its radius without corner-shape: inherit, so it draws another corner than the part it covers. Fix: add it in tooling/build/utilities.mjs.`);
-    if (name === "defaults") for (const [sel, what] of [["button, select, textarea", "a control"], ["a:is(.h-6,", "a link at a control's height"]])
+      if (!/corner-shape:\s*inherit/.test(m[2])) errors.push(`${rel}: ${m[1].trim()} inherits its radius without corner-shape: inherit, so it draws another corner than the part it covers. Fix: add it in tooling/build/utilities.mjs.`);
+    // The chosen option's fill is inverse, so a rule that colours the options of a group must leave it out.
+    for (const m of css.matchAll(/([^{};]*optgroup option[^{};]*)\{[^{}]*(?:^|[;\s{])color:[^{}]*\}/g))
+      if (!/:not\([^)]*:checked/.test(m[1])) errors.push(`${rel}: ${m[1].trim()} colours the chosen option too, so its text disappears into its fill. Fix: :not(:checked) in tooling/build/utilities.mjs.`);
+    if (name === "defaults") for (const [sel, what] of [["button, select, textarea", "a control"], ["a:is(.h-6,", "a link at a control's height"], [".size-8,", "a square link at a control's height"]])
       if (![...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].some((m) => m[1].includes(sel) && m[2].includes("font-family: var(--font-control)"))) errors.push(`packages/core/generated/defaults.css: ${what} doesn't take --font-control. Fix: NAMED and LINKED in tooling/build/utilities.mjs.`);
   }
 
@@ -395,6 +398,8 @@ export const BREAKS = [
   ["a pill the corner shape squares", "packages/core/generated/nowind.css", (s) => s.replace("; corner-start-start-shape: round", "; corner-start-start-shape: var(--corner-shape)"), "without corner-shape: round"],
   ["a corner without the theme's curve", "packages/core/generated/nowind.css", (s) => s.replace(/(\.rounded-md \{[^}]*); corner-shape: var\(--corner-shape\)/, "$1"), "without a corner-shape"],
   ["a reset that squares every circle", "packages/core/generated/reset.css", (s) => s.replace("--_bw: 0px;", "--_bw: 0px; corner-shape: var(--corner-shape);"), "on every element"],
+  ["a chosen option in a group that loses its text", "packages/core/generated/nowind.css", (s) => s.replace("option:not(:disabled, :checked)", "option:not(:disabled)"), "colours the chosen option too"],
+  ["a square link in the reading face", "packages/core/generated/defaults.css", (s) => s.replace(/, \.size-\d(?=[,)])/g, ""), "a square link at a control's height doesn't take"],
   ["a hover wash rounder than its control", "packages/core/generated/nowind.css", (s) => s.replace("border-radius: inherit; corner-shape: inherit", "border-radius: inherit"), "without corner-shape: inherit"],
   ["a control-height link off the control face", "packages/core/generated/defaults.css", (s) => s.replace("a:is(.h-6,", "a:is(.h-60,"), "a link at a control's height doesn't take --font-control"],
   ["color-mix()", "packages/core/src/theme/theme.type-roles.css", (s) => s.replace("{", "{\n  --x: color-mix(in oklab, red, blue);"), "uses color-mix()"],

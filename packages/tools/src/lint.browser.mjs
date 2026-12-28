@@ -624,7 +624,10 @@ function sameProperty(html, out) {
       for (const pr of props.get(t) || []) {
         if (pr === "line-height" && seen.has(pr) && (t.startsWith("leading-") || seen.get(pr).startsWith("leading-"))) continue;
         // A corner-* class picks the curve of the radius class beside it, and comes after it in the stylesheet.
-        if (pr === "corner-shape" && seen.has(pr) && t.startsWith("corner-") !== seen.get(pr).startsWith("corner-")) continue;
+        if (pr === "corner-shape" && seen.has(pr) && t.startsWith("corner-") !== seen.get(pr).startsWith("corner-")) {
+          if (t.startsWith("corner-")) seen.set(pr, t);  // so a second corner-* class is still caught
+          continue;
+        }
         if (seen.has(pr) && seen.get(pr) !== t) out.push({ line, rule: "same-property", message: `${seen.get(pr)} and ${t} both set ${pr}; which wins depends on stylesheet order. Fix: keep one.` });
         seen.set(pr, t);
       }
@@ -846,7 +849,7 @@ export function markupRules(html, where, { examples = false } = {}) {
     if (t0 !== "select" && any(/^(hover|active):bg-.+$/) && !any(/^(pressed|selected|current|open|expanded|has-checked):bg-.+$/))
       out.push(`${where}: <${t0}> tints its fill with hover:/active: bg variants. Fix: use state (keep bg variants only where a state changes the surface, such as current:bg-neutral-12).`);
     if (["button", "a", "summary"].includes(t0) && toks.includes("state") && !toks.some((t) => t.startsWith("hover:fg-") || t.startsWith("group-hover:fg-")) && !any(/^fg-(?:[a-z0-9-]+-contrast|black|white|neutral-1|[a-z0-9-]+-12)$/))
-      out.push(`${where}: <${t0}> washes its fill on hover but keeps its text colour. Fix: hover lifts the text too: hover:fg-{p}-12 on text at step 11 of {p} (hover:fg-neutral-12 on fg-neutral-11, hover:fg-danger-12 on fg-danger-11).`);
+      out.push(`${where}: <${t0}> washes its fill on hover but keeps its text colour. Fix: hover lifts the text too: hover:fg-{p}-12 on text at step 11 of {p} (hover:fg-neutral-12 on fg-neutral-11, hover:fg-danger-12 on fg-danger-11), or hover:fg-neutral-12 on the accent.`);
     if (["a", "button", "summary", "input", "select", "textarea", "label"].includes(t0) || (role && ["button", "tab", "option", "menuitem", "switch"].includes(role[1]))) continue;
     const physical = toks.filter((t) => /^(?:[a-z0-9@-]+:)?(?:-?[pm][lr]-.+|left-.+|right-.+|text-(?:left|right)|border-[lr](?:-\d)?)$/.test(t));
     if (physical.length && examples)

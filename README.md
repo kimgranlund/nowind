@@ -148,9 +148,9 @@ The A2UI runtime, its catalogs, the component contracts and the patterns are exp
 
 ### The theme
 
-`packages/core/src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `packages/core/src/theme/` (written by hand) and `packages/core/generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in `@layer nowind.styles`, or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
+`packages/core/src/theme.css` holds the token layer: colors, type, space, geometry, radii, shadows, motion and materials, each a group of CSS variables in `packages/core/src/theme/` (written by hand) and `packages/core/generated/theme/` (written by the scripts). The bundle inlines it. To retune, override tokens in your own CSS on `:root`, after Nowind's (see [Customise](#customise)), or edit the theme files and rebuild (see [Changing the theme](#changing-the-theme)).
 
-Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) from Google Fonts, and Paper Mono (`--font-mono`, and `--font-control` for buttons, fields' labels and other controls; `--font-field` is the same face with a caret as tall as the line) from the package's own `dist/fonts/`, each with a system fallback. For controls in the reading face, set `--font-control` and `--font-field` to `var(--font-body)`. Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
+Fonts load from their own file, `packages/core/src/fonts.css` (`dist/nowind.fonts.css`), not the theme: Inter (`--font-body`), Inter Tight (`--font-heading`, `--font-display`) from Google Fonts, and Paper Mono (`--font-mono`, and `--font-control` for buttons, fields' labels and other controls; `--font-field` is the same face with a caret as tall as the line) from the package's own `dist/fonts/`, each with a system fallback. For controls in the reading face, set `--font-control: var(--font-body)` and `--font-field: "Inter Field", var(--font-body)` (Inter with the same tall caret). Without it the theme makes no request to another host. `dist/nowind.fonts.local.css` is the self-hosted twin: Google's own files for latin and latin-ext, kept in `dist/fonts/` with their SIL Open Font Licences.
 
 ### The included reset
 
@@ -560,7 +560,7 @@ npx nowind-lint src/                      # or: node dist/js/nowind.lint.mjs src
 It reports `file:line: [rule] message. Fix: …` and exits 1 on any finding:
 
 - **undefined-class**: a class the core doesn't define, or a pack's class (`p-surface`) in a file that neither links nor imports the pack (`import "nowind-ui/roles.css"`). An app that imports its CSS in one entry file says so with `--packs roles,recipes`.
-- **same-property**: two classes on one element that set the same property (`flex grid`, `p-4 px-2`); an icon cell's default size gives way to a size class.
+- **same-property**: two classes on one element that set the same property (`flex grid`, `p-4 px-2`); an icon cell's default size gives way to a size class, and a `corner-*` class picks the curve of the `rounded-*` one beside it.
 - **variant-attribute**: an on-state variant without the attribute that fires it (`pressed:` without `aria-pressed`).
 - **step-by-job**, **on-solid** and **on-state**: a palette step off its job, text on a solid that isn't its contrast token, and grey text in a row that turns solid when chosen.
 
@@ -675,7 +675,7 @@ At the root:
 ```css
 :root {
   --font-body: "Söhne", system-ui, sans-serif;  /* also --font-heading, --font-display, --font-mono; load the font yourself */
-  --radius-units: 5;             /* rounder corners everywhere (4 spacing units by default, drawn as --corner-shape; 2.5 squarer) */
+  --radius-units: 5;             /* rounder corners everywhere (4 spacing units by default, drawn as --corner-shape; 2.5 squarer). A browser without corner-shape draws the number as a plain round corner */
   --border-width: 1.5px;         /* every border and ring */
   --fluid: 0;                    /* a fixed scale at the root size instead of the fluid one; every length follows */
   --button-radius: 8px;          /* element defaults: --button-*, --field-*, --check-*, --link-*, --cell-* */
@@ -686,7 +686,7 @@ At the root:
 
 | You want | Set |
 |---|---|
-| Your fonts | `--font-body`, `--font-heading`, `--font-display`, `--font-mono` |
+| Your fonts | `--font-body`, `--font-heading`, `--font-display`, `--font-mono`, and `--font-control` and `--font-field` for controls and text fields |
 | Rounder or squarer corners | `--radius-units` |
 | Thicker or thinner lines | `--border-width` |
 | A fixed or different base size | `--fluid: 0` and the root font size (`html { font-size: 18px }`): every control, space and type step follows it |
@@ -695,16 +695,16 @@ At the root:
 | Motion | `--motion-duration`, `--motion-easing` |
 | Another brand colour | point `--accent-1-1` … `--accent-1-12` and `--accent-1-a1` … `--accent-1-a12` at another family's steps, such as `var(--colors-violet-9)`, and set `--accent-1-contrast` to `var(--accent-1-contrast-black)` for a light family (amber, yellow); the bundle carries orange, sand, blue, violet, plum, crimson, slate, red, amber, green and indigo |
 | Brand-coloured main buttons | main buttons are the inverse surface: set `--button-primary-bg: var(--accent-1-9)` and `--button-primary-fg: var(--accent-1-contrast)` for the plain `<button type="submit">`, and write `btn-accent`, `data-tone="accent"` or `bg-accent-1-9 fg-accent-1-contrast` in place of `bg-neutral-12 fg-neutral-1` |
-| Pill buttons | `--button-radius: 9999px` with `--corner-shape: round; --corner-factor: 1`, since the default curve squares a pill's ends |
-| The look before 1.8.0 | the old greys, blue and pill corners: point `--neutral-*` at `--colors-slate-*` and `--accent-1-*` at `--colors-blue-*` as above (each with its alpha steps), and set `--corner-shape: round; --corner-factor: 1; --radius-units: 4; --font-control: var(--font-body); --font-field: var(--font-body); --bg-page: var(--neutral-1)`. For blue main buttons and checks, set `--button-primary-bg: var(--accent-1-9); --button-primary-bg-hover: var(--accent-1-10); --button-primary-fg: var(--accent-1-contrast); --check-accent: var(--accent-1-9)`. A class in your markup (`bg-neutral-12`) stays what it says |
+| Pill buttons | `rounded-full` on a button. For every control at once, `--corner-shape: round; --corner-factor: 1; --radius-units: 4`, which rounds every other corner too |
+| The look before 1.8.0 | close to it, not exactly it. For the old greys, blue and pill corners, point `--neutral-1` … `--neutral-12` at `--colors-slate-*` and `--accent-1-*` at `--colors-blue-*` as above (each with its alpha steps), and set `--neutral-0: light-dark(oklch(0.992 0.002 278), var(--colors-slate-2)); --corner-shape: round; --corner-factor: 1; --radius-units: 4; --font-control: var(--font-body); --font-field: "Inter Field", var(--font-body); --bg-page: var(--neutral-1)`. For blue main buttons and checks, set `--button-primary-bg: var(--accent-1-9); --button-primary-bg-hover: var(--accent-1-10); --button-primary-fg: var(--accent-1-contrast); --check-accent: var(--accent-1-9); accent-color: var(--accent-1-9)`. What stays new: progress bars, sliders and chosen options in a select are dark (light in dark mode), code is in Paper Mono until you set `--font-mono`, and in dark mode the alpha steps are slightly stronger. A class in your markup (`bg-neutral-12`) stays what it says |
 
 ### The token interface
 
 Every token is one of three kinds, marked under `interface` in each manifest (`dist/manifests/`):
 
-- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--border-width`, the four fonts, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
+- **Inputs** you may set: the palette steps (`--accent-1-1` … `--accent-1-12`, `--accent-1-a1` … `a12`, `--accent-1-contrast`, and the same for every palette), `--F`, `--fluid`, `--radius-units`, `--corner-shape`, `--corner-factor`, `--border-width`, the fonts (`--font-body`, `--font-heading`, `--font-display`, `--font-mono`, `--font-control`, `--font-field`), `--neutral-0`, `--bg-page`, `--state-*`, `--motion-duration`, `--motion-easing` and every element-default token (`--button-*`, `--field-*`, …).
 - **Public** tokens you may read with `var()`: the colour roles, each palette's `-contrast-white` and `-contrast-black`, the `--colors-{family}-{step}` library, the type, space, radius, shadow and motion scales, the type roles, the container levels and the breakpoints.
-- **Internal**: everything else (`--q`, the `*-factor` knobs and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
+- **Internal**: everything else (`--q`, every `*-factor` knob but `--corner-factor` and every `*-units` knob but `--radius-units`, the paint and glass tokens). They may change in any release.
 
 An input or public token, once released, stays: it is deprecated first, and still declared until the major release its deprecation entry names, in [`packages/core/src/theme/tokens.lock.json`](packages/core/src/theme/tokens.lock.json) (`dist/manifests/tokens.lock.json`), which names what to use instead and the release that removes it. `tooling/checks/check.mjs` fails a change that drops one without it.
 
@@ -780,7 +780,7 @@ From 1.0.0, Nowind follows semantic versioning, and what it promises is names.
 
 ## Browser support
 
-Nowind uses `light-dark()`, `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (Chromium only for now; elsewhere corners are small and round) and the glass lens (Chromium only).
+Nowind uses `light-dark()`, `@layer`, `@property`, `@container`, `clamp()` and `:where()`, which every current browser supports. Some features are progressive and fall back cleanly: CSS typed arithmetic (the root-scaled fluid term), anchor positioning, invoker commands (`commandfor`, which opens a dialog without script; where it isn't supported, call `dialog.showModal()` from the button's click handler), the customizable `select`, `field-sizing`, `interpolate-size`, `corner-shape` (where a browser lacks it, corners are small and round) and the glass lens (Chromium only).
 
 ## Credits
 

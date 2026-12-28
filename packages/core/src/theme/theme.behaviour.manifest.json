@@ -21,7 +21,7 @@
   "rules": [
     {"id": "variant-attribute", "rule": "An element with an on-state variant (pressed:, selected:, current:, expanded:, open:, invalid:, disabled:) carries the attribute or element that fires it.", "check": "lint", "status": "decided"},
     {"id": "hover", "rule": "Every enabled interactive element shows a visible change on hover.", "check": "review", "status": "decided"},
-    {"id": "hover-text", "rule": "A control whose fill takes the state layer changes its text colour on hover too: step 11 to 12 of its palette; text already at step 12 keeps it, and a solid keeps its contrast text.", "check": "lint", "status": "decided"},
+    {"id": "hover-text", "rule": "A control whose fill takes the state layer changes its text colour on hover too: text at neutral or a status palette's step 11 goes to step 12 of the same palette, text in the accent (fg-accent-1-11) goes to neutral-12, text already at step 12 keeps it, and a solid keeps its contrast text.", "check": "lint", "status": "decided"},
     {"id": "hover-strength", "rule": "Hover moves an element's fill, text or border by at least 0.08 in OKLab (or draws an underline, a shadow or a move).", "check": "review", "status": "decided"},
     {"id": "on-state", "rule": "Quiet text inside an element that turns solid when chosen takes opacity-70, not its own grey, so it follows the row's text.", "check": "lint", "status": "decided"},
     {"id": "press", "rule": "Where an element has a state layer or a pressed fill, press differs from hover.", "check": "review", "status": "decided"},

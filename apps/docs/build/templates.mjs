@@ -255,7 +255,7 @@ export function top(path) {
   return `<div class="sticky top-0 z-30">
 <header class="bg-page fg-neutral-12">
   <div class="flex items-stretch gap-8 px-6">
-    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-12 hover:fg-neutral-11 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">__VERSION__</span></a>
+    <a href="${rel("index.html", path)}" class="inline-flex items-center gap-0.5 py-4 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors"><i class="icon ph-bold ph-wind"></i><span class="text-base font-semibold">Nowind</span><span class="text-xs font-mono font-medium uppercase tracking-widest fg-neutral-11">__VERSION__</span></a>
     <nav aria-label="Sections" class="hidden lg:flex items-stretch gap-8">${secs}</nav>
     <span class="flex items-center gap-2 ms-auto"><button type="button" popovertarget="site-settings" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent bg-transparent fg-neutral-11 hover:fg-neutral-12 cursor-pointer transition-colors" aria-label="Display settings"><i class="icon ph ph-sliders-horizontal size-6 p-1 -m-px"></i></button>
     <a href="https://github.com/kimgranlund/nowind" class="inline-flex items-center justify-center size-6 p-0 shrink-0 rounded-xs border border-transparent no-underline fg-neutral-11 hover:fg-neutral-12 transition-colors" aria-label="Nowind on GitHub"><i class="icon ph ph-github-logo size-6 p-1 -m-px"></i></a></span>
