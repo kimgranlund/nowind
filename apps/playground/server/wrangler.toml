@@ -6,8 +6,8 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-# An origin has no path: this is every page under the account's github.io, this repository's among them.
-ALLOWED_ORIGINS = "https://kimgranlund.github.io"
+# The published site's origin. Its old address, under kimgranlund.github.io, redirects there.
+ALLOWED_ORIGINS = "https://nowind.nonoun.io"
 # The owner's limits, for one UTC day: what every visitor together may spend, and the answers one visitor gets.
 DOLLARS_PER_DAY = "5"
 ANSWERS_PER_VISITOR = "3"

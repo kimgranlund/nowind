@@ -169,7 +169,7 @@ test("wrangler.toml holds the owner's limits", () => {
   const toml = readFileSync(new URL("../../apps/playground/server/wrangler.toml", import.meta.url), "utf8");
   assert.match(toml, /^DOLLARS_PER_DAY = "5"$/m);
   assert.match(toml, /^ANSWERS_PER_VISITOR = "3"$/m);
-  assert.match(toml, /^ALLOWED_ORIGINS = "https:\/\/kimgranlund\.github\.io"$/m);
+  assert.match(toml, /^ALLOWED_ORIGINS = "https:\/\/nowind\.nonoun\.io"$/m);
 });
 
 test("a call costs no more than was counted for it", () => {
