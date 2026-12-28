@@ -182,8 +182,8 @@ export function check(root, { twice = false, until } = {}) {
     const rules = ignoreRules(root);
     const listed = [
       ...readdirSync(root).filter((n) => n !== ".lane.json" && /\.(css|json|md|html)$/.test(n)),
-      ...[".claude", ".claude/agents", ".github", ".github/workflows", ".github/rulesets", "apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
-        ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py|yml)$/.test(n)).map((n) => `${d}/${n}`) : []),
+      ...[".claude", ".claude/agents", ".codex", ".codex/agents", ".github", ".github/workflows", ".github/rulesets", "apps", "apps/docs", "apps/docs/build", "apps/playground", "tooling/build", "tooling/checks", "tooling/release", "evals", "packages/core/src", "packages/core/src/theme", "packages/core/generated", "packages/core/generated/theme", "packages/core/dist", "packages/core/examples", "packages",
+        ...PACKAGES.flatMap(({ dir }) => ["", "/lib", "/src", "/schema", "/dist", "/dist/js", "/test"].map((x) => `packages/${dir}${x}`))].flatMap((d) => existsSync(join(root, d)) ? readdirSync(join(root, d)).filter((n) => /\.(css|json|md|html|js|mjs|py|yml|toml)$/.test(n)).map((n) => `${d}/${n}`) : []),
     ].filter((f) => isOutput(f) || !isIgnored(rules, f, false));
     for (const f of listed) if (!covers(f) && !f.endsWith("/INDEX.md")) errors.push(`${f}: neither AGENTS.md nor a contract of its folder names it. Fix: add its row to ${home(f)}.`);
     // A named path counts only when a clean checkout has it: a source (tracked by git, or in sourceFiles, the one list
@@ -252,6 +252,18 @@ export function check(root, { twice = false, until } = {}) {
       const rule = `Edit(.${p}${p.endsWith("/") ? "**" : ""})`;
       if (!deny.has(rule)) errors.push(`${file}: no ${rule} in permissions.deny, so an agent can hand-edit the built ${p}. Fix: add it (every OUTPUTS pattern in tooling/build/build.mjs has one).`);
     }
+  }
+
+  // The reviewer agent is written twice, for Claude Code and for Codex: the same description and the same instructions,
+  // so a PR gets the same review from either.
+  {
+    const md = ".claude/agents/reviewer.md", toml = ".codex/agents/reviewer.toml";
+    const read = (f) => existsSync(join(root, f)) ? readFileSync(join(root, f), "utf8") : "";
+    const [, head = "", body = ""] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(md)) || [];
+    const claude = [/^description: (.*)$/m.exec(head)?.[1], body.trim()];
+    const codex = [/^description = "(.*)"$/m.exec(read(toml))?.[1], /^developer_instructions = """\n([\s\S]*?)"""/m.exec(read(toml))?.[1].trim()];
+    for (const [i, part] of ["description", "instructions"].entries())
+      if (!claude[i] || claude[i] !== codex[i]) errors.push(`${toml}: its ${part} differ${i ? "" : "s"} from ${md}. Fix: make the same edit in both.`);
   }
 
   // README links. A relative link in the root README or a package's own README names a committed file: one the build
@@ -526,6 +538,7 @@ export const BREAKS = [
   ["a build that is not deterministic", "tooling/build/bundle.mjs", (s) => s.replace('writeFileSync(join(dist, "nowind.classless.min.css"), classless);', 'writeFileSync(join(dist, "nowind.classless.min.css"), classless + ".t" + Date.now() + "{}");'), "is not deterministic", { twice: true }],
   ["an output no OUTPUTS pattern covers", "tooling/build/runtime.mjs", (s) => s + '\nwriteFileSync(join(root, "packages/core/generated/stray.txt"), "stray\\n");\n', "no OUTPUTS pattern"],
   ["a built file no deny rule blocks", ".claude/settings.json", (s) => s.replace('      "Edit(./apps/docs/shared/search.json)",\n', ""), "no Edit(./apps/docs/shared/search.json) in permissions.deny"],
+  ["a reviewer changed for one agent only", ".codex/agents/reviewer.toml", (s) => s.replace("You did not write it.", ""), "its instructions differ from .claude/agents/reviewer.md"],
   ["an ignored file a contract names", [["docs/loops/run/shots/one.json", () => "{}\n"], ["tooling/checks/CONTEXT.md", (s) => s + "\nThe last shot is `docs/loops/run/shots/one.json`.\n"]], null, "tooling/checks/CONTEXT.md: names docs/loops/run/shots/one.json, which a clean checkout doesn't have"],
   ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
   ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
