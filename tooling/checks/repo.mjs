@@ -255,15 +255,18 @@ export function check(root, { twice = false, until } = {}) {
   }
 
   // The reviewer agent is written twice, for Claude Code and for Codex: the same description and the same instructions,
-  // so a PR gets the same review from either.
+  // so a PR gets the same review from either. The TOML is compared as written, so neither text holds what a TOML string
+  // reads as something else: a backslash, or the quotes that end it.
   {
     const md = ".claude/agents/reviewer.md", toml = ".codex/agents/reviewer.toml";
     const read = (f) => existsSync(join(root, f)) ? readFileSync(join(root, f), "utf8") : "";
     const [, head = "", body = ""] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(md)) || [];
     const claude = [/^description: (.*)$/m.exec(head)?.[1], body.trim()];
     const codex = [/^description = "(.*)"$/m.exec(read(toml))?.[1], /^developer_instructions = """\n([\s\S]*?)"""/m.exec(read(toml))?.[1].trim()];
-    for (const [i, part] of ["description", "instructions"].entries())
+    for (const [i, part] of ["description", "instructions"].entries()) {
       if (!claude[i] || claude[i] !== codex[i]) errors.push(`${toml}: its ${part} differ${i ? "" : "s"} from ${md}. Fix: make the same edit in both.`);
+      if (claude[i] && [/[\\"]/, /\\|"""/][i].test(claude[i])) errors.push(`${md}: its ${part} hold${i ? "" : "s"} a backslash or ${i ? "three quotes" : "a quote"}, which ${toml} would read as TOML's own. Fix: say it without, in both.`);
+    }
   }
 
   // README links. A relative link in the root README or a package's own README names a committed file: one the build
@@ -539,6 +542,7 @@ export const BREAKS = [
   ["an output no OUTPUTS pattern covers", "tooling/build/runtime.mjs", (s) => s + '\nwriteFileSync(join(root, "packages/core/generated/stray.txt"), "stray\\n");\n', "no OUTPUTS pattern"],
   ["a built file no deny rule blocks", ".claude/settings.json", (s) => s.replace('      "Edit(./apps/docs/shared/search.json)",\n', ""), "no Edit(./apps/docs/shared/search.json) in permissions.deny"],
   ["a reviewer changed for one agent only", ".codex/agents/reviewer.toml", (s) => s.replace("You did not write it.", ""), "its instructions differ from .claude/agents/reviewer.md"],
+  ["a reviewer with a backslash TOML reads as an escape", ".claude/agents/reviewer.md", (s) => s.replace("You did not write it.", "You did not write \\\\d it."), "its instructions hold a backslash or three quotes"],
   ["an ignored file a contract names", [["docs/loops/run/shots/one.json", () => "{}\n"], ["tooling/checks/CONTEXT.md", (s) => s + "\nThe last shot is `docs/loops/run/shots/one.json`.\n"]], null, "tooling/checks/CONTEXT.md: names docs/loops/run/shots/one.json, which a clean checkout doesn't have"],
   ["an OUTPUTS pattern missing from .gitignore", ".gitignore", (s) => s.replace("/apps/docs/shared/search.json\n", ""), ".gitignore doesn't list"],
   ["a stale stamp on a hand page", "apps/docs/components.html", (s) => s.replace("<!--/nowind:head-->", "<!-- stale --><!--/nowind:head-->"), "apps/docs/components.html: differs from what the build writes"],
