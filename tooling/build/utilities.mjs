@@ -243,10 +243,12 @@ for (const a of ["fixed", "local", "scroll"]) add(`bg-${a}`, `background-attachm
 add("bg-clip-text", "-webkit-background-clip: text; background-clip: text");
 
 // Borders, radius, outline, shadow
-for (const [suf, w] of [["", "var(--border-width)"], ["-0", "0"], ["-2", "2px"], ["-4", "4px"]]) {
-  add(`border${suf}`, `border-width: ${w}; --_bw: ${w === "0" ? "0px" : w}`);
-  for (const [s, p] of [["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"], ["x", "inline"], ["y", "block"], ["s", "inline-start"], ["e", "inline-end"]]) add(`border-${s}${suf}`, `border-${p}-width: ${w}`);
-}
+// The widest reach first, as Tailwind orders them: all four sides, then an axis, then one side, so border-0 border-t
+// draws the top border whichever way the author writes it.
+const WIDTHS = [["", "var(--border-width)"], ["-0", "0"], ["-2", "2px"], ["-4", "4px"]];
+for (const [suf, w] of WIDTHS) add(`border${suf}`, `border-width: ${w}; --_bw: ${w === "0" ? "0px" : w}`);
+for (const sides of [[["x", "inline"], ["y", "block"]], [["s", "inline-start"], ["e", "inline-end"], ["t", "top"], ["r", "right"], ["b", "bottom"], ["l", "left"]]])
+  for (const [suf, w] of WIDTHS) for (const [s, p] of sides) add(`border-${s}${suf}`, `border-${p}-width: ${w}`);
 for (const s of ["solid", "dashed", "dotted", "none"]) add(`border-${s}`, `border-style: ${s}`);
 // Radii nest (after Affine UI): each step is one margin, times --corner-factor, from the next and the inset (margin − border) pads between
 // levels, so rounded-md p-inset holds rounded-sm items concentrically, and likewise one step down anywhere. Each
