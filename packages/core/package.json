@@ -1,7 +1,7 @@
 {
   "name": "@nowind-ui/core",
   "version": "1.8.1",
-  "description": "Nowind's CSS: theme tokens and utility classes with Tailwind v4 names, fluid geometry and Radix colours, with the fonts, the manifests, the DTCG tokens and VS Code's class data. No build step. Agents: start at llms.txt in the package root.",
+  "description": "Use Nowind’s CSS utilities and optional fonts with DTCG design tokens and VS Code class data. Agents can start with llms.txt.",
   "keywords": [
     "css",
     "design-system",
@@ -9,7 +9,7 @@
     "tailwind",
     "design-tokens"
   ],
-  "homepage": "https://kimgranlund.github.io/nowind/",
+  "homepage": "https://nowind.nonoun.io/",
   "bugs": {
     "url": "https://github.com/kimgranlund/nowind/issues"
   },

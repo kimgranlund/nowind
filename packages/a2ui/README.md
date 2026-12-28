@@ -2,7 +2,7 @@
 
 > **Experimental.** This package may break in a minor release; the [changelog](https://github.com/kimgranlund/nowind/blob/main/CHANGELOG.md) says what changed. Pin an exact version. The CSS it draws with, `nowind-ui`, is stable ([Stability](https://github.com/kimgranlund/nowind#stability)).
 
-The A2UI runtime for [Nowind](https://kimgranlund.github.io/nowind/): a `Surface` takes A2UI messages, checks them against the catalog, draws each component from its Nowind contract, writes bound fields back to the data model and sends actions. It ships with its catalog and the components manifest, and installs `@nowind-ui/components` and `@nowind-ui/catalogs`, which they come from. It was `nowind-a2ui` until 0.47.0.
+The A2UI runtime for [Nowind](https://nowind.nonoun.io/): a `Surface` takes A2UI messages, checks them against the catalog, draws each component from its Nowind contract, writes bound fields back to the data model and sends actions. It ships with its catalog and the components manifest, and installs `@nowind-ui/components` and `@nowind-ui/catalogs`, which they come from. It was `nowind-a2ui` until 0.47.0.
 
 **Agents:** start at [`llms.txt`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.8.1/llms.txt) (and [`agents.json`](https://cdn.jsdelivr.net/npm/@nowind-ui/a2ui@1.8.1/agents.json), the same as data): what to load, every registry, whole example pages, the rules and the lint, with no install.
 
