@@ -1,0 +1,2 @@
+- **One header across Nowind.** Open the site map, search, display settings or GitHub from the same row on the homepage, in Docs and in the Playground.
+- **Docs put examples beside their source.** Jump to a section, copy the stylesheets and HTML, or look up a class by name or CSS declaration. Account demos keep typed values on the page.

@@ -583,6 +583,8 @@ export const BREAKS = [
     return JSON.stringify(rows);
   }, "calendar browser titles stay out of navigation and the agent chooser"],
   ["undersized docs header actions", "apps/docs/docs/colour.html", (s) => s.replace('popovertarget="site-settings" class="inline-flex items-center justify-center size-8', 'popovertarget="site-settings" class="inline-flex items-center justify-center size-6'), "docs share the product header actions and one control row"],
+  ["docs section link with no target", "apps/docs/docs/colour.html", (s) => s.replace('href="#solid"', 'href="#missing-section"'), "every docs page has working section links and portable examples"],
+  ["a password example that submits", "apps/docs/docs/p-sign-in-password.html", (s) => s.replace('<section class="max-w-form', '<form class="max-w-form'), "account examples and their copies cannot submit credentials"],
   ["a class gone without a deprecation", "packages/core/generated/classes.manifest.json", (s) => s.replace('"class": "h-7"', '"class": "h-7-x"'), "class h-7 (core) disappeared without a deprecation entry"],
   ["a variant gone without a deprecation", "packages/core/dist/nowind.min.css", (s) => s.replaceAll(".hover\\:bg-neutral-4", ".hover\\:bg-neutral-4x"), "class hover:bg-neutral-4 disappeared without a deprecation entry"],
   ["an export gone without a deprecation", "packages/nowind-ui/package.json", (s) => s.replace('    "./all.css": "./dist/nowind.all.min.css",\n', ""), "export nowind-ui ./all.css disappeared without a deprecation entry"],

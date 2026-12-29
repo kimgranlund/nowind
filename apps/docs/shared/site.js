@@ -24,7 +24,7 @@
       <div class="shrink-0 px-6 pb-3 border-b overflow-x-auto"><div role="group" aria-label="Filter" class="inline-flex items-center w-fit h-8 rounded-sm border-2 border-transparent bg-neutral-a2">
         ${FILTERS.map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${k === ""}" class="inline-flex items-center h-full px-3.5 rounded-inner border-0 state bg-transparent pressed:bg-neutral-12 fg-neutral-11 hover:fg-neutral-12 pressed:fg-neutral-1 text-base font-medium whitespace-nowrap cursor-pointer"><span>${n}</span></button>`).join("")}
       </div></div>
-      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col grow min-h-0 overflow-y-auto"></ul>
+      <ul id="search-results" role="listbox" aria-label="Results" class="list-none px-3 py-inset flex flex-col gap-1.5 grow min-h-0 overflow-y-auto"></ul>
       <div class="flex flex-wrap items-center gap-6 shrink-0 px-6 py-3 border-t text-sm fg-neutral-11">
         <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↑</kbd><kbd class="${KEY}">↓</kbd><span>Navigate</span></span>
         <span class="inline-flex items-center gap-1"><kbd class="${KEY}">↵</kbd><span>Open</span></span>
@@ -654,3 +654,73 @@ window.nowindOwnCSS = () => !!document.querySelector("style[data-page-css]");
   window.addEventListener("load", run);
   window.nowindRunPaintAudit = run;
 })();
+
+// Enhance only the reading pages. Without JS every snippet remains selectable.
+for (const figure of document.querySelectorAll("main[data-reading] figure[data-doc-code]")) {
+  const caption = figure.querySelector("figcaption");
+  const code = figure.querySelector("pre > code");
+  if (!caption || !code) continue;
+  const filename = caption.firstElementChild.textContent;
+  const pre = code.parentElement;
+  if (code.textContent.length <= 300) {
+    pre.classList.replace("whitespace-pre", "whitespace-pre-wrap");
+    pre.classList.add("wrap-anywhere");
+    code.classList.add("whitespace-pre-wrap", "wrap-anywhere");
+  } else {
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", filename);
+  }
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "inline-flex shrink-0 items-center h-8 ps-0 pe-4 rounded-sm state border border-transparent bg-transparent fg-neutral-12 text-base cursor-pointer";
+  copy.innerHTML = '<i class="icon ph ph-copy size-8 p-1.5 -ms-px" aria-hidden="true"></i><span>Copy</span>';
+  copy.setAttribute("aria-label", "Copy " + filename);
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  status.className = "sr-only";
+  caption.className = "flex items-center justify-between gap-2 ps-3 pe-1 py-2 border-b border-neutral-3";
+  const details = figure.closest("details");
+  const language = caption.lastElementChild;
+  if (details) {
+    // Keep a collapsed example out of the set of copy targets.
+    const sync = () => details.open ? language.replaceWith(copy) : copy.replaceWith(language);
+    details.addEventListener("toggle", sync);
+    sync();
+  } else {
+    language.replaceWith(copy);
+  }
+  figure.append(status);
+  let timer;
+  copy.addEventListener("click", async () => {
+    if (copy.hasAttribute("aria-busy")) return;
+    clearTimeout(timer);
+    status.className = "sr-only";
+    status.textContent = "";
+    copy.setAttribute("aria-busy", "true");
+    const label = copy.querySelector("span");
+    const setLabel = (text) => {
+      label.textContent = text;
+      copy.setAttribute("aria-label", text + " " + filename);
+    };
+    setLabel("Copying");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      setLabel("Copied");
+      status.textContent = "Copied " + filename + ".";
+      timer = setTimeout(() => setLabel("Copy"), 1800);
+    } catch {
+      setLabel("Copy");
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      status.className = "block px-3 pb-3 text-sm fg-neutral-11";
+      status.textContent = selection?.toString() === code.textContent
+        ? "Clipboard unavailable. Use Copy on the selected code."
+        : "Clipboard unavailable. Select the code and copy it manually.";
+    } finally {
+      copy.removeAttribute("aria-busy");
+    }
+  });
+}

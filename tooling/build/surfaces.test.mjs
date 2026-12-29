@@ -131,20 +131,50 @@ test("publication checks reject altered pages, sitemap, agent files and share im
 });
 
 test("docs share the product header actions and one control row", () => {
-  function actions(header) {
-    const start = header.indexOf('<button type="button" popovertarget="site-settings"');
-    assert.ok(start >= 0);
-    const end = header.indexOf("</a>", start);
-    assert.ok(end > start);
-    return header.slice(start, end + 4);
-  }
-  const product = actions(read("index.html").split("</header>")[0]);
-  for (const path of ["site/docs/colour.html", "site/components.html", "site/playground/studio/index.html"]) {
-    const header = read(path).split("<header ")[1].split("</header>")[0];
-    assert.match(header, /items-stretch gap-8 px-6 py-2/);
-    assert.doesNotMatch(header, /\bpy-4\b/);
-    assert.equal(actions(header), product);
-    assert.equal(header.match(/\bsize-8 p-0 rounded-sm\b/g)?.length, 2);
+  const pages = ["index.html", "site/docs/colour.html", "site/components.html", "site/playground/studio/index.html"];
+  let actions;
+  for (const path of pages) {
+    const top = read(path).split("<!--nowind:top-->").at(-1).split("<!--/nowind:top-->")[0];
+    const header = top.match(/<header [^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header, path);
+    const home = header.match(/data-home-brand href="([^"]+)"/)?.[1];
+    assert.equal(home, "../".repeat(path.split("/").length - 1) || "./", path);
     assert.match(header, /aria-label="NOWIND"/);
+    assert.deepEqual([...header.matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]), ["Docs", "Components", "Patterns", "Playground"]);
+    assert.equal(top.match(/data-search-open/g)?.length, 1, path);
+    assert.equal(top.match(/commandfor="site-map" command="show-modal"/g)?.length, 1, path);
+    const controls = header.split("</nav>")[1];
+    assert.deepEqual([...controls.matchAll(/aria-label="([^"]+)"/g)].map(m => m[1]), ["Site map", "Search", "Display settings", "Nowind on GitHub"]);
+    assert.equal(controls.match(/\bsize-8 p-0 rounded-sm\b/g)?.length, 4, path);
+    actions ??= controls;
+    assert.equal(controls, actions, path);
+  }
+});
+
+test("every docs page has working section links and portable examples", () => {
+  const pages = JSON.parse(readFileSync(new URL("../../apps/docs/build/page-metadata.json", import.meta.url), "utf8"));
+  for (const file of Object.keys(pages)) {
+    const html = read("site/docs/" + file);
+    assert.match(html, /<main id="content" [^>]*data-reading>/, file);
+    const nav = html.match(/<nav aria-label="On this page"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav, file);
+    const targets = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+    assert.ok(targets.length > 0 && targets.every(id => html.includes(` id="${id}"`)), file);
+    if (!/^[bcpw]-/.test(file)) continue;
+    const example = html.split('<section id="example"')[1];
+    assert.ok(example?.includes('href="docs-home.html#start"'), file);
+    assert.match(example, /nowind-ui@[\d.]+\/dist\/nowind\.min\.css/, file);
+    for (const [, source] of example.matchAll(/<figure data-doc-code [^>]*>[\s\S]*?<pre [^>]*><code>([\s\S]*?)<\/code>/g)) {
+      assert.ok(!source.includes("../../packages/"), file);
+      if (source.includes("controls(document)")) assert.match(source, /@nowind-ui\/a2ui@[\d.]+\/dist\/js\/a2ui\.bundle\.js/, file);
+    }
+  }
+});
+
+test("account examples and their copies cannot submit credentials", () => {
+  for (const slug of ["sign-in", "sign-in-password", "account-details", "sign-up", "sign-in-code", "verify-email"]) {
+    const sample = docs("p-" + slug).split('<section id="example"')[1].split('<section id="usage"')[0];
+    assert.ok(sample.includes("<input ") && sample.includes("&lt;input "), slug);
+    assert.doesNotMatch(sample, /(?:<|&lt;)form\b|type=(?:"|&quot;)submit/, slug);
   }
 });

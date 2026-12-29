@@ -291,6 +291,16 @@ export function otp(fid, label, { value = "", invalid = false, script = true } =
 </div>` + (script ? "\n" + OTP_SCRIPT : "");
 }
 
+// The same commands are also reachable by touch and on platforms without a context-menu key.
+function contextMenuExample(id) {
+  const html = drawn("context-menu", id);
+  const target = html.match(/data-context-menu="([^"]+)"/)[1];
+  return `<div class="flex flex-col items-start gap-3">
+  <button type="button" popovertarget="${target}" aria-haspopup="menu" class="${BTN_SECONDARY}"><span>Actions</span></button>
+  <div class="w-full">${html}</div>
+</div>`;
+}
+
 export const COMPONENTS = [
     {
         "slug": "button", "since": "0.6.0", "name": "Button", "icon": "ph-cursor-click", "group": "Actions",
@@ -707,7 +717,7 @@ ${drawn("password-field", "new")}
 ${drawn("password-field", "error")}
 </div>
 ` + CONTROLS_SCRIPT,
-        "use": ["<code>autocomplete=\"new-password\"</code> where people choose one, so their password manager offers a strong one.", "The rule for a new password as help, before they type.", "Hide it again when the form is sent, so the browser doesn't save it as plain text; <code>controls()</code> does."],
+        "use": ["Use <code class=\"whitespace-normal wrap-anywhere\">autocomplete=\"new-password\"</code> so a password manager can suggest a strong password.", "The rule for a new password as help, before they type.", "Hide it again when the form is sent, so the browser doesn't save it as plain text; <code>controls()</code> does."],
         "avoid": ["A second field to confirm it; the show key lets people check.", "Blocking paste: it breaks password managers."],
     },
     {
@@ -871,7 +881,7 @@ ${drawn("password-field", "error")}
 </dialog>`,
         "examples": [
             {"id": "alert", "label": "Alert dialog",
-             "summary": `For an action that can't be undone, <code>role=&quot;alertdialog&quot;</code> has a screen reader read the consequence as the dialog opens, by <code>aria-describedby</code>. Cancel comes first, so it takes the focus. Escape still closes it.`,
+             "summary": "Cancel takes focus first. Cancel and Escape close this alert. Connect Delete to your app and close the dialog after the project is removed.",
              "html": drawn("dialog", "alert")},
         ],
         "use": ["<code>m-auto</code> centers it; the reset zeroes margins.", "Confirm destructive actions with the action's own word, not OK."],
@@ -1118,7 +1128,7 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
 </div>`,
         "examples": [
             {"id": "upright", "label": "Upright",
-             "summary": `<code>aria-orientation="vertical"</code> stands a range input up, its lowest value at the foot. Give it a height.`,
+             "summary": `Set <code class="whitespace-normal wrap-anywhere">aria-orientation="vertical"</code> and give the slider a height. The lowest value goes at the bottom.`,
              "html": `<div class="flex gap-6">
   <div class="flex flex-col items-center gap-2"><input id="doc-bass" type="range" aria-orientation="vertical" min="0" max="10" value="7" class="h-40"><label for="doc-bass" class="text-sm font-medium">Bass</label></div>
   <div class="flex flex-col items-center gap-2"><input id="doc-treble" type="range" aria-orientation="vertical" min="0" max="10" value="4" class="h-40"><label for="doc-treble" class="text-sm font-medium">Treble</label></div>
@@ -1584,11 +1594,11 @@ ${[["Do I need a build step?", "No. Link one stylesheet; every class already exi
     {
         "slug": "context-menu", "since": "0.21.0", "name": "Context menu", "icon": "ph-cursor-click", "group": "Actions",
         "summary": "The menu a right-click opens, at the pointer: the same items as an action menu, each with its shortcut. The area is focusable, so Shift+F10 or the menu key opens it too, at the area's centre.",
-        "html": drawn("context-menu", "canvas") + "\n" + CONTROLS_SCRIPT,
+        "html": contextMenuExample("canvas") + "\n" + CONTROLS_SCRIPT,
         "examples": [
             {"id": "layer", "label": "Checks and a submenu",
              "summary": "The items an action menu takes: settings with a check, and a submenu that opens beside its item.",
-             "html": drawn("context-menu", "layer")},
+             "html": contextMenuExample("layer")},
         ],
         "use": ["Every item a context menu holds must also be reachable another way (a toolbar, an action menu, a shortcut): people don't know to right-click.", "Shortcuts at the end of each row, in the mono face."],
         "avoid": ["Replacing the browser's own menu on text people may want to copy or look up."],
@@ -1853,7 +1863,7 @@ ${CALENDAR_DAYS}
         "examples": [
             {"id": "invalid", "label": "Wrong code",
              "summary": "<code>aria-invalid</code> on every cell paints the border in the danger colour; the reason goes under the cells.",
-             "html": otp("doc-otp-bad", "Verification code", { value: "482913", invalid: true, script: false }).replace('id="doc-otp-bad"', 'id="doc-otp-bad" aria-describedby="doc-otp-bad-error"').replaceAll("</div>\n</div>", `</div>
+             "html": otp("doc-otp-bad", "Verification code", { value: "482913", invalid: true }).replace('id="doc-otp-bad"', 'id="doc-otp-bad" aria-describedby="doc-otp-bad-error"').replaceAll("</div>\n</div>", `</div>
   <span id="doc-otp-bad-error" class="text-sm fg-danger-11">That code doesn’t match. Check the latest email, or send a new one.</span>
 </div>`)},
         ],

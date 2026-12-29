@@ -36,16 +36,14 @@ export function renderCard(dir, document) {
 }
 
 export function stageHome(out, root, render = renderCard) {
-  const { files, card, mark, name } = homeSources(root);
+  const { files, card } = homeSources(root);
   for (const [file, content] of Object.entries(files)) writeFileSync(join(out, file), content);
   writeFileSync(join(out, "nowind-share.png"), render(out, card()));
   const site = join(out, "site");
   for (const file of readdirSync(site, { recursive:true }).filter((p) => p.endsWith(".html"))) {
     const path = join(site, file), prefix = relative(dirname(path), out).replaceAll("\\", "/") + "/";
     const source = readFileSync(path, "utf8");
-    const revised = source.replace('<link rel="icon" href="data:,">', `<link rel="icon" type="image/svg+xml" href="${prefix}nowind.svg">`)
-      .replace(/<a href="[^"]*index.html" class="inline-flex items-center [^"]+"><i class="icon ph-bold ph-wind"><\/i>.*?<\/a>/,
-        `<a href="${prefix}" class="inline-flex items-center gap-2 no-underline fg-neutral-12 hover:fg-accent-1-11 transition-colors" aria-label="${name}">${mark}<span class="font-display font-extrabold text-lg tracking-tight">${name}</span></a>`);
+    const revised = source.replace('<link rel="icon" href="data:,">', `<link rel="icon" type="image/svg+xml" href="${prefix}nowind.svg">`);
     if (revised !== source) writeFileSync(path, revised);
   }
   return Object.keys(files).length - 2 + 1;
