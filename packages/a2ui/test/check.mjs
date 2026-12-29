@@ -27,7 +27,7 @@ export const BREAKS = [
   ["redraw that drops the focus", "packages/a2ui/src/a2ui.js", (s) => s.replace("    focused?.();\n", ""), "a redraw keeps the focus on the same field"],
   ["Enter lost from the catalog the bundle loads", "packages/catalogs/dist/nowind.catalog.runtime.json", (s) => s.replaceAll('"action":"enter"', '"action":"none"'), "Enter in a field sends its action"],
   ["Enter that ends a composed word sends", "packages/a2ui/src/a2ui.js", (s) => s.replace("|| e.isComposing || e.keyCode === 229 ", ""), "Enter in a field sends its action"],
-  ["a password's key that sends its field's action", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (this.contracts[node?.component]?.a2ui?.action === "enter") return;", ""), "the key that shows a password doesn't send"],
+  ["a password's key that sends its field's action", "packages/a2ui/src/a2ui.js", (s) => s.replace('if (this.contracts[node?.component]?.a2ui?.action === "enter") return;', ""), "the key that shows a password doesn't send"],
   ["password left showing when its form is sent", "packages/a2ui/src/a2ui.js", (s) => s.replace("?? []) reveal(key, false);", "?? []) ;"), "a form being sent hides a password that shows"],
   ["submenu closed with the focus left in it", "packages/a2ui/src/a2ui.js", (s) => s.replace("if (inside) openerOf(popup)?.focus();", ""), "Right opens a submenu and Left closes it, back on its item"],
   ["menubar left from a submenu to a menu's own items", "packages/a2ui/src/a2ui.js", (s) => s.replace("popupOf(b)?.contains(menu)", "popupOf(b)?.contains(menu) && !popupOf(b).querySelector('[popover]')"), "in a menubar Left and Right move between menus, from a submenu too"],
