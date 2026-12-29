@@ -7,7 +7,7 @@
 // reads the theme CSS (packages/core/src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
 // fallback), picks a light-dark() branch, and evaluates calc(), min(), max() and clamp() in px (rem and em at 16px).
 // The element defaults' tokens, which no CSS declares, resolve their fallback from packages/core/generated/nowind.defaults.manifest.json.
-// A library colour (--colors-{family}-...) is the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
+// A token that reads a library colour (--colors-{family}-...) takes the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
 // any other colour is converted to sRGB in the same shape. Every token resolves in light and dark; one whose value
 // differs carries its dark value in $extensions["dev.nowind"].modes.dark. Anything left unresolved stops the script.
 // It also writes packages/core/generated/tokens.registry.json (buildRegistry): one record per token for agents, with its

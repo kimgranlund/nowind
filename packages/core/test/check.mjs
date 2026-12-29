@@ -294,6 +294,9 @@ export function check(root, { until } = {}) {
   // 2f. The reset colours a field's placeholder from a neutral step at full opacity, or each browser draws its own grey.
   if (!/::placeholder \{ color: var\(--neutral-\d+\); opacity: 1; \}/.test(readFileSync(join(root, "packages/core/generated/reset.css"), "utf8")))
     errors.push("packages/core/generated/reset.css: ::placeholder takes no neutral step at opacity 1, so each browser draws its own grey. Fix: set it beside ::selection in tooling/build/utilities.mjs.");
+  // 2h. An option's state paint leaves out the copy in the field (selectedcontent): WebKit draws that copy with the option's rules.
+  for (const m of readFileSync(join(root, "packages/core/generated/nowind.css"), "utf8").matchAll(/([^{}]*\.select-base option:(?!:)[^{}]*)\{[^{}]*background:/g)) for (const sel of m[1].split(/,(?![^(]*\))/))
+    if (!sel.includes(":not(selectedcontent *)")) errors.push(`packages/core/generated/nowind.css: ${sel.trim()} paints the value in the field too, a dark bar in WebKit. Fix: add :not(selectedcontent *) in tooling/build/utilities.mjs.`);
   // 2g. --field-border reaches a field drawn with classes, at rest and on hover, more contrast gives every field an edge that
   // hover and a press don't weaken, and what sits on an accent band takes a focus ring other than the accent's, which a
   // neutral ground or an overlay on the band puts back.
@@ -340,7 +343,7 @@ export function check(root, { until } = {}) {
     }
   }
 
-  // 2g. The colour library ships only what is read: a step holds its light and dark values itself, and its 19-step tonal
+  // 2i. The colour library ships only what is read: a step holds its light and dark values itself, and its 19-step tonal
   // scale stays in the .json files. Copying the library in brings both back until tooling/build/alpha.mjs runs.
   for (const file of walk(join(root, "packages/core/generated", "theme", "colors-raw")).filter((p) => p.endsWith(".css"))) {
     const unread = readFileSync(file, "utf8").match(/(--(?:palette-[\w-]+|colors-[\w-]+-(?:light|dark)))\s*:/);
@@ -447,6 +450,7 @@ export const BREAKS = [
   ["comment in theme CSS", "packages/core/src/theme/theme.colors.css", (s) => s.replace("--neutral-surface:", "/* note */ --neutral-surface:"), "has a comment"],
   ["a utility colour that reads no token", "packages/core/generated/nowind.css", (s) => s.replace(".appearance-none { appearance: none; }", ".appearance-none { appearance: none; color: #336699; }"), "sets a colour, #336699, that reads no token"],
   ["a placeholder left to the browser", "packages/core/generated/reset.css", (s) => s.replace(/::placeholder \{[^}]*\}/, ""), "::placeholder takes no neutral step"],
+  ["a chosen option's fill in the field", "packages/core/generated/nowind.css", (s) => s.replace("option:checked:not(selectedcontent *)", "option:checked"), "paints the value in the field too"],
   ["a field's edge that stops at bare fields", "packages/core/generated/nowind.css", (s) => s.replaceAll("var(--field-border, transparent)", "transparent"), "--field-border doesn't reach a field drawn"],
   ["a bare field's edge that hover weakens", "packages/core/generated/defaults.css", (s) => s.replaceAll("var(--neutral-10)", "var(--neutral-7)"), "hover weakens a bare field's edge"],
   ["a drawn field's edge that a press weakens", "packages/core/generated/nowind.css", (s) => s.replaceAll("(hover: none) and (prefers-contrast: more)", "(hover: none) and (prefers-contrast: less)"), "a press weakens a drawn field's edge"],
