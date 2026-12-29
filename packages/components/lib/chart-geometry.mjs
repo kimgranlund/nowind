@@ -324,9 +324,11 @@ export function digits({ value, cells = [] } = {}) {
 }
 // A value the data gives as text or a number; a list or an object is neither.
 const said = (v) => ["string", "number"].includes(typeof v);
+// What the browser reads from an <option>'s text: outer spaces off, inner ones single.
+const optionValue = (o) => String(o).replace(/[\t\n\f\r ]+/g, " ").replace(/^ | $/g, "");
 // The place of a select's chosen option, the first that says the value; none, when none does.
 /** @param {{ value?: string, options?: string[] }} [props] */
-export const chosenOption = ({ value, options } = {}) => { const at = Array.isArray(options) && said(value) ? options.findIndex((o) => said(o) && String(o) === String(value)) : -1; return at < 0 ? "" : at; };
+export const chosenOption = ({ value, options } = {}) => { const at = Array.isArray(options) && said(value) ? options.findIndex((o) => said(o) && optionValue(o) === String(value)) : -1; return at < 0 ? "" : at; };
 // Whether a message box holds more than space, which is what Send waits for.
 /** @param {{ value?: string }} [props] */
 export const written = ({ value } = {}) => said(value) && String(value).trim() !== "";

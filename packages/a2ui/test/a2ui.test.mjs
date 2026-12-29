@@ -65,6 +65,9 @@ test("a component drawn without the runtime shows its value", () => {
   same([box("Hi"), box()], [["Hi", true, false], ["", false, true]]);
   same(box(" "), [" ", false, true]);
   same(marks(draw("Select", { options: ["a", "a"], value: "a" }), "selected"), [true, false]);
+  // A pick writes the option's text as the browser reads it: outer spaces off, inner ones single, a no-break space kept.
+  const spaced = ["Oslo", " Rome ", "New  York", "Los\u00a0Angeles"];
+  same(["Rome", "New York", "Los\u00a0Angeles", " Rome "].map((value) => marks(draw("Select", { options: spaced, value }), "selected").indexOf(true)), [1, 2, 3, -1]);
   same(marks(draw("ChoicePicker", { options: ["1", "2"], value: 2 }), "checked"), [false, true]);
 });
 test("a value that is an object draws as none, live and still", () => {
