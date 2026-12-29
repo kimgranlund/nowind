@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { repo, CHECKERS, collect, isMain, main } from "../../../tooling/checks/breaks.mjs";
-import { checkContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
+import { checkContracts, loadContracts, usedIcons } from "../../../tooling/checks/contracts.mjs";
 import { inlineIcons } from "../lib/icons.mjs";
 
 export function check(root, { until } = {}) {
@@ -16,6 +16,30 @@ export function check(root, { until } = {}) {
   // 9. Component contracts (packages/components/components/*.json) pass their schema and themselves, render lint-clean in every
   // combination, and match the docs examples (tooling/checks/contracts.mjs).
   if (existsSync(join(root, "packages", "components", "components"))) { try { checkContracts(root, { parts: ["contracts"], errors }); } catch (e) { errors.push(`tooling/checks/contracts.mjs: fails (${String(e.message).split("\n")[0]}). Fix: the contracts or the docs it reads.`); } }
+  // The agent files keep contract IDs, even when a component's page has another slug.
+  {
+    const read = (name) => JSON.parse(readFileSync(join(root, "packages/catalogs/dist", name), "utf8"));
+    const docs = read("components.manifest.json").components;
+    const items = read("components.index.json").items.filter((x) => x.kind === "component");
+    const pages = read("chooser.json").pages;
+    const jobs = Object.values(pages).flatMap((p) => p.jobs).filter((j) => j.kind === "component");
+    for (const { contract: { id, docs: slug = id } } of loadContracts(root)) {
+      const item = items.find((x) => x.id === id);
+      const job = jobs.find((j) => j.use === id);
+      const entry = slug === "none" ? undefined : docs.find((d) => d.slug === slug);
+      if (slug !== "none" && !entry) {
+        errors.push(`components.manifest.json: missing docs entry ${slug} for ${id}. Fix: check the component's docs slug and rebuild.`);
+        continue;
+      }
+      if (!item || item.docs !== entry?.page || item.group !== (entry?.group || "Layout") ||
+          (entry && (!entry.summary.startsWith(item.purpose) || item.avoid !== entry.avoid[0] || Boolean(item.load?.includes("a2ui")) !== entry.scripted))) {
+        errors.push(`components.index.json: ${id} does not match its docs entry (${slug}). Fix: use the contract's docs slug in tooling/build/agents.mjs.`);
+      }
+      if (!job || job.when !== (entry?.use[0] || null) || job.job !== item?.purpose || (entry?.group === "Forms" && !pages.form.jobs.includes(job))) {
+        errors.push(`chooser.json: ${id} does not match its docs entry (${slug}). Fix: use the same docs group and guidance as the index in tooling/build/agents.mjs.`);
+      }
+    }
+  }
   // The inline icons (packages/components/icons/phosphor.json, from tooling/build/icons.mjs): an SVG for every icon the
   // contracts and trees can draw, and inlineIcons swapping a font icon for its SVG while keeping its size classes.
   {
@@ -82,6 +106,16 @@ export const BREAKS = [
   ["two results with one id", "packages/components/components/command-palette.json", (s) => s.replace("{?item.kind!=heading:{id}-option-{index}:}", "{?item.kind!=heading:{id}-option:}"), "is used twice"],
   ["tag read from free text", "packages/components/components/card.json", (s) => s.replace('"h{level}"', '"h{kicker}"'), "element reads kicker, which isn't an enum prop"],
   ["link address typed as a plain string", "packages/components/components/link.json", (s) => s.replace('"href": {\n      "type": "url"', '"href": {\n      "type": "string"'), "make href a url"],
+  ["checkbox missing its shared docs link", "packages/catalogs/dist/components.index.json", (s) => {
+    const index = JSON.parse(s);
+    delete index.items.find((x) => x.kind === "component" && x.id === "checkbox").docs;
+    return JSON.stringify(index);
+  }, "components.index.json: checkbox does not match its docs entry"],
+  ["checkbox missing its chooser guidance", "packages/catalogs/dist/chooser.json", (s) => {
+    const chooser = JSON.parse(s);
+    chooser.pages.form.jobs.find((j) => j.kind === "component" && j.use === "checkbox").when = null;
+    return JSON.stringify(chooser);
+  }, "chooser.json: checkbox does not match its docs entry"],
 ];
 
 export { CHECKERS };

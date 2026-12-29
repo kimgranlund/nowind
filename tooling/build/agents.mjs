@@ -105,9 +105,13 @@ function exampleNodes(contract) {
 
 // ---- The components index (#6, #9) ----
 const docs = new Map(["components", "patterns", "blocks", "widgets"].flatMap((k) => manifest[k].map((x) => [`${k}:${x.slug}`, x])));
+function docsFor(kind, id) {
+  const override = kind === "component" ? contracts[id].docs : undefined;
+  return override === "none" ? undefined : docs.get(`${kind}s:${override || id}`);
+}
 const items = [];
 for (const c of Object.values(contracts)) {
-  const d = docs.get(`components:${c.id}`);
+  const d = docsFor("component", c.id);
   const rendered = c.examples.map((x) => render(c, x.props || {}));
   const cls = d?.classes || [...new Set(rendered[0].match(/class="([^"]*)"/g)?.flatMap((m) => m.slice(7, -1).split(/\s+/)) || [])];
   items.push({
@@ -120,7 +124,7 @@ for (const c of Object.values(contracts)) {
 }
 for (const [kind, trees, dir] of [["pattern", patterns, "patterns"], ["block", blocks, "blocks"], ["widget", widgets, "widgets"]]) {
   for (const t of Object.values(trees)) {
-    const d = docs.get(`${dir}:${t.id}`);
+    const d = docsFor(kind, t.id);
     const cls = d?.classes || [];
     items.push({
       id: t.id, kind, name: t.name || d?.name || t.id, group: d?.group || null, purpose: sentence(d?.summary || t.description), status: status(t.since || d?.since),
@@ -164,7 +168,7 @@ const chooser = {
   pages: Object.fromEntries(Object.entries(PAGE_KINDS).map(([k, v]) => [k, {
     what: v.what,
     jobs: items.filter((x) => kindOf(x.group) === k).map((x) => {
-      const d = docs.get(`${x.kind === "component" ? "components" : x.kind + "s"}:${x.id}`);
+      const d = docsFor(x.kind, x.id);
       const alt = x.kind === "component" ? (contracts[x.id].alternatives || []).map((a) => ({ use: a.use, when: a.when })) : [];
       return { job: x.purpose, use: x.id, kind: x.kind, when: d?.use?.[0] || null, ...(alt.length ? { instead: alt } : {}) };
     }),

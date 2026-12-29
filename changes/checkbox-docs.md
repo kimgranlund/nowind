@@ -1,0 +1,1 @@
+- **Checkbox and switch appear under Forms in the agent index.** The index links to the shared form controls page, and the chooser explains when to use a checkbox or a switch.
