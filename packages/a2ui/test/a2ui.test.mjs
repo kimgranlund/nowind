@@ -193,6 +193,14 @@ function drawn(id, props) {
   const now = () => [doc.activeElement?.attrs["data-action"] ?? doc.activeElement?.textContent, all.filter((e) => e.open).length];
   return { doc, item, fire, now, focus: (name) => item(name).focus(), press: (...keys) => { for (const key of keys) fire("keydown", doc.activeElement, { key }); return now(); }, checks: () => all.filter((e) => "aria-checked" in e.attrs).map((e) => e.attrs["aria-checked"]) };
 }
+test("a heading level the enum doesn't list draws the default", () => {
+  const level = (id, v) => /<(h[^ >]*)/.exec(render(read(`components/components/${id}.json`), { id: "x", label: "Open", title: "Sign in", children: [], level: v }))?.[1];
+  same(["card", "dialog", "empty-state"].map((id) => [undefined, "2", "7", "3 onclick=alert(1)", ["2"]].map((v) => level(id, v))), Array(3).fill(["h3", "h2", "h3", "h3", "h3"]));
+});
+test("a wrong code is tied to its cells, which count from 1", () => {
+  const cells = (props) => [...render(read("components/components/otp.json"), { id: "x", label: "Code", cells: ["1", "2"], ...props }).matchAll(/<input[^>]*>/g)].map(([t]) => ["aria-label", "aria-invalid", "aria-describedby"].map((k) => new RegExp(`${k}="([^"]*)"`).exec(t)?.[1]));
+  same([cells({}), cells({ error: "No match" })], [[["Digit 1", undefined, undefined], ["Digit 2", undefined, undefined]], [["Digit 1", "true", "x-error"], ["Digit 2", "true", undefined]]]);
+});
 const FILES = [["New", {}], ["Export", {}], ["PNG", { under: "Export" }], ["PDF", { under: "Export" }]].map(([label, o]) => ({ menu: "File", label, ...o }));
 const VIEW = [["Grid", { check: "checkbox", checked: true }], ["Fit", { check: "radio", group: true }], ["Full", { check: "radio", checked: true }]].map(([label, o]) => ({ menu: "View", label, ...o }));
 function menubar(more) {

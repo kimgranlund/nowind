@@ -59,6 +59,11 @@
       "type": "string",
       "description": "The current value."
     },
+    "autocomplete": {
+      "type": "string",
+      "pattern": "^[a-z0-9 -]+$",
+      "description": "What the browser or a password manager may fill in, as HTML's autocomplete names it: email, name, username, tel, organization, postal-code. Set it on any field about the person."
+    },
     "help": {
       "type": "string",
       "description": "A supporting line under the field."
@@ -233,6 +238,7 @@
             "attrs": {
               "id": "{id}",
               "type": "{type}",
+              "autocomplete": "{autocomplete}",
               "placeholder": "{placeholder}",
               "value": "{value}",
               "aria-invalid": "{error?true}",
@@ -360,6 +366,7 @@
         "id": "cx-email",
         "label": "Email",
         "type": "email",
+        "autocomplete": "email",
         "icon": "envelope-simple",
         "value": "ada@",
         "error": "Enter a complete email address."

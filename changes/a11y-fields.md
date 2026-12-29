@@ -1,0 +1,3 @@
+- **A one-time code can say it is wrong.** `OneTimeCode` takes an `error`: a line under the cells, tied to them for screen readers. Its cells are named Digit 1 to Digit 6, not from 0.
+- **`TextField` takes `autocomplete`,** so a browser or a password manager can fill in an email, a name or an address.
+- **A `Card`, a `Dialog` and an `EmptyState` take a heading `level`,** from 2 to 4, so their titles fit the page's outline. It is 3 unless you set it, and never changes the look.

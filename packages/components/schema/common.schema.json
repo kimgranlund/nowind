@@ -105,7 +105,8 @@
           "description": "The part's name in the anatomy."
         },
         "element": {
-          "type": "string"
+          "type": "string",
+          "description": "The tag. It may read an enum prop (h{level}); a value the enum doesn't list draws the default."
         },
         "when": {
           "type": "string",

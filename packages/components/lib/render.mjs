@@ -76,6 +76,13 @@ export function partClasses(part, props) {
   return [...new Set(out)];
 }
 
+// A part's tag. One that reads a prop (h{level}) takes only a value its enum lists, else the default, so nothing the data
+// brings is written as a tag.
+const tag = (contract, part, props) => part.element.replace(/\{([\w-]+)\}/g, (_, name) => {
+  const p = contract.props[name];
+  return p?.values?.includes(props[name]) ? props[name] : p?.default;
+});
+
 function renderPart(contract, part, props, item) {
   if (!part.each && !holds(part.when, props)) return "";
   if (part.each) {
@@ -95,8 +102,8 @@ function renderPart(contract, part, props, item) {
     const v = fill(t, props, item);
     if (v !== "") attrs.push(`${k}="${esc(v)}"`);
   }
-  const open = `<${part.element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
-  if (["input", "img", "br", "hr"].includes(part.element)) return open;
+  const element = tag(contract, part, props), open = `<${element}${attrs.length ? " " + attrs.join(" ") : ""}>`;
+  if (["input", "img", "br", "hr"].includes(element)) return open;
   const text = part.text ? esc(fill(part.text, props, item)) : "";
   const drawn = part.html ? get(props, part.html) : undefined;
   const raw = drawn instanceof Markup ? drawn.html : "";  // a component in a table cell; an html from the data is no Markup
@@ -108,7 +115,7 @@ function renderPart(contract, part, props, item) {
     return `<${part.wrap.element}${cls ? ` class="${esc(cls)}"` : ""}${extra.map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join("")}>${html}</${part.wrap.element}>`;
   };
   const kids = part.slot ? (props[part.slot] || []).map(wrap).join("") : (part.children || []).map((c) => renderPart(contract, c, props, item)).join("");
-  return `${open}${text}${raw}${kids}</${part.element}>`;
+  return `${open}${text}${raw}${kids}</${element}>`;
 }
 
 export function derived(contract, props) {

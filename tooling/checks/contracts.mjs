@@ -312,6 +312,9 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
         if (p.type === "enum" && !p.values) errors.push(`${file}: enum prop ${k} has no values.`);
         if (p.default !== undefined && p.type === "enum" && !p.values.includes(p.default)) errors.push(`${file}: prop ${k} defaults to ${p.default}, which isn't one of its values.`);
       }
+      // A tag that reads a prop (h{level}) reads an enum with a default, the only values render writes into a tag.
+      for (const part of parts(contract.root)) for (const [, ref] of part.element.matchAll(/\{([\w-]+)\}/g))
+        if (props[ref]?.type !== "enum" || props[ref].default === undefined) errors.push(`${file}: the ${part.part} part's element reads ${ref}, which isn't an enum prop with a default. Fix: make it one, so the data can't write a tag.`);
       // A name a part may use: a prop, a repeat's index, ordinal and last, or a field of an items prop (item.icon).
       const fields = Object.assign({}, ...Object.values(props).filter((p) => p.type === "items").map((p) => p.fields));
       // An attribute that loads or navigates (href, src, poster, action, formaction, srcset) takes its value only from a
@@ -406,6 +409,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
       // The docs examples: every element a recipe part would render is a combination the recipe can make. An element
       // may carry the base classes of several parts (a caret and a mark icon are both icon icon-sm ph-bold): it passes
       // when one of them makes it, and an error names the most specific.
+      const isTag = (part, name) => new RegExp(`^${part.element.replace(/\{([\w-]+)\}/g, (_, p) => `(${contract.props[p].values.join("|")})`)}$`).test(name);
       const base = (part) => (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
       const judge = (part, cls) => {
         const base = (part.class || "").split(/\s+/).filter((c) => c && !c.includes("{"));
@@ -434,7 +438,7 @@ export function checkContracts(root = defaultRoot, { parts: only = ["contracts",
       for (const html of (slug === "none" ? [] : docs[slug]) || []) {
         for (const m of html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*class="([^"]*)"/g)) {
           const cls = m[2].split(/\s+/).filter(Boolean);
-          const candidates = checked.filter(({ part, base }) => part.element === m[1] && base.every((c) => cls.includes(c))).sort((a, b) => b.base.length - a.base.length);
+          const candidates = checked.filter(({ part, base }) => isTag(part, m[1]) && base.every((c) => cls.includes(c))).sort((a, b) => b.base.length - a.base.length);
           if (!candidates.some(({ part }) => part.variants)) continue;
           if (candidates.some(({ part }) => !part.variants && (base(part).length === cls.filter((c) => !LAYOUT.test(c)).length || cls.every((c) => base(part).includes(c))))) continue;  // a plain part makes the element: its classes, layout aside, or all of them
           const verdicts = candidates.filter(({ part }) => part.variants).map(({ part }) => [part, judge(part, cls)]);
