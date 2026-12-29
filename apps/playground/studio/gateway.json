@@ -9,7 +9,7 @@
     "maxRequestBytes": 262144,
     "maxMessages": 100,
     "maxMessageChars": 20000,
-    "timeoutMs": 240000
+    "timeoutMs": 600000
   },
   "providers": [
     {

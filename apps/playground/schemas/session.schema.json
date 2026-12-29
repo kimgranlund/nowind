@@ -176,7 +176,7 @@
         "maxRounds": {
           "type": "integer",
           "minimum": 1,
-          "description": "Model rounds per answer, so a surface that fails the catalog can be fixed."
+          "description": "Model rounds per answer, so a surface that fails the catalog can be fixed and one that didn't fit in an answer drawn in the next."
         }
       }
     }

@@ -1,0 +1,2 @@
+- **A big request to the design studio no longer loses its drawings.** When an answer reaches its length limit, the drawings it finished are shown and the agent draws the rest next. Before, all of them were dropped.
+- **A long step name in a trace no longer runs into the rows around it.** Its row grows with the name, and the mark and time stay on the first line.

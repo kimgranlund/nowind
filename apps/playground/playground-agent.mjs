@@ -7,10 +7,11 @@ import { applyStep, escapeKey, composition } from "../../packages/a2ui/src/kerne
 
 // Reads one streamed provider turn (Anthropic Messages SSE): forwards text as it comes, and returns the turn's content
 // blocks (thinking with its signature, text, tool calls with their parsed input) so a tool round can send them back. An
-// error the provider sends partway comes back as error, beside what came before it.
+// error the provider sends partway comes back as error, beside what came before it. A tool call the length limit broke off
+// is cut, and isn't in content: it can't be drawn, and the calls before it can.
 async function readTurn(body, onText, onStart = async () => {}) {
   const blocks = [];
-  let buffer = "", tokens = 0, stop = null, usage = {}, error = "";
+  let buffer = "", tokens = 0, stop = null, usage = {}, error = "", cut = null;
   const decoder = new TextDecoder();
   for await (const chunk of body) {
     buffer += decoder.decode(chunk, { stream: true });
@@ -34,10 +35,10 @@ async function readTurn(body, onText, onStart = async () => {}) {
     }
   }
   const content = blocks.filter(Boolean).map(({ _json, ...b }) => {
-    if (b.type === "tool_use") { try { b.input = JSON.parse(_json || "{}"); } catch { b.input = {}; } }
+    if (b.type === "tool_use") { try { b.input = JSON.parse(_json || (stop === "max_tokens" ? "" : "{}")); } catch { b.input = {}; if (stop === "max_tokens") cut = b; } }
     return b;
   });
-  return { content, tokens, stop, usage, error };
+  return { content: content.filter((b) => b !== cut), tokens, stop, usage, error, cut };
 }
 // The tool the agent draws with: a surface as a flat list of catalog components and its starting data.
 function renderTool(catalog) {
@@ -228,10 +229,11 @@ export async function answer({ session, preamble, provider, model, thinking, mes
     .filter(([id, v]) => /^[a-z0-9-]+$/.test(id) && Array.isArray(v?.components) && v.components.every((c) => c && typeof c.id === "string")).map(([id, v]) => [id, { components: v.components, data: v.data && typeof v.data === "object" ? v.data : {} }]));
   const tools = ui ? [renderTool(ui), ...(known.size ? [updateTool(ui)] : [])] : undefined;
   const convo = [...messages];
-  let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, failed = false, pending = false;
-  for (let round = 0; round < (ui ? session.a2ui.maxRounds : 1); round++) {
+  let tokens = 0, surfaces = 0, spoke = false, lastFailed = false, unfinished = false, failed = false, pending = false;
+  const rounds = ui ? session.a2ui.maxRounds : 1;
+  for (let round = 0; round < rounds; round++) {
     // Step copy: what is happening while it runs, what happened when done; the model sits in the detail column.
-    const doing = lastFailed ? "Fixing the surface" : round > 0 ? "Writing the follow-up" : thinking.value === "off" ? "Writing the reply" : "Thinking";
+    const doing = lastFailed ? "Fixing the surface" : unfinished ? "Drawing the rest" : round > 0 ? "Writing the follow-up" : thinking.value === "off" ? "Writing the reply" : "Thinking";
     const roundStarted = Date.now();
     send({ type: "step", id: `model-${round}`, label: doing, status: "running", time: "", brief: doing.toLowerCase() });
     const request = { ...provider.request, ...thinking.request, model: model.upstreamModel, system: blocks, messages: convo, ...(tools ? { tools } : {}) };
@@ -269,20 +271,24 @@ export async function answer({ session, preamble, provider, model, thinking, mes
     const thought = turn.content.filter((b) => b.type === "thinking").map((b) => b.thinking).join(" ").split(/\s+/).filter(Boolean).length;
     const drew = calls.filter((c) => c.name === "render_ui" || c.name === "update_ui").map((c) => c.input?.surfaceId).filter(Boolean);
     const wrote = words ? (round > 0 && !lastFailed ? `Followed up in ${n(words, "word")}` : `Wrote ${n(words, "word")}`) : "";
-    const planned = drew.length ? (lastFailed ? `revised ${drew.join(", ")}` : `planned ${drew.join(", ")}`) : "";
-    // A turn the provider broke off, or one that reached the length limit with nothing to show for it (a surface half
-    // drawn, or only thinking), failed: the page is told why, and no complete follows.
-    const broke = turn.error || (!turn.stop ? "The answer broke off before it was finished." : turn.stop === "refusal" ? "The model declined to answer this." : turn.stop !== "max_tokens" ? "" : calls.length ? "The answer reached its length limit before its drawing was finished, so the drawing isn't shown." : words ? "" : "The answer reached its length limit while it was still thinking.");
+    // Up to two surfaces are named in the row; more are counted there and named behind it.
+    const planned = drew.length ? `${lastFailed ? "revised" : "planned"} ${drew.length > 2 ? n(drew.length, "drawing") : drew.join(", ")}` : "";
+    unfinished = turn.stop === "max_tokens" && calls.length > 0;
+    // A turn that reached the length limit after a finished drawing goes on: what is finished is drawn, and the agent
+    // draws the rest in the next round. One the provider broke off, or that reached the limit with nothing to show for it
+    // (one surface half drawn, or only thinking), failed: the page is told why, and no complete follows.
+    const broke = turn.error || (!turn.stop ? "The answer broke off before it was finished." : turn.stop === "refusal" ? "The model declined to answer this." : turn.stop !== "max_tokens" || calls.length ? "" : turn.cut ? "The answer reached its length limit before its drawing was finished, so the drawing isn't shown." : words ? "" : "The answer reached its length limit while it was still thinking.");
     const did = [wrote, planned].filter(Boolean).join(", then ") || (broke ? "Stopped before it finished" : "Finished without text");
     const u = turn.usage || {}, cached = u.cache_read_input_tokens || 0, input = (u.input_tokens || 0) + cached + (u.cache_creation_input_tokens || 0);
     send({ type: "step", id: `model-${round}`, label: did[0].toUpperCase() + did.slice(1), status: broke ? "failed" : "done", time: secs(roundStarted), brief: broke ? "stopped early" : wrote.toLowerCase(), detail: [
       `${model.label}, thinking ${thinking.label.replace(/^Thinking:\s*/i, "").toLowerCase()}${thought ? `: thought ${n(thought, "word")} first` : ""}`,
       input ? `Read ${n(input, "token")} of input${cached ? `, ${Math.round((cached / input) * 100)}% from the cache` : ""}` : "",
+      drew.length > 2 ? `${lastFailed ? "Revised" : "Planned"} ${drew.join(", ")}` : "",
       `Wrote ${n(turn.tokens, "token")}`,
-      turn.error ? `Stopped by an error: ${turn.error}` : { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: "Stopped at the token limit" }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
+      turn.error ? `Stopped by an error: ${turn.error}` : { tool_use: "Stopped to draw a surface", end_turn: "Stopped at the end of its answer", max_tokens: `Stopped at the token limit${unfinished && round + 1 < rounds ? "; the next step draws the rest" : ""}` }[turn.stop] || (turn.stop ? `Stopped: ${turn.stop}` : ""),
     ].filter(Boolean).join("\n") });
     if (broke) { send({ type: "error", message: broke }); failed = true; break; }
-    pending = turn.stop === "tool_use" && calls.length > 0;
+    pending = (turn.stop === "tool_use" || unfinished) && calls.length > 0;
     if (!pending) break;
     const results = [];
     for (const call of calls) {
@@ -318,7 +324,10 @@ export async function answer({ session, preamble, provider, model, thinking, mes
       }
     }
     lastFailed = results.some((r) => r.is_error);
-    convo.push({ role: "assistant", content: turn.content }, { role: "user", content: results });
+    if (unfinished) results.push({ type: "text", text: `Your last answer reached its length limit${turn.cut ? " partway through a drawing, which was dropped" : ""}. The drawings that passed are kept. Draw what is still missing, one drawing after another, and don't draw again what is kept. If nothing is missing, finish your answer.` });
+    // A thought the limit broke off before its signature, or words before their first letter, can't be sent back.
+    const said = unfinished ? turn.content.filter((b) => (b.type === "thinking" ? b.signature : b.type !== "text" || b.text)) : turn.content;
+    convo.push({ role: "assistant", content: said }, { role: "user", content: results });
   }
   if (pending && !failed) send({ type: "error", message: lastFailed ? "The surface still didn't pass the catalog after the last try." : "The answer ran out of rounds before it finished." });
   const duration = (Date.now() - started) / 1000;
