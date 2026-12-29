@@ -7,7 +7,7 @@
 // reads the theme CSS (packages/core/src/theme.css and what it imports), keeps the :root declarations, substitutes var() (with its
 // fallback), picks a light-dark() branch, and evaluates calc(), min(), max() and clamp() in px (rem and em at 16px).
 // The element defaults' tokens, which no CSS declares, resolve their fallback from packages/core/generated/nowind.defaults.manifest.json.
-// A library colour (--colors-{family}-...) is the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
+// A token that reads a library colour (--colors-{family}-...) takes the family's own DTCG colour from packages/core/generated/theme/colors-raw/*.dtcg.json;
 // any other colour is converted to sRGB in the same shape. Every token resolves in light and dark; one whose value
 // differs carries its dark value in $extensions["dev.nowind"].modes.dark. Anything left unresolved stops the script.
 // It also writes packages/core/generated/tokens.registry.json (buildRegistry): one record per token for agents, with its
@@ -113,9 +113,8 @@ const trim = (nodes) => nodes.filter((n) => n.t !== "ws");
 const library = new Map();
 function libraryColor(name, mode) {
   let m, path;
-  if ((m = /^--colors-([a-z]+)-(\d+)(?:-(light|dark))?$/.exec(name))) path = [m[1], m[3] || mode, m[2]];
-  else if ((m = /^--colors-([a-z]+)-a(\d+)(?:-(light|dark))?$/.exec(name))) path = [m[1], "alpha", m[3] || mode, `a${m[2]}`];
-  else if ((m = /^--palette-([a-z]+)-(\d+)$/.exec(name))) path = [m[1], "tonal", m[2]];
+  if ((m = /^--colors-([a-z]+)-(\d+)$/.exec(name))) path = [m[1], mode, m[2]];
+  else if ((m = /^--colors-([a-z]+)-a(\d+)$/.exec(name))) path = [m[1], "alpha", mode, `a${m[2]}`];
   else return null;
   const file = `packages/core/generated/theme/colors-raw/${m[1]}.dtcg.json`;
   if (!library.has(file)) library.set(file, existsSync(join(root, file)) ? json(file) : null);

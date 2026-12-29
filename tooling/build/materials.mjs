@@ -52,8 +52,8 @@ const paint = (role) => {
 // the page, as Massimo's glass sits lighter than its host). Read from the palette, since no color-mix() is allowed.
 const neutralCss = readFileSync(join(root, "packages/core/src/theme/colors-semantic/neutral.css"), "utf8");
 const family = neutralCss.match(/colors-raw\/([\w-]+)\.css/)[1];
-const raw = readFileSync(join(root, `packages/core/generated/theme/colors-raw/${family}.css`), "utf8");
-const step = (n, scheme) => raw.match(new RegExp(`--colors-${family}-${n}-${scheme}:\\s*oklch\\(([^)]+)\\)`))[1].trim();
+const raw = JSON.parse(readFileSync(join(root, `packages/core/generated/theme/colors-raw/${family}.json`), "utf8"));
+const step = (n, scheme) => raw.steps[n][scheme].css.match(/^oklch\(([^)]+)\)$/)[1];
 const face = (alpha) => `light-dark(oklch(${step(1, "light")} / ${alpha}), oklch(${step(3, "dark")} / ${alpha}))`;
 
 const css = `:root {
