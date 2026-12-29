@@ -98,9 +98,10 @@ const AREAS = new WeakMap();  // an open context menu, and the area that opened 
 const closeMenu = (popup) => {
   if (!isOpen(popup)) return;
   const inside = popup.contains(popup.ownerDocument.activeElement), area = AREAS.get(popup);
-  AREAS.delete(popup);
   popup.hidePopover();
-  if (inside) (area ?? openerOf(popup))?.focus();
+  if (!inside) return;  // WebKit focuses no button on a click: the area's own toggle listener, below, still gives it the focus
+  AREAS.delete(popup);
+  (area ?? openerOf(popup))?.focus();
 };
 const closeMenus = (item) => {
   let popup = item.closest(MENU)?.closest("[popover]"), up;
@@ -118,7 +119,8 @@ function check(item) {
 }
 const show = (item, on) => { item.setAttribute("aria-checked", String(on)); item.querySelector("[data-check]")?.classList.toggle("invisible", !on); };
 function menus(el) {
-  let keep = false, wait, pressed;
+  let keep = false, wait;
+  const pressed = new Map();  // Enter and Space, while down: the element each went down on
   el.addEventListener("click", (e) => {
     const item = e.target.closest?.(ITEM), button = item ?? e.target.closest?.("[aria-haspopup=menu]");
     if (button && popupOf(button)) {  // opens a menu; from the keyboard (a trusted click with no pointer) focus goes into it
@@ -128,12 +130,15 @@ function menus(el) {
     }
     if (!item) return;
     if (item.hasAttribute("aria-checked")) check(item);
-    if (!keep) closeMenus(item);
+    if (keep) return;
+    pressed.clear();  // a key still held presses nothing more, should it open the menu again
+    closeMenus(item);
   });
   el.addEventListener("keydown", (e) => {
     const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);
-    if (!e.repeat) pressed = e.target;
-    else if (item && item !== pressed && (e.key === "Enter" || e.key === " ")) return e.preventDefault();  // held since before the menu opened: no press of its item
+    const presses = e.key === "Enter" || e.key === " ";
+    if (presses && !e.repeat) pressed.set(e.key, e.target);
+    else if (presses && item && item !== pressed.get(e.key)) return e.preventDefault();  // held since before the menu opened: no press of its item
     if (!menu) {
       const button = e.target.closest?.("[aria-haspopup=menu]");
       if (button && e.key === "ArrowDown") { e.preventDefault(); openMenu(button, true); }
@@ -169,8 +174,8 @@ function menus(el) {
   });
   el.addEventListener("keyup", (e) => {  // Firefox presses a button as Space comes up
     const item = e.target.closest?.(ITEM);
-    if (e.key === " " && item && (item !== pressed || item.hasAttribute("aria-checked"))) e.preventDefault();
-    pressed = undefined;
+    if (e.key === " " && item && (item !== pressed.get(e.key) || item.hasAttribute("aria-checked"))) e.preventDefault();
+    pressed.delete(e.key);
   });
   el.addEventListener("pointerover", (e) => {  // a mouse over an item opens its submenu and closes another's; over a menubar with a menu open, the next menu
     const item = e.target.closest?.(ITEM), menu = item?.closest(MENU);

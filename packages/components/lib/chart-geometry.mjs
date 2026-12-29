@@ -287,7 +287,7 @@ const CHECK = { checkbox: "menuitemcheckbox", radio: "menuitemradio" };
 export function menu({ items = [], options = items } = {}) {
   if (!Array.isArray(options)) return [];
   /** @type {Record<string, any>[]} */
-  const all = options.map((o, at) => ({ ...o, at, check: Object.hasOwn(CHECK, o.check ?? "") ? o.check : undefined }));  // any other check is none
+  const all = options.map((o, at) => ({ ...o, at, check: Object.hasOwn(CHECK, o?.check ?? "") ? o.check : undefined }));  // any other check is none
   const top = all.filter((o) => !o.under || !all.some((t) => t !== o && !t.under && !t.check && t.label === o.under));
   const draw = (list) => {
     const checks = list.some((o) => o.check);

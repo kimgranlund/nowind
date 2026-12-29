@@ -381,6 +381,18 @@ test("a key held since before its menu opened presses no item, and a new press d
     same([stops("keydown", true), stops("keyup"), stops("keydown", false), stops("keydown", true), key === " " && stops("keyup")], [true, key === " ", false, false, false], key);
   }
 });
+test("Space presses an item whatever other key comes up first", () => {
+  for (const other of ["ArrowDown", "n", "Enter", "Shift"]) {
+    const m = menubar(); m.press("ArrowDown");
+    same([m.stops("keydown", { key: " " }), m.stops("keyup", { key: other }), m.stops("keyup", { key: " " })], [false, false, false], other);
+  }
+});
+test("Enter held on an item chooses it once", () => {
+  const m = menubar(); m.press("ArrowDown", "Enter"); m.item("New").click();
+  m.press("ArrowDown");  // open again, on the same item
+  assert.equal(m.stops("keydown", { key: "Enter", repeat: true }), true);
+});
+test("an empty option draws a plain item", () => same(menu({ options: [null, undefined, { label: "A" }] }).map((o) => o.role), ["menuitem", "menuitem", "menuitem"]));
 
 // Separate event targets let the pointer finish outside the area. Use real listener cancellation.
 function contextArea() {
@@ -390,7 +402,7 @@ function contextArea() {
   Object.assign(area, { ownerDocument: doc, isConnected: true, dataset: { contextMenu: "actions" },
     closest: (s) => s === "[data-context-menu]" ? area : null, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 80 }), focus() { doc.activeElement = area; } });
   const item = { focus() { doc.activeElement = item; opened.push([popup.style.left, popup.style.top]); } }, toggled = (type, newState) => popup.dispatchEvent(Object.assign(new Event(type), { newState }));
-  Object.assign(popup, { style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, open: false, matches: () => popup.open, contains: (e) => e === item,
+  Object.assign(popup, { ownerDocument: doc, style: {}, isConnected: true, offsetWidth: 80, offsetHeight: 80, open: false, matches: () => popup.open, contains: (e) => e === item,
     showPopover() { toggled("beforetoggle", "open"); popup.open = true; opened.push("show"); }, hidePopover() { popup.open = false; },
     querySelector: () => item });
   R.controls(area);
@@ -417,6 +429,14 @@ test("a context menu that closes gives its area the focus, unless something else
     toggled("toggle", "closed");
     assert.equal(doc.activeElement === area ? "area" : doc.activeElement === elsewhere ? "elsewhere" : "lost", to);
   }
+});
+test("a choice in a context menu gives its area the focus where a click focuses no button", () => {
+  const { doc, area, popup, press, send, toggled } = contextArea();
+  press(2, 0);
+  doc.activeElement = null;
+  area.closest = (s) => (s.startsWith("[role=menuitem]") ? { hasAttribute: () => false, getAttribute: () => null, closest: () => ({ closest: () => popup }) } : null);
+  send(area, "click"); toggled("toggle", "closed");
+  same([popup.open, doc.activeElement === area], [false, true]);
 });
 test("a context menu a button opens next is placed by its classes, and its area no longer waits for the focus", () => {
   const { doc, area, popup, press, toggled } = contextArea();
