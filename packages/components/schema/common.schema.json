@@ -193,7 +193,7 @@
         },
         "html": {
           "type": "string",
-          "description": "A name whose value is markup already rendered (item.html: a component a table cell holds), written as is after the text."
+          "description": "A name whose value is markup the renderer drew (item.html: a component a table cell holds), written as is after the text. An html that came with the data draws nothing."
         }
       }
     },
