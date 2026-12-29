@@ -29,6 +29,7 @@ header{min-height:clamp(4.25rem,7vw,6.5rem);gap:1rem}
 @media(max-width:960px){.links .system-link{display:none}}
 .links a:is(:hover,[aria-current]),.band a:hover,.download:hover{text-decoration:underline;text-underline-offset:.3em}
 .cta,.pass,.save,.plan button,.seats span{border-radius:var(--shape);border:2px solid transparent;font:650 1rem/1.2 var(--font-body);min-height:2.6rem;padding-inline:1rem;gap:.6rem}
+:is(.catnap,.moon-garden,.hot-wax) :is(.cta,.pass,.save,.plan button,.seats span){corner-shape:round}
 .cta,.pass{color:var(--button-fg);background:var(--button-bg)}
 .pass{padding-inline:.7rem 1rem;gap:.42rem}
 .cta{min-height:3.05rem;gap:1.2rem;padding-inline:1.25rem .94rem;font-size:1.06rem}

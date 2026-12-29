@@ -933,7 +933,6 @@ export function nightArt() {
       starry + spark(552, 82, 0.42, peach) + spark(72, 457, 0.55, peach) + spark(1106, 104, 0.62, peach),
     ),
   );
-  files.set("star.svg", svg(50, 60, "Star", spark(25, 30, 0.95, ink)));
   for (const [key, name, bg, fg, create] of editions) {
     const { title, hero, symbol, mono, sets } = create();
     const save = (part, w, h, art, noise = 0) =>

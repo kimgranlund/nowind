@@ -80,7 +80,7 @@ export function stageNightShift(out, root) {
       files.push(["assets/"+file, art.get(file)]);
     }
     files.push(["assets/grain.svg",art.get("grain.svg")]);
-    if (id==="moonpool") files.push(["assets/sky.svg",art.get("sky.svg")]);
+    files.push(["assets/sky.svg",art.get("sky.svg")]);
     files.push(["README.md", `# ${name} · Night Shift
 
 Extract the whole folder. Open ${id}/index.html or serve this folder and visit /${id}/.

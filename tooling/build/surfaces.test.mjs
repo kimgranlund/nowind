@@ -355,6 +355,7 @@ test("Night Shift shares ticket artwork and copyable theme inputs with all eight
     assert.equal((system.match(/<iframe /g)||[]).length,3);
     assert.ok(system.includes('download the five-page site') && system.includes(id+"-mono.svg"));
     assert.ok(archive.includes("assets/"+id+"-mono.svg"));
+    assert.ok(archive.includes("assets/grain.svg") && archive.includes("assets/sky.svg"));
     assert.ok(archive.includes(id+"/design-system.html") && archive.includes(id+"/theme.css"));
     assert.ok(!archive.includes("viewer.css"));
     if (ids.indexOf(id)<3) {
